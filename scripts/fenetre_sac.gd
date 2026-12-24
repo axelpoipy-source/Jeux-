@@ -280,7 +280,10 @@ func _fiche(parent: Control) -> void:
 	if id != "":
 		var nom := Donnees.nom_ressource(id)
 		_ecrire(texte, "%s · %s" % [nom.left(1).to_upper() + nom.substr(1), JaugePoids.en_clair(Etat.poids(id))], 10, "sable_3", 1)
-		_ecrire(texte, str(Donnees.ressources.get(id, {}).get("description", "")), 8, "ciel_4", 2)
+		# ce qui se gâte dit d'abord combien de temps il lui reste
+		var garde := Conservation.phrase("sac", id)
+		_ecrire(texte, garde, 8, "sable_3", 1)
+		_ecrire(texte, str(Donnees.ressources.get(id, {}).get("description", "")), 8, "ciel_4", 2 if garde == "" else 1)
 	pied.child_entered_tree.connect(func(b): b.size_flags_vertical = Control.SIZE_SHRINK_CENTER)
 	_rebut(pied, id)
 	var partie: Node = hud.partie

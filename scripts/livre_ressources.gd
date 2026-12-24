@@ -120,6 +120,7 @@ func _recette(id: String) -> Dictionary:
 # ------------------------------------------------------------------ page de droite : une ressource
 func _page_ressource(p: VBoxContainer) -> void:
 	_entete(p, Donnees.dessin_ressource(choix, "dessin"), 30)
+	_garde(p)
 	var facons := Repertoire.facons(choix)
 	if facons.is_empty():
 		_texte(p, str(_mots("inconnu")), 7, "roux_2", true)
@@ -137,6 +138,27 @@ func _page_ressource(p: VBoxContainer) -> void:
 		else:
 			_facon_camp(bloc, f)
 	_tenir_dans_la_page(p)
+
+
+## Un aliment : combien de jours il se garde dans le sac, à terre, et là où on le range le mieux.
+func _garde(p: VBoxContainer) -> void:
+	var endroits := Conservation.endroits(choix)
+	if endroits.is_empty():
+		return
+	var r := _rangee(p)
+	r.name = "Garde"
+	r.add_theme_constant_override("separation", 4)
+	for e in endroits:
+		var j: float = e["jours"]
+		var im := _image(r, Donnees.texture(e["icone"]) if e.has("icone") else hud.dessin_objet(e["objet"], 14), Vector2(14, 14))
+		im.tooltip_text = "%s : %s" % [_majuscule(e["nom"]), Conservation.en_clair(j)]
+		im.mouse_filter = Control.MOUSE_FILTER_PASS
+		var l := Label.new()
+		l.text = str(Donnees.conservation["messages"]["abrege"]) % (("%.1f" % j).trim_suffix(".0").replace(".", ",") if j < 3.0 else str(roundi(j)))
+		l.add_theme_font_size_override("font_size", 7)
+		l.add_theme_color_override("font_color", Donnees.couleur("roux_2"))
+		l.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+		r.add_child(l)
 
 
 ## Les façons sont rangées de la plus simple à la plus détournée : celles qui déborderaient du bas

@@ -1,5 +1,5 @@
 {
-  "note": "Bâtiments du campement (demande d'Axel du 18/12). Le bloc « camp » dit ce que le bâtiment apporte à la tribu quand il est à moins de rayon_camp_px du feu de la tribu (data/camp.json) : places (logement), protection (froid…), conserve (ressources qui ne se gâtent plus), cycle_jour (consomme/produit chaque aube), bonus_etat_jour, eau_potable, tache + transformations (poste où un villageois travaille : entree -> sortie à chaque geste).",
+  "note": "Bâtiments du campement (demande d'Axel du 18/12). Le bloc « camp » dit ce que le bâtiment apporte à la tribu quand il est à moins de rayon_camp_px du feu de la tribu (data/camp.json) : places (logement), protection (froid…), conserve (vitesse à laquelle s'y gâte une ressource, une famille ou « tout » : 0.25, quatre fois plus lentement ; voir data/conservation.json), cycle_jour (consomme/produit chaque aube), bonus_etat_jour, eau_potable, tache + transformations (poste où un villageois travaille : entree -> sortie à chaque geste).",
   "objets": [
     {
       "id": "tas_bois",
@@ -192,7 +192,7 @@
     {
       "id": "sechoir",
       "nom": "séchoir à viande",
-      "role": "On y sèche la viande crue : séchée, elle ne se gâte plus.",
+      "role": "On y sèche la viande crue : séchée, elle se garde très longtemps.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -299,6 +299,7 @@
       },
       "portee_action_px": 6,
       "camp": {
+        "conserve": {"tout": 0.75},
         "stockage": 350
       },
       "action": "examiner",
@@ -328,21 +329,13 @@
       },
       "portee_action_px": 6,
       "camp": {
-        "conserve": [
-          "viande_crue",
-          "poisson_cru",
-          "baies",
-          "fruits",
-          "noix",
-          "champignons",
-          "legumes"
-        ],
+        "conserve": {"viande_crue": 0.25, "poisson_cru": 0.25, "coquillages": 0.25, "viande_cuite": 0.3, "poisson_grille": 0.3, "baies": 0.3, "fruits": 0.3, "champignons": 0.3, "legumes": 0.25, "soupe": 0.3, "bouillie": 0.3, "noix": 0.5},
         "stockage": 150
       },
       "action": "examiner",
       "libelle_action": "Ouvrir la réserve",
       "duree_usage": 0.6,
-      "description": "Dans la fosse fraîche, la viande, le poisson et les fruits ne se gâtent plus."
+      "description": "Dans la fosse fraîche, la viande, le poisson et les fruits se gâtent bien moins vite."
     },
     {
       "id": "hutte_herbes",
@@ -512,7 +505,7 @@
     {
       "id": "fumoir",
       "nom": "fumoir",
-      "role": "On y fume le poisson et on y sèche la viande : ils ne se gâtent plus.",
+      "role": "On y fume le poisson et on y sèche la viande : ils se gardent très longtemps.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -684,13 +677,7 @@
       },
       "portee_action_px": 6,
       "camp": {
-        "conserve": [
-          "cereales",
-          "legumineuses",
-          "noix",
-          "fruits",
-          "baies"
-        ],
+        "conserve": {"cereales": 0.2, "legumineuses": 0.2, "noix": 0.2, "farine": 0.3, "fruits": 0.5, "baies": 0.6, "viande_sechee": 0.3, "poisson_fume": 0.3, "galette": 0.6, "pain": 0.7},
         "stockage": 300
       },
       "action": "examiner",

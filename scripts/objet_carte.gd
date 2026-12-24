@@ -42,6 +42,7 @@ var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": 
 var piece := -1                 # habitation : rang de sa pièce (scripts/interieurs.gd), -1 tant qu'on n'y est pas entré
 var traits: Dictionary = {}     # flèches plantées dans la bête, à reprendre en la dépeçant : {ressource: nombre}
 var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
+var garde: Dictionary = {}      # l'âge de ses aliments (scripts/conservation.gd)
 var _depose_vu: Dictionary = {}  # dépôt déjà dessiné sur le plan
 var _montage: Tween = null      # pièces d'une poignée en train de se poser
 var _plan: Sprite2D = null      # dessin du plan fantôme (camp.texture_plan)
@@ -678,9 +679,11 @@ func _reprendre_ballot() -> void:
 		var n := int(contenu[id])
 		var k := n if Etat.au_camp else mini(n, Etat.place_au_sac(id))
 		if k > 0:
-			Etat.ajouter({id: k})
+			Conservation.accorder(garde, contenu, id)
+			Etat.ajouter({id: k}, garde)
 			pris[id] = k
 			contenu[id] = n - k
+			Conservation.accorder(garde, contenu, id)
 			if n == k:
 				contenu.erase(id)
 	Etat.dire("+ " + Donnees.texte_cout(pris))
@@ -2735,6 +2738,8 @@ func vers_dict() -> Dictionary:
 		d["entaille_a"] = entaille_a
 	if not contenu.is_empty():
 		d["contenu"] = contenu.duplicate()
+		if not garde.is_empty():
+			d["garde"] = garde.duplicate(true)
 	if piece >= 0:
 		d["piece"] = piece
 	if _brule > 0.0 and carte.places.has(self):
@@ -2757,6 +2762,7 @@ func depuis_dict(d: Dictionary) -> void:
 	contenu.clear()
 	for id in d.get("contenu", {}):
 		contenu[str(id)] = int(d["contenu"][id])
+	garde = Conservation.relire(d.get("garde", {}))
 	maj_ratelier()
 	if d.has("brule") and _brule <= 0.0:
 		embraser.call_deferred(Donnees.flammes.get(str(d["brule"]["feu"]), {}), float(d["brule"]["s"]))

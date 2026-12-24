@@ -172,6 +172,7 @@
       },
       "portee_action_px": 6,
       "camp": {
+        "conserve": {"tout": 0.85},
         "stockage": 25
       },
       "action": "examiner",
@@ -204,6 +205,7 @@
       },
       "portee_action_px": 6,
       "camp": {
+        "conserve": {"cereales": 0.3, "legumineuses": 0.3, "noix": 0.3, "farine": 0.3, "viande_sechee": 0.4, "poisson_fume": 0.4},
         "stockage": 50
       },
       "action": "examiner",

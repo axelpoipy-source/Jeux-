@@ -747,9 +747,12 @@ func _sur_deces(id: int, _cause: String) -> void:
 		monde.traces.ajouter("corps", h.position.x, 0.0, h.position.y)
 	# un joueur invité tombe : ce qu'il portait reste par terre
 	var s: Dictionary = Etat.sacs.get(id, {}).get("inventaire", {})
+	var ages: Dictionary = Etat.sacs.get(id, {}).get("garde", {})
 	Etat.sacs.erase(id)
 	if monde and not s.is_empty():
-		monde.placer_objet(str(Donnees.camp.get("reserve", {}).get("ballot", "ballot")), h.position.round()).contenu = s
+		var ballot: Node = monde.placer_objet(str(Donnees.camp.get("reserve", {}).get("ballot", "ballot")), h.position.round())
+		ballot.contenu = s
+		ballot.garde = ages
 	if h == humain:
 		humain = null
 		monde.heros = null

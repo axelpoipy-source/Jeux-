@@ -86,7 +86,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La récolte d'un villageois entre directement dans la réserve du camp ; le retour au feu toutes les 4 récoltes est une mise en scène (pas de charge portée).
 - Les outils sont ceux du stock pour toute la tribu (pas d'outil par villageois) : un seul biface suffit pour que tous abattent.
 - Les gestes des villageois reprennent l'animation de leur feuille de profil (pas de geste dédié au bâtir, au tannage, au tissage).
-- Vivres périssables : un quart se perd chaque nuit, seulement une fois le feu de la tribu allumé. La viande cuite et le poisson grillé ne se gâtent pas encore.
 - Bâtiments dessinés par procédé (`outils/assets_camp.py`), une seule image chacun (le foyer de pierres a 3 images de flammes) ; pas d'intérieur où entrer, pas de version décorative désaturée.
 - Le champ produit à chaque geste en saison chaude, sans semis ni récolte distincts ; l'enclos ne montre pas de bêtes qui bougent.
 - Le sanctuaire (âge du bronze) attend que l'Antiquité soit ouverte ; le four de fondeur donne du cuivre mais rien ne s'en sert encore.
@@ -281,7 +280,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Si la réserve est vide de vivres, la tribu mange dans le sac du meneur même quand il est loin (sinon une longue exploration affamerait tout le monde d'un coup).
 - Le sac suit le personnage dirigé : changer de meneur le lui passe, où qu'il soit.
 - Une production du camp ou un vieux sac peut dépasser la capacité de la réserve : rien n'est jeté.
-- Les vivres d'un ballot posé à terre ne se gâtent pas et aucune bête ne vient les prendre.
+- Aucune bête ne vient prendre les vivres d'un ballot posé à terre.
+
+## Nourriture qui se dégrade (24/12)
+
+- Les durées (`data/conservation.json`) sont en journées de jeu et choisies pour l'équilibre, pas tirées de sources aliment par aliment ; l'ordre entre les aliments, lui, est réaliste.
+- La réserve étant commune, chaque aliment y profite du meilleur bâtiment du camp, sans compter la place : une fosse suffit pour toute la viande.
+- Ni la saison ni le froid ne jouent ; la nourriture gâtée disparaît (pas de vivres pourris à jeter, pas de maladie).
+- Les vivres propres à la cité (récolte de ses champs) sont un simple nombre et ne se gâtent pas.
 - Peau à provisions, remise et ballot sont dessinés par procédé (`outils/assets_reserve.py`), pas par PixelLab ; la fosse et le grenier ne montrent pas leur remplissage.
 - Les poids sont des estimations de poids réels, sans source citée objet par objet ; le radeau et la pirogue sont très allégés (une vraie pirogue pèse plus de 100 kg).
 

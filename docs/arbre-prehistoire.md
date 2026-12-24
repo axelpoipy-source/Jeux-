@@ -84,7 +84,7 @@ Le plan autorise à couper une technologie sur deux en cas de débordement de la
 - **Déclencheur** : de la viande se gâte dans les réserves.
 - **Coût** : 5 bois, 3 viandes, 90 s.
 - **Objectifs** : constituer un stock de 5 viandes conservées.
-- **Effets** : la viande conservée ne se gâte plus ; condition 1/2 du semi-nomadisme. Trace : claies de séchage.
+- **Effets** : la viande conservée se garde très longtemps (45 jours, contre 2,5 crue ; décision d'Axel du 24/12, tout aliment se dégrade) ; condition 1/2 du semi-nomadisme. Trace : claies de séchage.
 - **Fiche de savoir** : retirer l'eau d'un aliment prive les bactéries et moisissures de ce dont elles ont besoin.
 
 ### 8. Abri construit — `abri_construit`

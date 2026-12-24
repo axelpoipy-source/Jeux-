@@ -116,11 +116,11 @@ func _initialize() -> void:
 	E._journee()
 	verifier(int(E.dernier_bilan.get("sortes", 0)) >= 3 and float(E.dernier_bilan.get("bonus_varie", 0)) > 0.0,
 		"repas variés (%d sortes) : la tribu va mieux (+%.0f)" % [int(E.dernier_bilan.get("sortes", 0)), float(E.dernier_bilan.get("bonus_varie", 0))])
-	# conservation : les noisettes ne se gâtent pas, les mûres si
+	# conservation : les noisettes ne se gâtent pas en trois jours, les mûres si
 	E.inventaire.clear()
 	E.ajouter({"noisette": 20, "mure": 20})
 	E.camp_effets = {"places": 10, "conserve": []}
-	E._gacher_vivres()
+	E.vieillir_vivres(load("res://scripts/conservation.gd").jours("mure") + 0.1)
 	verifier(E.quantite("noisette") == 20 and E.quantite("mure") < 20, "les mûres se gâtent, pas les noisettes")
 
 	# --- repas d'une autre sorte avant le feu
