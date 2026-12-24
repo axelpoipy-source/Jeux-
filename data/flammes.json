@@ -1,5 +1,13 @@
 {
   "note": "Flammes animées (demande d'Axel du 20/12). « types » : feuilles de flammes en boucle (outils/assets_feu.py ; une feuille faite avec PixelLab peut prendre la place d'une autre sans code). Un objet qui brûle déclare « flammes » : liste de {type, x, y} (pied de la flamme, en unités du monde depuis le pied de l'objet ; x est retourné avec l'image), et « faible » : {type, sous} pour un feu qui s'épuise (part de vie restante sous laquelle les flammes baissent). « sprite_devant » : image posée par-dessus les flammes (pierres et bûches du premier rang). « incendie_arbre » : ce que fait la foudre à un arbre (data/meteo.json, foudre.incendie) : le feu est tiré de l'image de l'arbre (scripts/incendie.gd) : « foyers » d'où il part (un au pied), « rayon » de chacun (part de la taille de l'arbre), « etapes » (étendue de la zone qui brûle, de plus en plus grande) jouées à partir de « debut_etapes » (part de l'incendie écoulée), « images » et « fps » de la boucle, « marge » au-dessus de l'arbre pour les flammes (pixels d'art), « budget_ms » de calcul par image de jeu, « seuils » des cinq tons ; puis lumière, chaleur, souche calcinée et braises où prendre le feu ; « noircir » : l'arbre s'assombrit à mesure qu'il brûle.",
+  "lueur": {
+    "note": "Lumière de tous les feux (critique du 24/12 : la nuit, le sol devenait jaune vif puis blanc). Un objet garde son rayon et sa force ; ici, ce qui vaut pour tous : couleur, energie (facteur), etale (facteur du rayon) et halo, du centre au bord ([part du rayon, force]). lune : près d'un feu, la lueur froide autour du personnage s'efface, pour ne pas s'y ajouter.",
+    "couleurs": ["feu_1", "feu_2"],
+    "couleur": "feu_lueur",
+    "energie": 1.05,
+    "etale": 1.3,
+    "halo": [[0.0, 0.6], [0.15, 0.56], [0.4, 0.38], [0.7, 0.13], [1.0, 0.0]]
+  },
   "plein_jour": {
     "note": "Lumière des feux selon la clarté du ciel (critique du 23/12 : à midi, l'herbe virait au jaune fluo). part : force de la lumière en plein jour ; part_orage : la même sous un ciel d'orage, dont l'assombrissement vaut « couvert_orage » (la pluie est entre les deux) ; clarte : clarté du ciel à cette heure (0 à 1) sous laquelle elle est entière (le soir, la nuit) et celle à partir de laquelle elle tombe à « part ».",
     "part": 0.25,

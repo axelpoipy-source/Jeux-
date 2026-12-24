@@ -173,12 +173,13 @@ func _braises() -> void:
 	for m in c.morceaux:
 		for k in 24 * 24:
 			var q: Vector2 = (Vector2(m) * 24.0 + Vector2(k % 24, k / 24)) * c.case_u
-			if rive == Vector2.INF and c.eau_a(q) != 0 and c.au_sec(q, 48.0) != Vector2.INF:
+			if rive == Vector2.INF and c.eau_a(q) != 0 and c.au_sec(q, 24.0) != Vector2.INF:      # un arbre a au plus le pied dans l'eau
 				rive = q
 	verifier(rive != Vector2.INF, "une rive près du départ")
 	var essence: String = D.objets.keys().filter(func(id): return D.objets[id].get("categorie", "") == "arbre")[0]
 	var arbre = c.placer_objet(essence, rive)
 	await process_frame
+	c.places.erase(arbre)      # un arbre de la carte, pas un bâtiment posé (qui finirait en cendres)
 	arbre.embraser(D.flammes["incendie_arbre"])
 	arbre._brule = 0.001
 	arbre._bruler(1.0)

@@ -14,7 +14,10 @@ var index_terrain: Dictionary = {} # id -> rang
 var _bruits: Dictionary = {}
 var _climats: Array = []           # biomes choisis par le climat, dans l'ordre d'essai
 var _ceinture: Dictionary = {}     # generation.json « ceinture_froide »
+var _marquees: Array = []          # generation.json « climat_des_plantes »
 var depart := Vector2.ZERO         # point de départ de la partie (aucun prédateur tout près)
+var niveau := -1.0                 # du dernier sommet_brut : l'eau au-dessus de la rive, voir _rivage
+var fond := 0.0                    # et la profondeur de cette eau, 0 au bord, 1 au plus creux
 const CODES_EAU := {"": 0, "douce": 1, "mer": 2, "riviere": 3, "fleuve": 4}
 
 
@@ -33,6 +36,9 @@ func _init(g: int) -> void:
 	_ceinture = conf.get("ceinture_froide", {})
 	if int(_ceinture.get("depuis_version", 1)) > Etat.version_monde:
 		_ceinture = {}
+	var cp: Dictionary = conf.get("climat_des_plantes", {})
+	if int(cp.get("depuis_version", 1)) <= Etat.version_monde:
+		_marquees = cp.get("regles", [])
 	for k in terrains.size():
 		index_terrain[terrains[k]["id"]] = k
 	var b: Dictionary = conf.get("bruits", {})
@@ -181,7 +187,14 @@ func _morceau_interieur(cx: int, cy: int) -> Dictionary:
 	if cy == int(c["rang_morceau"]) and posmod(cx, int(c["pas_morceaux"])) == 0 and rang >= 0:
 		res.append({"id": str(c["porte"]["objet"]), "pos": porte(rang) + Vector2(0, 5), "cle": "porte%d" % rang})
 	return {"cx": cx, "cy": cy, "i0": cx * n_morceau - 1, "j0": cy * n_morceau - 1, "cote": cote, "terrains": ter,
-		"eau": eau, "rive": eau, "biomes": biomes, "objets": res}
+		"eau": eau, "rive": eau, "biomes": biomes, "objets": res, "niveau": _au_sec(cote * cote)}
+
+
+func _au_sec(taille: int) -> PackedFloat32Array:
+	var r := PackedFloat32Array()
+	r.resize(taille)
+	r.fill(-1.0)
+	return r
 
 
 ## Rang de la grotte dont le réseau est autour de la case de colonne i (sous terre), sinon -1.
@@ -227,6 +240,7 @@ func _morceau_sous_terre(cx: int, cy: int) -> Dictionary:
 	var biomes: Array = []
 	biomes.resize(cote * cote)
 	var res: Array = []
+	var cg_roche: String = Donnees.grottes.get("terrain_roche", "roche_grotte")
 	var pe := int(Donnees.grottes.get("reflets_par_cases", 8))
 	for dj in cote:
 		for di in cote:
@@ -237,13 +251,66 @@ func _morceau_sous_terre(cx: int, cy: int) -> Dictionary:
 			eau[k] = CODES_EAU[s[2]]
 			if eau[k] != 0 and di >= 1 and dj >= 1 and di <= n and dj <= n and posmod(hash([graine, "reflet", i0 + di, j0 + dj]), pe) == 0:
 				res.append({"id": "_reflet", "pos": Vector2(i0 + di, j0 + dj) * case_u, "cle": ""})
+	# les nappes d'eau : à mi-chemin du sol, et jusque sous la roche quand elles la touchent
+	var niveaux := _au_sec(cote * cote)
+	var fonds := PackedFloat32Array()
+	fonds.resize(cote * cote)
+	var roche: int = index_terrain[cg_roche]
+	for k in cote * cote:
+		if eau[k] != 0:
+			niveaux[k] = 1.0
+			fonds[k] = 0.45
+		elif ter[k] == roche:
+			for d in [-1, 1, -cote, cote]:
+				if k + d >= 0 and k + d < cote * cote and eau[k + d] != 0:
+					niveaux[k] = 0.6
 	var g := galerie(_rang_colonne(cx * n + n / 2))
 	if g != null:
 		for o in g.objets:
 			if floori(o["pos"].x / (case_u * n)) == cx and floori(o["pos"].y / (case_u * n)) == cy:
 				res.append(o)
 	return {"cx": cx, "cy": cy, "i0": i0, "j0": j0, "cote": cote, "terrains": ter, "eau": eau,
-		"rive": rive, "biomes": biomes, "objets": res}
+		"rive": rive, "biomes": biomes, "objets": res, "niveau": niveaux, "fond": fonds, "lit": _lit(ter, eau, biomes, cote)}
+
+
+## Ce poisson est-il dans l'eau de tout son corps (mêmes points que objet_carte.dans_l_eau_entier) ? La rive
+## arrondie peut rogner la case d'un sommet dont un coin est à terre.
+func _tient_dans_l_eau(o: Dictionary, niveaux: PackedFloat32Array, i0: int, j0: int, cote: int) -> bool:
+	var t := FabriqueSprites.taille(Donnees.objets[o["id"]]["sprite"])
+	for c in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0, -1), Vector2.ZERO]:
+		var q: Vector2 = (o["pos"] + c * t) / case_u - Vector2(i0, j0)
+		var k := floori(q.y) * cote + floori(q.x)
+		var u := q.x - floorf(q.x)
+		if lerpf(lerpf(niveaux[k], niveaux[k + 1], u), lerpf(niveaux[k + cote], niveaux[k + cote + 1], u), q.y - floorf(q.y)) <= 0.0:
+			return false
+	return true
+
+
+## Terrain sous l'eau du bord : celui de la rive voisine se prolonge d'un sommet dans l'eau, pour que la
+## rive passe où elle veut entre les sommets (assets/shaders/eau.gdshader). Loin du bord, l'eau elle-même.
+func _lit(ter: PackedByteArray, eau: PackedByteArray, biomes: Array, cote: int) -> PackedByteArray:
+	var res := ter.duplicate()
+	for dj in range(1, cote - 1):
+		for di in range(1, cote - 1):
+			var k := dj * cote + di
+			if eau[k] == 0:
+				continue
+			var t := 255
+			for d in [-1, 1, -cote, cote, -cote - 1, -cote + 1, cote - 1, cote + 1]:
+				var v: int = k + d
+				if eau[v] != 0 or terrains[ter[v]].has("parois"):
+					continue
+				var tv: int = ter[v]
+				if biomes[v] != "montagne" and not sous_terre_biome(biomes[v]):
+					tv = index_terrain[conf["cote"]["terrain"] if eau[k] == 2 or biomes[v] == conf["cote"]["id"] else biome_def(biomes[v]).get("rive", "sable")]
+				t = mini(t, tv)
+			if t != 255:
+				res[k] = t
+	return res
+
+
+func sous_terre_biome(b: String) -> bool:
+	return b == str(Donnees.grottes.get("biome", "grotte"))
 
 
 func _b(nom: String, x: float, y: float) -> float:
@@ -289,6 +356,8 @@ func code_wang(cle, i: int, j: int, part: float = 0.5) -> int:
 ## eau : "" (terre), "douce" (lac), "riviere" (petite rivière que l'on passe à gué), "fleuve"
 ## (grand fleuve, infranchissable à pied) ou "mer".
 func sommet_brut(i: int, j: int) -> Array:
+	niveau = -1.0
+	fond = 0.0
 	if j >= _j_interieurs:
 		return [index_terrain[Donnees.interieurs["terrain_sol"]], str(Donnees.interieurs["biome"]), ""]
 	if j >= _j_sous_terre:
@@ -300,6 +369,7 @@ func sommet_brut(i: int, j: int) -> Array:
 	var m := _b("melange", x, y) * float(bconf["melange"].get("amplitude", 0.1))
 	# l'altitude est étirée (le bruit fractal reste le plus souvent entre -0,6 et 0,6)
 	var a := _b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)) + m * 0.5
+	_rivage(x, y, a)
 	if a < float(alt["mer_profonde"]):
 		return [index_terrain["eau_profonde"], "mer", "mer"]
 	if a < float(alt["mer"]):
@@ -331,6 +401,33 @@ func sommet_brut(i: int, j: int) -> Array:
 	if a > float(alt["collines"]) and biome["id"] in ["plaine", "foret"]:
 		return [index_terrain[biome["terrain"]], conf["collines"]["id"], ""]
 	return [index_terrain[biome["terrain"]], biome["id"], ""]
+
+
+## Niveau de l'eau en un sommet d'altitude a : positif dans l'eau, négatif sur la terre, d'environ une
+## unité par case. Entre deux sommets, la rive passe où il s'annule : elle suit la courbe des bruits au
+## lieu des marches de la grille (critique du 24/12). Mêmes seuils que sommet_brut, donc même signe.
+func _rivage(x: float, y: float, a: float) -> void:
+	var c: Dictionary = conf["rivage"]
+	var alt: Dictionary = conf["altitudes"]
+	var mer := float(alt["mer"])
+	niveau = (mer - a) / float(c["pente_mer"])
+	fond = clampf((mer - a) / (mer - float(alt["mer_profonde"])), 0.0, 1.0)
+	var r: Dictionary = conf["bruits"]["riviere"]
+	var haut := float(r["altitude_max"])
+	var large := mer - 2.0 * float(c["pente_mer"])       # au-delà, la mer est pleine : inutile de chercher une embouchure
+	if a > large and a < haut + 0.1:
+		var bas := clampf((haut - a) / (haut - mer), 0.0, 1.0)
+		var debit := clampf(_b("debit", x, y) * 1.6 * 0.5 + 0.5, 0.0, 1.0)
+		var largeur := lerpf(float(r["largeur"]), float(r.get("largeur_max", r["largeur"])), bas * debit)
+		var v := absf(_b("riviere", x, y))
+		niveau = maxf(niveau, minf((largeur - v) / float(c["pente_riviere"]), (haut - a) / float(c["pente_mer"])))
+		fond = maxf(fond, clampf((largeur - v) / float(r.get("largeur_max", largeur)), 0.0, 1.0))
+	var collines := float(alt["collines"])
+	if a > large and a < collines + 0.1:
+		var l := _b("lac", x, y) - float(conf["bruits"]["lac"]["seuil"])
+		niveau = maxf(niveau, minf(l / float(c["pente_lac"]), (collines - a) / float(c["pente_mer"])))
+		fond = maxf(fond, clampf(l / float(c["creux_lac"]), 0.0, 1.0))
+	niveau = clampf(niveau, 0.06, 2.0) if niveau > 0.0 else clampf(niveau, -2.0, -0.06)
 
 
 ## Température d'un sommet, celle qui choisit le biome (même calcul que sommet_brut).
@@ -473,6 +570,10 @@ func morceau_etale(cx: int, cy: int) -> Dictionary:
 	ter.resize(cote * cote)
 	var eau := PackedByteArray()     # 0 terre, 1 lac, 2 mer, 3 rivière (gué)
 	eau.resize(cote * cote)
+	var niveaux := PackedFloat32Array()
+	niveaux.resize(cote * cote)
+	var fonds := PackedFloat32Array()
+	fonds.resize(cote * cote)
 	var biomes: Array = []
 	biomes.resize(cote * cote)
 	for dj in cote:
@@ -484,6 +585,8 @@ func morceau_etale(cx: int, cy: int) -> Dictionary:
 			ter[k] = s[0]
 			biomes[k] = s[1]
 			eau[k] = CODES_EAU[s[2]]
+			niveaux[k] = niveau
+			fonds[k] = fond
 	# berges : un sommet de terre voisin de l'eau prend le terrain de rive de son biome (sable sur
 	# la côte et dans les pays secs, boue ailleurs)
 	var rive := PackedByteArray()
@@ -508,8 +611,11 @@ func morceau_etale(cx: int, cy: int) -> Dictionary:
 					ter[k] = index_terrain[id_rive]
 				if mer and biomes[k] != "montagne":
 					biomes[k] = conf["cote"]["id"]
+	var objets: Array = await _peupler(cx, cy, i0, j0, cote, ter, eau, rive, biomes)
+	objets = objets.filter(func(o): return not Donnees.objets.get(o["id"], {}).has("aquatique") or _tient_dans_l_eau(o, niveaux, i0, j0, cote))
 	return {"cx": cx, "cy": cy, "i0": i0, "j0": j0, "cote": cote, "terrains": ter, "eau": eau,
-		"rive": rive, "biomes": biomes, "objets": await _peupler(cx, cy, i0, j0, cote, ter, eau, rive, biomes)}
+		"rive": rive, "biomes": biomes, "objets": objets,
+		"niveau": niveaux, "fond": fonds, "lit": _lit(ter, eau, biomes, cote)}
 
 
 # ------------------------------------------------------------------ peuplement
@@ -564,9 +670,9 @@ var _permis_cache := {}
 ## grès, basalte) tiré de la graine parmi ceux de son biome ; une roche d'une famille n'est posée
 ## que sur son socle (pas de granite au milieu de la craie), et le silex au sol ne se trouve que là
 ## où le socle en contient (craie, calcaire) ou parmi les galets des plages.
-func objets_permis(r: Dictionary, biome: String, socle := "", chaud := false) -> Array:
+func objets_permis(r: Dictionary, biome: String, socle := "", chaud := false, marquees := 0) -> Array:
 	var berge: bool = r.get("type", "sol") == "berge"
-	var cle := "%d|%s|%s|%s" % [int(r.get("_rang", -1)), biome, socle, chaud]
+	var cle := "%d|%s|%s|%s|%d" % [int(r.get("_rang", -1)), biome, socle, chaud, marquees]
 	if _permis_cache.has(cle):
 		return _permis_cache[cle]
 	var vb: Dictionary = conf.get("vegetation_biomes", {})
@@ -577,6 +683,9 @@ func objets_permis(r: Dictionary, biome: String, socle := "", chaud := false) ->
 	var exclus: Array = conf.get("vegetation_exclus", {}).get(biome, [])
 	if chaud:
 		exclus = exclus + conf["montagne_chaude"]["exclus"]
+	for k in _marquees.size():
+		if marquees & (1 << k):
+			exclus = exclus + _marquees[k]["especes"]
 	var geo: Dictionary = conf.get("geologie_carte", {})
 	var familles: Dictionary = geo.get("roches", {})
 	var silex: Dictionary = geo.get("silex", {})
@@ -608,6 +717,20 @@ func objets_permis(r: Dictionary, biome: String, socle := "", chaud := false) ->
 				res.append(o)
 				break
 	_permis_cache[cle] = res
+	return res
+
+
+## Règles de « climat_des_plantes » dont les espèces n'ont pas leur place au sommet (i, j) : un bit par règle.
+func plantes_deplacees(i: int, j: int) -> int:
+	if _marquees.is_empty():
+		return 0
+	var t := _temperature(i * case_u, j * case_u, altitude(i, j), 0.0)
+	var res := 0
+	for k in _marquees.size():
+		var r: Dictionary = _marquees[k]
+		if t < float(r.get("min", -INF)) or t > float(r.get("max", INF)) \
+				or Vector2(i, j).distance_to(depart / case_u) < float(r.get("loin_du_depart_cases", 0)):
+			res |= 1 << k
 	return res
 
 
@@ -678,6 +801,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 			var biome_zone: String = biomes[kc]
 			var chaud_zone := biome_zone in ["montagne", "collines"] and pays_chaud(i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2)
 			var socle_zone := socle_a(i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2, biome_zone)
+			var marquees := plantes_deplacees(i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2)
 			for r in regles():
 				if not (biome_zone in r.get("biomes", [])):
 					continue
@@ -686,7 +810,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 					continue
 				if rng.randf() > float(r.get("chance", 1.0)) * mult:
 					continue
-				var permis := objets_permis(r, biome_zone, socle_zone, chaud_zone)
+				var permis := objets_permis(r, biome_zone, socle_zone, chaud_zone, marquees)
 				if permis.is_empty():
 					continue
 				if r.get("predateurs", false) and not predateur_permis:

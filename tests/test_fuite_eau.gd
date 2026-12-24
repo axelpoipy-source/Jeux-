@@ -46,7 +46,7 @@ func _rives() -> Array:
 	for r in range(60, 1500, 30):
 		for k in 36:
 			var dir := Vector2.RIGHT.rotated(TAU * k / 36.0)
-			var b := c + dir * r
+			var b := (c + dir * r).round()      # à l'unité près, comme le jeu pose la bête
 			var h := b - dir * 36.0
 			if monde.eau_bloque(b + dir * 14.0) and monde.eau_bloque(b + dir * 40.0) and monde.libre(b, 3.0) and monde.libre(h, 4.0):
 				var loin := true

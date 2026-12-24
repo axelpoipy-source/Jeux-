@@ -65,9 +65,12 @@ func construire(graine: int) -> void:
 		# parois verticales (roche des grottes) : les morceaux qui pendent sous le bord du terrain, le
 		# plus bas d'abord, sous le dessus de la roche
 		var pr: Array = t.get("parois", [])
+		if not pr.is_empty() and _eaux == null:
+			_creer_eaux()      # l'eau couvre les sols mais passe sous la roche des grottes
 		for q in range(pr.size() - 1, -1, -1):
 			_parois.append({"calque": _calque_sol(_jeu_de_tuiles(pr[q])), "plus_bas": q, "terrain": k})
-		_calques.append(_calque_sol(_jeu_de_tuiles(t["tuiles"])))
+		var tapis := float(t.get("tapis_neige", 0.0))
+		_calques.append(_calque_sol(_jeu_de_tuiles(t["tuiles"]), tapis))
 		# les nappes de ce terrain (taches d'un autre sol) passent juste au-dessus de lui, sous
 		# les terrains plus hauts
 		for nd in conf_nappes:
@@ -81,7 +84,7 @@ func construire(graine: int) -> void:
 			b.frequency = float(nd.get("frequence", 0.01))
 			b.fractal_type = FastNoiseLite.FRACTAL_FBM
 			b.fractal_octaves = 2
-			var nappe := {"calque": _calque_sol(_jeu_de_tuiles(nd["tuiles"])), "terrain": k,
+			var nappe := {"calque": _calque_sol(_jeu_de_tuiles(nd["tuiles"]), float(nd.get("tapis_neige", tapis))), "terrain": k,
 				"bruit": b, "seuil": float(nd.get("seuil", 0.3)), "climat": nd.get("climat", {}),
 				"au_sec": nd.get("loin_de_l_eau", false)}
 			if nd.has("comme"):
@@ -90,6 +93,8 @@ func construire(graine: int) -> void:
 			if nd["tuiles"] in nw.get("tuiles", []):
 				nappe["wang"] = float(nw.get("part", 0.5))           # planche PixelLab : rangée = code de Wang
 			_nappes.append(nappe)
+	if _eaux == null:
+		_creer_eaux()
 	if Souffle.trop():
 		await Souffle.pause()
 	await _construire_details()
@@ -119,9 +124,65 @@ func construire(graine: int) -> void:
 	sol_a_nu = _objet_virtuel("sol_a_nu")
 
 
+## L'eau : un seul nœud, un rectangle par morceau qui en a (assets/shaders/eau.gdshader, réglages
+## data/carte/generation.json « rivage »).
+var _eaux: Node2D = null
+var _mares: Dictionary = {}             # morceau -> son rectangle d'eau
+
+
+func _creer_eaux() -> void:
+	_eaux = Node2D.new()
+	_eaux.z_index = -10
+	add_child(_eaux)
+	var c: Dictionary = Donnees.carte["rivage"]
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/eau.gdshader")
+	for id in c["couleurs"]:
+		mat.set_shader_parameter(id, Donnees.couleur(str(c["couleurs"][id])))
+	mat.set_shader_parameter("case_u", case_u)
+	var b := FastNoiseLite.new()
+	b.seed = gen.graine & 0x7fffffff
+	b.frequency = 1.0 / 16.0
+	b.fractal_octaves = 2
+	mat.set_shader_parameter("bruit", ImageTexture.create_from_image(b.get_seamless_image(128, 128)))
+	_eaux.material = mat
+
+
+## Rouge : le niveau de l'eau (0,5 à la rive) ; vert : sa profondeur ; bleu : la mer.
+func _poser_eau(m: Vector2i, d: Dictionary) -> void:
+	_oter_eau(m)
+	var eau: PackedByteArray = d["eau"]
+	if not d.has("fond") or eau.count(0) == eau.size():
+		return
+	var cote: int = d["cote"]
+	var o := PackedByteArray()
+	o.resize(cote * cote * 3)
+	for k in cote * cote:
+		o[k * 3] = clampi(roundi(127.5 + d["niveau"][k] * 63.0), 0, 255)
+		o[k * 3 + 1] = roundi(d["fond"][k] * 255.0)
+		o[k * 3 + 2] = 255 if eau[k] == 2 else 0
+	var s := Sprite2D.new()
+	s.texture = ImageTexture.create_from_image(Image.create_from_data(cote, cote, false, Image.FORMAT_RGB8, o))
+	s.centered = false
+	s.region_enabled = true
+	s.region_rect = Rect2(1.5, 1.5, n, n)
+	s.scale = Vector2.ONE * case_u
+	s.position = Vector2(m * n) * case_u
+	s.use_parent_material = true
+	_eaux.add_child(s)
+	_mares[m] = s
+
+
+func _oter_eau(m: Vector2i) -> void:
+	if _mares.has(m):
+		_mares[m].queue_free()
+		_mares.erase(m)
+
+
 ## Un calque du sol, dessiné en résolution d'art (32 px) pour une case de 16 unités.
-func _calque_sol(ts: TileSet) -> TileMapLayer:
+func _calque_sol(ts: TileSet, tapis := 0.0) -> TileMapLayer:
 	var calque := TileMapLayer.new()
+	calque.set_meta("tapis", tapis)
 	calque.tile_set = ts
 	calque.scale = Vector2.ONE / Donnees.ECHELLE_ART
 	calque.z_index = -10
@@ -180,7 +241,7 @@ func _construire_details() -> void:
 			id_src += 1
 		if not choix.is_empty():
 			_choix_details[gen.index_terrain[id]] = {"densite": float(d.get("densite", 0.1)), "choix": choix}
-	_details = _calque_sol(ts)
+	_details = _calque_sol(ts, -1.0)
 
 
 ## Nappes du terrain t sur la case (gi, gj) : les coins couverts par t (ou par un terrain plus
@@ -414,6 +475,7 @@ func _charger(m: Vector2i, etale := false, pret := {}) -> void:
 	# cachés, finissent d'être détruits)
 	if not _a_effacer.is_empty():
 		_a_effacer = _a_effacer.filter(func(a): return a[0] != m or a[1] is Array)
+	_poser_eau(m, d)
 	if cycle != null:
 		e["chaud"] = _masque_morceau(d)
 		_masque_sale = true
@@ -447,7 +509,8 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 		return      # une habitation : la pièce a son propre dessin (scripts/piece.gd)
 	var d: Dictionary = e["donnees"]
 	var cote: int = d["cote"]
-	var ter: PackedByteArray = d["terrains"]
+	var ter: PackedByteArray = d["lit"]
+	var eau: PackedByteArray = d["eau"]
 	var rive: PackedByteArray = d["rive"]
 	var sommets: Dictionary = e["sommets"]
 	var sous_terre := gen.sous_terre(Vector2(0, (m.y * n + cj) * case_u))
@@ -458,8 +521,11 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 		var c := [ter[k], ter[k + 1], ter[k + cote], ter[k + cote + 1]]
 		var bas: int = c.min()
 		var rives := 0
+		var mouille := false
 		for b in 4:
-			if rive[k + (b & 1) + (b >> 1) * cote] != 0:
+			var kb := k + (b & 1) + (b >> 1) * cote
+			mouille = mouille or eau[kb] != 0
+			if rive[kb] != 0 or eau[kb] != 0:
 				rives |= 1 << b
 		var faits := {}
 		for t in c:
@@ -479,7 +545,7 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 			_poser_parois(gi, gj)
 		# un petit détail sur une part des cases pleines, tiré de la position et de la graine
 		var haut: int = c.max()
-		if bas == haut and _choix_details.has(haut) and not nus.has(Vector2i(gi, gj)):
+		if bas == haut and not mouille and _choix_details.has(haut) and not nus.has(Vector2i(gi, gj)):
 			var dd: Dictionary = _choix_details[haut]
 			var h := hash([gen.graine, gi, gj]) & 0x7fffffff
 			if float(h % 10000) / 10000.0 < dd["densite"]:
@@ -631,6 +697,7 @@ func _decharger(m: Vector2i) -> void:
 		_a_effacer.append([m, lot])
 	for cj in n:
 		_a_effacer.append([m, cj])
+	_oter_eau(m)
 	morceaux.erase(m)
 	_sol_du.erase(m)
 
@@ -675,7 +742,7 @@ func _creer(id: String, cle: String, pos: Vector2) -> Node2D:
 func brancher_cycle(c: Node) -> void:
 	cycle = c
 	for calque in _sol:
-		calque.material = c.materiau_saison
+		calque.material = c.materiau_sol(calque.get_meta("tapis"))
 	if _sentiers:
 		_sentiers.material = c.materiau_saison
 	for o in _tous():
@@ -689,7 +756,8 @@ func brancher_cycle(c: Node) -> void:
 func _teinter(o: Node) -> void:
 	if cycle == null or o.def.has("comportement") or o.def.has("aquatique") or o.sprite == null:
 		return
-	o.material = cycle.materiau_saison
+	var toits: Array = Donnees.saisons.get("neige", {}).get("toits", [])
+	o.material = cycle.materiau_toit() if str(o.def.get("categorie", "")) in toits or o.def["id"] in toits else cycle.materiau_saison
 	o.sprite.use_parent_material = true
 
 
@@ -863,13 +931,13 @@ func _maj_lieu() -> void:
 var _sommets_loin: Dictionary = {}      # sommets calculés hors des morceaux chargés
 
 
-## [rang du terrain, eau (0 terre, 1 lac, 2 mer, 3 rivière, 4 fleuve), biome] du sommet (i, j).
+## [rang du terrain, eau (0 terre, 1 lac, 2 mer, 3 rivière, 4 fleuve), biome, niveau de l'eau] du sommet (i, j).
 func sommet(i: int, j: int) -> Array:
 	var m := Vector2i(floori(float(i) / n), floori(float(j) / n))
 	if morceaux.has(m):
 		var d: Dictionary = morceaux[m]["donnees"]
 		var k: int = (j - d["j0"]) * int(d["cote"]) + (i - d["i0"])
-		return [d["terrains"][k], d["eau"][k], d["biomes"][k]]
+		return [d["terrains"][k], d["eau"][k], d["biomes"][k], d["niveau"][k]]
 	# hors des morceaux chargés (villageois restés au camp pendant que le meneur explore) : le calcul
 	# est lourd, on le garde
 	var c := Vector2i(i, j)
@@ -879,13 +947,15 @@ func sommet(i: int, j: int) -> Array:
 	if _sommets_loin.size() > 20000:
 		_sommets_loin.clear()
 	var s := gen.sommet_brut(i, j)
-	var res := [s[0], GenerateurCarte.CODES_EAU[s[2]], s[1]]
+	var res := [s[0], GenerateurCarte.CODES_EAU[s[2]], s[1], gen.niveau]
+	if s[2] != "" and res[3] <= 0.0:      # sous terre, l'eau n'a pas de courbe
+		res[3] = 1.0
 	_sommets_loin[c] = res
 	return res
 
 
-## Eau sous le point p : 0 terre, 1 lac, 2 mer, 3 rivière, 4 fleuve. Même raccord que les tuiles (lissé
-## entre les quatre coins de la case), à quelques pixels près.
+## Eau sous le point p : 0 terre, 1 lac, 2 mer, 3 rivière, 4 fleuve. Même rive que l'image
+## (assets/shaders/eau.gdshader) : où le niveau s'annule entre les quatre coins de la case, à un ou deux pixels près.
 func eau_a(p: Vector2) -> int:
 	var fx := p.x / case_u
 	var fy := p.y / case_u
@@ -893,15 +963,12 @@ func eau_a(p: Vector2) -> int:
 	var j := floori(fy)
 	var u := fx - i
 	var v := fy - j
-	u = u * u * (3 - 2 * u)
-	v = v * v * (3 - 2 * v)
 	var s00 := sommet(i, j)
 	var s10 := sommet(i + 1, j)
 	var s01 := sommet(i, j + 1)
 	var s11 := sommet(i + 1, j + 1)
-	var w := (1.0 if s00[1] else 0.0) * (1 - u) * (1 - v) + (1.0 if s10[1] else 0.0) * u * (1 - v) \
-		+ (1.0 if s01[1] else 0.0) * (1 - u) * v + (1.0 if s11[1] else 0.0) * u * v
-	if w <= 0.5:
+	if s00[1] + s10[1] + s01[1] + s11[1] == 0 \
+			or lerpf(lerpf(s00[3], s10[3], u), lerpf(s01[3], s11[3], u), v) <= 0.0:
 		return 0
 	var codes := [s00[1], s10[1], s01[1], s11[1]]
 	for c in [2, 1, 4, 3]:
@@ -926,6 +993,16 @@ func touche_l_eau(r: Rect2) -> bool:
 		for i in n.x + 1:
 			if eau_a(r.position + r.size * Vector2(float(i) / n.x, float(j) / n.y)) != 0:
 				return true
+	# la rive est une courbe : une pointe d'eau peut passer entre deux sondes, mais elle entre par le bord
+	var fin := Vector2i((r.size / 2.0).ceil()).max(Vector2i.ONE)
+	for i in fin.x + 1:
+		var x := r.position.x + r.size.x * i / fin.x
+		if eau_a(Vector2(x, r.position.y)) != 0 or eau_a(Vector2(x, r.end.y)) != 0:
+			return true
+	for j in fin.y + 1:
+		var y := r.position.y + r.size.y * j / fin.y
+		if eau_a(Vector2(r.position.x, y)) != 0 or eau_a(Vector2(r.end.x, y)) != 0:
+			return true
 	return false
 
 
@@ -942,7 +1019,7 @@ var a_voir: Node2D = null
 
 ## Le point sec le plus proche de p, à r au plus (p lui-même s'il est sec) ; Vector2.INF s'il n'y en a pas.
 func au_sec(p: Vector2, r: float) -> Vector2:
-	if eau_a(p) == 0:
+	if eau_a(p) == 0 and eau_a(p.round()) == 0:      # un objet se pose au pixel près
 		return p
 	var d := 6.0
 	while d <= r:
@@ -1011,6 +1088,11 @@ func neige_d_hiver(p: Vector2) -> bool:
 	return str(Etat.saison().get("id", "")) in tp.get("saisons_neige", []) \
 		and Etat.avancement_saison() >= float(tp.get("neige_tenue", 0.5)) \
 		and not gen.terrains[s[0]]["id"] in tp.get("sans_neige", []) and not _pays_chaud(s[2]) and not gen.sous_terre(p)
+
+
+## L'hiver cache-t-il ici les fleurs et les champignons (data/saisons.json « neige ») ?
+func fane_l_hiver(p: Vector2) -> bool:
+	return Etat.saison().get("neige", false) and not _pays_chaud(biome_a(p)) and not gen.sous_terre(p)
 
 
 ## Le sol de l'atelier quand on fabrique en p (data/ambiance, « atelier ») : la neige de l'hiver, sinon ce

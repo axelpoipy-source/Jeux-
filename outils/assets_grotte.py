@@ -34,28 +34,33 @@ TUILES = os.path.join(ct.SORTIE, "grotte")
 
 
 # ------------------------------------------------------------------ sols
+def _nuancer(img, rng, b, clair, sombre, seuil=0.5, part=0.42):
+    """Nuances fondues : le ton voisin gagne grain par grain là où le bruit monte ou descend. Des taches
+    pleines faisaient un camouflage où l'on ne voyait plus ce qui est posé (critique du 24/12)."""
+    grain = rng.random(b.shape)
+    img[grain < np.clip((b - seuil) * 0.3, 0, part)] = PAL[clair]
+    img[grain < np.clip((-b - seuil) * 0.3, 0, part)] = PAL[sombre]
+
+
 def tex_sol(rng):
     img = ct._toile("gris_3")
     b = ct._onde(rng, 2, 6)
-    img[b > 1.1] = PAL["pierre_1"]
-    img[b < -1.0] = PAL["roche_ombre"]
-    img[b < -1.9] = PAL["gris_2"]
-    for _ in range(46):                      # fissures
+    _nuancer(img, rng, b, "pierre_1", "roche_ombre")
+    for _ in range(26):                      # fissures
         x, y = rng.integers(0, ct.P, 2)
         for _k in range(int(rng.integers(5, 14))):
-            img[y % ct.P, x % ct.P] = PAL["gris_2"]
+            img[y % ct.P, x % ct.P] = PAL["roche_ombre"]
             x += 1
             y += int(rng.integers(-1, 2))
-    ct._cailloux(img, rng, 90, ["pierre_1", "gris_4"], (1, 4))
-    ct._semis(img, rng, "roche_ombre", 260)
+    ct._cailloux(img, rng, 40, ["pierre_1"], (1, 3))
+    ct._semis(img, rng, "roche_ombre", 200)
     return img
 
 
 def tex_argile(rng):
     img = ct._toile("terre_2")
     b = ct._onde(rng, 2, 6)
-    img[b > 0.7] = PAL["roche_ombre"]
-    img[b < -0.9] = PAL["terre_1"]
+    _nuancer(img, rng, b, "roche_ombre", "terre_1", 0.2)
     ct._semis(img, rng, "terre_1", 60)
     ct._cailloux(img, rng, 12, ["pierre_1"])
     return img
@@ -63,17 +68,16 @@ def tex_argile(rng):
 
 def tex_calcite(rng):
     """Gours : petits barrages de calcite en écailles."""
-    img = ct._toile("gris_4")
+    img = ct._toile("pierre_1")
+    _nuancer(img, rng, ct._onde(rng, 2, 5), "gris_4", "gris_3", 0.1, 0.5)
     r = np.sin(2 * math.pi * (4 * ct.YY) / ct.P + 2.2 * ct._onde(rng, 1, 3, 6))
-    img[r > 0.90] = PAL["gris_5"]
-    img[r < -0.94] = PAL["pierre_1"]
-    ct._semis(img, rng, "gris_5", 40)
+    img[(r > 0.985) & (rng.random(r.shape) < 0.6)] = PAL["gris_4"]
     return img
 
 
 def tex_gravats(rng):
     img = ct._toile("roche_ombre")
-    ct._cailloux(img, rng, 170, ["pierre_1", "gris_4", "gris_3", "pierre_2"], (1, 5))
+    ct._cailloux(img, rng, 150, ["pierre_1", "gris_3", "gris_3"], (1, 5))
     return img
 
 
