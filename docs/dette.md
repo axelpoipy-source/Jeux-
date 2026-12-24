@@ -517,7 +517,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Caravanes (24/12)
 
 - Les marchands du monde vivant (ânes qui vont d'un village à l'autre) passent encore les gués à pied : la règle du pont vaut pour les caravanes envoyées ou reçues par la cité.
-- Chars, bélier et icônes sont dessinés par code (`outils/assets_caravanes.py`), à refaire avec PixelLab. Les brigands portent les mêmes habits que la tribu.
+- Chars, bélier et icônes sont dessinés par code (`outils/assets_caravanes.py`), à refaire avec PixelLab.
 - Aucun son (roues, sabots) : à proposer à Axel.
 - Prix, danger et vitesse réglés par calcul, pas par une vraie partie.
 - Un voisin sur une île ou derrière une eau de plus de 30 m reste hors de portée par la terre : ce sera l'affaire des navires.

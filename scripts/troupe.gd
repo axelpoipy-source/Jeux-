@@ -174,8 +174,9 @@ class Soldat extends Node2D:
 		var var_ := int(Apparence.silhouette(p["silhouette"])["variante"])
 		var tenues: Dictionary = Donnees.population["variantes"][var_]["tenues"]
 		var tenue: String = "vetement_chaud" if Etat.saison().get("id", "") == "hiver" else "vetement_leger"
-		_decl = tenues.get(tenue, tenues[""])
-		var cle := "%d:%s" % [var_, tenue]
+		var epoque := TenuesEpoque.actuelle() if int(v["blason"]) >= 0 else ""      # les brigands n'ont que des peaux
+		_decl = TenuesEpoque.choisir(tenues, tenue, epoque)
+		var cle := str(_decl["feuille"])
 		sprite = FabriqueSprites.creer(_decl)
 		if _corps.has(cle):
 			sprite.sprite_frames = _corps[cle]
@@ -183,7 +184,7 @@ class Soldat extends Node2D:
 			_corps[cle] = sprite.sprite_frames
 		_sources = FabriqueSprites.sources(_decl)
 		_offset = sprite.offset
-		sprite.material = Apparence.materiau(var_, p)
+		sprite.material = Apparence.materiau(var_, p, epoque)
 		var m: Dictionary = _decl["animations"].get("marche", {})
 		_cadence = float(m.get("pas_px", 20)) * float(m.get("fps", 10)) / maxf(1.0, float(m.get("frames", 8)))
 		add_child(sprite)
