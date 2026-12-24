@@ -1179,7 +1179,7 @@ func _vivre(delta: float) -> void:
 		# à 0,5 deux ou trois couronnes l'une sur l'autre cachaient encore tout le personnage)
 		var tr: Dictionary = Donnees.carte.get("translucide", {})
 		var cache := false
-		if h.position.y < position.y - 2 and _peut_cacher():
+		if h.position.y < position.y - 2 and _peut_cacher() and def.get("cloture", {}).get("role", "") != "porte":      # une porte s'ouvre
 			# tête, corps ou pieds derrière lui : il suffit qu'un seul soit caché
 			var r := rect_clic()
 			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)))

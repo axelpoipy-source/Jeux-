@@ -210,10 +210,30 @@ func _essais() -> void:
 	print("   bois %d, plans %d, héros %s vers %s" % [etat.quantite("bois"), en.plans.size(), h.position - ici, h.cible_objet])
 	verifier(en.murs.size() >= 4, "il enchaîne les sections tout seul (%d)" % en.murs.size())
 
+	verifier(carte.vers_dict()["places"].filter(func(e): return e["id"] in ["pieux", "porte_pieux"]).size() == en.murs.size(), "la palissade est sauvegardée")
+
+	# --- mode créatif : le tour se trace pareil, et se plante d'un coup
+	tr.lacher()
+	h.annuler()
+	for o in carte.autour(ici, 400.0):
+		if o.def.has("cloture") or not o.chantier.is_empty():
+			carte.retirer_objet(o)
+	en.a_jour()
+	etat.creatif = true
+	_partie.commencer_placement(load("res://scripts/creatif.gd").a_poser(["pieux"]))
+	verifier(tr.actif and tr._etat == "fermee", "en créatif aussi, la palissade se trace")
+	var nc: int = tr.neuf.size()
+	tr.valider()
+	await _attendre(2.5)
+	verifier(en.plans.is_empty() and en.murs.size() == nc and en.fermee, "en créatif, le tour est planté d'un coup (%d sur %d)" % [en.murs.size(), nc])
+	verifier(not m.possible(), "en créatif, aucune bête ne vient voler")
+	etat.creatif = false
+	for k in en.murs.keys():
+		carte.retirer_objet(en.murs[k]["o"])
+	en.a_jour()
+
 	# --- une partie d'avant
 	var vieux: Array = E.renouer([{"id": "palissade", "x": 103.0, "y": 57.0, "etat": {}}, {"id": "feu_tribu", "x": 0.0, "y": 0.0, "etat": {}}])
 	verifier(vieux.size() == 4 and vieux.filter(func(e): return e["id"] == "pieux").size() == 3, "l'ancienne palissade devient trois sections raccordées")
-	var d: Dictionary = carte.vers_dict()
-	verifier(d["places"].any(func(e): return e["id"] == "pieux"), "la palissade est sauvegardée")
 	print("%d échec(s)" % _echecs)
 	quit(1 if _echecs > 0 else 0)
