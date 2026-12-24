@@ -61,7 +61,7 @@
       "pois_sauvage": 0.06, "pois_chiche_sauvage": 0.06, "vesce": 0.05, "lentille": 0.08, "pois": 0.09, "legumineuses": 0.06, "carotte_sauvage": 0.04,
       "ail_des_ours": 0.03, "oignon_sauvage": 0.05, "asperge_sauvage": 0.05, "ortie": 0.05, "chou_sauvage": 0.5, "bette_maritime": 0.2, "racine_massette": 0.3,
       "macre": 0.1, "igname_sauvage": 1.5, "melon_tsamma": 1.2, "oxyrie": 0.03, "legumes": 0.15, "champignons": 0.05, "farine": 0.2,
-      "galette": 0.15, "bouillie": 0.4, "soupe": 0.5, "tisane": 0.25, "viande_crue": 0.5, "viande_cuite": 0.35, "viande_sechee": 0.15,
+      "galette": 0.15, "bouillie": 0.4, "soupe": 0.5, "lait": 0.5, "tisane": 0.25, "viande_crue": 0.5, "viande_cuite": 0.35, "viande_sechee": 0.15,
       "poisson_cru": 0.4, "poisson_grille": 0.3, "poisson_fume": 0.25, "cape_fourrure": 3, "vetement_chaud": 3, "vetement_leger": 0.8, "collier": 0.05,
       "biface": 0.5, "racloir": 0.08, "epieu": 1.5, "baton_fouir": 1.8, "lance": 1.2, "torche": 0.6, "lampe_graisse": 0.6, "panier": 0.7,
       "arc": 0.7, "fleche": 0.03, "propulseur": 0.2, "filet": 1.5, "hamecon": 0.01, "faucille": 0.3, "hache_polie": 1, "harpon": 0.7,

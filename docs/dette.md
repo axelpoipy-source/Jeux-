@@ -88,7 +88,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les gestes des villageois reprennent l'animation de leur feuille de profil (pas de geste dédié au bâtir, au tannage, au tissage).
 - Vivres périssables : un quart se perd chaque nuit, seulement une fois le feu de la tribu allumé. La viande cuite et le poisson grillé ne se gâtent pas encore.
 - Bâtiments dessinés par procédé (`outils/assets_camp.py`), une seule image chacun (le foyer de pierres a 3 images de flammes) ; pas d'intérieur où entrer, pas de version décorative désaturée.
-- Le champ produit à chaque geste en saison chaude, sans semis ni récolte distincts ; l'enclos ne montre pas de bêtes qui bougent.
+- Le champ produit à chaque geste en saison chaude, sans semis ni récolte distincts .
 - Le sanctuaire (âge du bronze) attend que l'Antiquité soit ouverte ; le four de fondeur donne du cuivre mais rien ne s'en sert encore.
 - Le placement refuse tout chevauchement de dessins avec un bâtiment, un arbre ou un rocher : en forêt dense, il faut chercher une clairière (pas encore d'abattage automatique pour faire place).
 - Assises des bâtiments (sol tassé, touffes au pied des murs, sentiers vers le feu, `generation.json` « assises ») : dessins par procédé (`outils/assets_assises_carte.py`), pas PixelLab. L'assise suit le terrain de la case au centre du bâtiment (pas de plaque à cheval sur deux terrains) ; elle disparaît avec le bâtiment au lieu de laisser une aire abandonnée ; les sentiers relient chaque bâtiment au feu le plus proche en courbe douce, sans contourner les autres bâtiments ni les arbres (ils passent dessous, au ras du sol).
@@ -365,10 +365,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La troisième étape (gouverner sans personnage, titres, héritiers, expéditions) n'est pas faite.
 - À plusieurs, un invité voit la cité de l'hôte et peut y tracer, retirer et régler les métiers ; mais ses passants ne sont pas les mêmes que chez l'hôte, et seul l'hôte gouverne (décrets, expéditions, succession) : l'invité garde son personnage.
 - Les saisons ne changent pas la récolte des champs de la cité (moyenne sur l'année), sauf pendant un hiver dur.
+- Les cours, étals et devantures de la cité sont un décor : on ne les touche pas. Les quartiers tracés avant le 24/12 restent en rangées droites tant qu'on ne les retrace pas.
 - Les artisans de la cité ne font que des briques ; l'atelier dessiné (four, métier à tisser, aire de taille) ne change rien à ce qu'ils produisent.
 - Les matières de la cité sont à part de la réserve de la tribu : le joueur ne peut pas y puiser à pied.
 - Les maisons de la cité n'abritent pas le personnage du froid et n'ouvrent aucune fenêtre ; les bêtes traversent encore les champs.
 - Les passants suivent leurs rues ; pour changer de quartier ils passent tout droit et peuvent frôler une maison ou un arbre.
+- Une route ne passe pas l'eau profonde : pas encore de pont. Un gué se franchit, sans dalles dessinées dans l'eau.
+- Une maison au sud de sa rue lui tourne le dos (un seul côté dessiné) : ses habitants sortent au bord de la rue.
+- Seuls les marchands de la route s'arrêtent pour échanger ; relier un village ne change pas encore ses prix.
 - Rythme (croissance, récoltes, coûts, règne) mesuré par le joueur automatique (8 parties, 24/12, `docs/gestion-cite.md`), pas encore par une personne. Le bas fourneau, exigé par l'alphabet, demande du cuir, donc de la chasse : qui ne chasse pas laisse sa cité à 800 habitants.
 - Gouverner (troisième étape) : les expéditions ne se voient pas partir ni rentrer, une phrase le dit ; leur butin est tiré de la graine, pas des filons de la carte.
 - Gouverner : les matières de la cité et celles de la tribu restent séparées, l'atelier ne se sert que des secondes.
@@ -459,3 +463,22 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les habitations restent resserrées par rapport à la réalité (une maison de 6 m en ferait 108 de large) : sans cela, trois maisons rempliraient l'écran d'un téléphone.
 - Dans une partie déjà commencée, les bâtiments grandissent sur place : deux maisons posées très près peuvent se toucher.
 - L'écart entre les maisons de la cité doit suivre la taille des dessins (branche claude/project-thread-1sye70, à fusionner avant celle-ci) ; les quartiers déjà bâtis gardent leur écart et se serrent.
+
+## Élevage (24/12)
+
+- La confiance d'une bête sauvage à demi apprivoisée s'oublie quand son morceau de carte se décharge.
+- Ni moutons, ni poules, ni chevaux : aucun dessin sauvage de départ, et le crédit de dessin est épuisé.
+- Les petits sont tirés des adultes (réduits, sans cornes, robe claire), pas dessinés à part.
+- L'enclos des tribus voisines reste l'ancien bloc tout fait (objet « enclos »), que le joueur ne peut plus bâtir.
+- L'herbe d'un enclos se compte à sa surface : ni usure du pré, ni différence entre herbe et sable.
+
+## Palissade (24/12)
+
+- Les passants de la cité ne tiennent pas compte des murs : si une rue n'arrive pas à une porte, ils traversent les pieux.
+- Les marchands attendent devant la porte d'une palissade fermée (`enceinte.devant_les_portes`), et la route y mène. Une caravane déjà installée au camp quand le tour se ferme finit sa journée dedans.
+- La bête affamée ne se montre que chez l'hôte ; un invité ne la voit pas, il lit seulement ce qu'elle a pris. Les bêtes qui volent (loup, hyène) reprennent les dessins existants et n'ont pas de son à elles.
+- Rien ne se plante dans l'eau, gué compris (Axel, 24/12) : une rivière qu'on passe à pied et qui traverse le camp empêche de fermer le tour. L'eau profonde, elle, ferme l'enceinte.
+- Une palissade ne s'use pas, ne brûle pas et ne s'escalade pas ; aucun humain ne l'attaque encore.
+- Chaque section est un objet de la carte : un tour compte 30 à 60 sections, plusieurs milliers ralentiraient le jeu.
+- Le tour proposé suit les bâtiments du camp ; quand la cité grandit au-delà, le joueur retrace lui-même un tour plus large.
+- Une ancienne palissade d'avant le 24/12 devient trois sections raccordées, à la même place.

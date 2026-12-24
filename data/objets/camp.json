@@ -930,16 +930,17 @@
       "duree_usage": 5.0
     },
     {
-      "id": "palissade",
+      "id": "pieux",
       "nom": "palissade",
-      "role": "Des pieux tout autour : la tribu dort tranquille et se porte mieux.",
-      "plan": "jeu",
-      "categorie": "camp",
+      "role": "Fermée tout autour, elle arrête les bêtes : ta tribu et ta réserve sont à l'abri.",
+      "plan": "fond",
+      "categorie": "cloture",
+      "sans_ombre": true,
       "sprite": {
-        "feuille": "sprites/camp/palissade_pl.png",
+        "feuille": "sprites/camp/pieux.png",
         "cadre": [
-          64,
-          62
+          44,
+          52
         ],
         "animations": {
           "statique": {
@@ -949,14 +950,92 @@
           }
         }
       },
-      "portee_action_px": 6,
-      "camp": {
-        "bonus_etat_jour": 1
+      "cloture": {
+        "famille": "pieux",
+        "role": "section"
       },
-      "action": "examiner",
-      "libelle_action": "Regarder",
-      "duree_usage": 0.6,
-      "description": "Derrière la palissade, la tribu dort tranquille."
+      "camp": {}
+    },
+    {
+      "id": "porte_pieux",
+      "nom": "porte de la palissade",
+      "role": "Elle s'ouvre devant les tiens et reste fermée devant les bêtes.",
+      "plan": "fond",
+      "categorie": "cloture",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/camp/porte_pieux.png",
+        "cadre": [
+          50,
+          60
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "cloture": {
+        "famille": "pieux",
+        "role": "porte"
+      },
+      "camp": {}
+    },
+    {
+      "id": "barriere",
+      "nom": "barrière",
+      "role": "Fermée tout autour, elle garde les bêtes apprivoisées : elles y mangent, y ont des petits.",
+      "plan": "jeu",
+      "categorie": "cloture",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/camp/barriere.png",
+        "cadre": [
+          44,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "cloture": {
+        "famille": "barriere",
+        "role": "section"
+      },
+      "camp": {}
+    },
+    {
+      "id": "porte_barriere",
+      "nom": "portillon",
+      "role": "Il s'ouvre devant toi et la bête que tu mènes, jamais devant une bête seule.",
+      "plan": "jeu",
+      "categorie": "cloture",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/camp/porte_barriere.png",
+        "cadre": [
+          50,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "cloture": {
+        "famille": "barriere",
+        "role": "porte"
+      },
+      "camp": {}
     },
     {
       "id": "menhir",

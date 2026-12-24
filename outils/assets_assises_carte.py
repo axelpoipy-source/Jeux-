@@ -35,7 +35,8 @@ def rgb(c):
     return P[c] if isinstance(c, str) else tuple(c) + (255,)
 
 
-# sol : tons du sol tassé, du plus sombre au plus clair ; bord : herbe couchée ou sol du terrain
+# sol : tons du sol tassé, du plus sombre au plus clair, assez clairs pour ne jamais passer pour une ombre
+# (Axel, 24/12) ; bord : herbe couchée ou sol du terrain
 # qui reprend ; miettes : brindilles, paille, feuilles ; cailloux ; touffe : ce qui pousse au pied.
 TERRAINS = {
     "herbe": {"sol": ["terre_2", "terre_3", "terre_4"], "bord": ["vegetation_3", "vegetation_4", "vegetation_5"],
@@ -44,13 +45,13 @@ TERRAINS = {
     "steppe": {"sol": ["terre_3", "sable_1", "terre_4"], "bord": ["sable_2", "sable_1", "sable_3"],
                "miettes": ["vegetation_5", "terre_2", "sable_3"], "cailloux": ["gris_4", "pierre_2", "terre_2"],
                "touffe": "herbe", "touffe_tons": ["sable_1", "terre_4", "vegetation_5", "sable_3"]},
-    "foret": {"sol": ["brun_2", "terre_1", "terre_2"], "bord": ["vegetation_1", "vegetation_2", "brun_2"],
+    "foret": {"sol": ["terre_2", "terre_3", "terre_4"], "bord": ["vegetation_1", "vegetation_2", "brun_2"],
               "miettes": ["roux_3", "roux_4", "terre_3"], "cailloux": ["gris_3", "pierre_1", "gris_4"],
               "touffe": "fougere", "touffe_tons": ["vegetation_0", "vegetation_1", "vegetation_2", "vegetation_3"]},
-    "marais": {"sol": ["brun_2", "terre_1", "terre_2"], "bord": ["lointain_3", "vegetation_2", "aiguille_2"],
+    "marais": {"sol": ["terre_2", "terre_3", "terre_4"], "bord": ["lointain_3", "vegetation_2", "aiguille_2"],
                "miettes": ["eau_1", "vegetation_3", "terre_2"], "cailloux": ["gris_3", "pierre_1", "roche_ombre"],
                "touffe": "roseau", "touffe_tons": ["aiguille_1", "aiguille_2", "vegetation_3", "vegetation_4"]},
-    "toundra": {"sol": ["gris_3", "pierre_1", "gris_4"], "bord": ["gris_4", "gris_5", "pierre_2"],
+    "toundra": {"sol": ["pierre_1", "gris_4", "gris_5"], "bord": ["gris_4", "gris_5", "pierre_2"],
                 "miettes": ["terre_3", "gris_5", "vegetation_3"], "cailloux": ["gris_2", "gris_4", "pierre_2"],
                 "touffe": "lichen", "touffe_tons": ["gris_3", "gris_5", "vegetation_3", "vegetation_4"]},
     "sable": {"sol": ["terre_3", "sable_1", "terre_4"], "bord": ["sable_2", "sable_3", "sable_1"],
@@ -59,7 +60,7 @@ TERRAINS = {
     "rive": {"sol": ["terre_2", "terre_3", "terre_4"], "bord": ["terre_4", "vegetation_4", "vegetation_3"],
              "miettes": ["sable_2", "terre_1", "vegetation_4"], "cailloux": ["gris_4", "pierre_2", "gris_3"],
              "touffe": "herbe", "touffe_tons": ["vegetation_2", "vegetation_3", "vegetation_4", "vegetation_5"]},
-    "roche": {"sol": ["roche_ombre", "gris_3", "gris_4"], "bord": ["gris_4", "gris_5", "pierre_2"],
+    "roche": {"sol": ["pierre_1", "gris_4", "gris_5"], "bord": ["gris_4", "gris_5", "pierre_2"],
               "miettes": ["terre_2", "gris_5", "pierre_1"], "cailloux": ["gris_2", "gris_5", "pierre_2"],
               "touffe": "cailloux", "touffe_tons": ["roche_ombre", "gris_3", "gris_4", "gris_5"]},
     "neige": {"sol": ["pierre_2", "neige_ombre", "ciel_4"], "bord": ["neige_ombre", "gris_5", "ciel_4"],

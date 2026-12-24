@@ -1,0 +1,1062 @@
+{
+  "note": "Bêtes d'élevage (Axel, 24/12). Le bloc « elevage » : ancêtre sauvage (« de »), noms, lait par jour, butin, dessins des petits et des robes. Les blocs « sprite », « sprite_petit », « robes » sont écrits par outils/assets_elevage.py.",
+  "objets": [
+    {
+      "id": "chevre",
+      "nom": "chèvre",
+      "plan": "jeu",
+      "categorie": "betail",
+      "sprite": {
+        "feuille": "sprites/elevage/chevre_blanche.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 9,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 9,
+            "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/elevage/chevre_blanche_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/elevage/chevre_blanche_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 12,
+        "pause_s": [
+          2.5,
+          8.0
+        ]
+      },
+      "action": "soigner",
+      "libelle_action": "S'occuper de la bête",
+      "duree_usage": 2.0,
+      "portee_action_px": 14,
+      "elevage": {
+        "de": "bouquetin",
+        "nom_sauvage": "bouquetin apprivoisé",
+        "nom_petit": "chevreau",
+        "butin": {
+          "viande_crue": 4,
+          "peau": 1,
+          "os": 1
+        },
+        "lait": {
+          "lait": 2
+        },
+        "robes": [
+          {
+            "feuille": "sprites/elevage/chevre_blanche.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/chevre_blanche_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/chevre_blanche_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/chevre_rousse.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/chevre_rousse_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/chevre_rousse_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "sprite_petit": {
+          "feuille": "sprites/elevage/chevre_petit_blanche.png",
+          "cadre": [
+            24,
+            24
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 8,
+              "fps": 4
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 9,
+              "fps": 10
+            },
+            "fuite": {
+              "ligne": 2,
+              "frames": 9,
+              "fps": 14
+            }
+          },
+          "directions": {
+            "face": {
+              "feuille": "sprites/elevage/chevre_petit_blanche_face.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 1,
+                  "fps": 4
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "fuite": {
+                  "ligne": 2,
+                  "frames": 9,
+                  "fps": 14
+                }
+              }
+            },
+            "dos": {
+              "feuille": "sprites/elevage/chevre_petit_blanche_dos.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 1,
+                  "fps": 4
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "fuite": {
+                  "ligne": 2,
+                  "frames": 9,
+                  "fps": 14
+                }
+              }
+            }
+          }
+        },
+        "robes_petit": [
+          {
+            "feuille": "sprites/elevage/chevre_petit_blanche.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/chevre_petit_blanche_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/chevre_petit_blanche_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/chevre_petit_rousse.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/chevre_petit_rousse_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/chevre_petit_rousse_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 1,
+        "disparait": true
+      },
+      "evenement": "bete_traite",
+      "priorite_action": -1
+    },
+    {
+      "id": "cochon",
+      "nom": "cochon",
+      "plan": "jeu",
+      "categorie": "betail",
+      "sprite": {
+        "feuille": "sprites/elevage/cochon_rose.png",
+        "cadre": [
+          26,
+          26
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 9,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 9,
+            "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/elevage/cochon_rose_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/elevage/cochon_rose_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 11,
+        "pause_s": [
+          2.5,
+          8.0
+        ]
+      },
+      "action": "soigner",
+      "libelle_action": "S'occuper de la bête",
+      "duree_usage": 2.0,
+      "portee_action_px": 14,
+      "elevage": {
+        "de": "sanglier",
+        "nom_sauvage": "sanglier apprivoisé",
+        "nom_petit": "porcelet",
+        "butin": {
+          "viande_crue": 7,
+          "peau": 1,
+          "graisse": 3,
+          "os": 1
+        },
+        "robes": [
+          {
+            "feuille": "sprites/elevage/cochon_rose.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/cochon_rose_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/cochon_rose_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/cochon_tachete.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/cochon_tachete_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/cochon_tachete_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "sprite_petit": {
+          "feuille": "sprites/elevage/cochon_petit_rose.png",
+          "cadre": [
+            14,
+            14
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 8,
+              "fps": 4
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 9,
+              "fps": 10
+            },
+            "fuite": {
+              "ligne": 2,
+              "frames": 9,
+              "fps": 14
+            }
+          },
+          "directions": {
+            "face": {
+              "feuille": "sprites/elevage/cochon_petit_rose_face.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 1,
+                  "fps": 4
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "fuite": {
+                  "ligne": 2,
+                  "frames": 9,
+                  "fps": 14
+                }
+              }
+            },
+            "dos": {
+              "feuille": "sprites/elevage/cochon_petit_rose_dos.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 1,
+                  "fps": 4
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "fuite": {
+                  "ligne": 2,
+                  "frames": 9,
+                  "fps": 14
+                }
+              }
+            }
+          }
+        },
+        "robes_petit": [
+          {
+            "feuille": "sprites/elevage/cochon_petit_rose.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/cochon_petit_rose_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/cochon_petit_rose_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/cochon_petit_tachete.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/cochon_petit_tachete_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/cochon_petit_tachete_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 1,
+        "disparait": true
+      },
+      "priorite_action": -1
+    },
+    {
+      "id": "vache",
+      "nom": "vache",
+      "plan": "jeu",
+      "categorie": "betail",
+      "sprite": {
+        "feuille": "sprites/elevage/vache_rousse.png",
+        "cadre": [
+          54,
+          54
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 9,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 9,
+            "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/elevage/vache_rousse_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/elevage/vache_rousse_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 8,
+        "pause_s": [
+          2.5,
+          8.0
+        ]
+      },
+      "action": "soigner",
+      "libelle_action": "S'occuper de la bête",
+      "duree_usage": 2.0,
+      "portee_action_px": 14,
+      "elevage": {
+        "de": "aurochs",
+        "nom_sauvage": "aurochs apprivoisé",
+        "nom_petit": "veau",
+        "butin": {
+          "viande_crue": 16,
+          "peau": 2,
+          "graisse": 3,
+          "os": 3
+        },
+        "lait": {
+          "lait": 4
+        },
+        "robes": [
+          {
+            "feuille": "sprites/elevage/vache_rousse.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/vache_rousse_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/vache_rousse_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/vache_claire.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/vache_claire_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/vache_claire_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "sprite_petit": {
+          "feuille": "sprites/elevage/vache_petit_rousse.png",
+          "cadre": [
+            32,
+            32
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 8,
+              "fps": 4
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 9,
+              "fps": 10
+            },
+            "fuite": {
+              "ligne": 2,
+              "frames": 9,
+              "fps": 14
+            }
+          },
+          "directions": {
+            "face": {
+              "feuille": "sprites/elevage/vache_petit_rousse_face.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 1,
+                  "fps": 4
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "fuite": {
+                  "ligne": 2,
+                  "frames": 9,
+                  "fps": 14
+                }
+              }
+            },
+            "dos": {
+              "feuille": "sprites/elevage/vache_petit_rousse_dos.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 1,
+                  "fps": 4
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "fuite": {
+                  "ligne": 2,
+                  "frames": 9,
+                  "fps": 14
+                }
+              }
+            }
+          }
+        },
+        "robes_petit": [
+          {
+            "feuille": "sprites/elevage/vache_petit_rousse.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/vache_petit_rousse_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/vache_petit_rousse_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/vache_petit_claire.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/vache_petit_claire_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/vache_petit_claire_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 1,
+        "disparait": true
+      },
+      "evenement": "bete_traite",
+      "priorite_action": -1
+    }
+  ]
+}
