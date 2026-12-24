@@ -2,6 +2,42 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-24t",
+      "date": "24 décembre, après-midi (3)",
+      "notes": [
+        {
+          "icone": "ui/voisins/soldat.png",
+          "texte": "Caserne et grands bâtiments trouvent tout de suite une place libre, sans figer le jeu."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Passe derrière un bâtiment : il reste visible, et toi aussi."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24s",
+      "date": "24 décembre, après-midi (3)",
+      "notes": [
+        {
+          "icone": "ui/ressources/houe.png",
+          "texte": "Fabrique une houe : tu bêches la terre toi-même et ton champ prend la forme que tu traces."
+        },
+        {
+          "icone": "ui/ressources/ble_amidonnier.png",
+          "texte": "Sème le grain de ton sac dans la terre ouverte : blé, orge, avoine, lentilles, pois…"
+        },
+        {
+          "icone": "ui/ressources/faucille.png",
+          "texte": "Tes champs verdissent, blondissent, puis se moissonnent, plus vite à la faucille."
+        },
+        {
+          "icone": "ui/ressources/orge.png",
+          "texte": "Tes villageois moissonnent et ressèment ; tes anciens champs sont devenus des parcelles."
+        }
+      ]
+    },
+    {
       "id": "2026-12-24r",
       "date": "24 décembre, après-midi (2)",
       "notes": [
