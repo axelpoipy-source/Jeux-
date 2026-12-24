@@ -805,6 +805,8 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		Etat.ajouter(recolte)
 	Etat.essayer("fait:" + ("chasser" if abattue else str(def.get("action", ""))))
 	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
+	if str(def.get("action", "")) == "boire" and float(def.get("effet_besoins", {}).get("eau", 0)) > 0.0:
+		Etat.remplir_gourde(acteur_id)
 	if def.has("prolongation_s"):
 		vie += float(def["prolongation_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if not recolte.is_empty():

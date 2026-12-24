@@ -20,7 +20,9 @@ static func de(h: Node, cercle: String, pointe: bool, grand: bool) -> Texture2D:
 	var m := Etat.membre(h.membre_id)
 	var enfant: bool = m.is_empty() or not Etat.est_adulte(m)
 	var traits: Dictionary = {} if enfant else m.get("apparence", {})
-	var epoque := TenuesEpoque.actuelle()
+	var tenue := Etat.vetement_porte(m) if not m.is_empty() else ""
+	var epoque := TenuesEpoque.de_l_habit(tenue, TenuesEpoque.actuelle())
+	traits = Apparence.habiller_traits(traits, tenue)
 	var qui := int(m.get("id", 0))
 	var cle := str([h.feuille(), qui, enfant, m.get("variante", 0), traits, cercle, pointe, grand])
 	if not _faits.has(cle):

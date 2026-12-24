@@ -169,6 +169,7 @@ func _ready() -> void:
 	_bouton_tiroir.add_child(_vitesse)
 	barre = BarreInventaire.new(self)
 	barre.utiliser.connect(utiliser_main)
+	barre.boire.connect(boire)
 	_racine.add_child(barre)
 	_taille_barre(Donnees.appareil_tactile())
 
@@ -1407,6 +1408,19 @@ func utiliser_main() -> void:
 			a.poser(id)
 
 
+## Une gorgée à la gourde : la case au bout de la barre, ou la touche « boire ».
+func boire() -> void:
+	if partie == null or partie.humain == null or not Etat.vivant or Etat.gourde_portee() == "":
+		return
+	if not Etat.boire_gourde():
+		secouer(barre.gourde())
+		return
+	rebondir(barre.gourde())
+	icone_au_dessus(partie.humain, "ui/besoin_eau.png")
+	if not partie.humain.occupe():
+		partie.humain.geste(0.9, Callable(), null, "boire")
+
+
 ## Le vivre mangé s'élève au-dessus du personnage ; rassasié, la case tremble et rien n'est perdu.
 func _manger(id: String, c: Control) -> void:
 	if not Etat.repas_utile(partie.humain.membre_id, id):
@@ -1904,6 +1918,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action("suivant"):
 		partie.selectionner_suivant()
 		maj_tribu()
+	elif event.is_action("boire"):
+		boire()
+		get_viewport().set_input_as_handled()
 	elif event.is_action("utiliser"):
 		utiliser_main()
 	elif event.is_action("vitesse"):

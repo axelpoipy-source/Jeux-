@@ -152,12 +152,19 @@ static func sprite(p: Dictionary) -> AnimatedSprite2D:
 static func sprite_membre(m: Dictionary, tenue: String, adulte: bool) -> AnimatedSprite2D:
 	var pop: Dictionary = Donnees.population
 	var v: Dictionary = pop["variantes"][int(m["variante"]) % pop["variantes"].size()] if adulte else pop["variante_enfant"]
-	var epoque := TenuesEpoque.actuelle()
-	var sp := FabriqueSprites.creer(TenuesEpoque.choisir(v["tenues"], tenue, epoque))
-	sp.material = materiau_membre(m, adulte, epoque)
+	var epoque := TenuesEpoque.de_l_habit(tenue, TenuesEpoque.actuelle())
+	var decl := TenuesEpoque.choisir(v["tenues"], tenue, epoque)
+	var sp := FabriqueSprites.creer(decl)
+	sp.material = materiau_membre(m, adulte, epoque, tenue)
+	Coiffe.poser(sp, decl, Etat.coiffe_portee(m))
 	return sp
 
 
 ## Le matériau du membre m : ses teintes, et la teinture de son habit d'époque.
-static func materiau_membre(m: Dictionary, adulte: bool, epoque: String) -> ShaderMaterial:
-	return materiau(int(m["variante"]) if adulte else -1, m.get("apparence", {}) if adulte else {}, epoque, int(m.get("id", 0)))
+static func materiau_membre(m: Dictionary, adulte: bool, epoque: String, tenue := "") -> ShaderMaterial:
+	return materiau(int(m["variante"]) if adulte else -1, habiller_traits(m.get("apparence", {}) if adulte else {}, tenue), epoque, int(m.get("id", 0)))
+
+
+## Les mêmes traits, avec la couleur de l'habit porté s'il a la sienne (data/tenues_epoque.json « habits »).
+static func habiller_traits(traits: Dictionary, tenue: String) -> Dictionary:
+	return traits.merged({"vetement": tenue}, true) if TenuesEpoque.conf().get("habits", {}).has(tenue) else traits

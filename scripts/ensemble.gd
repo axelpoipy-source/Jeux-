@@ -787,7 +787,7 @@ const FORMES := {
 	"agir": [TYPE_DICTIONARY], "manquer": [TYPE_DICTIONARY], "transformer": [TYPE_DICTIONARY, TYPE_INT], "echanger": [TYPE_DICTIONARY, TYPE_INT],
 	"combiner": [TYPE_DICTIONARY, TYPE_STRING, TYPE_INT], "apprendre": [TYPE_STRING], "manger": [TYPE_STRING],
 	"equiper": [TYPE_STRING], "choisir_case": [TYPE_STRING], "ranger_en_case": [TYPE_STRING, TYPE_STRING], "desequiper": [TYPE_STRING],
-	"porter": [TYPE_STRING], "enlever": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
+	"boire_gourde": [], "porter": [TYPE_STRING], "enlever": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
 	"reprendre": [TYPE_STRING, TYPE_INT], "au_lieu": [TYPE_DICTIONARY, TYPE_STRING], "poser_a_terre": [TYPE_STRING, TYPE_INT], "jeter": [TYPE_STRING, TYPE_INT],
 	"evenement": [TYPE_STRING],
 	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY],
@@ -855,6 +855,8 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 				Technologies.commencer(a[0])
 		"manger":
 			Etat.manger(h.membre_id, a[0])
+		"boire_gourde":
+			Etat.boire_gourde()
 		"evenement":
 			Etat.signaler(a[0])
 		"equiper", "desequiper", "choisir_case", "ranger_en_case", "porter", "enlever", "deposer", "reprendre", "jeter", "mettre":

@@ -62,6 +62,7 @@ var minage: Dictionary = {}         # data/minage.json : outils, minerais, proc�
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
 var outils_en_main: Dictionary = {} # data/outils_en_main.json : outil dessiné dans la main pendant les gestes
 var chantiers: Dictionary = {}      # data/chantiers.json : pièces de chaque bâtiment, dans l'ordre du montage
+var coiffes: Dictionary = {}        # data/coiffes.json : chapeaux portés et place de la tête dans chaque image
 var tenues_epoque: Dictionary = {}  # data/tenues_epoque.json : une tenue par époque
 var commerce: Dictionary = {}       # data/commerce.json : prix au poids et offres des marchands
 var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
@@ -174,6 +175,7 @@ func charger() -> void:
 	population = _lire(RACINE + "population.json")
 	apparence = _lire(RACINE + "apparence.json")
 	tenues_epoque = _lire(RACINE + "tenues_epoque.json")
+	coiffes = _lire(RACINE + "coiffes.json")
 	cinematique = _lire(RACINE + "cinematique.json")
 	cinematique_voix = _lire(RACINE + "cinematique_voix.json")
 	ambiance = _lire(RACINE + "ambiance/prehistoire.json")

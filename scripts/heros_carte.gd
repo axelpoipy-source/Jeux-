@@ -23,6 +23,7 @@ var _enfant := false
 var _epoque := ""                    # époque de son habit (scripts/tenues_epoque.gd)
 var _feuille := ""                   # dessin porté en ce moment (data/sommeil.json « gens »)
 var _tenue := ""
+var _coiffe := ""                     # ce qu'il a sur la tête (scripts/coiffe.gd)
 var _revoir_tenue := 0.0
 var _cadences: Dictionary = {}       # animation -> [images par unité parcourue, fps]
 var vue := ""                        # « face », « dos » ou « » (profil), voir FabriqueSprites.vue
@@ -80,6 +81,7 @@ func configurer(k: Node, p: Node, id: int, pos: Vector2) -> void:
 	var soif: Array = Donnees.camp.get("travail", {}).get("boire_au_camp", {}).get("premiere_s", [0, 0])
 	_soif = _rng.randf_range(float(soif[0]), float(soif[1]))
 	mettre_a_jour_apparence()
+	Etat.equipement_change.connect(func(): _revoir_tenue = 0.0)      # ce qu'on enfile se voit aussitôt
 
 
 ## Feuille du membre selon son âge et le vêtement porté (même règle que la vue de côté).
@@ -89,10 +91,12 @@ func mettre_a_jour_apparence() -> void:
 		return
 	var enfant := not Etat.est_adulte(m)
 	var tenue := Etat.vetement_porte(m)
-	var epoque := TenuesEpoque.actuelle()
-	if sprite != null and enfant == _enfant and tenue == _tenue and epoque == _epoque:
+	var epoque := TenuesEpoque.de_l_habit(tenue, TenuesEpoque.actuelle())
+	var coiffe := Etat.coiffe_portee(m)
+	if sprite != null and enfant == _enfant and tenue == _tenue and epoque == _epoque and coiffe == _coiffe:
 		return
 	_epoque = epoque
+	_coiffe = coiffe
 	_enfant = enfant
 	_tenue = tenue
 	var pop: Dictionary = Donnees.population
@@ -111,7 +115,8 @@ func mettre_a_jour_apparence() -> void:
 	_decale = false
 	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
-	sprite.material = Apparence.materiau_membre(m, not enfant, epoque)
+	sprite.material = Apparence.materiau_membre(m, not enfant, epoque, tenue)
+	Coiffe.poser(sprite, decl, coiffe)
 	if ancien:
 		sprite.flip_h = ancien.flip_h
 		ancien.queue_free()
@@ -1107,6 +1112,8 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 	# un sac plus lourd que ce qu'on peut porter : on marche au ralenti
 	if selectionne and Etat.trop_charge():
 		f *= float(Etat.portage().get("vitesse_trop_charge", 1.0))
+	if selectionne:
+		f *= Etat.allure_gourde()
 	if selectionne and Etat.creatif:
 		f *= float(Etat.monde_creatif.get("allure", 1))
 	var pas := minf(vitesse * f * carte.vitesse_a(position) * delta, max_d)
