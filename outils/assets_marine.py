@@ -832,7 +832,7 @@ def vignette(nom, large, haut, marge=1):
 def ic_ancre(t):
     """Une ancre à jas de bois."""
     t.ellipse(15.5, 5, 3.4, 3.4, "gris_4")
-    t.ellipse(15.5, 5, 1.6, 1.6, None)
+    t.ellipse(15.5, 5, 1.6, 1.6, "gris_2")
     t.rect(14, 8, 17, 27, "gris_3")
     t.rect(14, 8, 15, 27, "gris_4")
     t.rect(7, 10, 24, 12, "terre_3")
