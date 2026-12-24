@@ -29,7 +29,7 @@ func _initialize() -> void:
 	root.add_child(p)
 	for i in 3:
 		await process_frame
-	p.nouvelle_partie(2)
+	p.nouvelle_partie(1)
 	for i in 12:
 		await process_frame
 	p.hud.fermer_panneau()

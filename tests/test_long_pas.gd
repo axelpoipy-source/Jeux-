@@ -1,11 +1,11 @@
 extends SceneTree
-## Un long pas (appareil lent, peu d'images par seconde) n'enjambe pas l'eau profonde : sur la graine 16, une
+## Un long pas (appareil lent, peu d'images par seconde) n'enjambe pas l'eau profonde : sur la graine 7, une
 ## poche de rivière est derrière un bras d'eau profonde ; on y sautait, puis on y restait enfermé (23/12).
 ## Usage : godot --headless --path . -s tests/test_long_pas.gd
 
-const RIVE := Vector2(-994, 1152)
-const BRAS := Vector2(-936, 1152)
-const POCHE := Vector2(-896, 1152)
+const RIVE := Vector2(-916, 208)
+const BRAS := Vector2(-872, 208)
+const POCHE := Vector2(-828, 208)
 
 var _partie: Node
 var _n := 0
@@ -28,7 +28,7 @@ func verifier(ok: bool, quoi: String) -> void:
 func _process(_delta: float) -> bool:
 	_n += 1
 	if _n == 3:
-		_partie.nouvelle_partie(16)
+		_partie.nouvelle_partie(7)
 	if _n == 8:
 		_partie.hud.fermer_panneau()
 		_partie.monde.suivre(RIVE, true)
