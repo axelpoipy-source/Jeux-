@@ -11,7 +11,7 @@
       {"type": "champs", "taille_u": [240, 122]}
     ],
     "distance_u": [150, 620],
-    "celebration": {"titre": "Une cité naît", "texte": "Des familles s'installent autour de ton feu. Le bouton Bâtiments te montre désormais la cité vue du ciel.", "icone": "ui/mises_a_jour/village.png"}
+    "celebration": {"titre": "Une cité naît", "texte": "Des familles s'installent autour de ton feu. Le bouton Bâtiments te montre désormais la cité vue du ciel.", "icone": "ui/mises_a_jour/village.png", "tableau": {"image": "cinematique/pl_village.png", "zone": [292, 166, 520, 124]}}
   },
   "population": {
     "croissance_jour": 0.35,

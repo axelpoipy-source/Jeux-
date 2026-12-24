@@ -81,6 +81,7 @@ func _jouer() -> void:
 	cite._attente = 2.0
 	await images(3)
 	verifier(cite.existe(), "la cité naît quand le bronze est maîtrisé")
+	await _verifier_annonce()
 	verifier(cite.population() == 20, "20 habitants au départ (%d)" % cite.population())
 	var maisons: Array = cite.lots().filter(func(l): return l["t"] == "maisons")
 	var champs: Array = cite.lots().filter(func(l): return l["t"] == "champs")
@@ -300,3 +301,23 @@ func _terrain_libre(cite: Node, type: String) -> Vector2:
 			if parcelles.size() > 3 and parcelles.all(func(a): return a["ok"]):
 				return p
 	return c
+
+
+## L'annonce de la naissance est ornée (tableau, croix rouge), et chaque tableau tient dans son image.
+func _verifier_annonce() -> void:
+	var donnees := root.get_node("Donnees")
+	var annonces: Array = [donnees.cite["fondation"]["celebration"], donnees.regne["celebration"]]
+	for source in [donnees.ages, donnees.technologies_par_id.values()]:
+		annonces.append_array(source.filter(func(x): return x.has("celebration")).map(func(x): return x["celebration"]))
+	for c in annonces:
+		var z: Array = c["tableau"]["zone"]
+		var image: Image = donnees.image_art(c["tableau"]["image"])
+		verifier(Rect2i(Vector2i.ZERO, image.get_size()).encloses(Rect2i(z[0], z[1], z[2], z[3])), "tableau entier : %s" % c["titre"])
+	var bandeau: Control = _partie.hud._bandeau_age
+	verifier(is_instance_valid(bandeau), "la naissance de la cité est annoncée")
+	if not is_instance_valid(bandeau):
+		return
+	verifier(bandeau.find_child("Tableau", true, false) != null, "l'annonce montre un tableau")
+	bandeau.find_child("CroixFermer", true, false).pressed.emit()
+	await images(2)
+	verifier(not is_instance_valid(bandeau), "la croix rouge ferme l'annonce")
