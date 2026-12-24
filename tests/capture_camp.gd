@@ -81,7 +81,7 @@ func _process(_delta: float) -> bool:
 		_capture("cercle_taches.png")
 	if _n == 226:
 		_partie.hud.fermer_taches()
-		_partie.commencer_placement(_partie.camp.recette("batir_enclos"))
+		_partie.commencer_placement(_partie.camp.recette("batir_four_potier"))
 	if _n == 235:
 		_capture("pose_batiment.png")
 		return true

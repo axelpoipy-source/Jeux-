@@ -3,6 +3,7 @@ extends SceneTree
 ## expéditions, un nouveau titre, la succession.
 ## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_regne.gd -- dossier [tactile]
 
+const Aide := preload("res://tests/aide_cite.gd")
 var _partie: Node
 var _dossier := "/tmp"
 var _tactile := false
@@ -64,7 +65,7 @@ func _jouer() -> void:
 	var cite: Node = _partie.monde.cite
 	cite.fonder()
 	for q in [["maisons", Vector2(420, 290)], ["champs", Vector2(330, 240)], ["ateliers", Vector2(250, 140)], ["maisons", Vector2(420, 380)], ["champs", Vector2(330, 240)], ["maisons", Vector2(420, 380)], ["champs", Vector2(330, 240)]]:
-		cite.tracer(q[0], cite._site(q[0], q[1], [150, 1200]))
+		Aide.tracer(cite, q[0], Aide.site(cite, q[0], q[1], [150, 1200]))
 	for i in 600:
 		etat.cite["vivres"] = 900.0
 		cite.compter(1.0 / 60.0)

@@ -64,6 +64,7 @@ var _bulle_plan: PanelContainer    # ce qu'il manque au plan, en symboles (et d�
 var _plan_vise: Node = null        # plan fantôme sous le « ? »
 var _bulle_cle := ""
 var creatif: FenetreCreatif        # catalogue et réglages du monde du mode créatif
+var trace: Control                 # tracer une palissade (scripts/trace_enceinte.gd)
 var outils: Control                # déplacer, annuler, déconstruire (scripts/outils_chantier.gd)
 var _onglet_maj: Button           # icône « Réglages et options » (le rouleau des mises à jour est dedans)
 var _bouton_arbre: Button
@@ -235,6 +236,9 @@ func _ready() -> void:
 	outils = preload("res://scripts/outils_chantier.gd").new()
 	_racine.add_child(outils)
 	outils.configurer(self)
+	trace = preload("res://scripts/trace_enceinte.gd").new()
+	_racine.add_child(trace)
+	trace.configurer(self)
 
 	# grand bouton d'action, sous le pouce droit (encore plus grand sur écran tactile)
 	_bouton_agir = Button.new()
@@ -1710,6 +1714,7 @@ func montrer_vue_haute(oui: bool) -> void:
 	_question.visible = false
 	_plan_vise = null
 	outils.arreter()
+	trace.arreter()
 	outils.suivre_plan(null, Rect2())
 	vue_cite.montrer(oui)
 
@@ -1744,7 +1749,7 @@ func _process(_delta: float) -> void:
 	_suivre_placement(avec_camp)
 	_faire_signe()
 	# la barre laisse la place aux fenêtres et à la pose d'un bâtiment, sauf au sac, qu'elle prolonge
-	barre.visible = not _placement.visible and not outils.actif and (_panneau == null or _panneau_nom in ["sac", "creatif"])
+	barre.visible = not _placement.visible and not outils.actif and not trace.actif and (_panneau == null or _panneau_nom in ["sac", "creatif"])
 	_bouton_tri.visible = _tri_utile and _panneau == null and not _placement.visible and not _vue_haute()
 	_suivre_anneau()
 	if _vue_haute():
@@ -1770,7 +1775,7 @@ func _process(_delta: float) -> void:
 			_selection.selectionne = true
 	# le bouton reste sous le doigt qui le tient, même entre deux objets
 	var a_manger := _vivre_a_manger()
-	_bouton_agir.visible = (_selection != null or a_manger or _bouton_agir.is_pressed()) and _panneau == null
+	_bouton_agir.visible = (_selection != null or a_manger or _bouton_agir.is_pressed()) and _panneau == null and not trace.actif
 	_icone_bouton_agir(Etat.en_main() if a_manger else "")
 	_agir_maintenu(_delta)
 	# Pas de texte sur l'écran de jeu : l'objet visé brille et le bouton d'action apparaît.
@@ -1815,6 +1820,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if _entree_placement(event):
+		get_viewport().set_input_as_handled()
+		return
+	if trace.entree(event):
 		get_viewport().set_input_as_handled()
 		return
 	if outils.entree(event):
@@ -2045,6 +2053,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 			_pincement = true
 			_glisse_plan = false
 			vue_cite.lacher()
+			trace.lacher()
 			_pince_ecart = maxf(1.0, (p[0] as Vector2).distance_to(p[1]))
 			_pince_zoom = partie.zoom_actuel()
 			if _maintien:
@@ -2327,6 +2336,11 @@ func _remplir(arg) -> void:
 			_remplir_echange(boite, arg)
 		"poste":
 			_remplir_poste(boite, arg)
+		"bete":
+			if is_instance_valid(arg):
+				FenetreBete.new(self, arg).remplir(boite)
+			else:
+				fermer_panneau()
 		"reserve":
 			_remplir_reserve(boite, arg)
 		"ratelier":
@@ -4079,7 +4093,7 @@ func _suivre_plan() -> void:
 	if Engine.get_process_frames() % 8 == 0 or (_plan_vise != null and not is_instance_valid(_plan_vise)):
 		var vise: Node = null
 		var d := float(pc.get("question_px", 72))
-		if _panneau != null or not partie.placement.is_empty() or outils.actif:
+		if _panneau != null or not partie.placement.is_empty() or outils.actif or trace.actif:
 			pass
 		elif _vue_haute():
 			if is_instance_valid(_plan_vise) and not _plan_vise.is_queued_for_deletion() and vue_cite.outil == "":
@@ -4504,6 +4518,10 @@ func _suivre_anneau() -> void:
 ## Fenêtre d'un bâtiment de production ou de transformation (scripts/fenetre_poste.gd).
 const ScPoste := preload("res://scripts/fenetre_poste.gd")
 var fenetres_postes := true      # le joueur automatique d'équilibrage les éteint
+
+
+func ouvrir_bete(bete: Node) -> void:
+	_ouvrir("bete", bete)
 
 
 func ouvrir_poste(poste: Node) -> void:

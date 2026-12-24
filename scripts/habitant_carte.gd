@@ -74,15 +74,20 @@ func _suivre_route(delta: float) -> void:
 		var s := float(convoi["s"]) + float(convoi["sens"]) * float(c.get("vitesse_px_s", 10)) * delta
 		if s >= l or s <= 0.0:
 			s = clampf(s, 0.0, l)
+			var porte: bool = convoi.get("attend", [false, false])[1 if s > 0.0 else 0]
 			convoi["sens"] = -float(convoi["sens"])
-			convoi["pause"] = _rng.randf_range(6.0, 14.0)
+			# devant une porte, ils attendent qu'on vienne (Axel, 24/12)
+			var w: Array = Donnees.clotures["marchands"]["attente_s"] if porte else [6.0, 14.0]
+			convoi["pause"] = _rng.randf_range(float(w[0]), float(w[1]))
 		convoi["s"] = s
 	var cible := point_sur(convoi["chemin"], clampf(float(convoi["s"]) - float(convoi["sens"]) * ecart * rang, 0.0, l))
 	var d := cible - position
 	if d.length() < 0.3 or (rang > 0 and (convoi["arret"] or float(convoi["pause"]) > 0.0) and d.length() < 4.0):
 		_animer("idle", Vector2.ZERO)
 		return
-	position += d.limit_length(float(c.get("vitesse_px_s", 10)) * 1.6 * delta) if rang > 0 else d
+	if d.length() > 8.0:      # la route a changé : on la rejoint à pied, par la porte s'il le faut
+		d = carte.enceinte.vers(self, cible) - position
+	position += d.limit_length(float(c.get("vitesse_px_s", 10)) * 1.6 * delta)
 	_animer("marche", d)
 
 
@@ -109,6 +114,9 @@ func _ouvrer(delta: float) -> bool:
 		if v.length() < 2.0:
 			_commencer_travail()
 			return true
+		var etape: Vector2 = carte.enceinte.vers(self, place)
+		if etape != place:
+			v = etape - position
 		var dd := _contourner(v.normalized(), minf(float(def.get("comportement", {}).get("vitesse_px_s", 9)) * delta, v.length()))
 		if dd == Vector2.ZERO:
 			_arbre = null

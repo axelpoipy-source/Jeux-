@@ -1,0 +1,209 @@
+extends SceneTree
+## Apprivoiser et élever (Axel, 24/12) : une bête à qui l'on tend à manger laisse approcher, puis suit ; elle
+## s'installe dans un enclos fermé, y mange, y a des petits, donne du lait ; sans enclos elle repart.
+## Usage : godot --headless --fixed-fps 60 --path . -s tests/test_elevage.gd
+var _p: Node
+var _c: Node
+var _e: Node
+var _el: GDScript                  # chargé à l'exécution : les tests se lisent avant les autoloads
+var _ok := true
+
+
+func _initialize() -> void:
+	_e = root.get_node("Etat")
+	_el = load("res://scripts/elevage.gd")
+	_e.FICHIER_SAUVEGARDE = "user://sauvegarde_elevage_test.json"
+	_e.effacer_sauvegarde()
+	_p = load("res://scenes/carte.tscn").instantiate()
+	root.add_child(_p)
+	_jouer.call_deferred()
+
+
+func _v(c: bool, t: String) -> void:
+	print(("ok " if c else "ÉCHEC ") + t)
+	_ok = _ok and c
+
+
+func _attendre(s: float) -> void:
+	var t := 0.0
+	while t < s:
+		await process_frame
+		if paused:
+			_p.hud.fermer_panneau()
+		t += root.get_process_delta_time()
+
+
+func _savoir(ids: Array) -> void:
+	for id in ids:
+		root.get_node("Technologies").etats[id]["etat"] = "maitrisee"
+
+
+func _jours(n: int) -> void:
+	for i in n:
+		_e.temps_jeu += float(root.get_node("Donnees").population["tribu"]["duree_jour_s"])
+		_el.suivre(_c)
+
+
+func _sauvage(id: String, p: Vector2) -> Node:
+	var o: Node = _c._creer(id, "", p)
+	_c.places.append(o)
+	return o
+
+
+func _apprivoiser(id: String, p: Vector2) -> Node:
+	var o := _sauvage(id, p)
+	for i in int(_el.espece(o.def)["repas"]):
+		o.mache = 0.0
+		o.agir(_p.humain.membre_id)
+	return _el.betes(_c).back()
+
+
+func _jouer() -> void:
+	_p.nouvelle_partie(4242)
+	for i in 30:
+		await process_frame
+	_c = _p.monde
+	_p.hud.fermer_panneau()
+	paused = false
+	var h: Node2D = _p.humain
+	# le terrain d'essai : rien d'autre que nous
+	for e in _c.morceaux.values():
+		for o in e["mobiles"].duplicate():
+			_c.retirer_objet(o)
+
+	# ---------------------------------------------------------------- apprivoiser
+	var b := _sauvage("bouquetin", h.position + Vector2(60, 0))
+	_e.ajouter({"herbes": 20, "noisette": 10})
+	_e.equiper("herbes")
+	_v(not _el.nourrissable(b), "sans le savoir, l'herbe tendue n'y fait rien")
+	_savoir(["elevage"])
+	_v(_e.en_main() == "herbes" and _el.nourrissable(b), "avec le savoir et de l'herbe en main, le bouquetin se nourrit")
+	await _attendre(1.5)
+	_v(b.position.distance_to(h.position) < 90.0 and b._peur == "calme", "il ne fuit pas celui qui lui tend à manger")
+	h.position = b.position + Vector2(-10, 0)
+	var avant: int = _e.quantite("herbes")
+	_p.agir_sur(b)
+	await _attendre(1.6)
+	_v(is_instance_valid(b) and b.confiance == 1 and _e.quantite("herbes") == avant - 1, "une bouchée : une herbe en moins, un point de confiance")
+	_v(not b.verifier()["ok"], "tant qu'elle mange, elle n'en reprend pas")
+	b._frapper(h.membre_id, true)
+	_v(b.confiance == 0, "un coup, et la confiance est perdue")
+	_c.retirer_objet(b)
+	var chevre := _apprivoiser("bouquetin", h.position + Vector2(20, 0))
+	_v(chevre != null and chevre.def["id"] == "chevre" and int(chevre.etat["suit"]) == h.membre_id and not chevre.etat["ne"], "trois bouchées : le bouquetin suit")
+	_v(chevre.def["sprite"]["feuille"] == root.get_node("Donnees").objets["bouquetin"]["sprite"]["feuille"], "il garde son allure sauvage")
+	_v(chevre.passe_portes, "mené, il passe les portes")
+
+	# ---------------------------------------------------------------- suivre
+	var but: Vector2 = h.position + Vector2(-160, 0)
+	for i in 240:
+		h.position = h.position.move_toward(but, 1.2)
+		await process_frame
+	await _attendre(1.5)
+	_v(chevre.position.distance_to(h.position) < 60.0, "il a suivi le personnage (%d)" % int(chevre.position.distance_to(h.position)))
+
+	# ---------------------------------------------------------------- l'enclos
+	var E: GDScript = load("res://scripts/enceinte.gd")
+	var centre: Vector2i = E.case_de(chevre.position)
+	var barrieres := []
+	for x in range(-4, 5):
+		for y in range(-4, 5):
+			if maxi(absi(x), absi(y)) == 4:
+				var k := centre + Vector2i(x, y)
+				barrieres.append(_c.placer_objet("porte_barriere" if x == 0 and y == 4 else "barriere", E.centre_de(k)))
+	var porte: Vector2 = E.centre_de(centre + Vector2i(0, 4))
+	_c.enceinte.a_jour()
+	_v(not _c.libre(porte + Vector2(40, 0), 3.0, chevre) and _c.libre(porte, 3.0, chevre), "menée, la bête passe le portillon, pas la barrière")
+	_el.suivre(_c)
+	_v(int(chevre.etat["suit"]) == -1 and chevre.en_enclos() and not chevre.passe_portes, "entré dans l'enclos, il s'y installe tout seul")
+	_v(not _c.libre(porte, 3.0, chevre), "seule, elle ne passe plus le portillon")
+	var bouc := _apprivoiser("bouquetin", chevre.position + Vector2(10, 0))
+	_v(chevre.etat["femelle"] != bouc.etat["femelle"], "le deuxième est de l'autre sexe")
+	_el.faire(bouc, "rester", h.membre_id)
+	_el.suivre(_c)
+	_jours(1)
+	_v(int(chevre.etat["faim"]) == 0, "l'herbe de l'enclos les nourrit")
+	_jours(int(_el.conf("jour")["porte_jours"]))
+	var petits = _el.betes(_c).filter(func(x): return x.etat["petit"])
+	_v(petits.size() == 1 and petits[0].etat["ne"], "un petit est né")
+	if petits.size() == 1:
+		_v("petit" in str(petits[0].def["sprite"]["feuille"]) and petits[0].nom_affiche() == "chevreau", "c'est un chevreau")
+		_el.faire(bouc, "abattre", h.membre_id)
+		_v(bouc.abattue and not (bouc in _el.betes(_c)), "abattu, le bouc est à dépecer")
+		_jours(int(_el.conf("jour")["grandit_jours"]))
+		_v(not petits[0].etat["petit"] and petits[0].nom_affiche() == "chèvre", "le chevreau est devenu une chèvre")
+
+	# ---------------------------------------------------------------- le lait
+	var laitiere: Node = chevre if chevre.etat["femelle"] else petits[0]
+	_v(not _el.traite_possible(laitiere), "sans le savoir, pas de traite")
+	_savoir(["traite"])
+	_v(_el.traite_possible(laitiere), "avec la traite, la chèvre nourrie a du lait")
+	_el.faire(laitiere, "traire", h.membre_id)
+	_v(_e.quantite("lait") == 2 and not _el.traite_possible(laitiere), "deux pots de lait, puis plus rien ce jour-là")
+	_jours(1)
+	_v(_p.camp.taches_possibles().any(func(t): return t["id"] == "eleveur") and _p.camp.convient(laitiere, _p.camp.tache_def("eleveur")) and laitiere.verifier(false)["ok"], "un villageois éleveur peut la traire")
+
+	# ---------------------------------------------------------------- sauvegarde
+	var d: Dictionary = laitiere.vers_dict()
+	var copie: Node = _c.placer_objet(laitiere.def["id"], laitiere.position)
+	copie.depuis_dict(JSON.parse_string(JSON.stringify(d)))
+	_v(copie.etat == laitiere.etat, "la bête se sauvegarde")
+	_c.retirer_objet(copie)
+
+	# ---------------------------------------------------------------- la fenêtre
+	_p.agir_sur(laitiere)
+	await process_frame
+	await process_frame
+	var pan: Node = _p.hud._panneau
+	_v(pan != null and pan.find_child("Suivre", true, false) != null and pan.find_child("Traire", true, false) != null and pan.find_child("Abattre", true, false) != null, "la toucher ouvre sa fenêtre")
+	_p.hud.fermer_panneau()
+	paused = false
+
+	# ---------------------------------------------------------------- tracer son enclos au doigt
+	var tr: Control = _p.hud.trace
+	for o in barrieres:
+		_c.retirer_objet(o)
+	if _p.camp.feu() == null:
+		_c.placer_objet("feu_tribu", h.position + Vector2(0, 40))
+	for o in _c.autour(h.position, 260.0):
+		if o.rayon_solide > 0.0 and o.def.get("action", "") != "nourrir" and o.def["id"] != "feu_tribu" and not (o in _el.betes(_c)):
+			_c.retirer_objet(o)
+	await _attendre(0.6)
+	_p.commencer_placement(_p.camp.recette("batir_barriere"))
+	_v(tr.actif and tr.neuf.is_empty() and not tr.boutons["tour"].visible, "l'enclos se trace soi-même : rien n'est tout fait")
+	var coin: Vector2 = tr._centre()
+	tr._retenir()
+	for q in [Vector2(20, -100), Vector2(120, -100), Vector2(120, -20)]:
+		tr._tracer_jusqu_a(coin + q)
+	tr._donner_une_porte()
+	tr._changer()
+	_v(tr._etat == "ouverte" and not tr.neuf.values().has("porte"), "un bout de barrière n'est pas un enclos")
+	for q in [Vector2(20, -20), Vector2(20, -100)]:
+		tr._tracer_jusqu_a(coin + q)
+	tr._donner_une_porte()
+	tr._changer()
+	_v(tr._etat == "fermee" and tr.neuf.values().has("porte") and tr.neuf.values().count("section") > 10, "le tour bouclé, il reçoit son portillon (%s, %d)" % [tr._etat, tr.neuf.size()])
+	var mouille := Vector2i.MAX
+	for r in range(2, 60):
+		for a in 24:
+			var k: Vector2i = E.case_de(h.position + Vector2.from_angle(a * TAU / 24.0) * r * 20.0)
+			if mouille == Vector2i.MAX and _c.eau_a(E.centre_de(k)) != 0:
+				mouille = k
+	_v(mouille != Vector2i.MAX and not _c.enceinte.posable(mouille, true, "barriere")["ok"], "aucune barrière ne tient dans l'eau, même en créatif")
+	var n_trace: int = tr.neuf.size()
+	tr.valider()
+	await _attendre(0.3)
+	_v(not tr.actif and _c.enceinte.plans.size() == n_trace and _c.enceinte.plans.values().all(func(x): return x["famille"] == "barriere"), "valider pose le plan de l'enclos")
+	_v(tr._betes >= 1, "on lit combien de bêtes son herbe nourrit (%d)" % tr._betes)
+	h.annuler()
+	for k in _c.enceinte.plans.keys():
+		_p.camp.demonter(_c.enceinte.plans[k]["o"])
+
+	# ---------------------------------------------------------------- sans enclos, sans nourriture
+	var avant_n = _el.betes(_c).size()
+	_jours(int(_el.conf("jour")["sauvage_jours"]) + 1)
+	_v(avant_n > 0 and _el.betes(_c).is_empty(), "sans enclos, elles repartent")
+	await _attendre(4.5)
+	_v(not is_instance_valid(laitiere), "et disparaissent au loin")
+	print("RÉUSSI" if _ok else "ÉCHOUÉ")
+	quit(0 if _ok else 1)

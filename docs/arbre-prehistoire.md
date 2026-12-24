@@ -139,8 +139,8 @@ Le plan autorise à couper une technologie sur deux en cas de débordement de la
 ### 15. Élevage — `elevage`
 - **Déclencheur** : un jeune animal suit la tribu après une chasse.
 - **Coût** : 5 nourritures, 4 bois, 180 s.
-- **Objectifs** : construire un enclos ; obtenir une naissance dans l'enclos.
-- **Effets** : enclos (viande et peaux sans chasse). Trace : enclos.
+- **Objectifs** : apprivoiser une bête, la mener dans un enclos ; obtenir une naissance dans l'enclos.
+- **Effets** : bouquetins, sangliers et aurochs s'apprivoisent en leur donnant ce qu'ils aiment, puis suivent leur maître ; barrières tressées et portillon que le joueur trace lui-même (Axel, 24/12) ; chèvres, cochons et vaches y broutent, donnent du lait (`traite`), des petits, de la viande et des peaux. Règles : `data/elevage.json`.
 - **Fiche de savoir** : la domestication sélectionne la docilité ; le chien d'abord, puis chèvre et mouton.
 
 ### 16. Poterie — `poterie`

@@ -44,6 +44,10 @@ static func pour(id: String) -> Array:
 					deja = deja or (autre != t and autre.get("sortie", {}).has(r))
 				var nom := Donnees.nom_ressource(r)
 				_noter(res, vus, str(conf.get("davantage", "%s")) % nom if deja else nom, {"icone": Donnees.icone_ressource(r), "ressource": r})
+		# ce que donnent les bêtes de l'enclos : le lait
+		if o.get("elevage") is Dictionary and "traire" in cles:
+			for r in o["elevage"].get("lait", {}):
+				_noter(res, vus, Donnees.nom_ressource(r), {"icone": Donnees.icone_ressource(r), "ressource": r})
 	var mods: Dictionary = Donnees.technologies_par_id[id].get("effets", {}).get("modificateurs", {})
 	for m in mods:
 		var c: Dictionary = conf.get("modificateurs", {}).get(m, {})

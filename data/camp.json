@@ -224,6 +224,15 @@
       "nom": "Artisanat"
     },
     {
+      "id": "eleveur",
+      "icone": "ui/ressources/lait.png",
+      "cibles": {
+        "betail": true
+      },
+      "assez": 30,
+      "nom": "Bêtes"
+    },
+    {
       "id": "cultiver",
       "icone": "ui/ressources/cereales.png",
       "cibles": {
@@ -284,6 +293,7 @@
       "objets": ["caravane_de_passage_1", "caravane_de_passage_2"],
       "ecart_px": [70, 110],
       "message": "Une caravane de marchands s'arrête près du feu pour la journée.",
+      "message_porte": "Une caravane de marchands attend devant ta porte pour la journée.",
       "evenement": "marchands_au_camp"
     }
   ],

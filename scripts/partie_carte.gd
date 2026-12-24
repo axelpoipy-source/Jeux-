@@ -89,6 +89,10 @@ func _construire(graine: int) -> void:
 	monde.cite = preload("res://scripts/cite.gd").new()
 	monde.add_child(monde.cite)
 	monde.cite.configurer(monde, self)
+	# la bête affamée qui vient voler la nuit (data/clotures.json « maraude »)
+	monde.maraude = preload("res://scripts/maraude.gd").new()
+	monde.add_child(monde.maraude)
+	monde.maraude.configurer(self)
 	# filons des passages d'âge : marqués sur la carte du monde dès qu'on sait s'en servir
 	monde.reperes = Reperes.new()
 	monde.add_child(monde.reperes)
@@ -1060,9 +1064,15 @@ func _au_pixel(cam: Vector2, suivi: Vector2) -> Vector2:
 	return ((suivi * e).round() + ((cam - suivi) * e).round() + milieu - milieu.floor()) / e
 
 
+## Pendant qu'on trace une palissade, la caméra montre tout le tour (scripts/trace_enceinte.gd).
+var regard_trace := Vector2(NAN, NAN)
+
+
 ## À pied, la caméra suit le buste du personnage ; chez soi, elle reste au milieu de la pièce, et ne bouge
 ## que si le gros plan est trop serré pour la montrer entière.
 func _cible_a_pied() -> Vector2:
+	if not is_nan(regard_trace.x):
+		return regard_trace
 	var p: Vector2 = humain.position + Vector2(0, -12)
 	var piece: Node2D = monde._piece
 	if piece == null or not monde.dedans(humain.position):
@@ -1307,6 +1317,10 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if h == humain and h.peut_travailler() and ouvre_un_poste(o, au_doigt):
 		hud.ouvrir_poste(o)
 		return
+	# une bête d'élevage : ce qu'on fait d'elle se choisit dans sa fenêtre
+	if h == humain and hud and o.def.has("elevage") and not o.abattue:
+		hud.ouvrir_bete(o)
+		return
 	# zone de stockage : le sac d'un côté, la réserve du camp de l'autre
 	if h == humain and hud and hud.fenetres_postes and o.has_method("est_depot") and o.est_depot():
 		camp.maj_reserve()
@@ -1524,6 +1538,22 @@ func deplacer_regard(d: Vector2, d_un_coup := false) -> void:
 ## chantier ; un bâtiment neuf passe par le placement (demande d'Axel du 22/12) : à la souris, le plan
 ## fantôme suit le pointeur et un clic le pose ; au doigt, on le glisse, puis on valide.
 func commencer_placement(r: Dictionary) -> void:
+	if r.has("se_tire") and monde.cite.existe():      # une route se tire d'un point à un autre
+		hud.fermer_panneau()
+		if not vue_haute:
+			ouvrir_vue_haute()
+		if vue_haute:
+			hud.vue_cite.choisir(str(r["se_tire"]))
+		return
+	var cl := Enceinte.cloture_de(r)
+	if not cl.is_empty() and not monde.dedans(humain.position):
+		annuler_placement()
+		var vc: Dictionary = {"ok": true} if Etat.creatif else camp.verifier(r)
+		if vc["ok"]:
+			hud.trace.commencer(str(cl["famille"]))      # elle ne se pose pas : elle se trace
+		else:
+			Etat.dire(vc["raison"])
+		return
 	if Creatif.a_soi(r):
 		annuler_placement()
 		_tenir_plan(r, monde.regard if vue_haute else Creatif.premiere_place(self, r))
@@ -1805,17 +1835,21 @@ func _point_de_pose(r: Dictionary) -> Vector2:
 	var ecart := float(r.get("ecart_px", 14))
 	var face := -1.0 if humain.sprite.flip_h else 1.0
 	var places: Array[Vector2] = []
+	var sec := func(q: Vector2): return monde.eau_a(q) == 0 and not camp.dans_l_eau(r, q)
 	for d in [Vector2(face * ecart, 2), Vector2(-face * ecart, 2), Vector2(0, ecart), Vector2(0, -ecart)]:
 		var q: Vector2 = humain.position + d
-		if monde.eau_a(q) == 0:
+		if sec.call(q):
 			places.append(q)
-	if places.is_empty():
-		return Vector2.INF
+	var pres_de_l_eau := places.is_empty()
 	for k in [1.5, 2.0, 2.5, 3.0]:
 		for i in 16:
 			var q: Vector2 = humain.position + Vector2.from_angle(TAU * i / 16.0) * ecart * k
-			if monde.eau_a(q) == 0 and monde.sous_terre(q) == monde.sous_terre(humain.position):
+			if monde.sous_terre(q) == monde.sous_terre(humain.position) and sec.call(q):
 				places.append(q)
+		if pres_de_l_eau and not places.is_empty():      # les pieds dans l'eau : la rive la plus proche
+			break
+	if places.is_empty():
+		return Vector2.INF
 	var taille := FabriqueSprites.taille(Donnees.objets[r["place_objet"]]["sprite"])
 	var voisins: Array = monde.autour(humain.position, 280.0)
 	var mieux: Vector2 = places[0]
@@ -1842,7 +1876,8 @@ func _terminer_recette(r: Dictionary) -> void:
 	if r.has("place_objet"):
 		var p: Vector2 = _point_de_pose(r)
 		if p == Vector2.INF:
-			p = humain.position
+			p = monde.au_sec(humain.position, 200.0)
+			p = p if p != Vector2.INF else humain.position
 		if r.has("remplace"):
 			var ancien: Node = monde.objet_place_proche(r["remplace"], humain.position, float(r.get("portee_px", 60)))
 			if ancien:
