@@ -5,18 +5,9 @@
       "id": "2026-12-24d",
       "date": "24 décembre, nuit (3)",
       "notes": [
-        {
-          "icone": "ui/branche_feu.png",
-          "texte": "Un foyer se pose aussi dans l'abri en branches… mais tout y est sec : tu es prévenu, il brûlera !"
-        },
-        {
-          "icone": "ui/ressources/hache_polie.png",
-          "texte": "Le râtelier sert enfin : touche-le pour y pendre six outils. Tu les vois, et ils ne pèsent plus."
-        },
-        {
-          "icone": "ui/mises_a_jour/village.png",
-          "texte": "Ta hutte reste bien visible quand la flèche te montre quelque chose derrière elle."
-        }
+        {"icone": "ui/branche_feu.png", "texte": "Un foyer se pose aussi dans l'abri en branches… mais tout y est sec : tu es prévenu, il brûlera !"},
+        {"icone": "ui/ressources/hache_polie.png", "texte": "Le râtelier sert enfin : touche-le pour y pendre six outils. Tu les vois, et ils ne pèsent plus."},
+        {"icone": "ui/mises_a_jour/village.png", "texte": "Ta hutte reste bien visible quand la flèche te montre quelque chose derrière elle."}
       ]
     },
     {
@@ -587,14 +578,8 @@
       "id": "2026-12-23zd",
       "date": "23 décembre, soir (2)",
       "notes": [
-        {
-          "icone": "ui/ressources/soufflet.png",
-          "texte": "Dès que ta tribu a du cuir, l'idée du soufflet lui vient : le fer, puis l'alphabet, sont à ta portée."
-        },
-        {
-          "icone": "ui/icone_carte.png",
-          "texte": "Quand le jeu saccade, tu ne sautes plus par-dessus un bras de mer pour rester coincé derrière."
-        },
+        {"icone": "ui/ressources/soufflet.png", "texte": "Dès que ta tribu a du cuir, l'idée du soufflet lui vient : le fer, puis l'alphabet, sont à ta portée."},
+        {"icone": "ui/icone_carte.png", "texte": "Quand le jeu saccade, tu ne sautes plus par-dessus un bras de mer pour rester coincé derrière."},
         {
           "icone": "ui/ressources/hache_polie.png",
           "texte": "De dos comme de face, ta hache et ton pic touchent vraiment l'arbre ou le rocher."
@@ -741,26 +726,11 @@
       "id": "2026-12-23u",
       "date": "23 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/ressources/argent.png",
-          "texte": "Chez les marchands, l'or, l'argent et le bronze se paient au poids, en grammes et en kilos."
-        },
-        {
-          "icone": "ui/ressources/pepite_or.png",
-          "texte": "L'or et l'argent restent très rares, mais les marchands en cèdent contre beaucoup de peaux ou de bronze."
-        },
-        {
-          "icone": "ui/ressources/pieces.png",
-          "texte": "Avec la monnaie, tu frappes des pièces d'or, d'argent ou de bronze, à ton choix."
-        },
-        {
-          "icone": "ui/ressources/brique.png",
-          "texte": "Le four de potier cuit 6 briques à la fois, et s'en charge seul quand il y a assez de pots."
-        },
-        {
-          "icone": "ui/ressources/argile.png",
-          "texte": "Le four de fondeur, le four à pain et le bas fourneau demandent moins d'argile."
-        }
+        {"icone": "ui/ressources/argent.png", "texte": "Chez les marchands, l'or, l'argent et le bronze se paient au poids, en grammes et en kilos."},
+        {"icone": "ui/ressources/pepite_or.png", "texte": "L'or et l'argent restent très rares, mais les marchands en cèdent contre beaucoup de peaux ou de bronze."},
+        {"icone": "ui/ressources/pieces.png", "texte": "Avec la monnaie, tu frappes des pièces d'or, d'argent ou de bronze, à ton choix."},
+        {"icone": "ui/ressources/brique.png", "texte": "Le four de potier cuit 6 briques à la fois, et s'en charge seul quand il y a assez de pots."},
+        {"icone": "ui/ressources/argile.png", "texte": "Le four de fondeur, le four à pain et le bas fourneau demandent moins d'argile."}
       ]
     },
     {
@@ -799,1786 +769,892 @@
       "id": "2026-12-23r",
       "date": "23 décembre, après-midi (7)",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Main tenue, tu ramasses sans jamais entrer dans une grotte. Un toucher bref y entre."
-        },
-        {
-          "icone": "ui/ressources/bois.png",
-          "texte": "Il manque du bois ou des feuilles à ton chantier ? La flèche t'y mène, puis te ramène au plan."
-        },
-        {
-          "icone": "ui/plan_question.png",
-          "texte": "La flèche du guide ne cache plus le « ? » qui dit ce qui manque à un chantier."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "Main tenue, tu ramasses sans jamais entrer dans une grotte. Un toucher bref y entre."},
+        {"icone": "ui/ressources/bois.png", "texte": "Il manque du bois ou des feuilles à ton chantier ? La flèche t'y mène, puis te ramène au plan."},
+        {"icone": "ui/plan_question.png", "texte": "La flèche du guide ne cache plus le « ? » qui dit ce qui manque à un chantier."}
       ]
     },
     {
       "id": "2026-12-23q",
       "date": "23 décembre, après-midi (6)",
       "notes": [
-        {
-          "icone": "ui/icone_logement.png",
-          "texte": "Le guide te demande toujours de bâtir un abri, même si tu as appris les cordes en avance."
-        },
-        {
-          "icone": "ui/ressources/bois.png",
-          "texte": "Un rondin qui cache la branche montrée par la flèche devient transparent."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Garder la touche main enfoncée pour ramasser ne te fait plus entrer dans une grotte."
-        }
+        {"icone": "ui/icone_logement.png", "texte": "Le guide te demande toujours de bâtir un abri, même si tu as appris les cordes en avance."},
+        {"icone": "ui/ressources/bois.png", "texte": "Un rondin qui cache la branche montrée par la flèche devient transparent."},
+        {"icone": "ui/icone_camp.png", "texte": "Garder la touche main enfoncée pour ramasser ne te fait plus entrer dans une grotte."}
       ]
     },
     {
       "id": "2026-12-23p",
       "date": "23 décembre, après-midi",
       "notes": [
-        {
-          "icone": "ui/tribu.png",
-          "texte": "Les enfants naissent plus lentement : il faut deux jours de vivres d'avance au camp, et quatre ans entre deux enfants."
-        },
-        {
-          "icone": "ui/ressources/pot.png",
-          "texte": "Avec la poterie puis l'agriculture, les naissances se rapprochent, comme dans l'histoire."
-        }
+        {"icone": "ui/tribu.png", "texte": "Les enfants naissent plus lentement : il faut deux jours de vivres d'avance au camp, et quatre ans entre deux enfants."},
+        {"icone": "ui/ressources/pot.png", "texte": "Avec la poterie puis l'agriculture, les naissances se rapprochent, comme dans l'histoire."}
       ]
     },
     {
       "id": "2026-12-23o",
       "date": "23 décembre, après-midi (4)",
       "notes": [
-        {
-          "icone": "ui/besoin_eau.png",
-          "texte": "La flèche du guide contourne la mer et les lacs : elle te montre le chemin à pied."
-        },
-        {
-          "icone": "ui/ressources/batee.png",
-          "texte": "Avant de chercher l'étain, le guide te dit comment creuser ta batée."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Un arbre qui cache ce que montre la flèche devient transparent."
-        },
-        {
-          "icone": "ui/ressources/bronze.png",
-          "texte": "L'annonce d'un nouvel âge se lit tranquillement : les alertes attendent qu'elle finisse."
-        }
+        {"icone": "ui/besoin_eau.png", "texte": "La flèche du guide contourne la mer et les lacs : elle te montre le chemin à pied."},
+        {"icone": "ui/ressources/batee.png", "texte": "Avant de chercher l'étain, le guide te dit comment creuser ta batée."},
+        {"icone": "ui/icone_camp.png", "texte": "Un arbre qui cache ce que montre la flèche devient transparent."},
+        {"icone": "ui/ressources/bronze.png", "texte": "L'annonce d'un nouvel âge se lit tranquillement : les alertes attendent qu'elle finisse."}
       ]
     },
     {
       "id": "2026-12-23n",
       "date": "23 décembre, après-midi",
       "notes": [
-        {
-          "icone": "ui/ressources/argile.png",
-          "texte": "Une berge argileuse donne quatre poignées d'argile, et la rivière en redépose en deux jours."
-        }
+        {"icone": "ui/ressources/argile.png", "texte": "Une berge argileuse donne quatre poignées d'argile, et la rivière en redépose en deux jours."}
       ]
     },
     {
       "id": "2026-12-23m",
       "date": "23 décembre, après-midi (3)",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Un bâtiment à poser alors que tu es loin ? La flèche du guide te ramène à ton camp."
-        },
-        {
-          "icone": "ui/ressources/argile.png",
-          "texte": "Le guide te dit tout ce que demande le four de fondeur, avant que tu rentres le bâtir."
-        },
-        {
-          "icone": "ui/icone_logement.png",
-          "texte": "Dans Bâtiments, les prix tiennent dans leur case, et un mot te prévient s'il manque un toit."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "Un bâtiment à poser alors que tu es loin ? La flèche du guide te ramène à ton camp."},
+        {"icone": "ui/ressources/argile.png", "texte": "Le guide te dit tout ce que demande le four de fondeur, avant que tu rentres le bâtir."},
+        {"icone": "ui/icone_logement.png", "texte": "Dans Bâtiments, les prix tiennent dans leur case, et un mot te prévient s'il manque un toit."}
       ]
     },
     {
       "id": "2026-12-23l",
       "date": "23 décembre, après-midi",
       "notes": [
-        {
-          "icone": "ui/ressources/pain.png",
-          "texte": "Bâtis un four à pain : deux farines donnent trois belles miches."
-        },
-        {
-          "icone": "ui/ressources/araire.png",
-          "texte": "Fabrique un araire, et ton champ donne encore plus de grain."
-        },
-        {
-          "icone": "ui/ressources/brique.png",
-          "texte": "Bâtis un grand bain de briques : on s'y lave, et toute la tribu va mieux."
-        },
-        {
-          "icone": "ui/ressources/disque_ciel.png",
-          "texte": "Incruste d'or le disque du ciel : tes savoirs suivants coûtent moins de points."
-        }
+        {"icone": "ui/ressources/pain.png", "texte": "Bâtis un four à pain : deux farines donnent trois belles miches."},
+        {"icone": "ui/ressources/araire.png", "texte": "Fabrique un araire, et ton champ donne encore plus de grain."},
+        {"icone": "ui/ressources/brique.png", "texte": "Bâtis un grand bain de briques : on s'y lave, et toute la tribu va mieux."},
+        {"icone": "ui/ressources/disque_ciel.png", "texte": "Incruste d'or le disque du ciel : tes savoirs suivants coûtent moins de points."}
       ]
     },
     {
       "id": "2026-12-23k",
       "date": "23 décembre, après-midi (2)",
       "notes": [
-        {
-          "icone": "ui/icone_logement.png",
-          "texte": "Ta tribu a deux nuits de répit pour bâtir un abri, et le guide te montre comment faire."
-        },
-        {
-          "icone": "ui/ressources/argile.png",
-          "texte": "Plus d'argile près de toi ? La flèche du guide te mène à la suivante, et tu en ramasses davantage."
-        },
-        {
-          "icone": "ui/mises_a_jour/nomades.png",
-          "texte": "Le premier inconnu se voit mieux, et le guide te dit comment lui parler."
-        }
+        {"icone": "ui/icone_logement.png", "texte": "Ta tribu a deux nuits de répit pour bâtir un abri, et le guide te montre comment faire."},
+        {"icone": "ui/ressources/argile.png", "texte": "Plus d'argile près de toi ? La flèche du guide te mène à la suivante, et tu en ramasses davantage."},
+        {"icone": "ui/mises_a_jour/nomades.png", "texte": "Le premier inconnu se voit mieux, et le guide te dit comment lui parler."}
       ]
     },
     {
       "id": "2026-12-23j",
       "date": "23 décembre, après-midi",
       "notes": [
-        {
-          "icone": "ui/guide/main.png",
-          "texte": "Le guide te prévient tant que la tribu a faim, ou que tu passes la nuit loin d'un feu."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "À quelques pas du feu, tu peux déjà cuire ; trop loin, l'atelier te dit de t'en rapprocher."
-        },
-        {
-          "icone": "ui/besoin_sante.png",
-          "texte": "Touche le cœur de la tribu : il te dit pourquoi elle s'affaiblit et comment elle se remet."
-        },
-        {
-          "icone": "ui/icone_carte.png",
-          "texte": "Sur la carte, un repère lointain t'indique à combien de minutes de marche il se trouve."
-        },
-        {
-          "icone": "ui/ressources/pierre.png",
-          "texte": "Une nouvelle partie te donne assez de pierres près du départ pour ton premier camp."
-        }
+        {"icone": "ui/guide/main.png", "texte": "Le guide te prévient tant que la tribu a faim, ou que tu passes la nuit loin d'un feu."},
+        {"icone": "ui/icone_camp.png", "texte": "À quelques pas du feu, tu peux déjà cuire ; trop loin, l'atelier te dit de t'en rapprocher."},
+        {"icone": "ui/besoin_sante.png", "texte": "Touche le cœur de la tribu : il te dit pourquoi elle s'affaiblit et comment elle se remet."},
+        {"icone": "ui/icone_carte.png", "texte": "Sur la carte, un repère lointain t'indique à combien de minutes de marche il se trouve."},
+        {"icone": "ui/ressources/pierre.png", "texte": "Une nouvelle partie te donne assez de pierres près du départ pour ton premier camp."}
       ]
     },
     {
       "id": "2026-12-23i",
       "date": "23 décembre, midi",
       "notes": [
-        {
-          "icone": "ui/ressources/brique.png",
-          "texte": "Cuis des briques au four de potier et bâtis une maison pour dix personnes."
-        },
-        {
-          "icone": "ui/ressources/lance_bronze.png",
-          "texte": "Coule une lance de bronze : les grosses bêtes tombent en moins de coups."
-        },
-        {
-          "icone": "ui/ressources/balance.png",
-          "texte": "Une balance juste, et les marchands te font de meilleurs prix. Puis grave les premières lois."
-        },
-        {
-          "icone": "ui/ressources/soufflet.png",
-          "texte": "Le soufflet double le métal de chaque fournée et ouvre la voie du fer."
-        },
-        {
-          "icone": "ui/ressources/cassiterite.png",
-          "texte": "Aborder les marchands fait de nouveau découvrir le commerce de l'étain."
-        }
+        {"icone": "ui/ressources/brique.png", "texte": "Cuis des briques au four de potier et bâtis une maison pour dix personnes."},
+        {"icone": "ui/ressources/lance_bronze.png", "texte": "Coule une lance de bronze : les grosses bêtes tombent en moins de coups."},
+        {"icone": "ui/ressources/balance.png", "texte": "Une balance juste, et les marchands te font de meilleurs prix. Puis grave les premières lois."},
+        {"icone": "ui/ressources/soufflet.png", "texte": "Le soufflet double le métal de chaque fournée et ouvre la voie du fer."},
+        {"icone": "ui/ressources/cassiterite.png", "texte": "Aborder les marchands fait de nouveau découvrir le commerce de l'étain."}
       ]
     },
     {
       "id": "2026-12-23h",
       "date": "23 décembre",
       "notes": [
-        {
-          "icone": "ui/ressources/baies.png",
-          "texte": "Tes compagnons cueillent tout seuls dès que la tribu a son feu : fini les réserves vides chaque matin."
-        },
-        {
-          "icone": "ui/ressources/cuivre.png",
-          "texte": "Pour entrer dans l'âge du bronze, fonds d'abord du cuivre au four de fondeur, puis trouve l'étain."
-        },
-        {
-          "icone": "ui/point_savoir.png",
-          "texte": "Après le bronze, t'exercer rapporte plus de points : les savoirs suivants arrivent plus vite."
-        },
-        {
-          "icone": "ui/mises_a_jour/nomades.png",
-          "texte": "Seul trop longtemps ? À l'aube, l'inconnu du départ vient te trouver."
-        },
-        {
-          "icone": "ui/branche_feu.png",
-          "texte": "Les cordes s'apprennent après la maîtrise du feu : plus de bronze sans feu."
-        }
+        {"icone": "ui/ressources/baies.png", "texte": "Tes compagnons cueillent tout seuls dès que la tribu a son feu : fini les réserves vides chaque matin."},
+        {"icone": "ui/ressources/cuivre.png", "texte": "Pour entrer dans l'âge du bronze, fonds d'abord du cuivre au four de fondeur, puis trouve l'étain."},
+        {"icone": "ui/point_savoir.png", "texte": "Après le bronze, t'exercer rapporte plus de points : les savoirs suivants arrivent plus vite."},
+        {"icone": "ui/mises_a_jour/nomades.png", "texte": "Seul trop longtemps ? À l'aube, l'inconnu du départ vient te trouver."},
+        {"icone": "ui/branche_feu.png", "texte": "Les cordes s'apprennent après la maîtrise du feu : plus de bronze sans feu."}
       ]
     },
     {
       "id": "2026-12-23g",
       "date": "23 décembre, midi",
       "notes": [
-        {
-          "icone": "ui/guide/main.png",
-          "texte": "Touche le panneau du guide pour relire sa consigne : ton personnage ne part plus vers ce qui est derrière."
-        },
-        {
-          "icone": "ui/guide/fleche.png",
-          "texte": "Dans une grotte, la flèche du guide te montre la sortie au lieu du fond noir."
-        },
-        {
-          "icone": "ui/guide/coche.png",
-          "texte": "Quelques pas suffisent pour passer à la suite du guide, et les longues consignes restent plus longtemps."
-        },
-        {
-          "icone": "ui/guide/fleche.png",
-          "texte": "La flèche du guide ne se cache plus derrière son panneau, et une consigne attend ton réveil."
-        },
-        {
-          "icone": "ui/mises_a_jour/nomades.png",
-          "texte": "Quand quelqu'un rejoint ta tribu, son nom s'écrit au-dessus de sa tête."
-        }
+        {"icone": "ui/guide/main.png", "texte": "Touche le panneau du guide pour relire sa consigne : ton personnage ne part plus vers ce qui est derrière."},
+        {"icone": "ui/guide/fleche.png", "texte": "Dans une grotte, la flèche du guide te montre la sortie au lieu du fond noir."},
+        {"icone": "ui/guide/coche.png", "texte": "Quelques pas suffisent pour passer à la suite du guide, et les longues consignes restent plus longtemps."},
+        {"icone": "ui/guide/fleche.png", "texte": "La flèche du guide ne se cache plus derrière son panneau, et une consigne attend ton réveil."},
+        {"icone": "ui/mises_a_jour/nomades.png", "texte": "Quand quelqu'un rejoint ta tribu, son nom s'écrit au-dessus de sa tête."}
       ]
     },
     {
       "id": "2026-12-23f",
       "date": "23 décembre, matin (6)",
       "notes": [
-        {
-          "icone": "ui/ressources/silex.png",
-          "texte": "Sur téléphone, un toucher bref à l'atelier pose un seul objet, même quand le jeu ralentit."
-        },
-        {
-          "icone": "ui/guide/main.png",
-          "texte": "Sac plein au bord de l'eau : la touche main te dit pourquoi elle ne ramasse plus rien."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Près de l'eau, la touche main parle au marchand ou au voyageur à côté de toi avant de boire."
-        }
+        {"icone": "ui/ressources/silex.png", "texte": "Sur téléphone, un toucher bref à l'atelier pose un seul objet, même quand le jeu ralentit."},
+        {"icone": "ui/guide/main.png", "texte": "Sac plein au bord de l'eau : la touche main te dit pourquoi elle ne ramasse plus rien."},
+        {"icone": "ui/icone_camp.png", "texte": "Près de l'eau, la touche main parle au marchand ou au voyageur à côté de toi avant de boire."}
       ]
     },
     {
       "id": "2026-12-23e",
       "date": "23 décembre, matin (5)",
       "notes": [
-        {
-          "icone": "ui/ressources/silex.png",
-          "texte": "À l'atelier, un clic un peu lent ne pose plus toute la pile. Ctrl + clic, ou l'appui long au doigt, la pose toujours."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Le paysage à l'écran se dessine sans trous, même en vitesse ×2 sur un appareil lent."
-        },
-        {
-          "icone": "ui/ressources/bois.png",
-          "texte": "Quand la foudre brûle un arbre de la rive, ses braises restent sur la terre ferme."
-        },
-        {
-          "icone": "ui/ressources/percuteur.png",
-          "texte": "Une nouvelle partie commence avec une peau d'atelier vide."
-        }
+        {"icone": "ui/ressources/silex.png", "texte": "À l'atelier, un clic un peu lent ne pose plus toute la pile. Ctrl + clic, ou l'appui long au doigt, la pose toujours."},
+        {"icone": "ui/icone_camp.png", "texte": "Le paysage à l'écran se dessine sans trous, même en vitesse ×2 sur un appareil lent."},
+        {"icone": "ui/ressources/bois.png", "texte": "Quand la foudre brûle un arbre de la rive, ses braises restent sur la terre ferme."},
+        {"icone": "ui/ressources/percuteur.png", "texte": "Une nouvelle partie commence avec une peau d'atelier vide."}
       ]
     },
     {
       "id": "2026-12-23d",
       "date": "23 décembre, matin",
       "notes": [
-        {
-          "icone": "ui/mises_a_jour/taniere.png",
-          "texte": "Chaque forêt, chaque montagne peut cacher une grotte d'ours : suis les traces de pattes pour la trouver."
-        }
+        {"icone": "ui/mises_a_jour/taniere.png", "texte": "Chaque forêt, chaque montagne peut cacher une grotte d'ours : suis les traces de pattes pour la trouver."}
       ]
     },
     {
       "id": "2026-12-23c",
       "date": "23 décembre, matin (3)",
       "notes": [
-        {
-          "icone": "ui/ressources/fer.png",
-          "texte": "Le filon de fer est redessiné : un rocher gris où coule la rouille, au lieu d'un gros bloc brun."
-        },
-        {
-          "icone": "ui/ressources/pierre.png",
-          "texte": "Les grosses roches grises et sombres n'ont plus de côté coupé net."
-        }
+        {"icone": "ui/ressources/fer.png", "texte": "Le filon de fer est redessiné : un rocher gris où coule la rouille, au lieu d'un gros bloc brun."},
+        {"icone": "ui/ressources/pierre.png", "texte": "Les grosses roches grises et sombres n'ont plus de côté coupé net."}
       ]
     },
     {
       "id": "2026-12-23b",
       "date": "23 décembre, matin (2)",
       "notes": [
-        {
-          "icone": "ui/ressources/harpon.png",
-          "texte": "Harpon en main, la touche main attrape les poissons, même s'il y a des cailloux à côté."
-        },
-        {
-          "icone": "ui/guide/main.png",
-          "texte": "Après un changement d'âge, le texte du guide reste lisible."
-        },
-        {
-          "icone": "ui/ressources/bronze.png",
-          "texte": "L'annonce d'un nouvel âge attend que tu aies fermé la fiche du savoir appris."
-        },
-        {
-          "icone": "ui/ressources/fer.png",
-          "texte": "Les filons de fer, d'or et d'argent ont enfin l'air de vrais rochers."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Chacun a son propre nom dans la tribu, et on ne devient une cité qu'à dix."
-        }
+        {"icone": "ui/ressources/harpon.png", "texte": "Harpon en main, la touche main attrape les poissons, même s'il y a des cailloux à côté."},
+        {"icone": "ui/guide/main.png", "texte": "Après un changement d'âge, le texte du guide reste lisible."},
+        {"icone": "ui/ressources/bronze.png", "texte": "L'annonce d'un nouvel âge attend que tu aies fermé la fiche du savoir appris."},
+        {"icone": "ui/ressources/fer.png", "texte": "Les filons de fer, d'or et d'argent ont enfin l'air de vrais rochers."},
+        {"icone": "ui/icone_camp.png", "texte": "Chacun a son propre nom dans la tribu, et on ne devient une cité qu'à dix."}
       ]
     },
     {
       "id": "2026-12-23a",
       "date": "23 décembre, matin",
       "notes": [
-        {
-          "icone": "ui/mises_a_jour/taniere.png",
-          "texte": "L'ours vit maintenant dans une vraie grotte : le jour, il dort couché tout au fond."
-        },
-        {
-          "icone": "ui/mises_a_jour/taniere.png",
-          "texte": "Des os et des poils devant une grotte ? Un ours y habite. Le soir, il rôde devant l'entrée."
-        }
+        {"icone": "ui/mises_a_jour/taniere.png", "texte": "L'ours vit maintenant dans une vraie grotte : le jour, il dort couché tout au fond."},
+        {"icone": "ui/mises_a_jour/taniere.png", "texte": "Des os et des poils devant une grotte ? Un ours y habite. Le soir, il rôde devant l'entrée."}
       ]
     },
     {
       "id": "2026-12-22zo",
       "date": "23 décembre, nuit (4)",
       "notes": [
-        {
-          "icone": "ui/besoin_sante.png",
-          "texte": "Quand une femme meurt, le jeu le dit au féminin : « Aka est morte de soif »."
-        }
+        {"icone": "ui/besoin_sante.png", "texte": "Quand une femme meurt, le jeu le dit au féminin : « Aka est morte de soif »."}
       ]
     },
     {
       "id": "2026-12-22zn",
       "date": "23 décembre, nuit (3)",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Si tu meurs sans avoir rencontré personne, l'écran de fin ne parle plus d'une tribu qui n'a jamais existé."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "Si tu meurs sans avoir rencontré personne, l'écran de fin ne parle plus d'une tribu qui n'a jamais existé."}
       ]
     },
     {
       "id": "2026-12-22zm",
       "date": "23 décembre, nuit (2)",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Sous la pluie aussi, le feu éclaire plus doucement en journée : l'herbe et les pierres gardent leur couleur."
-        },
-        {
-          "icone": "ui/besoin_eau.png",
-          "texte": "Seul au monde, le jeu te parle à toi : « Tu meurs de soif », et de même pour la faim, le froid et le sommeil."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "Sous la pluie aussi, le feu éclaire plus doucement en journée : l'herbe et les pierres gardent leur couleur."},
+        {"icone": "ui/besoin_eau.png", "texte": "Seul au monde, le jeu te parle à toi : « Tu meurs de soif », et de même pour la faim, le froid et le sommeil."}
       ]
     },
     {
       "id": "2026-12-22zl",
       "date": "23 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "En plein jour, le feu éclaire plus doucement : l'herbe garde sa couleur. Le soir et la nuit, rien ne change."
-        },
-        {
-          "icone": "ui/guide/main.png",
-          "texte": "La bulle de la saison ne cache plus ce que dit le guide."
-        },
-        {
-          "icone": "ui/besoin_nourriture.png",
-          "texte": "Dernier survivant ? Les avertissements s'adressent à toi, et non plus à « l'un de vous »."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "En plein jour, le feu éclaire plus doucement : l'herbe garde sa couleur. Le soir et la nuit, rien ne change."},
+        {"icone": "ui/guide/main.png", "texte": "La bulle de la saison ne cache plus ce que dit le guide."},
+        {"icone": "ui/besoin_nourriture.png", "texte": "Dernier survivant ? Les avertissements s'adressent à toi, et non plus à « l'un de vous »."}
       ]
     },
     {
       "id": "2026-12-22zk",
       "date": "23 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/mises_a_jour/carte.png",
-          "texte": "Chaque nouvelle partie commence bien devant une grotte, jamais sur un îlot trop petit."
-        }
+        {"icone": "ui/mises_a_jour/carte.png", "texte": "Chaque nouvelle partie commence bien devant une grotte, jamais sur un îlot trop petit."}
       ]
     },
     {
       "id": "2026-12-22zj",
       "date": "23 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/mises_a_jour/taniere.png",
-          "texte": "Les ours ont leur tanière, sous de vieux arbres ou de gros rochers : des os devant l'entrée la trahissent."
-        },
-        {
-          "icone": "ui/mises_a_jour/taniere.png",
-          "texte": "Trop près, l'ours sort et grogne : recule, crie ou garde une torche en main. L'hiver, il dort."
-        }
+        {"icone": "ui/mises_a_jour/taniere.png", "texte": "Les ours ont leur tanière, sous de vieux arbres ou de gros rochers : des os devant l'entrée la trahissent."},
+        {"icone": "ui/mises_a_jour/taniere.png", "texte": "Trop près, l'ours sort et grogne : recule, crie ou garde une torche en main. L'hiver, il dort."}
       ]
     },
     {
       "id": "2026-12-22zi",
       "date": "23 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/reglages/ensemble.png",
-          "texte": "Tu ouvres ton propre lien d'invitation ? Ta partie se rouvre, et le lien marche encore."
-        },
-        {
-          "icone": "ui/mises_a_jour/retour.png",
-          "texte": "En attendant l'hôte, un bouton te ramène chez toi à tout moment."
-        }
+        {"icone": "ui/reglages/ensemble.png", "texte": "Tu ouvres ton propre lien d'invitation ? Ta partie se rouvre, et le lien marche encore."},
+        {"icone": "ui/mises_a_jour/retour.png", "texte": "En attendant l'hôte, un bouton te ramène chez toi à tout moment."}
       ]
     },
     {
       "id": "2026-12-22zh",
       "date": "23 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/besoin_eau.png",
-          "texte": "Dès le feu maîtrisé, creuse un trou d'eau bordé de pierres : ta tribu boit au camp."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Tes villageois vont boire chacun leur tour, au trou d'eau, au puits ou à la rive."
-        },
-        {
-          "icone": "ui/carte_tribu.png",
-          "texte": "Un villageois coincé contre un rocher ne piétine plus : il part faire autre chose."
-        }
+        {"icone": "ui/besoin_eau.png", "texte": "Dès le feu maîtrisé, creuse un trou d'eau bordé de pierres : ta tribu boit au camp."},
+        {"icone": "ui/icone_camp.png", "texte": "Tes villageois vont boire chacun leur tour, au trou d'eau, au puits ou à la rive."},
+        {"icone": "ui/carte_tribu.png", "texte": "Un villageois coincé contre un rocher ne piétine plus : il part faire autre chose."}
       ]
     },
     {
       "id": "2026-12-22zg",
       "date": "23 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Cinématique : chacun marche d'un vrai pas, sans piétiner ni glisser."
-        },
-        {
-          "icone": "ui/branche_feu.png",
-          "texte": "Cinématique : le feu et le soleil éclairent les personnages, et leur ombre s'allonge au sol."
-        },
-        {
-          "icone": "ui/ressources/herbes.png",
-          "texte": "Cinématique : les pieds s'enfoncent dans l'herbe et la neige, et soulèvent la poussière."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "Cinématique : chacun marche d'un vrai pas, sans piétiner ni glisser."},
+        {"icone": "ui/branche_feu.png", "texte": "Cinématique : le feu et le soleil éclairent les personnages, et leur ombre s'allonge au sol."},
+        {"icone": "ui/ressources/herbes.png", "texte": "Cinématique : les pieds s'enfoncent dans l'herbe et la neige, et soulèvent la poussière."}
       ]
     },
     {
       "id": "2026-12-22zf",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/mises_a_jour/carte.png",
-          "texte": "Tu entres dans les grottes presque aussitôt : touche l'entrée ou marche dedans."
-        }
+        {"icone": "ui/mises_a_jour/carte.png", "texte": "Tu entres dans les grottes presque aussitôt : touche l'entrée ou marche dedans."}
       ]
     },
     {
       "id": "2026-12-22ze",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Quand tu poses un bâtiment, ce qui prend la place se teinte en rouge ; ce qui traîne à ras du sol ne gêne plus."
-        },
-        {
-          "icone": "ui/besoin_eau.png",
-          "texte": "Sur téléphone, l'eau, la nourriture, la vie et le sommeil sont deux fois plus grands."
-        },
-        {
-          "icone": "ui/besoin_sante.png",
-          "texte": "La mort d'un compagnon reste écrite assez longtemps pour être lue, même en vitesse rapide."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "Quand tu poses un bâtiment, ce qui prend la place se teinte en rouge ; ce qui traîne à ras du sol ne gêne plus."},
+        {"icone": "ui/besoin_eau.png", "texte": "Sur téléphone, l'eau, la nourriture, la vie et le sommeil sont deux fois plus grands."},
+        {"icone": "ui/besoin_sante.png", "texte": "La mort d'un compagnon reste écrite assez longtemps pour être lue, même en vitesse rapide."}
       ]
     },
     {
       "id": "2026-12-22zd",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/icone_sac.png",
-          "texte": "Sac ouvert, Ctrl + clic envoie un objet dans la barre du bas, et l'en retire. Au doigt : garde l'appui."
-        },
-        {
-          "icone": "ui/icone_arbre.png",
-          "texte": "L'arbre des savoirs est peint sur la paroi d'une grotte : aurochs, mammouth, cerf et mains soufflées."
-        },
-        {
-          "icone": "ui/icone_arbre.png",
-          "texte": "Les noms et les branches de l'arbre se détachent mieux, en clair sur la roche sombre."
-        }
+        {"icone": "ui/icone_sac.png", "texte": "Sac ouvert, Ctrl + clic envoie un objet dans la barre du bas, et l'en retire. Au doigt : garde l'appui."},
+        {"icone": "ui/icone_arbre.png", "texte": "L'arbre des savoirs est peint sur la paroi d'une grotte : aurochs, mammouth, cerf et mains soufflées."},
+        {"icone": "ui/icone_arbre.png", "texte": "Les noms et les branches de l'arbre se détachent mieux, en clair sur la roche sombre."}
       ]
     },
     {
       "id": "2026-12-22zc",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/mises_a_jour/carte.png",
-          "texte": "Pour sortir d'une grotte, suis la lumière qui entre par la paroi."
-        },
-        {
-          "icone": "ui/saison_ete.png",
-          "texte": "Un cadran montre les saisons : l'aiguille avance avec le temps, touche-le pour savoir quand vient la suivante."
-        }
+        {"icone": "ui/mises_a_jour/carte.png", "texte": "Pour sortir d'une grotte, suis la lumière qui entre par la paroi."},
+        {"icone": "ui/saison_ete.png", "texte": "Un cadran montre les saisons : l'aiguille avance avec le temps, touche-le pour savoir quand vient la suivante."}
       ]
     },
     {
       "id": "2026-12-22zb",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/ressources/peau.png",
-          "texte": "Ton atelier est une vraie peau d'aurochs, poil par poil, simplement déroulée par terre."
-        },
-        {
-          "icone": "ui/ressources/herbes.png",
-          "texte": "Sous la peau, un vrai pré : herbe, fleurs, cailloux et coins de terre au lieu du tapis de feuilles."
-        },
-        {
-          "icone": "ui/icone_fabriquer.png",
-          "texte": "Le bouton pour fabriquer se comprend d'un coup d'œil : un poing frappe le silex, les éclats volent."
-        }
+        {"icone": "ui/ressources/peau.png", "texte": "Ton atelier est une vraie peau d'aurochs, poil par poil, simplement déroulée par terre."},
+        {"icone": "ui/ressources/herbes.png", "texte": "Sous la peau, un vrai pré : herbe, fleurs, cailloux et coins de terre au lieu du tapis de feuilles."},
+        {"icone": "ui/icone_fabriquer.png", "texte": "Le bouton pour fabriquer se comprend d'un coup d'œil : un poing frappe le silex, les éclats volent."}
       ]
     },
     {
       "id": "2026-12-22za",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/mises_a_jour/carte.png",
-          "texte": "Tu marches sur les os, les cailloux et les petites stalagmites au lieu de passer dessous."
-        }
+        {"icone": "ui/mises_a_jour/carte.png", "texte": "Tu marches sur les os, les cailloux et les petites stalagmites au lieu de passer dessous."}
       ]
     },
     {
       "id": "2026-12-22z",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/besoin_sante.png",
-          "texte": "Si ton personnage meurt, le jeu te dit de quoi, et qui tu joues maintenant."
-        },
-        {
-          "icone": "ui/besoin_nourriture.png",
-          "texte": "Au feu de la tribu, le cœur reste visible, et on te prévient avant que les vivres manquent."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Bâtir près du feu est bien plus facile : les silex et les feuilles au sol se poussent, seul le pied des arbres gêne."
-        },
-        {
-          "icone": "ui/icone_confirmer.png",
-          "texte": "Quand tu poses un bâtiment, plus rien ne cache la raison d'un refus."
-        },
-        {
-          "icone": "ui/ressources/resine.png",
-          "texte": "À l'atelier, une recette presque prête se montre en pâle et te dit combien il en faut."
-        },
-        {
-          "icone": "ui/ressources/kit_allumage.png",
-          "texte": "Le guide ne saute plus le kit d'allumage si tu prépares l'allume-feu avant lui."
-        }
+        {"icone": "ui/besoin_sante.png", "texte": "Si ton personnage meurt, le jeu te dit de quoi, et qui tu joues maintenant."},
+        {"icone": "ui/besoin_nourriture.png", "texte": "Au feu de la tribu, le cœur reste visible, et on te prévient avant que les vivres manquent."},
+        {"icone": "ui/icone_camp.png", "texte": "Bâtir près du feu est bien plus facile : les silex et les feuilles au sol se poussent, seul le pied des arbres gêne."},
+        {"icone": "ui/icone_confirmer.png", "texte": "Quand tu poses un bâtiment, plus rien ne cache la raison d'un refus."},
+        {"icone": "ui/ressources/resine.png", "texte": "À l'atelier, une recette presque prête se montre en pâle et te dit combien il en faut."},
+        {"icone": "ui/ressources/kit_allumage.png", "texte": "Le guide ne saute plus le kit d'allumage si tu prépares l'allume-feu avant lui."}
       ]
     },
     {
       "id": "2026-12-22y",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/mises_a_jour/carte.png",
-          "texte": "Les pierres restent derrière les arbres et les buissons, l'herbe pousse partout."
-        },
-        {
-          "icone": "ui/saison_hiver.png",
-          "texte": "Plus de neige au bord du désert : le paysage change petit à petit (nouvelle partie)."
-        },
-        {
-          "icone": "ui/mises_a_jour/carte.png",
-          "texte": "Le marais et la neige ont un sol plus naturel."
-        }
+        {"icone": "ui/mises_a_jour/carte.png", "texte": "Les pierres restent derrière les arbres et les buissons, l'herbe pousse partout."},
+        {"icone": "ui/saison_hiver.png", "texte": "Plus de neige au bord du désert : le paysage change petit à petit (nouvelle partie)."},
+        {"icone": "ui/mises_a_jour/carte.png", "texte": "Le marais et la neige ont un sol plus naturel."}
       ]
     },
     {
       "id": "2026-12-22x",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/icone_vitesse.png",
-          "texte": "La cinématique est bien plus fluide : la caméra glisse sans à-coups, même sur téléphone."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Cinématique : le conteur se fait calme devant les machines, puis s'enflamme devant une forêt de cheminées géantes."
-        },
-        {
-          "icone": "ui/icone_confirmer.png",
-          "texte": "La fusée décolle sur trois jets de feu qui sortent bien de ses propulseurs."
-        },
-        {
-          "icone": "ui/carte_tribu.png",
-          "texte": "Le silence entre la bataille et les machines est un peu plus court."
-        }
+        {"icone": "ui/icone_vitesse.png", "texte": "La cinématique est bien plus fluide : la caméra glisse sans à-coups, même sur téléphone."},
+        {"icone": "ui/icone_camp.png", "texte": "Cinématique : le conteur se fait calme devant les machines, puis s'enflamme devant une forêt de cheminées géantes."},
+        {"icone": "ui/icone_confirmer.png", "texte": "La fusée décolle sur trois jets de feu qui sortent bien de ses propulseurs."},
+        {"icone": "ui/carte_tribu.png", "texte": "Le silence entre la bataille et les machines est un peu plus court."}
       ]
     },
     {
       "id": "2026-12-22w",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/ressources/resine.png",
-          "texte": "Ton livre a une page pour chaque ressource découverte : où la trouver, avec quel outil, en combien de temps."
-        },
-        {
-          "icone": "ui/point_savoir.png",
-          "texte": "Pas assez de points de savoir ? Touche le « ? » de l'arbre : il te dit comment en gagner."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Chaque bâtiment montre en images à quoi il sert, dans ton livre et avant de le bâtir."
-        },
-        {
-          "icone": "ui/icone_fabriquer.png",
-          "texte": "Il te manque un ingrédient ? Touche-le : le livre s'ouvre à sa page."
-        }
+        {"icone": "ui/ressources/resine.png", "texte": "Ton livre a une page pour chaque ressource découverte : où la trouver, avec quel outil, en combien de temps."},
+        {"icone": "ui/point_savoir.png", "texte": "Pas assez de points de savoir ? Touche le « ? » de l'arbre : il te dit comment en gagner."},
+        {"icone": "ui/icone_camp.png", "texte": "Chaque bâtiment montre en images à quoi il sert, dans ton livre et avant de le bâtir."},
+        {"icone": "ui/icone_fabriquer.png", "texte": "Il te manque un ingrédient ? Touche-le : le livre s'ouvre à sa page."}
       ]
     },
     {
       "id": "2026-12-22v",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/ressources/hache_polie.png",
-          "texte": "Une barre d'inventaire en bas : la case choisie, à la molette ou au doigt, est ce que tu as en main."
-        },
-        {
-          "icone": "ui/ressources/mure.png",
-          "texte": "Pour manger, prends des baies en main, puis touche encore la case ou fais un clic droit."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Les bâtiments ont leur bouton en haut à droite, à côté de l'arbre des savoirs."
-        },
-        {
-          "icone": "ui/mises_a_jour/carte.png",
-          "texte": "Pour zoomer à la souris : Ctrl + molette."
-        }
+        {"icone": "ui/ressources/hache_polie.png", "texte": "Une barre d'inventaire en bas : la case choisie, à la molette ou au doigt, est ce que tu as en main."},
+        {"icone": "ui/ressources/mure.png", "texte": "Pour manger, prends des baies en main, puis touche encore la case ou fais un clic droit."},
+        {"icone": "ui/icone_camp.png", "texte": "Les bâtiments ont leur bouton en haut à droite, à côté de l'arbre des savoirs."},
+        {"icone": "ui/mises_a_jour/carte.png", "texte": "Pour zoomer à la souris : Ctrl + molette."}
       ]
     },
     {
       "id": "2026-12-22u",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/ressources/bois.png",
-          "texte": "Chaque bûche posée se voit sur ta cabane, chaque brassée de feuilles couvre son toit."
-        },
-        {
-          "icone": "ui/ressources/resine.png",
-          "texte": "Entaille un pin, biface en main : sa résine, cuite près du feu, donne de la colle."
-        },
-        {
-          "icone": "ui/besoin_eau.png",
-          "texte": "Plus d'eau ou plus de nourriture ? Ta vie baisse, et l'icône de ce qui manque bat au-dessus de ta tête."
-        },
-        {
-          "icone": "ui/mises_a_jour/envol.png",
-          "texte": "Les oiseaux marchent et volent toujours tête la première, plus jamais à reculons."
-        },
-        {
-          "icone": "ui/ressources/poisson_cru.png",
-          "texte": "Les poissons nagent droit devant eux ; un poisson échoué retourne aussitôt à l'eau."
-        }
+        {"icone": "ui/ressources/bois.png", "texte": "Chaque bûche posée se voit sur ta cabane, chaque brassée de feuilles couvre son toit."},
+        {"icone": "ui/ressources/resine.png", "texte": "Entaille un pin, biface en main : sa résine, cuite près du feu, donne de la colle."},
+        {"icone": "ui/besoin_eau.png", "texte": "Plus d'eau ou plus de nourriture ? Ta vie baisse, et l'icône de ce qui manque bat au-dessus de ta tête."},
+        {"icone": "ui/mises_a_jour/envol.png", "texte": "Les oiseaux marchent et volent toujours tête la première, plus jamais à reculons."},
+        {"icone": "ui/ressources/poisson_cru.png", "texte": "Les poissons nagent droit devant eux ; un poisson échoué retourne aussitôt à l'eau."}
       ]
     },
     {
       "id": "2026-12-22t",
       "date": "22 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/ressources/biface.png",
-          "texte": "Un arbre refuse de tomber ? Une petite phrase te dit pourquoi : outil à prendre en main, savoir à apprendre…"
-        },
-        {
-          "icone": "ui/guide/main.png",
-          "texte": "Fabriquer, manger, ranger, cueillir hors saison… chaque action impossible s'explique en quelques mots."
-        }
+        {"icone": "ui/ressources/biface.png", "texte": "Un arbre refuse de tomber ? Une petite phrase te dit pourquoi : outil à prendre en main, savoir à apprendre…"},
+        {"icone": "ui/guide/main.png", "texte": "Fabriquer, manger, ranger, cueillir hors saison… chaque action impossible s'explique en quelques mots."}
       ]
     },
     {
       "id": "2026-12-22s",
       "date": "22 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/guide/main.png",
-          "texte": "Tu touches un objet trop loin ? Une petite phrase discrète te dit de te rapprocher."
-        },
-        {
-          "icone": "ui/saison_hiver.png",
-          "texte": "Saison, pluie, neige, froid : touche ou survole leur icône en haut, elle te dit ce que ça change."
-        },
-        {
-          "icone": "ui/barre/sac.png",
-          "texte": "Sac trop lourd pour couper un arbre ? « Ton sac est plein » s'écrit au-dessus de ta tête."
-        }
+        {"icone": "ui/guide/main.png", "texte": "Tu touches un objet trop loin ? Une petite phrase discrète te dit de te rapprocher."},
+        {"icone": "ui/saison_hiver.png", "texte": "Saison, pluie, neige, froid : touche ou survole leur icône en haut, elle te dit ce que ça change."},
+        {"icone": "ui/barre/sac.png", "texte": "Sac trop lourd pour couper un arbre ? « Ton sac est plein » s'écrit au-dessus de ta tête."}
       ]
     },
     {
       "id": "2026-12-22r",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/branche_feu.png",
-          "texte": "Un foyer de pierre ne disparaît plus jamais : il s'éteint, et deux bois le rallument."
-        }
+        {"icone": "ui/branche_feu.png", "texte": "Un foyer de pierre ne disparaît plus jamais : il s'éteint, et deux bois le rallument."}
       ]
     },
     {
       "id": "2026-12-22q",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/icone_livre.png",
-          "texte": "Le livre de recettes montre les mêmes dessins que la peau de l'atelier."
-        },
-        {
-          "icone": "ui/icone_sac.png",
-          "texte": "Dans ton sac aussi, chaque objet a ce même dessin, en plus grand."
-        },
-        {
-          "icone": "ui/ressources/mure.png",
-          "texte": "89 objets redessinés, plus aucun flou : baies, fruits, légumes, plats, outils."
-        },
-        {
-          "icone": "ui/ressources/percuteur.png",
-          "texte": "Le percuteur est un galet clair : tu ne le confonds plus avec une pierre."
-        },
-        {
-          "icone": "ui/ressources/kit_allumage.png",
-          "texte": "Le kit d'allumage et l'amadou se reconnaissent au premier coup d'œil."
-        }
+        {"icone": "ui/icone_livre.png", "texte": "Le livre de recettes montre les mêmes dessins que la peau de l'atelier."},
+        {"icone": "ui/icone_sac.png", "texte": "Dans ton sac aussi, chaque objet a ce même dessin, en plus grand."},
+        {"icone": "ui/ressources/mure.png", "texte": "89 objets redessinés, plus aucun flou : baies, fruits, légumes, plats, outils."},
+        {"icone": "ui/ressources/percuteur.png", "texte": "Le percuteur est un galet clair : tu ne le confonds plus avec une pierre."},
+        {"icone": "ui/ressources/kit_allumage.png", "texte": "Le kit d'allumage et l'amadou se reconnaissent au premier coup d'œil."}
       ]
     },
     {
       "id": "2026-12-22p",
       "date": "22 décembre, tard",
       "notes": [
-        {
-          "icone": "ui/icone_arbre.png",
-          "texte": "L'arbre des savoirs est tout en longueur : il descend d'un âge au suivant, le chemin principal au milieu."
-        },
-        {
-          "icone": "ui/icone_recentrer.png",
-          "texte": "Garde le clic (ou le doigt) appuyé pour déplacer l'arbre."
-        },
-        {
-          "icone": "ui/icone_zoom_plus.png",
-          "texte": "Zoome dans l'arbre à la molette, ou en écartant deux doigts sur téléphone."
-        },
-        {
-          "icone": "ui/icone_livre.png",
-          "texte": "Passe la souris sur un savoir appris (ou touche-le) : tu vois tout ce qu'il débloque."
-        }
+        {"icone": "ui/icone_arbre.png", "texte": "L'arbre des savoirs est tout en longueur : il descend d'un âge au suivant, le chemin principal au milieu."},
+        {"icone": "ui/icone_recentrer.png", "texte": "Garde le clic (ou le doigt) appuyé pour déplacer l'arbre."},
+        {"icone": "ui/icone_zoom_plus.png", "texte": "Zoome dans l'arbre à la molette, ou en écartant deux doigts sur téléphone."},
+        {"icone": "ui/icone_livre.png", "texte": "Passe la souris sur un savoir appris (ou touche-le) : tu vois tout ce qu'il débloque."}
       ]
     },
     {
       "id": "2026-12-22o",
       "date": "22 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Choisis un bâtiment : il suit ta souris, un clic le pose. Au doigt, glisse-le puis valide."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "La fenêtre Bâtiments te dit pourquoi un bâtiment ne peut pas encore être posé."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "Choisis un bâtiment : il suit ta souris, un clic le pose. Au doigt, glisse-le puis valide."},
+        {"icone": "ui/icone_camp.png", "texte": "La fenêtre Bâtiments te dit pourquoi un bâtiment ne peut pas encore être posé."}
       ]
     },
     {
       "id": "2026-12-22n",
       "date": "22 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/ressources/viande_crue.png",
-          "texte": "Lapins, loups, sangliers, chevaux, ours… ont eux aussi retrouvé leur vraie taille à côté de toi."
-        }
+        {"icone": "ui/ressources/viande_crue.png", "texte": "Lapins, loups, sangliers, chevaux, ours… ont eux aussi retrouvé leur vraie taille à côté de toi."}
       ]
     },
     {
       "id": "2026-12-22m",
       "date": "22 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/mises_a_jour/envol.png",
-          "texte": "Les oiseaux ont retrouvé leur vraie taille à côté de toi."
-        },
-        {
-          "icone": "ui/ressources/poisson_cru.png",
-          "texte": "Les poissons restent dans l'eau : plus aucun ne s'échoue sur la terre ferme."
-        }
+        {"icone": "ui/mises_a_jour/envol.png", "texte": "Les oiseaux ont retrouvé leur vraie taille à côté de toi."},
+        {"icone": "ui/ressources/poisson_cru.png", "texte": "Les poissons restent dans l'eau : plus aucun ne s'échoue sur la terre ferme."}
       ]
     },
     {
       "id": "2026-12-22l",
       "date": "22 décembre, tard",
       "notes": [
-        {
-          "icone": "ui/ressources/biface.png",
-          "texte": "L'outil que tu viens de tailler va droit dans ta main ; l'ancien glisse à ta ceinture."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Près d'une grotte, tu ramasses d'abord : le bouton n'y fait entrer que devant sa bouche."
-        },
-        {
-          "icone": "ui/ressources/torche.png",
-          "texte": "La lumière du jour entre plus loin dans les grottes, même sans torche."
-        },
-        {
-          "icone": "ui/ressources/feuilles.png",
-          "texte": "Les tas de feuilles au pied des arbres ont dix dessins par essence."
-        }
+        {"icone": "ui/ressources/biface.png", "texte": "L'outil que tu viens de tailler va droit dans ta main ; l'ancien glisse à ta ceinture."},
+        {"icone": "ui/icone_camp.png", "texte": "Près d'une grotte, tu ramasses d'abord : le bouton n'y fait entrer que devant sa bouche."},
+        {"icone": "ui/ressources/torche.png", "texte": "La lumière du jour entre plus loin dans les grottes, même sans torche."},
+        {"icone": "ui/ressources/feuilles.png", "texte": "Les tas de feuilles au pied des arbres ont dix dessins par essence."}
       ]
     },
     {
       "id": "2026-12-22k",
       "date": "22 décembre, tard",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Cinématique : l'homme sort vraiment de sa grotte et marche dans l'herbe, plus dans le vide."
-        },
-        {
-          "icone": "ui/carte_tribu.png",
-          "texte": "Ta tribu, les villageois et les habitants de la cité suivent maintenant les sentiers et les places."
-        },
-        {
-          "icone": "ui/icone_confirmer.png",
-          "texte": "Sur la planète lointaine, le dôme coupé en deux est réparé."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "Cinématique : l'homme sort vraiment de sa grotte et marche dans l'herbe, plus dans le vide."},
+        {"icone": "ui/carte_tribu.png", "texte": "Ta tribu, les villageois et les habitants de la cité suivent maintenant les sentiers et les places."},
+        {"icone": "ui/icone_confirmer.png", "texte": "Sur la planète lointaine, le dôme coupé en deux est réparé."}
       ]
     },
     {
       "id": "2026-12-22j",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/icone_confirmer.png",
-          "texte": "Une nouvelle partie s'ouvre sur la cinématique ; à la fin, touche « Démarrer » quand tu es prêt."
-        },
-        {
-          "icone": "ui/carte_heros.png",
-          "texte": "Tu composes ton personnage juste après, puis tu joues aussitôt : plus d'attente."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Comme dans la cinématique, tu sors d'une grotte au grand jour. Elle est à toi : tu peux y retourner."
-        },
-        {
-          "icone": "ui/reglages/voix.png",
-          "texte": "Les sous-titres du conteur tiennent sur une ligne, plus faciles à lire sur un téléphone."
-        }
+        {"icone": "ui/icone_confirmer.png", "texte": "Une nouvelle partie s'ouvre sur la cinématique ; à la fin, touche « Démarrer » quand tu es prêt."},
+        {"icone": "ui/carte_heros.png", "texte": "Tu composes ton personnage juste après, puis tu joues aussitôt : plus d'attente."},
+        {"icone": "ui/icone_camp.png", "texte": "Comme dans la cinématique, tu sors d'une grotte au grand jour. Elle est à toi : tu peux y retourner."},
+        {"icone": "ui/reglages/voix.png", "texte": "Les sous-titres du conteur tiennent sur une ligne, plus faciles à lire sur un téléphone."}
       ]
     },
     {
       "id": "2026-12-22i",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/ressources/malachite.png",
-          "texte": "La pierre verte se voit de loin, et un filon s'inscrit sur ta carte dès que tu maîtrises la poterie."
-        },
-        {
-          "icone": "ui/besoin_nourriture.png",
-          "texte": "Une tribu qui n'a plus rien à manger perd un des siens chaque matin : le guide te prévient avant."
-        },
-        {
-          "icone": "ui/ressources/viande_crue.png",
-          "texte": "La chasse nourrit bien mieux, et les enfants naissent moins vite."
-        },
-        {
-          "icone": "ui/ressources/biface.png",
-          "texte": "Dans l'atelier, chaque pièce est posée à même la peau, et le biface n'a plus de manche."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Le grand feu de la tribu cuit les pots, et la foudre te laisse tranquille les premiers jours."
-        }
+        {"icone": "ui/ressources/malachite.png", "texte": "La pierre verte se voit de loin, et un filon s'inscrit sur ta carte dès que tu maîtrises la poterie."},
+        {"icone": "ui/besoin_nourriture.png", "texte": "Une tribu qui n'a plus rien à manger perd un des siens chaque matin : le guide te prévient avant."},
+        {"icone": "ui/ressources/viande_crue.png", "texte": "La chasse nourrit bien mieux, et les enfants naissent moins vite."},
+        {"icone": "ui/ressources/biface.png", "texte": "Dans l'atelier, chaque pièce est posée à même la peau, et le biface n'a plus de manche."},
+        {"icone": "ui/icone_camp.png", "texte": "Le grand feu de la tribu cuit les pots, et la foudre te laisse tranquille les premiers jours."}
       ]
     },
     {
       "id": "2026-12-22h",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/point_savoir.png",
-          "texte": "La cinématique d'ouverture est entièrement repeinte : grotte, cités, usines, fusée, chaque décor est neuf."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Tu y vois ta tribu bâtir ses huttes une à une, puis le village et la cité naître autour du même feu."
-        },
-        {
-          "icone": "ui/icone_vitesse.png",
-          "texte": "Un bouton « Passer » t'emmène droit à la dernière scène de la cinématique, celle du titre."
-        },
-        {
-          "icone": "ui/reglages/voix.png",
-          "texte": "La bataille devient immense : une armée en marche sous l'orage, le tonnerre des canons, puis le silence."
-        }
+        {"icone": "ui/point_savoir.png", "texte": "La cinématique d'ouverture est entièrement repeinte : grotte, cités, usines, fusée, chaque décor est neuf."},
+        {"icone": "ui/icone_camp.png", "texte": "Tu y vois ta tribu bâtir ses huttes une à une, puis le village et la cité naître autour du même feu."},
+        {"icone": "ui/icone_vitesse.png", "texte": "Un bouton « Passer » t'emmène droit à la dernière scène de la cinématique, celle du titre."},
+        {"icone": "ui/reglages/voix.png", "texte": "La bataille devient immense : une armée en marche sous l'orage, le tonnerre des canons, puis le silence."}
       ]
     },
     {
       "id": "2026-12-22g",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/ressources/pierre.png",
-          "texte": "Les roches à miner sont redessinées, et la taille y creuse une entaille à chaque coup."
-        },
-        {
-          "icone": "ui/branche_feu.png",
-          "texte": "Foyers, ressources au sol, souches et cendres ont de nouveaux dessins, tous différents."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "La réserve du camp se remplit à vue d'œil, et les huttes ont un vrai intérieur."
-        },
-        {
-          "icone": "ui/saison_printemps.png",
-          "texte": "Les oiseaux picorent et s'envolent ailes déployées ; les grottes ont leurs parois peintes."
-        },
-        {
-          "icone": "ui/icone_sac.png",
-          "texte": "Nouvelles icônes partout : saisons, temps, savoirs, sac et pièces posées dans l'atelier."
-        }
+        {"icone": "ui/ressources/pierre.png", "texte": "Les roches à miner sont redessinées, et la taille y creuse une entaille à chaque coup."},
+        {"icone": "ui/branche_feu.png", "texte": "Foyers, ressources au sol, souches et cendres ont de nouveaux dessins, tous différents."},
+        {"icone": "ui/icone_camp.png", "texte": "La réserve du camp se remplit à vue d'œil, et les huttes ont un vrai intérieur."},
+        {"icone": "ui/saison_printemps.png", "texte": "Les oiseaux picorent et s'envolent ailes déployées ; les grottes ont leurs parois peintes."},
+        {"icone": "ui/icone_sac.png", "texte": "Nouvelles icônes partout : saisons, temps, savoirs, sac et pièces posées dans l'atelier."}
       ]
     },
     {
       "id": "2026-12-22f",
       "date": "22 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/trop_loin.png",
-          "texte": "Tu touches un objet trop loin ? Des pas et une flèche te disent de t'approcher."
-        },
-        {
-          "icone": "ui/ressources/silex.png",
-          "texte": "À travers un arbre transparent, tu touches bien l'eau ou le silex que tu vises."
-        },
-        {
-          "icone": "ui/ressources/feuilles.png",
-          "texte": "Ton lit de feuilles se pose à découvert, et en faire un suffit pour apprendre ce savoir."
-        },
-        {
-          "icone": "ui/besoin_eau.png",
-          "texte": "Quand ta réserve d'eau est presque vide, le guide te dit de boire avant tout le reste."
-        }
+        {"icone": "ui/trop_loin.png", "texte": "Tu touches un objet trop loin ? Des pas et une flèche te disent de t'approcher."},
+        {"icone": "ui/ressources/silex.png", "texte": "À travers un arbre transparent, tu touches bien l'eau ou le silex que tu vises."},
+        {"icone": "ui/ressources/feuilles.png", "texte": "Ton lit de feuilles se pose à découvert, et en faire un suffit pour apprendre ce savoir."},
+        {"icone": "ui/besoin_eau.png", "texte": "Quand ta réserve d'eau est presque vide, le guide te dit de boire avant tout le reste."}
       ]
     },
     {
       "id": "2026-12-22e",
       "date": "22 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/reglages/voix.png",
-          "texte": "La cinématique d'ouverture devient épique : nouvelle voix de conteur et images bien plus détaillées."
-        },
-        {
-          "icone": "ui/point_savoir.png",
-          "texte": "Batailles, moissons, fusée : la vision te montre jusqu'où ta tribu peut aller."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Autour du même feu, tu vois ton camp devenir un village, puis une cité."
-        },
-        {
-          "icone": "ui/reglages/voix.png",
-          "texte": "Une musique accompagne les grands moments de la cinématique, avec les bruits des canons et du train."
-        }
+        {"icone": "ui/reglages/voix.png", "texte": "La cinématique d'ouverture devient épique : nouvelle voix de conteur et images bien plus détaillées."},
+        {"icone": "ui/point_savoir.png", "texte": "Batailles, moissons, fusée : la vision te montre jusqu'où ta tribu peut aller."},
+        {"icone": "ui/icone_camp.png", "texte": "Autour du même feu, tu vois ton camp devenir un village, puis une cité."},
+        {"icone": "ui/reglages/voix.png", "texte": "Une musique accompagne les grands moments de la cinématique, avec les bruits des canons et du train."}
       ]
     },
     {
       "id": "2026-12-22d",
       "date": "22 décembre, après-midi",
       "notes": [
-        {
-          "icone": "ui/icone_agir.png",
-          "texte": "Sur téléphone, les icônes du haut sont bien plus grandes et plus faciles à toucher."
-        },
-        {
-          "icone": "ui/creation/peau.png",
-          "texte": "Tu ne perds plus ton personnage : un liseré clair le suit sous les arbres, et la lune l'éclaire la nuit."
-        },
-        {
-          "icone": "ui/ressenti_froid.png",
-          "texte": "La forêt laisse place aux terres froides petit à petit, par taches d'herbe sèche."
-        },
-        {
-          "icone": "ui/reglages/sauver.png",
-          "texte": "Quand tu sauves, un petit mot te confirme que ta partie est bien gardée."
-        },
-        {
-          "icone": "ui/guide/main.png",
-          "texte": "Le guide t'explique mieux comment marcher, boire, et passer ta première nuit sans feu."
-        }
+        {"icone": "ui/icone_agir.png", "texte": "Sur téléphone, les icônes du haut sont bien plus grandes et plus faciles à toucher."},
+        {"icone": "ui/creation/peau.png", "texte": "Tu ne perds plus ton personnage : un liseré clair le suit sous les arbres, et la lune l'éclaire la nuit."},
+        {"icone": "ui/ressenti_froid.png", "texte": "La forêt laisse place aux terres froides petit à petit, par taches d'herbe sèche."},
+        {"icone": "ui/reglages/sauver.png", "texte": "Quand tu sauves, un petit mot te confirme que ta partie est bien gardée."},
+        {"icone": "ui/guide/main.png", "texte": "Le guide t'explique mieux comment marcher, boire, et passer ta première nuit sans feu."}
       ]
     },
     {
       "id": "2026-12-22c",
       "date": "22 décembre",
       "notes": [
-        {
-          "icone": "ui/reglages/voix.png",
-          "texte": "Une cinématique ouvre chaque nouvelle partie : un conteur raconte la sortie de la grotte."
-        },
-        {
-          "icone": "ui/point_savoir.png",
-          "texte": "Des visions du passé, du présent et du futur t'attendent, et ton personnage y joue le premier rôle."
-        },
-        {
-          "icone": "ui/icone_vitesse.png",
-          "texte": "Pressé de jouer ? La flèche en bas à droite passe la cinématique dès que le monde est prêt."
-        },
-        {
-          "icone": "ui/reglages/voix.png",
-          "texte": "La voix du conteur a son propre volume dans les Réglages."
-        }
+        {"icone": "ui/reglages/voix.png", "texte": "Une cinématique ouvre chaque nouvelle partie : un conteur raconte la sortie de la grotte."},
+        {"icone": "ui/point_savoir.png", "texte": "Des visions du passé, du présent et du futur t'attendent, et ton personnage y joue le premier rôle."},
+        {"icone": "ui/icone_vitesse.png", "texte": "Pressé de jouer ? La flèche en bas à droite passe la cinématique dès que le monde est prêt."},
+        {"icone": "ui/reglages/voix.png", "texte": "La voix du conteur a son propre volume dans les Réglages."}
       ]
     },
     {
       "id": "2026-12-22b",
       "date": "22 décembre, matin",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Pendant que le monde se construit, une petite histoire te montre ton but : créer ta tribu et la faire grandir."
-        },
-        {
-          "icone": "ui/icone_vitesse.png",
-          "texte": "Déjà vue ? Touche la double flèche dès qu'elle apparaît pour jouer tout de suite."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "Pendant que le monde se construit, une petite histoire te montre ton but : créer ta tribu et la faire grandir."},
+        {"icone": "ui/icone_vitesse.png", "texte": "Déjà vue ? Touche la double flèche dès qu'elle apparaît pour jouer tout de suite."}
       ]
     },
     {
       "id": "2026-12-22a",
       "date": "22 décembre, matin",
       "notes": [
-        {
-          "icone": "ui/icone_agir.png",
-          "texte": "Sur téléphone, la manette ne bloque plus les autres boutons, et l'image remplit bien tout l'écran."
-        },
-        {
-          "icone": "ui/barre/sac.png",
-          "texte": "Tu peux ouvrir ton sac ou ramasser d'une main pendant que l'autre tient la manette."
-        },
-        {
-          "icone": "ui/creation/peau.png",
-          "texte": "Pour composer ton personnage : Réglages, puis Nouvelle partie."
-        }
+        {"icone": "ui/icone_agir.png", "texte": "Sur téléphone, la manette ne bloque plus les autres boutons, et l'image remplit bien tout l'écran."},
+        {"icone": "ui/barre/sac.png", "texte": "Tu peux ouvrir ton sac ou ramasser d'une main pendant que l'autre tient la manette."},
+        {"icone": "ui/creation/peau.png", "texte": "Pour composer ton personnage : Réglages, puis Nouvelle partie."}
       ]
     },
     {
       "id": "2026-12-21u",
       "date": "21 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/point_savoir.png",
-          "texte": "Les savoirs se méritent : chaque savoir appris rend le suivant un peu plus cher en points."
-        },
-        {
-          "icone": "ui/icone_arbre.png",
-          "texte": "Les points viennent des vraies découvertes : cueillir ou ramasser ne suffit plus, sauf ton premier silex."
-        },
-        {
-          "icone": "ui/guide/main.png",
-          "texte": "Suis la Main des Anciens jusqu'à la poterie : c'est là que l'arbre te mène le plus loin."
-        }
+        {"icone": "ui/point_savoir.png", "texte": "Les savoirs se méritent : chaque savoir appris rend le suivant un peu plus cher en points."},
+        {"icone": "ui/icone_arbre.png", "texte": "Les points viennent des vraies découvertes : cueillir ou ramasser ne suffit plus, sauf ton premier silex."},
+        {"icone": "ui/guide/main.png", "texte": "Suis la Main des Anciens jusqu'à la poterie : c'est là que l'arbre te mène le plus loin."}
       ]
     },
     {
       "id": "2026-12-21t",
       "date": "21 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/reglages/ensemble.png",
-          "texte": "Jouer ensemble : ton ami ramasse, chasse, fabrique et bâtit, comme toi."
-        },
-        {
-          "icone": "ui/barre/sac.png",
-          "texte": "Chacun a son sac, ses outils et ses besoins ; la réserve du camp est à tous."
-        },
-        {
-          "icone": "ui/creation/peau.png",
-          "texte": "Ton ami arrive avec le personnage qu'il a composé."
-        }
+        {"icone": "ui/reglages/ensemble.png", "texte": "Jouer ensemble : ton ami ramasse, chasse, fabrique et bâtit, comme toi."},
+        {"icone": "ui/barre/sac.png", "texte": "Chacun a son sac, ses outils et ses besoins ; la réserve du camp est à tous."},
+        {"icone": "ui/creation/peau.png", "texte": "Ton ami arrive avec le personnage qu'il a composé."}
       ]
     },
     {
       "id": "2026-12-21s",
       "date": "21 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/poids.png",
-          "texte": "Chaque objet a son vrai poids : ton sac porte 30 kg, et 45 avec un panier."
-        },
-        {
-          "icone": "ui/reserve_ouvrir.png",
-          "texte": "Près du feu de la tribu, une peau à provisions garde vos réserves : touche-la pour ranger."
-        },
-        {
-          "icone": "ui/reserve_vider.png",
-          "texte": "Un bouton vide ton sac d'un coup au camp, en gardant tes outils et tes vêtements."
-        },
-        {
-          "icone": "ui/poser_a_terre.png",
-          "texte": "Trop chargé en route ? Pose un ballot à terre et reviens le chercher."
-        },
-        {
-          "icone": "ui/ressources/peau.png",
-          "texte": "Une grosse bête ne tient pas dans ton sac : le reste t'attend à terre, en ballot."
-        }
+        {"icone": "ui/poids.png", "texte": "Chaque objet a son vrai poids : ton sac porte 30 kg, et 45 avec un panier."},
+        {"icone": "ui/reserve_ouvrir.png", "texte": "Près du feu de la tribu, une peau à provisions garde vos réserves : touche-la pour ranger."},
+        {"icone": "ui/reserve_vider.png", "texte": "Un bouton vide ton sac d'un coup au camp, en gardant tes outils et tes vêtements."},
+        {"icone": "ui/poser_a_terre.png", "texte": "Trop chargé en route ? Pose un ballot à terre et reviens le chercher."},
+        {"icone": "ui/ressources/peau.png", "texte": "Une grosse bête ne tient pas dans ton sac : le reste t'attend à terre, en ballot."}
       ]
     },
     {
       "id": "2026-12-21r",
       "date": "21 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/ressources/lance.png",
-          "texte": "Plus la bête est grosse, plus il faut d'arme et de monde : le mammouth demande une lance et trois chasseurs."
-        },
-        {
-          "icone": "ui/ressources/peau.png",
-          "texte": "Les animaux que tu poursuis ne restent plus bloqués au bord de l'eau : ils longent la rive."
-        }
+        {"icone": "ui/ressources/lance.png", "texte": "Plus la bête est grosse, plus il faut d'arme et de monde : le mammouth demande une lance et trois chasseurs."},
+        {"icone": "ui/ressources/peau.png", "texte": "Les animaux que tu poursuis ne restent plus bloqués au bord de l'eau : ils longent la rive."}
       ]
     },
     {
       "id": "2026-12-21q",
       "date": "21 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/reglages/chercher.png",
-          "texte": "Trouve les parties ouvertes sur ton wifi : Réglages, Jouer ensemble, Chercher autour."
-        }
+        {"icone": "ui/reglages/chercher.png", "texte": "Trouve les parties ouvertes sur ton wifi : Réglages, Jouer ensemble, Chercher autour."}
       ]
     },
     {
       "id": "2026-12-21p",
       "date": "21 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/ressources/pierre.png",
-          "texte": "Entre dans les grottes : galeries, salles cachées, lac souterrain."
-        },
-        {
-          "icone": "ui/ressources/torche.png",
-          "texte": "Une torche en main éclaire les galeries, et la nuit dehors."
-        },
-        {
-          "icone": "ui/barre/carte.png",
-          "texte": "Chaque grotte a sa propre carte, qui se dévoile en marchant."
-        }
+        {"icone": "ui/ressources/pierre.png", "texte": "Entre dans les grottes : galeries, salles cachées, lac souterrain."},
+        {"icone": "ui/ressources/torche.png", "texte": "Une torche en main éclaire les galeries, et la nuit dehors."},
+        {"icone": "ui/barre/carte.png", "texte": "Chaque grotte a sa propre carte, qui se dévoile en marchant."}
       ]
     },
     {
       "id": "2026-12-21o",
       "date": "21 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/reglages/ensemble.png",
-          "texte": "Joue avec tes amis : Réglages, Jouer ensemble, puis envoie ton lien. Ils arrivent dans ta tribu."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Le jeu ne saccade plus quand ta tribu grandit et que la partie dure."
-        },
-        {
-          "icone": "ui/reglages/nouvelle.png",
-          "texte": "Une nouvelle partie se lance bien plus vite."
-        }
+        {"icone": "ui/reglages/ensemble.png", "texte": "Joue avec tes amis : Réglages, Jouer ensemble, puis envoie ton lien. Ils arrivent dans ta tribu."},
+        {"icone": "ui/icone_camp.png", "texte": "Le jeu ne saccade plus quand ta tribu grandit et que la partie dure."},
+        {"icone": "ui/reglages/nouvelle.png", "texte": "Une nouvelle partie se lance bien plus vite."}
       ]
     },
     {
       "id": "2026-12-21n",
       "date": "21 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/creation/peau.png",
-          "texte": "Nouvelle partie : compose ton personnage ! Silhouette, peau, cheveux, vêtement et nom, à toi de choisir."
-        },
-        {
-          "icone": "ui/creation/osselets.png",
-          "texte": "Pas d'idée ? Jette les osselets : ils tirent un personnage ou un nom au hasard."
-        },
-        {
-          "icone": "ui/reglages/nouvelle.png",
-          "texte": "Pendant que le monde se dessine, ton personnage traverse la plaine à l'aube."
-        },
-        {
-          "icone": "ui/ressources/cape_fourrure.png",
-          "texte": "Avec la cape de fourrure, le chasseur ne disparaît plus quand il marche de côté."
-        }
+        {"icone": "ui/creation/peau.png", "texte": "Nouvelle partie : compose ton personnage ! Silhouette, peau, cheveux, vêtement et nom, à toi de choisir."},
+        {"icone": "ui/creation/osselets.png", "texte": "Pas d'idée ? Jette les osselets : ils tirent un personnage ou un nom au hasard."},
+        {"icone": "ui/reglages/nouvelle.png", "texte": "Pendant que le monde se dessine, ton personnage traverse la plaine à l'aube."},
+        {"icone": "ui/ressources/cape_fourrure.png", "texte": "Avec la cape de fourrure, le chasseur ne disparaît plus quand il marche de côté."}
       ]
     },
     {
       "id": "2026-12-21m",
       "date": "21 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/ressources/feuilles.png",
-          "texte": "Des tas de feuilles t'attendent au pied des arbres, chacun aux couleurs de son arbre : ramasse-les !"
-        },
-        {
-          "icone": "ui/ressources/bois.png",
-          "texte": "Le sol des bois est maintenant parsemé de feuilles mortes."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Près de ton point de départ, plusieurs tas de feuilles t'aident à bien commencer."
-        }
+        {"icone": "ui/ressources/feuilles.png", "texte": "Des tas de feuilles t'attendent au pied des arbres, chacun aux couleurs de son arbre : ramasse-les !"},
+        {"icone": "ui/ressources/bois.png", "texte": "Le sol des bois est maintenant parsemé de feuilles mortes."},
+        {"icone": "ui/icone_camp.png", "texte": "Près de ton point de départ, plusieurs tas de feuilles t'aident à bien commencer."}
       ]
     },
     {
       "id": "2026-12-21l",
       "date": "21 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/barre/livre.png",
-          "texte": "Le livre de recettes a son icône en haut (ou la touche L) : plus besoin d'ouvrir l'atelier."
-        },
-        {
-          "icone": "ui/reservoir/nourriture_plein.png",
-          "texte": "La faim se lit dans une jatte vue en coupe : on voit les baies baisser jusqu'au fond."
-        }
+        {"icone": "ui/barre/livre.png", "texte": "Le livre de recettes a son icône en haut (ou la touche L) : plus besoin d'ouvrir l'atelier."},
+        {"icone": "ui/reservoir/nourriture_plein.png", "texte": "La faim se lit dans une jatte vue en coupe : on voit les baies baisser jusqu'au fond."}
       ]
     },
     {
       "id": "2026-12-21k",
       "date": "21 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/point_savoir.png",
-          "texte": "Chaque découverte te rapporte des points de savoir : dépense-les dans l'arbre, le savoir est appris tout de suite."
-        },
-        {
-          "icone": "ui/icone_arbre.png",
-          "texte": "Plus de ressources à donner ni d'attente pour apprendre : un « ? » apparaît après chaque savoir appris."
-        },
-        {
-          "icone": "ui/guide/main.png",
-          "texte": "La Main des Anciens te guide maintenant jusqu'au bronze : cordes, poterie, cuivre, étain des torrents."
-        },
-        {
-          "icone": "ui/ressources/malachite.png",
-          "texte": "Pour le cuivre et le bronze, il faut d'abord trouver la pierre : l'arbre montre laquelle."
-        }
+        {"icone": "ui/point_savoir.png", "texte": "Chaque découverte te rapporte des points de savoir : dépense-les dans l'arbre, le savoir est appris tout de suite."},
+        {"icone": "ui/icone_arbre.png", "texte": "Plus de ressources à donner ni d'attente pour apprendre : un « ? » apparaît après chaque savoir appris."},
+        {"icone": "ui/guide/main.png", "texte": "La Main des Anciens te guide maintenant jusqu'au bronze : cordes, poterie, cuivre, étain des torrents."},
+        {"icone": "ui/ressources/malachite.png", "texte": "Pour le cuivre et le bronze, il faut d'abord trouver la pierre : l'arbre montre laquelle."}
       ]
     },
     {
       "id": "2026-12-21j",
       "date": "21 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/icone_fabriquer.png",
-          "texte": "À l'atelier, Ctrl + clic pose toute la pile sur la peau d'un coup ; au doigt, garde l'appui sur la ressource."
-        },
-        {
-          "icone": "ui/icone_rendre.png",
-          "texte": "Le même geste sur une pièce posée reprend d'un coup toutes les pièces semblables."
-        }
+        {"icone": "ui/icone_fabriquer.png", "texte": "À l'atelier, Ctrl + clic pose toute la pile sur la peau d'un coup ; au doigt, garde l'appui sur la ressource."},
+        {"icone": "ui/icone_rendre.png", "texte": "Le même geste sur une pièce posée reprend d'un coup toutes les pièces semblables."}
       ]
     },
     {
       "id": "2026-12-21i",
       "date": "21 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/barre/sac.png",
-          "texte": "Ce que tu ramasses défile sous ton sac, avec sa quantité, puis s'efface tout seul."
-        },
-        {
-          "icone": "ui/ressources/bois.png",
-          "texte": "Ramasse plusieurs fois la même chose : son nombre grimpe sur la même ligne."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Les récoltes de tes villageois et ce que tu fabriques s'y affichent aussi."
-        }
+        {"icone": "ui/barre/sac.png", "texte": "Ce que tu ramasses défile sous ton sac, avec sa quantité, puis s'efface tout seul."},
+        {"icone": "ui/ressources/bois.png", "texte": "Ramasse plusieurs fois la même chose : son nombre grimpe sur la même ligne."},
+        {"icone": "ui/icone_camp.png", "texte": "Les récoltes de tes villageois et ce que tu fabriques s'y affichent aussi."}
       ]
     },
     {
       "id": "2026-12-21h",
       "date": "21 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/icone_savoirs.png",
-          "texte": "Les fiches de savoir commencent par un court résumé ; touche « Afficher plus » pour toute l'histoire."
-        }
+        {"icone": "ui/icone_savoirs.png", "texte": "Les fiches de savoir commencent par un court résumé ; touche « Afficher plus » pour toute l'histoire."}
       ]
     },
     {
       "id": "2026-12-21g",
       "date": "21 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/mises_a_jour/nomades.png",
-          "texte": "Après ton premier feu, d'autres tribus s'installent peu à peu dans le monde : rares au début, puis de plus en plus."
-        },
-        {
-          "icone": "ui/mises_a_jour/village.png",
-          "texte": "Tes voisins grandissent avec toi : leurs tentes deviennent des maisons, leurs campements des villages, puis des villes."
-        },
-        {
-          "icone": "ui/ressources/hache_bronze.png",
-          "texte": "Leurs ouvriers prennent les outils de ton temps : quand tu maîtrises le bronze, ils abattent à la hache de bronze."
-        },
-        {
-          "icone": "ui/mises_a_jour/route.png",
-          "texte": "Avec la roue, des routes se tracent entre les villages ; avec le commerce, des marchands y passent : aborde-les !"
-        }
+        {"icone": "ui/mises_a_jour/nomades.png", "texte": "Après ton premier feu, d'autres tribus s'installent peu à peu dans le monde : rares au début, puis de plus en plus."},
+        {"icone": "ui/mises_a_jour/village.png", "texte": "Tes voisins grandissent avec toi : leurs tentes deviennent des maisons, leurs campements des villages, puis des villes."},
+        {"icone": "ui/ressources/hache_bronze.png", "texte": "Leurs ouvriers prennent les outils de ton temps : quand tu maîtrises le bronze, ils abattent à la hache de bronze."},
+        {"icone": "ui/mises_a_jour/route.png", "texte": "Avec la roue, des routes se tracent entre les villages ; avec le commerce, des marchands y passent : aborde-les !"}
       ]
     },
     {
       "id": "2026-12-21f",
       "date": "21 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/barre/tiroir.png",
-          "texte": "Les petites icônes du haut se touchent plus facilement : la zone sous le doigt est plus large."
-        },
-        {
-          "icone": "ui/reglages/bruits.png",
-          "texte": "Le bruit de tes pas suit maintenant ta foulée : un pas quand le pied se pose, plus calme."
-        },
-        {
-          "icone": "ui/reglages/bruits.png",
-          "texte": "Quand tu cours, tes pas s'accélèrent avec tes jambes, et ralentissent quand tu marches."
-        },
-        {
-          "icone": "ui/reglages/son.png",
-          "texte": "Le vent souffle un peu moins fort à tes oreilles."
-        }
+        {"icone": "ui/barre/tiroir.png", "texte": "Les petites icônes du haut se touchent plus facilement : la zone sous le doigt est plus large."},
+        {"icone": "ui/reglages/bruits.png", "texte": "Le bruit de tes pas suit maintenant ta foulée : un pas quand le pied se pose, plus calme."},
+        {"icone": "ui/reglages/bruits.png", "texte": "Quand tu cours, tes pas s'accélèrent avec tes jambes, et ralentissent quand tu marches."},
+        {"icone": "ui/reglages/son.png", "texte": "Le vent souffle un peu moins fort à tes oreilles."}
       ]
     },
     {
       "id": "2026-12-21e",
       "date": "21 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/barre/tiroir.png",
-          "texte": "Les icônes du haut sont plus petites ; tribu, camp et réglages se rangent dans un tiroir de perles."
-        },
-        {
-          "icone": "ui/reservoir/eau_plein.png",
-          "texte": "Soif, faim, santé et sommeil se lisent dans une gourde, un bol, un cœur et une lune qui se vident."
-        },
-        {
-          "icone": "ui/barre/tribu.png",
-          "texte": "Noms et âges quittent l'écran : ouvre la fenêtre Tribu, dont le nom grandit avec ton peuple."
-        },
-        {
-          "icone": "ui/barre/aide.png",
-          "texte": "Passe la souris ou touche une chose : son nom s'affiche en petit, juste à côté."
-        }
+        {"icone": "ui/barre/tiroir.png", "texte": "Les icônes du haut sont plus petites ; tribu, camp et réglages se rangent dans un tiroir de perles."},
+        {"icone": "ui/reservoir/eau_plein.png", "texte": "Soif, faim, santé et sommeil se lisent dans une gourde, un bol, un cœur et une lune qui se vident."},
+        {"icone": "ui/barre/tribu.png", "texte": "Noms et âges quittent l'écran : ouvre la fenêtre Tribu, dont le nom grandit avec ton peuple."},
+        {"icone": "ui/barre/aide.png", "texte": "Passe la souris ou touche une chose : son nom s'affiche en petit, juste à côté."}
       ]
     },
     {
       "id": "2026-12-21d",
       "date": "21 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Les bâtiments ont leur onglet à part : choisis-en un et pose son plan fantôme où tu veux."
-        },
-        {
-          "icone": "ui/ressources/bois.png",
-          "texte": "Apporte les ressources au plan : le bâtiment se monte morceau par morceau sous tes yeux."
-        },
-        {
-          "icone": "ui/plan_question.png",
-          "texte": "Approche-toi d'un plan : touche le point d'interrogation pour voir ce qu'il lui manque."
-        },
-        {
-          "icone": "ui/plan_demonter.png",
-          "texte": "Tu changes d'avis ? Démonte le plan, tout ce que tu y avais mis te revient."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "Les bâtiments ont leur onglet à part : choisis-en un et pose son plan fantôme où tu veux."},
+        {"icone": "ui/ressources/bois.png", "texte": "Apporte les ressources au plan : le bâtiment se monte morceau par morceau sous tes yeux."},
+        {"icone": "ui/plan_question.png", "texte": "Approche-toi d'un plan : touche le point d'interrogation pour voir ce qu'il lui manque."},
+        {"icone": "ui/plan_demonter.png", "texte": "Tu changes d'avis ? Démonte le plan, tout ce que tu y avais mis te revient."}
       ]
     },
     {
       "id": "2026-12-21c",
       "date": "21 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/icone_carte.png",
-          "texte": "Une carte du monde (touche K) : elle se dessine au fil de tes pas."
-        },
-        {
-          "icone": "ui/carte_heros.png",
-          "texte": "Ton camp, ta tribu, les grottes et filons que tu as vus y restent marqués."
-        },
-        {
-          "icone": "ui/icone_recentrer.png",
-          "texte": "Glisse pour la parcourir, zoome avec les galets, et reviens sur toi d'un geste."
-        }
+        {"icone": "ui/icone_carte.png", "texte": "Une carte du monde (touche K) : elle se dessine au fil de tes pas."},
+        {"icone": "ui/carte_heros.png", "texte": "Ton camp, ta tribu, les grottes et filons que tu as vus y restent marqués."},
+        {"icone": "ui/icone_recentrer.png", "texte": "Glisse pour la parcourir, zoome avec les galets, et reviens sur toi d'un geste."}
       ]
     },
     {
       "id": "2026-12-21b",
       "date": "21 décembre, midi",
       "notes": [
-        {
-          "icone": "ui/reglages/musique.png",
-          "texte": "La musique de flûte et de tambour s'est tue : seuls les bruits de la nature t'accompagnent."
-        }
+        {"icone": "ui/reglages/musique.png", "texte": "La musique de flûte et de tambour s'est tue : seuls les bruits de la nature t'accompagnent."}
       ]
     },
     {
       "id": "2026-12-21a",
       "date": "21 décembre, midi",
       "notes": [
-        {
-          "icone": "ui/tribu.png",
-          "texte": "Une partie reprise garde ton personnage adulte : il ne redevient plus un enfant qui ne peut rien faire."
-        }
+        {"icone": "ui/tribu.png", "texte": "Une partie reprise garde ton personnage adulte : il ne redevient plus un enfant qui ne peut rien faire."}
       ]
     },
     {
       "id": "2026-12-20r",
       "date": "20 décembre, après-midi",
       "notes": [
-        {
-          "icone": "ui/guide/main.png",
-          "texte": "Le guide ne te bloque plus : tu marches à travers sa carte, la croix l'arrête et la petite main le reprend."
-        }
+        {"icone": "ui/guide/main.png", "texte": "Le guide ne te bloque plus : tu marches à travers sa carte, la croix l'arrête et la petite main le reprend."}
       ]
     },
     {
       "id": "2026-12-20q",
       "date": "20 décembre, après-midi",
       "notes": [
-        {
-          "icone": "ui/icone_arbre.png",
-          "texte": "L'arbre des savoirs se suit pas à pas : il suffit de maîtriser le savoir d'avant pour apprendre le suivant."
-        },
-        {
-          "icone": "ui/icone_arbre.png",
-          "texte": "Plus besoin de maîtriser la moitié d'une époque pour passer à la suivante."
-        },
-        {
-          "icone": "ui/reglages/son_coupe.png",
-          "texte": "Une tuile « Couper le son » dans les Réglages fait taire tout le jeu d'un geste."
-        },
-        {
-          "icone": "ui/reglages/son.png",
-          "texte": "Dans le navigateur, le jeu se tait quand tu changes d'onglet et reprend quand tu reviens."
-        }
+        {"icone": "ui/icone_arbre.png", "texte": "L'arbre des savoirs se suit pas à pas : il suffit de maîtriser le savoir d'avant pour apprendre le suivant."},
+        {"icone": "ui/icone_arbre.png", "texte": "Plus besoin de maîtriser la moitié d'une époque pour passer à la suivante."},
+        {"icone": "ui/reglages/son_coupe.png", "texte": "Une tuile « Couper le son » dans les Réglages fait taire tout le jeu d'un geste."},
+        {"icone": "ui/reglages/son.png", "texte": "Dans le navigateur, le jeu se tait quand tu changes d'onglet et reprend quand tu reviens."}
       ]
     },
     {
       "id": "2026-12-20p",
       "date": "20 décembre, après-midi",
       "notes": [
-        {
-          "icone": "ui/guide/main.png",
-          "texte": "La Main des Anciens te guide pas à pas dans tes premiers savoirs, du premier silex au feu de la tribu."
-        },
-        {
-          "icone": "ui/guide/fleche.png",
-          "texte": "Une flèche d'ocre montre la chose à faire ; touche la carte du guide pour qu'il reparle."
-        },
-        {
-          "icone": "ui/icone_reglages.png",
-          "texte": "Le guide s'éteint ou se rallume dans les Réglages."
-        }
+        {"icone": "ui/guide/main.png", "texte": "La Main des Anciens te guide pas à pas dans tes premiers savoirs, du premier silex au feu de la tribu."},
+        {"icone": "ui/guide/fleche.png", "texte": "Une flèche d'ocre montre la chose à faire ; touche la carte du guide pour qu'il reparle."},
+        {"icone": "ui/icone_reglages.png", "texte": "Le guide s'éteint ou se rallume dans les Réglages."}
       ]
     },
     {
       "id": "2026-12-20o",
       "date": "20 décembre, après-midi",
       "notes": [
-        {
-          "icone": "ui/icone_agir.png",
-          "texte": "Garde Espace ou le bouton main enfoncé : ton personnage ramasse tout ce qui est autour, l'un après l'autre."
-        }
+        {"icone": "ui/icone_agir.png", "texte": "Garde Espace ou le bouton main enfoncé : ton personnage ramasse tout ce qui est autour, l'un après l'autre."}
       ]
     },
     {
       "id": "2026-12-20n",
       "date": "20 décembre, après-midi",
       "notes": [
-        {
-          "icone": "ui/reglages/bruits.png",
-          "texte": "Les sons et la musique sont plus forts : ils s'entendent à volume d'ordinateur normal."
-        },
-        {
-          "icone": "ui/tribu.png",
-          "texte": "Tes personnages vieillissent d'un an par journée : un enfant devient adulte en un peu plus d'une heure de jeu."
-        }
+        {"icone": "ui/reglages/bruits.png", "texte": "Les sons et la musique sont plus forts : ils s'entendent à volume d'ordinateur normal."},
+        {"icone": "ui/tribu.png", "texte": "Tes personnages vieillissent d'un an par journée : un enfant devient adulte en un peu plus d'une heure de jeu."}
       ]
     },
     {
       "id": "2026-12-20m",
       "date": "20 décembre, midi",
       "notes": [
-        {
-          "icone": "ui/ressources/cassiterite.png",
-          "texte": "L'étain se cherche comme autrefois : dans les graviers des torrents, au pied des montagnes, loin du camp."
-        },
-        {
-          "icone": "ui/ressources/batee.png",
-          "texte": "Creuse une batée dans le bois et lave le gravier au bord de l'eau : les grains noirs d'étain restent au fond."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Quand tu sais fondre le cuivre, une astuce te dit où partir chercher l'étain."
-        }
+        {"icone": "ui/ressources/cassiterite.png", "texte": "L'étain se cherche comme autrefois : dans les graviers des torrents, au pied des montagnes, loin du camp."},
+        {"icone": "ui/ressources/batee.png", "texte": "Creuse une batée dans le bois et lave le gravier au bord de l'eau : les grains noirs d'étain restent au fond."},
+        {"icone": "ui/icone_camp.png", "texte": "Quand tu sais fondre le cuivre, une astuce te dit où partir chercher l'étain."}
       ]
     },
     {
       "id": "2026-12-20h",
       "date": "20 décembre, midi",
       "notes": [
-        {
-          "icone": "ui/icone_aide.png",
-          "texte": "Chaque savoir dit quoi chercher et où : nouvelle rubrique « À chercher » dans la bulle d'aide."
-        },
-        {
-          "icone": "ui/ressources/feuilles.png",
-          "texte": "Les buissons feuillus donnent des feuilles à la main, et le livre s'ouvre sur ta dernière recette."
-        }
+        {"icone": "ui/icone_aide.png", "texte": "Chaque savoir dit quoi chercher et où : nouvelle rubrique « À chercher » dans la bulle d'aide."},
+        {"icone": "ui/ressources/feuilles.png", "texte": "Les buissons feuillus donnent des feuilles à la main, et le livre s'ouvre sur ta dernière recette."}
       ]
     },
     {
       "id": "2026-12-20g",
       "date": "20 décembre, midi",
       "notes": [
-        {
-          "icone": "ui/ressources/eclat.png",
-          "texte": "À l'atelier, fabrique en lot : 4 silex posés donnent 4 éclats d'un coup, et tu choisis la recette à droite de la peau."
-        },
-        {
-          "icone": "ui/arbre_peau.png",
-          "texte": "Les objets posés sur la peau de l'atelier sont maintenant grands et en relief."
-        },
-        {
-          "icone": "ui/besoin_eau.png",
-          "texte": "Assoiffé au bord de l'eau, le bouton d'action te fait boire au lieu de cueillir la berge."
-        },
-        {
-          "icone": "ui/ressources/feuilles.png",
-          "texte": "Le lit de feuilles se pose sur la terre sèche, jamais au milieu du gué."
-        },
-        {
-          "icone": "ui/icone_savoirs.png",
-          "texte": "En forêt dense, les arbres devant toi s'effacent mieux, et le message de chaleur ne se répète plus."
-        }
+        {"icone": "ui/ressources/eclat.png", "texte": "À l'atelier, fabrique en lot : 4 silex posés donnent 4 éclats d'un coup, et tu choisis la recette à droite de la peau."},
+        {"icone": "ui/arbre_peau.png", "texte": "Les objets posés sur la peau de l'atelier sont maintenant grands et en relief."},
+        {"icone": "ui/besoin_eau.png", "texte": "Assoiffé au bord de l'eau, le bouton d'action te fait boire au lieu de cueillir la berge."},
+        {"icone": "ui/ressources/feuilles.png", "texte": "Le lit de feuilles se pose sur la terre sèche, jamais au milieu du gué."},
+        {"icone": "ui/icone_savoirs.png", "texte": "En forêt dense, les arbres devant toi s'effacent mieux, et le message de chaleur ne se répète plus."}
       ]
     },
     {
       "id": "2026-12-20f",
       "date": "20 décembre, midi",
       "notes": [
-        {
-          "icone": "ui/fermer_croix.png",
-          "texte": "Chaque fenêtre a sa petite croix rouge dans le coin pour la fermer d'un geste."
-        },
-        {
-          "icone": "ui/ressources/bois.png",
-          "texte": "Un arbre frappé par la foudre brûle pour de vrai : les flammes suivent ses branches et son feuillage noircit."
-        }
+        {"icone": "ui/fermer_croix.png", "texte": "Chaque fenêtre a sa petite croix rouge dans le coin pour la fermer d'un geste."},
+        {"icone": "ui/ressources/bois.png", "texte": "Un arbre frappé par la foudre brûle pour de vrai : les flammes suivent ses branches et son feuillage noircit."}
       ]
     },
     {
       "id": "2026-12-20e",
       "date": "20 décembre, matin",
       "notes": [
-        {
-          "icone": "ui/ressenti_rechauffe.png",
-          "texte": "Au coin du feu, tu te réchauffes vraiment, même en hiver sous la neige, et ta santé revient peu à peu."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Les feux ont de vraies flammes qui dansent : foyer de voyage, grand brasier de la tribu, fours et cheminées."
-        },
-        {
-          "icone": "ui/ressources/bois.png",
-          "texte": "La foudre peut embraser un arbre : il brûle, puis laisse une souche calcinée et des braises."
-        }
+        {"icone": "ui/ressenti_rechauffe.png", "texte": "Au coin du feu, tu te réchauffes vraiment, même en hiver sous la neige, et ta santé revient peu à peu."},
+        {"icone": "ui/icone_camp.png", "texte": "Les feux ont de vraies flammes qui dansent : foyer de voyage, grand brasier de la tribu, fours et cheminées."},
+        {"icone": "ui/ressources/bois.png", "texte": "La foudre peut embraser un arbre : il brûle, puis laisse une souche calcinée et des braises."}
       ]
     },
     {
       "id": "2026-12-20d",
       "date": "20 décembre, matin",
       "notes": [
-        {
-          "icone": "ui/ressources/hache_polie.png",
-          "texte": "Ton personnage tient vraiment son outil : biface, hache, pic ou harpon dans la main à chaque geste."
-        },
-        {
-          "icone": "ui/icone_sac.png",
-          "texte": "Pour couper, chasser, pêcher ou miner, l'outil doit être en main : touche-le à ta ceinture pour le prendre."
-        }
+        {"icone": "ui/ressources/hache_polie.png", "texte": "Ton personnage tient vraiment son outil : biface, hache, pic ou harpon dans la main à chaque geste."},
+        {"icone": "ui/icone_sac.png", "texte": "Pour couper, chasser, pêcher ou miner, l'outil doit être en main : touche-le à ta ceinture pour le prendre."}
       ]
     },
     {
       "id": "2026-12-20c",
       "date": "20 décembre, matin",
       "notes": [
-        {
-          "icone": "ui/reglages/bruits.png",
-          "texte": "Tu entends enfin les sons et la musique dans la version navigateur, sur téléphone comme sur PC."
-        },
-        {
-          "icone": "ui/reglages/musique.png",
-          "texte": "Les ambiances de la nature tournent en entier au lieu de rejouer la même seconde."
-        }
+        {"icone": "ui/reglages/bruits.png", "texte": "Tu entends enfin les sons et la musique dans la version navigateur, sur téléphone comme sur PC."},
+        {"icone": "ui/reglages/musique.png", "texte": "Les ambiances de la nature tournent en entier au lieu de rejouer la même seconde."}
       ]
     },
     {
       "id": "2026-12-20b",
       "date": "20 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "L'abri de branches fait de l'ombre et la maison en torchis garde le frais : l'été se supporte mieux au camp."
-        },
-        {
-          "icone": "ui/ressources/silex.png",
-          "texte": "Les rochers de la carte donnent bien plus souvent du silex quand tu les casses au percuteur."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "L'abri de branches fait de l'ombre et la maison en torchis garde le frais : l'été se supporte mieux au camp."},
+        {"icone": "ui/ressources/silex.png", "texte": "Les rochers de la carte donnent bien plus souvent du silex quand tu les casses au percuteur."}
       ]
     },
     {
       "id": "2026-12-20a",
       "date": "20 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/ressources/cereales.png",
-          "texte": "Céréales sauvages, joncs, herbes hautes et palmiers nains réapparaissent sur la carte."
-        },
-        {
-          "icone": "ui/ressources/poisson_cru.png",
-          "texte": "L'idée de pêcher vient aussi au bord d'une rivière, d'un lac ou de la mer."
-        },
-        {
-          "icone": "ui/ressources/pierre.png",
-          "texte": "Tes villageois ne font plus de tas géants : ils s'arrêtent quand la réserve du camp est pleine."
-        },
-        {
-          "icone": "ui/ressources/silex.png",
-          "texte": "Un percuteur ne coûte plus qu'un galet, et on trouve du silex autour du départ."
-        }
+        {"icone": "ui/ressources/cereales.png", "texte": "Céréales sauvages, joncs, herbes hautes et palmiers nains réapparaissent sur la carte."},
+        {"icone": "ui/ressources/poisson_cru.png", "texte": "L'idée de pêcher vient aussi au bord d'une rivière, d'un lac ou de la mer."},
+        {"icone": "ui/ressources/pierre.png", "texte": "Tes villageois ne font plus de tas géants : ils s'arrêtent quand la réserve du camp est pleine."},
+        {"icone": "ui/ressources/silex.png", "texte": "Un percuteur ne coûte plus qu'un galet, et on trouve du silex autour du départ."}
       ]
     },
     {
       "id": "2026-12-19d",
       "date": "19 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/ressources/pot.png",
-          "texte": "Chaque bâtiment de production a sa fenêtre : ressources brutes à gauche, produit à droite."
-        },
-        {
-          "icone": "ui/icone_agir.png",
-          "texte": "Une flèche se remplit pendant le travail, les ressources volent jusqu'au bâtiment puis en ressortent."
-        },
-        {
-          "icone": "ui/ressources/viande_sechee.png",
-          "texte": "Fumoir, four, foyer : choisis ce que tu transformes, une fois ou tout ton stock d'un coup."
-        },
-        {
-          "icone": "ui/icone_agir.png",
-          "texte": "Sur téléphone, le bouton pour ramasser est bien plus grand : ton pouce le trouve sans viser."
-        }
+        {"icone": "ui/ressources/pot.png", "texte": "Chaque bâtiment de production a sa fenêtre : ressources brutes à gauche, produit à droite."},
+        {"icone": "ui/icone_agir.png", "texte": "Une flèche se remplit pendant le travail, les ressources volent jusqu'au bâtiment puis en ressortent."},
+        {"icone": "ui/ressources/viande_sechee.png", "texte": "Fumoir, four, foyer : choisis ce que tu transformes, une fois ou tout ton stock d'un coup."},
+        {"icone": "ui/icone_agir.png", "texte": "Sur téléphone, le bouton pour ramasser est bien plus grand : ton pouce le trouve sans viser."}
       ]
     },
     {
       "id": "2026-12-19c",
       "date": "19 décembre, midi",
       "notes": [
-        {
-          "icone": "ui/ressources/champignons.png",
-          "texte": "Les champignons ne sortent qu'au printemps et à l'automne : hors saison, tu n'en vois plus."
-        },
-        {
-          "icone": "ui/ressources/cereales.png",
-          "texte": "Céréales et légumes sauvages poussent à leur saison et disparaissent l'hiver."
-        },
-        {
-          "icone": "ui/ressources/baies.png",
-          "texte": "Un champignon cueilli disparaît et ne repousse qu'à sa saison suivante."
-        }
+        {"icone": "ui/ressources/champignons.png", "texte": "Les champignons ne sortent qu'au printemps et à l'automne : hors saison, tu n'en vois plus."},
+        {"icone": "ui/ressources/cereales.png", "texte": "Céréales et légumes sauvages poussent à leur saison et disparaissent l'hiver."},
+        {"icone": "ui/ressources/baies.png", "texte": "Un champignon cueilli disparaît et ne repousse qu'à sa saison suivante."}
       ]
     },
     {
       "id": "2026-12-19b",
       "date": "19 décembre, midi",
       "notes": [
-        {
-          "icone": "ui/tribu.png",
-          "texte": "Ta tribu mange deux fois moins : fini les famines au camp quand les buissons proches sont vides."
-        },
-        {
-          "icone": "ui/ressources/amadou.png",
-          "texte": "La souche à amadou en donne deux d'un coup : le feu de la tribu s'allume bien plus tôt."
-        },
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "L'abri de branches, le vêtement léger et le pic de pierre s'inscrivent seuls dans ton livre."
-        },
-        {
-          "icone": "ui/ressources/bois.png",
-          "texte": "Les villageois vont cueillir plus loin du feu."
-        }
+        {"icone": "ui/tribu.png", "texte": "Ta tribu mange deux fois moins : fini les famines au camp quand les buissons proches sont vides."},
+        {"icone": "ui/ressources/amadou.png", "texte": "La souche à amadou en donne deux d'un coup : le feu de la tribu s'allume bien plus tôt."},
+        {"icone": "ui/icone_camp.png", "texte": "L'abri de branches, le vêtement léger et le pic de pierre s'inscrivent seuls dans ton livre."},
+        {"icone": "ui/ressources/bois.png", "texte": "Les villageois vont cueillir plus loin du feu."}
       ]
     },
     {
       "id": "2026-12-19a",
       "date": "19 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/reglages/musique.png",
-          "texte": "Une petite mélodie de kalimba salue chaque recette ou savoir que tu découvres."
-        },
-        {
-          "icone": "ui/reglages/musique.png",
-          "texte": "La musique de fond se réduit au morceau de flûte et tambour sur cadre, le temps d'en choisir d'autres."
-        },
-        {
-          "icone": "ui/icone_agir.png",
-          "texte": "Ton personnage ne reste plus coincé dans un rocher ou un flanc de montagne apparu sous ses pieds."
-        },
-        {
-          "icone": "ui/tribu.png",
-          "texte": "Les naissances sont deux fois plus espacées, et l'arbre des savoirs se débloque plus tôt au Paléolithique moyen."
-        }
+        {"icone": "ui/reglages/musique.png", "texte": "Une petite mélodie de kalimba salue chaque recette ou savoir que tu découvres."},
+        {"icone": "ui/reglages/musique.png", "texte": "La musique de fond se réduit au morceau de flûte et tambour sur cadre, le temps d'en choisir d'autres."},
+        {"icone": "ui/icone_agir.png", "texte": "Ton personnage ne reste plus coincé dans un rocher ou un flanc de montagne apparu sous ses pieds."},
+        {"icone": "ui/tribu.png", "texte": "Les naissances sont deux fois plus espacées, et l'arbre des savoirs se débloque plus tôt au Paléolithique moyen."}
       ]
     },
     {
       "id": "2026-12-18zp",
       "date": "18 décembre, nuit",
       "notes": [
-        {
-          "icone": "ui/icone_camp.png",
-          "texte": "Tes bâtiments s'ancrent dans le paysage : terre battue dessous, herbe couchée et touffes au pied des murs."
-        },
-        {
-          "icone": "ui/ressources/pierre.png",
-          "texte": "Des sentiers foulés relient chaque bâtiment au feu de la tribu."
-        },
-        {
-          "icone": "ui/ressources/bois.png",
-          "texte": "Une ombre douce et la teinte du terrain posent chaque hutte sur le sol, du désert à la neige."
-        }
+        {"icone": "ui/icone_camp.png", "texte": "Tes bâtiments s'ancrent dans le paysage : terre battue dessous, herbe couchée et touffes au pied des murs."},
+        {"icone": "ui/ressources/pierre.png", "texte": "Des sentiers foulés relient chaque bâtiment au feu de la tribu."},
+        {"icone": "ui/ressources/bois.png", "texte": "Une ombre douce et la teinte du terrain posent chaque hutte sur le sol, du désert à la neige."}
       ]
     },
     {
