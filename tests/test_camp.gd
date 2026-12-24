@@ -219,12 +219,18 @@ func _process(_delta: float) -> bool:
 			Engine.time_scale = 1.0
 			# vivres qui se gâtent, sauf dans la fosse
 			etat.ajouter({"viande_crue": 8})
-			etat._gacher_vivres()
-			verifier(int(etat.quantite("viande_crue")) == 6, "la nuit, un quart de la viande crue se gâte")
+			etat.camp_effets["conserve"] = []
+			var garde: float = load("res://scripts/conservation.gd").jours("viande_crue")
+			etat.vieillir_vivres(garde * 0.5)
+			verifier(int(etat.quantite("viande_crue")) == 8, "la viande crue tient quelques jours")
 			k.placer_objet("fosse_reserve", camp.proposer_place(camp.recette("batir_fosse_reserve")))
 			camp._maj_effets()
-			etat._gacher_vivres()
-			verifier(int(etat.quantite("viande_crue")) == 6, "dans la fosse de réserve, rien ne se gâte")
+			if etat.capacite_reserve <= 0.0:
+				camp.maj_reserve()
+			etat.deposer("viande_crue", 4, true)
+			etat.vieillir_vivres(garde * 0.6)
+			verifier(int(etat.inventaire.get("viande_crue", 0)) == 0, "dans le sac, elle finit par se gâter")
+			verifier(int(etat.reserve.get("viande_crue", 0)) >= 4, "dans la fosse de réserve, elle tient encore")
 			# production de l'aube : la nasse
 			var poisson := int(etat.quantite("poisson_cru"))
 			k.placer_objet("nasse", camp.proposer_place(camp.recette("batir_tas_bois")))

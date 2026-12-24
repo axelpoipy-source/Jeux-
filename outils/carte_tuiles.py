@@ -64,7 +64,7 @@ def _lisse(t):
 BORD_FRANC = 0.32
 BORD_MOU = {"marais": 0.75, "steppe": 0.75, "herbe": 0.6, "foret": 0.75, "toundra": 0.75}
 BORD_NAPPE = 1.0
-NAPPES_FRANCHES = ("sable_mouille", "galets", "vase_rive", "herbier", "eboulis", "lichen")   # au bord de l'eau, sur la roche
+NAPPES_FRANCHES = ("sable_mouille", "galets", "vase_rive", "eboulis", "lichen")   # au bord de l'eau, sur la roche
 
 
 def _bruit_commun() -> np.ndarray:
@@ -269,10 +269,11 @@ def tex_roche(rng):
 
 
 def tex_neige(rng):
-    img = _toile("ciel_4")
+    img = _toile("neige_1")
     b = _onde(rng, 2, 5)
-    img[b < -1.4] = PAL["neige_ombre"]
-    _semis(img, rng, "neige_ombre", 30)
+    img[b < -0.7] = PAL["neige_2"]
+    _semis(img, rng, "neige_2", 60)
+    _semis(img, rng, "neige_ombre", 12)
     return img
 
 
@@ -288,7 +289,7 @@ TERRAINS = {
     "foret": (tex_foret, ["vegetation_0"], None, False),
     "toundra": (tex_toundra, ["pierre_1"], "ciel_4", False),
     "roche": (tex_roche, ["roche_ombre", "roche_ombre", "nuit_2", "nuit_2"], "pierre_2", False),
-    "neige": (tex_neige, ["neige_ombre", "neige_ombre", "pierre_1"], None, False),
+    "neige": (tex_neige, ["neige_2", "neige_ombre", "neige_ombre"], None, False),
 }
 
 
@@ -334,7 +335,7 @@ def tuile(terrain: str, m: int, var: int, k: int = PERIODE, tex=None) -> np.ndar
 # ------------------------------------------------------------------ nappes
 # Taches d'un autre sol posées dans un terrain, en grandes formes organiques que le jeu tire d'un
 # bruit lent : herbe grasse, prairie fleurie, terre nue, litière de feuilles, mousse, herbe sèche,
-# terre craquelée, sable mouillé, galets, lichen, éboulis, vase, roselière, neige tassée, herbiers.
+# terre craquelée, sable mouillé, galets, lichen, éboulis, vase, roselière, neige tassée.
 # Elles cassent la répétition des grandes étendues. Ajouter une nappe : une fonction ici, une
 # entrée dans NAPPES et une ligne dans data/carte/generation.json « nappes ».
 
@@ -496,22 +497,14 @@ def nappe_roseliere(rng):
 
 
 def nappe_neige_tassee(rng):
-    img = _toile("ciel_4")
+    img = _toile("neige_1")
     b = _onde(rng, 2, 6)
-    img[b < -1.7] = PAL["neige_ombre"]
-    _semis(img, rng, "neige_ombre", 50)
+    img[b < -1.2] = PAL["neige_2"]
+    _semis(img, rng, "neige_2", 80)
     for _ in range(10):
         x, y = int(rng.integers(0, P - 2)), int(rng.integers(0, P - 6))
         for k in range(5):
-            img[y + k, x + (k % 2)] = PAL["neige_ombre"]
-    return img
-
-
-def nappe_herbier(rng):
-    img = _toile("eau_1")
-    b = _onde(rng, 3, 7)
-    img[b > 1.3] = PAL["vegetation_1"]
-    _vaguelettes(img, rng, 25, "eau_2", (2, 4))
+            img[y + k, x + (k % 2)] = PAL["neige_2"]
     return img
 
 
@@ -535,7 +528,7 @@ NAPPES = {
     "aiguilles": nappe_aiguilles, "herbe_seche": nappe_herbe_seche,
     "terre_craquelee": nappe_terre_craquelee, "sable_mouille": nappe_sable_mouille,
     "galets": nappe_galets, "lichen": nappe_lichen, "eboulis": nappe_eboulis, "vase": nappe_vase,
-    "roseliere": nappe_roseliere, "neige_tassee": nappe_neige_tassee, "herbier": nappe_herbier,
+    "roseliere": nappe_roseliere, "neige_tassee": nappe_neige_tassee,
 }
 
 

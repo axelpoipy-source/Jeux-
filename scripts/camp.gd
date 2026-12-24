@@ -17,6 +17,7 @@ var _eau_proche := true
 
 func _ready() -> void:
 	Etat.aube.connect(_sur_aube)
+	Etat.vivres_vieillis.connect(_vieillir_ballots)
 
 
 func conf() -> Dictionary:
@@ -102,14 +103,16 @@ func _maj_effets() -> void:
 			prot = cy["protection"]
 		for t in prot:
 			e["protection"][t] = maxi(int(e["protection"].get(t, 0)), int(prot[t]))
-		for id in c.get("conserve", []):
-			if not (id in e["conserve"]):
-				e["conserve"].append(id)
 		e["bonus_etat_jour"] += int(c.get("bonus_etat_jour", 0))
 		if c.get("eau_potable", false):
 			e["eau_potable"] = true
 		# voies pavées : on marche plus vite autour du camp
 		e["vitesse_pres_du_camp"] = maxf(float(e["vitesse_pres_du_camp"]), float(c.get("vitesse_pres_du_camp", 1.0)))
+	# la réserve est commune : le meilleur endroit où l'on range vaut pour elle, jarre de la maison comprise
+	for o in depots():
+		var garde: Dictionary = o.def["camp"].get("conserve", {})
+		if not garde.is_empty() and not (garde in e["conserve"]):
+			e["conserve"].append(garde)
 	# derrière une palissade fermée, la tribu dort tranquille (data/clotures.json « defense »)
 	if partie.monde.enceinte.fermee:
 		e["bonus_etat_jour"] += int(Donnees.clotures["defense"]["bonus_etat_jour"])
@@ -204,13 +207,33 @@ func poser_a_terre(id: String, n: int) -> bool:
 		if is_nan(p.x):
 			Etat.refuser(str(c.get("message_eau", "")))
 			return false
+	var ages := Etat.ages_du_sac(id, n)
 	var k := Etat.lacher(id, n)
 	if k <= 0:
 		return false
 	if ballot == null:
 		ballot = carte.placer_objet(str(c.get("ballot", "ballot")), p.round())
+	Conservation.accorder(ballot.garde, ballot.contenu, id)
+	Conservation.poser(ballot.garde, id, ages)
 	ballot.contenu[id] = int(ballot.contenu.get(id, 0)) + k
 	return true
+
+
+## Ce qu'on laisse à terre se gâte plus vite qu'au sac ; un ballot dont il ne reste rien disparaît.
+func _vieillir_ballots(dj: float) -> void:
+	if partie == null or partie.monde == null:
+		return
+	for o in partie.monde.places.duplicate():
+		if not is_instance_valid(o) or o.is_queued_for_deletion() or o.contenu.is_empty():
+			continue
+		var perdu := Conservation.vieillir(o.garde, o.contenu, "terre", dj)
+		for id in perdu:
+			o.contenu[id] = int(o.contenu[id]) - int(perdu[id])
+			if int(o.contenu[id]) <= 0:
+				o.contenu.erase(id)
+			Conservation.accorder(o.garde, o.contenu, id)
+		if o.contenu.is_empty() and o.def["id"] == str(conf().get("reserve", {}).get("ballot", "ballot")):
+			partie.monde.retirer_objet(o)
 
 
 func _ballot_pres_de(p: Vector2) -> Node:

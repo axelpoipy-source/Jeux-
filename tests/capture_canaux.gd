@@ -123,4 +123,10 @@ func _jouer() -> void:
 	_p.humain.position = au.call(12.6, 0.6)
 	await _attendre(90)
 	await _photo("5_fontaine")
+	# l'hiver : la neige alentour, l'eau qui court toujours
+	etat.temps_jeu = etat._tribu()["duree_jour_s"] * float(root.get_node("Donnees").saisons["duree_jours"]) * 2.5
+	_p._zoom_cible = 1.5
+	_p.humain.position = au.call(10, -0.6)
+	await _attendre(150)
+	await _photo("6_hiver")
 	quit()
