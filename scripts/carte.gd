@@ -921,7 +921,7 @@ func touche_l_eau(r: Rect2) -> bool:
 			mouille = mouille or sommet(i, j)[1] != 0
 	if not mouille:               # le cas courant : aucune eau autour, rien à sonder
 		return false
-	var n := Vector2i((r.size / 5.0).ceil()).max(Vector2i.ONE)
+	var n := Vector2i((r.size / 3.0).ceil()).max(Vector2i.ONE)
 	for j in n.y + 1:
 		for i in n.x + 1:
 			if eau_a(r.position + r.size * Vector2(float(i) / n.x, float(j) / n.y)) != 0:
