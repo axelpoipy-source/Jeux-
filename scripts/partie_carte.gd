@@ -1809,17 +1809,21 @@ func _point_de_pose(r: Dictionary) -> Vector2:
 	var ecart := float(r.get("ecart_px", 14))
 	var face := -1.0 if humain.sprite.flip_h else 1.0
 	var places: Array[Vector2] = []
+	var sec := func(q: Vector2): return monde.eau_a(q) == 0 and not camp.dans_l_eau(r, q)
 	for d in [Vector2(face * ecart, 2), Vector2(-face * ecart, 2), Vector2(0, ecart), Vector2(0, -ecart)]:
 		var q: Vector2 = humain.position + d
-		if monde.eau_a(q) == 0:
+		if sec.call(q):
 			places.append(q)
-	if places.is_empty():
-		return Vector2.INF
+	var pres_de_l_eau := places.is_empty()
 	for k in [1.5, 2.0, 2.5, 3.0]:
 		for i in 16:
 			var q: Vector2 = humain.position + Vector2.from_angle(TAU * i / 16.0) * ecart * k
-			if monde.eau_a(q) == 0 and monde.sous_terre(q) == monde.sous_terre(humain.position):
+			if monde.sous_terre(q) == monde.sous_terre(humain.position) and sec.call(q):
 				places.append(q)
+		if pres_de_l_eau and not places.is_empty():      # les pieds dans l'eau : la rive la plus proche
+			break
+	if places.is_empty():
+		return Vector2.INF
 	var taille := FabriqueSprites.taille(Donnees.objets[r["place_objet"]]["sprite"])
 	var voisins: Array = monde.autour(humain.position, 280.0)
 	var mieux: Vector2 = places[0]
@@ -1846,7 +1850,8 @@ func _terminer_recette(r: Dictionary) -> void:
 	if r.has("place_objet"):
 		var p: Vector2 = _point_de_pose(r)
 		if p == Vector2.INF:
-			p = humain.position
+			p = monde.au_sec(humain.position, 200.0)
+			p = p if p != Vector2.INF else humain.position
 		if r.has("remplace"):
 			var ancien: Node = monde.objet_place_proche(r["remplace"], humain.position, float(r.get("portee_px", 60)))
 			if ancien:

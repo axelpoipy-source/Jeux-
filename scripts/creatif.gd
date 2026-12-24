@@ -208,9 +208,8 @@ static func place_valide(partie: Node, r: Dictionary, p: Vector2) -> Dictionary:
 		var rive := str(def.get("categorie", "")) in ["plante_eau", "coquillage"]
 		return _verdict("" if rive or carte.eau_a(p) == 0 else "sur_terre")
 	var rect: Rect2 = partie.camp.rect_de(id, p)
-	for x in [rect.position.x + 2, p.x, rect.end.x - 2]:
-		if carte.eau_a(Vector2(x, p.y - 4)) != 0:
-			return _verdict("sur_terre")
+	if partie.camp.dans_l_eau(recette, p):
+		return _verdict("sur_terre")
 	if carte.sous_terre(p):
 		return {"ok": false, "raison": str(Donnees.grottes.get("camp_interdit", ""))}
 	var feu: Node = partie.feu_tribu()
