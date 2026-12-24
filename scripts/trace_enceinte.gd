@@ -563,9 +563,9 @@ func _dessiner_canal(k: Vector2i) -> void:
 		_calque.draw_texture(v[0], Enceinte.centre_de(k) + v[1], teinte)
 
 
-## Ce que l'eau du tracé atteindrait : les cases de champ en bleu.
+## Ce que l'eau du tracé atteindrait : le champ en bleu, d'une seule nappe (jamais de quadrillage).
 func _dessiner_arrosage() -> void:
 	var champs: Champs = hud.partie.monde.champs
 	for c in champs.cases:
 		if enceinte().arrose(champs.centre(c), _eau.get("coule", {})):
-			_calque.draw_rect(champs.rect(c).grow(-3.0), Color(Donnees.couleur("eau_2"), 0.45))
+			_calque.draw_rect(champs.rect(c), Color(Donnees.couleur("eau_2"), 0.4))
