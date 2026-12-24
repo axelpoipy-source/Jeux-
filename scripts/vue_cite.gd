@@ -332,8 +332,13 @@ func _prendre(p: Vector2) -> void:
 func _porter(p: Vector2) -> void:
 	if _porte_lot.is_empty():
 		return
-	_porte_ou = (p + _porte_prise).round()
-	_porte_refus = partie.monde.cite.refus_deplacer(_porte_lot, _porte_ou)
+	var cite: Node2D = partie.monde.cite
+	_porte_ou = cite.place_visee(_porte_lot, p + _porte_prise)
+	# à peine soulevé, il est encore chez lui : rien à lui reprocher
+	_porte_refus = cite.refus_deplacer(_porte_lot, _porte_ou) if _porte_ou.distance_to(cite._pos(_porte_lot)) > 2.0 else ""
+	var t: Dictionary = Donnees.cite["vue"]["textes"]
+	_parole.text = str(t["aide_deplacer"]) if _porte_refus == "" else str(t["pas_ici"]) % _porte_refus
+	_placer()
 	_calque.queue_redraw()
 
 
@@ -343,7 +348,7 @@ func _poser_porte(ecran: Vector2) -> void:
 		if _porte_refus == "" and cite.deplacer(_porte_lot, _porte_ou):
 			Sons.interface("ouvrir")
 		else:
-			hud.phrase_au_point(_porte_refus, hud._point_du_monde(ecran))
+			hud.phrase_au_point(str(Donnees.cite["vue"]["textes"]["pas_ici"]) % _porte_refus, hud._point_du_monde(ecran))
 
 
 func _relacher(ecran: Vector2) -> void:
@@ -574,7 +579,7 @@ func _maj() -> void:
 	for l in rangee.find_children("*", "Label", true, false):
 		l.add_theme_font_size_override("font_size", 8)
 		l.add_theme_color_override("font_color", Donnees.couleur("ciel_3"))
-	if not _parcelles.is_empty() or not _route.is_empty():
+	if not _parcelles.is_empty() or not _route.is_empty() or not _porte_lot.is_empty():
 		return
 	var t: Dictionary = Donnees.cite["vue"]["textes"]
 	_parole.text = str(t["retirer_sur"] if _a_retirer != 0 else t[{"effacer": "effacer", "deplacer": "aide_deplacer", "route": "tracer_route"}.get(outil, "tracer")])

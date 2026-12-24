@@ -74,11 +74,17 @@ class Bruit:
 
 
 # ------------------------------------------------------------------ flammes
-def flammes(W, H, langues, n=8, graine=1, base=None, rongee=0.55, etincelles=3, braises=0, pied_rond=False):
+def flammes(W, H, langues, n=8, graine=1, base=None, rongee=0.55, etincelles=3, braises=0, pied_rond=False, lit=None):
     """N images W x H (pixels d'art) d'un feu fait de « langues » : (x du pied, hauteur, demi-largeur
     au pied, phase propre, amplitude d'ondulation). base : ligne du pied des flammes (défaut H - 2).
-    pied_rond : flammes en goutte, sans pied plat (un feu qui prend dans un feuillage)."""
+    pied_rond : flammes en goutte, sans pied plat (un feu qui prend dans un feuillage).
+    lit : (demi-largeur, demi-hauteur) du lit de braises d'un foyer vu de trois quarts : les langues en
+    sortent en goutte, chacune à sa profondeur, et les braises ferment le pied (Axel, 24/12 : la flamme
+    était « coupée droit en bas »)."""
     base = H - 2 if base is None else base
+    if lit:
+        base = H - 1 - lit[1]           # le milieu du lit, qui touche le bas de l'image
+        pied_rond = True
     rng = random.Random(graine)
     b1 = Bruit(graine * 7 + 1, W, H, 5)
     b2 = Bruit(graine * 7 + 2, W, H, 2.5)
@@ -86,6 +92,7 @@ def flammes(W, H, langues, n=8, graine=1, base=None, rongee=0.55, etincelles=3, 
     sparks = [(rng.uniform(-0.35, 0.35), rng.random(), rng.uniform(0.6, 1.25), rng.random() * math.tau)
               for _ in range(etincelles)]
     centre = sum(l[0] for l in langues) / len(langues)
+    plis = _braises(W, base, centre, lit, graine) if lit else []
     for f in range(n):
         ph = math.tau * f / n
         defile = H * f / n             # le bruit monte d'une période sur la boucle
@@ -93,8 +100,11 @@ def flammes(W, H, langues, n=8, graine=1, base=None, rongee=0.55, etincelles=3, 
         champ = [[0.0] * W for _ in range(H)]
         for (lx, lh, lw, lp, la) in langues:
             hauteur = lh * (1 + 0.10 * math.sin(ph + lp) + 0.05 * math.sin(2 * ph + 2 * lp))
+            pied = base
+            if lit:         # au milieu devant, sur les côtés en retrait : le pied suit la courbe du lit
+                pied += lit[1] * (0.75 * math.sqrt(max(0.0, 1 - ((lx - centre) / lit[0]) ** 2)) - 0.2)
             for y in range(H):
-                v = (base - y) / hauteur
+                v = (pied - y) / hauteur
                 if v < -0.12 or v > 1.0:
                     continue
                 vv = max(0.0, v)
@@ -129,6 +139,13 @@ def flammes(W, H, langues, n=8, graine=1, base=None, rongee=0.55, etincelles=3, 
                 if ton:
                     img.putpixel((x, y), P[ton])
         _nettoyer(img)
+        # le lit : chaque braise rougeoie à son rythme, sous les flammes
+        for (x, y, force, phase) in plis:
+            if img.getpixel((x, y))[3] == 0:
+                h = force + 0.13 * math.sin(ph + phase)
+                ton = "feu_2" if h > 0.86 else "feu_1" if h > 0.6 else "feu_3" if h > 0.36 else "feu_5" if h > 0.16 else None
+                if ton:
+                    img.putpixel((x, y), P[ton])
         # étincelles qui montent en tournoyant, chacune sur sa propre boucle
         for (dx, off, vit, sp) in sparks:
             t = (f / n * vit + off) % 1.0
@@ -146,6 +163,23 @@ def flammes(W, H, langues, n=8, graine=1, base=None, rongee=0.55, etincelles=3, 
                 img.putpixel((x, y), P[ton])
         images.append(img)
     return images
+
+
+def _braises(W, cy, cx, lit, graine):
+    """Braises d'un lit ovale : (x, y, force, phase), vives au milieu, éparses et sombres au bord."""
+    r = random.Random(graine * 53)
+    res = []
+    for y in range(math.ceil(cy - lit[1]), math.floor(cy + lit[1]) + 1):
+        x = 0
+        while x < W:
+            large = r.choice((1, 2, 2, 3))            # des morceaux, pas des points
+            force, phase = r.uniform(-0.38, 0.30), r.random() * math.tau
+            for k in range(x, min(W, x + large)):
+                d = ((k + 0.5 - cx) / lit[0]) ** 2 + ((y - cy) / lit[1]) ** 2
+                if d < 1:
+                    res.append((k, y, 0.92 - 0.75 * d + force, phase))
+            x += large
+    return res
 
 
 def _nettoyer(img):
@@ -314,6 +348,24 @@ def foyer_eteint():
     sauver(img, "sprites/feu/feu_camp_pl_eteint.png")
 
 
+def pierres_de_devant(nom, cx, cy, rx, ry, bas):
+    """Ce qui passe devant les flammes d'un foyer PixelLab : ses pierres du premier rang, hors de l'ovale
+    du lit, et le pied des bûches sous la ligne « bas ». La cendre reste derrière : elle coupait les
+    flammes d'une ligne droite."""
+    img = Image.open(os.path.join(ASSETS, "sprites/feu/%s_pl_1.png" % nom)).convert("RGBA")
+    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    for y in range(img.height):
+        for x in range(img.width):
+            c = img.getpixel((x, y))
+            dehors = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 >= 1
+            bois = c[0] - c[2] > 22 and c[0] > 60
+            if c[3] and ((dehors and y >= cy) or (not dehors and bois and y >= bas)):
+                out.putpixel((x, y), c)
+    img = out
+    _nettoyer(img)
+    sauver(img, "sprites/feu/%s_pl_devant.png" % nom)
+
+
 def foyer_tribu():
     """Feu de la tribu (cadre 48 x 32 unités) : large cercle de grosses pierres sur deux rangs, lit de
     braises, bûches dressées en tipi. Bien plus grand que le feu de voyage : il fixe le camp."""
@@ -437,16 +489,16 @@ def tous():
     souche_calcinee()
     # foyer de voyage : flammes vives, puis basses quand le feu s'épuise
     feuille(flammes(32, 48, [(16, 34, 6.5, 0.0, 2.2), (12, 22, 3.5, 2.1, 1.6), (21, 26, 3.5, 4.0, 1.8)],
-                    graine=1, etincelles=3, braises=4), "sprites/feu/flammes_foyer.png")
+                    graine=1, etincelles=3, lit=(11, 5)), "sprites/feu/flammes_foyer.png")
     feuille(flammes(32, 28, [(16, 15, 5.5, 0.4, 1.2), (12, 9, 3.0, 2.5, 0.8), (20, 11, 3.0, 4.4, 1.0)],
-                    graine=2, etincelles=1, braises=5, rongee=0.45), "sprites/feu/flammes_foyer_faible.png")
+                    graine=2, etincelles=1, rongee=0.45, lit=(11, 5)), "sprites/feu/flammes_foyer_faible.png")
     # feu de la tribu : brasier large et haut, plusieurs langues, beaucoup d'étincelles
     feuille(flammes(64, 80, [(32, 66, 11, 0.0, 3.0), (22, 46, 7, 1.7, 2.6), (42, 50, 7, 3.6, 2.8),
                              (15, 28, 4.5, 5.0, 1.8), (49, 31, 4.5, 0.8, 2.0), (30, 40, 5, 2.9, 2.2)],
-                    graine=3, etincelles=6, braises=8, rongee=0.6), "sprites/feu/flammes_brasier.png")
+                    graine=3, etincelles=6, rongee=0.6, lit=(24, 8)), "sprites/feu/flammes_brasier.png")
     # foyer de cuisine : flammes basses et larges qui lèchent les bûches
     feuille(flammes(40, 28, [(20, 18, 8, 0.0, 1.0), (11, 12, 4, 2.0, 0.8), (29, 13, 4, 4.1, 0.9), (16, 10, 3, 1.0, 0.7)],
-                    graine=4, etincelles=2, braises=6, rongee=0.5), "sprites/feu/flammes_cuisson.png")
+                    graine=4, etincelles=2, rongee=0.5, lit=(16, 5)), "sprites/feu/flammes_cuisson.png")
     # bouche d'un four : petites flammes qui dansent dans l'ouverture
     feuille(flammes(16, 16, [(8, 11, 4.5, 0.0, 0.8), (5, 7, 2.2, 2.3, 0.6), (11, 8, 2.2, 4.2, 0.6)],
                     graine=5, etincelles=0, braises=3, rongee=0.4), "sprites/feu/flammes_bouche.png")
@@ -455,7 +507,9 @@ def tous():
                     graine=6, etincelles=3, braises=0, rongee=0.5, base=34), "sprites/feu/flammes_cheminee.png")
     # petit feu de la hutte
     feuille(flammes(16, 24, [(8, 16, 4, 0.0, 1.0), (5, 9, 2, 2.2, 0.7), (11, 10, 2, 4.0, 0.8)],
-                    graine=8, etincelles=1, braises=2, rongee=0.45), "sprites/feu/flammes_veilleuse.png")
+                    graine=8, etincelles=1, rongee=0.45, lit=(6, 2.5)), "sprites/feu/flammes_veilleuse.png")
+    pierres_de_devant("feu_camp", 32, 48.5, 12, 7.5, 50)
+    pierres_de_devant("feu_tribu", 49, 39, 27, 13, 42)
     # jet d'une tuyère de la fusée (cinématique)
     feuille(jet(), "sprites/feu/flammes_jet.png")
     # ces images ont seules le droit aux tons du feu (data/palettes/feu.json « assets »)

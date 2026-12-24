@@ -697,10 +697,13 @@ func obstacles(region: Rect2, sauf := 0) -> Array:
 
 
 ## Les rues dessinées et les routes qui passent dans cette région, point par point.
-func _voies(region: Rect2) -> Array:
+## sauf : le numéro d'une rue à ne pas compter.
+func _voies(region: Rect2, sauf := -1) -> Array:
 	var g := region.grow(80.0)
 	var res := []
 	for q in Etat.cite.get("quartiers", []):
+		if int(q["k"]) == sauf:
+			continue
 		var demi := _demi_rue(q["t"])
 		for p in trait_de(q):
 			if g.has_point(p):
@@ -966,8 +969,10 @@ static func _cadre_de(rue: PackedVector2Array) -> Rect2:
 func refus_parcelle(type: String, p: Vector2, sauf := 0) -> String:
 	var z := boite(quartier(type), p)
 	var dit := "gene"
-	if lots().any(func(l): return int(l["k"]) != sauf and zone_de(l).grow(-1.0).intersects(z)) or _voies(z).any(func(v): return v.intersects(z)):
+	if lots().any(func(l): return int(l["k"]) != sauf and zone_de(l).grow(-1.0).intersects(z)):
 		dit = "pris"
+	elif _voies(z).any(func(v): return v.intersects(z)):
+		dit = "rue"
 	elif carte.touche_l_eau(z):
 		dit = "eau"
 	elif carte.vivant != null and carte.vivant.reserve(z.get_center()):
@@ -1095,10 +1100,17 @@ func deplacer(l: Dictionary, p: Vector2) -> bool:
 		return true
 	var q := quartier(l["t"])
 	var ancien := int(l["q"])
+	if not l.has("o"):
+		_retenir_sa_place(l)
+	var cour := int(l["o"][2])
 	l["x"] = p.x
 	l["y"] = p.y
-	if int(l.get("c", 0)) > 0 and not _parcelle_libre(_cour(q, p), obstacles(_cour(q, p), int(l["k"]))):
-		l["c"] = 0
+	l["c"] = 0
+	if cour > 0:
+		var z := _cour(q, p)
+		var murs := Rect2(z.position, z.size - Vector2(0, float(taille_boite(q)[2]))).grow(-1.0)
+		if _parcelle_libre(z, batiments(z, int(l["k"]))) and not _voies(murs, _sa_rue(l)).any(func(v): return v.intersects(murs)):
+			l["c"] = cour
 	var seuil := p + Vector2(0, float(taille_boite(q)[2]))
 	var mieux := Vector2.INF
 	for a in Etat.cite["quartiers"]:
@@ -1124,10 +1136,58 @@ func deplacer(l: Dictionary, p: Vector2) -> bool:
 
 ## Pourquoi ce bâtiment ne peut pas aller là, en une phrase ; "" s'il peut.
 func refus_deplacer(l: Dictionary, p: Vector2) -> String:
-	var z := boite(quartier(l["t"]), p)
-	if not _parcelle_libre(z, obstacles(z.grow(60.0), int(l["k"]))) or not _sans_personne({"t": l["t"], "k": l["k"], "r": l["r"], "x": p.x, "y": p.y}):
-		return refus_parcelle(l["t"], p, int(l["k"]))
-	return ""
+	var cle := _ce_qui_gene(l, p)
+	return "" if cle == "" else str(conf()["vue"]["refus"][cle])
+
+
+## Mêmes règles que lorsqu'une rue installe ses maisons : seuls les murs gardent leurs distances avec la
+## rue, le devant de la porte y donne. Sa propre rue, qui part avec lui, ne le gêne pas.
+func _ce_qui_gene(l: Dictionary, p: Vector2) -> String:
+	var q := quartier(l["t"])
+	var z := boite(q, p)
+	var k := int(l["k"])
+	# de retour à sa place d'origine, ce qui l'entourait déjà ne le gêne pas davantage
+	var deja: Array = l["og"] if l.has("o") and p == Vector2(float(l["o"][0]), float(l["o"][1])) else []
+	var gene := func(g: Rect2) -> bool:
+		return g.intersects(z) and not deja.any(func(d): return absf(float(d[0]) - g.get_center().x) < 3.0 and absf(float(d[1]) - g.end.y) < 3.0)
+	if carte.touche_l_eau(z):
+		return "eau"
+	if lots().any(func(a): return int(a["k"]) != k and gene.call(zone_de(a).grow(-1.0))):
+		return "pris"
+	if batiments(z, k).any(gene) or not carte.au_grand_air(z.get_center()):
+		return "gene"
+	var murs := boite(q, p, false).grow(-1.0)
+	if _voies(murs, _sa_rue(l)).any(func(v): return v.intersects(murs) and gene.call(v)):
+		return "rue"
+	if carte.vivant != null and carte.vivant.reserve(z.get_center()):
+		return "voisins"
+	return "" if _sans_personne({"t": l["t"], "k": k, "r": l["r"], "x": p.x, "y": p.y}) else "personne"
+
+
+## La rue qui ne dessert que ce bâtiment, ou -1.
+func _sa_rue(l: Dictionary) -> int:
+	return -1 if lots().any(func(a): return a["k"] != l["k"] and int(a["q"]) == int(l["q"])) else int(l["q"])
+
+
+## Avant son premier déplacement, un bâtiment retient sa place (« o » : x, y, cour) et ce qui le touchait
+## déjà (« og » : le milieu du bas de chacun) : il peut ainsi toujours y revenir, même si les dessins ont grandi.
+func _retenir_sa_place(l: Dictionary) -> void:
+	l["o"] = [l["x"], l["y"], int(l.get("c", 0))]
+	l["og"] = []
+	var z := boite(quartier(l["t"]), _pos(l))
+	for g in obstacles(z, int(l["k"])):
+		if g.intersects(z):
+			l["og"].append([g.get_center().x, g.end.y])
+
+
+## Le doigt n'est pas au pixel près : tout près de sa place d'origine, un bâtiment s'y recale.
+func place_visee(l: Dictionary, p: Vector2) -> Vector2:
+	p = p.round()
+	if l.has("o"):
+		var chez_lui := Vector2(float(l["o"][0]), float(l["o"][1]))
+		if chez_lui != _pos(l) and p.distance_to(chez_lui) <= float(conf()["vue"]["retour_u"]):
+			return chez_lui
+	return p
 
 
 static func _bout_de_rue(s: Vector2) -> PackedVector2Array:
@@ -1195,7 +1255,7 @@ func _dessiner(l: Dictionary) -> void:
 			s.position.y -= hash([Etat.graine, "retrait", k]) % 6
 		s.flip_h = l["f"]
 		if carte.cycle:
-			s.material = carte.cycle.materiau_saison
+			s.material = carte.cycle.materiau_toit() if quartier(l["t"])["rue"] else carte.cycle.materiau_saison
 		carte.objets.add_child(s)
 		_noeuds[k] = s
 		if quartier(l["t"])["rue"]:

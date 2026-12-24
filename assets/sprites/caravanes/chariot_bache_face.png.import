@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnxqtryk57ugj"
-path="res://.godot/imported/herbier.png-fea71764c61b6c62ccd19bd65c991410.ctex"
+uid="uid://xwru0au28b0a"
+path="res://.godot/imported/chariot_bache_face.png-a980087f3106443af7f0c9fb4539c04a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/carte/nappes/herbier.png"
-dest_files=["res://.godot/imported/herbier.png-fea71764c61b6c62ccd19bd65c991410.ctex"]
+source_file="res://assets/sprites/caravanes/chariot_bache_face.png"
+dest_files=["res://.godot/imported/chariot_bache_face.png-a980087f3106443af7f0c9fb4539c04a.ctex"]
 
 [params]
 

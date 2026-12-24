@@ -1,0 +1,36 @@
+{
+  "note": "Combien de temps se garde la nourriture (demande d'Axel du 24/12 : elle se dégrade selon ce que c'est et selon la façon dont elle est rangée). jours : durée d'un aliment frais dans le sac, en journées de jeu ; on nomme une ressource, sinon sa famille ; un aliment « perissable » : false (data/ressources) suit « secs ». rangement : vitesse d'usure selon l'endroit (2 : deux fois plus vite) : le sac, un ballot posé à terre, la réserve du camp sans rien de mieux qu'une peau étalée. Les bâtiments disent la leur dans leur bloc « camp.conserve » (data/objets) : ressource, famille ou « tout » ; la réserve profite du meilleur bâtiment du camp pour chaque aliment. Chaque cueillette vieillit pour elle-même, la plus vieille se mange d'abord. pas_jours : l'usure se compte par ce pas. annonce_jours : au plus un message de perte par ce délai. tourne : part de fraîcheur sous laquelle les premiers vivres éclairent les savoirs qui les gardent (evenement). teintes : couleur du temps restant écrit sur les cases (part restante à partir de laquelle prendre chacune). Code : scripts/conservation.gd.",
+  "jours": {
+    "viande_crue": 2.5, "poisson_cru": 2, "coquillages": 2, "champignons": 2.5,
+    "viande_cuite": 5, "poisson_grille": 4, "soupe": 2, "lait": 1.5, "bouillie": 2, "tisane": 2,
+    "galette": 8, "pain": 6, "farine": 20, "viande_sechee": 45, "poisson_fume": 35,
+    "baies": 4, "framboise": 2.5, "fraise_des_bois": 2.5, "mure": 3, "raisin_sauvage": 5,
+    "cynorrhodon": 15, "argouse": 10, "prunelle": 15, "airelle": 25, "canneberge": 30, "baie_genievre": 40,
+    "fruits": 6, "pomme": 12, "poire": 9, "figue": 4, "merise": 4, "sorbe": 15, "olive": 20, "jujube": 35, "datte": 45,
+    "noix": 60, "chataigne": 20, "cereales": 30, "legumineuses": 60,
+    "legumes": 8, "ail_des_ours": 3, "asperge_sauvage": 3, "ortie": 3, "oxyrie": 3, "bette_maritime": 4,
+    "racine_massette": 10, "carotte_sauvage": 12, "melon_tsamma": 15, "igname_sauvage": 18, "oignon_sauvage": 20, "macre": 25
+  },
+  "secs": 45,
+  "rangement": {"sac": 1.0, "terre": 1.6, "reserve": 1.0},
+  "pas_jours": 0.02,
+  "annonce_jours": 0.25,
+  "tourne": 0.25,
+  "evenement": "nourriture_perdue",
+  "messages": {
+    "perte": "Gâté : %s.",
+    "reste": "Se garde encore %s.",
+    "case_jours": "%d j", "case_minutes": "%d min",
+    "jours": "%s jours", "un_jour": "%s jour", "minutes": "%d minutes", "une_minute": "1 minute", "avec_minutes": "%s (%d min)",
+    "livre": {
+      "titre": "Bien conserver",
+      "sac": "Dans ton sac : %s ; par terre : %s.",
+      "ranger": "%s : %s.",
+      "changer": "En %s : %s.",
+      "a_apprendre": "Avec « %s »",
+      "rien": "Tu ne sais pas encore mieux le garder : mange-le vite.",
+      "mieux_max": 3, "vite_jours": 6
+    }
+  },
+  "teintes": [[0.5, "vegetation_5"], [0.2, "sable_2"], [0.0, "ocre_rouge_4"]]
+}
