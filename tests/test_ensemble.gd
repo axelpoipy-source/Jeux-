@@ -93,6 +93,7 @@ func _hote() -> void:
 	# l'hôte marche, bâtit, puis met en pause
 	partie.monde.placer_objet("feu_tribu", partie.humain.position + Vector2(30, 0))
 	partie.humain.position += Vector2(24, 0)
+	await _hote_batit_sa_cite()
 	await create_timer(6.0).timeout
 	e.en_pause = true
 	await create_timer(2.0).timeout
@@ -101,7 +102,7 @@ func _hote() -> void:
 	verifier(await jusqua(func(): return e.joueurs.size() == 1, 25.0), "l'invité parti est retiré des joueurs")
 	verifier(not h.distant and partie.humains.has(id) and h.couleur_joueur == "", "son personnage redevient un villageois")
 	verifier(e._membre_de("invite-test", {}) == id, "s'il revient, il retrouve son personnage")
-	verifier(await jusqua(func(): return not OS.is_process_running(pid), 20.0), "l'invité a fini")
+	verifier(await jusqua(func(): return not OS.is_process_running(pid), 90.0), "l'invité a fini")
 	verifier(OS.get_process_exit_code(pid) == 0, "tout est bon du côté de l'invité")
 	e.arreter()
 	verifier(e.etat == "seul" and not E.invite, "l'hôte continue seul")
@@ -373,9 +374,78 @@ func _invite() -> void:
 	await _invite_agit()
 	verifier(await jusqua(func(): return partie.feu_tribu() != null), "je vois le feu que l'hôte a posé")
 	verifier(await jusqua(func(): return chef.position.distance_to(chef_avant) > 10.0), "je vois l'hôte marcher")
+	await _invite_dans_la_cite()
 	verifier(await jusqua(func(): return paused), "la pause de l'hôte arrête aussi mon monde")
 	verifier(await jusqua(func(): return not paused), "et le temps reprend avec lui")
 	partie.sauvegarder()
 	verifier(FileAccess.get_file_as_string(E.FICHIER_SAUVEGARDE) == fichier, "ma sauvegarde n'a pas bougé")
 	await e.arreter()
 	verifier(E.graine == 11 and not E.invite and E.membres.size() == 1, "je retrouve mon monde en partant")
+	verifier(not partie.monde.cite.existe() and not partie.chez_l_hote, "sans la cité de l'hôte")
+	# quelqu'un qui n'a jamais joué, venu par un lien : le monde de l'hôte ne devient pas sa partie
+	e.rejoindre("127.0.0.1")
+	verifier(await jusqua(func(): return e._charge, 25.0), "je reviens chez l'hôte")
+	verifier(partie.monde.cite.lots().size() > 0 and partie.monde.cite._noeuds.size() > 0, "sa cité est là dès l'arrivée")
+	E.effacer_sauvegarde()
+	DirAccess.remove_absolute(E.FICHIER_SAUVEGARDE)
+	partie.accueil = true
+	e.arreter()
+	verifier(await jusqua(func(): return partie.creation != null, 5.0) and not partie.creation.annulable, "sans partie à moi, j'en commence une")
+	partie.sauvegarder()
+	verifier(not FileAccess.file_exists(E.FICHIER_SAUVEGARDE), "rien du monde de l'hôte n'est gardé chez moi")
+	verifier(await jusqua(func(): return not partie.chez_l_hote, 40.0) and E.graine != 7, "mon monde neuf est à moi")
+
+
+var _lots_traces := 0
+
+
+## L'hôte fonde une cité, la bâtit, et voit ce que l'invité y trace et y retire.
+func _hote_batit_sa_cite() -> void:
+	var c: Node2D = partie.monde.cite
+	c.fonder()
+	verifier(c.lots().size() > 3, "l'hôte a une cité (%d parcelles)" % c.lots().size())
+	var l: Dictionary = c.lots().filter(func(x): return x["t"] == "maisons")[0]
+	l["r"] = c._mieux(l)
+	c._indexer(l)
+	c._dessiner(l)
+	c._apres_changement()
+	var avant: int = c.lots().size()
+	verifier(await jusqua(func(): return c.lots().size() > avant, 30.0), "ce que l'invité trace s'ajoute à la cité")
+	verifier(await jusqua(func(): return int(E.cite["fixes"].get("bucheron", -1)) == 0, 10.0), "il en règle les métiers")
+	var plus: int = c.lots().size()
+	verifier(await jusqua(func(): return c.lots().size() < plus, 10.0), "et ce qu'il retire s'en va")
+	var pop: float = E.cite["population"]
+	E.cite["population"] = pop + 100.0
+	c.perils.commencer("maladie")
+	verifier(await jusqua(func(): return c.perils.actif().get("quarantaine", false), 15.0), "contre la maladie, l'invité ordonne la quarantaine")
+
+
+func _invite_dans_la_cite() -> void:
+	var c: Node2D = partie.monde.cite
+	verifier(await jusqua(func(): return c.existe() and c.lots().any(func(l): return c.bati(l))), "je vois la cité de l'hôte et sa maison")
+	if not c.existe():
+		return
+	var maison: Dictionary = c.lots().filter(func(l): return c.bati(l))[0]
+	verifier(c._noeuds.has(int(maison["k"])) and c._noeuds[int(maison["k"])].visible and c.reserve(c._pos(maison)) and c._rues.size() > 0, "sa maison est dessinée, avec sa rue et ses murs")
+	verifier(await jusqua(func(): return not c._passants.is_empty(), 5.0), "des habitants y passent")
+	partie.hud.fermer_panneau()
+	partie.ouvrir_vue_haute()
+	verifier(partie.vue_haute and not partie.gouverne(), "je la regarde d'en haut")
+	var avant: int = c.lots().size()
+	var q: Dictionary = c.quartier("champs")
+	var n := 0
+	for k in 60:
+		var r := Rect2(c.centre() + Vector2.from_angle(k * 2.4) * (150.0 + k * 8.0), Vector2(float(q["pas_u"][0]), float(q["pas_u"][1])))
+		n = c.tracer("champs", r)
+		if n > 0:
+			break
+	verifier(n == 1 and await jusqua(func(): return c.lots().size() == avant + 1, 6.0), "je trace un champ : il revient de chez l'hôte")
+	c.fixer("bucheron", -1000)
+	await create_timer(1.5).timeout
+	c.retirer(c.lots()[-1])
+	verifier(await jusqua(func(): return c.lots().size() == avant, 6.0), "je le retire")
+	verifier(await jusqua(func(): return float(E.cite["population"]) > 100.0, 6.0), "le nombre d'habitants suit")
+	verifier(await jusqua(func(): return c.perils.en_cours("maladie"), 6.0), "une maladie y passe : je le sais aussi")
+	verifier(c.perils.ordonner("quarantaine") and await jusqua(func(): return c.perils.actif().get("quarantaine", false), 6.0), "j'ordonne la quarantaine")
+	partie.fermer_vue_haute()
+	verifier(not partie.vue_haute, "et je reprends mon personnage")

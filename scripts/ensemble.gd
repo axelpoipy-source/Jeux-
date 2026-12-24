@@ -9,6 +9,7 @@ signal change                           # la fenêtre « Jouer ensemble » doit 
 
 const Liaison := preload("res://scripts/liaison.gd")
 const Voisinage := preload("res://scripts/voisinage.gd")
+const CitePartagee := preload("res://scripts/cite_partagee.gd")
 const FICHIER_JOUEUR := "user://joueur.json"
 const FICHIER_HOTE := "user://partie_ouverte.json"      # le code de la partie que cet appareil a ouverte
 
@@ -40,6 +41,8 @@ var _t_pos := 0.0
 var _t_etat := 0.0
 var _t_betes := 0.0
 var _signature_savoirs := 0
+var _cite_vue: Dictionary = {}          # hôte : les parcelles déjà envoyées (scripts/cite_partagee.gd)
+var _etats_en_attente: Array = []       # invité : ce que l'hôte a changé pendant que son monde se charge ici
 var _envoyees := 0                      # invité : actions envoyées à l'hôte
 var _faites := 0                        # invité : la dernière dont il a répondu
 var _en_cours: Array = []               # invité : [numéro, objet] visé par une action pas encore confirmée
@@ -537,6 +540,8 @@ func _sur_message(id: int, m: Dictionary) -> void:
 		"etat":
 			if _charge:
 				_actualiser(m)
+			elif _entree:
+				_etats_en_attente.append(m)
 		"betes":
 			if _charge and m.get("b") is Dictionary:
 				partie.monde.placer_betes(m["b"])
@@ -592,7 +597,9 @@ func _accueillir(id: int, m: Dictionary) -> void:
 	_lister()
 	partie.monde.vers_dict()      # les objets proches notent leur état avant l'envoi
 	partie.monde.changements()    # rien à redire de ce que contient cet envoi
-	var c := {"etat": Etat.vers_dict_pour(membre), "technologies": Technologies.vers_dict(), "monde": partie.monde.vers_dict(),
+	if _pairs.size() == 1:
+		CitePartagee.paquet(partie.monde.cite, _cite_vue)
+	var c := {"etat": Etat.vers_dict_pour(membre, true), "technologies": Technologies.vers_dict(), "monde": partie.monde.vers_dict(),
 		"positions": partie.positions(), "selection": membre}
 	# un aller-retour par le format des sauvegardes : l'invité lit exactement ce que lirait un chargement
 	_liaison.envoyer(id, {"t": "monde", "c": JSON.stringify(c), "membre": membre, "joueurs": joueurs})
@@ -722,6 +729,9 @@ func _emettre_etat() -> void:
 	var monde: Dictionary = partie.monde.changements()
 	if not monde.is_empty():
 		m["monde"] = monde
+	var cite := CitePartagee.paquet(partie.monde.cite, _cite_vue)
+	if not cite.is_empty():
+		m["cite"] = cite
 	for id in _pairs:
 		m["vous"] = int(_pairs[id]["membre"])
 		m["n"] = int(_pairs[id].get("n", 0))
@@ -744,6 +754,12 @@ func _montrer_a(membre: int, quoi: String, valeur) -> void:
 	for id in _pairs:
 		if int(_pairs[id]["membre"]) == membre:
 			_liaison.envoyer(id, {"t": "voir", "quoi": quoi, "v": valeur})
+
+
+## Ce qui arrive à la cité de tous (scripts/cite.gd).
+func alerter_les_invites(texte: String) -> void:
+	if etat == "hote":
+		_envoyer_a_tous({"t": "voir", "quoi": "alerte", "v": texte}, true)
 
 
 var _muet := false
@@ -778,6 +794,8 @@ const FORMES := {
 	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
 	"mettre": [TYPE_STRING], "poser_creatif": [TYPE_STRING, TYPE_VECTOR2], "gommer": [TYPE_DICTIONARY],
 	"finir_cercle": [TYPE_VECTOR2],
+	"tracer": [TYPE_STRING, TYPE_RECT2], "retirer_lot": [TYPE_INT], "fixer": [TYPE_STRING, TYPE_INT], "rendre_auto": [TYPE_STRING],
+	"ordonner": [TYPE_STRING],
 	"meubler": [TYPE_STRING, TYPE_VECTOR2], "deplacer_meuble": [TYPE_DICTIONARY, TYPE_VECTOR2], "reprendre_meuble": [TYPE_DICTIONARY],
 }
 
@@ -877,10 +895,39 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null and _chez_lui(h, o.position):
 				partie.interieurs.reprendre(o)
+		"tracer", "retirer_lot", "fixer", "rendre_auto", "ordonner":
+			_dans_la_cite(nom, a)
 		"tache":
 			var v = partie.humains.get(a[0])
 			if v != null and not Etat.diriges.has(a[0]) and (a[1] == "libre" or not camp.tache_def(a[1]).is_empty()):
 				v.confier(a[1])
+
+
+## Ce qu'un invité demande à la cité depuis la vue d'en haut.
+func _dans_la_cite(nom: String, a: Array) -> void:
+	var cite: Node2D = partie.monde.cite
+	if cite == null or not cite.existe():
+		return
+	match nom:
+		"tracer":
+			var r: Rect2 = a[1]
+			var cote := float(cite.conf()["quartier_max_u"]) * 1.1
+			if r.is_finite() and r.size.x > 0.0 and r.size.y > 0.0 and r.size.x <= cote and r.size.y <= cote \
+					and cite.quartiers_connus().any(func(q): return q["id"] == a[0]):
+				cite.tracer(a[0], r)
+		"retirer_lot":
+			for l in cite.lots():
+				if int(l["k"]) == a[0]:
+					cite.retirer(l)
+					break
+		"fixer":
+			if cite.metiers_connus().any(func(d): return d["id"] == a[0]):
+				cite.fixer(a[0], a[1])
+		"rendre_auto":
+			cite.rendre_auto(a[0])
+		"ordonner":                 # contre une crue, un incendie, une maladie (scripts/perils.gd)
+			if cite.get("perils") != null:
+				cite.perils.ordonner(a[0])
 
 
 ## Un invité n'aménage que la pièce où il se tient.
@@ -967,6 +1014,8 @@ func _entrer(m: Dictionary) -> void:
 	_en_cours = []
 	c["selection"] = _moi
 	Etat.invite = true           # à partir d'ici plus rien ne touche à la sauvegarde de ce joueur
+	partie.chez_l_hote = true
+	_etats_en_attente.clear()
 	_entree = true
 	_passer("invite")
 	partie.hud.fermer_panneau()
@@ -982,6 +1031,9 @@ func _entrer(m: Dictionary) -> void:
 		if int(id) != _moi:
 			partie.humains[id].confier_a_un_joueur()
 	_charge = true
+	for e in _etats_en_attente:
+		_actualiser(e)
+	_etats_en_attente.clear()
 	_marquer()
 	partie.fermer_invitation()
 	Etat.dire(message("rejoint"))
@@ -1014,6 +1066,8 @@ func _actualiser(m: Dictionary) -> void:
 		Technologies.depuis_dict(m["technologies"])
 	if m.get("monde") is Dictionary:
 		partie.monde.appliquer_changements(m["monde"])
+	if m.get("cite") is Dictionary:
+		CitePartagee.recevoir(partie.monde.cite, m["cite"])
 	# naissances, rencontres et morts vues par l'hôte
 	for id in partie.humains.keys():
 		if Etat.membre(int(id)).is_empty():

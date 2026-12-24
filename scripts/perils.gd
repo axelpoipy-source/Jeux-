@@ -181,7 +181,7 @@ func commencer(id: String) -> void:
 			a.merge({"dette": 0.0, "froid": false, "morts": 0.0, "rations": false})
 	e["actif"] = a
 	_effets.clear()
-	Etat.alerter(0, texte)
+	cite.prevenir(texte)
 	Etat.essayer("signal:peril_" + id)
 	change.emit()
 
@@ -192,7 +192,7 @@ func _finir(texte: String) -> void:
 	e["prochain"] = float(e["jour"]) + _hasard(["ecart", int(e["numero"])]).randf_range(float(ecart[0]), float(ecart[1]))
 	e["actif"] = {}
 	_effets.clear()
-	Etat.alerter(0, texte)
+	cite.prevenir(texte)
 	change.emit()
 
 
@@ -642,6 +642,9 @@ func ordonner(id: String) -> bool:
 			continue
 		if g["fait"] and not g["arrete"] or not manque_pour(g).is_empty():
 			return false
+		if Etat.invite:
+			Etat.pour_hote.emit("ordonner", [id], false)
+			return true
 		for m in g["cout"]:
 			for i in int(g["cout"][m]):
 				cite._puiser(m)

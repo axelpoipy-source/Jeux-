@@ -86,10 +86,16 @@ func _maitrisee(id: String) -> bool:
 
 # ------------------------------------------------------------------ le temps qui passe
 func _process(delta: float) -> void:
-	if carte == null or Etat.invite or not Etat.vivant:
+	if carte == null or not Etat.vivant:
 		return
 	_attente += delta
 	if _attente < 1.0:
+		return
+	if Etat.invite:                     # l'hôte la compte ; ici, elle se montre (scripts/cite_partagee.gd)
+		_attente = 0.0
+		_memo.clear()
+		if existe():
+			_suivre_passants()
 		return
 	var dj := _attente / float(Donnees.population["tribu"]["duree_jour_s"])
 	_attente = 0.0
@@ -198,7 +204,7 @@ func _grandir(recolte: float, dj: float) -> void:
 		c["population"] = maxf(float(g["minimum"]), pop - pop * (1.0 - recolte / pop) * float(g["famine_jour"]) * dj)
 		if not c.get("famine_dite", false):
 			c["famine_dite"] = true
-			Etat.alerter(0, str(conf()["besoins"]["famine"]))
+			prevenir(str(conf()["besoins"]["famine"]))
 		return
 	if jours_de_vivres() > 1.0:
 		c["famine_dite"] = false
@@ -206,6 +212,13 @@ func _grandir(recolte: float, dj: float) -> void:
 		return
 	var gain: float = (pop * float(g["croissance_jour"]) + float(g["arrivees_jour"])) * dj * regne.effet("arrivees") * perils.effet("arrivees") * clampf(Etat.etat_tribu / 100.0, 0.4, 1.0)
 	c["population"] = minf(float(plafond()), pop + gain)
+
+
+## Un malheur de la cité : l'hôte et ses invités l'apprennent.
+func prevenir(texte: String) -> void:
+	Etat.alerter(0, texte)
+	if partie.get("ensemble") != null:
+		partie.ensemble.alerter_les_invites(texte)
 
 
 func jours_de_vivres() -> float:
@@ -393,6 +406,8 @@ func _paysans_qu_il_faut() -> int:
 
 ## Le joueur fixe le nombre d'un métier (pas : +1, -1, +5…).
 func fixer(id: String, pas: int) -> void:
+	if Etat.invite:
+		Etat.pour_hote.emit("fixer", [id, pas], false)
 	var m := metiers()
 	var pris := 0
 	for k in Etat.cite["fixes"]:
@@ -403,6 +418,8 @@ func fixer(id: String, pas: int) -> void:
 
 
 func rendre_auto(id := "") -> void:
+	if Etat.invite:
+		Etat.pour_hote.emit("rendre_auto", [id], false)
 	if id == "":
 		Etat.cite["fixes"].clear()
 	else:
@@ -688,6 +705,9 @@ func tracer(type: String, r: Rect2) -> int:
 	libres = libres.slice(0, maxi(0, reste))
 	if libres.is_empty():
 		return 0
+	if Etat.invite:
+		Etat.pour_hote.emit("tracer", [type, r], false)
+		return libres.size()
 	var c: Dictionary = Etat.cite
 	var numero := int(c["prochain"])
 	c["prochain"] = numero + 1
@@ -734,18 +754,52 @@ func lot_sous(p: Vector2) -> Dictionary:
 
 ## Retire un lot ; ce qui y était bâti retourne au stock.
 func retirer(l: Dictionary) -> void:
+	if Etat.invite:
+		Etat.pour_hote.emit("retirer_lot", [int(l["k"])], false)
+		return
 	for id in _rendu(l):
 		Etat.cite["stock"][id] = float(Etat.cite["stock"].get(id, 0.0)) + 1.0
 	lots().erase(l)
-	var k := int(l["k"])
+	_effacer(int(l["k"]))
+	if not lots().any(func(a): return int(a["q"]) == int(l["q"])):
+		Etat.cite["quartiers"] = Etat.cite["quartiers"].filter(func(q): return int(q["k"]) != int(l["q"]))
+	_apres_changement(int(l["q"]))
+
+
+func _effacer(k: int) -> void:
 	if _noeuds.has(k):
 		_noeuds[k].queue_free()
 		_noeuds.erase(k)
 	for m in _index:
 		_index[m] = _index[m].filter(func(e): return e["k"] != k)
-	if not lots().any(func(a): return int(a["q"]) == int(l["q"])):
-		Etat.cite["quartiers"] = Etat.cite["quartiers"].filter(func(q): return int(q["k"]) != int(l["q"]))
-	_apres_changement(int(l["q"]))
+
+
+## Invité : ces lots ont changé chez l'hôte, et ceux-là (leurs numéros) ne sont plus.
+func montrer_lots(changes: Array, partis: Array) -> void:
+	var places_ := {}
+	for i in lots().size():
+		places_[int(lots()[i]["k"])] = i
+	var rues := {}
+	for l in changes:
+		var k := int(l["k"])
+		var avant: Dictionary = lots()[places_[k]] if places_.has(k) else {}
+		if avant.is_empty():
+			lots().append(l)
+		else:
+			lots()[places_[k]] = l
+		if (bati(l) or en_chantier(l)) and (avant.is_empty() or not (bati(avant) or en_chantier(avant))):
+			_indexer(l)
+			rues[int(l["q"])] = true
+		_dessiner(l)
+	for k in partis:
+		if places_.has(int(k)):
+			rues[int(lots()[places_[int(k)]]["q"])] = true
+			_effacer(int(k))
+	if not partis.is_empty():
+		Etat.cite["lots"] = lots().filter(func(l): return not int(l["k"]) in partis)
+	for q in rues:
+		_refaire_rues(q)
+	_apres_changement(-1)
 
 
 ## Un feu ou une crue a détruit ce bâtiment : la parcelle attend de nouveau ses bâtisseurs.
