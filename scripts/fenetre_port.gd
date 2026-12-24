@@ -1,0 +1,178 @@
+class_name FenetrePort
+extends FenetreVoisins
+## Fenêtre du port (data/marine.json) : ses navires, où ils en sont et ce qu'on peut en faire, puis ceux qu'on
+## peut mettre en chantier. On l'ouvre en touchant le port, à pied ou d'en haut. Argument : null (tout), ou
+## {"k": numéro} pour un navire. La logique est dans scripts/marine.gd.
+
+const VIGNETTE := Vector2(56, 42)
+
+var m: Node
+var mots: Dictionary
+
+
+func _init(h: CanvasLayer) -> void:
+	super(h)
+	m = h.partie.monde.cite.marine
+	mots = Marine.conf()["voir"]
+
+
+func remplir(boite: Control, _arg) -> void:
+	boite.add_theme_constant_override("separation", 4)
+	hud._titre(boite, str(mots["titre"]))
+	_etat_du_port(boite)
+	var defile := Defile.new()
+	defile.name = "Liste"
+	var liste := VBoxContainer.new()
+	liste.add_theme_constant_override("separation", 3)
+	defile.add_child(liste)
+	boite.add_child(defile)
+	var flotte: Array = m.navires().duplicate()
+	flotte.reverse()
+	if not flotte.is_empty():
+		_intertitre(liste, str(mots["flotte"]))
+	for n in flotte:
+		_navire(liste, n)
+	_intertitre(liste, str(mots["cale"]))
+	var types: Array = m.types_connus()
+	types.reverse()                             # le plus récent d'abord
+	for t in types:
+		_type(liste, t)
+	defile.custom_minimum_size = Vector2(LARGEUR + 8.0, hud._taille_ecran().y - 112.0)
+	_refaire_quand_ca_change(boite)
+
+
+func _refaire_quand_ca_change(boite: Control) -> void:
+	var refaire := func():
+		if is_instance_valid(boite) and hud._panneau_nom == "port":
+			hud._remplir(hud._panneau_arg)
+	m.change.connect(refaire, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+	boite.tree_exiting.connect(func():
+		if m.change.is_connected(refaire):
+			m.change.disconnect(refaire))
+
+
+## Relié ou non, les marins, et ce que rapporte la pêche.
+func _etat_du_port(boite: Control) -> void:
+	var l := _rangee(boite)
+	l.alignment = BoxContainer.ALIGNMENT_CENTER
+	if m.port() != null and not m.relie():
+		_image(l, "ui/icone_route.png", 14.0)
+		_petit(hud._ligne(l, str(Marine.conf()["refus"]["relie"]), "fruit_2", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
+		return
+	var marins := int(m.cite.metiers().get("marin", 0))
+	_image(l, "ui/marine/ancre.png", 14.0)
+	_petit(hud._ligne(l, str(mots["marins"]) % [marins, m.postes()], "sable_3" if m.equipage() >= 1.0 else "fruit_2", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
+	_image(l, "ui/marine/poissons.png", 14.0)
+	_petit(hud._ligne(l, str(mots["peche"]) % roundi(m.rations_par_jour()), "sable_3", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
+
+
+func _intertitre(liste: Control, texte: String) -> void:
+	var t: Label = hud._ligne(liste, texte, "sable_3", LARGEUR)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 9)
+
+
+## Une carte : le navire dans son cadre clair, deux lignes de mots, et de la place à droite pour les gestes.
+func _carte_navire(liste: Control, id: String, canons: bool, haut: String, bas: String, teinte := "ciel_3") -> Array:
+	var cadre := PanelContainer.new()
+	cadre.add_theme_stylebox_override("panel", hud._etiquette.get_theme_stylebox("panel"))
+	cadre.custom_minimum_size.x = LARGEUR
+	cadre.set_meta("navire", id)
+	liste.add_child(cadre)
+	var l := HBoxContainer.new()
+	l.add_theme_constant_override("separation", 6)
+	cadre.add_child(l)
+	var image := _image(l, "ui/marine/grand_%s%s.png" % [id, "_canons" if canons else ""], VIGNETTE.x)
+	image.custom_minimum_size = VIGNETTE
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	col.add_theme_constant_override("separation", 0)
+	l.add_child(col)
+	var large := LARGEUR - VIGNETTE.x - 104.0
+	var nom: Label = hud._ligne(col, haut, "ciel_4", large)
+	nom.add_theme_font_size_override("font_size", 10)
+	if bas != "":
+		_petit(hud._ligne(col, bas, teinte, large))
+	return [l, col]
+
+
+func _navire(liste: Control, n: Dictionary) -> void:
+	var t: Dictionary = Marine.type(n["t"])
+	var x: Dictionary = m.en_voyage(n)
+	var ou := str(mots["a_quai"])
+	if not Marine.fini(n):
+		ou = str(mots["en_chantier"]) % int(float(n["fait"]) * 100.0)
+	elif not x.is_empty():
+		ou = str(mots["en_mer"]) % str(diplo.voisin(x["v"]).get("nom", ""))
+	elif t["genre"] == "peche":
+		ou = str(mots["a_la_peche"]) if m.rations_par_jour() > 0.0 else str(mots["a_quai"])
+	var arme: bool = n.get("canons", false)
+	var c := _carte_navire(liste, n["t"], arme, str(t["nom"]), ou)
+	if arme:
+		_chiffres(c[1], [["ui/marine/canon.png", str(int(t["canons"]["n"]))]])
+	var gestes := VBoxContainer.new()
+	gestes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c[0].add_child(gestes)
+	if t.has("canons") and not arme:
+		var pourquoi: String = m.refus_canons(n)
+		var b := _bouton(gestes, str(mots["armer"]), 92, func():
+			if m.ordonner("canons", int(n["k"])):
+				Sons.interface("ouvrir"), pourquoi == "")
+		b.icon = Donnees.texture("ui/marine/canon.png")
+		b.add_theme_constant_override("icon_max_width", 16)
+		b.set_meta("canons", int(n["k"]))
+		if b.disabled:
+			hud.expliquer(b, func(): return pourquoi)
+		_cout(gestes, t["canons"]["cout"])
+
+
+func _type(liste: Control, t: Dictionary) -> void:
+	var pourquoi: String = m.refus(t["id"])
+	var c := _carte_navire(liste, t["id"], false, str(t["nom"]), str(t["aide"]))
+	var chiffres := []
+	if t.has("rations"):
+		chiffres.append(["ui/marine/poissons.png", str(mots["par_jour"]) % int(t["rations"])])
+	if t.has("soute"):
+		chiffres.append(["ui/ressources/pot.png", str(int(t["soute"]))])
+	if int(t.get("troupe", 0)) > 0:
+		chiffres.append(["ui/voisins/soldat.png", str(int(t["troupe"]))])
+	if t.has("canons"):
+		chiffres.append(["ui/marine/canon.png", str(int(t["canons"]["n"]))])
+	_chiffres(c[1], chiffres)
+	var gestes := VBoxContainer.new()
+	gestes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c[0].add_child(gestes)
+	var b := _bouton(gestes, str(mots["lancer"]), 92, func():
+		if m.ordonner("construire", 0, t["id"]):
+			Sons.interface("ouvrir"), pourquoi == "")
+	b.set_meta("construire", t["id"])
+	if b.disabled:
+		hud.expliquer(b, func(): return pourquoi)
+	_cout(gestes, t["cout"])
+
+
+func _chiffres(boite: Control, paires: Array) -> void:
+	var l := HBoxContainer.new()
+	l.add_theme_constant_override("separation", 3)
+	boite.add_child(l)
+	for p in paires:
+		_image(l, p[0], 11.0)
+		_petit(hud._ligne(l, p[1], "ciel_4", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
+
+
+## Le prix, deux matières par rang ; ce qui manque se voit en rouge et se touche (comment l'obtenir).
+func _cout(boite: Control, cout: Dictionary) -> void:
+	if Etat.creatif:
+		return
+	var grille := GridContainer.new()
+	grille.columns = 2
+	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grille.add_theme_constant_override("h_separation", 6)
+	grille.add_theme_constant_override("v_separation", 0)
+	boite.add_child(grille)
+	for id in cout:
+		var manque: bool = m.cite.perils.a_de_quoi(id) < int(cout[id])
+		var r: HBoxContainer = hud._rangee_ressources(grille, {id: cout[id]}, "fruit_2" if manque else "ciel_4", manque)
+		for l in r.find_children("*", "Label", true, false):
+			l.add_theme_font_size_override("font_size", 8)

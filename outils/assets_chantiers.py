@@ -481,6 +481,16 @@ PLANS["caserne"] = agrandir({
               et("brique", "toit", 2, rangs=1), et("brique", "mur_g", 3, rangs=1), et("brique", "tours", 4, rangs=2),
               et("bois", "lances", 3, rangs=1), et("bois", ["etendard"])]}, 1.5)
 
+# le port (outils/assets_marine.py) : l'aire pavée, les murs, la charpente nue, les tuiles, puis la grue et les vantaux
+PLANS["port"] = {
+    "zones": [("aire", TOUT), ("mur", P(20, 86, 58, 72, 234, 72, 240, 122, 70, 190, 20, 126)), ("porte", P(110, 128, 178, 110, 178, 160, 110, 182)),
+              ("toit", P(6, 74, 28, 60, 180, 0, 214, 0, 236, 74, 58, 144, 40, 84)), ("grue", P(216, 58, 292, 52, 292, 122, 262, 142, 226, 122, 216, 92)),
+              ("etendard", R(10, 40, 48, 76)), ("ballots", P(196, 122, 226, 114, 232, 142, 212, 156, 196, 148)), ("amphores", P(72, 166, 106, 160, 110, 196, 78, 200))],
+    "ordre": [et("pierre", "aire", 6, rangs=3), et("brique", "mur", 12, rangs=4),
+              et("bois", None, 8, caches=[[perche(28, 88, 200, 22)], [perche(62, 140, 234, 74)], [perche(28, 88, 62, 140), perche(200, 22, 234, 74)],
+                                         [perche(70, 72, 104, 124)], [perche(112, 56, 146, 108)], [perche(156, 38, 190, 92)], [perche(45, 114, 217, 48)], [perche(24, 86, 200, 18)]]),
+              et("bois", "toit", 9, rangs=5), et("bois", "porte", 2, rangs=1), et("bois", "grue", 2, rangs=1), et("bois", ["amphores"]), et("bois", ["ballots", "etendard"])]}
+
 PLANS["stele_lois"] = {
     "zones": [("socle", TOUT), ("dalle", P(22, 6, 54, 6, 54, 70, 44, 75, 22, 63)), ("signes", P(26, 32, 42, 40, 42, 69, 26, 61))],
     "ordre": [et("brique", "socle", 4, rangs=2), et("pierre", "dalle", 7, rangs=7),

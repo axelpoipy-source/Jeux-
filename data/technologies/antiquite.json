@@ -703,6 +703,125 @@
       "il_y_a_ans": 5200
     },
     {
+      "id": "port",
+      "nom": "Port et barques de pêche",
+      "age": "antiquite",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "voile_tissee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Une barque à voile échouée dans la vase, c'est trop de peine. Un ponton de bois, un abri pour les filets, et l'eau devient une route.",
+      "prerequis": [
+        "voile"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 170,
+        "objectifs": [
+          {
+            "id": "port_bati",
+            "libelle": "Bâtir un port sur une rive",
+            "evenement": "port_bati",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_port"
+        ],
+        "modificateurs": {},
+        "note": "La cité bâtit un port, même loin d'elle, et lance des barques de pêche. Un chemin de terre l'y relie."
+      },
+      "fiche_savoir": "fiches/port.md",
+      "il_y_a_ans": 4550
+    },
+    {
+      "id": "navire_marchand",
+      "nom": "Navire marchand",
+      "age": "antiquite",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "port_bati"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Les barques vont et viennent. Avec une coque plus large, combien d'amphores et de lingots pourraient passer l'eau d'un coup ?",
+      "prerequis": [
+        "port"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 190,
+        "objectifs": [
+          {
+            "id": "navire_marchand_lance",
+            "libelle": "Lancer un navire marchand",
+            "evenement": "navire_lance_marchand",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {},
+        "note": "Un grand voilier à large cale, qui commerce avec les villes d'au-delà de l'eau."
+      },
+      "fiche_savoir": "fiches/navire_marchand.md",
+      "il_y_a_ans": 3300
+    },
+    {
+      "id": "trireme",
+      "nom": "Trière de guerre",
+      "age": "antiquite",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "navire_lance_marchand"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Des pirates guettent les marchands. Cent rameurs, un éperon de bronze à la proue : voilà de quoi garder la mer.",
+      "prerequis": [
+        "navire_marchand"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 210,
+        "objectifs": [
+          {
+            "id": "triere_lancee",
+            "libelle": "Lancer une trière",
+            "evenement": "navire_lance_triere",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {},
+        "note": "Un navire de guerre à trois rangs de rames : il garde le port et porte des soldats au loin."
+      },
+      "fiche_savoir": "fiches/trireme.md",
+      "il_y_a_ans": 2550
+    },
+    {
       "id": "orfevrerie",
       "decouverte_requise": true,
       "a_trouver": "Trouve d'abord : pépite d'or, dans un flanc de montagne ou chez des marchands",

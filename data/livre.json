@@ -34,7 +34,7 @@
     {"id": "cuisine", "nom": "Feu et cuisine", "icone": "ui/ressources/viande_cuite.png", "taches": ["cuisine"], "ids": ["batir_tas_bois", "batir_sechoir", "batir_fumoir", "batir_moulin_eau", "batir_moulin_vent"]},
     {"id": "champs", "nom": "Champs et bêtes", "icone": "ui/branche_agriculture.png", "taches": ["cultiver"], "ids": ["batir_barriere", "batir_nasse", "batir_canal"]},
     {"id": "reserves", "nom": "Réserves", "icone": "ui/reserve_ouvrir.png", "champs": ["stockage"]},
-    {"id": "routes", "nom": "Routes et commerce", "icone": "ui/ressources/roue.png", "champs": ["etal", "vitesse_pres_du_camp"], "ids": ["batir_charrette", "construire_pont"]},
+    {"id": "routes", "nom": "Routes et commerce", "icone": "ui/ressources/roue.png", "champs": ["etal", "vitesse_pres_du_camp"], "ids": ["batir_charrette", "construire_pont", "batir_port"]},
     {"id": "ateliers", "nom": "Ateliers et fours", "icone": "ui/icone_fabriquer.png", "taches": ["artisan"]},
     {"id": "defense", "nom": "Défendre la cité", "icone": "ui/voisins/guerre.png", "ids": ["batir_palissade", "batir_caserne"]},
     {"id": "divers", "nom": "Vie de la tribu", "icone": "ui/besoin_sante.png"}

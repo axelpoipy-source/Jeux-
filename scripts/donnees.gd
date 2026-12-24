@@ -68,6 +68,8 @@ var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et 
 var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages et routes qui grandissent avec le joueur
 var regne: Dictionary = {}          # data/regne.json : gouverner la cité (titres, héritiers, décrets, expéditions)
 var diplomatie: Dictionary = {}     # data/diplomatie.json : voisins, traités, soldats et guerre
+var marine: Dictionary = {}         # data/marine.json : port, navires, pêche et canons
+var marine_planches: Dictionary = {} # data/marine_planches.json : les caps de chaque navire, découpés (outils/assets_marine.py)
 var perils: Dictionary = {}         # data/perils.json : dangers de la cité (crues, incendies, maladies, hivers durs)
 var elevage: Dictionary = {}        # data/elevage.json : apprivoiser et élever des bêtes
 var clotures: Dictionary = {}       # data/clotures.json : palissade et clôtures (raccords, porte, tour, bêtes qui volent)
@@ -202,6 +204,8 @@ func charger() -> void:
 	regne = _lire(RACINE + "regne.json")
 	perils = _lire(RACINE + "perils.json")
 	diplomatie = _lire(RACINE + "diplomatie.json")
+	marine = _lire(RACINE + "marine.json")
+	marine_planches = _lire(RACINE + "marine_planches.json")
 	elevage = _lire(RACINE + "elevage.json")
 	clotures = _lire(RACINE + "clotures.json")
 	chantiers = _lire(RACINE + "chantiers.json").get("batiments", {})

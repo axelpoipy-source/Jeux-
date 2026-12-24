@@ -1,0 +1,63 @@
+{
+  "note": "Le port, les navires et la pêche (demande d'Axel du 24/12 : de grands bateaux d'époque, de guerre ou de commerce, des canons sur le côté si l'âge le permet, un port qui peut être loin de la ville mais relié par une route, et de petits bateaux de pêche). Logique : scripts/marine.gd ; ce qu'on voit sur l'eau : scripts/flotte.gd et scripts/navire.gd ; fenêtre : scripts/fenetre_port.gd ; dessins : outils/assets_marine.py. Unités du monde (« _u », 16 = 1 m), durées en secondes de jeu (« _s ») ou en journées (« _jours »).",
+  "port": {
+    "note": "Le port se pose au bord d'une eau assez grande (cases_min cases de case_u navigables d'un seul tenant), même loin de la ville (loin_max_u). Son ponton part de la rive, à rive_u au plus, et avance de ponton_u selon la place. relie_u : ce qui sépare au plus la route du port, ou deux chemins entre eux ; relie_ville_u : le bout de la route et une rue ou le feu. Tant que rien ne le relie, il ne sert à rien.",
+    "objet": "port", "recette": "batir_port", "technologie": "port",
+    "loin_max_u": 2400, "rive_u": 176, "ponton_u": [80, 128], "case_u": 48, "cases_min": 70,
+    "relie_u": 96, "relie_ville_u": 70,
+    "grands": 6, "petits": 4, "mouillage_u": 520, "entre_u": 34
+  },
+  "mer": {
+    "note": "Le chemin sur l'eau, cherché une fois pour toutes, de case en case : portee_u autour du port, accostage_u entre la rive et le voisin au plus. large_u : eau libre voulue de chaque côté.",
+    "portee_u": 5600, "accostage_u": 650, "large_u": 22, "cases_max": 9000, "ms": 2.0
+  },
+  "navires": [
+    {"id": "barque", "nom": "Barque de pêche", "genre": "peche", "technologie": "port", "aide": "Trois pêcheurs et leurs filets. Elle rapporte du poisson chaque jour.",
+      "cout": {"bois": 14, "cordelette": 3}, "jours": 0.15, "equipage": 3, "vitesse_u_s": 26, "rations": 16, "long_u": 62, "large_u": 20},
+    {"id": "marchand", "nom": "Navire marchand", "genre": "commerce", "technologie": "navire_marchand", "aide": "Une voile carrée, une large cale : amphores, lingots, ballots.",
+      "cout": {"bois": 45, "voile": 1, "cordelette": 4}, "jours": 0.35, "equipage": 5, "vitesse_u_s": 44, "soute": 30, "troupe": 6, "force": 0, "long_u": 150, "large_u": 48},
+    {"id": "triere", "nom": "Trière", "genre": "guerre", "technologie": "trireme", "aide": "Trois rangs de rameurs, un éperon de bronze à la proue.",
+      "cout": {"bois": 60, "voile": 1, "cordelette": 6, "bronze": 3}, "jours": 0.5, "equipage": 10, "vitesse_u_s": 60, "soute": 8, "troupe": 20, "force": 8, "long_u": 210, "large_u": 60},
+    {"id": "cogue", "nom": "Cogue", "genre": "commerce", "technologie": "cogue", "aide": "Haute sur l'eau, ventrue : deux fois plus de marchandises.",
+      "cout": {"bois": 80, "voile": 2, "cordelette": 6, "fer": 2}, "jours": 0.6, "equipage": 8, "vitesse_u_s": 48, "soute": 65, "troupe": 12, "force": 2, "long_u": 150, "large_u": 60},
+    {"id": "nef", "nom": "Nef de guerre", "genre": "guerre", "technologie": "cogue", "aide": "Des châteaux à créneaux d'où les archers dominent le pont ennemi.",
+      "cout": {"bois": 90, "voile": 2, "cordelette": 8, "fer": 4}, "jours": 0.7, "equipage": 12, "vitesse_u_s": 52, "soute": 20, "troupe": 35, "force": 16, "long_u": 165, "large_u": 60},
+    {"id": "caraque", "nom": "Caraque", "genre": "commerce", "technologie": "canons_de_bord", "aide": "Trois mâts, une cale immense. Des canons la protègent si tu l'armes.",
+      "cout": {"bois": 120, "voile": 4, "cordelette": 10, "fer": 6}, "jours": 0.9, "equipage": 14, "vitesse_u_s": 56, "soute": 140, "troupe": 25, "force": 6, "long_u": 200, "large_u": 64,
+      "canons": {"n": 10, "force": 14, "cout": {"bronze": 6, "bois": 4}}},
+    {"id": "galion", "nom": "Galion de guerre", "genre": "guerre", "technologie": "canons_de_bord", "aide": "Deux ponts de sabords. Armé, il fait taire n'importe quelle flotte.",
+      "cout": {"bois": 150, "voile": 5, "cordelette": 12, "fer": 8}, "jours": 1.2, "equipage": 20, "vitesse_u_s": 58, "soute": 50, "troupe": 60, "force": 24, "long_u": 230, "large_u": 68,
+      "canons": {"n": 28, "force": 40, "cout": {"bronze": 14, "bois": 8}}}
+  ],
+  "canons": {"technologie": "canons_de_bord", "nom": "Armer de canons", "icone": "ui/marine/canon.png"},
+  "peche": {
+    "note": "Les barques sortent d'elles-mêmes : un tour dure tour_s, dont pose_s à relever les filets, à loin_u du port.",
+    "tour_s": 150, "pose_s": 45, "repos_s": 14, "loin_u": [120, 620], "cases": 170
+  },
+  "voir": {
+    "titre": "Le port", "flotte": "Tes navires", "cale": "Mettre en chantier",
+    "marins": "%d marins sur %d", "peche": "%d rations de poisson par jour", "par_jour": "%d / j",
+    "a_quai": "À quai", "a_la_peche": "À la pêche", "en_chantier": "Sur cale : %d %%", "en_mer": "En mer, vers %s",
+    "armer": "Canons", "lancer": "Construire"
+  },
+  "messages": {
+    "lance": "Un navire est lancé : %s."
+  },
+  "refus": {
+    "port": "Il faut d'abord un port.",
+    "relie": "Le port n'est pas relié à la ville : tire une route jusqu'à lui.",
+    "savoir": "Il faut d'abord apprendre : %s.",
+    "place": "Plus de place à quai.",
+    "manque": "Il manque : %s.",
+    "eau_petite": "Cette eau est trop petite pour de grands navires.",
+    "eau_loin": "Il faut une rive : approche-toi de l'eau.",
+    "chantier": "Il est encore sur cale.",
+    "arme": "Il porte déjà ses canons.",
+    "sans_sabords": "Ce navire n'a pas de sabords.",
+    "marins": "Il manque des marins : %d de plus.",
+    "navires": "Des navires y sont amarrés : retire-les d'abord.",
+    "dehors": "Ce navire est en mer.",
+    "terre": "Aucune eau n'y mène.",
+    "cherche": "Les marins reconnaissent encore les côtes."
+  }
+}

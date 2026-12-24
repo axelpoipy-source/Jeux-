@@ -48,7 +48,8 @@
     {"id": "carrier", "nom": "Carriers", "icone": "ui/ressources/pierre.png", "aide": "Rapportent de la pierre et de l'argile.", "produit": {"argile": 10, "pierre": 4}, "part": 0.25},
     {"id": "artisan", "nom": "Artisans", "icone": "ui/ressources/pot.png", "aide": "Cuisent les briques, dans les ateliers.", "technologie": "briques", "consomme": {"argile": 5, "bois": 1.5}, "produit": {"brique": 8}, "part": 0.25, "part_ateliers": 0.1, "par_atelier": true},
     {"id": "scribe", "nom": "Scribes", "icone": "ui/point_savoir.png", "aide": "Gagnent des points de savoir.", "technologie": "ecriture", "savoir": 0.5, "part": 0.05},
-    {"id": "soldat", "nom": "Soldats", "icone": "ui/voisins/soldat.png", "aide": "Défendent la cité. Il leur faut une caserne.", "technologie": "armee", "part": 0.1, "par_atelier": true}
+    {"id": "soldat", "nom": "Soldats", "icone": "ui/voisins/soldat.png", "aide": "Défendent la cité. Il leur faut une caserne.", "technologie": "armee", "part": 0.1, "par_atelier": true},
+    {"id": "marin", "nom": "Marins", "icone": "ui/marine/ancre.png", "aide": "Équipages des navires. Il leur faut un port.", "technologie": "port", "part": 0.1, "par_atelier": true}
   ],
   "stock": {
     "note": "Ce que la cité garde de chaque matière, à part de la réserve de la tribu : base + par_habitant × habitants. Au-delà, les ouvriers cessent d'en rapporter.",
@@ -119,7 +120,8 @@
     "note": "La route pavée se tire du doigt d'un point à un autre (scripts/routes_cite.gd) : ses bouts s'accrochent à ce qui est à moins de aimant_u (rue, route, feu, village voisin), les bâtisseurs la posent (points_par_pierre : points de 12 unités par pierre ; un tour de chantier sur un_tour_sur lui revient), on y marche plus vite et, dès marchands_des_u de long, un marchand y va et vient.",
     "id": "route", "nom": "Route", "icone": "ui/icone_route.png", "aide": "Tire une route d'un point à un autre : on y marche plus vite et les marchands y passent.",
     "technologie": "voie_pavee", "recette": "batir_voie_pavee", "evenement": "voie_construite", "matiere": "pierre", "points_par_pierre": 2, "un_tour_sur": 4,
-    "aimant_u": 34, "village_u": 90, "demi_u": 10, "max_u": 2600, "points_min": 5, "detour_u": 90, "vitesse": 1.3, "marchands_des_u": 300
+    "aimant_u": 34, "village_u": 90, "demi_u": 10, "max_u": 2600, "points_min": 5, "detour_u": 90, "vitesse": 1.3, "marchands_des_u": 300,
+    "terre": {"note": "Avant les voies pavées, un simple chemin de terre, pour relier un port : aucune pierre. Il se pave tout seul quand on sait le faire et que rien d'autre ne presse.", "technologie": "port", "points_par_tour": 4}
   },
   "vue": {
     "note": "La vue d'en haut : zoom d'arrivée, vitesse de déplacement (part de la largeur visible par seconde), distance permise au-delà du bord de la cité.",

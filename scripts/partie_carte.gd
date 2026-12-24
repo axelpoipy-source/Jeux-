@@ -1488,6 +1488,8 @@ func toucher_d_en_haut(point: Vector2) -> bool:
 		return false
 	if o.est_poste():
 		hud.ouvrir_poste(o)
+	elif o.def.has("fenetre"):
+		hud._ouvrir(str(o.def["fenetre"]))
 	elif o.est_depot():
 		camp.maj_reserve()
 		hud.ouvrir_reserve(o)
@@ -1523,7 +1525,7 @@ func _cible_haute() -> Vector2:
 ## Déplace le regard, sans s'éloigner de la cité.
 func deplacer_regard(d: Vector2, d_un_coup := false) -> void:
 	var c: Vector2 = monde.cite.centre()
-	var r: float = monde.cite.rayon() + float(Donnees.cite["vue"]["marge_u"])
+	var r: float = monde.cite.portee_du_regard() + float(Donnees.cite["vue"]["marge_u"])
 	monde.regard = c + (monde.regard + d - c).limit_length(r)
 	if d_un_coup:                       # la terre reste sous le doigt qui la tire
 		_cam = _cible_haute()
@@ -1672,6 +1674,13 @@ func _maj_placement() -> void:
 		placement["metres"] = Pont.metres(v["a"].distance_to(v["b"])) if v["ok"] else 0
 	placement["zone"].montrer([] if chez_soi or f is Pont or Creatif.a_soi(r) else camp.zone_de_pose(r), placement["pos"])
 	placement["zone"].designer(v.get("gene"))
+	if Marine.est(r):          # le ponton qu'il aura
+		if not placement.has("ponton"):
+			placement["ponton"] = Pont.new()
+			f.add_child(placement["ponton"])
+		placement["ponton"].visible = v.has("a")
+		if v.has("a"):
+			placement["ponton"].tendre(v["a"], v["b"], f.position)
 	f.modulate = Color(1, 1, 1, 0.65) if v["ok"] else Color(1.0, 0.4, 0.35, 0.75)
 
 
