@@ -1791,7 +1791,10 @@ func _batir(r: Dictionary) -> bool:
 		var pos: Vector2 = p.camp.proposer_place(r)
 		if not is_nan(pos.x):
 			return p.camp.poser_chantier(r, pos) != null
+		_bloque(str(r["id"]), "bâtir : aucune place au camp")
 		return false
+	if not v["ok"]:
+		_bloque(str(r["id"]), "bâtir : %s" % v)
 	var cout: Dictionary = r.get("cout", {})
 	for res in cout:
 		if E.disponible(res) + _de_la_cite(res) < int(cout[res]):
