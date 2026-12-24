@@ -358,6 +358,8 @@ static func _usages_cite(res: Array, objet: String) -> void:
 		_usage(res, "cite_postes", _qui(_camp(objet)["cite_postes"]))
 	for cle in _camp(objet).get("cite_effets", {}):      # ce qu'il apporte à toute la cité (cite.gd apport)
 		_usage(res, "cite_" + str(cle), roundi((float(_camp(objet)["cite_effets"][cle]) - 1.0) * 100.0))
+	if _camp(objet).get("navires", false):
+		_usage(res, "navires")
 	var recette := str(recette_de(objet).get("id", ""))
 	for q in Donnees.cite.get("quartiers", []):
 		for b in q.get("batiments", []):

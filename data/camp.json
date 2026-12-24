@@ -76,6 +76,7 @@
       "texte": "Dans la cité, un atelier en fait par jour"
     },
     "cite_postes": {"icone": "ui/mises_a_jour/village.png", "texte": "Dans la cité, il fait travailler : %s"},
+    "navires": {"icone": "ui/marine/ancre.png", "texte": "Touche-le pour lancer des navires"},
     "cache": {"icone": "ui/plan_question.png", "texte": "D'autres savoirs le rendront plus utile"}
   },
   "degager": {

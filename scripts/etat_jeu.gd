@@ -770,6 +770,9 @@ func meteo(biome: String = "") -> Dictionary:
 	var n := int(temps_jeu / d)
 	if creatif and m["temps"].has(monde_creatif.get("temps", "")):
 		return m["temps"][monde_creatif["temps"]].merged({"id": monde_creatif["temps"], "periode": n, "force": 1.0})
+	var ciel := _ciel_de_crue()
+	if not ciel.is_empty():
+		return m["temps"][ciel["id"]].merged(ciel.merged({"periode": n}))
 	var id := temps_periode(n, biome)
 	var res: Dictionary = m["temps"].get(id, {}).duplicate()
 	res["id"] = id
@@ -783,6 +786,18 @@ func meteo(biome: String = "") -> Dictionary:
 		force = (1.0 - u) / f
 	res["force"] = clampf(force, 0.0, 1.0)
 	return res
+
+
+## Une crue ne vient pas d'un ciel bleu (Axel, 24/12) : l'orage éclate avec l'annonce, puis il pleut tant que
+## l'eau est là (data/perils.json « crue » « temps »).
+func _ciel_de_crue() -> Dictionary:
+	var a: Dictionary = cite.get("perils", {}).get("actif", {})
+	if a.get("id", "") != "crue":
+		return {}
+	var p: Dictionary = Donnees.perils["perils"].filter(func(x): return x["id"] == "crue")[0]
+	var t := float(a["t"])
+	var plein := float(p["annonce_s"]) + float(p["montee_s"]) + float(p["plein_s"])
+	return {"id": p["temps"]["monte" if t < plein else "baisse"], "force": clampf(t / float(p["temps"]["fondu_s"]), 0.05, 1.0)}
 
 
 func _duree_periode_meteo() -> float:

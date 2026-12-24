@@ -45,6 +45,7 @@ func _frapper(f: Dictionary, g: int) -> void:
 	_eclair = 1.0
 	_eclair_x = vue.position.x + float((g / 1000) % 1000) / 1000.0 * vue.size.x
 	_eclair_y = vue.position.y + vue.size.y * (0.4 + 0.3 * float((g / 3) % 100) / 100.0)
+	Sons.moment("foudre")
 	var chance := float((g / 7) % 100) / 100.0
 	if Etat.jour < int(f.get("jour_min", 0)):
 		chance = 1.0             # les premiers jours, l'orage gronde sans rien embraser
@@ -130,9 +131,12 @@ func _draw() -> void:
 		var type: String = p.get("type", "pluie")
 		var neige := type == "neige"
 		# vue de dessus : on voit tomber plus de gouttes à la fois (toute la profondeur du sol)
-		var nb := int(float(p.get("gouttes", 100)) * 1.6 * force)
+		var nb := int(float(p.get("gouttes", 100)) * 1.6 * force * clampf(vue.get_area() / (480.0 * 270.0), 0.5, 2.0))
+		var traits := PackedVector2Array()
 		var col := Donnees.couleur(p.get("couleur", "ciel_2"))
-		col.a = 0.9 if neige else 0.7
+		col.a = 0.9 if neige else float(p.get("opacite", 0.7))
+		if not neige:                      # le ciel couvert ternit tout : la pluie reste claire
+			col = Color(col.r * 1.4, col.g * 1.4, col.b * 1.4, col.a)
 		var v := float(p.get("vitesse", 200)) * (0.5 if neige else 0.8)
 		var vent := float(p.get("vent", 0))
 		var t := Etat.temps_jeu
@@ -152,12 +156,19 @@ func _draw() -> void:
 				var taille: float = [1.5, 1.0, 1.0, 0.5][g % 4]
 				draw_rect(Rect2(q, Vector2(taille, taille)), col)
 			else:
-				# trait fin penché par le vent, et parfois un petit cercle d'impact au sol
-				var dx := signf(vent) * 0.5
-				for s in 10:
-					draw_rect(Rect2(q.x - dx * float(s / 3), q.y - 0.5 * float(s), 0.5, 0.5), col)
-				if g % 5 == 0 and fposmod(float(g % 997) * 1.7 + vi * t, h) > h - 30.0:
-					draw_rect(Rect2(q.x - 1.0, q.y + 2.0, 2.0, 0.5), col)
+				# trait fin penché par le vent, plus long sous l'averse
+				traits.append(q)
+				traits.append(q - Vector2(vent / v * 0.8, 1.0) * float(p.get("trait_u", 5.0)) * (0.7 + 0.6 * float(g % 7) / 6.0))
+		if not neige:
+			# les gouttes qui s'écrasent : deux éclats, un cinquième de seconde
+			for i in nb / 3:
+				var g := hash([i, int(t * 5.0 + float(i) * 0.37), "impact"])
+				var q := vue.position + Vector2(float(g % 1999) / 1999.0, float((g / 1999) % 1999) / 1999.0) * vue.size
+				q = (q * 2.0).round() / 2.0
+				if _tombe_ici(q, type):
+					traits.append_array([q, q + Vector2(-1.5, -1.5), q + Vector2(1, 0), q + Vector2(2.5, -1.5)])
+			if not traits.is_empty():
+				draw_multiline(traits, col, 0.5)      # d'un seul coup : une averse ne coûte presque rien
 	if _eclair > 0.6:
 		_dessiner_eclair_carte()
 

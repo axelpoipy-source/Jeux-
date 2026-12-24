@@ -421,6 +421,8 @@ func verifier(r: Dictionary) -> Dictionary:
 		for o in chantiers():
 			if o.chantier.get("recette", "") == r["id"]:
 				return {"ok": false, "raison": "Il y en a déjà un."}
+		if Marine.est(r) and partie.monde.places.any(func(o): return is_instance_valid(o) and o.def.get("id", "") == r["place_objet"]):
+			return {"ok": false, "raison": "Il y en a déjà un."}
 	return {"ok": true, "raison": ""}
 
 
@@ -429,6 +431,8 @@ func verifier(r: Dictionary) -> Dictionary:
 func zone_de_pose(r: Dictionary) -> Array:
 	var pl: Dictionary = conf().get("placement", {})
 	var f := feu()
+	if f != null and Marine.est(r):      # au bord d'une grande eau, même loin de la ville
+		return [f.position, 100.0, float(Marine.conf()["port"]["loin_max_u"])]
 	if f != null:
 		return [f.position, float(pl.get("distance_feu_px", [36, 170])[0]), maxf(float(pl.get("distance_feu_px", [36, 170])[1]), rayon_cite())]
 	if r.get("camp_seulement", false) or partie == null or partie.humain == null:
@@ -622,6 +626,8 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 	for h in partie.humains.values():
 		if is_instance_valid(h) and rect.grow(-2).has_point(h.position):
 			return {"ok": false, "raison": "Quelqu'un se tient là.", "gene": h}
+	if Marine.est(r):
+		return Marine.place_valide(carte, p)
 	if r.get("pres_d_eau", false) and carte.eau_proche(p, float(pl.get("pres_d_eau_px", 40))).is_empty():
 		return {"ok": false, "raison": "Il faut la poser au bord de l'eau."}
 	return {"ok": true, "raison": ""}
@@ -663,6 +669,8 @@ func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
 	var z := zone_de_pose(r)
 	if z.is_empty():
 		return Vector2(NAN, NAN)
+	if Marine.est(r) and feu() != null:
+		return Marine.proposer(self, r, z[0] if is_nan(pres_de.x) else pres_de)
 	var libre := is_nan(pres_de.x)
 	var centre: Vector2 = z[0] if libre else pres_de
 	var d := maxf(z[1], 12.0) + emprise(r["place_objet"]) * 0.5 if libre else 0.0
@@ -1050,6 +1058,8 @@ func retirable(o: Node) -> Dictionary:
 		return {"ok": false, "raison": str(Pont.conf()["textes"]["dessus"])}
 	if recette_du_bati(o).is_empty():
 		return {"ok": false, "raison": ""}
+	if o.def["id"] == str(Marine.conf()["port"]["objet"]) and not partie.monde.cite.marine.navires().is_empty():
+		return {"ok": false, "raison": str(Marine.conf()["refus"]["navires"])}
 	if o.est_depot():
 		# la dernière réserve reviendrait toute seule (maj_reserve), et ses vivres n'auraient plus de place
 		var reste := 0.0
