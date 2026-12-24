@@ -28,12 +28,8 @@ func _photo(nom: String) -> void:
 	root.get_texture().get_image().save_png(_dossier + nom)
 
 
-func _maitriser(t, d, id: String) -> void:
-	t.etats[id]["etat"] = "en_apprentissage"
-	t.etats[id]["temps_restant"] = 0.0
-	for o in d.technologies_par_id[id]["apprentissage"]["objectifs"]:
-		t.etats[id]["progression"][o["id"]] = int(o["quantite"])
-	t._verifier(id)
+func _maitriser(t, _d, id: String) -> void:
+	t.maitriser(id)
 
 
 ## Un endroit libre (ni eau, ni arbre) près de p, pour poser un bâtiment de la capture.

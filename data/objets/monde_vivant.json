@@ -102,6 +102,47 @@
       "description": "Une maison de torchis au toit de chaume : ces gens-là ne repartiront plus."
     },
     {
+      "id": "voisin_maison_briques",
+      "comme": "maison_briques",
+      "nom": "maison de briques des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Des murs de briques et un toit plat : le village est devenu une ville.",
+      "sprite": {
+        "feuille": "sprites/antiquite/maison_cite_1.png",
+        "cadre": [
+          72,
+          74
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        },
+        "variante_selon_place": true,
+        "variantes": [
+          "sprites/antiquite/maison_cite_1.png",
+          "sprites/antiquite/maison_cite_2.png",
+          "sprites/antiquite/maison_cite_3.png",
+          "sprites/antiquite/maison_cite_4.png"
+        ]
+      }
+    },
+    {
       "id": "voisin_tanner",
       "comme": "cadre_tanner",
       "nom": "cadre à peaux des voisins",

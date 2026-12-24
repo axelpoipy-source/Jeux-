@@ -46,7 +46,12 @@
         "modificateurs": {}
       },
       "fiche_savoir": "fiches/charrue_lourde.md",
-      "il_y_a_ans": 1400
+      "il_y_a_ans": 1400,
+      "celebration": {
+        "titre": "Le Moyen Âge",
+        "texte": "Le soc de fer retourne les terres lourdes : autour des moulins, les villages se multiplient.",
+        "icone": "ui/ressources/soc.png"
+      }
     },
     {
       "id": "assolement_triennal",

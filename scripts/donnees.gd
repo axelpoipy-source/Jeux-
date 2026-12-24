@@ -431,6 +431,8 @@ func appliquer_habillage(age: String) -> void:
 
 ## Étapes d'un âge (« ages[].etapes » : un savoir, un habillage qui complète celui de l'âge) dont le
 ## savoir est maîtrisé, dans l'ordre : l'âge du fer habille l'Antiquité de fer et de garance.
+## « interface_de » : l'étape prend l'habillage d'un autre âge (le Moyen Âge, avant l'imprimerie). En
+## créatif tous les savoirs sont acquis et c'est l'époque choisie qui habille : on ne l'y suit pas.
 func etapes_atteintes(age: Dictionary) -> Array:
 	var res := []
 	# Technologies est cherché à l'exécution : Donnees se charge aussi hors du jeu (tests de graines,
@@ -440,8 +442,16 @@ func etapes_atteintes(age: Dictionary) -> Array:
 	if tech == null:
 		return res
 	for e in age.get("etapes", []):
-		if tech.etat(str(e.get("savoir", ""))) == tech.MAITRISEE:
-			res.append(e)
+		if tech.etat(str(e.get("savoir", ""))) != tech.MAITRISEE:
+			continue
+		if e.has("interface_de"):
+			if arbre.root.get_node("Etat").creatif:
+				continue
+			e = e.duplicate()
+			for a in ages:
+				if a["id"] == e["interface_de"]:
+					e["interface"] = a.get("interface", {})
+		res.append(e)
 	return res
 
 
