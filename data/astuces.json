@@ -708,8 +708,8 @@
     {
       "id": "cite_tracer",
       "rubrique": "cite",
-      "titre": "Tracer un quartier",
-      "texte": "Choisis Maisons ou Champs, puis glisse sur le sol. Les piquets marquent les parcelles qui attendent leurs bâtisseurs. En rouge, la place est prise.",
+      "titre": "Dessiner sa ville",
+      "texte": "Choisis Maisons ou Champs, puis dessine une rue du doigt, droite ou courbe : tout s'installe le long. Une rue en boucle garde une place au milieu.",
       "declencheurs": [
         "signal:cite_vue"
       ]

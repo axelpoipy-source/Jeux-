@@ -783,7 +783,7 @@ func _commandes(delta: float) -> bool:
 	# clavier : huit directions
 	var dir := Vector2.ZERO
 	if InputMap.has_action("haut"):
-		dir = Vector2.ZERO if partie != null and partie.get("vue_haute") == true else Input.get_vector("gauche", "droite", "haut", "bas")
+		dir = Vector2.ZERO if partie != null and (partie.get("vue_haute") == true or partie.hud != null and partie.hud.trace.actif) else Input.get_vector("gauche", "droite", "haut", "bas")
 	if dir != Vector2.ZERO:
 		annuler()
 		pousse = dir.normalized()
@@ -821,13 +821,16 @@ func _vers_la_cible(delta: float) -> void:
 				sprite.play(_nom_repos())
 				_agir(o)
 				return
+		# par le pont si l'eau barre la route, par la porte si c'est un mur
+		var etape: Vector2 = carte.enceinte.vers(self, _etape(cible, delta))
 		var vers := cible - position
-		if vers.length() < 1.5:
+		if etape != cible:
+			vers = etape - position
+		elif vers.length() < 1.5:
 			annuler()
 			sprite.play(_nom_repos())
 			_arrive()
 			return
-		vers = _etape(cible, delta) - position
 		var avant := position
 		_marcher(vers.normalized(), delta, vers.length(), _allure if cible_objet != null else 1.0)
 		# coincé contre un obstacle : on agit si l'objet est assez près, sinon on renonce
@@ -1073,8 +1076,9 @@ func _suivre_meneur(delta: float) -> void:
 			sprite.play(_nom_repos())
 		return
 	court = vers.length() > ecart * 3.0
-	var etape := _etape(m.position, delta)
-	if etape != m.position:      # il a passé l'eau : on le rejoint par le pont
+	# il a passé l'eau : on le rejoint par le pont ; une clôture entre nous : par sa porte
+	var etape: Vector2 = carte.enceinte.vers(self, _etape(m.position, delta))
+	if etape != m.position:
 		vers = etape - position
 		ecart = 0.0
 	_marcher(vers.normalized(), delta, vers.length() - ecart, float(su.get("vitesse_facteur", 1.2)))
