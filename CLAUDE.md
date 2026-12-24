@@ -27,6 +27,7 @@ Contexte et conventions pour Claude Code. À lire en entier avant toute modifica
 - `docs/bibliotheque.md` : bibliothèque d'éléments (arbres, rochers, herbes…) où piocher pour peupler les mondes.
 - `docs/gestion-cite.md` : la cité de l'Antiquité, vue d'en haut (dès le bronze), et les trois étapes voulues par Axel.
 - `docs/diplomatie.md` : traiter avec les voisins, casernes, campagnes, attaques de la cité.
+- `docs/caravanes.md` : caravanes de commerce et de guerre d'une ville à l'autre, ponts, brigands.
 - `docs/monde-vivant.md` : tribus voisines, villages, villes, routes et marchands qui grandissent avec les savoirs du joueur.
 
 En cas de contradiction entre le code et ces documents, les documents gagnent ; signaler la contradiction plutôt que de choisir en silence.
@@ -102,6 +103,7 @@ tests/           # scripts de validation du seed et des données
 
 - **Dangers de la cité** (Axel, 24/12), réglés dans `data/perils.json`, joués par `scripts/perils.gd` : une crue ne vient que d'une eau qui coule (rivière, fleuve ; jamais un lac ni la mer), un incendie reste gérable, un seul danger à la fois, toujours annoncé et toujours avec un geste pour s'en défendre ; une ville n'en meurt jamais d'un coup. Vérifier : `tests/test_perils.gd`, `tests/capture_perils.gd`.
 - **Voisins et guerre** (Axel, 24/12), réglés dans `data/diplomatie.json`, joués par `scripts/diplomatie.gd` et `scripts/troupe.gd` : l'attaque de la cité est un danger comme les autres (`data/perils.json`), à la mesure de la cité, jamais mortelle, jamais en créatif ; les voisins sont ceux de `monde_vivant.gd`, jamais une liste à part. Vérifier : `tests/test_diplomatie.gd`, `tests/capture_diplomatie.gd`.
+- **Caravanes** (Axel, 24/12), réglées dans `data/caravanes.json`, jouées par `scripts/caravanes.gd` : caravanes de commerce, colonnes de guerre et troupes ennemies suivent un chemin au sec (`scripts/itineraire.gd`), il leur faut un pont à **chaque** passage d'eau, gué compris ; tout départ est un envoi de `diplomatie.gd` et tout ce qu'on en voit sort de `scripts/convois.gd`. Un autre moyen que la route (« mer ») s'inscrit dans `caravanes.porteurs`, jamais un système à part. La piste ouverte reste dégagée (`caravanes.reserve`). Vérifier : `tests/test_caravanes.gd`, `tests/capture_caravanes.gd`.
 
 ## 7. Interdits
 

@@ -7,6 +7,7 @@ extends SceneTree
 
 const PAS := 1.0 / 360.0              # une seconde de jeu
 const Aide := preload("res://tests/aide_cite.gd")
+const AideCaravanes := preload("res://tests/aide_caravanes.gd")
 
 var _partie: Node
 var _ok := true
@@ -90,6 +91,7 @@ func _jouer() -> void:
 	verifier(v["nom"] != w["nom"] and int(v["blason"]) != int(w["blason"]) and int(v["habitants"]) > 0 and d.guerriers(v) >= 4, "chacun a son nom, son blason, ses habitants")
 	d.etat()["initiative"] = 1.0e6             # leurs initiatives s'essaient à part
 	d.etat()["messager"] = 1.0e6
+	d.etat()["visite"] = 1.0e6                 # leurs caravanes aussi (tests/test_caravanes.gd)
 
 	# --- cadeau, commerce, alliance
 	v["temperament"] = "prudent"
@@ -141,6 +143,9 @@ func _jouer() -> void:
 	w["arme"] = 1.0
 	w["perdus"] = 0.0
 	verifier(d.chance(w, "piller", 20) > 0.8 and d.chance(w, "piller", 20) > d.chance(w, "piller", 6) and d.chance(w, "soumettre", 20) < d.chance(w, "piller", 20), "plus nombreux, plus de chances ; soumettre est plus dur")
+	for x in [cle, autre]:                     # on y marche : il faut un pont à chaque passage d'eau
+		verifier(AideCaravanes.ouvrir_la_route(_partie, x) >= 0, "une route au sec mène chez %s" % d.voisin(x)["nom"])
+	d.caravanes.finir(cle)
 	verifier(not d.agir(autre, "piller", 40), "on n'envoie pas plus de soldats qu'on n'en a")
 	verifier(d.refus(cle, "piller") == "" and not d.actions(v).any(func(a): return a["id"] == "piller"), "on ne propose pas d'attaquer un allié")
 	var amitie := float(v["relation"])

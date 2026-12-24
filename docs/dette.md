@@ -488,3 +488,12 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Pont (24/12)
 
 - Pont (24/12) : ses pièces d'un mètre, dans seize sens, sont dessinées par `outils/assets_pont.py` (crédit PixelLab épuisé), à refaire avec PixelLab quand il revient. On le bâtit depuis notre rive seulement. Seuls le personnage et la tribu font le détour pour le prendre ; bêtes, passants et convois le passent s'il est sur leur route mais ne le cherchent pas. Un seul pont par trajet : personne n'en enchaîne deux de lui-même. La flèche du guide l'ignore. Toujours en rondins, même aux âges suivants (pas encore de pont de pierre).
+
+## Caravanes (24/12)
+
+- Les marchands du monde vivant (ânes qui vont d'un village à l'autre) passent encore les gués à pied : la règle du pont vaut pour les caravanes envoyées ou reçues par la cité.
+- Chars, bélier et icônes sont dessinés par code (`outils/assets_caravanes.py`), à refaire avec PixelLab. Les brigands portent les mêmes habits que la tribu.
+- Aucun son (roues, sabots) : à proposer à Axel.
+- Prix, danger et vitesse réglés par calcul, pas par une vraie partie.
+- Un voisin sur une île ou derrière une eau de plus de 30 m reste hors de portée par la terre : ce sera l'affaire des navires.
+- Dans un tournant serré, un char et sa bête se chevauchent un instant.

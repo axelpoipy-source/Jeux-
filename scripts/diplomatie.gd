@@ -7,11 +7,13 @@ extends Node
 
 signal change                         # un voisin connu, une demande, un départ, un retour
 
+const Caravanes := preload("res://scripts/caravanes.gd")
 const Troupe := preload("res://scripts/troupe.gd")
 
 var cite: Node2D = null
 var partie: Node = null
 var troupe: Node2D = null
+var caravanes: Node = null            # les chemins, les ponts, le commerce par la route (scripts/caravanes.gd)
 var _a_scruter: Array = []            # territoires où chercher les voisins, du plus proche au plus loin
 var _possibles: Array = []            # ceux où il y en a un
 var _tour := 0
@@ -23,6 +25,9 @@ func configurer(c: Node2D, p: Node) -> void:
 	troupe = Troupe.new()
 	cite.add_child(troupe)
 	troupe.configurer(self)
+	caravanes = Caravanes.new()
+	cite.add_child(caravanes)
+	caravanes.configurer(self)
 
 
 static func conf() -> Dictionary:
@@ -84,6 +89,8 @@ func compter(dj: float) -> void:
 		_vivre(cle, dj)
 	_avancer_les_envois(dj * _jour_s())
 	_suivre_la_demande()
+	if not Etat.creatif:
+		caravanes.compter()
 	if jour() >= float(e["initiative"]) and e["demande"].is_empty():
 		_initiative()
 
@@ -207,7 +214,7 @@ func _rafraichir(cle: String) -> void:
 			arme *= float(conf()["armee"]["voisins"][p])
 	var sp: Dictionary = conf()["specialites"].get(s["biome"], conf()["specialites"]["autre"])
 	v.merge({"habitants": roundi(hab), "guerriers_max": maxi(int(c["guerriers_min"]), roundi(g)), "stade": e["stade"]["id"], "arme": arme,
-		"mur": e["paliers"].has(str(conf()["armee"]["palier_palissade"])), "specialite": sp["id"], "specialite_n": int(sp["n"])}, true)
+		"mur": e["paliers"].has(str(conf()["armee"]["palier_palissade"])), "pays": s["biome"], "specialite": sp["id"], "specialite_n": int(sp["n"])}, true)
 
 
 func guerriers(v: Dictionary) -> int:
@@ -298,7 +305,16 @@ func campagne() -> Dictionary:
 
 
 func au_camp() -> int:
-	return maxi(0, soldats() - int(campagne().get("n", 0)))
+	return maxi(0, soldats() - _dehors())
+
+
+## Ceux qui sont en campagne ou qui escortent une caravane.
+func _dehors() -> int:
+	var n := 0
+	for x in etat().get("envois", []):
+		if not x.get("vient", false):
+			n += int(x.get("n", x.get("escorte", 0)))
+	return n
 
 
 func arme() -> float:
@@ -324,7 +340,7 @@ func force_au_camp() -> float:
 func _former(dj: float) -> void:
 	var e := etat()
 	var but := mini(int(cite.metiers().get("soldat", 0)), places_de_soldats())
-	var dehors := int(campagne().get("n", 0))
+	var dehors := _dehors()
 	if soldats() < but:
 		e["soldats"] = minf(but, float(e["soldats"]) + places_de_soldats() * float(conf()["armee"]["formation_jour"]) * dj)
 	elif soldats() > but:
@@ -352,7 +368,7 @@ func actions(v: Dictionary) -> Array:
 	return conf()["actions"].filter(func(a):
 		if a.get("guerre", false):
 			return v["guerre"]
-		if a["id"] in ["cadeau", "commerce", "alliance", "tribut"] and v["guerre"]:
+		if a["id"] in ["cadeau", "commerce", "alliance", "tribut", "caravane"] and v["guerre"]:
 			return false
 		if a.get("soldats", false):
 			return _maitrisee("armee") and not v["alliance"] and not v["vassal"]
@@ -375,7 +391,11 @@ func refus(cle: String, id: String) -> String:
 			return str(t["campagne"])
 		if au_camp() < int(conf()["campagne"]["soldats_min"]):
 			return str(t["soldats"]) % int(conf()["campagne"]["soldats_min"])
-	if not a.get("campagne", false) and etat()["envois"].any(func(x): return x["v"] == cle and not x.has("n")):
+	if id == "caravane":
+		var non: String = caravanes.refus_marche(cle)
+		if non != "":
+			return non
+	elif not a.get("campagne", false) and etat()["envois"].any(func(x): return x["v"] == cle and not x.has("n") and x["id"] != "caravane"):
 		return str(t["route"])
 	if a.has("relation_min") and float(v["relation"]) < float(a["relation_min"]):
 		return str(t["relation"])
@@ -392,20 +412,28 @@ func duree_vers(v: Dictionary) -> float:
 	return clampf(Vector2(float(v["x"]), float(v["y"])).distance_to(cite.centre()) / float(c["vitesse_u_s"]), float(c["min_s"]), float(c["max_s"]))
 
 
-## Envoie un messager, ou n soldats pour une campagne. Un invité le demande à l'hôte.
-func agir(cle: String, id: String, n := 0) -> bool:
+## Envoie un messager, n soldats pour une campagne, ou une caravane. o : le moyen (« par » : route ou mer) et,
+## pour une caravane, ce qu'elle emporte (scripts/caravanes.gd, charger). Un invité le demande à l'hôte.
+func agir(cle: String, id: String, n := 0, o := {}) -> bool:
 	if id in ["oui", "non"]:
 		return _repondre(id == "oui")
 	if refus(cle, id) != "":
 		return false
 	var a := action(id)
-	if a.get("campagne", false) and (n < int(conf()["campagne"]["soldats_min"]) or n > au_camp()):
+	var par := str(o.get("par", "route"))
+	if a.get("campagne", false) and (n < int(conf()["campagne"]["soldats_min"]) or n > au_camp() \
+			or not par in caravanes.moyens(cle) or caravanes.porteurs[par].refus(cle) != ""):
 		return false
 	if Etat.invite:
-		Etat.pour_hote.emit("diplomatie", [cle, id, n], false)
+		if o.is_empty():
+			Etat.pour_hote.emit("diplomatie", [cle, id, n], false)
+		else:
+			Etat.pour_hote.emit("envoyer", [cle, id, n, o], false)
 		return true
 	var v := voisin(cle)
 	var x := {"id": id, "k": _numero(), "v": cle, "t": 0.0, "d": duree_vers(v)}
+	if id == "caravane" and not caravanes.charger(x, o):
+		return false
 	if not Etat.creatif:
 		for m in a.get("cout", {}):
 			for i in int(a["cout"][m]):
@@ -414,6 +442,7 @@ func agir(cle: String, id: String, n := 0) -> bool:
 		v["cadeau"] = jour()
 	if a.get("campagne", false):
 		x["n"] = n
+		x.merge(caravanes.voyage(cle, par), true)
 		if not v["guerre"]:                    # attaquer un voisin en paix inquiète tous les autres
 			for autre in voisins().values():
 				if autre != v:
@@ -430,17 +459,27 @@ func agir(cle: String, id: String, n := 0) -> bool:
 
 func _avancer_les_envois(dt: float) -> void:
 	for x in etat()["envois"].duplicate():
+		if x.has("par") and not caravanes.suivre(x, dt):
+			continue
 		x["t"] = float(x["t"]) + dt
 		if float(x["t"]) >= float(x["d"]) and not x.has("fait"):
 			x["fait"] = true
-			if x.has("n"):
+			if x["id"] == "caravane":
+				if x.get("vient", false):
+					caravanes.proposer(x)
+				else:
+					caravanes.vendre(x)
+			elif x.has("n"):
 				_bataille(x)
 			else:
 				_porter(x)
 			change.emit()
 		if float(x["t"]) >= float(x["d"]) * 2.0 or x.has("fait") and int(x.get("n", 1)) <= 0:
 			etat()["envois"].erase(x)
-			if x.has("n") and int(x["n"]) > 0:
+			if x["id"] == "caravane":
+				if not x.get("vient", false):
+					caravanes.rentrer(x)
+			elif x.has("n") and int(x["n"]) > 0:
 				var n := _engranger(float(x.get("vivres", 0.0)))
 				if x.has("butin"):
 					var v := voisin(x["v"])
@@ -592,6 +631,8 @@ func demande() -> Dictionary:
 
 
 static func initiative(id: String) -> Dictionary:
+	if id == "marche":
+		return Donnees.caravanes["marche"]
 	for i in conf()["initiatives"]["liste"]:
 		if i["id"] == id:
 			return i
@@ -604,6 +645,8 @@ func question() -> String:
 
 
 func peut_accepter() -> bool:
+	if demande().get("id", "") == "marche":
+		return caravanes.peut_conclure(demande())
 	return float(Etat.cite["vivres"]) >= float(demande().get("n", 0))
 
 
@@ -613,6 +656,9 @@ func _suivre_la_demande() -> void:
 		return
 	var v := voisin(d["v"])
 	etat()["demande"] = {}
+	if d["id"] == "marche":                   # le marchand repart comme il est venu
+		change.emit()
+		return
 	_rapprocher(v, float(initiative(d["id"])["non"]) * 0.6)
 	_dire("oubli", v["nom"])
 	change.emit()
@@ -628,6 +674,10 @@ func _repondre(oui: bool) -> bool:
 	var i := initiative(d["id"])
 	var v := voisin(d["v"])
 	etat()["demande"] = {}
+	if d["id"] == "marche":
+		caravanes.conclure(d, oui)
+		change.emit()
+		return true
 	if not oui:
 		_rapprocher(v, float(i["non"]))
 	elif d["id"] in ["commerce", "alliance"]:
@@ -647,7 +697,8 @@ func hostiles() -> Array:
 	var res: Array = voisins().keys().filter(func(cle):
 		var v := voisin(cle)
 		return (v["guerre"] or float(v["relation"]) <= float(c["relation_max"])) and not v["alliance"] and not v["vassal"] \
-			and jour() >= float(v["treve"]) and guerriers(v) >= int(c["force_min"]))
+			and jour() >= float(v["treve"]) and guerriers(v) >= int(c["force_min"]) \
+			and caravanes.moyens(cle).any(func(m): return caravanes.porteurs[m].peut_venir(cle)))     # sans pont, ils ne passent pas l'eau
 	res.sort_custom(func(a, b): return [int(voisin(a)["guerre"]), -float(voisin(a)["relation"])] > [int(voisin(b)["guerre"]), -float(voisin(b)["relation"])])
 	return res
 
@@ -657,9 +708,10 @@ func preparer_attaque(a: Dictionary) -> void:
 	var v := voisin(cle)
 	var c: Dictionary = conf()["attaque"]
 	var n := minf(guerriers(v) * float(c["force_part"]), cite.population() * float(c["par_habitant"]) + soldats() * float(c["par_soldat"]))
-	var f := _front(cite.centre().direction_to(Vector2(float(v["x"]), float(v["y"]))))
+	var par: String = caravanes.moyens(cle).filter(func(m): return caravanes.porteurs[m].peut_venir(cle))[0]
+	var f := _front(cite.centre().direction_to(caravanes.arrivee(cle, cite.rayon(), par)))
 	a.merge({"v": cle, "n": maxi(int(c["force_min"]), roundi(n)), "milice": false, "allies": false, "issue": "",
-		"x": f[0].x, "y": f[0].y, "dx": f[1].x, "dy": f[1].y, "l": f[2]})
+		"par": par, "pts": caravanes.voyage(cle, par)["pts"], "x": f[0].x, "y": f[0].y, "dx": f[1].x, "dy": f[1].y, "l": f[2]})
 
 
 ## Où l'on se battra : au bord de la cité, du côté d'où ils viennent, avec un chemin au sec derrière eux.

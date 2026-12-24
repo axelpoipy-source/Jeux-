@@ -1,6 +1,6 @@
 extends Node2D
-## Les soldats qu'on voit (scripts/diplomatie.gd) : les gardes devant les casernes, la colonne qui part en
-## campagne ou en revient, la troupe qui marche sur la cité et ceux qui la défendent. Rien n'est gardé ici :
+## Les soldats qu'on voit (scripts/diplomatie.gd) : les gardes devant les casernes, la troupe qui se bat devant
+## la cité et ceux qui la défendent (les colonnes en marche : scripts/convois.gd). Rien n'est gardé ici :
 ## tout se déduit de l'état, chez l'hôte comme chez l'invité. Réglages : data/diplomatie.json « troupe ».
 
 var diplo: Node = null
@@ -45,7 +45,6 @@ func montrer(voulus: Dictionary) -> void:
 func _voulus() -> Dictionary:
 	var res := {}
 	_gardes(res)
-	_colonne(res)
 	var a: Dictionary = diplo.cite.perils.actif()
 	if a.has("dx"):
 		_combat(res, a)
@@ -77,29 +76,6 @@ func _gardes(res: Dictionary) -> void:
 				"blason": 0, "outil": diplo.outil(), "geste": "", "vers": Vector2.DOWN}
 
 
-## Une campagne qui part ou rentre : la colonne, du côté du voisin.
-func _colonne(res: Dictionary) -> void:
-	var x: Dictionary = diplo.campagne()
-	if x.is_empty():
-		return
-	var v: Dictionary = diplo.voisin(x["v"])
-	var reste := float(x["d"]) * 2.0 - float(x["t"])
-	var t := float(x["t"]) if float(x["t"]) < float(x["d"]) else reste
-	if v.is_empty() or t > float(conf()["colonne_s"]):
-		return
-	var d: Vector2 = diplo.cite.centre().direction_to(Vector2(float(v["x"]), float(v["y"])))
-	var rentre := float(x["t"]) > float(x["d"])
-	var ici: Vector2 = casernes()[0].position + Vector2(conf()["porte_u"][0], conf()["porte_u"][1]) if not casernes().is_empty() else diplo.cite.centre()
-	var loin := ici + d * float(conf()["vitesse_u_s"]) * float(conf()["colonne_s"])
-	for i in _combien(int(x["n"])):
-		var cote := d.orthogonal() * (5.0 if i % 2 == 0 else -5.0) - d * float(conf()["ecart_u"]) * (i / 2)
-		var p := (ici if rentre else loin) + cote
-		if diplo.cite.carte.eau_a(p) != 0:
-			continue
-		res["campagne:%d:%s:%d" % [int(x["k"]), rentre, i]] = {"p": p, "de": (loin if rentre else ici) + cote, "blason": 0,
-			"outil": diplo.outil(), "geste": "", "vers": d, "court": 0.6 * (i / 2)}
-
-
 ## Deux lignes face à face au bord de la cité : elles s'avancent, se battent, et les vaincus s'enfuient.
 func _combat(res: Dictionary, a: Dictionary) -> void:
 	var ici := Vector2(float(a["x"]), float(a["y"]))
@@ -121,6 +97,8 @@ func _combat(res: Dictionary, a: Dictionary) -> void:
 		if phase == "combat" and i >= debout_eux:
 			continue
 		var x := {"p": place, "de": place + d * loin, "blason": int(v.get("blason", 1)), "outil": str(conf()["outil_voisin"]), "geste": "", "vers": -d}
+		if approche and a.get("pts", []).size() > 2:
+			continue                         # encore sur la route : scripts/convois.gd les montre
 		if approche or phase == "fuite":
 			x["p"] = place + d * loin
 			x["de"] = place + d * loin
@@ -248,6 +226,14 @@ class Soldat extends Node2D:
 		draw_circle(Vector2.ZERO, 5.0, o)
 
 	func _process(delta: float) -> void:
+		if _voulu.has("allure"):          # il suit une colonne (scripts/convois.gd) : on lui dit où il est
+			position = _voulu["p"]
+			sprite.speed_scale = maxf(0.6, float(_voulu["allure"]) / _cadence)
+			if _voulu["geste"] != "":
+				_frapper()
+			else:
+				_tenir("marche" if float(_voulu["allure"]) > 0.0 else "idle", _voulu["vers"])
+			return
 		if _tarde > 0.0:
 			_tarde -= delta
 			_tenir("idle", _voulu["vers"])
