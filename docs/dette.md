@@ -475,7 +475,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - Caserne, blasons et icônes dessinés par code (`outils/assets_guerre.py`, `outils/assets_voisins.py`) : à refaire avec PixelLab quand le crédit revient.
 - Rapports de force réglés par le calcul et les tests, pas encore par une vraie partie longue.
-- Les soldats portent les habits de la tribu ; seuls la lance et le bouclier les distinguent (pas de casque ni de cuirasse).
+- Équipement des soldats (24/12) : casques et cuirasses sont dessinés par code et suivent la tête, à refaire avec PixelLab en janvier. Le bouclier porté montre le blason de la cité, pas la pièce de bois du sac. Les armes ne s'usent pas. Un homme choisi à la main redevient « un parmi son escouade » quand l'armée grandit. Le héros ne porte pas encore ces pièces.
+- Butin de guerre (24/12) : chiffres réglés par calcul (`data/diplomatie.json` « butin », « formation_jour »), pas sur une vraie longue partie ; les bêtes prises paraissent dans l'enclos, on ne les voit pas marcher avec la troupe.
 - La bataille montre dix soldats par camp au plus, et le chef ne s'y bat pas lui-même : l'issue se calcule.
 - Une campagne se voit partir et revenir ; le combat chez le voisin et ses dégâts ne se voient pas sur la carte.
 - Aucun son propre (cor, choc des lances) : chaque son attend l'accord d'Axel.

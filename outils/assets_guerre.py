@@ -25,11 +25,14 @@ BLASONS = [
     ("lin_4", "lin_2", "taureau", "brun_2"),
     ("patine_2", "patine_1", "vague", "lin_4"),
     ("sable_2", "sable_1", "barres", "garance_1"),
-    ("fruit_2", "fruit_1", "etoile", "lin_4"),
+    ("guede_1", "nuit_1", "etoile", "lin_4"),
     ("terre_4", "terre_3", "arbre", "vegetation_1"),
     ("guede_2", "guede_1", "losange", "bronze_5"),
     ("gris_4", "gris_3", "lance", "nuit_1"),
 ]
+
+
+SUR_LIN = (2, 4, 7, 9)      # étendards de lin (data/diplomatie.json « melee » « couleurs » : ces camps se battent en blanc)
 
 
 # ------------------------------------------------------------------ la caserne
@@ -201,6 +204,43 @@ def bouclier(i):
     return dessin
 
 
+def etendard(i):
+    """L'étendard d'un camp : une hampe, une étoffe frangée à son blason, quatre images où elle flotte."""
+    fond, ombre, nom, c = BLASONS[i]
+    if i in SUR_LIN:                      # vert, brun ou gris se perdraient dans l'herbe : l'étoffe est de lin, comme leurs habits
+        fond, ombre, c = "lin_4", "lin_2", ombre
+    l, h, n = 32, 88, 4
+    t = Toile(P, 26, 28)
+    t.rect(0, 0, 25, 27, fond)
+    t.rect(0, 0, 25, 1, ombre)
+    t.rect(0, 25, 25, 27, ombre)
+    if figure(t, nom, 12.5, 13, c, 1.0) == "croissant":
+        t.ellipse(12, 13, 7, 7, c)
+        t.ellipse(15.5, 10.5, 5.6, 5.6, fond)
+    etoffe = np.array(t.img.convert("RGBA"))[:28, :26]
+    feuille = np.zeros((h, l * n, 4), np.uint8)
+    for k in range(n):
+        im = np.zeros((h, l, 4), np.uint8)
+        im[4:, 3:5] = P["terre_4"]
+        im[4:, 3] = P["terre_2"]
+        im[0:5, 2:6] = P["bronze_4"]
+        im[1:4, 3:5] = P["bronze_5"]
+        for x in range(26):
+            phase = x * 0.42 - k * np.pi / 2
+            dy = int(round(np.sin(phase) * 2.4 * min(1.0, x / 12)))
+            col = etoffe[:, x].copy()
+            if np.cos(phase) < -0.35:                 # le creux du pli
+                col[:, :3] = np.where((col[:, :3] == np.array(P[fond][:3])).all(1)[:, None], np.array(P[ombre][:3]), col[:, :3])
+            im[8 + dy:36 + dy, 5 + x] = col
+        op = im[..., 3] > 0
+        bord = np.zeros_like(op)
+        bord[1:] |= op[:-1]; bord[:-1] |= op[1:]; bord[:, 1:] |= op[:, :-1]; bord[:, :-1] |= op[:, 1:]
+        im[bord & ~op] = P["nuit_1"]
+        feuille[:, k * l:(k + 1) * l] = im
+    from PIL import Image
+    return Image.fromarray(feuille)
+
+
 def ecrire(img, rel):
     os.makedirs(os.path.dirname(os.path.join(ASSETS, rel)), exist_ok=True)
     img.save(os.path.join(ASSETS, rel))
@@ -216,6 +256,7 @@ def main():
     for i in range(len(BLASONS)):
         icone("sprites/guerre/bouclier_%d.png" % i, bouclier(i), 16)
         ECRITS.append("sprites/guerre/bouclier_%d.png" % i)
+        ecrire(etendard(i), "sprites/guerre/etendard_%d.png" % i)
     for f in (AQ.PAL_PL, AQ.AB.PAL_ANTIQ):               # déclarées aux palettes de l'âge (tests/test_assets.gd)
         d = json.load(open(f, encoding="utf-8"))
         d["assets"] = sorted(set(d["assets"]) | set(ECRITS))

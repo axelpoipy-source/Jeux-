@@ -357,7 +357,7 @@ func _relacher(ecran: Vector2) -> void:
 	elif outil == "" and _appui != Vector2.INF:
 		var o: Node = partie.camp.bati_sous(hud._point_du_monde(ecran))
 		hud.viser_plan(o if o != null and not o.chantier.is_empty() else null)
-		if partie.gouverne() and hud._plan_vise == null:
+		if hud._plan_vise == null:
 			partie.toucher_d_en_haut(hud._point_du_monde(ecran))
 		elif o != null and o.chantier.is_empty() and o.def.has("fenetre"):     # le port, au loin
 			hud._ouvrir(str(o.def["fenetre"]))

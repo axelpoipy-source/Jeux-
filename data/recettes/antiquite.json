@@ -143,6 +143,171 @@
       "evenement": "port_bati"
     },
     {
+      "id": "assembler_bouclier",
+      "nom": "Assembler un bouclier",
+      "cout": {
+        "bois": 2,
+        "cuir": 1,
+        "cordelette": 1
+      },
+      "produit": {
+        "bouclier": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "armee",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "bouclier_fait"
+    },
+    {
+      "id": "coudre_cuirasse_cuir",
+      "nom": "Coudre une cuirasse de cuir",
+      "cout": {
+        "cuir": 3,
+        "cordelette": 2
+      },
+      "produit": {
+        "cuirasse_cuir": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "armee",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "cuirasse_cuir_fait"
+    },
+    {
+      "id": "couler_casque_bronze",
+      "pres_de": "four_fondeur",
+      "nom": "Marteler un casque de bronze",
+      "cout": {
+        "bronze": 1,
+        "cuir": 1,
+        "argile": 1
+      },
+      "produit": {
+        "casque_bronze": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "armee",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "casque_bronze_fait"
+    },
+    {
+      "id": "couler_epee_bronze",
+      "pres_de": "four_fondeur",
+      "nom": "Couler une épée de bronze",
+      "cout": {
+        "bronze": 2,
+        "argile": 2,
+        "bois": 1
+      },
+      "produit": {
+        "epee_bronze": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "soufflet",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "epee_bronze_fait"
+    },
+    {
+      "id": "marteler_cuirasse_bronze",
+      "pres_de": "four_fondeur",
+      "nom": "Marteler une cuirasse de bronze",
+      "cout": {
+        "bronze": 4,
+        "cuir": 2
+      },
+      "produit": {
+        "cuirasse_bronze": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "soufflet",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "cuirasse_bronze_fait"
+    },
+    {
+      "id": "forger_lance_fer",
+      "pres_de": "bas_fourneau",
+      "nom": "Forger une lance de fer",
+      "cout": {
+        "fer": 1,
+        "bois": 2
+      },
+      "produit": {
+        "lance_fer": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "fer",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "lance_fer_fait"
+    },
+    {
+      "id": "forger_epee_fer",
+      "pres_de": "bas_fourneau",
+      "nom": "Forger une épée de fer",
+      "cout": {
+        "fer": 2,
+        "cuir": 1
+      },
+      "produit": {
+        "epee_fer": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "fer",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "epee_fer_fait"
+    },
+    {
+      "id": "forger_casque_fer",
+      "pres_de": "bas_fourneau",
+      "nom": "Forger un casque de fer",
+      "cout": {
+        "fer": 1,
+        "cuir": 1,
+        "fibres": 1
+      },
+      "produit": {
+        "casque_fer": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "fer",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "casque_fer_fait"
+    },
+    {
       "id": "tailler_balance",
       "nom": "Fabriquer une balance",
       "cout": {

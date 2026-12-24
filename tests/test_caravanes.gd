@@ -107,6 +107,8 @@ func _jouer() -> void:
 	var o := {"emporte": "bois", "rapporte": "cuivre", "chars": 2, "escorte": 0}
 	verifier("pont" in c.refus(cle) and not d.agir(cle, "caravane", 0, o) and cite.stock("bois") == 200, "sans pont, la caravane ne part pas")
 	d.etat()["soldats"] = 24.0
+	_etat.reserve["lance_bronze"] = 24
+	d.armee.equiper(0, "arme", "lance_bronze")
 	_partie.monde.placer_objet("caserne", (cite.centre() + Vector2(0, 150)).round())
 	cite._memo.clear()
 	cite.fixer("soldat", 24 - int(cite.metiers()["soldat"]))

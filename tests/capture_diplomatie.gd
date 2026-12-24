@@ -1,6 +1,7 @@
 extends SceneTree
 ## Images des voisins, des casernes et de la guerre (data/diplomatie.json) : caserne et gardes, fenêtres, bataille.
-## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_diplomatie.gd -- dossier [tactile] [guerre] [film]
+## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_diplomatie.gd -- dossier [tactile] [guerre] [armee] [film]
+## « armee » : la fenêtre d'équipement et les gardes équipés.
 ## « film » (avec « guerre » et --fixed-fps 30) : la bataille entière, une image par vue, à monter avec ffmpeg.
 ## « guerre » : seulement l'attaque (le reste sinon) ; les deux peuvent tourner en même temps.
 
@@ -133,7 +134,7 @@ func _jouer() -> void:
 	for r in range(80, 1000, 40):
 		for k in 16:
 			var q: Vector2 = (cite.centre() + Vector2.from_angle(k * TAU / 16.0) * r).round()
-			if q.distance_to(h.position) < 260.0 or cite.occupe(Rect2(q - Vector2(75, 90), Vector2(150, 110))):
+			if q.distance_to(h.position) < 260.0 or q.distance_to(cite.centre()) > cite.rayon() - 30.0 or cite.occupe(Rect2(q - Vector2(75, 90), Vector2(150, 110))):
 				continue
 			var sec := true
 			for x in range(-90, 91, 30):
@@ -149,6 +150,7 @@ func _jouer() -> void:
 		if o.def.get("camp") == null:
 			cite.carte.retirer_objet(o)
 	_partie.monde.placer_objet("caserne", place)
+	_partie.camp._maj_rayon_cite()
 	cite._memo.clear()
 	cite.fixer("soldat", 24 - int(cite.metiers()["soldat"]))
 	d.etat()["soldats"] = 24.0
@@ -163,6 +165,11 @@ func _jouer() -> void:
 	aller(place)
 	if "guerre" in OS.get_cmdline_user_args():
 		await _guerre(hud, cite, rival)
+		etat.effacer_sauvegarde()
+		quit()
+		return
+	if "armee" in OS.get_cmdline_user_args():
+		await _armee(hud, cite, d)
 		etat.effacer_sauvegarde()
 		quit()
 		return
@@ -182,12 +189,68 @@ func _jouer() -> void:
 	hud._ouvrir("voisins", {"v": ami})
 	await images(24)
 	await prendre("4_allie")
+	_stock(40)
+	d.armee.accorder()
+	d.armee.equiper(0, "tout", "mieux")
+	d.voisin(rival)["guerriers_max"] = 14
+	d.voisin(rival)["troupeau"] = "vache"
 	hud._ouvrir("voisins", {"v": rival, "campagne": "piller"})
 	await images(24)
 	await prendre("5_campagne")
 	hud.fermer_panneau()
 	etat.effacer_sauvegarde()
 	quit()
+
+
+## Une armée à équiper : quelques soldats un par un, puis des escouades, puis des bataillons.
+func _stock(n: int) -> void:
+	var etat := root.get_node("Etat")
+	var parts := {"lance_bronze": 0.5, "epee_bronze": 0.3, "arc": 0.25, "fleche": 2.0, "bouclier": 0.5, "casque_bronze": 0.4, "cuirasse_cuir": 0.4, "cuirasse_bronze": 0.15, "lance": 0.4}
+	for id in parts:
+		etat.reserve[id] = ceili(n * float(parts[id]))
+
+
+func _armee(hud: Node, cite: Node, d: Node) -> void:
+	maitriser(["soufflet"])
+	var ar: RefCounted = d.armee
+	var noms := {6: "un_par_un", 24: "escouades", 180: "bataillons"}
+	for n in noms:
+		var casernes := []
+		for i in (n - 1) / 30:                 # autant de casernes qu'il en faut pour les loger
+			casernes.append(_partie.monde.placer_objet("caserne", cite.centre() + Vector2(20 * i, 20)))
+		d.etat()["unites"] = []
+		d.etat()["soldats"] = float(n)
+		_stock(n)
+		ar.accorder()
+		if n == 6:
+			var ks: Array = ar.unites().map(func(u): return int(u["k"]))
+			for e in [[0, "arme", "epee_bronze"], [0, "bouclier", "bouclier"], [0, "tete", "casque_bronze"], [0, "corps", "cuirasse_bronze"], [1, "arme", "lance_bronze"], [1, "bouclier", "bouclier"], [1, "corps", "cuirasse_cuir"], [2, "arme", "arc"], [3, "arme", "lance"]]:
+				ar.equiper(ks[e[0]], e[1], e[2])
+		else:
+			ar.equiper(ar.unites()[-1]["k"], "arme", "arc")
+			ar.equiper(0, "tout", "mieux")
+		ar.commander("bouclier", 4)
+		hud.ouvrir_armee()
+		await images(24)
+		await prendre("a_%s" % noms[n])
+		if n != 180:
+			hud._ouvrir("voisins", {"page": "armee", "k": ar.unites()[1]["k"], "place": "arme" if n == 6 else "bouclier"})
+			await images(24)
+			await prendre("a_%s_choix" % noms[n])
+		for o in casernes:
+			_partie.monde.retirer_objet(o)
+	hud.fermer_panneau()
+	d.etat()["soldats"] = 24.0
+	ar.accorder()
+	for i in 90:
+		if i % 10 == 0:
+			d.compter(PAS)
+		await process_frame
+	hud._couper_alerte()
+	hud._alertes.clear()
+	hud._phrase.visible = false
+	await images(4)
+	await prendre("a_gardes")
 
 
 func _guerre(hud: Node, cite: Node, rival: String) -> void:
@@ -197,6 +260,10 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	d.etat()["demande"] = {}
 	d.voisin(rival)["treve"] = 0.0
 	d.voisin(rival)["perdus"] = 0.0
+	_stock(24)                             # chacun ce qu'il y a dans l'entrepôt : lances, épées, arcs, boucliers
+	d.armee.accorder()
+	d.armee.equiper(d.armee.unites()[-1]["k"], "arme", "arc")
+	d.armee.equiper(0, "tout", "mieux")
 	if not perils.possible("attaque"):
 		print("pas d'attaque possible")
 		return
@@ -229,17 +296,27 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 
 func _filmer(hud: Node, perils: Node, d: Node) -> void:
 	perils.ordonner("allies")
-	while float(perils.actif()["t"]) < float(perils.decl("attaque")["annonce_s"]) - 14.0:
+	var debut := float(perils.decl("attaque")["annonce_s"])
+	while float(perils.actif()["t"]) < debut - 7.0:
 		perils.compter(PAS)
 		if float(perils.actif()["t"]) > 45.0:
+			if Engine.get_process_frames() % 30 == 0:
+				aller(d.troupe._champ)                # la carte s'y dessine : le terrain se choisit sur ce qui y pousse
 			await process_frame
-	aller(perils.lieu())
+	await images(20)
+	aller(d.troupe._champ - Vector2(0, 14))
 	hud._couper_alerte()
 	hud._alertes.clear()
+	hud.visible = false
+	var a: Dictionary = perils.actif()              # un adversaire à notre taille
+	a["n"] = int(int(a["n"]) * d.rapport_de_defense(a) / 1.35)
+	await images(20)
+	print("bataille en ", d.troupe._champ, " rapport ", d.rapport_de_defense(perils.actif()))
 	var n := 0
-	while not perils.actif().is_empty() and n < 1800:
+	while not perils.actif().is_empty() and n < 1300:
 		perils.compter(PAS / 30.0)
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, n], 0.92)
+		if n % 2 == 0:
+			root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, n / 2], 0.92)
 		n += 1
 	print("images ", n)
