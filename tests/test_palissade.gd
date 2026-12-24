@@ -145,10 +145,75 @@ func _essais() -> void:
 	await _attendre(2.5)
 	verifier(not en.fermee and not en.protege(ici), "un trou dans le mur : elle ne protège plus")
 
+	# --- la maraude : par la brèche elle vole ; enceinte fermée, elle renonce ; approchée, elle détale
+	var m: Node = carte.maraude
+	var depot: Node = carte.placer_objet("peau_provisions", ici + Vector2(30, 24)) if donnees.objets.has("peau_provisions") else m._reserve()
+	h.position = ici + Vector2(0, -260)
+	h.annuler()
+	etat.reserve["noisette"] = 40
+	verifier(depot != null and m.possible(), "une réserve pleine attire la bête")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	m.venir(rng)
+	verifier(m.bete != null, "la bête vient")
+	await _attendre(45.0, func(): return m.bete == null)
+	verifier(int(etat.reserve["noisette"]) < 40 and int(etat.reserve["noisette"]) >= 32, "par la brèche, elle vole un peu (reste %d)" % int(etat.reserve["noisette"]))
+	carte.placer_objet("pieux", E.centre_de(tour[3]))
+	await _attendre(2.5)
+	etat.reserve["noisette"] = 40
+	m.venir(rng)
+	await _attendre(45.0, func(): return m.bete == null)
+	verifier(en.fermee and m.bete == null and int(etat.reserve["noisette"]) == 40, "l'enceinte refermée, elle repart le ventre vide")
+	carte.retirer_objet(en.murs[tour[3]]["o"])
+	await _attendre(2.5)
+	h.position = ici + Vector2(30, 40)
+	m.venir(rng)
+	await _attendre(45.0, func(): return m.bete == null)
+	verifier(int(etat.reserve["noisette"]) == 40, "quelqu'un veille : elle détale sans rien prendre")
+	var avant_dict: Dictionary = m.vers_dict()
+	m.depuis_dict({})
+	m.depuis_dict(avant_dict)
+	verifier(m.dernier == etat.jour, "sa dernière venue est sauvegardée")
+
+	# --- tracer au doigt
+	var tr: Control = _partie.hud.trace
+	for k in en.murs.keys():
+		carte.retirer_objet(en.murs[k]["o"])
+	en.a_jour()
+	h.position = ici + Vector2(0, 20)
+	_partie.commencer_placement(r)
+	verifier(tr.actif and tr._etat == "fermee" and tr.neuf.values().has("porte"), "le tour proposé est fermé et a sa porte")
+	var n0: int = tr.neuf.size()
+	tr._retenir()
+	tr._trait = []
+	for q in [Vector2(-90, 80), Vector2(90, 80), Vector2(90, -90), Vector2(-90, -90), Vector2(-90, 80)]:
+		if tr._propose:
+			tr.neuf = {}
+			tr._propose = false
+		tr._tracer_jusqu_a(ici + q)
+	tr._donner_une_porte()
+	tr._changer()
+	verifier(tr._etat == "fermee" and tr.neuf.size() > 20, "un tour tracé au doigt se ferme et reçoit une porte (%s, %d)" % [tr._etat, tr.neuf.size()])
+	tr.reprendre()
+	verifier(tr.neuf.size() == n0, "revenir en arrière rend le tour proposé")
+	var k_porte: Vector2i = tr.neuf.keys().filter(func(k): return tr.neuf[k] == "porte")[0]
+	tr._toucher(E.centre_de(k_porte) + Vector2(0, -14))
+	verifier(tr._etat == "sans_porte", "toucher la porte l'enlève, et on le dit")
+	tr._toucher(E.centre_de(k_porte) + Vector2(0, -14))
+	verifier(tr._etat == "fermee", "toucher un bout droit y met une porte")
+	tr.valider()
+	await _attendre(0.3)
+	verifier(not tr.actif and en.plans.size() == n0 and camp.chantiers().size() >= n0, "valider pose les plans")
+	verifier(h.cible_objet != null, "le personnage va planter la première section")
+	etat.ajouter({"bois": 12})
+	await _attendre(60.0, func(): return en.murs.size() >= 4)
+	print("   bois %d, plans %d, héros %s vers %s" % [etat.quantite("bois"), en.plans.size(), h.position - ici, h.cible_objet])
+	verifier(en.murs.size() >= 4, "il enchaîne les sections tout seul (%d)" % en.murs.size())
+
 	# --- une partie d'avant
 	var vieux: Array = E.renouer([{"id": "palissade", "x": 103.0, "y": 57.0, "etat": {}}, {"id": "feu_tribu", "x": 0.0, "y": 0.0, "etat": {}}])
 	verifier(vieux.size() == 4 and vieux.filter(func(e): return e["id"] == "pieux").size() == 3, "l'ancienne palissade devient trois sections raccordées")
 	var d: Dictionary = carte.vers_dict()
-	verifier(d["places"].any(func(e): return e["id"] == "porte_pieux"), "la porte est sauvegardée")
+	verifier(d["places"].any(func(e): return e["id"] == "pieux"), "la palissade est sauvegardée")
 	print("%d échec(s)" % _echecs)
 	quit(1 if _echecs > 0 else 0)

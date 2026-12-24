@@ -790,7 +790,7 @@ const FORMES := {
 	"porter": [TYPE_STRING], "enlever": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
 	"reprendre": [TYPE_STRING, TYPE_INT], "au_lieu": [TYPE_DICTIONARY, TYPE_STRING], "poser_a_terre": [TYPE_STRING, TYPE_INT], "jeter": [TYPE_STRING, TYPE_INT],
 	"evenement": [TYPE_STRING],
-	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY],
+	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "poser_enceinte": [TYPE_STRING, TYPE_ARRAY], "demonter": [TYPE_DICTIONARY],
 	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
 	"mettre": [TYPE_STRING], "poser_creatif": [TYPE_STRING, TYPE_VECTOR2], "gommer": [TYPE_DICTIONARY],
 	"finir_cercle": [TYPE_VECTOR2],
@@ -877,6 +877,8 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if not r.is_empty() and Etat.savoir_atteint(r) and a[1].is_finite() \
 					and (r.has("remplace") or camp.place_valide(r, a[1])["ok"]):
 				camp.poser_chantier(r, a[1])
+		"poser_enceinte":
+			camp.poser_enceinte(a[0], a[1])
 		"demonter", "deconstruire":
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null:

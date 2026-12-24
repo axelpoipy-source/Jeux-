@@ -219,9 +219,11 @@ static func dessin_section(f: String, bras: Array, variante: int, pale := false)
 		for d in (bras if not bras.is_empty() else [Vector2i(1, 0), Vector2i(-1, 0)]):
 			for q in 2:
 				var v: Vector2i = d * demi * (2 * q + 1) / 4
-				if d.x == 0:      # un mur qui descend : un pieu à gauche, un à droite, sinon il paraît mince
-					v.x += 2 if posmod((v.y - demi / 4) / (demi / 2), 2) == 0 else -2
-				pieds.append(v)
+				if d.x == 0:      # vu de bout, un seul rang paraîtrait mince comme une corde : on en montre deux
+					pieds.append(v + Vector2i(-5, -2))
+					pieds.append(v + Vector2i(5, 3))
+				else:
+					pieds.append(v)
 		pieds.sort_custom(func(m, n): return m.y < n.y or m.y == n.y and m.x < n.x)
 		var img := Image.create(pied.x * 2, pied.y + demi + 4, false, Image.FORMAT_RGBA8)
 		for i in pieds.size():
@@ -355,6 +357,30 @@ func enclos_de(p: Vector2, defense := false) -> Dictionary:
 	return res
 
 
+## Le bord de l'enceinte qui entourerait p si toutes ces cases (existe) étaient plantées, [] si elle resterait
+## ouverte.
+func fermerait(p: Vector2, existe: Callable) -> Array:
+	var c0 := case_de(p)
+	var loin := int(1400.0 / pas()) if carte.cite != null and carte.cite.existe() else int(420.0 / pas())
+	var vues := {c0: true}
+	var pile := [c0]
+	var bord := {}
+	while not pile.is_empty():
+		var k: Vector2i = pile.pop_back()
+		if maxi(absi(k.x - c0.x), absi(k.y - c0.y)) > loin:
+			return []
+		for d in QUATRE:
+			var v: Vector2i = k + d
+			if vues.has(v):
+				continue
+			if existe.call(v):
+				bord[v] = true
+			elif not barrage(v):
+				vues[v] = true
+				pile.append(v)
+	return bord.keys()
+
+
 ## Le feu de la tribu est-il à l'abri ? Recalculé seulement quand un mur ou le feu a changé.
 func revoir() -> void:
 	var f: Node = carte.camp.feu() if carte.camp != null else null
@@ -415,7 +441,8 @@ static func bete(o: Node) -> bool:
 
 ## Ce mur arrête-t-il un corps de rayon r qui voudrait se tenir en p ? qui : le marcheur (une bête ne passe
 ## pas les portes, sauf celles qu'on mène : « passe_portes »).
-func bloque(p: Vector2, r: float, qui: Node = null) -> bool:
+## portes_closes : les compter toutes fermées, qui que ce soit.
+func bloque(p: Vector2, r: float, qui: Node = null, portes_closes := false) -> bool:
 	if murs.is_empty():
 		return false
 	var c := case_de(p)
@@ -426,16 +453,16 @@ func bloque(p: Vector2, r: float, qui: Node = null) -> bool:
 		for dx in range(-1, 2):
 			var k := c + Vector2i(dx, dy)
 			var e = murs.get(k)
-			if e != null and _touche(p, marge, k, e, qui):
+			if e != null and _touche(p, marge, k, e, qui, portes_closes):
 				return true
 	return false
 
 
-func _touche(p: Vector2, marge: float, k: Vector2i, e: Dictionary, qui: Node) -> bool:
+func _touche(p: Vector2, marge: float, k: Vector2i, e: Dictionary, qui: Node, portes_closes: bool) -> bool:
 	var m := centre_de(k)
 	if e["porte"]:
 		var u := (Vector2(1, 0) if e["axe"] == "face" else Vector2(0, 1)) * pas()
-		if qui != null and bete(qui) and not _la_laisse_passer(qui):
+		if portes_closes or qui != null and bete(qui) and not _la_laisse_passer(qui):
 			return Geometry2D.get_closest_point_to_segment(p, m - u, m + u).distance_to(p) < marge
 		return p.distance_to(m - u) < marge or p.distance_to(m + u) < marge
 	var bras := _bras(k, e["liens"])
@@ -494,8 +521,8 @@ func _etape(h: Node2D, but: Vector2) -> Vector2:
 	return chemin[i]
 
 
-## Les étapes de a à b par les portes, ou [] s'il n'y a pas de passage.
-func route(a0: Vector2, b: Vector2) -> PackedVector2Array:
+## Les étapes de a à b par les portes, ou [] s'il n'y a pas de passage. portes faux : seulement par les brèches.
+func route(a0: Vector2, b: Vector2, portes := true) -> PackedVector2Array:
 	if _astar_version != _version:
 		_astar_version = _version
 		_astar = AStarGrid2D.new()
@@ -509,11 +536,18 @@ func route(a0: Vector2, b: Vector2) -> PackedVector2Array:
 			for x in range(_astar.region.position.x, _astar.region.end.x):
 				if barrage(Vector2i(x, y)):
 					_astar.set_point_solid(Vector2i(x, y))
+	_fermer_portes(not portes)
 	var ka := _case_libre(a0)
 	var kb := _case_libre(b)
-	if ka == kb:
-		return PackedVector2Array([centre_de(ka)])
-	return _astar.get_point_path(ka, kb)
+	var res := PackedVector2Array([centre_de(ka)]) if ka == kb else _astar.get_point_path(ka, kb)
+	_fermer_portes(false)
+	return res
+
+
+func _fermer_portes(closes: bool) -> void:
+	for k in murs:
+		if murs[k]["porte"]:
+			_astar.set_point_solid(k, closes)
 
 
 ## La case d'où partir (ou où arriver) : celle de p, ou la plus proche du même côté du mur ; loin des murs,

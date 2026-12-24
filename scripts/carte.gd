@@ -29,6 +29,7 @@ var places: Array = []                  # objets posés par le joueur (feu, abri
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
 var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
 var enceinte: Enceinte = null           # palissades et clôtures (scripts/enceinte.gd)
+var maraude: Node = null                # la bête qui vole la nuit dans la réserve (scripts/maraude.gd)
 var _poses_solides: Array = []          # parmi les objets posés, ceux qui barrent le passage
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
 var position_arrivee := Vector2(INF, INF)   # où apparaît la prochaine recrue (nomade rencontré)
@@ -2332,7 +2333,7 @@ func vers_dict() -> Dictionary:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
 	return {"etats": etats, "retires": retires.keys(), "nus": _nus_en_liste(), "places": p, "ponts": pts, "traces": traces.vers_liste(), "repousse": repousse.vers_dict(),
 		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "interieurs": gen.interieurs, "depart": [gen.depart.x, gen.depart.y],
-		"vivant": vivant.vers_dict() if vivant != null else {}}
+		"vivant": vivant.vers_dict() if vivant != null else {}, "maraude": maraude.vers_dict() if maraude != null else {}}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -2361,6 +2362,8 @@ func depuis_dict(d: Dictionary) -> void:
 	atlas.depuis_dict(d.get("atlas", {}))
 	if vivant != null:
 		vivant.depuis_dict(d.get("vivant", {}))
+	if maraude != null:
+		maraude.depuis_dict(d.get("maraude", {}))
 
 
 ## Tout ce qui marche (membres de la tribu, nomades, bêtes au sol) s'enfonce jusqu'aux genoux
