@@ -88,10 +88,11 @@ qu'on regarde (« autour_u »).
 
 ## Rythme voulu
 
-Une journée dure 6 minutes. Mesuré le 23/12 par le joueur automatique (`tests/joueur_auto.gd`, départ au bronze,
-4 parties de 3 h, aucune mort) : 100 habitants entre 28 et 38 minutes, 350 entre 48 et 63 minutes, 500 entre 55 et
-69 minutes, puis le plafond de 800 vers 1 h 20 tant que l'alphabet n'est pas acquis. Après l'alphabet, 1 000 habitants
-en 5 à 10 minutes, 2 000 vers 15 à 27 minutes, 5 000 en 50 minutes environ. L'alphabet demande d'avoir réduit du fer :
-deux parties sur quatre l'ont eu (73 et 158 minutes), les deux autres sont restées à 800, faute de bas fourneau. Au
+Une journée dure 6 minutes. Mesuré le 24/12 par le joueur automatique (`tests/joueur_auto.gd`, départ au bronze,
+8 parties de 2 h 30 à 3 h, au plus une mort) : 100 habitants entre 21 et 31 minutes, 500 entre 50 et 63, 1 000 entre
+65 et 94, le règne entre 69 et 104 minutes, 5 000 habitants entre 108 et 138 minutes. Avant l'alphabet, qui demande
+d'avoir réduit du fer, la cité attend à 800 habitants. Une fois gouvernée, elle apprend une fois et demie plus vite
+(`data/regne.json` « effets_regne ») : sans cela, une partie sur quatre restait à 1 500 habitants jusqu'à la fin.
+Une des 8 parties est restée à 800 habitants, faute de peaux (chasse corrigée depuis : bas fourneau en 13 minutes). Au
 plafond, la barre d'en haut dit donc le geste qui manque (« plafond_geste »). Sans rien tracer, la cité s'arrête vers
 50 habitants, sans mourir. Le conseil « trace des champs » ne vient que si les champs tracés ne suffisent pas.

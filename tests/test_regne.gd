@@ -160,6 +160,7 @@ func _jouer() -> void:
 	hud.fermer_panneau()
 
 	# décrets
+	verifier(regne.effet("savoir") >= float(regne.conf()["effets_regne"]["savoir"]) - 0.001, "une cité gouvernée apprend plus vite")
 	var avant: float = regne.effet("recolte")
 	verifier(regne.decreter("moissons"), "un chef prend un décret")
 	verifier(is_equal_approx(regne.effet("recolte"), avant * 1.25), "les récoltes en profitent")

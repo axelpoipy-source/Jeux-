@@ -218,7 +218,7 @@ func effet(cle: String) -> float:
 	if not en_place():
 		return 1.0
 	if not _memo.has(cle):
-		var f := float(trait_de(souverain())["effets"].get(cle, 1.0))
+		var f := float(conf()["effets_regne"].get(cle, 1.0)) * float(trait_de(souverain())["effets"].get(cle, 1.0))
 		for d in conf()["decrets"]:
 			if d["id"] in etat()["decrets"]:
 				f *= float(d["effets"].get(cle, 1.0))

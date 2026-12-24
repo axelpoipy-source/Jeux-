@@ -252,6 +252,7 @@ func _traquer(o: Node2D, delta: float) -> bool:
 	_traque_s += delta if o.fuit() or not selectionne else delta * 0.25
 	if not o.abattue and (d > float(c.get("abandon_px", 260)) or _traque_s > float(c.get("abandon_s", 14.0))):
 		annuler()
+		_derniere_proie = null         # la même bête, visée de nouveau, se chasse avec un souffle neuf
 		sprite.play(_nom_repos())
 		if selectionne:
 			if partie and partie.hud:

@@ -89,17 +89,19 @@ func compter(dj: float) -> void:
 			change.emit()
 		return
 	e["jour"] = float(e["jour"]) + dj
-	_mesurer_des_lots()
+	var mesures := _mesurer_des_lots(en_cours("crue"))
 	var jour := float(e["jour"])
 	e["limon"] = e["limon"].filter(func(x): return float(x[1]) > jour)
 	if e["actif"].is_empty():
-		if jour >= float(e["prochain"]):
+		if jour >= float(e["prochain"]) and mesures:   # au retour dans une partie, on attend de savoir ce que borde la rivière
 			_tirer()
 		return
 	var a: Dictionary = e["actif"]
 	a["t"] = float(a["t"]) + dj * _jour_s()
 	match str(a["id"]):
 		"crue":
+			if not a.has("noyes"):        # crue écrite à la main dans une sauvegarde d'essai
+				_preparer_crue(a, _hasard(["crue", int(a["k"])]))
 			_suivre_crue(a, dj * _jour_s())
 		"incendie":
 			_suivre_incendie(a, dj * _jour_s())
@@ -159,16 +161,7 @@ func commencer(id: String) -> void:
 	var texte := str(p["alerte"])
 	match id:
 		"crue":
-			var etendue := rng.randf_range(float(p["etendue_u"][0]), float(p["etendue_u"][1]))
-			for t in p["etendue_selon_savoirs"]:
-				if _maitrisee(t):
-					etendue *= float(p["etendue_selon_savoirs"][t])
-			# une crue annoncée atteint toujours quelque chose, sinon l'alerte serait pour rien
-			var proches := _menaces(float(p["portee_u"])).map(func(l): return cote(l))
-			proches.sort()
-			if not proches.is_empty():
-				etendue = maxf(etendue, float(proches[mini(proches.size(), int(p["lots_min"])) - 1]) + 12.0)
-			a.merge({"e": etendue, "menaces": _menaces(etendue).map(func(l): return int(l["k"])), "noyes": []})
+			_preparer_crue(a, rng)
 			if Etat.saison().get("id", "") == "printemps":
 				texte = str(p["alerte_printemps"])
 		"incendie":
@@ -184,6 +177,22 @@ func commencer(id: String) -> void:
 	cite.prevenir(texte)
 	Etat.essayer("signal:peril_" + id)
 	change.emit()
+
+
+## Jusqu'où cette crue ira et qui elle menace.
+func _preparer_crue(a: Dictionary, rng: RandomNumberGenerator) -> void:
+	var p := decl("crue")
+	_mesurer_des_lots(true)
+	var etendue := rng.randf_range(float(p["etendue_u"][0]), float(p["etendue_u"][1]))
+	for t in p["etendue_selon_savoirs"]:
+		if _maitrisee(t):
+			etendue *= float(p["etendue_selon_savoirs"][t])
+	# une crue annoncée atteint toujours quelque chose, sinon l'alerte serait pour rien
+	var proches := _menaces(float(p["portee_u"])).map(func(l): return cote(l))
+	proches.sort()
+	if not proches.is_empty():
+		etendue = maxf(etendue, float(proches[mini(proches.size(), int(p["lots_min"])) - 1]) + 12.0)
+	a.merge({"e": etendue, "menaces": _menaces(etendue).map(func(l): return int(l["k"])), "noyes": []})
 
 
 func _finir(texte: String) -> void:
@@ -283,15 +292,17 @@ func emprise(l: Dictionary) -> Rect2:
 	return s if s.has_area() else cite.zone_de(l).grow(-8.0)
 
 
-## La distance à l'eau se mesure quelques lots par seconde : elle ne coûte rien à la fluidité.
-func _mesurer_des_lots() -> void:
+## La distance à l'eau se mesure quelques lots par seconde : elle ne coûte rien à la fluidité. Pendant une
+## crue, tous d'un coup : la digue et son prix en dépendent. Vrai quand tous sont mesurés.
+func _mesurer_des_lots(tous := false) -> bool:
 	var reste := 4
 	for l in cite.lots():
 		if not _cotes.has(int(l["k"])):
 			cote(l)
 			reste -= 1
-			if reste <= 0:
-				return
+			if reste <= 0 and not tous:
+				return false
+	return true
 
 
 ## Bâtiments debout que l'eau atteindrait en s'étendant jusque-là.
@@ -366,6 +377,7 @@ func _suivre_crue(a: Dictionary, dt: float) -> void:
 
 ## Ce que la digue doit garder : tout ce qu'une crue pourrait atteindre un jour, pas seulement celle-ci.
 func _a_garder() -> Array:
+	_mesurer_des_lots(true)
 	var ks: Array = actif().get("menaces", []).map(func(k): return int(k))
 	for l in _menaces(float(decl("crue")["portee_u"])):
 		if not int(l["k"]) in ks:

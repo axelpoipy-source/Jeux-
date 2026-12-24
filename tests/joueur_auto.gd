@@ -875,10 +875,21 @@ func _gerer_cite() -> void:
 ## Il règne : un savoir dès qu'il peut, les décrets selon ce qui manque, toutes les expéditions permises.
 func _gouverner() -> void:
 	_activite = "gouverner"
+	# la barre d'en haut nomme le savoir qui manque pour grandir : c'est lui qu'on cherche d'abord
+	for palier in D.cite["population"]["plafond_selon_savoirs"]:
+		if T.etat(palier["technologie"]) != "maitrisee":
+			if vise != palier["technologie"]:
+				vise = palier["technologie"]
+				_but = {}
+			break
 	if _savoirs_eclaires():
 		return
 	var regne: Node = p.monde.cite.regne
-	var veut := "moissons" if p.monde.cite.jours_de_vivres() < 1.5 else "travaux"
+	var veut := "travaux"
+	if p.monde.cite.jours_de_vivres() < 1.5:
+		veut = "moissons"
+	elif p.monde.cite.frein() == "plafond":
+		veut = "ecoles"
 	for d in regne.conf()["decrets"]:
 		if (d["id"] in regne.etat()["decrets"]) != (d["id"] == veut):
 			regne.decreter(d["id"])
@@ -1398,6 +1409,11 @@ func _aller_agir(o: Node, prof: int) -> bool:
 		_repet.erase(o)
 		return false
 	cible = o
+	# une bête lointaine : un joueur ne la voit pas encore, il marche d'abord vers elle (la chasse
+	# lancée de plus loin que « abandon_px » s'arrête aussitôt)
+	if o.def.has("chasse") and not o.epuise and dist > float(D.chasse["poursuite"]["abandon_px"]) * 0.7:
+		p.humain.aller_vers(o.position)
+		return true
 	p.humain.aller_agir(o)
 	return true
 
@@ -1780,7 +1796,10 @@ func _batir(r: Dictionary) -> bool:
 		var pos: Vector2 = p.camp.proposer_place(r)
 		if not is_nan(pos.x):
 			return p.camp.poser_chantier(r, pos) != null
+		_bloque(str(r["id"]), "bâtir : aucune place au camp")
 		return false
+	if not v["ok"]:
+		_bloque(str(r["id"]), "bâtir : %s" % v)
 	var cout: Dictionary = r.get("cout", {})
 	for res in cout:
 		if E.disponible(res) + _de_la_cite(res) < int(cout[res]):
