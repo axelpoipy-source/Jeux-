@@ -82,6 +82,7 @@
     "pointille_px": 7,
     "bouton_souris": 24,
     "bouton_doigt": 34,
+    "cherche_px": 600,
     "distance_feu_px": [
       36,
       170
