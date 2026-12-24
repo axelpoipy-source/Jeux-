@@ -1191,8 +1191,9 @@
     "nuit": 0.45
   },
   "translucide": {
-    "note": "Un grand élément (arbre, gros buisson) devant le personnage devient translucide : alpha (0 invisible, 1 opaque), largeur_min en unités du monde (les petits ne s'effacent pas). À 0,5, deux couronnes l'une sur l'autre cachaient encore le personnage en forêt (test du 20/12). alpha_batiment : un bâtiment qui ne cache pas le personnage mais ce que montre la flèche du guide.",
+    "note": "Un grand élément (arbre, gros buisson) devant le personnage devient translucide : alpha (0 invisible, 1 opaque), largeur_min en unités du monde (les petits ne s'effacent pas). À 0,5, deux couronnes l'une sur l'autre cachaient encore le personnage en forêt (test du 20/12). alpha_batiment : un bâtiment qui ne cache pas le personnage mais ce que montre la flèche du guide. alpha_batiment_cache : un bâtiment qui cache le personnage ; à 0,25 l'étal du comptoir semblait disparaître (critique du 24/12).",
     "alpha": 0.25,
+    "alpha_batiment_cache": 0.6,
     "alpha_batiment": 0.65,
     "largeur_min": 28
   }
