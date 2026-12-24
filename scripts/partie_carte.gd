@@ -89,6 +89,10 @@ func _construire(graine: int) -> void:
 	monde.cite = preload("res://scripts/cite.gd").new()
 	monde.add_child(monde.cite)
 	monde.cite.configurer(monde, self)
+	# la bête affamée qui vient voler la nuit (data/clotures.json « maraude »)
+	monde.maraude = preload("res://scripts/maraude.gd").new()
+	monde.add_child(monde.maraude)
+	monde.maraude.configurer(self)
 	# filons des passages d'âge : marqués sur la carte du monde dès qu'on sait s'en servir
 	monde.reperes = Reperes.new()
 	monde.add_child(monde.reperes)
@@ -1057,9 +1061,15 @@ func _au_pixel(cam: Vector2, suivi: Vector2) -> Vector2:
 	return ((suivi * e).round() + ((cam - suivi) * e).round() + milieu - milieu.floor()) / e
 
 
+## Pendant qu'on trace une palissade, la caméra montre tout le tour (scripts/trace_enceinte.gd).
+var regard_trace := Vector2(NAN, NAN)
+
+
 ## À pied, la caméra suit le buste du personnage ; chez soi, elle reste au milieu de la pièce, et ne bouge
 ## que si le gros plan est trop serré pour la montrer entière.
 func _cible_a_pied() -> Vector2:
+	if not is_nan(regard_trace.x):
+		return regard_trace
 	var p: Vector2 = humain.position + Vector2(0, -12)
 	var piece: Node2D = monde._piece
 	if piece == null or not monde.dedans(humain.position):
@@ -1304,6 +1314,10 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if h == humain and h.peut_travailler() and ouvre_un_poste(o, au_doigt):
 		hud.ouvrir_poste(o)
 		return
+	# une bête d'élevage : ce qu'on fait d'elle se choisit dans sa fenêtre
+	if h == humain and hud and o.def.has("elevage") and not o.abattue:
+		hud.ouvrir_bete(o)
+		return
 	# zone de stockage : le sac d'un côté, la réserve du camp de l'autre
 	if h == humain and hud and hud.fenetres_postes and o.has_method("est_depot") and o.est_depot():
 		camp.maj_reserve()
@@ -1527,6 +1541,15 @@ func commencer_placement(r: Dictionary) -> void:
 			ouvrir_vue_haute()
 		if vue_haute:
 			hud.vue_cite.choisir(str(r["se_tire"]))
+		return
+	var cl := Enceinte.cloture_de(r)
+	if not cl.is_empty() and not monde.dedans(humain.position):
+		annuler_placement()
+		var vc: Dictionary = {"ok": true} if Etat.creatif else camp.verifier(r)
+		if vc["ok"]:
+			hud.trace.commencer(str(cl["famille"]))      # elle ne se pose pas : elle se trace
+		else:
+			Etat.dire(vc["raison"])
 		return
 	if Creatif.a_soi(r):
 		annuler_placement()

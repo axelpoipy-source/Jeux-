@@ -790,12 +790,12 @@ const FORMES := {
 	"porter": [TYPE_STRING], "enlever": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
 	"reprendre": [TYPE_STRING, TYPE_INT], "au_lieu": [TYPE_DICTIONARY, TYPE_STRING], "poser_a_terre": [TYPE_STRING, TYPE_INT], "jeter": [TYPE_STRING, TYPE_INT],
 	"evenement": [TYPE_STRING],
-	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY],
+	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "poser_enceinte": [TYPE_STRING, TYPE_ARRAY], "demonter": [TYPE_DICTIONARY],
 	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
 	"mettre": [TYPE_STRING], "poser_creatif": [TYPE_STRING, TYPE_VECTOR2], "gommer": [TYPE_DICTIONARY],
 	"finir_cercle": [TYPE_VECTOR2],
 	"tracer": [TYPE_STRING, TYPE_PACKED_VECTOR2_ARRAY], "retirer_lot": [TYPE_INT], "deplacer_lot": [TYPE_INT, TYPE_VECTOR2], "fixer": [TYPE_STRING, TYPE_INT], "rendre_auto": [TYPE_STRING],
-	"ordonner": [TYPE_STRING], "diplomatie": [TYPE_STRING, TYPE_STRING, TYPE_INT],
+	"ordonner": [TYPE_STRING], "diplomatie": [TYPE_STRING, TYPE_STRING, TYPE_INT], "elever": [TYPE_DICTIONARY, TYPE_STRING],
 	"meubler": [TYPE_STRING, TYPE_VECTOR2], "deplacer_meuble": [TYPE_DICTIONARY, TYPE_VECTOR2], "reprendre_meuble": [TYPE_DICTIONARY],
 }
 
@@ -813,7 +813,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if o.def.has("comportement") and o._peur != "calme":
 				o._peur = "calme"         # il l'a frappée là où il la voyait : elle n'a pas eu le temps de fuir
 			var ok: bool = o.est_interactif() and o.verifier()["ok"]
-			if ok and o.def.has("chasse") and not o.abattue:
+			if ok and o.def.has("chasse") and not o.abattue and not Elevage.nourrissable(o):
 				Chasse.accompagner(o, h, Chasse.coup(Chasse.arme(o.def))["duree"])
 			o.agir(h.membre_id)
 			if ok and o.est_habitation():
@@ -841,6 +841,10 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if a[1] >= 0 and a[1] < tr.size():
 				o.call(nom, tr[a[1]])
 			_oublier_passager(o)
+		"elever":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null:
+				Elevage.faire(o, a[1], h.membre_id)
 		"au_lieu":
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null:
@@ -873,6 +877,8 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if not r.is_empty() and Etat.savoir_atteint(r) and a[1].is_finite() \
 					and (r.has("remplace") or camp.place_valide(r, a[1])["ok"]):
 				camp.poser_chantier(r, a[1])
+		"poser_enceinte":
+			camp.poser_enceinte(a[0], a[1])
 		"demonter", "deconstruire":
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null:

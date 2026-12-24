@@ -56,7 +56,7 @@ static func regler(cle: String, valeur) -> void:
 ## L'outil qu'il faudrait prendre pour agir sur o, ou "" si rien ne manque.
 static func outil_pour(o: Node) -> String:
 	var def: Dictionary = o.def
-	if o.epuise or o.abattue or Defrichage.vise(o):
+	if o.epuise or o.abattue or Defrichage.vise(o) or Elevage.nourrissable(o):
 		return ""
 	if def.has("minage"):
 		return str(Minage.outils_de(def)[0]["ressource"]) if Minage.outil(true, def).is_empty() else ""
@@ -109,7 +109,7 @@ static func chapitres(onglet: Dictionary) -> Array:
 			var par_id := {}
 			var vus := []
 			for r in Donnees.recettes:
-				if r.has("place_objet") and (r.get("camp", false) or r["id"] in onglet["ids"]) and not r["place_objet"] in vus:
+				if r.has("place_objet") and not r.get("hors_menu", false) and (r.get("camp", false) or r["id"] in onglet["ids"]) and not r["place_objet"] in vus:
 					vus.append(r["place_objet"])
 					par_id[r["id"]] = {"objets": [r["place_objet"]], "nom": str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"]))}
 			return _du_livre("batiments", par_id.keys(), func(id): return par_id[id]) + [_meubles(onglet, vus)]

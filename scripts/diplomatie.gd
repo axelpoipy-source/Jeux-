@@ -727,8 +727,8 @@ func miliciens() -> int:
 
 
 func palissade() -> bool:
-	if partie.monde.get("enceinte") != null:                 # une enceinte fermée autour du feu
-		var z: Dictionary = partie.monde.enceinte.enclos_de(cite.centre())
+	if partie.monde.get("enceinte") != null:                 # un tour de pieux fermé autour du feu
+		var z: Dictionary = partie.monde.enceinte.enclos_de(cite.centre(), true)   # un enclos à bêtes ne défend pas
 		return z.get("ferme", false)
 	return cite.perils._objet_au_camp(str(conf()["armee"]["palissade_objet"]))
 

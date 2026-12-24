@@ -260,6 +260,22 @@ func _jouer() -> void:
 	verifier(hud._panneau_nom == "voisins", "toucher leur feu ouvre la même fenêtre")
 	hud.fermer_panneau()
 
+	# --- la palissade : un tour de pieux fermé renforce la défense, un enclos à bêtes non
+	var E = load("res://scripts/enceinte.gd")
+	for essai in [["barriere", false], ["pieux", true]]:
+		var tour := []
+		var c: Vector2i = E.case_de(cite.centre())
+		for i in range(-9, 10):
+			for j in range(-9, 10):
+				if maxi(absi(i), absi(j)) == 9:
+					tour.append(_partie.monde.placer_objet(essai[0], E.centre_de(c + Vector2i(i, j))))
+		_partie.monde.enceinte.a_refaire()
+		verifier(d.palissade() == essai[1], "%s autour du feu : palissade %s" % [essai[0], essai[1]])
+		for o in tour:
+			_partie.monde.retirer_objet(o)
+		_partie.monde.enceinte.a_refaire()
+	verifier(not d.palissade(), "sans tour, pas de palissade")
+
 	# --- sauvegarde et invité
 	var copie: Dictionary = JSON.parse_string(JSON.stringify(_etat.cite["diplomatie"]))
 	_etat.cite["diplomatie"] = copie

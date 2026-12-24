@@ -71,7 +71,7 @@ static func est_predateur(def: Dictionary) -> bool:
 ## Celui qui agit peut-il frapper cette bête (arme assez forte), ou dépecer sa dépouille ? Sinon, un
 ## prédateur s'effraie à grands cris.
 static func a_traquer(o: Node, meneur := true) -> bool:
-	return o.def.has("chasse") and "abattue" in o and (o.abattue or arme(o.def, meneur) != "")
+	return o.def.has("chasse") and "abattue" in o and not (meneur and Elevage.nourrissable(o)) and (o.abattue or arme(o.def, meneur) != "")
 
 
 ## Demi-largeur du corps de la bête : l'allonge d'une arme se compte à partir de là.

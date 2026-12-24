@@ -69,6 +69,8 @@ var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages 
 var regne: Dictionary = {}          # data/regne.json : gouverner la cité (titres, héritiers, décrets, expéditions)
 var diplomatie: Dictionary = {}     # data/diplomatie.json : voisins, traités, soldats et guerre
 var perils: Dictionary = {}         # data/perils.json : dangers de la cité (crues, incendies, maladies, hivers durs)
+var elevage: Dictionary = {}        # data/elevage.json : apprivoiser et élever des bêtes
+var clotures: Dictionary = {}       # data/clotures.json : palissade et clôtures (raccords, porte, tour, bêtes qui volent)
 var livre: Dictionary = {}          # data/livre.json : chapitres du livre (recettes, ressources, bâtiments)
 var creatif: Dictionary = {}        # data/creatif.json : mode créatif (catalogue, réglages du monde, textes)
 var cite: Dictionary = {}           # data/cite.json : la cité (habitants, métiers, quartiers, vue d'en haut)
@@ -198,6 +200,8 @@ func charger() -> void:
 	regne = _lire(RACINE + "regne.json")
 	perils = _lire(RACINE + "perils.json")
 	diplomatie = _lire(RACINE + "diplomatie.json")
+	elevage = _lire(RACINE + "elevage.json")
+	clotures = _lire(RACINE + "clotures.json")
 	chantiers = _lire(RACINE + "chantiers.json").get("batiments", {})
 	reglages = _lire(RACINE + "reglages.json")
 	alimentation = _lire(RACINE + "alimentation.json")

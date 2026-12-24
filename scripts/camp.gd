@@ -35,7 +35,7 @@ func batiments() -> Array:
 		return res
 	var r := maxf(float(conf().get("rayon_camp_px", 200)), rayon_cite())
 	for o in partie.monde.places:
-		if is_instance_valid(o) and o.def.get("camp") is Dictionary and o.position.distance_to(f.position) <= r:
+		if is_instance_valid(o) and o.def.get("camp") is Dictionary and not o.def.has("cloture") and o.position.distance_to(f.position) <= r:
 			res.append(o)
 	return res
 
@@ -76,6 +76,7 @@ func _process(delta: float) -> void:
 	_maj_rayon_cite()
 	_maj_effets()
 	maj_reserve()
+	Elevage.suivre(partie.monde)
 	var n := int(conf().get("tribu_nombreuse", 6))
 	if not _nombreuse_signalee and Etat.membres.size() >= n:
 		_nombreuse_signalee = true
@@ -107,6 +108,9 @@ func _maj_effets() -> void:
 			e["eau_potable"] = true
 		# voies pavées : on marche plus vite autour du camp
 		e["vitesse_pres_du_camp"] = maxf(float(e["vitesse_pres_du_camp"]), float(c.get("vitesse_pres_du_camp", 1.0)))
+	# derrière une palissade fermée, la tribu dort tranquille (data/clotures.json « defense »)
+	if partie.monde.enceinte.fermee:
+		e["bonus_etat_jour"] += int(Donnees.clotures["defense"]["bonus_etat_jour"])
 	# une cité loge ceux de la tribu qui n'ont pas de place au camp
 	if partie.monde.get("cite") != null and partie.monde.cite.existe():
 		e["places"] += clampi(Etat.membres.size() - int(e["places"]), 0, partie.monde.cite.toits_de_la_tribu())
@@ -305,6 +309,13 @@ func _visites() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([Etat.graine, "visite", v.get("id", ""), Etat.jour])
 		var id: String = v["objets"][rng.randi_range(0, v["objets"].size() - 1)]
+		var place := _devant_la_porte(f.position)
+		if not is_nan(place.x):
+			partie.monde.placer_objet(id, place.round())
+			Etat.dire(str(v.get("message_porte", v.get("message", ""))))
+			if v.has("evenement"):
+				Etat.signaler(v["evenement"])
+			continue
 		var ec: Array = v.get("ecart_px", [70, 110])
 		for i in 24:
 			var q: Vector2 = f.position + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(float(ec[0]), float(ec[1]))
@@ -316,13 +327,29 @@ func _visites() -> void:
 				break
 
 
+## Où des marchands attendent quand une palissade ferme le camp : devant une porte, à côté du passage
+## (Axel, 24/12). NAN s'il n'y a pas de porte.
+func _devant_la_porte(centre: Vector2) -> Vector2:
+	var cote := float(Donnees.clotures["marchands"]["cote_u"])
+	for e in partie.monde.enceinte.devant_les_portes(centre):
+		var travers: Vector2 = e["dehors"].orthogonal()
+		# de l'autre côté que les convois de la route, s'il en vient
+		var pris: float = partie.monde.vivant.cote_des_convois(e["devant"], travers) if partie.monde.vivant != null else 0.0
+		for c in ([1.0, -1.0] if pris <= 0.0 else [-1.0, 1.0]):
+			for plus in [0.0, 14.0, 28.0, 44.0]:
+				var q: Vector2 = e["devant"] + e["dehors"] * plus * 0.5 + travers * c * (cote + 8.0 + plus)
+				if partie.monde.libre(q, 14.0) and not partie.monde.enceinte.traverse(q, e["devant"], 2.0):
+					return q
+	return Vector2(NAN, NAN)
+
+
 # ------------------------------------------------------------------ construction
 ## Recettes du camp que la tribu sait bâtir (savoir en apprentissage ou maîtrisé).
 func recettes() -> Array:
 	var res := []
 	for r in Donnees.recettes:
 		if r.get("camp", false) and Etat.savoir_atteint(r):
-			if r.has("remplace") and a_remplacer(r) == null:
+			if r.get("hors_menu", false) or r.has("remplace") and a_remplacer(r) == null:
 				continue
 			res.append(r)
 	return res
@@ -383,6 +410,10 @@ func rect_de(id: String, p: Vector2) -> Rect2:
 
 ## Rectangle « au sol » du dessin d'un objet de la carte (ce qui compte pour ne pas chevaucher).
 func _rect_objet(o: Node) -> Rect2:
+	var cl: Dictionary = partie.monde.enceinte._de(o)
+	if not cl.is_empty():      # une clôture ne prend que son pied : on bâtit tout contre elle
+		var t := Enceinte.pas() * (2.0 if cl["role"] == "porte" else 0.9)
+		return Rect2(o.position - Vector2(t, t) / 2.0, Vector2(t, t))
 	if not o.chantier.is_empty():
 		# un chantier tient déjà la place du bâtiment qu'il deviendra
 		var rc := recette(o.chantier.get("recette", ""))
@@ -737,7 +768,10 @@ func _achever(o: Node, r: Dictionary) -> void:
 	var p: Vector2 = o.position
 	partie.monde.retirer_objet(o)
 	partie.interieurs.rendre_piece(partie.monde.placer_objet(r["place_objet"], p), int(o.chantier.get("piece", -1)))
-	Etat.dire("%s : terminé !" % str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"])).capitalize())
+	if Enceinte.cloture_de(r).get("role", "") == "section":
+		partie.monde.enceinte.plantee(p)      # une parmi cinquante : elle se plante sans discours
+	else:
+		Etat.dire("%s : terminé !" % str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"])).capitalize())
 	if r.has("evenement"):
 		Etat.signaler(r["evenement"])
 	_maj_effets()
@@ -812,6 +846,56 @@ func deplacer_chantier(o: Node, p: Vector2) -> Node:
 	neuf.maj_plan()
 	partie.monde.noter_etat(neuf)
 	return neuf
+
+
+## Le tracé d'une palissade (scripts/trace_enceinte.gd) : liste = [[case x, case y, porte ?]…]. Chaque case
+## devient un plan ; une section déjà plantée qui change de rôle est défaite et rend son bois. En mode
+## créatif, tout est planté aussitôt.
+func poser_enceinte(famille: String, liste: Array) -> void:
+	if Etat.invite:
+		Etat.pour_hote.emit("poser_enceinte", [famille, liste], false)
+		return
+	var f := Enceinte.famille(famille)
+	if f.is_empty() or liste.size() > 2000:
+		return
+	var en: Enceinte = partie.monde.enceinte
+	if not Etat.creatif and (not Etat.savoir_atteint(recette(str(f["recette"]))) or not verifier(recette(str(f["recette"])))["ok"]):
+		return
+	var premier := Vector2(INF, INF)
+	for x in liste:
+		if not (x is Array) or x.size() != 3:
+			continue
+		var k := Vector2i(int(x[0]), int(x[1]))
+		var p := Enceinte.centre_de(k)
+		en.a_jour()
+		var deja := en.a(k)
+		if not deja.is_empty():
+			if deja["porte"] == bool(x[2]) or not (deja["o"] in partie.monde.places):
+				continue
+			if deja["o"].chantier.is_empty():
+				if Etat.creatif:
+					partie.monde.retirer_objet(deja["o"])
+				else:
+					deconstruire(deja["o"])
+			else:
+				demonter(deja["o"])
+		elif not en.posable(k, Etat.creatif, famille)["ok"]:
+			continue
+		if Etat.creatif:
+			partie.monde.placer_objet(str(f["porte" if x[2] else "section"]), p)
+			en.plantee(p)
+			continue
+		var o: Node = partie.monde.placer_objet("chantier", p)
+		o.chantier = {"recette": str(f["recette_porte" if x[2] else "recette"]), "depose": {}, "pris": {}}
+		partie.monde.noter_etat(o)
+		if partie.humain and p.distance_to(partie.humain.position) < premier.distance_to(partie.humain.position):
+			premier = p
+	en.a_refaire()
+	Etat.signaler("chantier_pose")
+	if not Etat.creatif and premier.x != INF:
+		Etat.essayer("fait:chantier")
+		en.suite.call_deferred(premier)
+	_maj_effets()
 
 
 # ------------------------------------------------------------------ déconstruire (Axel, 23/12)
@@ -904,6 +988,12 @@ var _plans: Dictionary = {}     # place_objet -> silhouette pâle et planche des
 ## Pièces du bâtiment de la recette r, dans l'ordre de construction, une par unité de ressource
 ## (data/chantiers.json, fabriqué par outils/assets_chantiers.py).
 func pieces(r: Dictionary) -> Array:
+	if not Enceinte.cloture_de(r).is_empty():
+		var res := []
+		for id in r["cout"]:
+			for i in int(r["cout"][id]):
+				res.append({"ressource": id})
+		return res
 	return Donnees.chantiers.get(str(r.get("place_objet", "")), {}).get("pieces", [])
 
 
@@ -1033,6 +1123,8 @@ func taches_possibles() -> Array:
 			continue
 		if c.has("ids") and "chantier" in c["ids"] and chantiers().is_empty():
 			continue
+		if c.get("betail", false) and not (Technologies.est_debloque("traire") and Elevage.betes(partie.monde).size() > 0):
+			continue
 		res.append(t)
 	return res
 
@@ -1041,6 +1133,8 @@ func taches_possibles() -> Array:
 func convient(o: Node, tache: Dictionary) -> bool:
 	var c: Dictionary = tache.get("cibles", {})
 	var d: Dictionary = o.def
+	if c.get("betail", false):
+		return d.has("elevage") and not o.abattue
 	if c.has("ids"):
 		return d.get("id", "") in c["ids"]
 	if c.has("poste"):

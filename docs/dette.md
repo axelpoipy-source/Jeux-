@@ -88,7 +88,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les gestes des villageois reprennent l'animation de leur feuille de profil (pas de geste dédié au bâtir, au tannage, au tissage).
 - Vivres périssables : un quart se perd chaque nuit, seulement une fois le feu de la tribu allumé. La viande cuite et le poisson grillé ne se gâtent pas encore.
 - Bâtiments dessinés par procédé (`outils/assets_camp.py`), une seule image chacun (le foyer de pierres a 3 images de flammes) ; pas d'intérieur où entrer, pas de version décorative désaturée.
-- Le champ produit à chaque geste en saison chaude, sans semis ni récolte distincts ; l'enclos ne montre pas de bêtes qui bougent.
+- Le champ produit à chaque geste en saison chaude, sans semis ni récolte distincts .
 - Le sanctuaire (âge du bronze) attend que l'Antiquité soit ouverte ; le four de fondeur donne du cuivre mais rien ne s'en sert encore.
 - Le placement refuse tout chevauchement de dessins avec un bâtiment, un arbre ou un rocher : en forêt dense, il faut chercher une clairière (pas encore d'abattage automatique pour faire place).
 - Assises des bâtiments (sol tassé, touffes au pied des murs, ombre large, sentiers vers le feu, `generation.json` « assises ») : dessins par procédé (`outils/assets_assises_carte.py`), pas PixelLab. L'assise suit le terrain de la case au centre du bâtiment (pas de plaque à cheval sur deux terrains) ; elle disparaît avec le bâtiment au lieu de laisser une aire abandonnée ; les sentiers relient chaque bâtiment au feu le plus proche en courbe douce, sans contourner les autres bâtiments ni les arbres (ils passent dessous, au ras du sol).
@@ -465,3 +465,22 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La bataille montre dix soldats par camp au plus, et le chef ne s'y bat pas lui-même : l'issue se calcule.
 - Une campagne se voit partir et revenir ; le combat chez le voisin et ses dégâts ne se voient pas sur la carte.
 - Aucun son propre (cor, choc des lances) : chaque son attend l'accord d'Axel.
+
+## Élevage (24/12)
+
+- La confiance d'une bête sauvage à demi apprivoisée s'oublie quand son morceau de carte se décharge.
+- Ni moutons, ni poules, ni chevaux : aucun dessin sauvage de départ, et le crédit de dessin est épuisé.
+- Les petits sont tirés des adultes (réduits, sans cornes, robe claire), pas dessinés à part.
+- L'enclos des tribus voisines reste l'ancien bloc tout fait (objet « enclos »), que le joueur ne peut plus bâtir.
+- L'herbe d'un enclos se compte à sa surface : ni usure du pré, ni différence entre herbe et sable.
+
+## Palissade (24/12)
+
+- Les passants de la cité ne tiennent pas compte des murs : si une rue n'arrive pas à une porte, ils traversent les pieux.
+- Les marchands attendent devant la porte d'une palissade fermée (`enceinte.devant_les_portes`), et la route y mène. Une caravane déjà installée au camp quand le tour se ferme finit sa journée dedans.
+- La bête affamée ne se montre que chez l'hôte ; un invité ne la voit pas, il lit seulement ce qu'elle a pris. Les bêtes qui volent (loup, hyène) reprennent les dessins existants et n'ont pas de son à elles.
+- Rien ne se plante dans l'eau, gué compris (Axel, 24/12) : une rivière qu'on passe à pied et qui traverse le camp empêche de fermer le tour. L'eau profonde, elle, ferme l'enceinte.
+- Une palissade ne s'use pas, ne brûle pas et ne s'escalade pas ; un tour fermé renforce la défense contre une attaque (`diplomatie.palissade`), mais les assaillants ne l'abîment pas.
+- Chaque section est un objet de la carte : un tour compte 30 à 60 sections, plusieurs milliers ralentiraient le jeu.
+- Le tour proposé suit les bâtiments du camp ; quand la cité grandit au-delà, le joueur retrace lui-même un tour plus large.
+- Une ancienne palissade d'avant le 24/12 devient trois sections raccordées, à la même place.

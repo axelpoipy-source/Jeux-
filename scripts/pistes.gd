@@ -170,6 +170,9 @@ static func _indexer() -> void:
 	var au_camp := {}
 	for id in Donnees.objets:
 		var d: Dictionary = Donnees.objets[id]
+		# le lait d'une bête qu'on élève (scripts/elevage.gd)
+		for r in d.get("elevage", {}).get("lait", {}):
+			au_camp.get_or_add(r, {})[id] = {"objet": id, "nom": str(d["nom"]), "action": "traire", "lieux": ["camp"], "savoir": "traite"}
 		var cp = d.get("camp", {})
 		if not (cp is Dictionary):
 			continue
@@ -219,11 +222,12 @@ static func _indexer() -> void:
 		_sources[r] = _sources.get(r, []) + au_camp[r].values()
 	var evs: Dictionary = Donnees.pistes.get("evenements", {})
 	for ev in evs:
-		var oid := str(evs[ev])
+		var dit: Dictionary = evs[ev] if evs[ev] is Dictionary else {"objet": evs[ev]}
+		var oid := str(dit["objet"])
 		if Donnees.objets.has(oid) and not _par_evenement.has(ev):
 			var d := _def(oid)
-			_par_evenement[ev] = {"objet": oid, "nom": str(d.get("nom", oid)), "action": str(d.get("action", "")),
-				"lieux": Donnees.pistes.get("objets", {}).get(oid, d.get("biomes", []))}
+			_par_evenement[ev] = {"objet": oid, "nom": str(d.get("nom", oid)), "action": str(dit.get("action", d.get("action", ""))),
+				"lieux": dit.get("lieux", Donnees.pistes.get("objets", {}).get(oid, d.get("biomes", []) + _uniques(lieux_regles.get(oid, []))))}
 	# index non vide même sans aucune source (on ne recalcule pas à chaque appel)
 	_sources[""] = []
 

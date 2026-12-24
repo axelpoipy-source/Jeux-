@@ -6,4 +6,4 @@ Il y a environ 7 000 ans, les villages des premiers agriculteurs d'Europe centra
 
 **Pourquoi des pieux pointus ?** Un pieu taillé en pointe s'enfonce mieux dans le sol : la force du coup se concentre sur une petite surface. Plantés serrés et liés entre eux, les pieux se soutiennent les uns les autres et forment un mur qu'un animal ne renverse pas.
 
-Derrière la palissade, la tribu dort plus tranquille : son état s'améliore chaque jour.
+Dans le jeu, trace-la tout autour de tes maisons, avec une porte. Fermée, elle arrête les bêtes : personne n'est attaqué derrière elle, la tribu dort mieux et rien ne se vole dans la réserve. Un seul trou, et tout le monde passe.
