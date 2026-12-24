@@ -1252,6 +1252,37 @@
       "description": "Des lances dressées, des boucliers au mur. Dans la cour, on apprend à marcher ensemble et à tenir son rang."
     },
     {
+      "id": "port",
+      "nom": "port",
+      "role": "Des barques y pêchent, de grands navires partent vers les villes d'au-delà de l'eau.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "fenetre": "port",
+      "sprite": {
+        "feuille": "sprites/marine/port.png",
+        "cadre": [
+          148,
+          118
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "navires": true,
+        "note": "Une halle, une grue à bras, un ponton. Relie-le à la ville par une route, puis ouvre-le pour lancer tes navires."
+      },
+      "action": "examiner",
+      "libelle_action": "Voir les navires",
+      "duree_usage": 0.6,
+      "description": "L'odeur du goudron et du poisson. Des cordages, des amphores, et l'eau qui mène partout."
+    },
+    {
       "id": "voie_pavee",
       "nom": "voie pavée",
       "role": "Tire-la d'un point à un autre : on y marche plus vite et les marchands y passent.",

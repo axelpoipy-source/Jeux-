@@ -44,6 +44,7 @@
     "tache": {"texte": "Un villageois peut s'en charger : %s"},
     "cite_places": {"icone": "ui/mises_a_jour/village.png", "texte": "Dans la cité : %d habitants par maison"},
     "cite_postes": {"icone": "ui/mises_a_jour/village.png", "texte": "Dans la cité, il fait travailler : %s"},
+    "navires": {"icone": "ui/marine/ancre.png", "texte": "Touche-le pour lancer des navires"},
     "cache": {"icone": "ui/plan_question.png", "texte": "D'autres savoirs le rendront plus utile"}
   },
   "degager": {

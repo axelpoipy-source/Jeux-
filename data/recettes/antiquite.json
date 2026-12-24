@@ -119,6 +119,30 @@
       "evenement": "caserne_batie"
     },
     {
+      "id": "batir_port",
+      "nom": "Bâtir un port",
+      "cout": {
+        "bois": 24,
+        "brique": 12,
+        "pierre": 6
+      },
+      "place_objet": "port",
+      "camp": true,
+      "camp_seulement": true,
+      "unique": true,
+      "chantier": {
+        "gestes": 14
+      },
+      "requiert": {
+        "technologie": "port",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "port_bati"
+    },
+    {
       "id": "tailler_balance",
       "nom": "Fabriquer une balance",
       "cout": {

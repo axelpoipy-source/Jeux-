@@ -267,6 +267,45 @@
       "il_y_a_ans": 836
     },
     {
+      "id": "cogue",
+      "nom": "Cogue et nef",
+      "age": "ages_intermediaires",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "aiguille_aimantee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "L'aiguille montre le nord même par temps gris. Avec un gouvernail à l'arrière et des flancs plus hauts, on tiendrait la haute mer.",
+      "prerequis": [
+        "boussole"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 230,
+        "objectifs": [
+          {
+            "id": "cogue_lancee",
+            "libelle": "Lancer une cogue",
+            "evenement": "navire_lance_cogue",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {},
+        "note": "La cogue ventrue pour le commerce, la nef à châteaux crénelés pour la guerre."
+      },
+      "fiche_savoir": "fiches/cogue.md",
+      "il_y_a_ans": 800
+    },
+    {
       "id": "lunettes",
       "nom": "Lunettes (Pise)",
       "age": "ages_intermediaires",
@@ -393,6 +432,45 @@
       },
       "fiche_savoir": "fiches/haut_fourneau.md",
       "il_y_a_ans": 700
+    },
+    {
+      "id": "canons_de_bord",
+      "nom": "Canons de bord",
+      "age": "ages_intermediaires",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "fonte_haut_fourneau"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "On sait couler le métal en grandes pièces, et la poudre noire lance un boulet au loin. Et si l'on ouvrait des sabords dans le flanc des navires ?",
+      "prerequis": [
+        "haut_fourneau"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 260,
+        "objectifs": [
+          {
+            "id": "navire_arme",
+            "libelle": "Armer un navire de canons",
+            "evenement": "navire_arme",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {},
+        "note": "Caraque et galion, à trois mâts. Des canons sur les côtés, si tu les armes."
+      },
+      "fiche_savoir": "fiches/canons_de_bord.md",
+      "il_y_a_ans": 525
     },
     {
       "id": "imprimerie",

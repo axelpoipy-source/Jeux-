@@ -169,6 +169,7 @@
     "hiver_sans_bois": "Plus de bois : on meurt de froid",
     "attaque_arrive": "Ils arrivent dans %d s",
     "attaque_combat": "On se bat aux portes",
+    "attaque_combat_mer": "On se bat devant le port",
     "attaque_fuite": "Le combat est fini",
     "attaque_forces": "Assaillants : %d. Défenseurs : %d.",
     "attaque_forte": "La cité devrait tenir.",

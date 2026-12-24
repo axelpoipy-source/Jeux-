@@ -346,6 +346,8 @@ static func _usages_cite(res: Array, objet: String) -> void:
 		return
 	if _camp(objet).has("cite_postes"):          # un grand bâtiment qui emploie des habitants (la caserne)
 		_usage(res, "cite_postes", _qui(_camp(objet)["cite_postes"]))
+	if _camp(objet).get("navires", false):
+		_usage(res, "navires")
 	var recette := str(recette_de(objet).get("id", ""))
 	for q in Donnees.cite.get("quartiers", []):
 		for b in q.get("batiments", []):

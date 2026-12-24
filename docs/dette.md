@@ -551,6 +551,18 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un voisin sur une île ou derrière une eau de plus de 30 m reste hors de portée par la terre : ce sera l'affaire des navires.
 - Dans un tournant serré, un char et sa bête se chevauchent un instant.
 
+## Port et navires (24/12)
+
+- Navires, entrepôt, tableaux de la fenêtre et icônes sont dessinés par code (`outils/assets_marine.py`), à refaire avec PixelLab quand le crédit revient.
+- Aucun son (vagues, rames, canons) : à proposer à Axel.
+- Le galion et les canons de bord arrivent dès le haut fourneau, avant la poudre noire qui n'a pas encore son savoir : la poudre est supposée.
+- Prix, vitesse, pêche et force réglés par calcul, pas par une vraie partie.
+- Un voyage se joue d'une rive à l'autre par le chemin d'eau le plus sûr : ni vent, ni tempête, ni naufrage hors d'un combat.
+- Un navire qui coule se tourne d'abord vers l'un des caps dessinés (deux par façon de couler) ; les naufrages n'ont aucun son. Les nageurs s'éloignent puis disparaissent : personne ne les recueille.
+- Un équipage est immobile à bord ; avant le bronze (mode créatif), il porte déjà l'habit du bronze.
+- Sous un pont, les navires serrent leurs voiles mais leur mât reste dressé, dessiné sous le tablier.
+- Un seul port par cité. Un invité en réseau ne voit pas la flotte, comme le reste de la cité.
+
 ## Grands biomes (24/12)
 
 - Les pays sont environ trois fois plus longs à traverser (une minute de marche au lieu de vingt secondes), dans les nouvelles parties seulement ; une partie commencée avant garde son monde.
