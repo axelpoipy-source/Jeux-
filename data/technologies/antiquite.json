@@ -478,7 +478,7 @@
         "champ_construit"
       ],
       "eclairee_si_prerequis": true,
-      "message_eclairement": "L'eau de la rivière est si proche du champ. Un fossé la mènerait jusqu'aux épis.",
+      "message_eclairement": "L'eau de la rivière est si proche du champ. Un canal de pierre la mènerait jusqu'aux épis.",
       "prerequis": [
         "bronze"
       ],
@@ -505,8 +505,7 @@
       },
       "effets": {
         "debloque": [
-          "batir_canal",
-          "champ_irrigue"
+          "batir_canal"
         ],
         "modificateurs": {}
       },
@@ -1359,8 +1358,8 @@
       "il_y_a_ans": 2250
     },
     {
-      "id": "aqueduc",
-      "nom": "Aqueduc (Rome)",
+      "id": "eau_courante",
+      "nom": "Eau courante (Rome)",
       "age": "antiquite",
       "branche": "habitat",
       "etats": [
@@ -1374,7 +1373,7 @@
         "eau_bue"
       ],
       "eclairee_si_prerequis": true,
-      "message_eclairement": "Avec une pente d'un pas sur deux cents, l'eau d'une source lointaine pourrait couler toute seule jusqu'au camp.",
+      "message_eclairement": "Nos canaux arrosent déjà les champs. Un bon mortier garderait l'eau propre jusqu'au milieu des maisons.",
       "prerequis": [
         "beton"
       ],
@@ -1386,21 +1385,22 @@
         "temps_chercheur": 220,
         "objectifs": [
           {
-            "id": "aqueduc_construit",
-            "libelle": "Bâtir un aqueduc",
-            "evenement": "aqueduc_construit",
+            "id": "fontaine_construite",
+            "libelle": "Bâtir une fontaine",
+            "evenement": "fontaine_construite",
             "quantite": 1
           }
         ]
       },
       "effets": {
         "debloque": [
-          "batir_aqueduc"
+          "batir_fontaine"
         ],
         "modificateurs": {}
       },
-      "fiche_savoir": "fiches/aqueduc.md",
-      "il_y_a_ans": 2150
+      "fiche_savoir": "fiches/eau_courante.md",
+      "il_y_a_ans": 2150,
+      "ancien_id": "aqueduc"
     },
     {
       "id": "philosophie",
@@ -1548,12 +1548,12 @@
         "maitrisee"
       ],
       "eclairee_par": [
-        "aqueduc_construit"
+        "fontaine_construite"
       ],
       "eclairee_si_prerequis": true,
-      "message_eclairement": "L'eau de l'aqueduc ne s'arrête jamais : chauffée par un foyer sous le sol, elle pourrait laver et soigner toute la tribu.",
+      "message_eclairement": "L'eau du canal ne s'arrête jamais : chauffée par un foyer sous le sol, elle pourrait laver et soigner toute la tribu.",
       "prerequis": [
-        "aqueduc"
+        "eau_courante"
       ],
       "apprentissage": {
         "cout": {

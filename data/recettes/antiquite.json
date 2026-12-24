@@ -437,17 +437,13 @@
     },
     {
       "id": "batir_canal",
-      "nom": "Creuser un canal d'irrigation",
+      "nom": "Creuser un canal de pierre",
       "cout": {
-        "bois": 2,
-        "pierre": 4
+        "pierre": 2
       },
       "place_objet": "canal",
       "camp": true,
       "camp_seulement": true,
-      "chantier": {
-        "gestes": 12
-      },
       "requiert": {
         "technologie": "irrigation",
         "etats": [
@@ -710,29 +706,27 @@
       "unique": true
     },
     {
-      "id": "batir_aqueduc",
-      "nom": "Bâtir un aqueduc",
+      "id": "batir_fontaine",
+      "nom": "Bâtir une fontaine",
       "cout": {
-        "pierre": 20,
-        "mortier": 6,
-        "bois": 6,
-        "plan_geometre": 1
+        "pierre": 12,
+        "mortier": 4
       },
-      "place_objet": "aqueduc",
+      "place_objet": "fontaine",
       "camp": true,
       "camp_seulement": true,
       "chantier": {
-        "gestes": 16
+        "gestes": 10
       },
       "requiert": {
-        "technologie": "aqueduc",
+        "technologie": "eau_courante",
         "etats": [
           "en_apprentissage",
           "maitrisee"
         ]
       },
-      "evenement": "aqueduc_construit",
-      "unique": true
+      "evenement": "fontaine_construite",
+      "ancien_id": "batir_aqueduc"
     },
     {
       "id": "preparer_tisane",

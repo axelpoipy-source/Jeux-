@@ -706,7 +706,7 @@
     "note": "Demande d'Axel (22/12) : on marche sur ce qui est bas et posé au sol (petites stalagmites, ossements, cailloux, champignons, petites fleurs, peaux, champs) ; seuls les herbes et ce qui monte haut passent devant le personnage, les villageois et les bêtes. À plat : tout dessin haut de hauteur_max unités au plus (data/carte/emprises.json ; un humain en fait 26), plus « toujours » (catégories ou identifiants étalés au sol, même si leur dessin est grand). Jamais : « sauf », les êtres vivants, et ce qui bloque le passage (peuplement « solides »).",
     "hauteur_max": 20,
     "z": -1,
-    "toujours": ["camp_plat", "lit_feuilles", "champ", "carcasse", "graviers_etain", "abords_taniere", "piste_ours_0", "piste_ours_1", "piste_ours_2", "piste_ours_3", "couche_feuilles", "algues_1", "algues_2", "algues_3", "branches_tombees_1", "branches_tombees_2", "scories_fondeur"],
+    "toujours": ["camp_plat", "canal", "lit_feuilles", "champ", "carcasse", "graviers_etain", "abords_taniere", "piste_ours_0", "piste_ours_1", "piste_ours_2", "piste_ours_3", "couche_feuilles", "algues_1", "algues_2", "algues_3", "branches_tombees_1", "branches_tombees_2", "scories_fondeur"],
     "sauf": ["herbe", "plante_eau", "grain", "feu_camp", "foyer_hutte", "lampe", "hibou", "chauve_souris", "chauves_souris"]
   },
   "ceinture_froide": {

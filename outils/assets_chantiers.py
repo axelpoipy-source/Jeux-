@@ -325,12 +325,6 @@ PLANS["charrette"] = {
               et("roue", ["roue2", "roue"], caches=[[("disque", 37, 34, 9, 15)], []]),
               et("bois", ["int_g", "int_d", "av", "dr"]), et("cordelette", ["lien1", "lien2"])]}
 
-PLANS["canal"] = {
-    "zones": [("terre", TOUT), ("eau", P(14, 58, 38, 70, 70, 40, 92, 24, 72, 20, 40, 40)), ("van", P(60, 0, 78, 0, 78, 22, 62, 12)),
-              ("van2", P(78, 0, 96, 6, 96, 28, 78, 22))],
-    "ordre": [et("pierre", "terre", 4, rangs=1, caches=[noyau("terre", P(14, 58, 38, 70, 70, 40, 92, 24, 72, 20, 40, 40), 4, rangs=1)]),
-              et("bois", ["van", ("van2", "eau")])]}
-
 PLANS["comptoir"] = {
     "zones": [("compt", TOUT), ("caisse", P(4, 72, 28, 70, 30, 92, 4, 92)), ("potg", P(0, 48, 14, 48, 14, 74, 0, 74)), ("potd", P(66, 44, 84, 42, 84, 56, 68, 56)),
               ("etal", P(20, 42, 42, 42, 42, 62, 20, 58)), ("etal", P(56, 90, 98, 70, 100, 82, 66, 96, 56, 96)),
@@ -357,17 +351,11 @@ PLANS["cadran_solaire"] = {
               ("style", P(24, 0, 31, 0, 42, 22, 38, 25, 32, 22, 28, 14))],
     "ordre": [et("pierre", "base", 2, rangs=1), et("pierre", "fut", 2, rangs=2), et("pierre", "tete", 2, rangs=1), et("ostracon", ["disque"], derriere=(["style"], E(34, 19, 16, 8))), et("bois", ["style"])]}
 
-_pil = [P(5, 74, 30, 78, 30, 144, 5, 144), P(38, 70, 60, 62, 62, 128, 34, 128), P(66, 56, 90, 50, 92, 114, 64, 114), P(94, 40, 122, 28, 124, 98, 92, 98)]
-PLANS["aqueduc"] = {
-    "zones": [("haut", TOUT)] + [("pil%d" % i, f) for i, f in enumerate(_pil)] +
-             [("eau", P(4, 60, 108, 6, 118, 10, 16, 70))],
-    "ordre": [et("plan_geometre", None, 1, caches=[[perche(7, 134, 20, 140, 31, 134, w=2), perche(37, 119, 50, 125, 60, 119, w=2),
-                                                      perche(67, 104, 78, 110, 90, 104, w=2), perche(95, 90, 108, 95, 120, 90, w=2)]])] +
-             [et("pierre", "pil%d" % i, 3, rangs=3) for i in range(4)] +
-             [et("bois", None, 6, caches=[[perche(6, 74, 44, 57)], [perche(44, 57, 82, 40)], [perche(82, 40, 122, 22)],
-                                           [perche(4, 60, 40, 43), perche(24, 50, 24, 66)], [perche(40, 43, 76, 26), perche(60, 34, 60, 50)],
-                                           [perche(76, 26, 114, 9), perche(96, 17, 96, 34)]]),
-              et("pierre", "haut", 8, rangs=1), et("mortier", "eau", 6, rangs=1)]}
+PLANS["fontaine"] = {
+    "zones": [("bassin", TOUT), ("eau", E(46, 72, 37, 18)), ("colonne", R(35, 40, 57, 76)), ("vasque", P(24, 26, 68, 26, 68, 36, 58, 46, 34, 46, 24, 36)), ("jet", R(24, 6, 68, 30)),
+              ("jet", R(20, 38, 34, 72)), ("jet", R(58, 38, 72, 72))],
+    "ordre": [et("mortier", None, 1, caches=[noyau("mortier", E(46, 74, 38, 18), 1)]), et("pierre", "bassin", 7, rangs=2), et("mortier", "eau", 2, rangs=1),
+              et("pierre", "colonne", 3, rangs=3), et("pierre", "vasque", 2, rangs=1), et("mortier", ["jet"])]}
 
 PLANS["agora"] = {
     "zones": [("sol", TOUT), ("murs", P(0, 38, 26, 50, 98, 14, 100, 50, 32, 86, 2, 76)), ("marches", P(30, 86, 100, 48, 106, 56, 40, 92)),

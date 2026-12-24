@@ -449,11 +449,11 @@ func _allumer(a: Dictionary, l: Dictionary) -> void:
 	a["feux"].append({"k": int(l["k"]), "b": 0.0, "e": 0.0, "eau": _eau_pres_de(cite._pos(l))})
 
 
-## L'eau la plus proche du feu : l'aqueduc, un puits ou une rive toute proche, ou rien.
+## L'eau la plus proche du feu : un canal, un puits ou une rive toute proche, ou rien.
 func _eau_pres_de(p: Vector2) -> String:
-	if _maitrisee("aqueduc") and _objet_au_camp("aqueduc"):
-		return "aqueduc"
 	var r := float(decl("incendie")["portee_eau_u"])
+	if cite.carte.canaux.sert(Rect2(p, Vector2.ZERO), r):
+		return "canal"
 	for o in partie.camp.batiments():
 		if o.def["camp"].get("eau_potable", false) and o.position.distance_to(p) <= r:
 			return "eau"
@@ -461,7 +461,7 @@ func _eau_pres_de(p: Vector2) -> String:
 
 
 func _objet_au_camp(id: String) -> bool:
-	return partie.camp.batiments().any(func(o): return o.def.get("id", "") == id)
+	return partie.camp.batiments().any(func(o): return o.def.get("id", "") == id and not cite.carte.canaux.assoiffe(o))
 
 
 func _suivre_incendie(a: Dictionary, dt: float) -> void:

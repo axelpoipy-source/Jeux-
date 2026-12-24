@@ -64,6 +64,33 @@
         "porte_droite": "Le portillon va sur un bout bien droit",
         "rien": "Trace d'abord ton enclos"
       }
+    },
+    "canal": {
+      "note": "Canal de pierre (Axel, 24/12) : couché au sol (au_sol), il n'arrête personne ; scripts/canaux.gd y fait courir l'eau depuis la rive. arrose_u : jusqu'où il arrose un champ ; dessert_u : jusqu'où il sert un bâtiment ; puits_u : à quelle distance un puits ou une rive suffit à un bain. dessins, dessin_prise : outils/assets_canaux.py.",
+      "au_sol": true,
+      "section": "canal",
+      "porte": "canal",
+      "recette": "batir_canal",
+      "recette_porte": "batir_canal",
+      "haut_u": 0,
+      "defense": false,
+      "rayon_en_plus_u": 700,
+      "arrose_u": 80,
+      "dessert_u": 44,
+      "puits_u": 70,
+      "dessins": "sprites/antiquite/canaux.png",
+      "dessin_prise": "sprites/antiquite/canal_prise.png",
+      "image_s": 0.24,
+      "plan_opacite": 0.5,
+      "signe": "ui/besoin_eau.png",
+      "textes": {
+        "aide": "Pars d'une rivière ou d'un lac et trace ton canal jusqu'aux champs",
+        "coule": "L'eau coulera jusqu'au bout",
+        "coule_champs": "L'eau coulera : %d cases de champ arrosées",
+        "sec": "Pas encore d'eau : un bout doit toucher une rivière ou un lac",
+        "rien": "Trace d'abord ton canal",
+        "assoiffe": "Il attend l'eau : amène-lui un canal"
+      }
     }
   },
   "defense": {
