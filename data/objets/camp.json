@@ -984,6 +984,60 @@
       "camp": {}
     },
     {
+      "id": "barriere",
+      "nom": "barrière",
+      "role": "Fermée tout autour, elle garde les bêtes apprivoisées : elles y mangent, y ont des petits.",
+      "plan": "jeu",
+      "categorie": "cloture",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/camp/barriere.png",
+        "cadre": [
+          44,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "cloture": {
+        "famille": "barriere",
+        "role": "section"
+      },
+      "camp": {}
+    },
+    {
+      "id": "porte_barriere",
+      "nom": "portillon",
+      "role": "Il s'ouvre devant toi et la bête que tu mènes, jamais devant une bête seule.",
+      "plan": "jeu",
+      "categorie": "cloture",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/camp/porte_barriere.png",
+        "cadre": [
+          50,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "cloture": {
+        "famille": "barriere",
+        "role": "porte"
+      },
+      "camp": {}
+    },
+    {
       "id": "menhir",
       "nom": "menhir",
       "role": "Une pierre dressée dont la tribu est fière : elle s'en porte mieux.",

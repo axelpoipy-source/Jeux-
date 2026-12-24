@@ -360,28 +360,6 @@
       "evenement": "grenier_construit"
     },
     {
-      "id": "batir_enclos",
-      "nom": "Bâtir un enclos",
-      "cout": {
-        "bois": 12,
-        "cordelette": 2
-      },
-      "place_objet": "enclos",
-      "camp": true,
-      "camp_seulement": true,
-      "chantier": {
-        "gestes": 8
-      },
-      "requiert": {
-        "technologie": "elevage",
-        "etats": [
-          "en_apprentissage",
-          "maitrisee"
-        ]
-      },
-      "evenement": "enclos_construit"
-    },
-    {
       "id": "batir_four_potier",
       "nom": "Bâtir un four de potier",
       "cout": {
@@ -500,6 +478,43 @@
       "hors_menu": true,
       "requiert": {
         "technologie": "palissade",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "batir_barriere",
+      "nom": "Dresser une barrière",
+      "cout": {
+        "bois": 1
+      },
+      "place_objet": "barriere",
+      "camp": true,
+      "camp_seulement": true,
+      "requiert": {
+        "technologie": "elevage",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "barriere_posee"
+    },
+    {
+      "id": "batir_porte_barriere",
+      "nom": "Poser un portillon",
+      "cout": {
+        "bois": 2,
+        "cordelette": 1
+      },
+      "place_objet": "porte_barriere",
+      "camp": true,
+      "camp_seulement": true,
+      "hors_menu": true,
+      "requiert": {
+        "technologie": "elevage",
         "etats": [
           "en_apprentissage",
           "maitrisee"

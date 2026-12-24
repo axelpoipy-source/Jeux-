@@ -56,7 +56,7 @@ static func regler(cle: String, valeur) -> void:
 ## L'outil qu'il faudrait prendre pour agir sur o, ou "" si rien ne manque.
 static func outil_pour(o: Node) -> String:
 	var def: Dictionary = o.def
-	if o.epuise or o.abattue or Defrichage.vise(o):
+	if o.epuise or o.abattue or Defrichage.vise(o) or Elevage.nourrissable(o):
 		return ""
 	if def.has("minage"):
 		return str(Minage.outils_de(def)[0]["ressource"]) if Minage.outil(true, def).is_empty() else ""

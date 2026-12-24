@@ -88,7 +88,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les gestes des villageois reprennent l'animation de leur feuille de profil (pas de geste dédié au bâtir, au tannage, au tissage).
 - Vivres périssables : un quart se perd chaque nuit, seulement une fois le feu de la tribu allumé. La viande cuite et le poisson grillé ne se gâtent pas encore.
 - Bâtiments dessinés par procédé (`outils/assets_camp.py`), une seule image chacun (le foyer de pierres a 3 images de flammes) ; pas d'intérieur où entrer, pas de version décorative désaturée.
-- Le champ produit à chaque geste en saison chaude, sans semis ni récolte distincts ; l'enclos ne montre pas de bêtes qui bougent.
+- Le champ produit à chaque geste en saison chaude, sans semis ni récolte distincts .
 - Le sanctuaire (âge du bronze) attend que l'Antiquité soit ouverte ; le four de fondeur donne du cuivre mais rien ne s'en sert encore.
 - Le placement refuse tout chevauchement de dessins avec un bâtiment, un arbre ou un rocher : en forêt dense, il faut chercher une clairière (pas encore d'abattage automatique pour faire place).
 - Assises des bâtiments (sol tassé, touffes au pied des murs, ombre large, sentiers vers le feu, `generation.json` « assises ») : dessins par procédé (`outils/assets_assises_carte.py`), pas PixelLab. L'assise suit le terrain de la case au centre du bâtiment (pas de plaque à cheval sur deux terrains) ; elle disparaît avec le bâtiment au lieu de laisser une aire abandonnée ; les sentiers relient chaque bâtiment au feu le plus proche en courbe douce, sans contourner les autres bâtiments ni les arbres (ils passent dessous, au ras du sol).
@@ -456,6 +456,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un arbre revient adulte, sans passer par la jeune pousse (aucun dessin de jeune plant).
 - Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
 - Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
+
+## Élevage (24/12)
+
+- La confiance d'une bête sauvage à demi apprivoisée s'oublie quand son morceau de carte se décharge.
+- Ni moutons, ni poules, ni chevaux : aucun dessin sauvage de départ, et le crédit de dessin est épuisé.
+- Les petits sont tirés des adultes (réduits, sans cornes, robe claire), pas dessinés à part.
+- L'enclos des tribus voisines reste l'ancien bloc tout fait (objet « enclos »), que le joueur ne peut plus bâtir.
+- L'herbe d'un enclos se compte à sa surface : ni usure du pré, ni différence entre herbe et sable.
 
 ## Palissade (24/12)
 

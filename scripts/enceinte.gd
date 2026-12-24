@@ -219,7 +219,7 @@ static func dessin_section(f: String, bras: Array, variante: int, pale := false)
 		for d in (bras if not bras.is_empty() else [Vector2i(1, 0), Vector2i(-1, 0)]):
 			for q in 2:
 				var v: Vector2i = d * demi * (2 * q + 1) / 4
-				if d.x == 0:      # vu de bout, un seul rang paraîtrait mince comme une corde : on en montre deux
+				if d.x == 0 and not fam.get("un_rang", false):      # vu de bout, un seul rang paraîtrait mince comme une corde : on en montre deux
 					pieds.append(v + Vector2i(-5, -2))
 					pieds.append(v + Vector2i(5, 3))
 				else:
@@ -379,6 +379,48 @@ func fermerait(p: Vector2, existe: Callable) -> Array:
 				vues[v] = true
 				pile.append(v)
 	return bord.keys()
+
+
+## Ce qu'un tracé enferme de lui-même (un enclos à bêtes, où qu'il soit) : {"cases", "bord"}, {} s'il reste
+## ouvert. Un trait qui ne sépare rien, même au milieu d'un village clos, n'enferme rien.
+func enferme(trace: Array, existe: Callable) -> Dictionary:
+	if trace.is_empty():
+		return {}
+	var cadre := Rect2i(trace[0], Vector2i.ONE)
+	for k in trace:
+		cadre = cadre.expand(k)
+	cadre = cadre.grow(24)
+	var vues := {}
+	var cotes := 0
+	var res := {}
+	for t in trace:
+		for d0 in QUATRE:
+			var c0: Vector2i = t + d0
+			if vues.has(c0) or existe.call(c0) or barrage(c0):
+				continue
+			cotes += 1
+			var ferme := true
+			var ici := {c0: true}
+			var bord := {}
+			var pile := [c0]
+			vues[c0] = true
+			while not pile.is_empty():
+				var k: Vector2i = pile.pop_back()
+				for d in QUATRE:
+					var v: Vector2i = k + d
+					if ici.has(v):
+						continue
+					if not cadre.has_point(v):
+						ferme = false
+					elif existe.call(v):
+						bord[v] = true
+					elif not barrage(v):
+						ici[v] = true
+						vues[v] = true
+						pile.append(v)
+			if ferme and (res.is_empty() or ici.size() < res["cases"].size()):
+				res = {"cases": ici, "bord": bord.keys()}
+	return res if cotes > 1 else {}
 
 
 ## Le feu de la tribu est-il à l'abri ? Recalculé seulement quand un mur ou le feu a changé.
@@ -599,14 +641,14 @@ func _case_libre(p: Vector2) -> Vector2i:
 
 # ------------------------------------------------------------------ tracer
 ## Peut-on planter une section de cette famille en k ? {"ok", "raison"}. libre : le mode créatif, partout.
-func posable(k: Vector2i, partout := false) -> Dictionary:
+func posable(k: Vector2i, partout := false, f := "") -> Dictionary:
 	var p := centre_de(k)
 	if carte.eau_a(p) != 0:      # jamais dans l'eau, gué compris (Axel, 24/12)
 		return {"ok": false, "raison": str(conf()["textes"]["eau"])}
 	if carte.roche_bloque(p) or carte.sous_terre(p):
 		return {"ok": false, "raison": ""}
 	if not partout:
-		var z := zone()
+		var z := zone(f)
 		if z.is_empty() or p.distance_to(z[0]) > float(z[1]):
 			return {"ok": false, "raison": str(conf()["textes"]["trop_loin"])}
 	var pied := Rect2(p - Vector2(8, 8), Vector2(16, 16))
@@ -616,13 +658,13 @@ func posable(k: Vector2i, partout := false) -> Dictionary:
 	return {"ok": true, "raison": ""}
 
 
-## Jusqu'où l'on peut clore : [centre, rayon].
-func zone() -> Array:
+## Jusqu'où l'on peut clore : [centre, rayon]. Une famille peut aller plus loin (son « rayon_en_plus_u »).
+func zone(fam := "") -> Array:
 	var f: Node = carte.camp.feu()
 	if f == null:
 		return []
 	var z: Array = carte.camp.zone_de_pose({"camp_seulement": true})
-	return [f.position, float(z[2]) + float(conf()["rayon_en_plus_u"])] if not z.is_empty() else []
+	return [f.position, float(z[2]) + float(famille(fam).get("rayon_en_plus_u", conf()["rayon_en_plus_u"]))] if not z.is_empty() else []
 
 
 const DALLE := 240.0

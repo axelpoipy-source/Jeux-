@@ -2336,6 +2336,11 @@ func _remplir(arg) -> void:
 			_remplir_echange(boite, arg)
 		"poste":
 			_remplir_poste(boite, arg)
+		"bete":
+			if is_instance_valid(arg):
+				FenetreBete.new(self, arg).remplir(boite)
+			else:
+				fermer_panneau()
 		"reserve":
 			_remplir_reserve(boite, arg)
 		"ratelier":
@@ -4495,6 +4500,10 @@ func _suivre_anneau() -> void:
 ## Fenêtre d'un bâtiment de production ou de transformation (scripts/fenetre_poste.gd).
 const ScPoste := preload("res://scripts/fenetre_poste.gd")
 var fenetres_postes := true      # le joueur automatique d'équilibrage les éteint
+
+
+func ouvrir_bete(bete: Node) -> void:
+	_ouvrir("bete", bete)
 
 
 func ouvrir_poste(poste: Node) -> void:

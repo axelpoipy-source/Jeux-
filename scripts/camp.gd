@@ -76,6 +76,7 @@ func _process(delta: float) -> void:
 	_maj_rayon_cite()
 	_maj_effets()
 	maj_reserve()
+	Elevage.suivre(partie.monde)
 	var n := int(conf().get("tribu_nombreuse", 6))
 	if not _nombreuse_signalee and Etat.membres.size() >= n:
 		_nombreuse_signalee = true
@@ -878,7 +879,7 @@ func poser_enceinte(famille: String, liste: Array) -> void:
 					deconstruire(deja["o"])
 			else:
 				demonter(deja["o"])
-		elif not en.posable(k, Etat.creatif)["ok"]:
+		elif not en.posable(k, Etat.creatif, famille)["ok"]:
 			continue
 		if Etat.creatif:
 			partie.monde.placer_objet(str(f["porte" if x[2] else "section"]), p)
@@ -1122,6 +1123,8 @@ func taches_possibles() -> Array:
 			continue
 		if c.has("ids") and "chantier" in c["ids"] and chantiers().is_empty():
 			continue
+		if c.get("betail", false) and not (Technologies.est_debloque("traire") and Elevage.betes(partie.monde).size() > 0):
+			continue
 		res.append(t)
 	return res
 
@@ -1130,6 +1133,8 @@ func taches_possibles() -> Array:
 func convient(o: Node, tache: Dictionary) -> bool:
 	var c: Dictionary = tache.get("cibles", {})
 	var d: Dictionary = o.def
+	if c.get("betail", false):
+		return d.has("elevage") and not o.abattue
 	if c.has("ids"):
 		return d.get("id", "") in c["ids"]
 	if c.has("poste"):

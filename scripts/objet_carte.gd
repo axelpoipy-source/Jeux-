@@ -14,6 +14,8 @@ var blessures := 0            # coups encaissés par une bête (data/chasse.json
 var _fuite_blessee := -1.0    # une bête touchée détale jusqu'à cet instant
 var abattue := false          # tombée : sa dépouille reste au sol, à dépecer
 var _butin: Dictionary = {}   # ce que donnera la dépouille (l'arme qui l'a tuée compte)
+var confiance := 0             # bouchées acceptées de la main du joueur (scripts/elevage.gd)
+var mache := 0.0               # elle mange ce qu'on lui a tendu, sans bouger
 var _carcasse_s := 0.0        # temps avant que les charognards ne l'emportent
 var epuise := false
 var repousse_restante := 0.0
@@ -246,6 +248,8 @@ func pourquoi_rien() -> String:
 
 
 func portee() -> float:
+	if Elevage.nourrissable(self):
+		return float(Elevage.conf("apprivoiser")["portee_px"])
 	var p := float(def.get("portee_action_px", 0))
 	# une bête se vise de plus loin qu'on ne la frappe : le personnage s'en approche lui-même
 	return Chasse.portee_visee(self) if Chasse.a_traquer(self) else p
@@ -343,6 +347,8 @@ func _verifier(meneur: bool) -> Dictionary:
 		return {"ok": restes > 0, "raison": ""}
 	if abattue:
 		return {"ok": true, "raison": ""}
+	if meneur and Elevage.nourrissable(self):
+		return Elevage.verifier(self)
 	if def.get("action", "") == "effrayer" and not Chasse.a_traquer(self, meneur):
 		return {"ok": true, "raison": ""}      # sans arme assez forte, on crie : toujours possible
 	if def.get("action", "") == "reprendre":
@@ -551,6 +557,8 @@ func duree_usage(meneur := true) -> float:
 		return float(_si_eteint().get("duree_usage", def.get("duree_usage", 1.0)))
 	if abattue:
 		return float(Chasse.taille(def).get("depecage_s", 2.0))
+	if meneur and Elevage.nourrissable(self):
+		return float(Elevage.conf("apprivoiser")["duree_s"])
 	var f: float = Etat.effet_outils(str(def.get("action", "")))["duree"]
 	if entaillable(meneur):
 		return float(def["entaille"].get("duree_usage", 1.5)) * f
@@ -737,6 +745,9 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 	if meneur and Defrichage.vise(self):
 		Defrichage.agir(self)
 		return
+	if meneur and Elevage.nourrissable(self):
+		Elevage.nourrir(self, acteur_id)
+		return
 	if entaillable(meneur):
 		_entailler()
 		return
@@ -856,6 +867,8 @@ func _prendre_les_restes(recolte: Dictionary) -> void:
 func _frapper(acteur_id: int, meneur: bool) -> void:
 	var premier := blessures == 0
 	blessures += Chasse.degats(self, meneur)
+	confiance = 0
+	mache = 0.0
 	Chasse.planter_trait(self, meneur)
 	queue_redraw()
 	var h: Node2D = _acteur(acteur_id)
@@ -1224,6 +1237,10 @@ func _bouger(delta: float) -> void:
 		return
 	if _foncer(delta):
 		return
+	if mache > 0.0:
+		mache -= delta
+		_animer("idle", Vector2.ZERO)
+		return
 	var cr: Dictionary = c.get("craintif", {})
 	var h: Node2D = carte.joueur_proche(position)
 	if _peur == "cache":
@@ -1245,7 +1262,7 @@ func _bouger(delta: float) -> void:
 	if not cr.is_empty() and h != null:
 		var d := position.distance_to(h.position)
 		# plus on approche doucement, plus on vient près (data/chasse.json « approche »)
-		var bruit := Chasse.bruit(h)
+		var bruit := Chasse.bruit(h) * Elevage.mefiance(self, h)      # de quoi manger en main, elle laisse venir
 		if d < float(cr.get("fuite_px", 40)) * bruit or _surprise > 0.0 or (_peur == "fuite" and d < float(cr.get("alerte_px", 80)) * 1.4):
 			menace = h.position
 		elif not cr.get("envol", false):
@@ -2274,7 +2291,7 @@ func dans_l_eau_entier(p: Vector2) -> bool:
 ## L'outil qu'il faudrait tenir pour agir sur cet objet quand rien d'utile n'est en main, ou "" :
 ## son icône s'affiche au-dessus de l'objet visé (le plus simple des outils qui conviennent).
 func outil_manquant() -> String:
-	if Defrichage.vise(self) or epuise or abattue or not est_interactif() or Chasse.est_predateur(def):
+	if Elevage.nourrissable(self) or Defrichage.vise(self) or epuise or abattue or not est_interactif() or Chasse.est_predateur(def):
 		return ""
 	var req_t: Dictionary = def.get("requiert", {})
 	if req_t.has("technologie") and not (Technologies.etat(req_t["technologie"]) in req_t["etats"]):
@@ -2344,7 +2361,9 @@ func _draw() -> void:
 		var ang := TAU * k / 16.0
 		pts.append(Vector2(round(cos(ang) * l), round(sin(ang) * hh - 1)))
 	draw_colored_polygon(pts, ombre)
-	if def.has("chasse") and (selectionne or blessures > 0):
+	if confiance > 0 or selectionne and Elevage.nourrissable(self):
+		_dessiner_confiance()
+	elif def.has("chasse") and (selectionne or blessures > 0):
 		_dessiner_chasse()
 	if selectionne:
 		_dessiner_outil_manquant()
@@ -2839,7 +2858,7 @@ static var _hauts: Dictionary = {}
 
 func _haut_dessin() -> float:
 	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
-	var cle_h := str(def.get("id", "")) + "/" + str(sprite.animation)
+	var cle_h := str(def["sprite"].get("feuille", def.get("id", ""))) + "/" + str(sprite.animation)
 	if _hauts.has(cle_h):
 		return _hauts[cle_h]
 	var h: float = -FabriqueSprites.taille(def["sprite"]).y
@@ -2878,6 +2897,17 @@ func _dessiner_chasse() -> void:
 	for i in n:
 		draw_texture_rect(tex, Rect2(-n * 5.0 + i * 10.0, y - 14.0, 10, 12), false,
 			Color.WHITE if i < la else Color(1, 1, 1, 0.35))
+
+
+## Bête qu'on apprivoise : un cœur par bouchée, plein une fois mangée.
+func _dessiner_confiance() -> void:
+	if epuise or abattue:
+		return
+	var n := int(Elevage.espece(def)["repas"])
+	var coeur: Texture2D = Donnees.texture("ui/coeur.png")
+	var y := roundf(_haut_dessin() - 11.0)
+	for i in n:
+		draw_texture_rect(coeur, Rect2(roundf((i - n / 2.0) * 9.0), y, 10, 10), false, Color.WHITE if i < confiance else Color(0.3, 0.24, 0.24))
 
 
 ## Icône de l'outil requis, sur une pastille de peau, au-dessus de l'objet visé.
