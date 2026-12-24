@@ -292,10 +292,20 @@ func _au_loin() -> void:
 
 ## La mer ou un lac entre deux : suivre la flèche mène au but sans jamais entrer dans l'eau.
 func _detour() -> void:
-	await p.nouvelle_partie(7)
+	await p.nouvelle_partie(3)
 	p.hud.fermer_panneau()
 	var gen = p.monde.gen
-	var but: Vector2 = p.humain.position + Vector2(0, -2500)
+	# un but à pied sec, de l'autre côté d'une grande eau
+	var but := Vector2.INF
+	for k in 16:
+		var q: Vector2 = p.humain.position + Vector2.from_angle(TAU * k / 16.0 - PI / 2.0) * 2500.0
+		var au_sec := true
+		for e in [Vector2.ZERO, Vector2(48, 0), Vector2(-48, 0), Vector2(0, 48), Vector2(0, -48)]:
+			var c := Vector2i(((q + e) / gen.case_u).round())
+			au_sec = au_sec and gen.sommet_brut(c.x, c.y)[2] == ""
+		if au_sec and gen._eau_sur_la_ligne(p.humain.position, q) > 200.0:
+			but = q
+			break
 	verifier(gen._eau_sur_la_ligne(p.humain.position, but) > 200.0, "tout droit, il y a de l'eau")
 	g.set_process(false)
 	p.set_process(false)

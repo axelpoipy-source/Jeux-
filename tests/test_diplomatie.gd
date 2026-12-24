@@ -107,6 +107,8 @@ func _jouer() -> void:
 	secondes(d, 5)
 	var res := str(v["specialite"])
 	var combien := func() -> float: return float(_etat.cite["vivres"]) if res == "vivres" else float(cite.stock(res)) if _etat.cite["stock"].has(res) else float(_etat.tout_le_stock().get(res, 0))
+	if _etat.cite["stock"].has(res):      # une réserve pleine ne reçoit plus rien
+		_etat.cite["stock"][res] = 0.0
 	var avant_commerce: float = combien.call()
 	secondes(d, 360)
 	verifier(combien.call() > avant_commerce, "leurs marchandises arrivent chaque jour (%s, %d)" % [res, combien.call() - avant_commerce])

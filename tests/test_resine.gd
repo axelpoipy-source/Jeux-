@@ -125,12 +125,12 @@ func _pres_du_depart() -> void:
 		var u: float = gen.case_u * gen.n_morceau
 		var m0 := Vector2i((gen.depart / u).floor())
 		var d := INF
-		for i in range(-2, 3):
-			for j in range(-2, 3):
+		for i in range(-3, 4):
+			for j in range(-3, 4):
 				for o in gen.morceau(m0.x + i, m0.y + j)["objets"]:
 					if D.objets.get(o["id"], {}).has("entaille"):
 						d = minf(d, o["pos"].distance_to(gen.depart))
 		pire = maxf(pire, d)
-		if d > 600.0:
+		if d > 1000.0:
 			loin.append(g)
-	verifier(loin.is_empty(), "12 mondes : un conifère à moins de 600 unités du départ (au pire %d) %s" % [int(pire), loin])
+	verifier(loin.is_empty(), "12 mondes : un conifère à moins de 1000 unités du départ (au pire %d) %s" % [int(pire), loin])

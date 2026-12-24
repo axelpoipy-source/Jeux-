@@ -615,23 +615,27 @@
     }
   ],
   "bruits": {
-    "note": "Fréquences en 1/unité du monde. altitude : continents et montagnes ; temperature et humidite : choix du biome ; melange : petite perturbation qui mêle les biomes voisins près de leur frontière (transitions progressives) ; riviere : une rivière suit les lignes où ce bruit s'annule. Une rivière s'élargit de largeur à largeur_max en descendant vers la mer, selon son débit (bruit lent debit) ; au-delà de fleuve_au_dela, c'est un grand fleuve qu'on ne traverse pas à pied (demande d'Axel du 18/12), les petites rivières se passent à gué.",
+    "note": "Fréquences en 1/unité du monde. altitude : continents et montagnes ; temperature et humidite : choix du biome ; melange : petite perturbation qui mêle les biomes voisins près de leur frontière (transitions progressives) ; riviere : une rivière suit les lignes où ce bruit s'annule. Une rivière s'élargit de largeur à largeur_max en descendant vers la mer, selon son débit (bruit lent debit) ; au-delà de fleuve_au_dela, c'est un grand fleuve qu'on ne traverse pas à pied (demande d'Axel du 18/12), les petites rivières se passent à gué. « versions » : réglages des mondes nés depuis cette version (Etat.VERSION_MONDE) ; les autres gardent les leurs. Version 4 (demande d'Axel, 24/12 : « que les biomes soient bien plus grands ») : un pays est environ trois fois plus long à traverser ; les rivières et les lacs gardent leur taille, l'eau reste aussi proche. Mesurer : tests/test_biomes_larges.gd.",
     "altitude": {
       "frequence": 0.00022,
-      "octaves": 5
+      "octaves": 5,
+      "versions": {"4": {"frequence": 0.000088, "octaves": 4}}
     },
     "temperature": {
       "frequence": 0.00012,
-      "octaves": 2
+      "octaves": 2,
+      "versions": {"4": {"frequence": 0.00003}}
     },
     "humidite": {
       "frequence": 0.00025,
-      "octaves": 3
+      "octaves": 3,
+      "versions": {"4": {"frequence": 0.00005, "octaves": 2}}
     },
     "melange": {
       "frequence": 0.02,
       "octaves": 2,
-      "amplitude": 0.09
+      "amplitude": 0.09,
+      "versions": {"4": {"amplitude": 0.06}}
     },
     "riviere": {
       "frequence": 0.0003,
@@ -774,6 +778,21 @@
       "humidite": [
         -1.0,
         -0.15
+      ]
+    },
+    {
+      "id": "foret",
+      "note": "Mondes plus grands (24/12) : la forêt restait une bande étroite entre la prairie et le marais, elle prend la moitié la moins humide de celui-ci.",
+      "depuis_version": 4,
+      "terrain": "foret",
+      "rive": "rive",
+      "temperature": [
+        -0.45,
+        1.0
+      ],
+      "humidite": [
+        0.2,
+        0.62
       ]
     },
     {
