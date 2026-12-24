@@ -30,6 +30,7 @@ var camp: Node = null                   # système du campement (scripts/camp.gd
 var champs: Champs = null               # la terre bêchée et ce qui y pousse (scripts/champs.gd)
 var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
 var enceinte: Enceinte = null           # palissades et clôtures (scripts/enceinte.gd)
+var canaux: Canaux = null               # canaux de pierre et leur eau (scripts/canaux.gd)
 var maraude: Node = null                # la bête qui vole la nuit dans la réserve (scripts/maraude.gd)
 var _poses_solides: Array = []          # parmi les objets posés, ceux qui barrent le passage
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
@@ -102,12 +103,15 @@ func construire(graine: int) -> void:
 	if Souffle.trop():
 		await Souffle.pause()
 	atlas = Atlas.new(self)
-	champs = Champs.new()
-	champs.preparer(self)
-	add_child(champs)
 	enceinte = Enceinte.new()
 	enceinte.configurer(self)
 	add_child(enceinte)
+	canaux = Canaux.new()
+	canaux.configurer(self)
+	add_child(canaux)
+	champs = Champs.new()
+	champs.preparer(self)
+	add_child(champs)
 	# traces au ras du sol (souches, cendres, éboulis, pas, flaques) : sous les objets
 	traces = preload("res://scenes/traces.tscn").instantiate()
 	traces.monde = self
@@ -766,7 +770,9 @@ func _teinter(o: Node) -> void:
 	if cycle == null or o.def.has("comportement") or o.def.has("aquatique") or o.sprite == null:
 		return
 	var toits: Array = Donnees.saisons.get("neige", {}).get("toits", [])
-	o.material = cycle.materiau_toit() if str(o.def.get("categorie", "")) in toits or o.def["id"] in toits else cycle.materiau_saison
+	var toit: bool = (str(o.def.get("categorie", "")) in toits or o.def["id"] in toits) \
+		and not Enceinte.famille(str(o.def.get("cloture", {}).get("famille", ""))).get("au_sol", false)      # un canal est au ras du sol
+	o.material = cycle.materiau_toit() if toit else cycle.materiau_saison
 	o.sprite.use_parent_material = true
 
 
@@ -1939,12 +1945,18 @@ func est_protege(p: Vector2) -> bool:
 	return enceinte.protege(p) or repoussoir_proche(p).x != INF
 
 
+## Qui tient cette famille de clôtures : les murs, ou ce qui est couché au sol.
+func clotures(famille: String) -> Enceinte:
+	return canaux if Enceinte.famille(famille).get("au_sol", false) else enceinte
+
+
 func placer_objet(id: String, p: Vector2) -> Node:
 	var o := _creer(id, "", p)
 	places.append(o)
 	if o.rayon_solide > 0.0:
 		_poses_solides.append(o)
 	enceinte.a_refaire()
+	canaux.a_refaire()
 	_sentiers_a_refaire()
 	return o
 
@@ -1989,6 +2001,7 @@ func enlever(o: Node) -> void:
 		maj_ponts()
 	_poses_solides.erase(o)
 	enceinte.a_refaire()
+	canaux.a_refaire()
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
 		e["solides"].erase(o)
@@ -2452,7 +2465,7 @@ func vers_dict() -> Dictionary:
 			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
 	return {"etats": etats, "retires": retires.keys(), "nus": _nus_en_liste(), "places": p, "traces": traces.vers_liste(), "repousse": repousse.vers_dict(),
 		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "interieurs": gen.interieurs, "depart": [gen.depart.x, gen.depart.y],
-		"vivant": vivant.vers_dict() if vivant != null else {}, "champs": champs.vers_dict(), "maraude": maraude.vers_dict() if maraude != null else {}}
+		"vivant": vivant.vers_dict() if vivant != null else {}, "maraude": maraude.vers_dict() if maraude != null else {}, "champs": champs.vers_dict()}
 
 
 func depuis_dict(d: Dictionary) -> void:

@@ -133,6 +133,7 @@
       },
       "portee_action_px": 6,
       "camp": {
+        "eau_courante": {"duree": 0.7, "note": "Le tanneur trempe et rince ses peaux : avec un canal à côté, il va plus vite."},
         "tache": "artisan",
         "transformations": [
           {
@@ -660,6 +661,7 @@
       },
       "portee_action_px": 6,
       "camp": {
+        "eau_courante": {"duree": 0.7, "note": "L'argile se mouille et se pétrit : avec un canal à côté, le potier va plus vite."},
         "tache": "artisan",
         "transformations": [
           {

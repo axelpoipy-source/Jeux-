@@ -24,7 +24,9 @@ var _ages: Dictionary = {}            # case -> âge dessiné
 var _dites: Dictionary = {}           # hôte : cases que les invités n'ont pas encore apprises
 var _attente: Dictionary = {}         # invité : cases dont le geste est fait, l'hôte n'a pas encore répondu
 var _anciens: Array = []              # ce que rendent les anciens champs qui n'étaient pas finis
+var _humides: Dictionary = {}         # cases qu'un canal arrose (scripts/canaux.gd)
 var _sol: TileMapLayer
+var _mouille: TileMapLayer            # la même terre, foncée par l'eau
 var _plan: TileMapLayer               # la terre qu'on va bêcher, en transparence
 var _t := 0.0
 
@@ -41,6 +43,8 @@ func preparer(k: Node) -> void:
 	carte = k
 	name = "Champs"
 	_sol = _calque(-10)
+	_mouille = _calque(-10)
+	_mouille.modulate = Color(str(conf()["arrosage"]["teinte"]))
 	_plan = _calque(-9)
 	_plan.modulate.a = float(conf()["apercu_opacite"])
 
@@ -59,6 +63,7 @@ func _calque(z: int) -> TileMapLayer:
 
 func brancher_cycle(c: Node) -> void:
 	_sol.material = c.materiau_saison
+	_mouille.material = c.materiau_saison
 	for r in _rangs.values():
 		r.material = c.materiau_saison
 
@@ -102,9 +107,33 @@ func part(c: Vector2i) -> float:
 	var e: Dictionary = cases[c]
 	var h := float(hash([Etat.graine, "pousse", c]) % 1000) / 999.0 * 2.0 - 1.0
 	var duree := float(conf()["pousse_jours"]) * float(Donnees.population["tribu"]["duree_jour_s"]) * (1.0 + h * float(conf()["ecart_pousse"]))
+	if arrosee(c):
+		duree *= float(conf()["arrosage"]["pousse"])
 	if Etat.creatif:
 		return (Etat.temps_jeu - float(e["t"])) / (float(conf()["pousse_creatif"]) * (1.0 + h * float(conf()["ecart_pousse"])))
 	return (pousse_a(Etat.temps_jeu) - pousse_a(float(e["t"]))) / duree
+
+
+## Un canal passe-t-il tout près de cette case ?
+func arrosee(c: Vector2i) -> bool:
+	return _humides.has(c)
+
+
+## Un canal s'est rempli, vidé ou allongé : on refait le compte de ce qu'il arrose.
+func eau_a_change() -> void:
+	for c in cases:
+		_mouiller(c)
+
+
+func _mouiller(c: Vector2i) -> void:
+	var oui: bool = cases.has(c) and carte.canaux != null and carte.canaux.arrose(centre(c))
+	if oui == _humides.has(c):
+		return
+	if oui:
+		_humides[c] = true
+	else:
+		_humides.erase(c)
+	_peindre(_mouille, _humides, c)
 
 
 ## L'âge qui se voit : rang dans « ages », leur nombre pour du chaume, -1 pour une terre nue.
@@ -211,6 +240,7 @@ func _change(c: Vector2i) -> void:
 	_dites[c] = true
 	_attente.erase(c)
 	_peindre(_sol, cases, c)
+	_mouiller(c)
 	_age_change(c)
 	# le bord d'un rang dépend de ses voisines
 	for d in COTES:
@@ -315,16 +345,16 @@ func semer(c: Vector2i, meneur := true) -> void:
 
 
 # ------------------------------------------------------------------ moissonner
-static func rendement() -> int:
+static func rendement(arrose := false) -> int:
 	var n := int(conf()["rendement"])
 	for s in conf()["rendement_selon_savoirs"]:
 		if Technologies.etat(s) == Technologies.MAITRISEE:
 			n = maxi(n, int(conf()["rendement_selon_savoirs"][s]))
-	return n
+	return n + (int(conf()["arrosage"]["grains"]) if arrose else 0)
 
 
 func gain(c: Vector2i) -> Dictionary:
-	return {str(culture(str(cases[c]["c"]))["recolte"]): rendement()} if mure(c) else {}
+	return {str(culture(str(cases[c]["c"]))["recolte"]): rendement(arrosee(c))} if mure(c) else {}
 
 
 func moissonner(c: Vector2i) -> void:

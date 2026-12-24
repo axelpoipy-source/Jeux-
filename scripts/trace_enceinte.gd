@@ -48,7 +48,34 @@ func _bord() -> Array:
 
 
 func enceinte() -> Enceinte:
-	return hud.partie.monde.enceinte
+	return hud.partie.monde.clotures(famille)
+
+
+## Un canal : couché au sol, sans porte, il n'enferme rien ; ce qui compte, c'est l'eau qui y court.
+func _au_sol() -> bool:
+	return Enceinte.famille(famille).get("au_sol", false)
+
+
+## L'eau du tracé, comme si tout était déjà bâti : {"coule", "prises"}.
+var _eau: Dictionary = {}
+var _arrosees := 0
+
+
+func _suivre_l_eau() -> void:
+	var en: Canaux = enceinte()
+	en.a_jour()
+	var cases := neuf.duplicate()
+	cases.merge(en.murs)
+	cases.merge(en.plans)
+	_eau = en.courant(cases)
+	_etat = ""
+	if not neuf.is_empty():
+		_etat = "coule" if neuf.keys().all(func(k): return _eau["coule"].has(k)) else "sec"
+	_arrosees = 0
+	var champs: Champs = hud.partie.monde.champs
+	for c in champs.cases:
+		if en.arrose(champs.centre(c), _eau["coule"]):
+			_arrosees += 1
 
 
 func configurer(h: CanvasLayer) -> void:
@@ -317,6 +344,8 @@ func _toucher(p: Vector2) -> void:
 	elif k == Vector2i.MAX:
 		_trait = []
 		_ajouter(Enceinte.case_de(p))
+	elif _au_sol():
+		pass
 	elif _porte(k):
 		_remettre(k, "section")
 	elif Enceinte.droite(k, existe) == "":
@@ -343,7 +372,9 @@ func _changer() -> void:
 		return
 	_calque.queue_redraw()
 	_etat = ""
-	if not neuf.is_empty() or not enceinte().murs.is_empty() or not enceinte().plans.is_empty():
+	if _au_sol():
+		_suivre_l_eau()
+	elif not neuf.is_empty() or not enceinte().murs.is_empty() or not enceinte().plans.is_empty():
 		var bord := _bord()
 		_etat = "ouverte" if bord.is_empty() else "fermee" if bord.any(_porte) else "sans_porte"
 	for e in _prix.get_children():
@@ -367,6 +398,8 @@ func prix() -> Dictionary:
 
 ## Un tour qu'on vient de fermer à la main reçoit sa porte : on ne s'enferme jamais.
 func _donner_une_porte() -> void:
+	if _au_sol():
+		return
 	var bord := _bord()
 	if bord.is_empty() or bord.any(_porte):
 		return
@@ -487,6 +520,8 @@ func _process(delta: float) -> void:
 
 func _placer() -> void:
 	var t := textes()
+	if _etat == "coule" and _arrosees > 0:
+		t["coule"] = str(t["coule_champs"]) % _arrosees
 	if _etat == "fermee" and _enclos():
 		t["fermee"] = str(t["fermee"]) % _betes
 	_mot.text = str(t["aide_gomme"]) if gomme else str(t[_etat]) if _etat != "" and not _propose and not _tenu else str(t["aide"])
@@ -507,10 +542,30 @@ func _dessiner() -> void:
 	var e: Transform2D = Transform2D.IDENTITY
 	for k in _refus:
 		_calque.draw_rect(e * Rect2(Enceinte.centre_de(k) - Vector2(9, 9), Vector2(18, 18)), Color(Donnees.couleur("ocre_rouge_4"), 0.4))
+	if _au_sol():
+		_dessiner_arrosage()
 	var liste := neuf.keys()
 	liste.sort_custom(func(a, b): return a.y < b.y or a.y == b.y and a.x < b.x)
 	for k in liste:
+		if _au_sol():
+			_dessiner_canal(k)
+			continue
 		var porte: bool = neuf[k] == "porte"
 		var bras: Array = enceinte().liens(k, existe).filter(func(d): return not _porte(k + d) if existe(k + d) else true)
 		for im in Enceinte.images(famille, porte, bras, Enceinte.axe_pour(k, existe), false, 0, false):
 			_calque.draw_texture(im[0]["texture"], Enceinte.centre_de(k) + im[1] - im[0]["pied"], Color(1, 1, 1, 0.78) if not porte else Color(1.15, 1.1, 1.0, 0.95))
+
+
+func _dessiner_canal(k: Vector2i) -> void:
+	var plein: bool = _eau.get("coule", {}).has(k)
+	var teinte := Color(1, 1, 1, 0.85) if plein else Color(1, 1, 1, 0.6)
+	for v in Canaux.vues(k, enceinte().liens(k, existe), plein, _eau.get("prises", {}).get(k, Vector2i.ZERO), 0):
+		_calque.draw_texture(v[0], Enceinte.centre_de(k) + v[1], teinte)
+
+
+## Ce que l'eau du tracé atteindrait : le champ en bleu, d'une seule nappe (jamais de quadrillage).
+func _dessiner_arrosage() -> void:
+	var champs: Champs = hud.partie.monde.champs
+	for c in champs.cases:
+		if enceinte().arrose(champs.centre(c), _eau.get("coule", {})):
+			_calque.draw_rect(champs.rect(c), Color(Donnees.couleur("eau_2"), 0.4))

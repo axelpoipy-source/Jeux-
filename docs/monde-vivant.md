@@ -18,7 +18,7 @@ débloque la hache en bronze, les autres villes ont des ouvriers avec des haches
   (test). Chez chaque voisin il arrive après un délai propre (0,4 à 3,5 jours, tiré de la graine) ;
   un voisin né tard rattrape son retard palier après palier. Un palier ajoute ou remplace des
   bâtiments (abris → tentes → maisons de torchis → maisons de briques), des habitants, change l'outil des ouvriers, ouvre les routes
-  ou les marchands. Les grands paliers (agora, thermes, aqueduc…) ne vont qu'aux établissements
+  ou les marchands. Les grands paliers (agora, thermes, fontaine…) ne vont qu'aux établissements
   importants (`importance_min`).
 - **Stades** : campement, hameau, village, ville (selon le nombre de bâtiments) ; le joueur est
   averti quand il en découvre un ou le revoit grandi.

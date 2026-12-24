@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djkbqibkacp3f"
-path="res://.godot/imported/aqueduc.png-7629c61b60a88ecd410c362cf0c90691.ctex"
+uid="uid://bmj5qayjp6skg"
+path="res://.godot/imported/fontaine.png-fb2bebfe0fee284b1c21c40751f61c07.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/antiquite/aqueduc.png"
-dest_files=["res://.godot/imported/aqueduc.png-7629c61b60a88ecd410c362cf0c90691.ctex"]
+source_file="res://assets/sprites/antiquite/fontaine.png"
+dest_files=["res://.godot/imported/fontaine.png-fb2bebfe0fee284b1c21c40751f61c07.ctex"]
 
 [params]
 
