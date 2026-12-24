@@ -51,7 +51,7 @@ métallique même en demandant du silex.
 - Nature : `biblio_pro.py` (plan des lots par taille, `item_descriptions` par espèce et variante) puis
   `cueilli_pixen.py` (baies et fruitiers sans fruits) et `biblio_pixellab.py` ; `outils/bibliotheque.py` prend
   tout fichier `bibliotheque/<cat>/<id>_pl_3q.png` et ajoute en nouveaux éléments les variantes en plus.
-- Faune : `faune_pl.py` (gabarits dog/horse/bear/lion) puis `integrer_faune.py` (`sprites/<bête>_pl.png`).
+- Faune : `faune_pl.py` (gabarits dog/horse/bear/lion) puis `integrer_faune.py` (`sprites/<bête>_pl.png`), puis `outils/betes_retouche.py` (aurochs, biche) et `outils/betes_relief.py` (lion).
 - Couleurs : `palette_pl.py` calcule la famille PixelLab (`data/palettes/prehistoire_pixellab.json`,
   90 teintes tirées des dessins bruts, aucune proche de l'orange du feu) ; `quantifier()` ramène un dessin
   aux couleurs permises et `declarer()` inscrit l'asset dans la liste de ceux qui peuvent l'employer

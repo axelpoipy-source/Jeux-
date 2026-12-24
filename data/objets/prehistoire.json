@@ -5,7 +5,7 @@
       "nom": "silex",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/pl/silex_sol_pl_1.png",
+        "feuille": "sprites/pl/silex_sol_1.png",
         "cadre": [
           16,
           16
@@ -18,10 +18,12 @@
           }
         },
         "variantes": [
-          "sprites/pl/silex_sol_pl_1.png",
-          "sprites/pl/silex_sol_pl_2.png",
-          "sprites/pl/silex_sol_pl_3.png",
-          "sprites/pl/silex_sol_pl_4.png"
+          "sprites/pl/silex_sol_1.png",
+          "sprites/pl/silex_sol_2.png",
+          "sprites/pl/silex_sol_3.png",
+          "sprites/pl/silex_sol_4.png",
+          "sprites/pl/silex_sol_5.png",
+          "sprites/pl/silex_sol_6.png"
         ]
       },
       "action": "ramasser",
@@ -302,7 +304,7 @@
       "nom": "aurochs",
       "plan": "jeu",
       "sprite": {
-        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "_doc": "Bête PixelLab retouchée (outils/betes_retouche.py), profil vers l'est.",
         "feuille": "sprites/aurochs_pl.png",
         "cadre": [
           66,
@@ -536,7 +538,7 @@
       "nom": "biche",
       "plan": "jeu",
       "sprite": {
-        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "_doc": "Bête PixelLab retouchée (outils/betes_retouche.py), profil vers l'est.",
         "feuille": "sprites/biche_pl.png",
         "cadre": [
           44,
@@ -2333,10 +2335,10 @@
       "plan": "jeu",
       "categorie": "carcasse",
       "sprite": {
-        "feuille": "sprites/pl/carcasse_aurochs_pl_1.png",
+        "feuille": "sprites/pl/carcasse_aurochs_1.png",
         "cadre": [
-          40,
-          34
+          44,
+          24
         ],
         "animations": {
           "statique": {
@@ -2346,8 +2348,11 @@
           }
         },
         "variantes": [
-          "sprites/pl/carcasse_aurochs_pl_1.png",
-          "sprites/pl/carcasse_aurochs_pl_2.png"
+          "sprites/pl/carcasse_aurochs_1.png",
+          "sprites/pl/carcasse_aurochs_2.png",
+          "sprites/pl/carcasse_aurochs_3.png",
+          "sprites/pl/carcasse_aurochs_4.png",
+          "sprites/pl/carcasse_aurochs_5.png"
         ]
       },
       "action": "ramasser",
@@ -2360,7 +2365,8 @@
       "epuisement": {
         "apres_usages": 1
       },
-      "note": "Carcasse d'une bête morte depuis longtemps (demande d'Axel du 18/12 : les os au sol sont des carcasses). On en récupère les os (et le bois du cerf)."
+      "note": "Carcasse d'une bête morte depuis longtemps (demande d'Axel du 18/12 : les os au sol sont des carcasses). On en récupère les os (et le bois du cerf).",
+      "sans_ombre": true
     },
     {
       "id": "carcasse_cerf",
@@ -2368,10 +2374,10 @@
       "plan": "jeu",
       "categorie": "carcasse",
       "sprite": {
-        "feuille": "sprites/pl/carcasse_cerf_pl_1.png",
+        "feuille": "sprites/pl/carcasse_cerf_1.png",
         "cadre": [
-          40,
-          36
+          32,
+          20
         ],
         "animations": {
           "statique": {
@@ -2381,8 +2387,11 @@
           }
         },
         "variantes": [
-          "sprites/pl/carcasse_cerf_pl_1.png",
-          "sprites/pl/carcasse_cerf_pl_2.png"
+          "sprites/pl/carcasse_cerf_1.png",
+          "sprites/pl/carcasse_cerf_2.png",
+          "sprites/pl/carcasse_cerf_3.png",
+          "sprites/pl/carcasse_cerf_4.png",
+          "sprites/pl/carcasse_cerf_5.png"
         ]
       },
       "action": "ramasser",
@@ -2396,7 +2405,8 @@
       "epuisement": {
         "apres_usages": 1
       },
-      "note": "Carcasse d'une bête morte depuis longtemps (demande d'Axel du 18/12 : les os au sol sont des carcasses). On en récupère les os (et le bois du cerf)."
+      "note": "Carcasse d'une bête morte depuis longtemps (demande d'Axel du 18/12 : les os au sol sont des carcasses). On en récupère les os (et le bois du cerf).",
+      "sans_ombre": true
     },
     {
       "id": "carcasse_cheval",
@@ -2404,10 +2414,10 @@
       "plan": "jeu",
       "categorie": "carcasse",
       "sprite": {
-        "feuille": "sprites/pl/carcasse_cheval_pl_1.png",
+        "feuille": "sprites/pl/carcasse_cheval_1.png",
         "cadre": [
           40,
-          32
+          18
         ],
         "animations": {
           "statique": {
@@ -2417,8 +2427,11 @@
           }
         },
         "variantes": [
-          "sprites/pl/carcasse_cheval_pl_1.png",
-          "sprites/pl/carcasse_cheval_pl_2.png"
+          "sprites/pl/carcasse_cheval_1.png",
+          "sprites/pl/carcasse_cheval_2.png",
+          "sprites/pl/carcasse_cheval_3.png",
+          "sprites/pl/carcasse_cheval_4.png",
+          "sprites/pl/carcasse_cheval_5.png"
         ]
       },
       "action": "ramasser",
@@ -2431,7 +2444,8 @@
       "epuisement": {
         "apres_usages": 1
       },
-      "note": "Carcasse d'une bête morte depuis longtemps (demande d'Axel du 18/12 : les os au sol sont des carcasses). On en récupère les os (et le bois du cerf)."
+      "note": "Carcasse d'une bête morte depuis longtemps (demande d'Axel du 18/12 : les os au sol sont des carcasses). On en récupère les os (et le bois du cerf).",
+      "sans_ombre": true
     },
     {
       "id": "cadrage_herbes",
@@ -3260,11 +3274,11 @@
       "nom": "lion des cavernes",
       "plan": "jeu",
       "sprite": {
-        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "_doc": "Bête modelée en volume (outils/betes_relief.py), profil vers l'est.",
         "feuille": "sprites/lion_cavernes_pl.png",
         "cadre": [
-          38,
-          38
+          56,
+          36
         ],
         "animations": {
           "idle": {
@@ -3274,12 +3288,12 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 9,
+            "frames": 8,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 9,
+            "frames": 8,
             "fps": 14
           }
         },
@@ -3294,12 +3308,12 @@
               },
               "marche": {
                 "ligne": 1,
-                "frames": 9,
+                "frames": 8,
                 "fps": 10
               },
               "fuite": {
                 "ligne": 2,
-                "frames": 9,
+                "frames": 8,
                 "fps": 14
               }
             }
@@ -3314,12 +3328,12 @@
               },
               "marche": {
                 "ligne": 1,
-                "frames": 9,
+                "frames": 8,
                 "fps": 10
               },
               "fuite": {
                 "ligne": 2,
-                "frames": 9,
+                "frames": 8,
                 "fps": 14
               }
             }

@@ -1294,14 +1294,14 @@
       "sprite": {
         "feuille": "sprites/antiquite/moulin_eau.png",
         "cadre": [
-          56,
-          48
+          104,
+          96
         ],
         "animations": {
           "tourne": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 4
+            "frames": 8,
+            "fps": 8
           }
         }
       },
@@ -1334,14 +1334,14 @@
       "sprite": {
         "feuille": "sprites/antiquite/moulin_vent.png",
         "cadre": [
-          56,
-          64
+          102,
+          110
         ],
         "animations": {
           "tourne": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 6
           }
         }
       },

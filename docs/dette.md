@@ -452,3 +452,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un arbre revient adulte, sans passer par la jeune pousse (aucun dessin de jeune plant).
 - Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
 - Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
+
+## Bêtes, os, silex, embarcations et moulins redessinés (24/12)
+
+- Faits sans PixelLab (crédit à zéro). Aurochs et biche : dessins PixelLab retouchés au pixel (`outils/betes_retouche.py`). Lion des cavernes, carcasses, silex, moulins et embarcations : modelés en volume (`outils/relief.py`). Le lion est un peu plus lisse que les bêtes PixelLab : à reprendre quand le crédit revient.
+- `outils/pixellab/integrer_faune.py` réécrit toutes les bêtes : après lui, relancer `outils/betes_retouche.py` et `outils/betes_relief.py`, sinon le gaur, les bois de la biche et la crinière reviennent.
+- L'embarcation est toujours vue de profil, même quand on monte ou descend ; seul le sillage suit la vraie direction. La voile se gonfle toujours vers l'avant, sans tenir compte du vent.
+- Le barreur garde l'image de repos du rameur, la pagaie en main : pas de geste propre à la barre.
+- Un morceau de carte sur trois porte des ossements, un tas au plus (`data/carte/generation.json` « rares ») : ils sont plus rares aussi dans les parties déjà commencées.

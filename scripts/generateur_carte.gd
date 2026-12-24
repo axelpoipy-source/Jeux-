@@ -750,6 +750,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						break
 	_betes_posees.clear()
 	await _ordonner_plans(cx, cy, i0, j0, cote, eau, biomes, res)
+	_espacer(cx, cy, res)
 	_feuilles_au_pied(cx, cy, i0, j0, cote, eau, res)
 	for g in conf.get("rencontres", {}).get("groupes", []):
 		if Souffle.trop():
@@ -777,6 +778,23 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 		await _chercher_morceau_de_biome(conf["tanieres"], floori(float(cx) / nt), floori(float(cy) / nt))
 	_tanieres(cx, cy, i0, j0, cote, eau, biomes, res)
 	return res
+
+
+## Ce qui doit rester rare (generation.json « rares » : les ossements, critique du 24/12) : un morceau de
+## carte sur « un_morceau_sur » en porte, un seul au plus. Retiré après coup : rien d'autre ne bouge.
+func _espacer(cx: int, cy: int, res: Array) -> void:
+	for cat in conf.get("rares", {}):
+		var r = conf["rares"][cat]
+		if not r is Dictionary:
+			continue
+		var reste := 1 if posmod(hash([graine, "rare", cat, cx, cy]), int(r.get("un_morceau_sur", 1))) == 0 else 0
+		for k in range(res.size() - 1, -1, -1):
+			if Donnees.objets.get(res[k]["id"], {}).get("categorie", "") != cat:
+				continue
+			if reste > 0:
+				reste -= 1
+			else:
+				res.remove_at(k)
 
 
 # ------------------------------------------------------------------ premier et second plan

@@ -1067,96 +1067,6 @@ def _roue_aubes(t, cx, cy, r, angle):
     t.peindre(AA.ellipse(t, cx, cy, 2, 2), "terre_1")
 
 
-def moulin_eau():
-    """Moulin à eau : maison de pierre au toit de tuiles, roue à aubes en bois sur le bief (4 images,
-    la roue tourne), l'eau tombe de la goulotte en écume."""
-    W, H = 56, 48
-    images = []
-    for f in range(4):
-        t = AA.Toile(W * 2, H * 2, 2)
-        y, x = AA.coords(t)
-        murs = AA.poly(t, [(4, 18), (36, 18), (36, 44), (4, 44)])
-        AA.modele(t, murs, CALCAIRE, 51, .1, relief=.5)
-        assise = np.floor(y / 3.0).astype(int)
-        t.peindre(murs & ((np.abs(y - assise * 3.0) < .35) | (np.abs((x + (assise % 2) * 2.5) % 5) < .4)), "gris_3")
-        toit = AA.poly(t, [(1, 19), (20, 6), (39, 19)])
-        AA.modele(t, toit, TERRE_CUITE, 52, .05, relief=.6)
-        t.peindre(toit & ((np.floor(x * 1.3) % 3) == 0) & (y > 8), "terre_1")
-        t.peindre(AA.poly(t, [(9, 32), (16, 32), (16, 44), (9, 44)]), "nuit_1")
-        t.peindre(AA.poly(t, [(10, 33), (15, 33), (15, 44), (10, 44)]), "terre_2")
-        t.peindre(AA.poly(t, [(23, 25), (29, 25), (29, 31), (23, 31)]), "nuit_2")
-        # bief et goulotte
-        bief = AA.poly(t, [(34, 40), (56, 40), (56, 48), (34, 48)])
-        t.peindre(bief, "eau_1")
-        t.peindre(bief & (hache(t.h, t.w, 53 + f) < .08), "ciel_4")
-        t.peindre(AA.poly(t, [(36, 12), (56, 12), (56, 15), (36, 15)]), "terre_2")
-        chute = AA.poly(t, [(36, 15), (39, 15), (39, 40), (36, 40)])
-        t.peindre(chute, "eau_2")
-        t.peindre(chute & ((np.floor(y * 1.4) + f) % 3 == 0), "ciel_4")
-        _roue_aubes(t, 46, 30, 11, f * math.pi / 16)
-        ecume = AA.ellipse(t, 44, 41, 8, 1.6)
-        t.peindre(ecume & (hache(t.h, t.w, 60 + f) < .5), "ciel_4")
-        AA.finir(t, contour="nuit_1", ombre=False)
-        images.append(t.image())
-    feuille = Image.new("RGBA", (W * 2 * 4, H * 2))
-    for i, im in enumerate(images):
-        feuille.paste(im, (i * W * 2, 0))
-    AB.ecrire(feuille, "sprites/antiquite/moulin_eau.png")
-
-
-def moulin_vent():
-    """Moulin à vent sur pivot (XIIe siècle) : cage de planches au toit pentu, poteau et tréteau,
-    quatre ailes à claire-voie tendues de toile (4 images, les ailes tournent)."""
-    W, H = 56, 64
-    images = []
-    for f in range(4):
-        t = AA.Toile(W * 2, H * 2, 2)
-        y, x = AA.coords(t)
-        for (a, b) in (((16, 62), (28, 46)), ((40, 62), (28, 46)), ((28, 62), (28, 44))):
-            AA.modele(t, AA.trait(t, [a, b], 1.6), AA.BOIS, 54, .04)
-        cage = AA.poly(t, [(18, 24), (38, 24), (38, 46), (18, 46)])
-        AA.modele(t, cage, AA.BOIS, 55, .06, relief=.5)
-        t.peindre(cage & (np.floor(x) % 3 == 0), "terre_1")                    # planches
-        toit = AA.poly(t, [(16, 25), (28, 14), (40, 25)])
-        AA.modele(t, toit, ["brun_1", "terre_1", "terre_2"], 56, .05)
-        t.peindre(AA.poly(t, [(25, 36), (31, 36), (31, 46), (25, 46)]), "nuit_1")
-        t.peindre(AA.trait(t, [(28, 46), (34, 56)], 1), "terre_3")            # échelle / queue
-        cx, cy = 28, 26
-        ang = f * math.pi / 8
-        for k in range(4):
-            a = ang + k * math.pi / 2
-            ux, uy = math.cos(a), math.sin(a)
-            vx, vy = -uy, ux
-            bout = (cx + ux * 25, cy + uy * 25)
-            t.peindre(AA.trait(t, [(cx, cy), bout], 1.2), "terre_1")
-            toile = AA.poly(t, [(cx + ux * 6, cy + uy * 6), (cx + ux * 24, cy + uy * 24),
-                                (cx + ux * 24 + vx * 6, cy + uy * 24 + vy * 6), (cx + ux * 6 + vx * 6, cy + uy * 6 + vy * 6)])
-            t.peindre(toile, "lin_3")
-            t.peindre(toile & (hache(t.h, t.w, 57 + k) < .2), "lin_2")
-            for j in range(1, 5):
-                q = 6 + j * 3.6
-                t.peindre(AA.trait(t, [(cx + ux * q, cy + uy * q), (cx + ux * q + vx * 6, cy + uy * q + vy * 6)], 1), "terre_2")
-        t.peindre(AA.ellipse(t, cx, cy, 1.8, 1.8), "gris_2")
-        AA.finir(t, contour="nuit_1", ombre=False)
-        images.append(t.image())
-    feuille = Image.new("RGBA", (W * 2 * 4, H * 2))
-    for i, im in enumerate(images):
-        feuille.paste(im, (i * W * 2, 0))
-    AB.ecrire(feuille, "sprites/antiquite/moulin_vent.png")
-
-
-# Âges intermédiaires (imprimerie) : chêne sombre, ferrures de fer, parchemin, enluminures
-MEDIEVAL = {"guede_1": "brun_1", "guede_2": "terre_1", "guede_3": "terre_2",
-            "bronze_1": "gris_1", "bronze_2": "gris_2", "bronze_3": "gris_3", "bronze_4": "gris_4", "bronze_5": "gris_5",
-            "patine_1": "garance_1", "patine_2": "garance_2"}
-ENLUMINURE = {"guede_1": "brun_1", "guede_2": "garance_1", "guede_3": "garance_2", "patine_1": "guede_2", "patine_2": "guede_3"}
-HABILLAGE_MEDIEVAL = {"fenetre_laine": "fenetre_chene", "bulle_laine": "bulle_chene", "bouton_bronze": "bouton_ferrure",
-                      "bouton_bronze_presse": "bouton_ferrure_presse", "laine": "chene", "atelier_lin": "atelier_parchemin",
-                      "arbre_lin": "arbre_parchemin", "cadre_bronze": "cadre_ferrure", "medaillon_bronze": "medaillon_enlumine",
-                      "motif_soleil": "motif_soleil", "sac_laine": "sac_chene", "case_bronze": "case_ferrure",
-                      "case_bronze_choisie": "case_ferrure_choisie", "frise_spirale": "frise_medieval", "cordon_laine": "cordon_chene"}
-
-
 def motif_rosace():
     """Rosace de cathédrale : cercles de pierre, huit pétales de vitrail (azur, vermillon, or)."""
     n = 96
@@ -1337,8 +1247,6 @@ def moyen_age():
     habillage_medieval()
     horloge()
     haut_fourneau()
-    moulin_eau()
-    moulin_vent()
 
 
 def classique():

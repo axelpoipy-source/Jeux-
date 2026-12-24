@@ -195,7 +195,7 @@ func _sprite(decl: Dictionary, ou: String) -> void:
 	var tex: Texture2D = load(chemin)
 	for nom in decl["animations"]:
 		var a: Dictionary = decl["animations"][nom]
-		var w := int(decl["cadre"][0]) * int(a["frames"])
+		var w := int(decl["cadre"][0]) * (int(a.get("debut", 0)) + int(a["frames"]))
 		var h := int(decl["cadre"][1]) * (int(a["ligne"]) + 1)
 		if w * 2 > tex.get_width() or h * 2 > tex.get_height():   # feuilles en résolution d'art (x2)
 			erreurs.append("%s : animation %s dépasse la feuille" % [ou, nom])
