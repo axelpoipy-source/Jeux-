@@ -2070,6 +2070,7 @@
   "ui/temps_orage.png",
   "ui/temps_pluie.png",
   "ui/vivres.png",
-  "sprites/outils_main/houe.png"
+  "sprites/outils_main/houe.png",
+  "sprites/interieurs/pendus/houe.png"
  ]
 }
