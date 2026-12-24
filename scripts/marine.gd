@@ -862,6 +862,7 @@ func apres_la_bataille(x: Dictionary, gagne: bool) -> void:
 	var rng: RandomNumberGenerator = cite.diplomatie._hasard(["naufrage", int(x["k"])])
 	if rng.randf() < float(conf()["guerre"]["coule"]):
 		var perdu := navire(int(x["navires"][-1]))
+		_sombrer(perdu)
 		x["navires"].pop_back()
 		_perdre(perdu)
 		cite.prevenir(str(conf()["guerre"]["coule_nous"]) % str(type(perdu["t"])["nom"]))
@@ -874,16 +875,57 @@ func apres_le_combat(a: Dictionary, gagne: bool) -> String:
 		if force_au_port() <= 0.0:
 			return ""
 		a["coule"] = 0
+		var ancre: Array = flotte._ancrages(a)
+		if not ancre.is_empty():
+			var leur := _selon(g["types"])
+			couler(str(leur["t"]), leur.get("canons", false), ancre[0][0], ancre[0][1], int(cite.diplomatie.voisin(a["v"]).get("blason", 0)))
 		return " " + str(g["coule_eux"])
 	var rng: RandomNumberGenerator = cite.diplomatie._hasard(["naufrage", "port", int(a["k"])])
 	var guerre := a_quai().filter(func(n): return _force_de(n) > 0.0)
+	if guerre.size() < 2:                     # pas de quoi se battre : ils s'en prennent à une barque
+		guerre = navires().filter(func(n): return fini(n) and type(n["t"])["genre"] == "peche")
 	if guerre.size() < 2 or rng.randf() >= float(g["coule"]):
 		return ""
 	var perdu: Dictionary = guerre[rng.randi_range(0, guerre.size() - 1)]
-	var m := mouillage(perdu)
-	a["epave"] = {"t": perdu["t"], "canons": perdu["canons"], "x": m[0].x, "y": m[0].y, "cap": m[1]}
+	_sombrer(perdu)
 	_perdre(perdu)
 	return " " + str(g["coule_nous"]) % str(type(perdu["t"])["nom"])
+
+
+## Le navire qui abordait nos marchands et s'est fait battre : nos canons ou nos soldats l'envoient par le fond.
+func apres_l_assaut(x: Dictionary, gagne: bool) -> void:
+	var v: Dictionary = flotte._pirate(x)
+	if gagne and not v.is_empty():
+		var leur := _selon(conf()["guerre"]["pirates"])
+		couler(str(leur["t"]), leur.get("canons", false), v["p"], v["cap"], -1)
+
+
+## L'un des nôtres coule là où il est ; à quai, il s'écarte d'abord du ponton.
+func _sombrer(n: Dictionary) -> void:
+	var v: Dictionary = flotte.ou("n:%d" % int(n["k"]))
+	if v.is_empty():
+		return
+	var large := Vector2.ZERO
+	var q := quai()
+	if v.get("quai", false) and not q.is_empty():
+		var cote: Vector2 = q["d"].orthogonal()
+		large = q["d"] * 60.0 + cote * signf(cote.dot(v["p"] - q["a"]) + 0.01) * 80.0
+		while large.length() > 1.0 and not navigable(cite.carte, v["p"] + large):
+			large *= 0.7
+	couler(str(n["t"]), n.get("canons", false), v["p"], v["cap"], 0, large)
+
+
+## Un navire de plus au fond : on le voit sombrer (scripts/naufrage.gd) ; large : où il dérive d'abord.
+func couler(t: String, arme: bool, p: Vector2, cap: float, blason: int, large := Vector2.ZERO) -> void:
+	var e := etat()
+	e["numero"] = int(e["numero"]) + 1
+	e["epaves"] = epaves() + [{"k": e["numero"], "t": t, "canons": arme, "x": p.x, "y": p.y, "cap": cap, "b": blason,
+		"dx": large.x, "dy": large.y, "a": Etat.temps_jeu}]
+
+
+## Ceux qui sombrent en ce moment.
+func epaves() -> Array:
+	return etat().get("epaves", []).filter(func(e): return Etat.temps_jeu - float(e["a"]) < Naufrage.duree())
 
 
 func _perdre(n: Dictionary) -> void:

@@ -27,7 +27,16 @@ Demande d'Axel (24/12) : de grands bateaux d'époque, de guerre ou de commerce, 
 
 - Les voisins bien disposés envoient leurs navires marchands, avec le navire de leur époque.
 - Des pirates peuvent arrêter nos marchands ; l'escorte et les canons les repoussent.
-- Un voisin hostile peut attaquer par la mer dès la trière. L'attaque suit les règles des dangers de la cité : annoncée, à la mesure de la cité, jamais mortelle, jamais en créatif. Nos navires au port la défendent. On peut perdre un navire de guerre, jamais le dernier.
+- Un voisin hostile peut attaquer par la mer dès la trière. L'attaque suit les règles des dangers de la cité : annoncée, à la mesure de la cité, jamais mortelle, jamais en créatif. Nos navires au port la défendent. On peut perdre un navire de guerre, jamais le dernier ; qui n'a pas de quoi se battre peut perdre une barque.
+
+## Les gens et les naufrages
+
+Axel, 24/12 : « Les personnes sur le bateau sont pas cohérentes avec ceux sur terre », « quand un bateau coule j'aimerais une animation par bateau, voir plusieurs », « on dirait que les bateaux flottent dans les airs ».
+
+- **À bord, ce sont les gens du jeu** : leurs feuilles, leur taille, leurs teintures, et l'habit de l'époque où l'on vit. L'équipage est une planche à part, posée sur le navire (`sprites/marine/equipages/`).
+- **Chaque navire a trois façons de couler** : par la proue, par la poupe, chaviré ou brisé en deux. Il dérive, tourne, puis sombre en neuf secondes. L'équipage saute et nage, l'eau bouillonne, des planches, des tonneaux et des pans de voile remontent. Ce qui a passé la surface se voit à travers l'eau.
+- **Qui coule** : un navire ennemi quand notre flotte gagne devant le port, l'un des nôtres dans une défaite, des pirates battus.
+- **Dans la fenêtre du port**, les navires sont vus d'en haut comme dans le jeu, la coque dans l'eau, avec écume et sillage ; jamais d'horizon derrière eux.
 
 ## Dans le code
 
@@ -36,6 +45,8 @@ Demande d'Axel (24/12) : de grands bateaux d'époque, de guerre ou de commerce, 
 - `scripts/fenetre_port.gd` : la fenêtre, faite des pièces de `scripts/fenetre_voisins.gd`.
 - `outils/assets_marine.py` : les navires modelés en volume et peints dans tous les caps, l'entrepôt, les tableaux de la fenêtre. Il écrit aussi `data/marine_planches.json`.
 
-Ajouter un navire : une ligne dans `data/marine.json` « navires », son modèle dans `NAVIRES` de l'outil, puis relancer l'outil. Aucun code de jeu.
+- `scripts/naufrage.gd` et `outils/assets_naufrages.py` : les naufrages. Les images viennent des mêmes modèles, vraiment basculés ; à relancer dès qu'un navire change (deux minutes). Réglages : `data/marine.json` « naufrage ».
 
-Vérifier : `tests/test_marine.gd` ; `tests/capture_marine.gd` (dossier, puis `tactile` pour le téléphone, `mer` pour les voyages et la bataille).
+Ajouter un navire : une ligne dans `data/marine.json` « navires », son modèle dans `NAVIRES` de l'outil, ses façons de couler dans `FACONS`, puis relancer les deux outils. Aucun code de jeu.
+
+Vérifier : `tests/test_marine.gd` ; `tests/capture_marine.gd` (dossier, puis `tactile` pour le téléphone, `mer` pour les voyages et la bataille) ; `tests/capture_naufrages.gd` (images ou film).

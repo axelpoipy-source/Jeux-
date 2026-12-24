@@ -47,6 +47,10 @@
     "alerte": "Des voiles ennemies à l'horizon ! Un voisin hostile vient par la mer.",
     "coule_eux": "Un de leurs navires coule devant le port.", "coule_nous": "Un de nos navires est perdu : %s."
   },
+  "naufrage": {
+    "note": "Un navire qui coule (scripts/naufrage.gd). derive_s : il tourne et s'écarte ; sombre_s : il s'enfonce, image par image (data/marine_naufrages.json) ; reste_s : les épaves et les nageurs restent encore. debris : tant de morceaux, plus un par tant d'unités de long. sous_l_eau : ce qu'on voit d'une pièce sous la surface.",
+    "derive_s": 2.6, "sombre_s": 9.0, "reste_s": 8.0, "debris": [5, 16], "sous_l_eau": 0.72
+  },
   "voir": {
     "titre": "Le port", "flotte": "Tes navires", "cale": "Mettre en chantier",
     "marins": "%d marins sur %d", "peche": "%d rations de poisson par jour", "par_jour": "%d / j",

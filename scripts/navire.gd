@@ -13,7 +13,7 @@ var cap := 0.0                     # l'angle de la proue à l'écran
 var avance := 0.0                  # à quelle vitesse il va (0 à 1) : sillage
 var fait := 1.0                    # part déjà bâtie
 var filets := false                # une barque qui pêche
-var coule := 0.0                   # 0 : à flot, 1 : sous l'eau
+var naufrage: Naufrage = null      # il coule : tout le reste est à lui
 var _d: Dictionary = {}
 var _phase := 0.0
 var _t := 0.0
@@ -35,15 +35,37 @@ func _choisir() -> void:
 	_d = Donnees.marine_planches["navires"][type + ("_canons" if canons else "")]
 
 
+## Il coule depuis tant de secondes : il tourne à la dérive, puis son naufrage prend sa place.
+func _sombrer(v: Dictionary, delta: float) -> void:
+	var s := float(v["coule"])
+	if naufrage == null:
+		canons = v.get("canons", false)
+		blason = int(v.get("blason", 0))
+		serree = true
+		_choisir()
+		naufrage = Naufrage.new()
+		add_child(naufrage)
+		naufrage.configurer(type, canons, int(v.get("graine", 1)), float(v["cap"]), v.get("eau", Callable()))
+	naufrage.montrer(s)
+	cap = naufrage.cap_a(s)
+	avance = 0.0
+	position = (v["p"] as Vector2).round()
+	_t += delta
+	_bordee = -1.0
+	queue_redraw()
+
+
 ## Ce qu'on doit voir maintenant (scripts/flotte.gd le redit à chaque image) ; d_un_coup : sans virer peu à peu.
 func montrer(v: Dictionary, delta: float, d_un_coup := false) -> void:
+	if v.has("coule"):
+		_sombrer(v, delta)
+		return
 	position = v["p"]
 	var veut := float(v["cap"])
 	cap = veut if d_un_coup or v.get("quai", false) and avance <= 0.0 else lerp_angle(cap, veut, minf(1.0, delta / VIRE * 2.0))
 	avance = move_toward(avance, 0.0 if v.get("quai", false) or v.get("peche", false) or v.get("arret", false) else 1.0, delta * 0.8)
 	filets = v.get("peche", false)
 	fait = float(v.get("fait", 1.0))
-	coule = float(v.get("coule", 0.0))
 	blason = int(v.get("blason", 0))
 	serree = v.get("quai", false) or v.get("arret", false) or v.get("pont", false) or v.get("peche", false)
 	z_index = Pont.Z - 1 if v.get("pont", false) else 0
@@ -60,7 +82,7 @@ func montrer(v: Dictionary, delta: float, d_un_coup := false) -> void:
 
 ## Une bordée du côté de but : canons si le navire en porte, une volée de flèches sinon.
 func tirer(but: Vector2) -> void:
-	if _bordee >= 0.0 or fait < 1.0 or coule > 0.0:
+	if _bordee >= 0.0 or fait < 1.0 or naufrage != null:
 		return
 	_feu = canons
 	_bordee = 0.0
@@ -90,11 +112,20 @@ func _region() -> Array:
 	var gauche := cos(a) < -0.001
 	if gauche:
 		a = wrapf(PI - a, -PI, PI)
-	return [caps[clampi(roundi((a + PI / 2.0) / PI * n), 0, n)], gauche, Donnees.texture(_d["planche" + suite])]
+	var i := clampi(roundi((a + PI / 2.0) / PI * n), 0, n)
+	var epoque := epoque_a_bord()
+	return [caps[i], gauche, Donnees.texture(_d["planche" + suite]),
+		Donnees.marine_planches["navires"][type]["gens" + suite][epoque][i], Donnees.texture("sprites/marine/equipages/%s%s_%s.png" % [type, suite, epoque])]
+
+
+## L'habit de l'équipage : celui que l'on porte à terre (scripts/tenues_epoque.gd).
+static func epoque_a_bord() -> String:
+	var e := TenuesEpoque.actuelle()
+	return e if e != "" else str(Donnees.marine_naufrages["epoques"][0])
 
 
 func _draw() -> void:
-	if _d.is_empty():
+	if _d.is_empty() or naufrage != null and naufrage.sombre() >= 0.0:
 		return
 	var t: Dictionary = Marine.type(type)
 	var v := Vector2.from_angle(cap)
@@ -102,15 +133,15 @@ func _draw() -> void:
 	var long := float(t["long_u"])
 	var large := float(t["large_u"])
 	var roulis := sin(_t * 1.3 + _phase) * (0.9 if long > 100.0 else 0.6)
-	if fait >= 1.0 and coule < 0.8:
+	if fait >= 1.0:
 		_sillage(plat, long, large)
 	# l'ombre de la coque sur l'eau
 	var o := PackedVector2Array()
 	for i in 20:
-		var q := Vector2.from_angle(TAU * i / 20.0) * Vector2(long * 0.48, large * 0.55) * (1.0 - coule * 0.7)
+		var q := Vector2.from_angle(TAU * i / 20.0) * Vector2(long * 0.45, large * 0.45)
 		var r := v * q.x + v.orthogonal() * q.y
-		o.append(Vector2(r.x + 2.0, r.y * 0.78 + 3.0))
-	draw_colored_polygon(o, _couleur("nuit_1", 0.26 * (1.0 - coule)))
+		o.append(Vector2(r.x + 1.0, r.y * 0.78 + 3.0))
+	draw_colored_polygon(o, _couleur("nuit_1", 0.26))
 	var reg := _region()
 	var l: Array = reg[0]
 	var e := float(Donnees.ECHELLE_ART)
@@ -122,51 +153,26 @@ func _draw() -> void:
 	var coin := Vector2(float(l[4]), float(l[5]) + cache) / e + Vector2(0, roundf(roulis * e) / e)
 	if reg[1]:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
-	if coule > 0.0:
-		_sombrer(reg[2], l, coin, e)
-	elif tranche.size.y > 0.0:
+	if tranche.size.y > 0.0:
 		draw_texture_rect_region(reg[2], Rect2(coin, tranche.size / e), Rect2(tranche.position / e, tranche.size / e))
+	if fait >= 1.0:                                    # l'équipage, habillé comme on l'est à terre à cette époque
+		var g: Array = reg[3]
+		draw_texture_rect_region(reg[4], Rect2(Vector2(float(g[4]), float(g[5]) + roundf(roulis * e)) / e, Vector2(g[2], g[3]) / e), Rect2(Vector2(g[0], g[1]) / e, Vector2(g[2], g[3]) / e))
 	draw_set_transform(Vector2.ZERO)
 	if fait < 1.0:
 		_etais(plat, long)
 	if filets:
 		_filet(plat)
-	if blason < 0 and coule < 0.4:                     # des pirates : une flamme noire en tête de mât
+	if blason < 0:                     # des pirates : une flamme noire en tête de mât
 		var tete := (Vector2(coin.x + float(l[2]) / e / 2.0, coin.y) * Vector2(-1.0 if reg[1] else 1.0, 1.0)).round()
 		draw_line(tete, tete + Vector2(0, -14), Donnees.couleur("terre_1"), 1.0)
 		for i in 7:
 			var y := roundf(sin(_t * 5.0 + i * 0.9) * i * 0.25)
 			draw_rect(Rect2(tete + Vector2(1 + i * 2, -14 + y + i * 0.5), Vector2(2, 8 - i)), Donnees.couleur("nuit_1"))
-	elif blason > 0 and coule < 0.4:                     # à qui il est
+	elif blason > 0:                     # à qui il est
 		var b := Donnees.texture("ui/voisins/blason_%d.png" % blason)
 		draw_texture_rect(b, Rect2((Vector2(coin.x + float(l[2]) / e / 2.0, coin.y - 18.0) * Vector2(-1.0 if reg[1] else 1.0, 1.0) - Vector2(9, 0)).round(), Vector2(18, 18)), false)
 	_tirs()
-
-
-## Il s'enfonce par un bout, l'autre se lève : l'eau le prend bande par bande, dans l'écume, et ses planches flottent.
-func _sombrer(image: Texture2D, l: Array, coin: Vector2, e: float) -> void:
-	var large := float(l[2])
-	var haut := float(l[3])
-	var bandes := int(large / 3.0)
-	var leve := coule * (1.0 - coule) * 4.0 * 9.0
-	for i in bandes:
-		var u := (i + 0.5) / bandes
-		var pris := clampf(coule * (1.5 - u * 0.5), 0.0, 1.0)
-		var reste := roundf(haut * (1.0 - pris))
-		if reste <= 0.0:
-			continue
-		var x0 := roundf(large * i / bandes)
-		var x1 := roundf(large * (i + 1) / bandes)
-		var ou := coin + Vector2(x0 / e, haut * pris / e * 0.75 - roundf(leve * (u - 0.4)))
-		draw_texture_rect_region(image, Rect2(ou, Vector2(x1 - x0, reste) / e), Rect2((float(l[0]) + x0) / e, float(l[1]) / e, (x1 - x0) / e, reste / e), Color(1, 1, 1, clampf((1.0 - coule) * 4.0, 0.0, 1.0)))
-	for i in 34:
-		var h := hash([i, type])
-		var a := TAU * i / 34.0 + _t * 0.1
-		var r := Vector2(cos(a) * large / e * 0.46, sin(a) * large / e * 0.2) * (0.75 + 0.35 * fposmod(_t * 0.4 + (h % 100) / 100.0, 1.0))
-		draw_circle(r.round(), 1.0 + (h % 3) * 0.6, _couleur("ciel_4", 0.55 * sin(PI * clampf(coule * 1.1, 0.0, 1.0))))
-		if i % 4 == 0 and coule > 0.35:
-			var p := (r * (0.4 + 0.5 * coule) + Vector2(0, sin(_t * 1.5 + i))).round()
-			draw_line(p, p + Vector2.from_angle(h % 7) * 7.0, _couleur("terre_3", minf(1.0, (1.0 - coule) * 6.0)), 2.0)
 
 
 ## L'eau ouverte par la proue, et la trace qui s'efface derrière.

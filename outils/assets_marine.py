@@ -9,6 +9,7 @@ le crédit revient.
 
 Usage : python3 outils/assets_marine.py [apercu]   puis assets_chantiers.py et emprises.py.
 """
+import functools
 import json
 import math
 import os
@@ -24,6 +25,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(RACINE, "assets")
 E = 2                    # Donnees.ECHELLE_ART
 KY, KZ = 0.78, 0.80      # ce que la vue garde de la profondeur et de la hauteur
+ARMES = 20               # ce que les gens tiennent : part avec eux
 CAPS = 9                 # du nord au sud par l'est
 LUM = np.array([-0.45, -0.30, 0.84])
 
@@ -54,9 +56,9 @@ OCRE = gamme("bronze_2", "bronze_3", "bronze_3", "bronze_4", "bronze_5", "bronze
 BRONZE = gamme("bronze_1", "bronze_2", "bronze_3", "bronze_4", "bronze_5", "bronze_5")
 CORDE = gamme("terre_1", "terre_2", "terre_3", "terre_3", "terre_4", "terre_4")
 CANON = gamme("brun_1", "gris_1", "gris_1", "gris_2", "gris_3", "gris_5")
+CARENE = gamme("brun_1", "brun_2", "peau_1", "roux_2", "peau_2", "roux_4")
 NUIT = gamme("nuit_1", "nuit_1", "nuit_1", "nuit_1", "nuit_1", "nuit_1")
 TERRE_CUITE = gamme("peau_1", "peau_2", "peau_3", "peau_4", "peau_4", "peau_5")
-PEAU = gamme("peau_2", "peau_3", "peau_4", "peau_5", "peau_5", "peau_5")
 FILET = gamme("terre_1", "terre_2", "lin_1", "lin_1", "lin_2", "lin_2")
 ARGENT = gamme("lointain_1", "ciel_2", "gris_5", "neige_ombre", "neige_ombre", "neige_ombre")
 VERT = gamme("vegetation_1", "vegetation_1", "vegetation_2", "vegetation_2", "vegetation_3", "vegetation_3")
@@ -66,8 +68,11 @@ class Volume:
     """Des points colorés dans l'espace : x vers la proue, y vers bâbord, z vers le haut (unités du monde)."""
 
     def __init__(self):
-        self.p, self.n, self.g, self.d, self.o = [], [], [], [], []
+        self.p, self.n, self.g, self.d, self.o, self.k = [], [], [], [], [], []
         self.gammes = []
+        self.gens = []                 # ceux qui sont à bord : (x, y, z, qui, vers où, geste)
+        self.piece = 0                 # 0 : la coque ; 1, 2, 3 : un mât et ses voiles ; 11, 12, 13 : ses cordages
+        self.mats = {}                 # place d'un mât -> son numéro (outils/assets_naufrages.py les fait tomber)
 
     def ajouter(self, x, y, z, nx, ny, nz, g, decal=0.0, objet=0):
         x, y, z, nx, ny, nz, decal = np.broadcast_arrays(x, y, z, nx, ny, nz, decal)
@@ -83,6 +88,7 @@ class Volume:
         self.g.append(np.full(n, i, np.uint8))
         self.d.append(np.array(decal, np.float32).ravel())
         self.o.append(np.full(n, objet, np.uint8))
+        self.k.append(np.full(n, self.piece, np.uint8))
 
     def surface(self, f, nu, nv, g, decal=None, objet=0, garde=None):
         """f(u, v) -> x, y, z sur [0, 1]² ; decal(u, v) assombrit ou éclaircit ; garde(x, y, z) coupe."""
@@ -109,6 +115,14 @@ class Volume:
 
     def barre(self, a, b, r, g, decal=0.0, objet=0, r2=None):
         """Une pièce ronde de a vers b (mât, vergue, rame, cordage, canon)."""
+        if g is CORDE and a[0] in self.mats:
+            avant, self.piece = self.piece, 10 + self.mats[a[0]]
+            self._ronde(a, b, r, g, decal, objet, r2)
+            self.piece = avant
+        else:
+            self._ronde(a, b, r, g, decal, objet, r2)
+
+    def _ronde(self, a, b, r, g, decal, objet, r2):
         a, b = np.array(a, float), np.array(b, float)
         d = b - a
         long = np.linalg.norm(d)
@@ -127,51 +141,163 @@ class Volume:
         n = (np.sin(a) * np.cos(b), np.sin(a) * np.sin(b), np.cos(a))
         self.ajouter(x + r * n[0], y + r * n[1], z + r * h * n[2], *n, g, decal, objet)
 
-    def peindre(self, cap, taille=None):
-        """cap : angle de la proue à l'écran (0 : vers la droite, π/2 : vers le bas). -> image, écart du centre."""
-        p, n = np.concatenate(self.p), np.concatenate(self.n)
-        g, d, o = np.concatenate(self.g), np.concatenate(self.d), np.concatenate(self.o)
-        c, s = math.cos(cap), math.sin(cap)
-        X, Y = p[:, 0] * c + p[:, 1] * s, p[:, 0] * s - p[:, 1] * c
-        NX, NY = n[:, 0] * c + n[:, 1] * s, n[:, 0] * s - n[:, 1] * c
-        NZ = n[:, 2]
-        face = NY * KZ + NZ * KY                    # la face qu'on voit : retourner les normales qui nous tournent le dos
-        k = np.where(face < 0, -1.0, 1.0)
+    def tableaux(self):
+        """Tous les points d'un coup : place, face, gamme, décalage de ton, objet, pièce."""
+        return [np.concatenate(t) for t in (self.p, self.n, self.g, self.d, self.o, self.k)]
+
+    def peindre(self, cap, epoques=()):
+        """cap : angle de la proue à l'écran (0 : vers la droite, π/2 : vers le bas). -> image, écart du centre ;
+        avec des époques, la liste de l'image vide puis de l'équipage seul, habillé selon chacune.
+        Au ras de l'eau, l'écume borde la coque : le navire est dans l'eau, jamais posé dessus."""
+        p, n, g, d, o, _ = self.tableaux()
+        sec = p[:, 2] >= -0.2
+        t = Toile(self, cap)
+        t.points(p[sec], n[sec], g[sec], d[sec], o[sec])
+        a_bord = [t.gens([(np.array(q[:3], float),) + tuple(q[3:]) for q in self.gens], e) for e in epoques]
+        t.cerner()
+        ras = sec & (p[:, 2] < 0.7) & (o == 1)
+        t.ecume(p[ras])
+        return [t.image()] + a_bord if epoques else t.image()
+
+
+class Toile:
+    """Une image en train de se peindre, vue de ce cap : les points les plus proches cachent les autres."""
+
+    def __init__(self, vol, cap, boite=None, graine=1):
+        self.vol, self.cap, self.boite = vol, cap, boite
+        self.c, self.s = math.cos(cap), math.sin(cap)
+        self.hasard = np.random.default_rng(graine)
+        self.rvb = None
+
+    def ecran(self, p):
+        X, Y = p[:, 0] * self.c + p[:, 1] * self.s, p[:, 0] * self.s - p[:, 1] * self.c
+        return np.floor(X * E).astype(int), np.floor((Y * KY - p[:, 2] * KZ) * E).astype(int), Y * KZ + p[:, 2] * KY
+
+    def points(self, p, n, g, d, o):
+        c, s = self.c, self.s
+        NX, NY, NZ = n[:, 0] * c + n[:, 1] * s, n[:, 0] * s - n[:, 1] * c, n[:, 2]
+        k = np.where(NY * KZ + NZ * KY < 0, -1.0, 1.0)      # retourner les faces qui nous tournent le dos
         l = np.clip((NX * LUM[0] + NY * LUM[1] + NZ * LUM[2]) * k, -0.4, 1.0)
         i = np.clip(np.round(l * 2.6 + 1.7 + d), 0, 5).astype(int)
-        px = np.floor(X * E).astype(int)
-        py = np.floor((Y * KY - p[:, 2] * KZ) * E).astype(int)
-        prof = Y * KZ + p[:, 2] * KY
-        sec = p[:, 2] >= -0.2
-        px, py, prof, i, g, o = px[sec], py[sec], prof[sec], i[sec], g[sec], o[sec]
-        x0, y0 = px.min() - 2, py.min() - 2
-        W, H = px.max() - x0 + 3, py.max() - y0 + 3
-        tab = np.stack(self.gammes)
+        px, py, prof = self.ecran(p)
+        if self.boite is None:
+            m = 3 if not self.vol.gens else 40
+            self.boite = (px.min() - m, py.min() - m, px.max() + m, py.max() + m)
+        self.x0, self.y0 = int(self.boite[0]), int(self.boite[1])
+        W, H = int(self.boite[2]) - self.x0 + 1, int(self.boite[3]) - self.y0 + 1
         ordre = np.argsort(prof, kind="stable")
         rvb = np.zeros((H, W, 3), np.uint8)
-        a, z, obj = np.zeros((H, W), bool), np.full((H, W), -1e9), np.zeros((H, W), np.uint8)
-        q = (py[ordre] - y0, px[ordre] - x0)
-        rvb[q] = tab[g[ordre], i[ordre]]
-        a[q], z[q], obj[q] = True, prof[ordre], o[ordre]
-        # les petits trous entre deux points
-        for _ in range(2):
+        a, z = np.zeros((H, W), bool), np.full((H, W), -1e9)
+        q = (py[ordre] - self.y0, px[ordre] - self.x0)
+        rvb[q] = np.stack(self.vol.gammes)[g[ordre], i[ordre]]
+        a[q], z[q] = True, prof[ordre]
+        for _ in range(2):                                  # les petits trous entre deux points
             v = np.stack([np.roll(a, k, ax) for k, ax in ((1, 0), (-1, 0), (1, 1), (-1, 1))])
-            trou = ~a & (v.sum(0) >= 3)
-            src = np.roll(rvb, 1, 1)
-            ok = trou & np.roll(a, 1, 1)
-            rvb[ok], z[ok], obj[ok], a[ok] = src[ok], np.roll(z, 1, 1)[ok], np.roll(obj, 1, 1)[ok], True
-        # un bord sombre où une pièce passe devant une autre, et tout autour
+            ok = ~a & (v.sum(0) >= 3) & np.roll(a, 1, 1)
+            rvb[ok], z[ok], a[ok] = np.roll(rvb, 1, 1)[ok], np.roll(z, 1, 1)[ok], True
+        self.rvb, self.a, self.z = rvb, a, z
+
+    def gens(self, liste, epoque):
+        """Les mêmes gens qu'à terre, à la même taille, debout à leur place : les mâts et les bords les cachent.
+        -> eux seuls, à poser sur le navire."""
+        rvb, z, vus = np.zeros_like(self.rvb), self.z.copy(), np.zeros_like(self.a)
+        for p, qui, vers, geste in sorted(liste, key=lambda q: self.ecran(q[0][None])[2][0]):
+            a = self.cap + vers
+            img = personne(qui, epoque, a, geste)
+            px, py, prof = (int(v[0]) if k < 2 else float(v[0]) for k, v in enumerate(self.ecran(p[None])))
+            h, l = img.shape[:2]
+            y, x = np.nonzero(img[..., 3])
+            Y, X = y - h + 1 + py - self.y0, x - l // 2 + px - self.x0
+            ok = (Y >= 0) & (X >= 0) & (Y < self.a.shape[0]) & (X < self.a.shape[1])
+            y, x, Y, X = y[ok], x[ok], Y[ok], X[ok]
+            pr = prof + (h - 1 - y) / E / KZ * KY + 2.5
+            ok = pr > z[Y, X]
+            y, x, Y, X = y[ok], x[ok], Y[ok], X[ok]
+            rvb[Y, X], z[Y, X], vus[Y, X] = img[y, x, :3], pr[ok], True
+        return self.rogner(rvb, vus)
+
+    def cerner(self):
+        """Un bord sombre où une pièce passe devant une autre, et tout autour."""
+        rvb, a, z = self.rvb, self.a, self.z
         saut = np.zeros_like(a)
         for k, ax in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
             saut |= a & np.roll(a, k, ax) & (np.roll(z, k, ax) - z > 5.0)
         rvb[saut] = (rvb[saut] * 0.62).astype(np.uint8)
         bord = ~a & (np.roll(a, 1, 0) | np.roll(a, -1, 0) | np.roll(a, 1, 1) | np.roll(a, -1, 1))
-        fin = bord & ~_epais(a)
+        bord &= _epais(a)
         rvb[bord] = PAL["brun_1"]
-        alpha = a | (bord & ~fin)
-        img = np.dstack([_dans_la_palette(rvb), alpha * np.uint8(255)])
-        img[~alpha] = 0
-        return Image.fromarray(img, "RGBA"), (int(x0), int(y0))
+        self.a = a | bord
+
+    def ecume(self, p, part=0.62):
+        """L'eau qui se brise contre ce qui la traverse : une frange claire, déchirée, à la ligne d'eau."""
+        if not len(p):
+            return
+        px, py, _ = self.ecran(p)
+        ligne = np.zeros_like(self.a)
+        Y, X = py - self.y0, px - self.x0
+        ok = (Y >= 0) & (X >= 0) & (Y < ligne.shape[0]) & (X < ligne.shape[1])
+        ligne[Y[ok], X[ok]] = True
+        for dy, noms, garde in ((1, ("neige_ombre", "ciel_4"), part), (2, ("ciel_4", "ciel_3"), part * 0.62), (3, ("ciel_3", "ciel_3"), part * 0.24)):
+            f = np.roll(ligne, dy, 0) & ~self.a
+            # par petits paquets, jamais un trait régulier
+            t = self.hasard.random((ligne.shape[0] // 2 + 1, ligne.shape[1] // 3 + 1)).repeat(2, 0).repeat(3, 1)[:ligne.shape[0], :ligne.shape[1]]
+            for nom, m in ((noms[0], t < garde * 0.6), (noms[1], (t >= garde * 0.6) & (t < garde))):
+                q = f & m
+                self.rvb[q] = PAL[nom]
+                self.a |= q
+
+    def image(self):
+        rvb = np.zeros_like(self.rvb)
+        rvb[self.a] = _dans_la_palette(self.rvb[self.a][None])[0]
+        return self.rogner(rvb, self.a)
+
+    def rogner(self, rvb, a):
+        img = np.dstack([rvb, a * np.uint8(255)])
+        img[~a] = 0
+        ys, xs = np.nonzero(a)
+        x0, y0, x1, y1 = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1) if len(xs) else (0, 0, 1, 1)
+        return Image.fromarray(img[y0:y1, x0:x1], "RGBA"), (int(self.x0 + x0), int(self.y0 + y0))
+
+
+# ------------------------------------------------------------------ l'équipage : les gens du jeu, tels qu'à terre
+# qui : sa feuille (assets/sprites/epoques/) et sa teinture (data/tenues_epoque.json) ; l'habit suit l'époque du jeu
+EQUIPAGE = [("tribu_pl_homme", "ocre_rouge"), ("heros_pl", "cuir"), ("tribu_pl_homme", "gris"), ("heros_pl", "blanchi"),
+            ("tribu_pl_femme", "ocre_rouge"), ("tribu_pl_homme", "cuir")]
+EPOQUES = ("bronze", "fer", "classique", "moyen_age")
+CADRE = 80                                         # les feuilles de personnages : cases de 80 pixels
+GESTES = {"debout": (0, 0), "tient": (3, 8), "penche": (3, 4), "marche": (1, 2), "saute": (2, 4)}      # rangée, image
+_feuilles = {}
+
+
+def feuille(qui, epoque, vue):
+    """La feuille de quelqu'un (vue : "", "_face" ou "_dos"), teinte comme le jeu la teint."""
+    if (qui, epoque, vue) not in _feuilles:
+        f, teinture = EQUIPAGE[qui]
+        a = np.array(Image.open(os.path.join(ASSETS, "sprites/epoques/%s_%s_leger%s.png" % (f, epoque, vue))).convert("RGBA"))
+        with open(os.path.join(RACINE, "data/tenues_epoque.json"), encoding="utf-8") as g:
+            conf = json.load(g)
+        code = a[..., 0].astype(int) << 16 | a[..., 1].astype(int) << 8 | a[..., 2]
+        for part, cles in conf["cles"].items():
+            for de, vers in zip(cles, conf["teintures"][teinture][part]):
+                a[code == int(de, 16), :3] = [int(vers[i:i + 2], 16) for i in (0, 2, 4)]
+        _feuilles[qui, epoque, vue] = a
+    return _feuilles[qui, epoque, vue]
+
+
+def personne(qui, epoque, angle_ecran, geste="debout"):
+    """Son image vers ce côté de l'écran, rognée au pied ; aux autres échelles que celle du jeu, repeinte plus petite."""
+    c, s = math.cos(angle_ecran), math.sin(angle_ecran)
+    vue = "" if abs(c) > 0.6 else "_face" if s > 0 else "_dos"
+    l, i = GESTES[geste]
+    a = feuille(qui, epoque, vue)[l * CADRE:(l + 1) * CADRE, i * CADRE:(i + 1) * CADRE]
+    if vue == "" and c < 0:
+        a = a[:, ::-1]
+    pied = np.nonzero(a[..., 3].any(1))[0].max() + 1
+    a = a[:pied]
+    if abs(E - 2) > 0.01:
+        img = Image.fromarray(a, "RGBA")
+        a = np.array(img.resize((max(1, round(img.width * E / 2)), max(1, round(img.height * E / 2))), Image.NEAREST))
+    return a
 
 
 def _epais(a):
@@ -189,8 +315,9 @@ _noms = [v for k, v in PAL.items() if not k.startswith("feu_")]
 
 
 def _dans_la_palette(rvb):
-    plats = rvb.reshape(-1, 3)
-    uniques, inv = np.unique(plats, axis=0, return_inverse=True)
+    code = rvb[..., 0].astype(np.uint32) << 16 | rvb[..., 1].astype(np.uint32) << 8 | rvb[..., 2]
+    codes, inv = np.unique(code, return_inverse=True)
+    uniques = np.stack([codes >> 16, codes >> 8 & 255, codes & 255], 1)
     pal = np.array(_noms, int)
     d = ((uniques[:, None].astype(int) - pal[None]) ** 2 * np.array([3, 4, 2])).sum(-1)
     return pal[d.argmin(1)].astype(np.uint8)[inv.ravel()].reshape(rvb.shape)
@@ -225,6 +352,7 @@ class Coque:
         return cote * w * k
 
     def poser(self, vol, pont=0.45, garde_corps=2.6):
+        vol.coque = self
         nu, nv = int(self.L / 0.3), int((self.h + max(self.pr, self.po)) / 0.26)
 
         def decal(u, v):
@@ -251,18 +379,51 @@ class Coque:
             vol.surface(lambda u, v: (self.x(0 * u, v * self.haut(0 * u)), (u * 2 - 1) * self.flanc(v, 0 * u, 1), v * self.haut(0 * u)), int(self.B / 0.3) + 4, nv, self.g,
                         lambda u, v: np.where((v * self.haut(0 * u) % 3.0) < 0.55, -1.0, 0.0), 1)
 
+    def carene(self, vol):
+        """Le dessous, qu'on ne voit que lorsque le navire se renverse ou se dresse : poix, algues, quille."""
+        creux = max(6.0, self.h * 0.62)
+        nu, nv = int(self.L / 0.3), int((self.B + 2 * creux) / 0.3)
+        a = lambda v: v * math.pi
+
+        def forme(u, v):
+            w = np.abs(self.flanc(0 * u, u, 1))
+            prof = creux * np.clip(np.sin(np.clip(u, 0.0, 1) * math.pi) * 2.6, 0.12, 1)
+            return self.x(u, 0) * (1 - 0.06 * np.sin(a(v))), w * np.cos(a(v)), -prof * np.sin(a(v)) ** 0.75
+        joints = lambda u, v: np.where((v * nv * 0.3 % 3.0) < 0.55, -0.9, 0.0) + np.where(((u * self.L + np.floor(v * nv * 0.1) * 11) % 34) < 0.5, -0.6, 0) + 0.6
+        vol.surface(forme, nu, nv, CARENE, joints, 1)
+        u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing="ij")      # des plaques d'algues
+        t = np.sin(u * 47 + 3 * np.sin(v * 9)) * np.sin(v * 21 + 2 * np.sin(u * 31))
+        m = (t > 0.55) & (np.minimum(v, 1 - v) < 0.3)
+        x, y, z = forme(u, v)
+        vol.ajouter(x[m], y[m] * 1.01, z[m] - 0.2, 0.0, np.sign(y[m]), -0.4, VERT, 0.4, 1)
+        vol.barre((self.x(0.06, 0), 0, -creux * 0.6), (self.x(0.94, 0), 0, -creux * 0.6), 1.2, BOIS_SOMBRE, 0.4, 1)
+        vol.surface(lambda u, v: (self.x(0.05 + 0.9 * u, 0), 0 * u, -creux * (0.6 + 0.55 * v)), nu, int(creux * 2), BOIS_SOMBRE, None, 1)
+
     def pont_z(self, u, part):
         return self.h * part + (self.haut(u) - self.h) * 0.55
 
 
+def du_mat(f):
+    """Ce que dresse f à la place x appartient au mât qui s'y trouve."""
+    @functools.wraps(f)
+    def g(vol, x, *a, **k):
+        vol.piece = vol.mats.setdefault(x, len(vol.mats) + 1)
+        f(vol, x, *a, **k)
+        vol.piece = 0
+    return g
+
+
+@du_mat
 def mat(vol, x, z0, haut, r=1.1):
     vol.barre((x, 0, z0), (x, 0, haut), r, BOIS, 0.2, 2, r * 0.65)
 
 
-def rayures(large, g_pas=8.0):
-    return lambda u, v: np.where((np.floor(u * large / g_pas) % 2) > 0, 0.0, 0.0)
+@du_mat
+def hune(vol, x, z, r):
+    vol.barre((x, 0, z), (x, 0, z + 6), r, BOIS, 0.2, 2, r * 1.33)
 
 
+@du_mat
 def voile_carree(vol, x, zh, zb, large, creux=6.0, toile=LIN, motif=None, vergue=True, serree=False, bas_large=1.0):
     """Voile carrée gonflée vers l'avant ; serree : ferlée sur sa vergue."""
     if vergue:
@@ -289,6 +450,7 @@ def voile_carree(vol, x, zh, zb, large, creux=6.0, toile=LIN, motif=None, vergue
             vol.ajouter(x_[m] + s, y_[m], z_[m], np.full(m.sum(), 0.9), 0.0, np.full(m.sum(), 0.35), g, ombre(u, v)[m], 3)
 
 
+@du_mat
 def voile_latine(vol, x, pied, long, haut, incl, toile=LIN, serree=False):
     """Voile triangulaire sur une longue vergue oblique."""
     a = np.array([x + long * 0.42, 0, pied])
@@ -327,15 +489,9 @@ def haubans(vol, x, z, c, u0, u1, n=4):
             vol.barre(haut + (bas[0] - haut) * k, haut + (bas[-1] - haut) * k, 0.14, CORDE, -0.4, 2)
 
 
-def marin(vol, x, y, z, tunique=LIN, bras=False):
-    """Un homme sur le pont : la taille des gens du jeu."""
-    vol.barre((x, y - 1.6, z), (x, y - 1.4, z + 8), 1.5, PEAU, -0.6, 4)
-    vol.barre((x, y + 1.6, z), (x, y + 1.4, z + 8), 1.5, PEAU, -0.6, 4)
-    vol.barre((x, y, z + 6), (x, y, z + 18), 3.7, tunique, 0, 4, 3.0)
-    for s in (-1, 1):
-        vol.barre((x, y + s * 3.4, z + 17), (x + (5 if bras else 1), y + s * (5.4 if not bras else 3.8), z + (13 if bras else 9)), 1.15, PEAU, 0, 4)
-    vol.boule(x, y, z + 22.2, 3.4, PEAU, 0.2, 4)
-    vol.boule(x - 0.5, y, z + 23.6, 3.35, BOIS_SOMBRE, 0, 4, 0.8)
+def marin(vol, x, y, z, qui, geste="debout", vers=0.0):
+    """Quelqu'un à bord ; vers : où il regarde, compté depuis la proue."""
+    vol.gens.append((x, y, z, qui, vers, geste))
 
 
 def gouvernail_double(vol, c, z=2.0):
@@ -405,6 +561,7 @@ def canons(vol, c, us, v, sortis=True, r=1.15, long=6.0):
                 vol.boule(x, y + s * long, z + 0.5, r * 0.6, NUIT, 0, 5)
 
 
+@du_mat
 def pavillon(vol, x, z, g=GARANCE, long=11.0, h=4.0):
     vol.barre((x, 0, z - 3), (x, 0, z + 1.5), 0.4, BOIS, 0, 2)
     vol.surface(lambda u, v: (x - long * u, 1.4 * np.sin(u * 5.5), z + 1 - h * v * (1 - 0.65 * u) - 0.8 * u), int(long / 0.25), int(h / 0.22), g, lambda u, v: 1.0 + 0.7 * np.cos(u * 5.5), 3)
@@ -468,7 +625,8 @@ def barque(serree):
     v.barre((21, 1, 3), (21, 1, 8), 3.6, CORDE, 0.8, 4, 4.4)
     for k in range(9):
         v.boule(21 + 2.4 * math.cos(k * 2.1), 1 + 2.4 * math.sin(k * 2.1), 8.2, 1.1, ARGENT, (k % 2) * 1.0, 4)
-    marin(v, -21, 0, 3.5, GARANCE, True)
+    marin(v, -20, 1, 3.5, 0, "tient")
+    marin(v, -4, 5, 3.5, 5, "penche", math.pi)
     return v
 
 
@@ -493,8 +651,9 @@ def marchand(serree):
     voile_carree(v, 2, 86, 38, 66, 9, LIN, (GARANCE, raies(11)), serree=serree)
     cordages(v, 2, 88, c, (0.08, 0.3, 0.72, 0.98))
     gouvernail_double(v, c)
-    marin(v, -46, 5, z + 7, GUEDE, True)
-    marin(v, 38, -4, z + 3, LIN)
+    marin(v, -46, 5, z + 7, 2, "tient")
+    marin(v, 44, -3, z + 3, 1)
+    marin(v, -8, 12, z, 5, "debout", -1.2)
     pavillon(v, 2, 94, GARANCE)
     return v
 
@@ -541,11 +700,13 @@ def triere(serree):
             m = (a < 0.35) | (a > 0.86)
             v.ajouter(xx[~m], yy[~m], zz[~m], 0.0, s * 0.9, 0.4, g, 0.8, 5)
             v.ajouter(xx[m], yy[m], zz[m], 0.0, s * 0.9, 0.4, BRONZE, 0.8, 5)
-    for x, y in ((62, -4), (50, 5), (-34, -5), (-48, 4)):
-        marin(v, x, y, zp, GARANCE)
-        v.barre((x + 2, y + 5, zp), (x + 2, y + 5, zp + 33), 0.45, PONT, 0.4, 4)
-        v.barre((x + 2, y + 5, zp + 33), (x + 2, y + 5, zp + 38), 0.9, BRONZE, 0.8, 4, 0.2)
-    marin(v, -84, 0, zp + 6, LIN, True)
+    for i, (x, y) in enumerate(((66, -4), (48, 5), (-30, -5), (-50, 4))):
+        marin(v, x, y, zp, (0, 2, 0, 5)[i])
+        v.piece = ARMES
+        v.barre((x + 6, y - 2, zp), (x + 6, y - 2, zp + 40), 0.5, PONT, 0.4, 4)
+        v.barre((x + 6, y - 2, zp + 40), (x + 6, y - 2, zp + 46), 1.0, BRONZE, 0.8, 4, 0.2)
+        v.piece = 0
+    marin(v, -84, 0, zp + 6, 3, "tient")
     mat(v, 8, zp, 86, 1.4)
     voile_carree(v, 8, 80, 40, 58, 8, LIN, (GUEDE, soleil(13)), serree=serree)
     cordages(v, 8, 82, c, (0.12, 0.34, 0.72, 0.96))
@@ -575,19 +736,20 @@ def _cogue(serree, guerre):
                 g = (GARANCE, LIN)[i % 2]
                 v.ajouter((xx + b * 2.7)[m], (yy + 0 * a)[m], (c.haut(u) + 4 - a * 8)[m], 0.0, s * 0.9, 0.4, g, 0.8, 5)
         for x, y in ((-L + 14, -7), (-L + 28, 8), (L - 18, 0)):
-            marin(v, x, y, 45.5 if x < 0 else 47.5, GUEDE)
+            marin(v, x, y, 45.5 if x < 0 else 47.5, 0 if y < 0 else 2 if y else 5)
     else:
         gaillard(v, -L + 2, -L + 34, 17, 22, 30, 41, True)
-        marin(v, -L + 16, 3, 39.5, GARANCE)
+        marin(v, -L + 16, 3, 39.5, 0, "tient")
         z = zp
         for x, y in ((24, -10), (24, -3), (31, -7), (31, 0), (24, 5)):
             tonneau(v, x, y, z)
         for x, y, g in ((-14, -9, LIN), (-14, 1, OCRE), (-24, -4, LIN), (-15, 10, TERRE_CUITE)):
             ballot(v, x, y, z, 9, 8, 7, g)
-        marin(v, 45, 3, z + 3, VERT)
+        marin(v, 46, 3, z + 3, 3)
+        marin(v, -2, 13, z, 5, "debout", -1.2)
     mat(v, 2, zp, 122, 2.0)
     # la hune
-    v.barre((2, 0, 107), (2, 0, 113), 4.2, BOIS, 0.2, 2, 5.6)
+    hune(v, 2, 107, 4.2)
     motif = (GARANCE, croix(3.4)) if guerre else (OCRE, raies(13))
     voile_carree(v, 2, 101, 46, 74, 11, LIN, motif, serree=serree)
     haubans(v, 2, 106, c, 0.33, 0.47, 4)
@@ -644,7 +806,7 @@ def _trois_mats(serree, guerre, arme):
     for k, (x, h, l1, z1) in enumerate(mats):
         mat(v, x, zp, h, 1.9 if k == 0 else 1.5)
         if k < 2:
-            v.barre((x, 0, z1 + 14), (x, 0, z1 + 19), 3.8, BOIS, 0.2, 2, 5.0)
+            hune(v, x, z1 + 14, 3.8)
             bas = 44 if k == 0 else 56
             voile_carree(v, x, z1 + 10, bas, l1, 10 if k == 0 else 7, LIN, (GARANCE, croix(3.6 if k == 0 else 2.6)) if guerre else None, serree=serree)
             voile_carree(v, x, h - 6, z1 + 21, l1 * 0.52, 5, LIN, None, serree=serree, bas_large=1.35)
@@ -656,11 +818,12 @@ def _trois_mats(serree, guerre, arme):
     v.barre((L - 8, 0, 44 if not guerre else 38), (L + 36, 0, 64 if not guerre else 56), 1.5, BOIS, 0.2, 2, 0.8)
     for (x, h, _, z1) in mats[:2]:
         v.barre((x, 0, h - 8), (L + 32, 0, 62 if not guerre else 54), 0.24, CORDE, -0.6, 2)
-    marin(v, -L + 30, 5, 56, GARANCE)
-    marin(v, 24, 8, zp, LIN)
+    marin(v, -L + 30, 5, 56, 2, "tient")
+    marin(v, 26, 9, zp, 0, "debout", -0.9)
+    marin(v, -22, -10, zp, 5, "marche")
     if guerre:
-        marin(v, -L + 38, -7, 56, GUEDE)
-        marin(v, L - 34, 2, 40, GUEDE)
+        marin(v, -L + 10, -5, 66, 3)
+        marin(v, L - 34, 2, 40, 0)
     if arme:
         n = 8 if guerre else 5
         canons(v, c, [0.24 + (0.52 if guerre else 0.42) * i / (n - 1) for i in range(n)], 0.47)
@@ -806,7 +969,13 @@ def un_navire(nom):
     d = {}
     for serree, suite in ((False, ""), (True, "_serree")):
         v = NAVIRES[nom](serree)
-        planche, d["caps" + suite] = ranger([v.peindre(angle(i)) for i in range(CAPS)])
+        vues = [v.peindre(angle(i), EPOQUES) for i in range(CAPS)]
+        a_bord = [] if nom.endswith("_canons") else enumerate(EPOQUES)       # armé ou non, c'est le même équipage
+        planche, d["caps" + suite] = ranger([q[0] for q in vues])
+        for k, e in a_bord:                      # l'équipage, posé par-dessus selon l'époque
+            gens, cases = ranger([q[k + 1] for q in vues], 600)
+            d.setdefault("gens" + suite, {})[e] = cases
+            ecrire(gens, "sprites/marine/equipages/%s%s_%s.png" % (nom, suite, e))
         d["planche" + suite] = "sprites/marine/%s%s.png" % (nom, suite)
         ecrire(planche, d["planche" + suite])
     return nom, d
@@ -855,31 +1024,141 @@ def _degrade(v, noms):
     return np.array([PAL[n] for n in noms], np.uint8)[i]
 
 
-def paysage(l, h, horizon, graine, cote=True):
-    """Le ciel, une côte au loin et la mer : le fond d'un tableau, l'horizon à cette hauteur."""
+def mer(l, h, graine):
+    """La mer du jeu, vue d'en haut : un bleu profond, à peine nuancé, et de courtes vagues couchées."""
+    n = _bruit(l, h, (90, 46), graine) * 0.6 + _bruit(l, h, (34, 15), graine + 1) * 0.4
+    a = _degrade(np.clip((n - 0.3) * 1.7, 0, 1), ["eau_4", "eau_4", "eau_4", "eau_4", "eau_3"])
+    rng = np.random.default_rng(graine + 2)
+    for _ in range(l * h // 190):
+        y, x, long = int(rng.integers(0, h)), int(rng.integers(0, l)), int(rng.integers(3, 11))
+        a[y, x:x + long] = PAL["ciel_1" if rng.random() < 0.62 else "eau_1"]
+        if long > 7:
+            a[y - 1 if y else 0, x + 2:x + long - 3] = PAL["ciel_1"]
+    return a
+
+
+def rive(a, d, graine):
+    """d : ce qui sépare chaque pixel du bord, positif à terre. L'eau s'éclaircit, l'écume, le sable, puis l'herbe."""
+    h, l = d.shape
+    b = _bruit(l, h, (13, 8), graine) + 0.5 * _bruit(l, h, (5, 3), graine + 1)
+    d = d + (b - 0.75) * 9
+    peu = (d <= 0) & (d > -26)
+    a[peu] = _degrade(np.clip(1 + d / 26.0, 0, 1), ["eau_4", "eau_3", "eau_1", "eau_1", "eau_2"])[peu]
+    t = np.random.default_rng(graine).random((h, l // 3 + 1)).repeat(3, 1)[:, :l]
+    a[(np.abs(d + 9.5) < 0.9) & (t < 0.6)] = PAL["neige_ombre"]
+    a[(np.abs(d + 1.2) < 1.5) & (t < 0.9)] = PAL["ciel_4"]
+    sable = d > 0
+    a[sable] = _degrade(np.clip(1.02 - d / 34 + (b - 0.75) * 0.5, 0, 1), ["terre_4", "sable_1", "sable_2", "sable_3"])[sable]
+    a[(d > 0) & (d < 2.4)] = PAL["terre_3"]                   # le sable mouillé
+    herbe = d > 40 + (b - 0.75) * 26
+    a[herbe] = _degrade(np.clip(b - 0.2, 0, 1), ["vegetation_2", "vegetation_3", "vegetation_4", "vegetation_3"])[herbe]
+    return a
+
+
+def _a_l_eau(fond, vol, cap, x, y, e, vitesse=1.0, graine=1):
+    """Pose un navire dans l'eau, son milieu en (x, y) : ce qu'on devine sous la surface, l'écume le long de la
+    coque, le sillage s'il avance. -> le tableau, et l'équipage de chaque époque sur un fond vide."""
+    global E
+    avant, E = E, e
+    c, s = math.cos(cap), math.sin(cap)
+    h, l = fond.shape[:2]
+    a = fond
+    rng = np.random.default_rng(graine)
+
+    def point(px, py):                                         # un point de l'eau, compté depuis le navire
+        return int(round(x + (px * c + py * s) * e)), int(round(y + (px * s - py * c) * KY * e))
+
+    def poser(p, nom, long=1):
+        if 0 <= p[1] < h and p[0] + long > 0 and p[0] < l:
+            a[p[1], max(0, p[0]):p[0] + long] = PAL[nom]
+    coque = getattr(vol, "coque", None)
+    if coque is not None:
+        L = coque.L
+        u, v = np.meshgrid(np.linspace(0.0, 1.0, 500), np.linspace(-1, 1, 260), indexing="ij")
+        w = coque.large(u) * 0.97
+        for dy, noms in ((7.0, ("eau_4", "guede_1")), (3.6, ("guede_1", "guede_1"))):       # le fond de la coque, sous l'eau
+            X, Y = (u - 0.5) * L * 0.9, v * w
+            px = np.round(x + (X * c + Y * s) * e).astype(int)
+            py = np.round(y + ((X * s - Y * c) * KY + dy) * e).astype(int)
+            ok = (px >= 0) & (py >= 0) & (px < l) & (py < h)
+            px, py = px[ok], py[ok]
+            m = TRAME[py % 4, px % 4] < 0.55
+            a[py[m], px[m]] = PAL[noms[1]]
+            a[py[~m], px[~m]] = PAL[noms[0]]
+        if vitesse > 0:                                        # la proue ouvre l'eau, la poupe la laisse blanche
+            for i in range(int(L * 5 * vitesse)):
+                k = rng.random() ** 1.3
+                cote = 1 if i % 2 else -1
+                q = L * 0.47 - k * L * 1.15
+                bord = float(coque.large(np.array(min(1.0, max(0.0, 0.5 + q / L))))) if q > -L / 2 else 0.0
+                r_ = max(bord + 1.5, 2 + k * coque.B * 1.02) + rng.normal(0, 0.9)
+                poser(point(q, cote * r_), "neige_ombre" if rng.random() > k + 0.15 else "eau_2" if k < 0.75 else "eau_1", 2 + int(rng.random() * 3 * e))
+            for i in range(int(L * 7 * vitesse)):
+                k = rng.random() ** 1.5
+                p = point(-L * 0.45 - k * L * 0.6, rng.normal(0, 0.45) * coque.B * (0.42 + k * 0.4))
+                poser(p, "ciel_4" if rng.random() > k * 2.2 + 0.25 else "neige_ombre" if k < 0.4 else "eau_2" if k < 0.7 else "eau_1", 1 + int(rng.random() * 4 * e))
+    f = Image.fromarray(np.dstack([a, np.full((h, l), 255, np.uint8)]), "RGBA")
+    vues = vol.peindre(cap, EPOQUES)
+    calques = []
+    for img, (ox, oy) in vues:
+        k = Image.new("RGBA", (l, h))
+        k.paste(img, (x + ox, y + oy))
+        calques.append(k)
+    f.alpha_composite(calques[0])
+    E = avant
+    return np.array(f)[..., :3], calques
+
+
+def tableau_navire(nom, l=192, h=120):
+    """Le navire en mer, vu comme dans le jeu : l'image de sa carte dans la fenêtre du port."""
+    global E
+    v, cap = NAVIRES[nom](False), angle(5)
+    avant, E = E, 1.0
+    ref, (ox, oy) = v.peindre(cap)
+    E = avant
+    e = min((l - 14) / ref.width, (h - 10) / ref.height, 1.5)
+    x, y = int(l / 2 - (ox + ref.width / 2) * e), int(h / 2 - (oy + ref.height / 2) * e)
+    graine = sum(map(ord, nom.replace("_canons", "")))
+    return _a_l_eau(mer(l, h, graine), v, cap, x, y, e, 1.0, graine)
+
+
+def ponton(long=150):
+    """Un ponton de planches sur ses pieux, en long."""
+    v = Volume()
+    v.boite(0, long, -8, 8, 4, 6, BOIS, 0.2, 1, PONT)
+    for k in range(int(long / 3)):                             # les planches, en travers
+        v.boite(k * 3.0, k * 3.0 + 0.5, -8, 8, 6, 6.2, BOIS_SOMBRE, 0.0, 1)
+    for k in np.arange(4, long, 24):
+        for s in (-1, 1):
+            v.barre((k, s * 8.4, -1), (k, s * 8.4, 11), 1.3, BOIS, 0.3, 1)
+    tonneau(v, long - 12, 3, 6)
+    ballot(v, long - 40, -2, 6)
+    return v
+
+
+def tableau_port(l=612, h=140):
+    """Le port vu d'en haut : la grève, l'entrepôt, le ponton et la flotte dans l'eau. Le titre s'écrit en haut au
+    milieu, les marins et la pêche sur une bande au bas (les 36 derniers pixels)."""
+    a = mer(l, h, 77)
     y, x = np.mgrid[0:h, 0:l]
-    ciel = np.clip(y / max(1, horizon), 0, 1)
-    nuages = _bruit(l, h, (46, 9), graine) * 0.65 + _bruit(l, h, (15, 4), graine + 1) * 0.35
-    img = _degrade(ciel * 0.9, ["ciel_2", "ciel_3", "ciel_4", "neige_ombre"])
-    c = np.clip((nuages - 0.55) * 4.5 * (0.35 + ciel * 0.6), 0, 1)
-    m = c > np.tile(TRAME, (h // 4 + 1, l // 4 + 1))[:h, :l] * 0.55 + 0.12
-    img[m] = _degrade(c, ["ciel_4", "neige_ombre", "neige_ombre"])[m]
-    if cote:                                      # deux lignes de collines, la plus proche plus sombre
-        for k, (ht, noms) in enumerate(((0.42, ("lointain_3", "lointain_2")), (0.24, ("lointain_1", "vegetation_2")))):
-            crete = horizon - horizon * ht * (0.35 + _bruit(l, 1, (60 - 22 * k, 1), graine + 5 + k)[0] * 0.75) - _bruit(l, 1, (5, 1), graine + 9 + k)[0] * 2.5
-            sous = (y >= crete) & (y < horizon)
-            img[sous] = _degrade(np.clip((y - crete) / 14.0, 0, 1), noms)[sous]
-    mer = y >= horizon
-    p = (y - horizon) / max(1, h - horizon)       # de l'horizon à nos pieds
-    houle = _bruit(l, h, (22, 3), graine + 20) * (0.3 + 0.7 * p) + _bruit(l, h, (7, 2), graine + 21) * 0.35 * p
-    img[mer] = _degrade(np.clip(0.15 + p * 0.55 + (houle - 0.5) * 0.35, 0, 1), ["ciel_2", "eau_2", "eau_1", "nuit_2"] if "nuit_2" in PAL else ["ciel_2", "eau_2", "eau_1", "eau_1"])[mer]
-    rng = np.random.default_rng(graine + 30)      # des crêtes claires, plus longues vers nous
-    for _ in range(l * (h - horizon) // 130):
-        q = rng.random() ** 0.8
-        yy, xx = int(horizon + 1 + q * (h - horizon - 2)), int(rng.integers(0, l))
-        long = 2 + int(q * rng.integers(3, 9))
-        img[yy, xx:xx + long] = PAL["ciel_3" if rng.random() < 0.7 else "ciel_4"]
-    return Image.fromarray(img, "RGB").convert("RGBA")
+    a = rive(a, 176 - x - (y - 30) * 0.32 + 16 * np.sin(y / 26.0), 5)
+    calques = [Image.new("RGBA", (l, h)) for _ in EPOQUES]
+    f = [a]
+
+    def poser(vol, cap, px, py, e, vitesse, graine):
+        f[0], c = _a_l_eau(f[0], vol, cap, px, py, e, vitesse, graine)
+        for i, k in enumerate(calques):
+            k.paste(Image.new("RGBA", (l, h)), (0, 0), c[0].getchannel("A"))          # ce navire cache ceux de derrière
+            k.alpha_composite(c[i + 1])
+    poser(NAVIRES["barque"](False), angle(3), 226, 56, 0.72, 0.8, 3)
+    poser(NAVIRES["triere"](False), math.radians(14), 540, 58, 0.62, 0.8, 8)
+    poser(NAVIRES["marchand"](True), math.radians(4), 424, 76, 0.7, 0.0, 4)
+    poser(ponton(170), math.radians(4), 150, 80, 0.8, 0.0, 5)
+    poser(NAVIRES["barque"](True), math.radians(8), 330, 98, 0.76, 0.0, 7)
+    img = Image.fromarray(np.dstack([f[0], np.full((h, l), 255, np.uint8)]), "RGBA")
+    maison = _a_l_echelle(port(), math.radians(-27), 0.82)
+    img.alpha_composite(maison, (22, 103 - maison.height))
+    return img, calques
 
 
 def _a_l_echelle(vol, cap, e):
@@ -890,59 +1169,17 @@ def _a_l_echelle(vol, cap, e):
     return img.crop(img.getbbox())
 
 
-def _poser(fond, img, x, y, enfonce=0):
-    """img, son pied à y : le bas dans l'eau, un reflet brisé et une ligne d'écume dessous."""
-    img = img.crop((0, 0, img.width, img.height - enfonce))
-    g = x - img.width // 2
-    a = np.array(fond)
-    s = np.array(img)
-    for k in range(min(img.height // 3, fond.height - y)):
-        lig = s[img.height - 1 - k * 2 if k * 2 < img.height else 0]
-        dec = int(round(math.sin(k * 0.9) * (1 + k * 0.12)))
-        for i in range(img.width):
-            xx = g + i + dec
-            if lig[i, 3] and 0 <= xx < fond.width and (i + k) % 3:
-                a[y + k, xx, :3] = a[y + k, xx, :3] * 0.62 + lig[i, :3] * 0.2
-    a[..., :3] = _dans_la_palette(a[..., :3])
-    f = Image.fromarray(a, "RGBA")
-    f.alpha_composite(img, (max(0, g), max(0, y - img.height)), (max(0, -g), max(0, img.height - y)))
-    d = np.array(f)
-    pied = np.nonzero(s[-3:, :, 3].any(0))[0]
-    for i in pied:
-        xx = g + i
-        if 0 <= xx < f.width and y < f.height and (i * 7) % 5:
-            d[y - 1 + (i // 5) % 2, xx, :3] = PAL["neige_ombre" if i % 3 else "ciel_4"]
-    return Image.fromarray(d, "RGBA")
-
-
-def tableau_navire(nom, l=192, h=120):
-    """Le navire sous voiles, en mer : l'image de sa carte dans la fenêtre du port."""
-    v = NAVIRES[nom](False)
-    e = 1.0
-    ref = _a_l_echelle(v, angle(5), 1.0)
-    e = min((l - 22) / ref.width, (h - 14) / ref.height, 1.95)
-    img = _a_l_echelle(v, angle(5), e)
-    graine = sum(map(ord, nom.replace("_canons", "")))
-    return _poser(paysage(l, h, int(h * 0.42), graine), img, l // 2, min(h - 5, int(h * 0.55 + img.height * 0.5)), 1)
-
-
-def tableau_port(l=612, h=140):
-    """Le port et sa flotte, vus du large : le bandeau en tête de la fenêtre."""
-    f = paysage(l, h, 50, 77)                     # le titre s'écrit au milieu du ciel, les marins sur le bas
-    for nom, cap, e, x, y in (("barque", 5, 0.8, 262, 82), ("marchand", 5, 0.74, 424, 88), ("triere", 5, 0.74, 536, 102), ("barque", 3, 0.8, 330, 99)):
-        f = _poser(f, _a_l_echelle(NAVIRES[nom](nom == "cogue"), angle(cap), e), x, y, 1)
-    a = np.array(f)                              # le quai de pierre et de terre, à gauche
-    b = _bruit(l, h, (9, 4), 3)
-    y, x = np.mgrid[0:h, 0:l]
-    bord = 186 - (y - 54) * 0.35 + b[:, :] * 10
-    terre = (y > 54 - x * 0.03) & (x < bord)
-    a[terre, :3] = _degrade(np.clip((y - 55) / 90 + (b - 0.5) * 0.6, 0, 1), ["sable_3", "sable_2", "terre_4", "terre_3"])[terre]
-    ecume = (y > 54) & (np.abs(x - bord) < 1.4)
-    a[ecume, :3] = PAL["neige_ombre"]
-    f = Image.fromarray(a, "RGBA")
-    maison = _a_l_echelle(port(), math.radians(-27), 0.86)
-    f.alpha_composite(maison, (14, 104 - maison.height))
-    return f
+def tableaux():
+    """Les images de la fenêtre du port, et leurs équipages à part, un par époque."""
+    for nom in NAVIRES:
+        a, calques = tableau_navire(nom)
+        ecrire(Image.fromarray(a, "RGB").convert("RGBA"), "ui/marine/grand_%s.png" % nom)
+        for e, k in zip(EPOQUES, calques[1:]):
+            ecrire(k, "ui/marine/gens/grand_%s_%s.png" % (nom, e))
+    img, calques = tableau_port()
+    ecrire(img, "ui/marine/tableau_port.png")
+    for e, k in zip(EPOQUES, calques):
+        ecrire(k, "ui/marine/gens/tableau_port_%s.png" % e)
 
 
 def ic_ancre(t):
@@ -994,6 +1231,24 @@ def ic_poissons(t):
 ICONES = {"ancre": ic_ancre, "canon": ic_canon, "poissons": ic_poissons}
 
 
+# les palettes dont ces images ont les couleurs : l'âge, et celles des gens qu'on y voit
+PALETTES = ("antiquite", "antiquite_pixellab", "prehistoire_pixellab", "apparence", "tenues_epoque")
+
+
+def declarer(rels):
+    """Déclare ces images aux palettes (tests/test_assets.gd)."""
+    for nom in PALETTES:
+        f = os.path.join(RACINE, "data/palettes/%s.json" % nom)
+        with open(f, encoding="utf-8") as g:
+            texte = g.read()
+        d = json.loads(texte)
+        neufs = sorted(set(rels) - set(d["assets"]))
+        if neufs:
+            d["assets"] += neufs
+            with open(f, "w", encoding="utf-8") as sortie:
+                sortie.write(json.dumps(d, ensure_ascii=False, indent=len(texte.split("\n")[1]) - len(texte.split("\n")[1].lstrip())) + "\n")
+
+
 def main():
     from multiprocessing import Pool
     for nom, f in ICONES.items():                # 48 pixels pour 24 unités, « _petit » pour 16
@@ -1001,15 +1256,15 @@ def main():
             t = F.Icone(cote)
             f(t)
             ecrire(t.rendre(), "ui/marine/%s%s.png" % (nom, suffixe))
+    tableaux()
     for nom in NAVIRES:
-        ecrire(tableau_navire(nom), "ui/marine/grand_%s.png" % nom)
         if not nom.endswith("_canons"):
             ecrire(vignette(nom, 64, 64), "ui/marine/%s.png" % nom)
-    ecrire(tableau_port(), "ui/marine/tableau_port.png")
     with Pool() as p:
         planches = dict(p.map(un_navire, NAVIRES, chunksize=1))
     for d in planches.values():
         ECRITS.extend([d["planche"], d["planche_serree"]])
+    ECRITS.extend("sprites/marine/equipages/%s%s_%s.png" % (n, s, e) for n in NAVIRES if not n.endswith("_canons") for s in ("", "_serree") for e in EPOQUES)
     img, _ = port().peindre(math.radians(-27))
     img = img.crop(img.getbbox())
     cadre = Image.new("RGBA", (img.width + 3 & ~3, img.height + 3 & ~3))      # le pied du dessin au bas du cadre
@@ -1020,12 +1275,7 @@ def main():
         f.write('{\n  "note": "Généré par outils/assets_marine.py : %d caps de chaque navire, du haut de l\'écran au bas par la droite, [x, y, largeur, hauteur, écart x, écart y] en pixels fins ; les autres caps sont leur miroir.",\n  "navires": {\n' % CAPS)
         f.write(",\n".join("    %s: %s" % (json.dumps(n), json.dumps(planches[n])) for n in NAVIRES))
         f.write("\n  }\n}\n")
-    for nom in ("antiquite", "antiquite_pixellab"):          # déclarées aux palettes de l'âge (tests/test_assets.gd)
-        f = os.path.join(RACINE, "data/palettes/%s.json" % nom)
-        d = json.load(open(f, encoding="utf-8"))
-        d["assets"] += sorted(set(ECRITS) - set(d["assets"]))
-        with open(f, "w", encoding="utf-8") as sortie:
-            sortie.write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    declarer(ECRITS)
     print(len(set(ECRITS)), "images")
 
 

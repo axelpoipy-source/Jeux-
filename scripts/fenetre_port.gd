@@ -50,9 +50,10 @@ func _refaire_quand_ca_change(boite: Control) -> void:
 			m.change.disconnect(refaire))
 
 
-## Le port et sa flotte vus du large, le nom écrit dessus ; sur la bande sombre du bas, les marins et la pêche.
+## Le port et sa flotte vus d'en haut, le nom écrit dessus ; sur la bande sombre du bas, les marins et la pêche.
 func _tableau_du_port(boite: Control) -> void:
 	var bas := _bandeau(boite, "ui/marine/tableau_port.png", str(mots["titre"]), 70.0, 18.0)
+	_a_bord(bas.get_parent(), "tableau_port")
 	var l := _rangee(bas, 0.0)
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -65,6 +66,16 @@ func _tableau_du_port(boite: Control) -> void:
 	_mot_du_bas(l, str(mots["marins"]) % [marins, m.postes()], "ciel_4" if m.equipage() >= 1.0 else "fruit_2")
 	_image(l, "ui/marine/poissons_petit.png", 16.0)
 	_mot_du_bas(l, str(mots["peche"]) % roundi(m.rations_par_jour()), "ciel_4")
+
+
+## Les gens de l'image, dans l'habit que l'on porte à terre à cette époque.
+func _a_bord(vue: Control, nom: String) -> void:
+	var gens := TextureRect.new()
+	gens.name = "Gens"
+	gens.texture = Donnees.texture("ui/marine/gens/%s_%s.png" % [nom, m.flotte.Navire.epoque_a_bord()])
+	gens.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vue.add_child(gens)
+	vue.move_child(gens, 0)
 
 
 func _mot_du_bas(l: Control, texte: String, couleur: String) -> void:
@@ -87,7 +98,10 @@ func _carte_navire(liste: Control, id: String, canons: bool, haut: String, bas: 
 	var l := HBoxContainer.new()
 	l.add_theme_constant_override("separation", 6)
 	carte.add_child(l)
-	_encadrer(l, Donnees.texture("ui/marine/grand_%s%s.png" % [id, "_canons" if canons else ""])).custom_minimum_size = VIGNETTE
+	var nom := "grand_%s%s" % [id, "_canons" if canons else ""]
+	var vue := _encadrer(l, Donnees.texture("ui/marine/%s.png" % nom))
+	vue.custom_minimum_size = VIGNETTE
+	_a_bord(vue, nom)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER

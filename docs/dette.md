@@ -558,5 +558,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le galion et les canons de bord arrivent dès le haut fourneau, avant la poudre noire qui n'a pas encore son savoir : la poudre est supposée.
 - Prix, vitesse, pêche et force réglés par calcul, pas par une vraie partie.
 - Un voyage se joue d'une rive à l'autre par le chemin d'eau le plus sûr : ni vent, ni tempête, ni naufrage hors d'un combat.
+- Un navire qui coule se tourne d'abord vers l'un des caps dessinés (deux par façon de couler) ; les naufrages n'ont aucun son. Les nageurs s'éloignent puis disparaissent : personne ne les recueille.
+- Un équipage est immobile à bord ; avant le bronze (mode créatif), il porte déjà l'habit du bronze.
 - Sous un pont, les navires serrent leurs voiles mais leur mât reste dressé, dessiné sous le tablier.
 - Un seul port par cité. Un invité en réseau ne voit pas la flotte, comme le reste de la cité.

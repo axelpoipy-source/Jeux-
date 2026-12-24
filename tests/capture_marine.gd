@@ -245,10 +245,12 @@ func _jouer() -> void:
 	a["issue"] = "gagne"
 	a["fin"] = 80.0
 	a["t"] = 83.0
-	a["coule"] = 0
-	a["texte"] = ""
-	await images(12)
-	await prendre("9_il_coule")
+	a["texte"] = m.apres_le_combat(a, true)
+	await images(4)
+	for i in 3:
+		m.epaves()[0]["a"] = etat.temps_jeu - [4.6, 7.4, 10.4][i]
+		await images(4)
+		await prendre("9_il_coule_%d" % (i + 1))
 	etat.effacer_sauvegarde()
 	quit()
 

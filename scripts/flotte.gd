@@ -73,8 +73,8 @@ func _voulus() -> Dictionary:
 	if not a.is_empty():
 		for i in _combien(a):
 			res["e:%d" % i] = str(Marine._selon(Marine.conf()["guerre"]["types"])["t"])
-		if a.has("epave"):
-			res["c:0"] = str(a["epave"]["t"])
+	for e in marine.epaves():
+		res["c:%d" % int(e["k"])] = str(e["t"])
 	return res
 
 
@@ -121,7 +121,7 @@ func ou(cle: String) -> Dictionary:
 		"e":
 			return _ennemi(k)
 		"c":
-			return _epave()
+			return _epave(k)
 	var n: Dictionary = marine.navire(k)
 	if n.is_empty():
 		return {}
@@ -251,7 +251,7 @@ func _ennemi(i: int) -> Dictionary:
 	var reste := 0.0
 	var fuit: bool = str(a["issue"]) != ""
 	if fuit and int(a.get("coule", -1)) == i:
-		v["coule"] = clampf((t - float(a["fin"])) / 7.0, 0.01, 1.0)
+		return {}                                      # il sombre : _epave
 	elif fuit:
 		reste = (t - float(a["fin"])) * float(g["vitesse_u_s"])
 	elif t < la:
@@ -269,14 +269,15 @@ func _ennemi(i: int) -> Dictionary:
 	return _sous_un_pont(v)
 
 
-## Celui des nôtres qui vient d'être coulé.
-func _epave() -> Dictionary:
-	var a := attaque()
-	if not a.has("epave"):
-		return {}
-	var e: Dictionary = a["epave"]
-	return {"p": Vector2(float(e["x"]), float(e["y"])), "cap": float(e["cap"]), "arret": true, "canons": e["canons"],
-		"coule": clampf((_instant(a) - float(a["fin"])) / 7.0, 0.01, 1.0)}
+## Un navire qui coule, le nôtre ou le leur (scripts/naufrage.gd) : il dérive un peu, et sombre.
+func _epave(k: int) -> Dictionary:
+	for e in marine.epaves():
+		if int(e["k"]) == k:
+			var s := maxf(0.0, Etat.temps_jeu - float(e["a"]))
+			return {"p": Vector2(float(e["x"]), float(e["y"])) + Vector2(float(e["dx"]), float(e["dy"])) * smoothstep(0.0, float(Naufrage.conf()["derive_s"]), s),
+				"cap": float(e["cap"]), "canons": e["canons"], "blason": int(e["b"]), "coule": s,
+				"graine": hash([Etat.graine, "naufrage", k]), "eau": marine.cite.carte.eau_bloque}
+	return {}
 
 
 ## Un navire tire, puis un autre : devant le port, contre les pirates, ou sur la ville que l'on attaque.

@@ -489,9 +489,12 @@ func suivre(x: Dictionary, dt: float) -> bool:
 
 func _fin_de_l_assaut(x: Dictionary) -> void:
 	var b: Dictionary = x["brigands"]
+	var gagne: bool = int(x["escorte"]) * diplo.arme() + porteurs[x["par"]].force(x) >= int(b["n"])
+	if porteurs[x["par"]].has_method("apres_l_assaut"):
+		porteurs[x["par"]].apres_l_assaut(x, gagne)
 	x.erase("assaut")
 	x.erase("brigands")
-	if int(x["escorte"]) * diplo.arme() + porteurs[x["par"]].force(x) >= int(b["n"]):
+	if gagne:
 		_dire("repoussee", null, x["par"])
 		return
 	var reste: float = 1.0 - diplo._entre(conf()["embuscade"]["perte"], float(b["u"]))

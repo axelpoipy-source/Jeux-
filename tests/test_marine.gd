@@ -272,6 +272,8 @@ func _jouer() -> void:
 			break
 	verifier(a["issue"] == "gagne" and a.has("coule"), "ils sont repoussés, un navire coule : " + str(a.get("texte", "")))
 	verifier(m.navires().size() == n0, "nous n'en perdons aucun")
+	verifier(m.epaves().size() == 1 and fl._ennemi(0).is_empty() and fl._voulus().has("c:%d" % int(m.epaves()[0]["k"])), "on le voit sombrer, et il ne repart pas")
+	await _les_naufrages(m)
 	a.merge({"par": "mer", "issue": "", "k": 99}, true)
 	var dit: String = m.apres_le_combat(a, false)
 	verifier(m.navires().size() >= n0 - 1, "une défaite coûte un navire au plus" + dit)
@@ -309,6 +311,32 @@ func _jouer() -> void:
 
 
 ## Un point dont l'eau est à plus de 200 unités de tous côtés.
+## Chaque navire a ses façons de couler, avec leurs images et leurs gens ; l'épave finit par disparaître.
+func _les_naufrages(m: Node) -> void:
+	var d: Dictionary = root.get_node("Donnees").marine_naufrages
+	for t in _marine.conf()["navires"]:
+		var f: Dictionary = d["navires"].get(t["id"], {})
+		verifier(f.size() >= 2, "%s : %d façons de couler" % [t["nom"], f.size()])
+		for nom in f:
+			var suites := ["", "_dessous"] + (["_canons"] if t.has("canons") else [])
+			var la: bool = suites.all(func(s): return ResourceLoader.exists("res://assets/sprites/marine/naufrages/%s_%s%s.png" % [t["id"], nom, s]))
+			verifier(la and f[nom]["dessus"].size() == f[nom]["dessous"].size() and f[nom]["dessus"].size() > 24 and not f[nom]["gens"].is_empty(),
+				"%s, %s : %d images" % [t["nom"], nom, f[nom]["dessus"].size()])
+	for t in _marine.conf()["navires"]:
+		for tour in 2:
+			var b: Node2D = m.flotte.Navire.new()
+			root.add_child(b)
+			b.configurer(t["id"], 3)
+			for i in 12:
+				b.montrer({"p": Vector2.ZERO, "cap": 2.0 + tour, "canons": tour == 1 and t.has("canons"), "coule": i * 1.8, "graine": tour * 7 + i / 12, "blason": 0}, 0.1)
+				await process_frame
+			verifier(b.naufrage != null and absf(angle_difference(b.cap, 2.0 + tour)) < 2.4, "%s sombre après avoir tourné" % t["nom"])
+			b.free()
+	var e: Dictionary = m.etat()["epaves"][0]
+	e["a"] = float(e["a"]) - load("res://scripts/naufrage.gd").duree() - 1.0
+	verifier(m.epaves().is_empty(), "puis l'eau se referme")
+
+
 func _loin_de_l_eau(de: Vector2) -> Vector2:
 	for d in range(100, 1600, 60):
 		for i in 16:
