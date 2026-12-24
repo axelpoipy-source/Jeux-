@@ -536,7 +536,8 @@
       },
       "effets": {
         "debloque": [
-          "palissade"
+          "pieux",
+          "porte_pieux"
         ],
         "modificateurs": {}
       },

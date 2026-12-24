@@ -87,7 +87,7 @@ func _process(_delta: float) -> bool:
 ## Planche des étapes : quelques bâtiments, de rien déposé à fini, sur un fond d'herbe.
 func _planche(camp: Node) -> void:
 	var ids := ["construire_abri_branches", "construire_hutte_peaux", "construire_maison_torchis", "batir_hutte_herbes",
-		"batir_hutte_mammouth", "batir_grenier", "batir_enclos", "batir_moulin_vent"]
+		"batir_hutte_mammouth", "batir_grenier", "batir_moulin_vent"]
 	var etapes := [0.0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0]
 	var case := 156
 	var img := Image.create(case * etapes.size(), case * ids.size(), false, Image.FORMAT_RGBA8)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckg00p2io1nd6"
-path="res://.godot/imported/palissade.png-22bb8a3ce82f47933fce2f696ea1a125.ctex"
+uid="uid://c6iis0i7v6nqf"
+path="res://.godot/imported/barriere_brins.png-18bdbfeb3fe5c89591b9f4669f4ef62f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/chantiers/palissade.png"
-dest_files=["res://.godot/imported/palissade.png-22bb8a3ce82f47933fce2f696ea1a125.ctex"]
+source_file="res://assets/sprites/camp/barriere_brins.png"
+dest_files=["res://.godot/imported/barriere_brins.png-18bdbfeb3fe5c89591b9f4669f4ef62f.ctex"]
 
 [params]
 

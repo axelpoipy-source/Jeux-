@@ -35,7 +35,7 @@ func batiments() -> Array:
 		return res
 	var r := maxf(float(conf().get("rayon_camp_px", 200)), rayon_cite())
 	for o in partie.monde.places:
-		if is_instance_valid(o) and o.def.get("camp") is Dictionary and o.position.distance_to(f.position) <= r:
+		if is_instance_valid(o) and o.def.get("camp") is Dictionary and not o.def.has("cloture") and o.position.distance_to(f.position) <= r:
 			res.append(o)
 	return res
 
@@ -108,6 +108,9 @@ func _maj_effets() -> void:
 			e["eau_potable"] = true
 		# voies pavées : on marche plus vite autour du camp
 		e["vitesse_pres_du_camp"] = maxf(float(e["vitesse_pres_du_camp"]), float(c.get("vitesse_pres_du_camp", 1.0)))
+	# derrière une palissade fermée, la tribu dort tranquille (data/clotures.json « defense »)
+	if partie.monde.enceinte.fermee:
+		e["bonus_etat_jour"] += int(Donnees.clotures["defense"]["bonus_etat_jour"])
 	# une cité loge ceux de la tribu qui n'ont pas de place au camp
 	if partie.monde.get("cite") != null and partie.monde.cite.existe():
 		e["places"] += clampi(Etat.membres.size() - int(e["places"]), 0, partie.monde.cite.toits_de_la_tribu())
@@ -321,7 +324,7 @@ func recettes() -> Array:
 	var res := []
 	for r in Donnees.recettes:
 		if r.get("camp", false) and Etat.savoir_atteint(r):
-			if r.has("remplace") and a_remplacer(r) == null:
+			if r.get("hors_menu", false) or r.has("remplace") and a_remplacer(r) == null:
 				continue
 			res.append(r)
 	return res
@@ -382,6 +385,10 @@ func rect_de(id: String, p: Vector2) -> Rect2:
 
 ## Rectangle « au sol » du dessin d'un objet de la carte (ce qui compte pour ne pas chevaucher).
 func _rect_objet(o: Node) -> Rect2:
+	var cl: Dictionary = partie.monde.enceinte._de(o)
+	if not cl.is_empty():      # une clôture ne prend que son pied : on bâtit tout contre elle
+		var t := Enceinte.pas() * (2.0 if cl["role"] == "porte" else 0.9)
+		return Rect2(o.position - Vector2(t, t) / 2.0, Vector2(t, t))
 	if not o.chantier.is_empty():
 		# un chantier tient déjà la place du bâtiment qu'il deviendra
 		var rc := recette(o.chantier.get("recette", ""))
@@ -727,7 +734,10 @@ func _achever(o: Node, r: Dictionary) -> void:
 	var p: Vector2 = o.position
 	partie.monde.retirer_objet(o)
 	partie.interieurs.rendre_piece(partie.monde.placer_objet(r["place_objet"], p), int(o.chantier.get("piece", -1)))
-	Etat.dire("%s : terminé !" % str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"])).capitalize())
+	if Enceinte.cloture_de(r).get("role", "") == "section":
+		partie.monde.enceinte.plantee(p)      # une parmi cinquante : elle se plante sans discours
+	else:
+		Etat.dire("%s : terminé !" % str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"])).capitalize())
 	if r.has("evenement"):
 		Etat.signaler(r["evenement"])
 	_maj_effets()
@@ -894,6 +904,12 @@ var _plans: Dictionary = {}     # place_objet -> silhouette pâle et planche des
 ## Pièces du bâtiment de la recette r, dans l'ordre de construction, une par unité de ressource
 ## (data/chantiers.json, fabriqué par outils/assets_chantiers.py).
 func pieces(r: Dictionary) -> Array:
+	if not Enceinte.cloture_de(r).is_empty():
+		var res := []
+		for id in r["cout"]:
+			for i in int(r["cout"][id]):
+				res.append({"ressource": id})
+		return res
 	return Donnees.chantiers.get(str(r.get("place_objet", "")), {}).get("pieces", [])
 
 

@@ -9,14 +9,6 @@ var _el: GDScript                  # chargé à l'exécution : les tests se lise
 var _ok := true
 
 
-## Un enclos carré, fermé, sans rien construire : la forme des clôtures a son propre test.
-class Barrieres extends RefCounted:
-	var cases := []
-
-	func enclos_de(p: Vector2) -> Dictionary:
-		return {"ferme": Vector2i((p / 20.0).round()) in cases, "cases": cases, "clotures": []}
-
-
 func _initialize() -> void:
 	_e = root.get_node("Etat")
 	_el = load("res://scripts/elevage.gd")
@@ -111,14 +103,20 @@ func _jouer() -> void:
 	_v(chevre.position.distance_to(h.position) < 60.0, "il a suivi le personnage (%d)" % int(chevre.position.distance_to(h.position)))
 
 	# ---------------------------------------------------------------- l'enclos
-	var enc := Barrieres.new()
-	var centre = _el.case_de(chevre.position)
-	for x in range(-3, 4):
-		for y in range(-3, 4):
-			enc.cases.append(centre + Vector2i(x, y))
-	_c.enceinte = enc
+	var E: GDScript = load("res://scripts/enceinte.gd")
+	var centre: Vector2i = E.case_de(chevre.position)
+	var barrieres := []
+	for x in range(-4, 5):
+		for y in range(-4, 5):
+			if maxi(absi(x), absi(y)) == 4:
+				var k := centre + Vector2i(x, y)
+				barrieres.append(_c.placer_objet("porte_barriere" if x == 0 and y == 4 else "barriere", E.centre_de(k)))
+	var porte: Vector2 = E.centre_de(centre + Vector2i(0, 4))
+	_c.enceinte.a_jour()
+	_v(not _c.libre(porte + Vector2(40, 0), 3.0, chevre) and _c.libre(porte, 3.0, chevre), "menée, la bête passe le portillon, pas la barrière")
 	_el.suivre(_c)
 	_v(int(chevre.etat["suit"]) == -1 and chevre.en_enclos() and not chevre.passe_portes, "entré dans l'enclos, il s'y installe tout seul")
+	_v(not _c.libre(porte, 3.0, chevre), "seule, elle ne passe plus le portillon")
 	var bouc := _apprivoiser("bouquetin", chevre.position + Vector2(10, 0))
 	_v(chevre.etat["femelle"] != bouc.etat["femelle"], "le deuxième est de l'autre sexe")
 	_el.faire(bouc, "rester", h.membre_id)
@@ -162,7 +160,8 @@ func _jouer() -> void:
 	paused = false
 
 	# ---------------------------------------------------------------- sans enclos, sans nourriture
-	enc.cases.clear()
+	for o in barrieres:
+		_c.retirer_objet(o)
 	var avant_n = _el.betes(_c).size()
 	_jours(int(_el.conf("jour")["sauvage_jours"]) + 1)
 	_v(avant_n > 0 and _el.betes(_c).is_empty(), "sans enclos, elles repartent")

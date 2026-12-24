@@ -109,6 +109,9 @@ func _ouvrer(delta: float) -> bool:
 		if v.length() < 2.0:
 			_commencer_travail()
 			return true
+		var etape: Vector2 = carte.enceinte.vers(self, place)
+		if etape != place:
+			v = etape - position
 		var dd := _contourner(v.normalized(), minf(float(def.get("comportement", {}).get("vitesse_px_s", 9)) * delta, v.length()))
 		if dd == Vector2.ZERO:
 			_arbre = null

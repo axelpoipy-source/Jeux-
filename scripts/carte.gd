@@ -25,10 +25,11 @@ var retires: Dictionary = {}            # clé d'objet -> true (objet disparu po
 var nus: Dictionary = {}                # case du sol (Vector2i) -> true : dégagée au bâton à fouir, rien n'y revient
 var embrases: Dictionary = {}           # arbres en feu (ils réchauffent), voir _abris
 var repousse := Repousse.new(self)     # ce qu'on a ramassé revient ailleurs, plus tard (scripts/repousse.gd)
-var enceinte = null                    # clôtures raccordées (scripts des palissades) : enclos_de(p)
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
 var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
+var enceinte: Enceinte = null           # palissades et clôtures (scripts/enceinte.gd)
+var _poses_solides: Array = []          # parmi les objets posés, ceux qui barrent le passage
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
 var position_arrivee := Vector2(INF, INF)   # où apparaît la prochaine recrue (nomade rencontré)
 var _a_charger: Array = []
@@ -94,6 +95,9 @@ func construire(graine: int) -> void:
 	if Souffle.trop():
 		await Souffle.pause()
 	atlas = Atlas.new(self)
+	enceinte = Enceinte.new()
+	enceinte.configurer(self)
+	add_child(enceinte)
 	# traces au ras du sol (souches, cendres, éboulis, pas, flaques) : sous les objets
 	traces = preload("res://scenes/traces.tscn").instantiate()
 	traces.monde = self
@@ -1135,7 +1139,7 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 				d.y *= 2.0       # emprise au sol aplatie (vue 3/4)
 				if d.length() < r + o.rayon_solide:
 					return false
-	for o in places:
+	for o in _poses_solides:
 		if is_instance_valid(o) and o != ignore and o.rayon_solide > 0.0:
 			var d: Vector2 = p - o.position
 			d.y *= 2.0
@@ -1148,6 +1152,8 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 				d.y *= 2.0
 				if d.length() < r + o.rayon_solide:
 					return false
+	if enceinte.bloque(p, r, ignore):
+		return false
 	return cite == null or not cite.bloque(p, r)
 
 
@@ -1281,6 +1287,7 @@ func _tous() -> Array:
 	res.append_array(places)
 	if vivant != null:
 		res.append_array(vivant.noeuds)
+		res.append_array(vivant.murs)
 	return res
 
 
@@ -1341,6 +1348,7 @@ func autour(p: Vector2, r: float, dessin := false) -> Array:
 	candidats.append_array(places)
 	if vivant != null:
 		candidats.append_array(vivant.noeuds)
+		candidats.append_array(vivant.murs)
 	for o in candidats:
 		if is_instance_valid(o) and o is ObjetCarte and p.distance_to(o.position) <= (minf(r, o.portee_dessin()) if dessin else r) + o.rayon_solide:
 			res.append(o)
@@ -1784,7 +1792,7 @@ func joueur_proche(p: Vector2) -> Node2D:
 	return res
 
 
-## Centre du repoussoir (feu, palissade, torche du meneur) qui couvre p, ou (INF, INF).
+## Centre du repoussoir (feu, torche du meneur) qui couvre p, ou (INF, INF).
 func repoussoir_proche(p: Vector2) -> Vector2:
 	var reg: Dictionary = Donnees.carte.get("predateurs", {})
 	var rep: Dictionary = reg.get("repoussoirs", {})
@@ -1808,12 +1816,15 @@ func repoussoir_proche(p: Vector2) -> Vector2:
 
 
 func est_protege(p: Vector2) -> bool:
-	return repoussoir_proche(p).x != INF
+	return enceinte.protege(p) or repoussoir_proche(p).x != INF
 
 
 func placer_objet(id: String, p: Vector2) -> Node:
 	var o := _creer(id, "", p)
 	places.append(o)
+	if o.rayon_solide > 0.0:
+		_poses_solides.append(o)
+	enceinte.a_refaire()
 	_sentiers_a_refaire()
 	return o
 
@@ -1854,6 +1865,8 @@ func effacer_restes(p: Vector2) -> void:
 
 func enlever(o: Node) -> void:
 	places.erase(o)
+	_poses_solides.erase(o)
+	enceinte.a_refaire()
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
 		e["solides"].erase(o)
@@ -2335,7 +2348,11 @@ func depuis_dict(d: Dictionary) -> void:
 		retires[c] = true
 	_nus_de_liste(d.get("nus", []))
 	repousse.depuis_dict(d.get("repousse", {}))
-	for e in d.get("places", []):
+	for e in Enceinte.renouer(d.get("places", [])):
+		# un plan dont la recette n'existe plus (l'enclos tout fait d'avant le 24/12)
+		var rec := str(e.get("etat", {}).get("chantier", {}).get("recette", ""))
+		if rec != "" and not Donnees.recettes.any(func(r): return r["id"] == rec):
+			continue
 		var o := placer_objet(e["id"], Vector2(e["x"], e["y"]))
 		o.depuis_dict(e.get("etat", {}))
 	for pt in d.get("ponts", []):
