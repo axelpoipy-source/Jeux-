@@ -760,9 +760,7 @@
       "id": "batir_voie_pavee",
       "nom": "Paver une voie",
       "cout": {
-        "pierre": 14,
-        "sable": 6,
-        "bois": 2
+        "pierre": 14
       },
       "place_objet": "voie_pavee",
       "camp": true,

@@ -370,6 +370,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les matières de la cité sont à part de la réserve de la tribu : le joueur ne peut pas y puiser à pied.
 - Les maisons de la cité n'abritent pas le personnage du froid et n'ouvrent aucune fenêtre ; les bêtes traversent encore les champs.
 - Les passants suivent leurs rues ; pour changer de quartier ils passent tout droit et peuvent frôler une maison ou un arbre.
+- Une route ne passe pas l'eau profonde : pas encore de pont. Un gué se franchit, sans dalles dessinées dans l'eau.
+- Une maison au sud de sa rue lui tourne le dos (un seul côté dessiné) : ses habitants sortent au bord de la rue.
+- Seuls les marchands de la route s'arrêtent pour échanger ; relier un village ne change pas encore ses prix.
 - Rythme (croissance, récoltes, coûts, règne) mesuré par le joueur automatique (8 parties, 24/12, `docs/gestion-cite.md`), pas encore par une personne. Le bas fourneau, exigé par l'alphabet, demande du cuir, donc de la chasse : qui ne chasse pas laisse sa cité à 800 habitants.
 - Gouverner (troisième étape) : les expéditions ne se voient pas partir ni rentrer, une phrase le dit ; leur butin est tiré de la graine, pas des filons de la carte.
 - Gouverner : les matières de la cité et celles de la tribu restent séparées, l'atelier ne se sert que des secondes.

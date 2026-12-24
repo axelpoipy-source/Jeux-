@@ -6,6 +6,7 @@ extends SceneTree
 ## apprendre, bâtir, ranger), meurt et revient, rien ne touche à la sauvegarde de l'invité, et son personnage reste dans la tribu quand il part.
 ## Usage : godot --headless --path . -s tests/test_ensemble.gd   (lance lui-même l'invité)
 
+const Aide := preload("res://tests/aide_cite.gd")
 var hote := true
 var partie: Node
 var E: Node
@@ -403,6 +404,7 @@ var _lots_traces := 0
 func _hote_batit_sa_cite() -> void:
 	var c: Node2D = partie.monde.cite
 	c.fonder()
+	Aide.tracer(c, "maisons", Aide.site(c, "maisons", Vector2(262, 190), [150, 900]))
 	verifier(c.lots().size() > 3, "l'hôte a une cité (%d parcelles)" % c.lots().size())
 	var l: Dictionary = c.lots().filter(func(x): return x["t"] == "maisons")[0]
 	l["r"] = c._mieux(l)

@@ -46,17 +46,60 @@ func preparer(brut: PackedVector2Array, gene: Array) -> Dictionary:
 		trait_.append(bouts[1])
 	var pts: PackedVector2Array = cite.adoucir(trait_, float(c["max_u"]))
 	var demi := float(c["demi_u"])
+	var murs := gene.map(func(g): return g.grow(demi * 0.6))
+	var libres := []
+	for p in pts:
+		libres.append(_refus(p, murs))
+	var debut := libres.find("")          # elle peut partir du seuil d'un bâtiment
+	if debut < 0:
+		return {"pts": PackedVector2Array(), "accroches": [Vector2.INF, Vector2.INF], "arret": libres[0]}
+	if debut > 0:
+		bouts[0] = Vector2.INF
+	var res := PackedVector2Array()
 	var arret := ""
-	for i in pts.size():
-		if cite.carte.eau_bloque(pts[i]):
-			arret = "eau"
-		elif gene.any(func(g): return g.grow(demi * 0.6).has_point(pts[i])):
-			arret = "gene"
-		if arret != "":
-			pts = pts.slice(0, i)
+	var i := debut
+	while i < pts.size():
+		if libres[i] == "":
+			res.append(pts[i])
+			i += 1
+			continue
+		var j := libres.find("", i)
+		var tour := _contourner(pts[i - 1], pts[j], murs) if j > 0 else PackedVector2Array()
+		if tour.is_empty():               # rien à contourner : elle s'arrête là
+			if pts.size() - i > 3 or j > 0:
+				arret = libres[i]
 			bouts[1] = Vector2.INF
 			break
-	return {"pts": pts, "accroches": bouts, "arret": arret}
+		res.append_array(tour)
+		i = j
+	return {"pts": cite.adoucir(res, float(c["max_u"])) if res.size() != pts.size() else res, "accroches": bouts, "arret": arret}
+
+
+func _refus(p: Vector2, murs: Array) -> String:
+	if murs.any(func(g): return g.has_point(p)):
+		return "gene"
+	return "eau" if cite.carte.eau_bloque(p) else ""
+
+
+## Le plus court détour entre deux points libres du trait, sans s'écarter de plus de « detour_u » ; vide s'il n'y en a pas.
+func _contourner(a: Vector2, b: Vector2, murs: Array) -> PackedVector2Array:
+	var pas := 12.0
+	var zone := Rect2(a, Vector2.ZERO).expand(b).grow(float(conf()["detour_u"]))
+	var grille := AStarGrid2D.new()
+	grille.region = Rect2i(Vector2i.ZERO, Vector2i((zone.size / pas).ceil()))
+	grille.cell_size = Vector2(pas, pas)
+	grille.offset = zone.position
+	grille.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grille.update()
+	var ici := murs.filter(func(m): return m.intersects(zone))
+	var de := Vector2i(((a - zone.position) / pas).round())
+	var vers := Vector2i(((b - zone.position) / pas).round())
+	for y in grille.region.size.y:
+		for x in grille.region.size.x:
+			var c := Vector2i(x, y)
+			if c != de and c != vers and _refus(zone.position + Vector2(c) * pas, ici) != "":
+				grille.set_point_solid(c)
+	return grille.get_point_path(de, vers)
 
 
 ## Le point où un bout de route se raccorde : la rue, la route, le feu ou le village le plus proche.
