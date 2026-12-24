@@ -71,6 +71,24 @@ Freesound, licence **Creative Commons 0** aussi, extraits et mis au niveau ; val
 | envol (musique, 178 à 224 s) | Inspiring Orchestral Soundtrack (Climbing Mt. Voldur) | SG80_MED1A | https://freesound.org/s/789398/ |
 | bataille (musique, 52 à 68 s) | Suspense Orchestral Soundtrack - Hurricane | MusicByMisterbates | https://freesound.org/s/608813/ |
 
+## Crue, orage et incendie (validés par Axel le 24/12)
+
+Préparés par `outils/sons_cc0/dangers.py`, licence CC0 vérifiée sur chaque page.
+
+| Son | Enregistrement | Auteur | Page |
+|---|---|---|---|
+| dangers/crue_gronde | Water_Flood_enhanced.mp3 | KevinT1001 | https://freesound.org/s/379906/ |
+| dangers/crue_monte | waterFLOSH.wav | PPWEISS | https://freesound.org/s/161717/ |
+| dangers/remous_mur | Water_Lapping_River.wav | ceich93 | https://freesound.org/s/318064/ |
+| dangers/bois_craque | Wood Crack 1 | utsuru | https://freesound.org/s/183453/ |
+| dangers/debris | Knocking wood.wav | ATG65 | https://freesound.org/s/578136/ |
+| dangers/maison_brisee | Wooden Ship Break | Kodack | https://freesound.org/s/257752/ |
+| dangers/pluie_forte | Rain heavy 2 (rural) | jmbphilmes | https://freesound.org/s/200272/ |
+| dangers/tonnerre_proche | Closeup Thunder Strike 01 | loganzsound | https://freesound.org/s/840628/ |
+| dangers/seau_remplir | tlf-water_scoops_01.wav | islandan | https://freesound.org/s/394885/ |
+| dangers/seau_jeter | Water splash, emptying a bucket 9 | wormer2 | https://freesound.org/s/418417/ |
+| dangers/feu_eteint | Water steaming on hot surface #1 | Ekrcoaster | https://freesound.org/s/666290/ |
+
 ## Voix du conteur (cinématique d'ouverture)
 
 `voix/*.ogg` : voix de synthèse « Bass » (ElevenLabs, voix wQjKP9DkO6pDLKdaqFn6, modèle eleven_v4), choisie par Axel le 22/12. **Prises faites avec la formule gratuite : aucun usage commercial permis**, et mention « elevenlabs.io » obligatoire dans le titre (faite sous le logo de la cinématique, `data/cinematique.json` « credit », et dans le titre de la page web, `export_presets.cfg`). Règles : https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform. À réenregistrer avant toute vente (`docs/dette.md`). Exception provisoire : `voix/*_femme.ogg`, voix de synthèse Supertonic 3 (n° 9, `outils/voix_cinematique.py`), usage commercial permis.

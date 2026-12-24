@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-24z",
+      "date": "24 décembre, soir (2)",
+      "notes": [
+        {
+          "icone": "ui/temps_orage.png",
+          "texte": "L'orage annonce la crue : l'eau monte à mi-mur et les habitants la fuient."
+        },
+        {
+          "icone": "ui/branche_feu.png",
+          "texte": "Un seau par villageois dans la réserve pour éteindre un incendie, sinon abats la maison."
+        },
+        {
+          "icone": "ui/besoin_eau.png",
+          "texte": "La crue gronde, les maisons craquent et les seaux éclaboussent : les dangers s'entendent."
+        }
+      ]
+    },
+    {
       "id": "2026-12-24y",
       "date": "24 décembre, soir",
       "notes": [

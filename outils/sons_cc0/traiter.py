@@ -43,8 +43,9 @@ def rogner(x, seuil_db=-45):
     ok = np.where(s > max(seuil_db, s.max() - 40))[0]
     if len(ok) == 0: return x
     return x[max(0, ok[0] * n - int(0.01 * SR)): min(len(x), (ok[-1] + 2) * n)]
-def coups(x, longueur, ecart=0.22, combien=3):
-    """Repère les coups (pas, haches, pierres) et en garde quelques-uns, de force moyenne."""
+def coups(x, longueur, ecart=0.22, combien=3, avant=0.04):
+    """Repère les coups (pas, haches, pierres) et en garde quelques-uns, de force moyenne.
+    avant : ce qu'on garde avant le sommet (un souffle ou un sifflement monte plus lentement qu'un choc)."""
     e, n = enveloppe(x)
     d = np.diff(e, prepend=0)
     seuil = np.percentile(e, 70)
@@ -59,8 +60,8 @@ def coups(x, longueur, ecart=0.22, combien=3):
     choisis = sorted(ordre[:combien])
     res = []
     for j in choisis:
-        a = max(0, pics[j] * n - int(0.04 * SR))
-        fin = pics[j + 1] * n - int(0.03 * SR) if j + 1 < len(pics) else len(x)
+        a = max(0, pics[j] * n - int(avant * SR))
+        fin = pics[j + 1] * n - int((avant - 0.01) * SR) if j + 1 < len(pics) else len(x)
         b = min(len(x), a + int(longueur * SR), max(a + int(0.08 * SR), fin))
         res.append(x[a:b].copy())
     return res
