@@ -259,7 +259,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - L'hôte est reconnu sur le navigateur qui a ouvert la partie : s'il ouvre son lien dans un autre navigateur, il y est traité en ami et attend l'hôte.
 - Un nouvel invité ajoute un membre à la tribu de l'hôte, qui y reste après son départ.
 - Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application ; elle reprend seule à son retour.
-- « Chercher autour » ne passe encore que par PeerJS : s'il ne répond pas, il faut le lien.
+- « Chercher autour » passe par les trois messageries publiques seulement (PeerJS refuse ces messages) ; les vraies messageries n'ont pas pu être essayées depuis l'atelier de développement. Quelqu'un qui partage la même adresse internet pourrait, en s'en donnant la peine, lire ces échanges, code de la partie compris.
 
 ## Intérieur des grottes (21/12)
 

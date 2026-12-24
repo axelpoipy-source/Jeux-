@@ -38,6 +38,20 @@ func configurer(c: Node2D, rang: int) -> void:
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.8)
 
 
+## Il sort d'une de ces maisons.
+func sortir_de(maisons: Array) -> void:
+	var l: Dictionary = maisons[_rng.randi_range(0, maisons.size() - 1)]
+	_lot = int(l["k"])
+	position = _porte(l)
+	_chemin = PackedVector2Array()
+	_geste = ""
+	_pause = _rng.randf_range(0.2, 3.0)
+	sprite.speed_scale = 1.0
+	_jouer("idle", Vector2.DOWN)
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.8)
+
+
 func _habiller() -> void:
 	var p := Apparence.au_hasard(_rng)
 	var v := int(Apparence.silhouette(p["silhouette"])["variante"])

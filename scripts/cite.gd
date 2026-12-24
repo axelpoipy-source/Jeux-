@@ -691,7 +691,8 @@ func tracer(type: String, r: Rect2) -> int:
 	var c: Dictionary = Etat.cite
 	var numero := int(c["prochain"])
 	c["prochain"] = numero + 1
-	c["quartiers"].append({"k": numero, "t": type, "x": r.position.x, "y": r.position.y, "w": r.size.x, "h": r.size.y})
+	c["quartiers"].append({"k": numero, "t": type, "x": r.position.x, "y": r.position.y, "w": r.size.x, "h": r.size.y,
+		"pas": quartier(type)["pas_u"][0]})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Etat.graine, "quartier", numero])
 	var e := float(quartier(type)["ecart_hasard_u"])
@@ -834,6 +835,14 @@ func _texture(recette: String, posees: int) -> Texture2D:
 	return _textures[cle]
 
 
+## Une maison finie : une allure parmi « dessins », toujours la même pour ce lot.
+func _texture_finie(l: Dictionary) -> Texture2D:
+	var dessins: Array = _batiment(l["t"], l["r"]).get("dessins", [])
+	if dessins.is_empty():
+		return _texture(l["r"], partie.camp.pieces(_recettes[l["r"]]).size())
+	return Donnees.texture(dessins[posmod(hash([Etat.graine, "maison", int(l["k"])]), dessins.size())])
+
+
 func _dessiner(l: Dictionary) -> void:
 	var recette := str(l["v"]) if en_chantier(l) and not bati(l) else str(l["r"])
 	var pieces := 0
@@ -858,7 +867,7 @@ func _dessiner(l: Dictionary) -> void:
 		_noeuds[k] = s
 		if quartier(l["t"])["rue"]:
 			_asseoir(s, l)
-	var t := _texture(recette, pieces)
+	var t := _texture_finie(l) if bati(l) else _texture(recette, pieces)
 	if s.texture != t:
 		s.texture = t
 		s.offset = Vector2(-int(t.get_size().x) / 2, -t.get_size().y)
@@ -967,3 +976,20 @@ func _suivre_passants() -> void:
 		carte.objets.add_child(p)
 		p.configurer(self, _passants.size())
 		_passants.append(p)
+	_ramener_pres(c)
+
+
+## Ceux qui sont loin de ce qu'on regarde rentrent chez eux ; d'autres sortent des maisons d'ici.
+func _ramener_pres(c: Dictionary) -> void:
+	if partie.humain == null:
+		return
+	var vu: Vector2 = carte.regard if partie.vue_haute else partie.humain.position
+	var r := float(c["autour_u"][1 if partie.vue_haute else 0])
+	var loin := _passants.filter(func(p): return p.position.distance_to(vu) > r * 1.3)
+	if loin.is_empty():
+		return
+	var portes := lots().filter(func(l): return bati(l) and quartier(l["t"])["rue"] and _pos(l).distance_to(vu) < r)
+	if portes.is_empty():
+		return
+	for p in loin.slice(0, int(c["retours_max"])):
+		p.sortir_de(portes)

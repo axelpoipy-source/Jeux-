@@ -32,7 +32,9 @@ func tracer(q: Dictionary, lots: Array) -> void:
 		allees[y] = [minf(a[0], float(l["x"]) - demi), maxf(a[1], float(l["x"]) + demi)]
 	# une ruelle tous les « rue_tous » bâtiments ; toujours au moins celle du bord
 	ruelles = []
-	var pas := float(def["pas_u"][0]) * int(def["rue_tous"]) + float(_cite.conf()["rues"]["ruelle_u"])
+	# un quartier tracé avant que les maisons se resserrent garde ses ruelles
+	var large := float(q.get("pas", def.get("pas_avant_u", def["pas_u"])[0]))
+	var pas := large * int(def["rue_tous"]) + float(_cite.conf()["rues"]["ruelle_u"])
 	var x := float(q["x"]) + pas - float(_cite.conf()["rues"]["ruelle_u"]) * 0.5
 	while x < float(q["x"]) + float(q["w"]):
 		ruelles.append(x)

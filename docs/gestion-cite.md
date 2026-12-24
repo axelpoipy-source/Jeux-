@@ -78,6 +78,14 @@ Mesure (24/12, compte de la cité seul, 3 graines, 20 jours soit 2 h, sans aucun
 `tests/test_regne.gd`, `tests/capture_cite.gd`, `tests/capture_regne.gd`.
 - Dangers : `data/perils.json`, `scripts/perils.gd` (compte et ordres), `scripts/crue.gd` et `assets/shaders/crue.gdshader` (eau, digue), `scripts/feux_cite.gd` (flammes, ruines, malades), `scripts/alerte_peril.gd`, `scripts/fenetre_perils.gd` ; dessins `outils/assets_perils.py` ; état `Etat.cite["perils"]`. Vérifier : `tests/test_perils.gd`, `tests/capture_perils.gd`.
 
+## Allure de la cité
+
+Les maisons de briques ont cinq allures (« dessins » dans `data/cite.json`), tirées de la graine et du numéro du lot :
+briques à auvent, chaulée, à étage, basse avec une toile devant la porte, ocre avec un escalier dehors. Elles se
+dessinent dans `outils/assets_age_bronze.py` (`maison_cite`). Les rangées sont plus serrées (74 x 80 unités) ; un quartier
+tracé avant garde ses ruelles (« pas », « pas_avant_u »). Les passants (40 au plus) sortent des maisons proches de ce
+qu'on regarde (« autour_u »).
+
 ## Rythme voulu
 
 Une journée dure 6 minutes. Mesuré le 23/12 par le joueur automatique (`tests/joueur_auto.gd`, départ au bronze,
