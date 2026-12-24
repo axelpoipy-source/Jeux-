@@ -18,6 +18,9 @@ func _initialize() -> void:
 	if args.size() > 0:
 		_dossier = args[0]
 	_tactile = "tactile" in args
+	for a in args:
+		if a.is_valid_int():
+			_graine = int(a)
 	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://capture_marine_%s_%s.json" % [_tactile, "mer" in args]
 	_partie = load("res://scenes/carte.tscn").instantiate()
 	root.add_child(_partie)
@@ -137,7 +140,10 @@ func _jouer() -> void:
 	camp.poser_chantier(r, p)
 	for i in 60:
 		cite._batir(3.0)
-	print("chemin : ", Chemin.relier(cite, p))
+	print("chemin : ", Chemin.relier(cite, p), " feu ", cite.centre(), " port ", p)
+	if "essai" in OS.get_cmdline_user_args():      # cette graine convient-elle ?
+		quit()
+		return
 	for i in 300:
 		cite._batir(3.0)
 	etat.temps_jeu += 2.0

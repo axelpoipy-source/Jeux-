@@ -1232,11 +1232,21 @@ ICONES = {"ancre": ic_ancre, "canon": ic_canon, "poissons": ic_poissons}
 
 
 # les palettes dont ces images ont les couleurs : l'âge, et celles des gens qu'on y voit
-PALETTES = ("antiquite", "antiquite_pixellab", "prehistoire_pixellab", "apparence", "tenues_epoque")
+PALETTES = ("antiquite", "antiquite_pixellab", "prehistoire_pixellab", "apparence", "tenues_epoque", "equipages")
 
 
 def declarer(rels):
-    """Déclare ces images aux palettes (tests/test_assets.gd)."""
+    """Déclare ces images aux palettes (tests/test_assets.gd). « equipages » : les teintures que portent les gens."""
+    f = os.path.join(RACINE, "data/palettes/equipages.json")
+    if not os.path.exists(f):
+        with open(os.path.join(RACINE, "data/tenues_epoque.json"), encoding="utf-8") as g:
+            teintures = json.load(g)["teintures"]
+        d = {"age": "antiquite", "famille": "equipages",
+             "note": "Teintures des habits (data/tenues_epoque.json) déjà posées sur les gens peints à bord des navires (outils/assets_marine.py).",
+             "couleurs": {"%s_%s_%d" % (t, p, i): c for t in sorted({t for _, t in EQUIPAGE}) for p in ("etoffe", "seconde") for i, c in enumerate(teintures[t][p])},
+             "assets": []}
+        with open(f, "w", encoding="utf-8") as sortie:
+            sortie.write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     for nom in PALETTES:
         f = os.path.join(RACINE, "data/palettes/%s.json" % nom)
         with open(f, encoding="utf-8") as g:

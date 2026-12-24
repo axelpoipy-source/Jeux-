@@ -7,7 +7,7 @@ extends RefCounted
 static func relier(cite: Node2D, port: Vector2) -> int:
 	var pas := 16.0
 	var feu: Vector2 = cite.centre()
-	var zone := Rect2(port, Vector2.ZERO).expand(feu).grow(400.0)
+	var zone := Rect2(port, Vector2.ZERO).expand(feu).grow(700.0)
 	var demi: float = cite.routes.conf()["demi_u"]
 	var murs: Array = cite.batiments(zone, 0, false).map(func(g): return g.grow(demi * 0.6 + 3.0))
 	var grille := AStarGrid2D.new()
