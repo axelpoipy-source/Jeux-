@@ -97,7 +97,8 @@
         "note": "Passage d'âge : quand le savoir d'entrée (« entree_id ») est maîtrisé, l'âge est atteint ; le jeu le célèbre (bandeau, message) et toute l'interface prend l'habillage de l'âge.",
         "titre": "L'âge du bronze",
         "texte": "Ta tribu connaît le secret du métal dur : un nouvel âge commence.",
-        "icone": "ui/ressources/bronze.png"
+        "icone": "ui/ressources/bronze.png",
+        "tableau": {"image": "cinematique/pl_camp_soir.png", "zone": [292, 150, 520, 124]}
       },
       "interface": {
         "note": "Habillage de l'âge du bronze, métal et tissu (outils/assets_bronze.py) : lin écru tendu, laine teinte à la guède, bronze riveté. Fenêtres, boutons et infobulles : clés fenetre_*. « textures » remplace en plus, dans le reste de l'interface (sac, atelier, livre), chaque image de l'âge précédent par celle de cet âge, dès que l'âge est atteint.",
@@ -266,6 +267,7 @@
         "titre": "Les âges intermédiaires",
         "texte": "La presse grince et les feuilles s'empilent : le savoir ne tient plus dans un seul manuscrit.",
         "icone": "ui/ressources/livre.png",
+        "tableau": {"image": "cinematique/pl_champs.png", "zone": [150, 128, 520, 124]},
         "note": "Passage d'âge : l'imprimerie maîtrisée."
       },
       "interface": {

@@ -6,7 +6,7 @@
     "jours_vivres": 6,
     "note_vivres": "Les familles qui s'installent apportent leurs réserves : de quoi tenir jusqu'à la première récolte.",
     "stock": {"bois": 40, "argile": 24, "pierre": 14, "herbes": 20},
-    "celebration": {"titre": "Une cité naît", "texte": "Des familles s'installent autour de ton feu. Ouvre Bâtiments et dessine leur première rue.", "icone": "ui/mises_a_jour/village.png"}
+    "celebration": {"titre": "Une cité naît", "texte": "Des familles s'installent autour de ton feu. Ouvre Bâtiments et dessine leur première rue.", "icone": "ui/mises_a_jour/village.png", "tableau": {"image": "cinematique/pl_village.png", "zone": [292, 166, 520, 124]}}
   },
   "population": {
     "croissance_jour": 0.35,

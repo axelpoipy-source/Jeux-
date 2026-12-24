@@ -555,29 +555,22 @@ func celebrer(c: Dictionary) -> void:
 	if _bandeau_age and is_instance_valid(_bandeau_age):
 		_bandeau_age.queue_free()
 	Etat.dire(str(c.get("texte", "")))
+	_habiller_theme(_theme)
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", 6)
-	p.add_child(ligne)
-	if c.has("icone"):
-		var ic := TextureRect.new()
-		ic.texture = Donnees.texture(str(c["icone"]))
-		ic.custom_minimum_size = Vector2(20, 20)
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ligne.add_child(ic)
-	var textes := VBoxContainer.new()
-	ligne.add_child(textes)
-	var titre := Label.new()
-	titre.text = str(c.get("titre", ""))
-	titre.add_theme_font_size_override("font_size", 16)
-	titre.add_theme_color_override("font_color", Donnees.couleur("bronze_5" if Donnees.palette.has("bronze_5") else "ciel_4"))
-	textes.add_child(titre)
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 5)
+	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(boite)
+	_image_annonce(boite, c)
+	_titre_annonce(boite, str(c.get("titre", "")))
 	var texte := Label.new()
 	texte.text = str(c.get("texte", ""))
+	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texte.custom_minimum_size = Vector2(220, 0)
-	textes.add_child(texte)
+	texte.custom_minimum_size = Vector2(LARGEUR_ANNONCE, 0)
+	boite.add_child(texte)
+	_croix_annonce(p)
 	_racine.add_child(p)
 	p.reset_size()
 	_cuire_panneau(p)
@@ -593,6 +586,94 @@ func celebrer(c: Dictionary) -> void:
 	tw.tween_callback(p.queue_free)
 	_tween_bandeau = tw
 	_suivre_bandeau()
+
+
+## Largeur du tableau et du texte d'une annonce, en unités d'interface.
+const LARGEUR_ANNONCE := 260
+
+
+## Le haut d'une annonce : un morceau de décor de la cinématique (« tableau » : image et zone
+## [x, y, largeur, hauteur] en pixels de l'image, 520 de large) dans un cadre aux couleurs de l'âge ;
+## sans tableau, l'icône posée sur le fond clair des bâtiments.
+func _image_annonce(boite: Control, c: Dictionary) -> void:
+	if not c.has("tableau"):
+		if c.has("icone"):
+			var ic := TextureRect.new()
+			ic.texture = Donnees.texture(str(c["icone"]))
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_vignette(boite).add_child(ic)
+		return
+	var h := _habillage()
+	var z: Array = c["tableau"]["zone"]
+	var e := float(Donnees.ECHELLE_ART)
+	var vue := AtlasTexture.new()
+	vue.atlas = Donnees.texture(str(c["tableau"]["image"]))
+	# la texture compte en unités : deux pixels d'art par unité
+	vue.region = Rect2(z[0] / e, z[1] / e, z[2] / e, z[3] / e)
+	var parent := boite
+	for teinte in [h.get("trait_ombre", "brun_1"), h.get("trait", "terre_4"), h.get("trait_ombre", "brun_1")]:
+		var filet := StyleBoxFlat.new()
+		filet.bg_color = Donnees.couleur(str(teinte))
+		filet.set_content_margin_all(1)
+		var cadre := PanelContainer.new()
+		cadre.add_theme_stylebox_override("panel", filet)
+		cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(cadre)
+		parent = cadre
+	var image := TextureRect.new()
+	image.name = "Tableau"
+	image.texture = vue
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(image)
+
+
+## Le titre d'une annonce, centré entre deux bouts de la frise de l'âge.
+func _titre_annonce(boite: Control, texte: String) -> void:
+	var h := _habillage()
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 8)
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boite.add_child(ligne)
+	var titre := Label.new()
+	titre.text = texte
+	titre.add_theme_font_size_override("font_size", 18)
+	titre.add_theme_color_override("font_color", Donnees.couleur(str(h.get("titre", "ciel_4"))))
+	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ligne.add_child(titre)
+	if not h.has("fenetre_frise"):
+		return
+	titre.size_flags_horizontal = Control.SIZE_FILL
+	for place in [0, 2]:
+		var frise := _motif(h["fenetre_frise"], Vector2(8, 6))
+		frise.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		frise.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ligne.add_child(frise)
+		ligne.move_child(frise, place)
+
+
+## La petite croix rouge de toutes les fenêtres : l'annonce part d'elle-même, ou tout de suite.
+func _croix_annonce(p: PanelContainer) -> void:
+	var coin := Control.new()
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(coin)
+	var croix := TextureButton.new()
+	croix.name = "CroixFermer"
+	croix.texture_normal = Donnees.texture("ui/fermer_croix.png")
+	croix.texture_pressed = Donnees.texture("ui/fermer_croix_presse.png")
+	croix.ignore_texture_size = true
+	croix.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
+	croix.focus_mode = Control.FOCUS_NONE
+	croix.tooltip_text = "Fermer"
+	croix.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	croix.offset_left = -3
+	croix.offset_right = 23
+	croix.offset_top = -23
+	croix.offset_bottom = 3
+	croix.pressed.connect(p.queue_free)
+	coin.add_child(croix)
 
 
 var _tween_bandeau: Tween
@@ -3716,7 +3797,10 @@ func _remplir_camp(boite: Control) -> void:
 	_avis_camp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_avis_camp.visible = false
 	var grille := GridContainer.new()
-	grille.columns = 4
+	# quatre par ligne ; cinq quand la tête s'allonge des comptes de la cité, sans colonne vide à droite
+	var pas := 80.0        # une carte de 76 et l'écart
+	grille.columns = clampi(ceili((tete.get_combined_minimum_size().x + 4.0) / pas - 0.15), 4, maxi(4, int((_taille_ecran().x - 60.0) / pas)))
+	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grille.add_theme_constant_override("h_separation", 4)
 	grille.add_theme_constant_override("v_separation", 4)
 	boite.add_child(grille)
