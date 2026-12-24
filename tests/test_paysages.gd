@@ -76,7 +76,7 @@ func _verifier() -> void:
 			continue
 		var lampe: PointLight2D = lueur.creer(l)
 		halos[lampe.color] = true
-		if lampe.energy >= float(l["energie"]) or lampe.texture.gradient.colors[0].a > 0.9:
+		if lampe.energy * lampe.texture.gradient.colors[0].a > 0.8 * float(l["energie"]):      # la clarté au centre
 			_dire(false, "lueur trop forte : " + id)
 		lampe.free()
 	_dire(halos.size() == 1, "tous les feux ont la même lueur")
