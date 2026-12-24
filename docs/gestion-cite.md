@@ -64,7 +64,7 @@ Demande d'Axel : « mettre en péril la cité ». Ses limites : des crues seulem
 | Danger | Ce qui arrive | Ce qui protège | Ce qu'on ordonne |
 |---|---|---|---|
 | Crue | L'eau monte une minute après l'alerte et couvre ce qui est à moins d'une centaine d'unités de la rivière ; vivres gâtés, trois maisons de torchis emportées au plus. Le limon grossit ensuite la récolte. | Bâtir plus loin (une vague marque les parcelles exposées pendant le tracé), la brique, l'irrigation | Une digue, qui reste pour toujours |
-| Incendie | Une maison brûle et peut gagner ses voisines : trois bâtiments perdus au plus | Un puits ou une rive proche, un canal, la brique, la pluie | La chaîne de seaux (ou toucher la maison en feu, d'en haut ou à pied) |
+| Incendie | Une maison brûle et peut gagner ses voisines : trois bâtiments perdus au plus | Un puits ou une rive proche, un canal, la brique, la pluie | La chaîne de seaux (ou toucher la maison en feu, d'en haut ou à pied), un seau par villageois dans la réserve ; sinon, abattre la cabane, perdue avec son contenu |
 | Maladie | Jusqu'à un tiers de malades (plus si l'on s'entasse), qui ne travaillent plus ; environ 9 % de morts si l'on ne fait rien | Bains, thermes, fontaine, médecine, assez de maisons | Quarantaine, soins aux plantes |
 | Hiver dur | Récolte presque divisée par deux, bois brûlé pour se chauffer ; sans bois, quelques morts | Du bois d'avance, la brique | Rationner les vivres |
 

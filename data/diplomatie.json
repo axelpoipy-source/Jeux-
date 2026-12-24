@@ -109,6 +109,11 @@
     "treve_jours": 5,
     "champ_u": [130, 150], "a_l_ecart_u": 95
   },
+  "melee": {
+    "note": "La bataille devant la cité (scripts/melee.gd) : des duels. passe_s : une passe d'armes ; coup_s : quand le coup porte ; garde_u, fente_u : distance au milieu du duel en garde et en frappant ; recul_u : selon l'issue du coup ; tourne : de combien le duel pivote (radians) ; lignes_u : distance des deux lignes au milieu avant la charge ; course : vitesse de charge et de fuite, en fois la marche.",
+    "passe_s": 2.1, "coup_s": 1.05, "garde_u": 17, "fente_u": 10, "recul_u": {"pare": 4, "touche": 12}, "esquive_u": 11,
+    "tourne": 0.6, "lignes_u": 46, "course": 2.1, "ecart_duels_u": [88, 40], "poursuite_u": 46, "poursuite_s": 2.5
+  },
   "troupe": {
     "note": "Les soldats qu'on voit : quelques-uns pour toute la troupe.",
     "max": 10,
