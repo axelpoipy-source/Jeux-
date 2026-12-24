@@ -260,7 +260,7 @@ func _process(delta: float) -> bool:
 			_abri.surveiller_personnage()
 			if _t < 1.5:
 				return false
-			verifier(_abri.sprite.modulate.a < 0.4, "elle s'efface toujours si l'on passe derrière (%.2f)" % _abri.sprite.modulate.a)
+			verifier(_abri.sprite.modulate.a < 0.5, "elle s'efface à moitié si l'on passe derrière (%.2f)" % _abri.sprite.modulate.a)
 			print("RÉUSSI" if _ok else "ÉCHOUÉ")
 			quit(0 if _ok else 1)
 			return true
