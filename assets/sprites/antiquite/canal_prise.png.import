@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bn3ygiemwcnoc"
-path="res://.godot/imported/enclos.png-d03dcc4fcc27cfc1875a9e2a0157946b.ctex"
+uid="uid://dtrnmhjyfnpbs"
+path="res://.godot/imported/canal_prise.png-144681a86db288d7ce971bf472325e02.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/chantiers/enclos.png"
-dest_files=["res://.godot/imported/enclos.png-d03dcc4fcc27cfc1875a9e2a0157946b.ctex"]
+source_file="res://assets/sprites/antiquite/canal_prise.png"
+dest_files=["res://.godot/imported/canal_prise.png-144681a86db288d7ce971bf472325e02.ctex"]
 
 [params]
 

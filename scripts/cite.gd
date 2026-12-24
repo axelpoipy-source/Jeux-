@@ -155,7 +155,17 @@ func rations_par_jour(m: Dictionary) -> float:
 
 func rations_par_paysan() -> float:
 	var d := metier("paysan")
-	return float(d["rations"]) * _bonus(d.get("rations_selon_savoirs", {})) * regne.effet("recolte")
+	return float(d["rations"]) * _bonus(d.get("rations_selon_savoirs", {})) * regne.effet("recolte") \
+		* (1.0 + part_arrosee() * float(d.get("arrose", 0.0)))
+
+
+## La part des champs de la cité qu'un canal arrose (scripts/canaux.gd).
+func part_arrosee() -> float:
+	if not _memo.has("arrosee"):
+		var champs := lots().filter(func(l): return l["t"] == "champs" and bati(l))
+		var bus := champs.filter(func(l): return carte.canaux.sert(zone_de(l), float(Canaux.reglages()["arrose_u"]) * 0.5))
+		_memo["arrosee"] = float(bus.size()) / champs.size() if not champs.is_empty() else 0.0
+	return _memo["arrosee"]
 
 
 func _bonus(selon: Dictionary) -> float:

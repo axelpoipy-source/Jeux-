@@ -83,6 +83,7 @@ func _process(_delta: float) -> bool:
 			if "def" in o and is_instance_valid(o) and o.def.get("categorie", "") == "arbre":
 				arbre = o
 				break
+		verifier(_hutte.est_bati() and feu.est_bati() and not arbre.est_bati(), "ni la hutte ni le feu n'ont d'ombre, l'arbre garde la sienne")
 		verifier(arbre != null and not arbre.has_meta("assise") and arbre.get_node_or_null("Assise") == null, "un arbre pousse sans sol tassé")
 		return false
 	if _n == 12:

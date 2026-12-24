@@ -46,7 +46,6 @@ OBJETS = {
     "comptoir": ("caravane_3", 0.8, "sprites/antiquite/comptoir.png"),
     "charrette": ("batiments_0", 0.8, "sprites/antiquite/charrette.png"),
     "charrette_bois": ("batiments_1", 0.8, "sprites/antiquite/charrette_bois.png"),
-    "canal": ("batiments_2", 0.9, "sprites/antiquite/canal.png"),
     "bas_fourneau": ("batiments_3", 0.7, "sprites/antiquite/bas_fourneau.png"),
     "four_fondeur": ("petits_14", 1.0, "sprites/camp/four_fondeur.png"),
     "scories_1": ("petits_12", 0.7, "sprites/antiquite/scories_fondeur_1.png"),
@@ -788,76 +787,6 @@ def cadran_solaire():
     AB.ecrire(t.image(), "sprites/antiquite/cadran_solaire.png")
 
 
-def aqueduc():
-    """Tronçon d'aqueduc romain qui finit dans un bassin au camp : trois arches de calcaire appareillé,
-    canal (specus) couvert de dalles où l'eau brille aux regards, bassin de déversoir."""
-    W, H = 96, 52
-    t = AA.Toile(W * 2, H * 2, 2)
-    y, x = AA.coords(t)
-    # dessus du canal (vu de haut) et face
-    dessus = AA.poly(t, [(2, 6), (74, 6), (76, 12), (4, 12)])
-    face = AA.poly(t, [(4, 12), (76, 12), (76, 48), (4, 48)])
-    arches = vide = np.zeros_like(face)
-    for i in range(3):
-        cx = 15 + i * 24
-        arche = AA.ellipse(t, cx, 27, 8.5, 9) | AA.poly(t, [(cx - 8.5, 27), (cx + 8.5, 27), (cx + 8.5, 49), (cx - 8.5, 49)])
-        arches = arches | arche
-    murs = face & ~arches
-    AA.modele(t, murs, CALCAIRE, 11, .08, relief=.6)
-    # appareil de pierres : assises et joints décalés
-    assise = (np.floor(y / 3.2).astype(int))
-    joint_h = (np.abs(y - assise * 3.2) < .35)
-    joint_v = (np.abs(((x + (assise % 2) * 3) % 6)) < .45)
-    t.peindre(murs & (joint_h | joint_v), "gris_3")
-    # claveaux autour des arches
-    for i in range(3):
-        cx = 15 + i * 24
-        r = np.hypot((x - cx) / 10.5, (y - 27) / 11)
-        anneau = (r < 1) & ~AA.ellipse(t, cx, 27, 8.5, 9) & (y < 27.5)
-        t.peindre(anneau, "pierre_2")
-        ray = anneau & (np.abs(np.sin(np.arctan2(y - 27, x - cx) * 9)) < .25)
-        t.peindre(ray, "gris_3")
-    # intérieur des arches : ombre et sol vu à travers
-    # sous les arches : on voit le pré de l'autre côté, assombri sous la voûte
-    hs = hache(t.h, t.w, 23)
-    voute = arches & face
-    t.peindre(voute, "roche_ombre")
-    t.peindre(voute & (y > 30), "vegetation_1")
-    t.peindre(voute & (y > 30) & (hs < .35), "vegetation_2")
-    t.peindre(voute & (y > 38) & (hs > .7), "vegetation_3")
-    t.peindre(voute & (y > 29) & (y < 31.5) & (hs < .5), "roche_ombre")
-    # pieds des piles : touffes d'herbe qui mangent la base
-    base = face & (y > 46.5) & ~arches
-    t.peindre(base & (hs < .55), "vegetation_2")
-    t.peindre(base & (hs < .2), "vegetation_3")
-    # corniche et dessus du canal
-    corn = AA.poly(t, [(3, 11), (77, 11), (77, 14), (3, 14)])
-    AA.modele(t, corn, CALCAIRE, 12, .04)
-    AA.modele(t, dessus, CALCAIRE, 13, .06)
-    for k in range(10):
-        dal = (np.abs(x - (6 + k * 7.2)) < .4) & dessus
-        t.peindre(dal, "gris_3")
-    regard = AA.poly(t, [(36, 7.5), (44, 7.5), (44.6, 10.5), (36.6, 10.5)])
-    t.peindre(regard, "eau_1")
-    t.peindre(regard & (y < 8.6), "eau_2")
-    # bassin de déversoir au bout, l'eau coule dedans
-    bas_b = AA.poly(t, [(74, 34), (94, 34), (94, 48), (74, 48)])
-    AA.modele(t, bas_b, CALCAIRE, 14, .05)
-    t.peindre(bas_b & (np.abs(x - 84) < 9) & (y > 34) & (y < 36.2), "gris_3")
-    eau = AA.ellipse(t, 84, 35, 9, 2.6)
-    t.peindre(eau, "eau_1")
-    t.peindre(eau & (np.hypot(x - 81, (y - 34.5) * 2) < 2), "ciel_4")
-    chute = AA.poly(t, [(76, 13), (79, 13), (80, 35), (77, 35)])
-    t.peindre(chute, "eau_2")
-    t.peindre(chute & (np.floor(y * 1.5) % 3 == 0), "ciel_4")
-    t.peindre(AA.poly(t, [(75, 12), (80, 12), (80, 14), (75, 14)]), "gris_4")
-    AA.finir(t, contour="nuit_1", ombre=False)
-    AB.ecrire(t.image(), "sprites/antiquite/aqueduc.png")
-
-
-CHAUX = {"terre_1": "gris_2", "terre_2": "gris_3", "terre_3": "gris_4", "terre_4": "gris_5", "sable_2": "ciel_4"}
-
-
 def four_a_chaux():
     """Four à chaux : le four de potier repeint en pierre calcaire blanchie par la chaux."""
     img = Image.open(os.path.join(RACINE, "assets/sprites/camp/four_potier.png"))
@@ -1238,7 +1167,6 @@ def classique():
     voie_pavee()
     thermes()
     cadran_solaire()
-    aqueduc()
     four_a_chaux()
 
 

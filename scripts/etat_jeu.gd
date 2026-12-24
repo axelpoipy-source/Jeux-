@@ -344,7 +344,7 @@ func besoins_ronges(m: Dictionary) -> Dictionary:
 	return r
 
 
-## De l'eau à boire au camp : une rive assez proche, un puits ou un aqueduc.
+## De l'eau à boire au camp : une rive assez proche, un puits ou une fontaine.
 func eau_au_camp() -> bool:
 	return eau_accessible or bool(camp_effets.get("eau_potable", false))
 

@@ -2,6 +2,34 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-24w",
+      "date": "24 décembre, après-midi (4)",
+      "notes": [
+        {
+          "icone": "ui/besoin_eau.png",
+          "texte": "L'aqueduc laisse la place à des canaux de pierre que tu traces du doigt depuis la rivière."
+        },
+        {
+          "icone": "ui/ressources/orge.png",
+          "texte": "Un champ arrosé pousse plus vite et donne plus."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "La fontaine et les bains ont besoin d'eau : une goutte le montre. Un ancien aqueduc devient une fontaine."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24v",
+      "date": "24 décembre, après-midi (4)",
+      "notes": [
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Les bâtiments n'ont vraiment plus d'ombre au sol."
+        }
+      ]
+    },
+    {
       "id": "2026-12-24u",
       "date": "24 décembre, après-midi (3)",
       "notes": [
