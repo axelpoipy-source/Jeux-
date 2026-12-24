@@ -187,7 +187,7 @@ func _jouer() -> void:
 	# --- par la mer, pour commercer
 	var k: Node = d.caravanes
 	maitriser(["ecriture", "commerce_etain", "lance_bronze", "armee", "traites"])
-	var chez: String = joints[0]
+	var chez: String = joints.reduce(func(a, b): return b if _marine.longueur(m.ligne(b)) > _marine.longueur(m.ligne(a)) else a)      # le plus loin : le voyage dure assez
 	d.voisin(chez)["relation"] = 40.0
 	d.voisin(chez)["guerre"] = false
 	cite.fixer("marin", 40)

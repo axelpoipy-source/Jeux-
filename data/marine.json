@@ -1,9 +1,9 @@
 {
   "note": "Le port, les navires et la pêche (demande d'Axel du 24/12 : de grands bateaux d'époque, de guerre ou de commerce, des canons sur le côté si l'âge le permet, un port qui peut être loin de la ville mais relié par une route, et de petits bateaux de pêche). Logique : scripts/marine.gd ; ce qu'on voit sur l'eau : scripts/flotte.gd et scripts/navire.gd ; fenêtre : scripts/fenetre_port.gd ; dessins : outils/assets_marine.py. Unités du monde (« _u », 16 = 1 m), durées en secondes de jeu (« _s ») ou en journées (« _jours »).",
   "port": {
-    "note": "Le port se pose au bord d'une eau assez grande (cases_min cases de case_u navigables d'un seul tenant), même loin de la ville (loin_max_u). Son ponton part de la rive, à rive_u au plus, et avance de ponton_u selon la place. relie_u : ce qui sépare au plus la route du port, ou deux chemins entre eux ; relie_ville_u : le bout de la route et une rue ou le feu. Tant que rien ne le relie, il ne sert à rien.",
+    "note": "Le port se pose au bord d'une eau assez grande (cases_min cases de case_u navigables d'un seul tenant), même loin de la ville (loin_max_u). Son ponton part de la rive, à rive_u au plus, et avance de ponton_u selon la place. relie_u : ce qui sépare au plus la route du port, ou deux chemins entre eux ; relie_ville_u : le bout de la route et une rue ou le feu. essais_max : rives essayées avant de renoncer à proposer une place. Tant que rien ne le relie, il ne sert à rien.",
     "objet": "port", "recette": "batir_port", "technologie": "port",
-    "loin_max_u": 2400, "rive_u": 176, "ponton_u": [80, 128], "case_u": 48, "cases_min": 70,
+    "loin_max_u": 2400, "rive_u": 176, "ponton_u": [80, 128], "case_u": 48, "cases_min": 70, "essais_max": 400,
     "relie_u": 96, "relie_ville_u": 70,
     "grands": 6, "petits": 4, "mouillage_u": 520, "entre_u": 34
   },
