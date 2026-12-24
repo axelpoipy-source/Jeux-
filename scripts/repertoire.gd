@@ -288,8 +288,9 @@ static func usages(objet: String) -> Array:
 	if c.has("outils"):
 		_usage(res, "outils", int(c["outils"]))
 	if c.has("conserve"):
-		_usage(res, "conserve")
-		res[-1]["liste"] = c["conserve"]
+		var fois := 1.0 / float(c["conserve"].values().min())
+		_usage(res, "conserve", ("%.1f" % fois).trim_suffix(".0").replace(".", ","))
+		res[-1]["liste"] = c["conserve"].keys().filter(func(id): return id != "tout")
 	var cycle: Dictionary = c.get("cycle_jour", {})
 	if cycle.has("produit"):
 		_usage(res, "chaque_jour")
