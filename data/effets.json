@@ -227,7 +227,7 @@
       "sol": "disparait"
     },
     "buee": {
-      "couleurs": ["ciel_4", "neige_ombre"],
+      "couleurs": ["neige_1", "neige_ombre"],
       "nombre": [2, 3],
       "taille_px": [1, 2],
       "hauteur": 0,

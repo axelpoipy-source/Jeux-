@@ -6,4 +6,4 @@
 
 **Pourquoi surélever le plancher ?** Un sol posé sur des poteaux laisse l'air circuler dessous : le grain reste sec et ne moisit pas, ni ne germe. Les rongeurs, eux, ne peuvent pas grimper le long d'un poteau coiffé d'une pierre plate qui dépasse : ils butent dessous.
 
-Les grains, noix et fruits du camp ne se gâtent plus.
+Les grains et les noix du camp s'y gardent cinq fois plus longtemps, les fruits deux fois.

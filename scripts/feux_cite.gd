@@ -63,7 +63,7 @@ func _suivre_feux() -> void:
 		var flammes: Array = _brasiers[k]["flammes"]
 		for i in flammes.size():
 			flammes[i].visible = i == 0 or force > float(i) / flammes.size()
-		_brasiers[k]["energie"] = float(d["lumiere"]["energie"]) * (0.4 + 0.6 * force)
+		_brasiers[k]["energie"] = float(_brasiers[k]["pleine"]) * (0.4 + 0.6 * force)
 		var n := 1.0 - float(d["noircir"]) * float(f["b"])
 		maison.self_modulate = Color(n, n, n)
 	for k in _brasiers.keys():
@@ -111,31 +111,12 @@ func _embraser(maison: Sprite2D, k: int, d: Dictionary) -> Dictionary:
 	fumee.color_ramp = fondu
 	fumee.z_index = 1
 	maison.add_child(fumee)
-	var l := PointLight2D.new()
-	l.texture = _halo(int(d["lumiere"]["rayon_px"]))
-	l.color = Donnees.couleur(str(d["lumiere"]["couleur"]))
+	var l := Lueur.creer(d["lumiere"])
 	l.position = Vector2(0, -t.y * 0.4)
+	var pleine := l.energy
 	l.energy = 0.0
 	maison.add_child(l)
-	return {"flammes": flammes, "fumee": fumee, "lumiere": l, "energie": 0.3}
-
-
-static var _texture_halo: GradientTexture2D = null
-
-
-static func _halo(r: int) -> GradientTexture2D:
-	if _texture_halo == null:
-		var g := Gradient.new()
-		g.set_color(0, Color.WHITE)
-		g.set_color(1, Color(1, 1, 1, 0))
-		_texture_halo = GradientTexture2D.new()
-		_texture_halo.gradient = g
-		_texture_halo.fill = GradientTexture2D.FILL_RADIAL
-		_texture_halo.fill_from = Vector2(0.5, 0.5)
-		_texture_halo.fill_to = Vector2(1.0, 0.5)
-		_texture_halo.width = r * 2
-		_texture_halo.height = r * 2
-	return _texture_halo
+	return {"flammes": flammes, "fumee": fumee, "lumiere": l, "energie": 0.3, "pleine": pleine}
 
 
 # ------------------------------------------------------------------ ce qui reste
