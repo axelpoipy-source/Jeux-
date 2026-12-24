@@ -452,3 +452,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un arbre revient adulte, sans passer par la jeune pousse (aucun dessin de jeune plant).
 - Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
 - Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
+
+## Atelier après la préhistoire (24/12)
+
+- Sols, surfaces de travail, cadres et écuelles sont peints par code (`outils/atelier_ages.py`), en attendant le crédit PixelLab.
+- Après l'imprimerie, l'atelier reste celui du Moyen Âge (même habillage) ; les âges suivants n'en ont pas encore.
+- `ui/<époque>/atelier_lin*.png` et `ui/medieval/atelier_parchemin.png` ne servent plus ; leurs générateurs (`assets_bronze.py`, `assets_antiquite.py`) les écrivent encore.
