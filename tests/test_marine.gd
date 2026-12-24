@@ -55,7 +55,7 @@ func _peupler(cite: Node, habitants: int) -> void:
 func _jouer() -> void:
 	_marine = load("res://scripts/marine.gd")
 	await images(5)
-	await _partie.nouvelle_partie(7)
+	await _partie.nouvelle_partie(3)
 	await images(5)
 	var cite: Node = _partie.monde.cite
 	var carte: Node = _partie.monde

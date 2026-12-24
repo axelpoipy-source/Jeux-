@@ -56,7 +56,7 @@ func _process(_delta: float) -> bool:
 	var etat = root.get_node("Etat")
 	var donnees = root.get_node("Donnees")
 	if _n == 3:
-		_partie.nouvelle_partie(7)
+		_partie.nouvelle_partie(1)
 	if _n == 8:
 		_partie.hud.fermer_panneau()
 		var gen = _partie.monde.gen

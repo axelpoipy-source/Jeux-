@@ -59,7 +59,7 @@ func _apprivoiser(id: String, p: Vector2) -> Node:
 
 
 func _jouer() -> void:
-	_p.nouvelle_partie(4242)
+	_p.nouvelle_partie(1)
 	for i in 30:
 		await process_frame
 	_c = _p.monde

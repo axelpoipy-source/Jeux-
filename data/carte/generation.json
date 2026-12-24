@@ -610,7 +610,7 @@
     }
   ],
   "bruits": {
-    "note": "Fréquences en 1/unité du monde. altitude : continents et montagnes ; temperature et humidite : choix du biome ; melange : petite perturbation qui mêle les biomes voisins près de leur frontière (transitions progressives) ; riviere : une rivière suit les lignes où ce bruit s'annule. Une rivière s'élargit de largeur à largeur_max en descendant vers la mer, selon son débit (bruit lent debit) ; au-delà de fleuve_au_dela, c'est un grand fleuve qu'on ne traverse pas à pied (demande d'Axel du 18/12), les petites rivières se passent à gué. « versions » : réglages des mondes nés depuis cette version (Etat.VERSION_MONDE) ; les autres gardent les leurs. Version 4 (demande d'Axel, 24/12 : « que les biomes soient bien plus grands ») : un pays est environ trois fois plus long à traverser ; les rivières et les lacs gardent leur taille, l'eau reste aussi proche. Mesurer : tests/test_biomes_larges.gd.",
+    "note": "Fréquences en 1/unité du monde. altitude : continents et montagnes ; temperature et humidite : choix du biome ; melange : petite perturbation qui mêle les biomes voisins près de leur frontière (transitions progressives) ; riviere : une rivière suit les lignes où ce bruit s'annule (depuis la version 5, ce sont les vallées du réseau, voir « rivieres »). Une rivière s'élargit de largeur à largeur_max en descendant vers la mer, selon son débit (bruit lent debit) ; au-delà de fleuve_au_dela, c'est un grand fleuve qu'on ne traverse pas à pied (demande d'Axel du 18/12), les petites rivières se passent à gué. « versions » : réglages des mondes nés depuis cette version (Etat.VERSION_MONDE) ; les autres gardent les leurs. Version 4 (demande d'Axel, 24/12 : « que les biomes soient bien plus grands ») : un pays est environ trois fois plus long à traverser ; les rivières et les lacs gardent leur taille, l'eau reste aussi proche. Mesurer : tests/test_biomes_larges.gd.",
     "altitude": {
       "frequence": 0.00022,
       "octaves": 5,
@@ -649,6 +649,27 @@
       "frequence": 0.0002,
       "octaves": 1
     }
+  },
+  "rivieres": {
+    "note": "Réseau des rivières (Axel, 24/12 : « que les rivières se rejoignent en fleuve et finissent dans la mer »), scripts/rivieres.gd, pour les mondes nés depuis cette version. Des points tous les ecart_cases (déplacés de hasard) s'écoulent vers la mer par le chemin le moins cher : vallee tient l'eau dans les creux du bruit riviere, montee l'empêche de remonter, cote [min, étendue] rend certaines embouchures plus chères, pour que les rivières se réunissent avant la côte. cout_max : longueur la plus grande d'une rivière. debit_min : points réunis pour qu'une rivière paraisse. Demi-largeurs en cases : source, largeur [min, max], grossit (par racine du débit), fleuve_au_dela (infranchissable à pied), embouchure (fois plus large au bout). mer_points : une mer plus petite est traversée. pan et marge : taille calculée d'un coup, en points. meandre : force trop grande pour sa longueur, le lit se casse. Vérifier : tests/test_rivieres.gd.",
+    "depuis_version": 5,
+    "ecart_cases": 34,
+    "hasard": 0.55,
+    "pan": 16,
+    "marge": 44,
+    "carreau_cases": 12,
+    "vallee": 4.0,
+    "montee": 30.0,
+    "cote": [0, 200],
+    "mer_points": 12,
+    "cout_max": 1100,
+    "debit_min": 2,
+    "largeur": [1.2, 5.0],
+    "source": 0.9,
+    "grossit": 0.6,
+    "fleuve_au_dela": 3.4,
+    "embouchure": 1.5,
+    "meandre": {"longueur_cases": 48, "force_cases": 11}
   },
   "altitudes": {
     "note": "Seuils sur l'altitude (bruit étiré par etirement) : sous mer_profonde, la haute mer ; sous mer, l'eau du rivage ; au-dessus de collines, collines ; au-dessus de montagne, roche ; au-dessus de neige, neiges éternelles.",
