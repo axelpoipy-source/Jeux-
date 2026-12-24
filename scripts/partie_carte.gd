@@ -1304,6 +1304,10 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if h == humain and h.peut_travailler() and ouvre_un_poste(o, au_doigt):
 		hud.ouvrir_poste(o)
 		return
+	# une bête d'élevage : ce qu'on fait d'elle se choisit dans sa fenêtre
+	if h == humain and hud and o.def.has("elevage") and not o.abattue:
+		hud.ouvrir_bete(o)
+		return
 	# zone de stockage : le sac d'un côté, la réserve du camp de l'autre
 	if h == humain and hud and hud.fenetres_postes and o.has_method("est_depot") and o.est_depot():
 		camp.maj_reserve()

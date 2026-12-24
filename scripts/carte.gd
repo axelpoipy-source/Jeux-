@@ -25,6 +25,7 @@ var retires: Dictionary = {}            # clé d'objet -> true (objet disparu po
 var nus: Dictionary = {}                # case du sol (Vector2i) -> true : dégagée au bâton à fouir, rien n'y revient
 var embrases: Dictionary = {}           # arbres en feu (ils réchauffent), voir _abris
 var repousse := Repousse.new(self)     # ce qu'on a ramassé revient ailleurs, plus tard (scripts/repousse.gd)
+var enceinte = null                    # clôtures raccordées (scripts des palissades) : enclos_de(p)
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
 var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
@@ -654,9 +655,10 @@ func _effacer_en_attente(budget_us: int) -> void:
 
 
 func _creer(id: String, cle: String, pos: Vector2) -> Node2D:
-	var o := ObjetCarte.new()
+	var d := def_carte(id)
+	var o: ObjetCarte = load("res://scripts/bete_elevee.gd").new() if d.has("elevage") else ObjetCarte.new()
 	objets.add_child(o)
-	o.configurer(def_carte(id), cle, pos, self)
+	o.configurer(d, cle, pos, self)
 	_teinter(o)
 	_asseoir(o)
 	return o
@@ -1947,7 +1949,8 @@ func changements() -> Dictionary:
 		if is_instance_valid(o) and not o.is_queued_for_deletion():
 			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
 			# un feu qu'on nourrit : l'heure où il s'éteindra recule
-			s.append([o.def["id"], o.position, o.epuise, o.eteint, o.chantier, o.contenu, o.piece, o.en_feu(), int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
+			# (une bête d'élevage bouge sans cesse : sa place passe par « betes_autour »)
+			s.append([o.def["id"], o.etat if o.def.has("elevage") else o.position, o.epuise, o.abattue, o.eteint, o.chantier, o.contenu, o.piece, o.en_feu(), int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
 	if hash(s) != _dit.get("places", 0):
 		_dit["places"] = hash(s)
 		res["places"] = p
@@ -2047,7 +2050,9 @@ func _appliquer_places(liste: Array) -> void:
 		var ici := Vector2(e["x"], e["y"])
 		var trouve: Node = null
 		for o in restants:
-			if is_instance_valid(o) and o.def["id"] == e["id"] and o.position.distance_to(ici) < 1.0:
+			if not is_instance_valid(o) or o.def["id"] != e["id"]:
+				continue
+			if int(o.etat["n"]) == int(e["etat"].get("elevage", {}).get("n", -1)) if o.def.has("elevage") else o.position.distance_to(ici) < 1.0:
 				trouve = o
 				break
 		if trouve == null:
@@ -2056,6 +2061,9 @@ func _appliquer_places(liste: Array) -> void:
 			continue
 		restants.erase(trouve)
 		var et: Dictionary = e["etat"]
+		if trouve.def.has("elevage"):
+			trouve.depuis_dict(et)
+			continue
 		if trouve.epuise != bool(et.get("epuise", false)) or trouve.eteint != bool(et.get("eteint", false)) or trouve.chantier != et.get("chantier", {}) \
 				or trouve.contenu != et.get("contenu", {}) or trouve.piece != int(et.get("piece", -1)) or trouve.en_feu() != et.has("brule") or absf(trouve.vie - float(et.get("vie", -1.0))) > 10.0:
 			trouve.depuis_dict(et)
@@ -2066,7 +2074,7 @@ func _appliquer_places(liste: Array) -> void:
 
 ## Comment désigner un objet à un autre appareil : sa clé dans la carte, sinon ce qu'il est et où.
 func reference(o: Node) -> Dictionary:
-	return {"cle": o.cle, "id": o.def.get("id", ""), "pos": o.position}
+	return {"cle": o.cle, "id": o.def.get("id", ""), "pos": o.position, "n": o.etat["n"] if o.def.has("elevage") else 0}
 
 
 ## L'objet désigné par un invité. Son morceau de carte est chargé s'il ne l'est pas encore ici ; un
@@ -2100,6 +2108,8 @@ func trouver(r: Dictionary) -> Node:
 	var meilleur: Node = null
 	var d := 40.0
 	for o in places + (vivant.noeuds if vivant != null else []):
+		if is_instance_valid(o) and o is ObjetCarte and o.def.has("elevage") and int(o.etat["n"]) == int(r.get("n", 0)):
+			return o
 		if is_instance_valid(o) and o is ObjetCarte and not o.is_queued_for_deletion() and o.def.get("id", "") == id and o.position.distance_to(p) < d:
 			d = o.position.distance_to(p)
 			meilleur = o
@@ -2116,6 +2126,9 @@ func betes_autour(p: Vector2, r: float) -> Dictionary:
 		for o in e["mobiles"]:
 			if is_instance_valid(o) and o.cle != "" and not o.epuise and o.sprite and o.def.has("comportement") and o.position.distance_to(p) < r:
 				res[o.cle] = o.pour_reseau()
+	for o in Elevage.betes(self):
+		if o.position.distance_to(p) < r:
+			res["e:%d" % int(o.etat["n"])] = o.pour_reseau()
 	return res
 
 
@@ -2124,6 +2137,9 @@ func placer_betes(d: Dictionary) -> void:
 		for o in e["mobiles"]:
 			if is_instance_valid(o) and d.has(o.cle):
 				o.recevoir_position(d[o.cle])
+	for o in Elevage.betes(self):
+		if d.has("e:%d" % int(o.etat["n"])):
+			o.recevoir_position(d["e:%d" % int(o.etat["n"])])
 
 
 # ------------------------------------------------------------------ assises des bâtiments

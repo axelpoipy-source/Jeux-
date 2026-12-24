@@ -795,7 +795,7 @@ const FORMES := {
 	"mettre": [TYPE_STRING], "poser_creatif": [TYPE_STRING, TYPE_VECTOR2], "gommer": [TYPE_DICTIONARY],
 	"finir_cercle": [TYPE_VECTOR2],
 	"tracer": [TYPE_STRING, TYPE_RECT2], "retirer_lot": [TYPE_INT], "fixer": [TYPE_STRING, TYPE_INT], "rendre_auto": [TYPE_STRING],
-	"ordonner": [TYPE_STRING],
+	"ordonner": [TYPE_STRING], "elever": [TYPE_DICTIONARY, TYPE_STRING],
 	"meubler": [TYPE_STRING, TYPE_VECTOR2], "deplacer_meuble": [TYPE_DICTIONARY, TYPE_VECTOR2], "reprendre_meuble": [TYPE_DICTIONARY],
 }
 
@@ -813,7 +813,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if o.def.has("comportement") and o._peur != "calme":
 				o._peur = "calme"         # il l'a frappée là où il la voyait : elle n'a pas eu le temps de fuir
 			var ok: bool = o.est_interactif() and o.verifier()["ok"]
-			if ok and o.def.has("chasse") and not o.abattue:
+			if ok and o.def.has("chasse") and not o.abattue and not Elevage.nourrissable(o):
 				Chasse.accompagner(o, h, Chasse.coup(Chasse.arme(o.def))["duree"])
 			o.agir(h.membre_id)
 			if ok and o.est_habitation():
@@ -841,6 +841,10 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if a[1] >= 0 and a[1] < tr.size():
 				o.call(nom, tr[a[1]])
 			_oublier_passager(o)
+		"elever":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null:
+				Elevage.faire(o, a[1], h.membre_id)
 		"au_lieu":
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null:

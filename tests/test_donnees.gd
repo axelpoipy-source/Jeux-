@@ -33,7 +33,7 @@ func _initialize() -> void:
 	for ev in d.minage.get("evenements", []):
 		evenements[ev] = true
 	# campement (data/camp.json) : événements émis par scripts/camp.gd et le bilan du jour
-	for ev in d.camp.get("evenements", []):
+	for ev in d.camp.get("evenements", []) + d.elevage["evenements"]:
 		evenements[ev] = true
 	for o in d.objets.values():
 		if o.get("camp") is Dictionary:
