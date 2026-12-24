@@ -113,14 +113,14 @@ func _process(_d: float) -> bool:
 		if _m.verifier()["ok"] or _n == 959:
 			_v(_m.verifier()["ok"], "à trois, lance en main : on peut attaquer le mammouth")
 			_m.agir(_p.humain.membre_id)
-			_v(_m.blessures == 9 and not _m.epuise, "un coup à trois : 9 blessures, il tient debout")
+			_v(_m.blessures == 12 and not _m.epuise, "un coup à trois : 12 blessures, il tient debout")
 			_n = 1000
 	if _n == 1010:
 		_photo("3_a_trois")
 		var avant: int = E.quantite("viande_crue")
 		var os_avant := _os_en_tout()
 		var c := _coups(_m)
-		_v(c == 4, "le mammouth tombe au 5e coup (%d de plus)" % c)
+		_v(c == 3, "le mammouth tombe au 4e coup (%d de plus)" % c)
 		_v(E.quantite("viande_crue") - avant >= 30, "un mammouth rapporte au moins 30 viandes")
 		# 35 kg de butin : le surplus reste en ballot à côté, rien n'est perdu
 		var os := _os_en_tout() - os_avant
@@ -172,7 +172,7 @@ func _regles() -> void:
 		"biface": {"lapin": 1, "biche": 0, "renne": 0, "aurochs": 0, "mammouth": 0},
 		"epieu": {"lapin": 1, "biche": 2, "renne": 0, "mammouth": 0},
 		"arc": {"biche": 2, "renne": 2, "mammouth": 0},
-		"lance": {"lapin": 1, "biche": 2, "renne": 2, "cheval": 3, "aurochs": 0, "mammouth": 0},
+		"lance": {"lapin": 1, "biche": 1, "renne": 2, "cheval": 2, "aurochs": 0, "mammouth": 0},
 	}
 	for arme in attendu:
 		E.equiper(arme)
