@@ -138,6 +138,7 @@ func _jouer() -> void:
 		clic(t * (place + Vector2(100, 100)), false)
 		verifier(cite.lots().size() > n, "%s : le quartier est tracé (+%d)" % [type, cite.lots().size() - n])
 	_verifier_places(cite)
+	_verifier_allure(cite)
 	hud.vue_cite.choisir("effacer")
 	var l: Dictionary = cite.lots()[-1]
 	var n0: int = cite.lots().size()
@@ -252,6 +253,32 @@ func _jouer() -> void:
 
 
 ## Deux parcelles ne se touchent jamais, et aucune n'est dans l'eau.
+## Une rue ne répète pas la même maison, et les habitants se montrent près de ce qu'on regarde.
+func _verifier_allure(cite: Node) -> void:
+	var l: Dictionary = {"t": "maisons", "r": "batir_maison_briques", "k": 0}
+	var vues := {}
+	for k in 40:
+		l["k"] = k
+		vues[cite._texture_finie(l)] = true
+	verifier(vues.size() >= 4, "%d allures de maison de briques" % vues.size())
+	l["k"] = 7
+	verifier(cite._texture_finie(l) == cite._texture_finie(l), "une maison garde son allure")
+	for i in 30:
+		cite._suivre_passants()
+	var portes: Array = cite.lots().filter(func(a): return cite.bati(a) and a["t"] == "maisons")
+	verifier(not portes.is_empty(), "des maisons finies à regarder")
+	verifier(_partie.vue_haute, "la cité est vue d'en haut")
+	var avant: Vector2 = _partie.monde.regard
+	var vu: Vector2 = cite._pos(portes[-1])
+	_partie.monde.regard = vu
+	for i in 30:
+		cite._suivre_passants()
+	var r: float = float(cite.conf()["passants"]["autour_u"][1]) * 1.3
+	verifier(not cite._passants.is_empty() and cite._passants.all(func(a): return a.position.distance_to(vu) <= r),
+		"les %d passants sortent des maisons proches de ce qu'on regarde" % cite._passants.size())
+	_partie.monde.regard = avant
+
+
 func _verifier_places(cite: Node) -> void:
 	var zones: Array = cite.lots().map(func(l): return cite.zone_de(l).grow(-3.0))
 	var croise := 0

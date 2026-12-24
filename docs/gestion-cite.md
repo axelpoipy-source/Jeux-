@@ -61,6 +61,14 @@ et des paysans ; une transition en trois temps.
 `scripts/regne.gd`, `scripts/fenetre_regne.gd`, état dans `Etat.cite["regne"]`. Vérifier : `tests/test_cite.gd`,
 `tests/test_regne.gd`, `tests/capture_cite.gd`, `tests/capture_regne.gd`.
 
+## Allure de la cité
+
+Les maisons de briques ont cinq allures (« dessins » dans `data/cite.json`), tirées de la graine et du numéro du lot :
+briques à auvent, chaulée, à étage, basse avec une toile devant la porte, ocre avec un escalier dehors. Elles se
+dessinent dans `outils/assets_age_bronze.py` (`maison_cite`). Les rangées sont plus serrées (74 x 80 unités) ; un quartier
+tracé avant garde ses ruelles (« pas », « pas_avant_u »). Les passants (40 au plus) sortent des maisons proches de ce
+qu'on regarde (« autour_u »).
+
 ## Rythme voulu
 
 Une journée dure 6 minutes. Mesuré le 23/12 par le joueur automatique (`tests/joueur_auto.gd`, départ au bronze,
