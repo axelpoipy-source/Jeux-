@@ -876,6 +876,10 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null and _chez_lui(h, o.position):
 				partie.interieurs.reprendre(o)
+		"pendre", "decrocher":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null and _chez_lui(h, o.position):
+				partie.interieurs.call(nom, o, a[1])
 		"tache":
 			var v = partie.humains.get(a[0])
 			if v != null and not Etat.diriges.has(a[0]) and (a[1] == "libre" or not camp.tache_def(a[1]).is_empty()):

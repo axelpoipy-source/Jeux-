@@ -427,11 +427,12 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - À plusieurs, l'hôte choisit le mode ; un invité pose et efface chez lui par le même chemin que les autres gestes, vérifié entre deux programmes sur une même machine (`tests/test_ensemble_creatif.gd`), pas encore entre deux vrais appareils.
 - La vue de la cité d'en haut garde ses propres outils : la gomme n'y est pas proposée.
 - Cueillir ou ramasser n'épuise rien ; ce qu'on abat, casse ou chasse disparaît pour de bon et ne revient pas ailleurs.
-- Chez soi, les meubles suivent les mêmes règles de place qu'en survie (porte libre, ni foyer ni lampe dans l'abri de branches).
+- Chez soi, les meubles suivent les mêmes règles de place qu'en survie (porte libre) ; une flamme n'y met jamais le feu à l'abri.
 
 ## Intérieur des habitations (23/12)
 - Pièces et meubles sont dessinés par code (`outils/assets_interieurs.py`), faute de crédit PixelLab ; chaque habitation a une seule disposition.
 - Un villageois autonome se repose toujours caché dans la hutte : on ne le voit pas dans la pièce.
+- Feu dans l'abri (24/12) : on ne peut pas l'éteindre, il ne gagne pas ce qui est autour, sans fumée ni son propre. La lampe y met le feu comme le foyer (choix de Claude). Râtelier et outils pendus dessinés par code ; les villageois ne s'en servent pas. Non essayé à deux appareils.
 - Pas de son propre à la porte ni aux meubles : tout son attend l'accord d'Axel.
 - Héros en tunique légère (23/12) : de profil, « boire » reprend la rangée « action » et « cueillir en hauteur » la
   rangée « cueillir », faute de dessin PixelLab (les rangées étaient vides : il disparaissait). À dessiner quand le

@@ -26,6 +26,7 @@
     "interieur": {"icone": "ui/icone_camp.png", "texte": "On y entre et on l'aménage"},
     "places": {"icone": "ui/icone_logement.png", "texte": "%d places pour dormir"},
     "stockage": {"icone": "ui/reserve_ouvrir.png", "texte": "Réserve : %d de poids"},
+    "outils": {"icone": "ui/ressources/biface.png", "texte": "%d outils s'y rangent"},
     "conserve": {"icone": "ui/besoin_nourriture.png", "texte": "Les vivres s'y gardent"},
     "chaque_jour": {"icone": "ui/temps.png", "texte": "Chaque jour"},
     "froid": {"icone": "ui/ressenti_froid.png", "texte": "Moins froid au camp"},
@@ -122,7 +123,7 @@
       "deplacer": "Déplacer le chantier", "annuler": "Annuler le chantier : tout ce qui est déposé revient",
       "deconstruire": "Déconstruire", "choisir": "Touche le bâtiment à déconstruire", "quitter": "Arrêter",
       "rendu": "Ce qui te revient", "confirmer": "Retirer", "garder": "Garder",
-      "feu": "Le feu réunit la tribu : il reste", "derniere_reserve": "Il faut garder une réserve", "reserve_pleine": "Vide d'abord la réserve"
+      "feu": "Le feu réunit la tribu : il reste", "derniere_reserve": "Il faut garder une réserve", "reserve_pleine": "Vide d'abord la réserve", "brule": "Trop tard, ça brûle"
     }
   },
   "logement": {

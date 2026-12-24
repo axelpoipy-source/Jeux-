@@ -1947,7 +1947,7 @@ func changements() -> Dictionary:
 		if is_instance_valid(o) and not o.is_queued_for_deletion():
 			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
 			# un feu qu'on nourrit : l'heure où il s'éteindra recule
-			s.append([o.def["id"], o.position, o.epuise, o.eteint, o.chantier, o.contenu, o.piece, int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
+			s.append([o.def["id"], o.position, o.epuise, o.eteint, o.chantier, o.contenu, o.piece, o.en_feu(), int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
 	if hash(s) != _dit.get("places", 0):
 		_dit["places"] = hash(s)
 		res["places"] = p
@@ -2057,7 +2057,7 @@ func _appliquer_places(liste: Array) -> void:
 		restants.erase(trouve)
 		var et: Dictionary = e["etat"]
 		if trouve.epuise != bool(et.get("epuise", false)) or trouve.eteint != bool(et.get("eteint", false)) or trouve.chantier != et.get("chantier", {}) \
-				or trouve.contenu != et.get("contenu", {}) or trouve.piece != int(et.get("piece", -1)) or absf(trouve.vie - float(et.get("vie", -1.0))) > 10.0:
+				or trouve.contenu != et.get("contenu", {}) or trouve.piece != int(et.get("piece", -1)) or trouve.en_feu() != et.has("brule") or absf(trouve.vie - float(et.get("vie", -1.0))) > 10.0:
 			trouve.depuis_dict(et)
 	for o in restants:
 		if is_instance_valid(o):

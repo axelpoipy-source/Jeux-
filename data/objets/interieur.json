@@ -116,7 +116,7 @@
     {
       "id": "ratelier_outils",
       "nom": "râtelier à outils",
-      "role": "Deux fourches et une barre où pendre ses outils.",
+      "role": "On y pend ses outils : ils restent là, à portée de main.",
       "plan": "jeu",
       "categorie": "meuble",
       "meuble": {
@@ -125,8 +125,8 @@
       "sprite": {
         "feuille": "sprites/interieurs/ratelier.png",
         "cadre": [
-          28,
-          30
+          40,
+          36
         ],
         "animations": {
           "statique": {
@@ -136,10 +136,16 @@
           }
         }
       },
-      "action": "amenager",
-      "libelle_action": "Déplacer",
-      "duree_usage": 0.0,
-      "priorite_action": -3
+      "portee_action_px": 6,
+      "camp": {
+        "outils": 6,
+        "colonnes_x": [-13, -4.5, 4.5, 13],
+        "rangs_y": [-29, -14]
+      },
+      "action": "examiner",
+      "libelle_action": "Ranger ses outils",
+      "duree_usage": 0.4,
+      "description": "Tes outils pendent à la barre, prêts à servir."
     },
     {
       "id": "panier_provisions",

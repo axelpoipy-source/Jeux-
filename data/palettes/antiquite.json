@@ -349,6 +349,12 @@
     "ui/ressources/soufflet.png",
     "ui/ressources/tablette_argile.png",
     "ui/ressources/tisane.png",
-    "ui/ressources/voile.png"
+    "ui/ressources/voile.png",
+    "sprites/interieurs/pendus/hache_bronze.png",
+    "sprites/interieurs/pendus/pic_bronze.png",
+    "sprites/interieurs/pendus/faucille_bronze.png",
+    "sprites/interieurs/pendus/lance_bronze.png",
+    "sprites/interieurs/pendus/hache_fer.png",
+    "sprites/interieurs/pendus/pic_fer.png"
   ]
 }
