@@ -131,7 +131,7 @@
     {"id": "champs", "ligne": "champs", "decalage": -0.5, "entree": "fondu", "boucles": {"oiseaux": -10}, "camera": {"zoom": [1.0, 1.2], "point": [-60, 170]}, "sons": [{"a": 0.5, "son": "fauche", "db": -10}, {"a": 0.2, "son": "cloches", "db": -12}], "gens": {"source": [112, 40], "clair": "ffe49a", "sombre": "94748c", "contour": "3c2420", "brume": "e0a868", "voile_partout": 0.08, "ombre": "2a1420", "sol": "e8c078", "trace": "6a4424", "poussiere": 0.6, "pieds": 6, "force_ombre": 0.8}, "couches": [
       {"image": "cinematique/pl_champs.png", "x": 0, "y": 0},
       {"rayons": {"n": 9, "angles": [30, 170], "long": 460, "large": 3, "force": 0.1, "couleur": "blanc_chaud"}, "x": 110, "y": 70},
-      {"anime": {"feuille": "sprites/antiquite/moulin_vent.png", "cadre": [56, 64], "animations": {"tourne": {"ligne": 0, "frames": 4, "fps": 5}}}, "x": 6, "y": 153, "teinte": "d0c0a8"},
+      {"anime": {"feuille": "cinematique/moulin_vent.png", "cadre": [62, 66], "animations": {"tourne": {"ligne": 0, "frames": 8, "fps": 6}}}, "x": 6, "y": 153, "teinte": "d0c0a8"},
       {"anime": {"feuille": "cinematique/oiseau.png", "cadre": [8, 6], "animations": {"vol": {"ligne": 0, "frames": 4, "fps": 7}}}, "decale": 0, "x": -150, "y": 75, "vers": [-40, 63]},
       {"anime": {"feuille": "cinematique/oiseau.png", "cadre": [8, 6], "animations": {"vol": {"ligne": 0, "frames": 4, "fps": 7}}}, "decale": 1, "x": -159, "y": 70, "vers": [-49, 58]},
       {"anime": {"feuille": "cinematique/oiseau.png", "cadre": [8, 6], "animations": {"vol": {"ligne": 0, "frames": 4, "fps": 7}}}, "decale": 2, "x": -168, "y": 65, "vers": [-58, 53]},

@@ -148,6 +148,8 @@ func _process(_delta: float) -> bool:
 	verifier(tech.commencer("commerce_etain"), "le commerce de l'étain s'apprend (roue et écriture maîtrisées)")
 	car.agir(mid)
 	verifier(_partie.hud._panneau_nom == "echange", "aborder les marchands ouvre la fenêtre d'échange")
+	var prix: Node = _partie.hud._panneau.find_child("Prix", true, false)
+	verifier(prix != null and prix.get_child_count() > 0, "la fenêtre du marchand montre ses prix")
 	verifier(car.offres().size() >= 4, "les marchands proposent plusieurs échanges (%d)" % car.offres().size())
 	var pots_avant: int = etat.quantite("pot")
 	verifier(car.echanger(car.offres()[3]) and etat.quantite("cuivre") >= 1 and etat.quantite("pot") == pots_avant - 3,

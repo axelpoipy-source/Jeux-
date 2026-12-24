@@ -88,7 +88,7 @@ func modificateur(cle: String) -> float:
 	for t in Donnees.technologies:
 		if etat(t["id"]) == MAITRISEE:
 			m *= float(t.get("effets", {}).get("modificateurs", {}).get(cle, 1.0))
-	return m
+	return m * Etat.modificateur_porte(cle)
 
 
 # ------------------------------------------------------------------ points de savoir

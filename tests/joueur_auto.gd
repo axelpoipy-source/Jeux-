@@ -1839,7 +1839,7 @@ func _batir(r: Dictionary) -> bool:
 	if p.camp == null or (p.feu_tribu() == null and (r.get("camp_seulement", false) or r.has("remplace"))) or not E.savoir_atteint(r):
 		return false
 	for o in p.camp.chantiers():
-		if o.chantier.get("recette", "") == r["id"]:
+		if str(o.chantier.get("recette", "")).get_slice("@", 0) == r["id"]:
 			return _aller_agir(o, 0) if p.camp.deposable(o) else _apporter(o)
 	var v: Dictionary = p.camp.verifier(r)
 	# un bâtiment de passage d'âge (four de fondeur) se pose en plan fantôme tout de suite, comme le

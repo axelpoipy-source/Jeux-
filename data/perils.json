@@ -119,6 +119,21 @@
       "brique": 0.7,
       "note": "brique : le bois brûlé et les morts de froid sont multipliés par ce nombre dans une maison de briques, mieux fermée. Le bois de la réserve de la tribu sert aussi.",
       "rations": {"nom": "Rationner les vivres", "aide": "On mange un tiers de moins ; plus personne ne s'installe tant que ça dure.", "rations": 0.66}
+    },
+    {
+      "id": "attaque",
+      "nom": "Attaque",
+      "icone": "ui/voisins/attaque.png",
+      "poids": {"printemps": 4, "ete": 4, "automne": 3, "hiver": 1},
+      "alerte": "Des guerriers marchent sur la cité ! Ils viennent de chez un voisin hostile.",
+      "aide": "Une bataille perdue coûte des vivres et des maisons.",
+      "note": "Seulement si un voisin est hostile ou en guerre (data/diplomatie.json « attaque » : les forces et ce que coûte une défaite). annonce_s : le temps de se préparer ; fuite_s : le temps que les vaincus s'en aillent.",
+      "annonce_s": 75,
+      "combat_s": 30,
+      "fuite_s": 10,
+      "milice": {"nom": "Lever le peuple", "aide": "Tous aux fourches ; les chantiers s'arrêtent.", "chantier": 0.3},
+      "allies": {"nom": "Appeler les alliés", "aide": "Leurs guerriers accourent."},
+      "payer": {"nom": "Payer pour la paix", "aide": "Une part des greniers, et ils s'en vont."}
     }
   ],
   "voir": {
@@ -146,6 +161,13 @@
     "maladie_compte": "Malades : %d · morts : %d",
     "hiver_bois": "Du bois pour %s jours",
     "hiver_sans_bois": "Plus de bois : on meurt de froid",
+    "attaque_arrive": "Ils arrivent dans %d s",
+    "attaque_combat": "On se bat aux portes",
+    "attaque_fuite": "Le combat est fini",
+    "attaque_forces": "Assaillants : %d. Défenseurs : %d.",
+    "attaque_forte": "La cité devrait tenir.",
+    "attaque_egale": "Le combat sera serré.",
+    "attaque_faible": "La cité est trop faible : prépare-la.",
     "eau_proche": "De l'eau est tout près du feu",
     "eau_loin": "Pas d'eau proche : bâtis un puits dans le quartier",
     "digue_debout": "La digue est debout",

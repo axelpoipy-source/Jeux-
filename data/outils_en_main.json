@@ -82,14 +82,16 @@
       "geste": "cueillir",
       "mouvement": "faucille",
       "par_outil": {
-        "panier": "panier"
+        "panier": "panier",
+        "hotte": "panier"
       }
     },
     "cueillir_haut": {
       "geste": "cueillir",
       "mouvement": "faucille_haut",
       "par_outil": {
-        "panier": "panier_haut"
+        "panier": "panier_haut",
+        "hotte": "panier_haut"
       }
     },
     "degager": {
@@ -1733,6 +1735,7 @@
       "racloir",
       "filet",
       "panier",
+      "hotte",
       "lampe_graisse",
       "hamecon",
       "batee"
@@ -1749,6 +1752,7 @@
       "racloir": 14,
       "lampe_graisse": 14,
       "panier": 16,
+      "hotte": 18,
       "batee": 16,
       "hamecon": 14
     },
@@ -1900,6 +1904,10 @@
     "pic_fer": {
       "feuille": "sprites/outils_main/pic_fer.png",
       "case": 44
+    },
+    "hotte": {
+      "feuille": "sprites/outils_main/hotte.png",
+      "case": 24
     },
     "biface": {
       "feuille": "sprites/outils_main/biface.png",

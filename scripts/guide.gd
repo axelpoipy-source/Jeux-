@@ -693,7 +693,7 @@ func _cible_batiment(r: Dictionary, prof: int) -> Dictionary:
 	# le plan déjà posé, même loin de lui : on cherche encore ce qui lui manque
 	var plan: Node = null
 	for o in partie.camp.chantiers():
-		if str(o.chantier.get("recette", "")) == str(r["id"]):
+		if str(o.chantier.get("recette", "")).get_slice("@", 0) == str(r["id"]):
 			plan = o
 	if plan == null:
 		# il se pose autour du feu de la tribu : de loin, la flèche ramène d'abord au camp (critique du 23/12)

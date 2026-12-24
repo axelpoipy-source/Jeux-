@@ -528,13 +528,16 @@
       "nom": "collier de coquillages",
       "se_porte": "cou",
       "icone": "ui/ressources/collier.png",
-      "description": "Coquillages percés et enfilés. Offert à un inconnu, il le décide à rejoindre la tribu.",
+      "description": "Porté, la tribu va mieux chaque jour. Offert, il décide un inconnu à te suivre.",
       "au_sol": [
         "props/atelier/collier_0.png",
         "props/atelier/collier_1.png"
       ],
       "dessin": "ui/objets/collier.png",
-      "dessin_sac": "ui/objets/sac/collier.png"
+      "dessin_sac": "ui/objets/sac/collier.png",
+      "porte": {
+        "bonus_etat_jour": 1
+      }
     },
     "amadou": {
       "nom": "amadou",

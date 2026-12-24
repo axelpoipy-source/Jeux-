@@ -127,6 +127,6 @@ func _verifier_pleines(pop: Dictionary) -> void:
 		for a in s["animations"]:
 			var an = s["animations"][a]
 			for i in (int(an["frames"]) if an is Dictionary and an.has("ligne") else 0):
-				if images[f].get_region(Rect2i(Vector2i(i, int(an["ligne"])) * t, t)).is_invisible():
+				if images[f].get_region(Rect2i(Vector2i(int(an.get("debut", 0)) + i, int(an["ligne"])) * t, t)).is_invisible():
 					vides.append("%s %s %d" % [f, a, i])
 	verifier(vides.is_empty(), "aucune image vide dans les gestes de %d personnages et bêtes %s" % [sprites.size(), vides])

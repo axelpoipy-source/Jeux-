@@ -54,7 +54,7 @@ func batir() -> void:
 			l["r"] = cite._mieux(l)
 			l["v"] = ""
 			cite._indexer(l)
-			cite._raser(l)
+			cite._raser(cite.zone_de(l))
 			cite._dessiner(l)
 	cite._apres_changement()
 

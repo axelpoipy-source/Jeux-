@@ -70,6 +70,8 @@ var tri_ramassage: Array = []           # ce que la main ramasse : ressources et
 # ce que le meneur porte sur lui : emplacement (data/inventaire.json « tenue ») -> id de ressource. Reste
 # compté dans le sac, comme la barre.
 var tenue: Dictionary = {}
+# l'eau de sa gourde : {"gorgees": n, "vif": instant (temps_jeu) jusqu'où l'on marche d'un pas plus vif}
+var gourde: Dictionary = {}
 var meneur := 0                       # id du membre que le joueur dirige ici (partie.selectionner)
 signal equipement_change
 # guide du début de partie (scripts/guide.gd) : {"etape": n, "rappels": [id vus], "fini": bool}
@@ -120,6 +122,7 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	evenements_vus.clear()
 	equipement.clear()
 	tenue.clear()
+	gourde = {}
 	meneur = 0
 	case_main = "case1"
 	tri_ramassage.clear()
@@ -451,9 +454,15 @@ func vetement_porte(m: Dictionary) -> String:
 	var choix := ""
 	var t := tenue_de(m)
 	for e in t:
-		if not vetement(t[e]).is_empty() and (choix == "" or _convient(t[e], clim) > _convient(choix, clim)):
+		if Donnees.tenues_epoque["coupes"].has(t[e]) and (choix == "" or _convient(t[e], clim) > _convient(choix, clim)):
 			choix = t[e]
 	return choix
+
+
+## Ce qu'un membre a sur la tête et qui se voit (data/coiffes.json), "" sinon.
+func coiffe_portee(m: Dictionary) -> String:
+	var id := str(m.get("coiffe", "")) if invite and int(m["id"]) != id_meneur() else str(tenue_de(m).get("tete", ""))
+	return id if Donnees.coiffes.get("coiffes", {}).has(id) else ""
 
 
 ## Protection contre un climat : la somme de ce que le membre porte (la cape sur la fourrure).
@@ -930,7 +939,7 @@ func _bilan_journalier() -> void:
 	# (critique du 22/12 : jauges vides depuis des jours, et personne ne mourait)
 	var famine := sat < 1.0 and etat_tribu <= 0.0
 	if not famine:
-		etat_tribu = clampf(etat_tribu + float(camp_effets.get("bonus_etat_jour", 0)) + bonus_varie, 0.0, 100.0)
+		etat_tribu = clampf(etat_tribu + float(camp_effets.get("bonus_etat_jour", 0)) + parure_portee() + bonus_varie, 0.0, 100.0)
 	if bonus_varie > 0.0:
 		signaler(str(Donnees.alimentation.get("variete", {}).get("evenement", "repas_varie")))
 	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_ok, "etat": etat_tribu,
@@ -1335,8 +1344,11 @@ func au_nom_de(id: int, pres_du_camp: bool, faire: Callable):
 		sacs[id] = {"inventaire": {}, "equipement": {}, "tenue": {}}
 	if not sacs[id].has("tenue"):
 		sacs[id]["tenue"] = {}
-	var avant := [inventaire, equipement, acteur, au_camp, portee_stock, case_main, tenue]
+	if not sacs[id].has("gourde"):
+		sacs[id]["gourde"] = {}
+	var avant := [inventaire, equipement, acteur, au_camp, portee_stock, case_main, tenue, gourde]
 	_tenue_hote = tenue
+	gourde = sacs[id]["gourde"]
 	tenue = sacs[id]["tenue"]
 	inventaire = sacs[id]["inventaire"]
 	equipement = sacs[id]["equipement"]
@@ -1353,6 +1365,7 @@ func au_nom_de(id: int, pres_du_camp: bool, faire: Callable):
 	portee_stock = avant[4]
 	case_main = avant[5]
 	tenue = avant[6]
+	gourde = avant[7]
 	return r
 
 
@@ -1368,32 +1381,33 @@ func vers_dict_pour(id: int, entier := false) -> Dictionary:
 	d.merge(sac_de(id), true)
 	for m in d["membres"]:
 		m["tenue"] = vetement_porte(membre(int(m["id"])))
+		m["coiffe"] = coiffe_portee(membre(int(m["id"])))
 	return d
 
 
 func sac_de(id: int) -> Dictionary:
 	var s: Dictionary = sacs.get(id, {"inventaire": {}, "equipement": {}})
-	return {"inventaire": s["inventaire"].duplicate(), "equipement": s["equipement"].duplicate(), "tenue": s.get("tenue", {}).duplicate(), "case_main": s.get("case_main", "case1"), "reserve": reserve.duplicate()}
+	return {"inventaire": s["inventaire"].duplicate(), "equipement": s["equipement"].duplicate(), "tenue": s.get("tenue", {}).duplicate(), "gourde": s.get("gourde", {}).duplicate(), "case_main": s.get("case_main", "case1"), "reserve": reserve.duplicate()}
 
 
 ## Invité : l'état envoyé par l'hôte. garder_sac : des actions d'ici ne lui sont pas encore parvenues,
 ## le sac d'ici est plus frais que le sien. L'interface n'est prévenue que de ce qui a changé.
 func recevoir(d: Dictionary, garder_sac: bool) -> void:
 	if garder_sac:
-		d.merge({"inventaire": inventaire.duplicate(), "equipement": equipement.duplicate(), "tenue": tenue.duplicate(), "case_main": case_main, "reserve": reserve.duplicate()}, true)
-	var avant := [inventaire.duplicate(), equipement.duplicate(), reserve.duplicate(), case_main, tenue.duplicate()]
+		d.merge({"inventaire": inventaire.duplicate(), "equipement": equipement.duplicate(), "tenue": tenue.duplicate(), "gourde": gourde.duplicate(), "case_main": case_main, "reserve": reserve.duplicate()}, true)
+	var avant := [inventaire.duplicate(), equipement.duplicate(), reserve.duplicate(), case_main, tenue.duplicate(), gourde.duplicate()]
 	d["cite"] = cite
 	set_block_signals(true)
 	depuis_dict(d)
 	set_block_signals(false)
-	if avant != [inventaire, equipement, reserve, case_main, tenue]:
+	if avant != [inventaire, equipement, reserve, case_main, tenue, gourde]:
 		inventaire_change.emit()
 		equipement_change.emit()
 	besoins_change.emit()
 
 
 func recevoir_sac(d: Dictionary) -> void:
-	for cle in ["inventaire", "equipement", "tenue", "reserve"]:
+	for cle in ["inventaire", "equipement", "tenue", "gourde", "reserve"]:
 		if d.get(cle) is Dictionary:
 			var ici: Dictionary = get(cle)
 			ici.clear()
@@ -1779,6 +1793,80 @@ func vetement_conseille() -> String:
 			gain = g
 			choix = id
 	return choix
+
+
+## Ce qu'apportent les choses portées par celui qui agit (bloc « porte ») : lunettes, colliers.
+func modificateur_porte(cle: String) -> float:
+	var f := 1.0
+	for id in tenue.values():
+		if est_porte(id):
+			f *= float(Donnees.ressources[id].get("porte", {}).get("modificateurs", {}).get(cle, 1.0))
+	return f
+
+
+## Parures du meneur : la tribu, fière de lui, va un peu mieux chaque jour.
+func parure_portee() -> float:
+	var n := 0.0
+	for id in tenue.values():
+		if est_porte(id):
+			n += float(Donnees.ressources[id].get("porte", {}).get("bonus_etat_jour", 0))
+	return n
+
+
+# ------------------------------------------------------------------ gourde
+## La gourde pendue au cou (demande d'Axel, 24/12 : « et on peut boire dans la gourde »), "" sans gourde.
+func gourde_portee() -> String:
+	for id in tenue.values():
+		if est_porte(id) and Donnees.ressources[id].has("gourde"):
+			return id
+	return ""
+
+
+func _conf_gourde() -> Dictionary:
+	return Donnees.ressources.get(gourde_portee(), {}).get("gourde", {})
+
+
+## Gorgées qui restent : jamais plus que n'en tient la gourde portée.
+func gorgees() -> int:
+	return mini(int(gourde.get("gorgees", 0)), int(_conf_gourde().get("gorgees", 0)))
+
+
+## Boire à une rivière, un puits ou un trou d'eau remplit la gourde de celui qui boit.
+func remplir_gourde(membre_id: int) -> void:
+	var plein := int(_conf_gourde().get("gorgees", 0))
+	if plein <= 0 or membre_id != (acteur if acteur != 0 else id_meneur()) or gorgees() >= plein:
+		return
+	gourde["gorgees"] = plein
+	dire(str(Donnees.inventaire["tenue"]["message_gourde_pleine"]))
+	equipement_change.emit()
+
+
+## Une gorgée. Au feu de la tribu la soif est commune : la gorgée donne alors seulement un pas plus vif.
+## Renvoie faux si elle est vide ou si l'on n'a pas soif.
+func boire_gourde() -> bool:
+	var c := _conf_gourde()
+	var m := membre(acteur if acteur != 0 else id_meneur())
+	if c.is_empty() or m.is_empty():
+		return false
+	if gorgees() <= 0:
+		refuser_pour("gourde_vide")
+		return false
+	var plein := gestion_tribu or creatif or float(m["besoins"].get("eau", 0.0)) >= float(Donnees.besoin("eau")["max"]) * 0.98
+	if plein and allure_gourde() > 1.0:
+		refuser_pour("pas_soif")
+		return false
+	_prevenir_hote("boire_gourde", [])
+	if not creatif:
+		gourde["gorgees"] = gorgees() - 1
+	gourde["vif"] = temps_jeu + float(c.get("allure_s", 0))
+	appliquer_besoins(c.get("effet_besoins", {}), int(m["id"]))
+	equipement_change.emit()
+	return true
+
+
+## Désaltéré, on marche d'un pas plus vif.
+func allure_gourde() -> float:
+	return float(_conf_gourde().get("allure", 1.0)) if temps_jeu < float(gourde.get("vif", 0.0)) else 1.0
 
 
 # ------------------------------------------------------------------ barre d'inventaire
@@ -2201,7 +2289,7 @@ func vers_dict() -> Dictionary:
 		"reserve": reserve.duplicate(), "cite": cite.duplicate(true),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "perte_du_jour": perte_du_jour, "aubes_au_camp": aubes_au_camp, "jour": jour,
-		"recettes_connues": recettes_connues.keys(), "ressources_connues": ressources_connues.duplicate(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(), "tenue": tenue.duplicate(),
+		"recettes_connues": recettes_connues.keys(), "ressources_connues": ressources_connues.duplicate(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(), "tenue": tenue.duplicate(), "gourde": gourde.duplicate(),
 		"case_main": case_main, "tri_ramassage": tri_ramassage.duplicate(), "munitions": true, "guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"]),
 		"creatif": creatif, "monde_creatif": monde_creatif.duplicate()}
 
@@ -2282,6 +2370,7 @@ func depuis_dict(d: Dictionary) -> void:
 		var s := {"inventaire": {}, "equipement": _reprendre_barre(d["sacs"][id].get("equipement", {})),
 			"case_main": str(d["sacs"][id].get("case_main", "case1"))}
 		s["tenue"] = d["sacs"][id].get("tenue", {}).duplicate()
+		s["gourde"] = d["sacs"][id].get("gourde", {}).duplicate()
 		for x in d["sacs"][id].get("inventaire", {}):
 			s["inventaire"][str(x)] = int(d["sacs"][id]["inventaire"][x])
 		sacs[int(id)] = s
@@ -2293,6 +2382,7 @@ func depuis_dict(d: Dictionary) -> void:
 		if quantite_sac(barre[e]) > 0:
 			equipement[e] = barre[e]
 	case_main = str(d.get("case_main", "case1"))
+	gourde = d.get("gourde", {}).duplicate()
 	tenue.clear()
 	for e in d.get("tenue", {}):
 		if quantite_sac(str(d["tenue"][e])) > 0:

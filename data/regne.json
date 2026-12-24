@@ -3,7 +3,7 @@
   "savoir": "charrue_lourde",
   "habitants_min": 1000,
   "note_habitants_min": "Et une vraie ville : le savoir seul arrivait 30 minutes après le bronze (joueur automatique, 23/12), l'étape où l'on bâtit la cité avec son personnage n'avait pas le temps de vivre. 1 000 habitants demandent l'alphabet (plafond de 800 avant). Mesuré sur deux parties : 73 et 128 minutes après le bronze.",
-  "celebration": {"titre": "Tu gouvernes", "texte": "La cité est trop grande pour un seul marcheur. Décide pour elle : décrets, expéditions, héritiers.", "icone": "ui/couronne.png"},
+  "celebration": {"titre": "Tu gouvernes", "texte": "La cité est trop grande pour un seul marcheur. Décide pour elle : décrets, expéditions, héritiers.", "icone": "ui/couronne.png", "tableau": {"image": "cinematique/pl_cite.png", "zone": [90, 30, 520, 124]}},
   "age_fin": [42, 62],
   "note_age_fin": "Au Moyen Âge, un souverain meurt souvent entre quarante et soixante ans. De 56 à 74 ans, le premier règne durait 3 à 5 heures de jeu et personne ne voyait de succession (joueur automatique, 23/12).",
   "regne_min": 10,

@@ -978,6 +978,8 @@ func biome_climat_a(p: Vector2) -> String:
 ## Facteur de vitesse du terrain sous p (marais, neige, gué… ralentissent).
 func vitesse_a(p: Vector2) -> float:
 	var e := eau_a(p)
+	if e != 0 and sur_pont(p):
+		return allure_du_temps(biome_climat_a(p))
 	if e == 3:
 		return float(Donnees.carte.get("gue_vitesse", 0.5))
 	# une voile, une boussole au sac poussent l'embarcation (navigation.voile, navigation.boussole)
@@ -1191,7 +1193,6 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 # ------------------------------------------------------------------ eau : bords, ponts, embarcations
 var ponts: Array = []                   # [a, b] : tabliers posés d'une rive à l'autre
 var _bords_signales := {}
-var _calque_ponts: Node2D = null
 var _defs_carte: Dictionary = {}       # définitions vues par la carte (apparence, rochers à casser)
 
 
@@ -1226,66 +1227,69 @@ func embarcation_a(p: Vector2, avec_pagaie := true) -> String:
 
 
 func sur_pont(p: Vector2) -> bool:
-	var demi := float(Donnees.carte.get("pont", {}).get("largeur_px", 14)) * 0.5
+	if ponts.is_empty():
+		return false
+	var demi := float(Pont.conf()["largeur_px"]) * 0.5
 	for pt in ponts:
-		var q := Geometry2D.get_closest_point_to_segment(p, pt[0], pt[1])
-		if q.distance_to(p) <= demi:
+		if Geometry2D.get_closest_point_to_segment(p, pt[0], pt[1]).distance_to(p) <= demi:
 			return true
 	return false
 
 
-## La traversée la plus courte d'un grand fleuve à partir de p : [rive de départ, rive d'arrivée],
-## ou [] s'il n'y a pas de fleuve à portée ou qu'il est trop large pour des rondins.
-func traversee_a_ponter(p: Vector2) -> Array:
-	var conf: Dictionary = Donnees.carte.get("pont", {})
-	var portee := float(conf.get("portee_px", 40))
-	var lmax := float(conf.get("longueur_max_px", 140))
-	var meilleure: Array = []
-	var best := INF
-	for k in 16:
-		var dir := Vector2.RIGHT.rotated(TAU * k / 16.0)
-		var a := p
-		var d := 0.0
-		# jusqu'à l'eau, sans dépasser la portée
-		while d <= portee and eau_a(p + dir * d) == 0:
-			a = p + dir * d
-			d += 2.0
-		if d > portee or eau_a(p + dir * d) != 4:
-			continue
-		var debut := d
-		var n_fleuve := 0
-		var n_eau := 0
-		var mer := false
-		while d - debut <= lmax and eau_a(p + dir * d) != 0:
-			var e := eau_a(p + dir * d)
-			n_eau += 1
-			if e == 4:
-				n_fleuve += 1
-			elif e == 2:
-				mer = true
-			d += 2.0
-		# un vrai passage d'une rive à l'autre du fleuve, pas un coin de berge ni l'embouchure
-		if d - debut > lmax or d - debut < float(conf.get("longueur_min_px", 32)) or mer or n_fleuve * 2 < n_eau:
-			continue
-		var b := p + dir * (d + 2.0)
-		if a.distance_to(b) < best:
-			best = a.distance_to(b)
-			meilleure = [a, b]
-	return meilleure
+## Un pont fini, de la rive a à la rive b.
+func poser_pont(a: Vector2, b: Vector2) -> Node:
+	Pont.degager(self, a, b)
+	var o := placer_objet(str(Pont.conf()["objet"]), a)
+	o.pont = [a.x, a.y, b.x, b.y]
+	o.maj_pont()
+	return o
 
 
-func poser_pont(a: Vector2, b: Vector2) -> void:
-	ponts.append([a, b])
-	_dessiner_ponts()
+## Les ponts finis parmi les objets posés (le leur dit chaque pont qui paraît ou s'en va).
+func maj_ponts() -> void:
+	ponts = places.filter(func(o): return is_instance_valid(o) and not o.is_queued_for_deletion() and not o.pont.is_empty()).map(Pont.du)
 
 
-func _dessiner_ponts() -> void:
-	if _calque_ponts == null:
-		_calque_ponts = Ponts.new()
-		_calque_ponts.carte = self
-		_calque_ponts.z_index = -5       # sur l'eau, sous les personnages
-		add_child(_calque_ponts)
-	_calque_ponts.queue_redraw()
+## Par où passer pour aller de p à c quand une eau profonde les sépare : le bout du pont le plus commode,
+## puis son autre bout ; c lui-même si rien ne barre la route ou si aucun pont n'aide.
+func par_un_pont(p: Vector2, c: Vector2) -> Vector2:
+	if ponts.is_empty() or lieu(p) != lieu(c):
+		return c
+	var note := INF
+	var mouille := _eau_entre(p, c)
+	if mouille == Vector2.INF:
+		# un simple gué : on garde les pieds au sec si le pont est tout près
+		if _eau_entre(p, c, true) == Vector2.INF:
+			return c
+		note = p.distance_to(c) * float(Pont.conf()["detour_gue"])
+	elif embarcation_a(mouille) != "":
+		return c
+	var mieux := c
+	for pt in ponts:
+		for k in 2:
+			var de: Vector2 = pt[k]
+			var vers: Vector2 = pt[1 - k]
+			var d := p.distance_to(de) + de.distance_to(vers) + vers.distance_to(c)
+			if d >= note or d > float(Pont.conf()["detour_marche_px"]) + p.distance_to(c) * 2.0 \
+					or _eau_entre(vers, c) != Vector2.INF:
+				continue
+			# déjà dessus : tout droit vers l'autre rive
+			var dessus: bool = Geometry2D.get_closest_point_to_segment(p, de, vers).distance_to(p) <= 6.0
+			if not dessus and _eau_entre(p, de) != Vector2.INF:
+				continue
+			note = d
+			mieux = vers if dessus else de
+	return mieux
+
+
+## Le premier point d'eau profonde (ou de gué, si « gue »), hors des ponts, sur la ligne de p à q ; INF sinon.
+func _eau_entre(p: Vector2, q: Vector2, gue := false) -> Vector2:
+	var n_pas := ceili(p.distance_to(q) / 8.0)
+	for i in range(1, n_pas):
+		var r := p.lerp(q, float(i) / n_pas)
+		if (eau_a(r) != 0 if gue else eau_bloque(r)) and not sur_pont(r):
+			return r
+	return Vector2.INF
 
 
 ## Définition d'un objet telle que la carte la montre : même logique de jeu, mais une apparence
@@ -1905,6 +1909,8 @@ func effacer_restes(p: Vector2) -> void:
 
 func enlever(o: Node) -> void:
 	places.erase(o)
+	if o is ObjetCarte and not o.pont.is_empty():
+		maj_ponts()
 	_poses_solides.erase(o)
 	enceinte.a_refaire()
 	canaux.a_refaire()
@@ -2044,9 +2050,6 @@ func changements() -> Dictionary:
 	var rv := repousse.changements()
 	if not rv.is_empty():
 		res["revenus"] = rv
-	if ponts.size() != _dit.get("ponts", 0):
-		_dit["ponts"] = ponts.size()
-		res["ponts"] = ponts.map(func(pt): return [pt[0], pt[1]])
 	if gen.grottes.size() != _dit.get("grottes", 0):
 		_dit["grottes"] = gen.grottes.size()
 		res["grottes"] = gen.grottes
@@ -2096,8 +2099,6 @@ func appliquer_changements(d: Dictionary) -> void:
 				elif o.epuise and o.cle in rep:
 					o.repousse_restante = 0.01
 	repousse.appliquer(d.get("revenus", {}))
-	for i in range(ponts.size(), d.get("ponts", []).size()):
-		poser_pont(d["ponts"][i][0], d["ponts"][i][1])
 	if d.has("vivant") and vivant != null:
 		vivant.depuis_dict(d["vivant"])
 
@@ -2374,10 +2375,7 @@ func vers_dict() -> Dictionary:
 	for o in places:
 		if is_instance_valid(o):
 			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
-	var pts := []
-	for pt in ponts:
-		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
-	return {"etats": etats, "retires": retires.keys(), "nus": _nus_en_liste(), "places": p, "ponts": pts, "traces": traces.vers_liste(), "repousse": repousse.vers_dict(),
+	return {"etats": etats, "retires": retires.keys(), "nus": _nus_en_liste(), "places": p, "traces": traces.vers_liste(), "repousse": repousse.vers_dict(),
 		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "interieurs": gen.interieurs, "depart": [gen.depart.x, gen.depart.y],
 		"vivant": vivant.vers_dict() if vivant != null else {}, "maraude": maraude.vers_dict() if maraude != null else {}, "champs": champs.vers_dict()}
 
@@ -2405,7 +2403,7 @@ func depuis_dict(d: Dictionary) -> void:
 			continue
 		var o := placer_objet(e["id"], Vector2(e["x"], e["y"]))
 		o.depuis_dict(e.get("etat", {}))
-	for pt in d.get("ponts", []):
+	for pt in d.get("ponts", []):      # parties d'avant le 24/12 : les ponts n'étaient pas encore des objets
 		poser_pont(Vector2(pt[0], pt[1]), Vector2(pt[2], pt[3]))
 	traces.depuis_liste(d.get("traces", []))
 	atlas.depuis_dict(d.get("atlas", {}))
@@ -2454,39 +2452,3 @@ class Reflet extends Node2D:
 		var c := Donnees.couleur("ciel_4" if _etat == 0 else "eau_2")
 		draw_rect(Rect2(-2, 0, 3 + _etat, 0.5), c)
 		draw_rect(Rect2(1, 1, 2, 0.5), Donnees.couleur("eau_2"))
-
-
-## Ponts de rondins vus de dessus : rondins couchés en travers, deux longerons, ombre sur l'eau.
-class Ponts extends Node2D:
-	var carte: Node = null
-
-	func _draw() -> void:
-		var conf: Dictionary = Donnees.carte.get("pont", {})
-		var larg := float(conf.get("largeur_px", 14))
-		var clair := Donnees.couleur("terre_3")
-		var bois := Donnees.couleur("terre_2")
-		var sombre := Donnees.couleur("terre_1")
-		var ombre := Donnees.couleur("nuit_1")
-		ombre.a = 0.35
-		for pt in carte.ponts:
-			var a: Vector2 = pt[0]
-			var b: Vector2 = pt[1]
-			var dir := (b - a).normalized()
-			var n := Vector2(-dir.y, dir.x)
-			var l := a.distance_to(b)
-			# ombre portée sur l'eau, décalée vers le bas
-			draw_colored_polygon(PackedVector2Array([a + n * larg * 0.5 + Vector2(0, 3), b + n * larg * 0.5 + Vector2(0, 3),
-				b - n * larg * 0.5 + Vector2(0, 3), a - n * larg * 0.5 + Vector2(0, 3)]), ombre)
-			var k := 0.0
-			var i := 0
-			while k < l:
-				var c := a + dir * k
-				var bout := larg * 0.5 + (1.0 if i % 3 == 0 else 0.0)
-				draw_line((c - n * bout).round(), (c + n * bout).round(), sombre, 3.0)
-				draw_line((c - n * (bout - 0.5) - dir * 0.5).round(), (c + n * (bout - 0.5) - dir * 0.5).round(),
-					clair if i % 2 == 0 else bois, 2.0)
-				k += 3.0
-				i += 1
-			# longerons liés de chaque côté
-			for s in [-1.0, 1.0]:
-				draw_line((a + n * s * (larg * 0.5 - 1.0)).round(), (b + n * s * (larg * 0.5 - 1.0)).round(), sombre, 1.0)

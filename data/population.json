@@ -172,11 +172,13 @@
             },
             "ramer": {
               "ligne": 10,
-              "frames": 9,
-              "fps": 9
+              "debut": 5,
+              "frames": 4,
+              "fps": 5
             },
             "ramer_repos": {
               "ligne": 10,
+              "debut": 8,
               "frames": 1,
               "fps": 1
             }
@@ -415,11 +417,13 @@
             },
             "ramer": {
               "ligne": 10,
-              "frames": 9,
-              "fps": 9
+              "debut": 5,
+              "frames": 4,
+              "fps": 5
             },
             "ramer_repos": {
               "ligne": 10,
+              "debut": 8,
               "frames": 1,
               "fps": 1
             }
@@ -658,11 +662,13 @@
             },
             "ramer": {
               "ligne": 10,
-              "frames": 9,
-              "fps": 9
+              "debut": 5,
+              "frames": 4,
+              "fps": 5
             },
             "ramer_repos": {
               "ligne": 10,
+              "debut": 8,
               "frames": 1,
               "fps": 1
             }
@@ -901,11 +907,13 @@
             },
             "ramer": {
               "ligne": 10,
-              "frames": 9,
-              "fps": 9
+              "debut": 5,
+              "frames": 4,
+              "fps": 5
             },
             "ramer_repos": {
               "ligne": 10,
+              "debut": 8,
               "frames": 1,
               "fps": 1
             }

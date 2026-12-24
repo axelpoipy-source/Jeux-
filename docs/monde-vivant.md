@@ -33,6 +33,8 @@ débloque la hache en bronze, les autres villes ont des ouvriers avec des haches
   pavée avec la voie pavée. Avec le commerce de l'étain, un convoi (marchand + chevaux de bât) va et
   vient sur chaque route, deux avec la monnaie ; on l'aborde pour échanger. Les grands villages ont
   un comptoir.
+- **Relations** : cadeaux, commerce, alliances et guerre avec eux, une fois la cité née : `docs/diplomatie.md`.
+  Les plus grands dressent une caserne.
 
 Sauvegarde : seuls l'instant de l'éveil, les dates de maîtrise des savoirs et les stades déjà
 annoncés sont gardés ; tout le reste se recalcule (`scripts/monde_vivant.gd`).

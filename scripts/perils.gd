@@ -109,6 +109,8 @@ func compter(dj: float) -> void:
 			_suivre_maladie(a, dj)
 		"hiver":
 			_suivre_hiver(a, dj)
+		"attaque":
+			cite.diplomatie.suivre_attaque(a)
 		_:
 			e["actif"] = {}               # danger retiré des données depuis la sauvegarde
 	_effets.clear()
@@ -148,6 +150,8 @@ func possible(id: String) -> bool:
 			return _inflammables().size() >= int(p["batis_min"]) and not str(Etat.meteo().get("id", "")) in ["pluie", "neige"]
 		"maladie":
 			return cite.population() >= int(p["habitants_min"]) and float(etat()["jour"]) >= float(etat()["immunite"])
+		"attaque":
+			return not cite.diplomatie.hostiles().is_empty()
 	return true
 
 
@@ -172,6 +176,8 @@ func commencer(id: String) -> void:
 			a.merge({"m": 0.0, "morts": 0.0, "quarantaine": false, "soins": false})
 		"hiver":
 			a.merge({"dette": 0.0, "froid": false, "morts": 0.0, "rations": false})
+		"attaque":
+			cite.diplomatie.preparer_attaque(a)
 	e["actif"] = a
 	_effets.clear()
 	cite.prevenir(texte)
@@ -240,6 +246,9 @@ func _calculer(cle: String) -> float:
 				f *= float(p["rations"]["rations"])
 			elif cle == "arrivees" and a["rations"]:
 				f = 0.0
+		"attaque":
+			if cle == "chantier" and a["milice"]:
+				f *= float(p["milice"]["chantier"])
 	return f
 
 
@@ -623,6 +632,15 @@ func gestes() -> Array:
 				_geste("soins", p["soins"], {} if a["soins"] else cout_soins(), a["soins"], false)]
 		"hiver":
 			return [_geste("rations", p["rations"], {}, a["rations"], true)]
+		"attaque":
+			if a["issue"] != "":
+				return []
+			var res := [_geste("milice", p["milice"], {}, a["milice"], false)]
+			if not cite.diplomatie.allies().is_empty():
+				res.append(_geste("allies", p["allies"], {}, a["allies"], false))
+			if cite.diplomatie.phase(a) == "arrive":
+				res.append(_geste("payer", p["payer"], {}, false, false))
+			return res
 	return []
 
 
@@ -662,6 +680,8 @@ func ordonner(id: String) -> bool:
 				cite._puiser(m)
 		if id == "digue":
 			_elever_la_digue()
+		elif id == "payer":
+			cite.diplomatie.payer(actif())
 		else:
 			actif()[id] = not g["fait"]
 		_effets.clear()
@@ -717,12 +737,17 @@ func compte() -> String:
 			if a["froid"]:
 				return str(v["hiver_sans_bois"])
 			return str(v["hiver_bois"]) % JaugePoids.nombre(floorf(bois() / maxf(0.1, bois_par_jour()) * 10.0) / 10.0)
+		"attaque":
+			var ph: String = cite.diplomatie.phase(a)
+			return str(v["attaque_arrive"]) % ceili(float(decl("attaque")["annonce_s"]) - float(a["t"])) if ph == "arrive" else str(v["attaque_" + ph])
 	return ""
 
 
 ## Où regarder.
 func lieu() -> Vector2:
 	var a := actif()
+	if a.has("dx"):
+		return Vector2(float(a["x"]), float(a["y"]))
 	var ks: Array = a.get("feux", []).map(func(f): return f["k"]) if a.has("feux") else a.get("menaces", [])
 	var somme := Vector2.ZERO
 	var n := 0

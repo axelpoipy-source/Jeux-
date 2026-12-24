@@ -78,7 +78,7 @@ func preparer(brut: PackedVector2Array, gene: Array) -> Dictionary:
 func _refus(p: Vector2, murs: Array) -> String:
 	if murs.any(func(g): return g.has_point(p)):
 		return "gene"
-	return "eau" if cite.carte.eau_bloque(p) else ""
+	return "eau" if cite.carte.eau_bloque(p) and not cite.carte.sur_pont(p) else ""
 
 
 ## Le plus court détour entre deux points libres du trait, sans s'écarter de plus de « detour_u » ; vide s'il n'y en a pas.
@@ -112,6 +112,8 @@ func _accroche(p: Vector2) -> Vector2:
 		points.append_array(cite._rues[k].tous_les_points())
 	for q in Etat.cite["quartiers"]:
 		points.append_array(cite.trait_de(q))
+	for t in cite.carte.ponts:      # une route se raccorde aux deux bouts d'un pont
+		points.append_array(PackedVector2Array(t))
 	var mieux := Vector2.INF
 	for a in points:
 		if a.distance_to(p) < minf(aimant, mieux.distance_to(p)):

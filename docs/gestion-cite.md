@@ -69,6 +69,8 @@ Demande d'Axel : « mettre en péril la cité ». Ses limites : des crues seulem
 
 Mesure (24/12, compte de la cité seul, 3 graines, 20 jours soit 2 h, sans aucun geste du joueur contre les dangers) : 602, 605 et 795 habitants avec les dangers, 674, 676 et 795 sans. Ils ralentissent donc la cité d'environ un dixième au plus et ne l'arrêtent pas.
 
+Un cinquième danger, l'attaque d'un voisin hostile, dépend de la diplomatie : `docs/diplomatie.md`.
+
 ## Où c'est écrit
 
 `data/cite.json` (tous les nombres, métiers, quartiers, textes), `scripts/cite.gd` (compte et dessin),

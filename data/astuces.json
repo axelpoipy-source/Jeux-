@@ -615,7 +615,7 @@
       "id": "eau_riviere",
       "rubrique": "voyage",
       "titre": "Rivières profondes",
-      "texte": "Une rivière trop profonde arrête la marche. Avec le savoir du pont de rondins, du bois et un peu de travail, on jette un pont d'une rive à l'autre : il reste pour toujours.",
+      "texte": "Une rivière trop profonde arrête la marche. Avec le savoir du pont de rondins, choisis le pont parmi les bâtiments et montre l'eau : il va d'une rive à l'autre, et plus c'est large, plus il faut de bois et de fibres.",
       "declencheurs": [
         "signal:bord_riviere"
       ]
@@ -812,6 +812,33 @@
       "texte": "Un souverain vieillit et meurt. Choisis un héritier parmi les tiens : chacun a un don qui aide la cité.",
       "declencheurs": [
         "signal:regne_succession"
+      ]
+    },
+    {
+      "id": "voisins_parler",
+      "rubrique": "cite",
+      "titre": "Parler aux voisins",
+      "texte": "Vue d'en haut, « Voisins » montre les villages et les villes que tu connais. Un cadeau améliore l'entente ; ensuite viennent le commerce et l'alliance.",
+      "declencheurs": [
+        "signal:voisins_connus"
+      ]
+    },
+    {
+      "id": "voisins_campagne",
+      "rubrique": "cite",
+      "titre": "Partir en campagne",
+      "texte": "Compare toujours les forces avant d'envoyer tes soldats. Pendant leur absence, la cité est moins bien gardée, et les autres voisins n'aiment pas les pillards.",
+      "declencheurs": [
+        "signal:campagne"
+      ]
+    },
+    {
+      "id": "peril_attaque",
+      "rubrique": "cite",
+      "titre": "Défendre la cité",
+      "texte": "Des soldats, une palissade et des alliés repoussent l'attaque. Tu peux aussi lever le peuple, ou payer pour qu'ils repartent sans combattre.",
+      "declencheurs": [
+        "signal:peril_attaque"
       ]
     }
   ]
