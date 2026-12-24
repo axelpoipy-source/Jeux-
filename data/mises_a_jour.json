@@ -12,6 +12,10 @@
         {
           "icone": "ui/couronne.png",
           "texte": "Quand tu gouvernes, ta cité apprend plus vite."
+        },
+        {
+          "icone": "ui/perils/crue.png",
+          "texte": "Les crues viennent aussi quand tu reprends ta partie, et le prix de la digue ne bouge plus."
         }
       ]
     },
