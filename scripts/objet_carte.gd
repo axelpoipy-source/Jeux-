@@ -258,6 +258,8 @@ func offert() -> bool:
 
 ## Rectangle touchable (coordonnées du monde).
 func rect_clic() -> Rect2:
+	if not _pieces.is_empty():
+		return Rect2(position + _zone_peinte.position, _zone_peinte.size).grow(1.0)
 	if _clarte != null:
 		return Rect2(position + _clarte.zone.position, _clarte.zone.size)
 	if _plan != null:
@@ -747,7 +749,11 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 			self.selectionne = false
 		return
 	if def.get("action", "") == "batir":
+		var p := position
+		var mur := not Enceinte.cloture_de(carte.camp.recette(str(chantier["recette"]))).is_empty()
 		carte.camp.avancer(self)
+		if mur and meneur:      # ce même pan s'il n'est pas fini (la porte demande deux gestes), sinon le suivant
+			carte.enceinte.suite.call_deferred(p)
 		return
 	if def.get("action", "") == "reprendre":
 		_reprendre_ballot()
@@ -1173,7 +1179,7 @@ func _vivre(delta: float) -> void:
 		# à 0,5 deux ou trois couronnes l'une sur l'autre cachaient encore tout le personnage)
 		var tr: Dictionary = Donnees.carte.get("translucide", {})
 		var cache := false
-		if h.position.y < position.y - 2 and _peut_cacher():
+		if h.position.y < position.y - 2 and _peut_cacher() and def.get("cloture", {}).get("role", "") != "porte":      # une porte s'ouvre
 			# tête, corps ou pieds derrière lui : il suffit qu'un seul soit caché
 			var r := rect_clic()
 			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)))
@@ -1187,6 +1193,8 @@ func _vivre(delta: float) -> void:
 		if _devant != null:
 			a = 1.0      # un foyer bas et ouvert : effacer ses seules pierres du fond le coupait net en deux
 		sprite.modulate.a = move_toward(sprite.modulate.a, a, delta * 3.0)
+		for x in _pieces:
+			x.modulate.a = sprite.modulate.a
 		for f in _flammes:      # le feu d'un four s'efface avec lui
 			for s in [f["vive"], f["faible"]]:
 				if s != null:
@@ -1614,7 +1622,7 @@ func _route_libre(p: Vector2, dir: Vector2, portee: float) -> float:
 	while d < portee:
 		var suivant := minf(d + 8.0, portee)
 		var q := p + dir * suivant
-		if (carte.eau_bloque(q) and not carte.sur_pont(q)) or carte.roche_bloque(q):
+		if (carte.eau_bloque(q) and not carte.sur_pont(q)) or carte.roche_bloque(q) or carte.enceinte.bloque(q, 3.0, self):
 			return d
 		d = suivant
 	return portee
@@ -1647,6 +1655,8 @@ func _pas(dir: Vector2, longueur: float) -> bool:
 	var p := position + dir * longueur
 	if biome != "" and _peur != "fuite" and carte.biome_a(p) != biome and carte.biome_a(position) == biome:
 		return false
+	if longueur > 5.0 and carte.enceinte.traverse(position, p, 3.0, self):
+		return false      # un bond n'enjambe pas la palissade
 	if carte.libre(p, 3.0, self) or ((_proie != null or _peur == "fuite") and not carte.libre(position, 3.0, self) \
 			and not carte.roche_bloque(p) and (not carte.eau_bloque(p) or carte.eau_bloque(position))):
 		# (une bête coincée contre un obstacle s'en dégage, sans entrer dans l'eau ni la paroi)
@@ -1877,14 +1887,14 @@ var _recharge := 0.0
 
 ## Prédateur, en douceur (data/carte/generation.json « predateurs ») : le jour il garde ses
 ## distances ; la nuit il traque qui passe à sa portée hors de la protection d'un feu, d'une
-## palissade ou d'une torche, grogne, charge, mord une fois puis s'éloigne. Renvoie vrai quand
+## palissade fermée ou d'une torche, grogne, charge, mord une fois puis s'éloigne. Renvoie vrai quand
 ## la chasse (ou le recul) dicte le mouvement.
 func _chasser(pr: Dictionary, delta: float) -> bool:
 	var reg: Dictionary = Donnees.carte.get("predateurs", {})
 	var v := float(pr.get("vitesse_traque_px_s", 40))
 	if taniere.x != INF and _garder_taniere(pr, reg, v, delta):
 		return true
-	# un feu, une palissade ou une torche tout près : il recule
+	# un feu ou une torche tout près : il recule
 	var rep: Vector2 = carte.repoussoir_proche(position)
 	if rep.x != INF:
 		_reculer(rep, 2.0)
@@ -2308,7 +2318,7 @@ func _set_selectionne(v: bool) -> void:
 
 ## Ombre au sol, ellipse pixelisée sous le pied ; anneau sous l'objet visé.
 func _draw() -> void:
-	if sprite == null or _clarte != null or def.has("aquatique") or (def.get("sans_ombre", false) and not selectionne and _hauteur_vol <= 0.0):
+	if sprite == null or _clarte != null or def.has("aquatique") or not _pieces.is_empty() or (def.get("sans_ombre", false) and not selectionne and _hauteur_vol <= 0.0):
 		return
 	var l := clampf(_largeur * 0.32, 4.0, 30.0)
 	if _hauteur_vol > 0.0:
@@ -2665,6 +2675,44 @@ func _s_effondrer() -> void:
 	carte.retirer_objet(self)
 
 
+var _pieces: Array = []          # clôture : ses images, posées à part (scripts/enceinte.gd)
+var _zone_peinte := Rect2()      # ce qu'elles couvrent, depuis le pied
+
+
+## Habille une clôture selon ses voisines : images = [[{"texture", "pied"}, décalage au sol]], la première
+## à la place du dessin de l'objet.
+func vetir_cloture(images: Array, plan: bool) -> void:
+	for x in _pieces:
+		x.queue_free()
+	_pieces = []
+	if sprite:
+		sprite.visible = false
+	y_sort_enabled = true
+	_zone_peinte = Rect2()
+	for im in images:
+		var t: Texture2D = im[0]["texture"]
+		var s := Sprite2D.new()
+		s.centered = false
+		s.texture = t
+		s.offset = -im[0]["pied"]
+		s.position = im[1]
+		s.use_parent_material = not plan
+		add_child(s)
+		_pieces.append(s)
+		var r := Rect2(s.position + s.offset, t.get_size())
+		_zone_peinte = r if _zone_peinte.size == Vector2.ZERO else _zone_peinte.merge(r)
+	_largeur = maxf(_zone_peinte.size.x, 30.0)
+	if plan:
+		_plan = _pieces[0]
+		if has_meta("assise"):      # un plan de clôture n'a ni terre battue ni sentier
+			for n in get_children():
+				if n is Sprite2D and not (n in _pieces):
+					n.queue_free()
+			remove_meta("assise")
+			carte._sentiers_a_refaire()
+	queue_redraw()
+
+
 func _montrer_plan(t: Texture2D) -> void:
 	if t == null:
 		return
@@ -2680,6 +2728,9 @@ func maj_plan() -> void:
 	if chantier.is_empty() or carte == null or carte.camp == null:
 		return
 	var r: Dictionary = carte.camp.recette(str(chantier.get("recette", "")))
+	if not Enceinte.cloture_de(r).is_empty():
+		carte.enceinte.a_refaire()      # il se dessine avec ses voisines
+		return
 	var d: Dictionary = carte.camp.depose(self)
 	var neuf := _plan == null
 	if neuf:

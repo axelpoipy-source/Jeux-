@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckg00p2io1nd6"
-path="res://.godot/imported/palissade.png-22bb8a3ce82f47933fce2f696ea1a125.ctex"
+uid="uid://dxhixujtj42j6"
+path="res://.godot/imported/reprendre.png-7e04d35a70903f80af85732a8719f462.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/chantiers/palissade.png"
-dest_files=["res://.godot/imported/palissade.png-22bb8a3ce82f47933fce2f696ea1a125.ctex"]
+source_file="res://assets/ui/clotures/reprendre.png"
+dest_files=["res://.godot/imported/reprendre.png-7e04d35a70903f80af85732a8719f462.ctex"]
 
 [params]
 

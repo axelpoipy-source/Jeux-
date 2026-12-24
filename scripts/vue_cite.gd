@@ -169,7 +169,7 @@ func choisir(id: String) -> void:
 func _process(delta: float) -> void:
 	if not visible or partie == null or partie.monde == null:
 		return
-	_barre.visible = hud._panneau == null and partie.placement.is_empty()
+	_barre.visible = hud._panneau == null and partie.placement.is_empty() and not hud.trace.actif
 	# la carte du guide garde le haut de l'écran ; avec un outil en main, sa phrase se lit dessous
 	_tete.visible = hud._panneau == null and (outil != "" or not _guide_parle()) and not hud._bandeau_lu()
 	_ouverte_s += delta

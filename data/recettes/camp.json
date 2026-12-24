@@ -474,14 +474,11 @@
       "id": "batir_palissade",
       "nom": "Planter une palissade",
       "cout": {
-        "bois": 20
+        "bois": 1
       },
-      "place_objet": "palissade",
+      "place_objet": "pieux",
       "camp": true,
       "camp_seulement": true,
-      "chantier": {
-        "gestes": 10
-      },
       "requiert": {
         "technologie": "palissade",
         "etats": [
@@ -490,6 +487,24 @@
         ]
       },
       "evenement": "palissade_construite"
+    },
+    {
+      "id": "batir_porte_pieux",
+      "nom": "Poser une porte",
+      "cout": {
+        "bois": 4
+      },
+      "place_objet": "porte_pieux",
+      "camp": true,
+      "camp_seulement": true,
+      "hors_menu": true,
+      "requiert": {
+        "technologie": "palissade",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
     },
     {
       "id": "batir_menhir",
