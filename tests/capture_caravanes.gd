@@ -1,7 +1,7 @@
 extends SceneTree
 ## Images des caravanes (data/caravanes.json) : la fenêtre du départ, le pont qui manque, la caravane sur la route
 ## et sur un pont, la colonne de guerre, les brigands, une caravane qui nous arrive.
-## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_caravanes.gd -- dossier [tactile] [fenetres | route | guerre]
+## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_caravanes.gd -- dossier [tactile] [fenetres [savoir=imprimerie] | route | guerre]
 ## Chaque partie peut tourner seule, les trois en même temps.
 
 const PAS := 1.0 / 360.0
@@ -160,6 +160,9 @@ func _calme(hud: Node) -> void:
 
 
 func _fenetres(hud: Node, d: Node, cle: String) -> void:
+	for a in OS.get_cmdline_user_args():       # l'habillage d'une autre époque : savoir=fer, alphabet, imprimerie
+		if a.begins_with("savoir="):
+			maitriser([a.trim_prefix("savoir=")])
 	hud._ouvrir("voisins", {"v": cle})
 	await images(24)
 	_calme(hud)

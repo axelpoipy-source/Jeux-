@@ -645,7 +645,7 @@ func gestes() -> Array:
 
 
 static func _geste(id: String, d: Dictionary, cout: Dictionary, fait: bool, arrete: bool, suite := "") -> Dictionary:
-	return {"id": id, "nom": d["nom"], "aide": d["aide"], "cout": cout, "fait": fait, "arrete": arrete, "suite": suite}
+	return {"id": id, "nom": d["nom"], "icone": d["icone"], "aide": d["aide"], "cout": cout, "fait": fait, "arrete": arrete, "suite": suite}
 
 
 func cout_soins() -> Dictionary:
