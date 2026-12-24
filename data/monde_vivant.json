@@ -552,12 +552,36 @@
           "nombre": 2
         },
         {
-          "id": "voisin_maison_briques",
+          "id": "voisin_maison_colombages",
           "nombre": 2
         }
       ],
       "habitants": 1,
       "importance_min": 0.2
+    },
+    {
+      "id": "colombages",
+      "technologie": "charrue_lourde",
+      "note": "Des pans de bois et des toits pentus prennent la place des premières maisons de briques (longue partie du 24/12, remarque 6).",
+      "batiments": [
+        {
+          "id": "voisin_maison_colombages",
+          "nombre": 3,
+          "remplace": "voisin_maison_briques"
+        }
+      ]
+    },
+    {
+      "id": "colombages_partout",
+      "technologie": "charrue_lourde",
+      "note": "Puis toute la ville est rebâtie.",
+      "batiments": [
+        {
+          "id": "voisin_maison_colombages",
+          "nombre": 99,
+          "remplace": "voisin_maison_briques"
+        }
+      ]
     },
     {
       "id": "moulin_vent",

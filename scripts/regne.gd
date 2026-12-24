@@ -8,6 +8,7 @@ extends Node
 var cite: Node2D = null
 var partie: Node = null
 var _memo: Dictionary = {}           # effets additionnés depuis la dernière seconde
+var promenade := false               # le souverain marche dans sa ville, on ne remonte pas tout seul
 var _a_annoncer := false             # une succession que le joueur n'a pas encore vue
 
 
@@ -52,7 +53,8 @@ func suivre() -> void:
 			commencer()
 		return
 	_garder_le_souverain()
-	if not partie.vue_haute and _ecran_libre():
+	_parer()
+	if not partie.vue_haute and not promenade and _ecran_libre():
 		partie.ouvrir_vue_haute()
 	if _a_annoncer and _ecran_libre():
 		_a_annoncer = false
@@ -64,9 +66,37 @@ func commencer() -> void:
 	_couronner(partie.humain.membre_id)
 	_titre_du_jour()
 	_ramener_au_feu()
+	_parer()
 	partie.hud.celebrer(conf()["celebration"])
 	Etat.essayer("signal:regne_commence")
+	if partie.vue_haute:                  # déjà en haut : la barre propose aussitôt de gouverner
+		partie.hud.vue_cite._montrer_boutons()
 	partie.ouvrir_vue_haute()
+
+
+## La cité habille celui qui la gouverne, une seule fois ; ce qu'il portait va à la réserve.
+func _parer() -> void:
+	if etat().get("pare", false) or Etat.acteur != 0:
+		return
+	etat()["pare"] = true
+	for id in conf()["atours"]:
+		if Etat.quantite_sac(id) <= 0:
+			Etat._entrer(Etat.inventaire, id, 1)
+			Etat.ressources_connues[id] = Etat.ressources_connues.get(id, false)
+		var ancien := str(Etat.tenue.get(Etat.se_porte(id), ""))
+		if Etat.porter(id) and ancien != "":
+			Etat.deposer(ancien, 1)
+	Etat.inventaire_change.emit()
+
+
+## Descendre de la vue d'en haut et marcher dans sa ville avec le souverain : la cité continue d'être
+## gouvernée, et « Bâtiments » ramène en haut (partie_carte.ouvrir_vue_haute).
+func se_promener() -> void:
+	if not en_place():
+		return
+	promenade = true
+	partie.fermer_vue_haute()
+	partie.hud.phrase_au_point(str(conf()["textes"]["promenade"]), partie.humain.position - Vector2(0, 34))
 
 
 ## Celui qu'on dirigeait vit désormais près du feu : la réserve de la tribu reste à portée de main.
@@ -110,6 +140,7 @@ func _couronner(id: int) -> void:
 	r["debut"] = r["jour"]
 	r["fin_age"] = maxf(fin, Etat.age(m) + float(conf()["regne_min"]))
 	_memo.clear()
+	promenade = false
 	partie.selectionner(partie.humains.get(id))
 	_ramener_au_feu()
 

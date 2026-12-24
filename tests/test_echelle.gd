@@ -25,7 +25,7 @@ func taille(id: String) -> Vector2:
 func _jouer() -> void:
 	var don: Node = root.get_node("Donnees")
 	var heros := 30.0
-	var maisons := ["maison_torchis", "maison_briques", "voisin_maison_briques"]
+	var maisons := ["maison_torchis", "maison_briques", "voisin_maison_briques", "maison_colombages"]
 	var fours := ["four_potier", "four_fondeur", "four_pain", "bas_fourneau", "foyer_pierres", "aire_taille"]
 	var monuments := ["horloge", "thermes", "agora", "bains", "haut_fourneau"]
 	for m in maisons:

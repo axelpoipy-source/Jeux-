@@ -47,6 +47,7 @@ R = {
     "feutre": "3b342b 5b5142 7d715d a09378 c1b598 dcd2b8",
     "vert": "1d2a20 2c4030 3f5a42 587657 7a9472 a3b697",
     "bronze": "4a3216 6b4a22 9a7034 c49a4c e3c77e f6e9b8",
+    "or": "5a3c14 8a6420 b98f35 dcb95a f0dc90 fbf3cc",
     "osier": "3c2817 5c4024 7f5c34 a27b48 c29c64 dcbd8a",
     "corne": "3a2c22 5e4a38 88705a b09a80 d2c2a8 ece2ce",
 }
@@ -615,6 +616,20 @@ def porter_lunettes(d, v):
     d.points([(m, y)], "4c3224")
     if v == "":
         d.peindre(d.forme([(g + 9, y - 1), (r - 4, y - 1), (r - 4, y), (g + 9, y)], False), "cuir_sombre", 1)
+
+
+def porter_couronne(d, v):
+    """La couronne du souverain : un cercle d'or fin posé sur les cheveux, trois grands fleurons, deux petits."""
+    g, r, t, f = _tete(v)
+    g, r = g + 1.8, r - 1.8
+    m = (g + r) / 2
+    y, creux = t + 1.6, (1.2 if v else 0.4)              # le haut du cercle
+    for x, h in ((g + 1, 5.2), (m - 4.2, 3.0), (m, 6.2), (m + 4.2, 3.0), (r - 1, 5.2)):
+        b = y + creux * (1 - ((x - m) / (r - m)) ** 2)
+        d.peindre(d.forme([(x - 1.5, b + 1), (x - 0.9, b - h * 0.55), (x, b - h), (x + 0.9, b - h * 0.55), (x + 1.5, b + 1)], False), "or", 1.6, 0, 0.12, trait=False)
+    d.peindre(d.forme([(g, y), (m, y + creux), (r, y), (r, y + 3.2), (m, y + 3.2 + creux), (g, y + 3.2)]), "or", 2.0, 0, 0.10)
+    d.points([(m, y + creux + 1.6)], "9c3a2e")
+    d.points([(m - 5, y + creux * 0.7 + 1.6), (m + 5, y + creux * 0.7 + 1.6)], "4f6190")
 
 
 COIFFES_PORTEES = {n[7:]: f for n, f in list(globals().items()) if n.startswith("porter_")}

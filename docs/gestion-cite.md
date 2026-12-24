@@ -41,8 +41,12 @@ et des paysans ; une transition en trois temps.
 
 ## Étape 3 en jeu
 
-- **Le règne** : la vue d'en haut ne se quitte plus, « Marcher » laisse la place à « Expéditions » et « Gouverner ».
+- **Le règne** : on gouverne vu d'en haut, « Marcher » laisse la place à « Expéditions » et « Gouverner ».
   Celui qu'on dirigeait devient le souverain et vit près du feu. Échap ouvre les réglages. Le guide se tait.
+- **Se promener** (remarque 13 de la longue partie, 24/12) : la fenêtre « Gouverner » fait descendre le souverain à pied dans
+  sa ville. Le règne continue ; le bouton « Bâtiments » ramène en haut (`regne.se_promener`, `promenade`).
+- **Habits** : la cité offre une fois au premier souverain la cotte, le manteau doublé et le chaperon (`regne.json`
+  « atours »), que ses héritiers gardent ; roi, reine et empereurs montrent une couronne (« coiffe » du titre).
 - **Titre** : chef, puis roi ou reine à 2 000 habitants, empereur ou impératrice à 4 000, maire à la révolution industrielle.
   Il fixe le nombre de décrets et d'expéditions à la fois, et ne se perd pas.
 - **Lignée** : un souverain vieillit d'un an par journée, meurt entre 42 et 62 ans (jamais avant 10 ans de règne). Le plus
@@ -103,6 +107,11 @@ marche 30 % plus vite, les habitants s'y promènent, un marchand et ses chevaux 
 Les maisons de briques ont six allures, celles de torchis et les huttes trois, les champs quatre (« dessins ») ; deux
 voisines n'ont jamais la même. Au pied des murs, ce que les gens posent dehors (« devants ») : jarres, bois, banc,
 paniers, arbuste, linge. Dessins : `outils/assets_age_bronze.py` (`maison_cite`) et `outils/assets_cite.py`.
+
+**Au Moyen Âge** (remarque 6 de la longue partie, 24/12), dès la charrue lourde, les maisons à colombages et à toits
+pentus prennent la place des maisons de briques, une à une et sans loger moins de monde : toute la ville en cinq journées de
+jeu, une demi-heure (« chantiers » « refonte » de `data/cite.json`). Sept allures (`outils/assets_maisons_medievales.py`).
+Les voisins suivent, avec leur retard (`data/monde_vivant.json`, paliers « colombages »). On peut aussi en bâtir une à la main et y entrer.
 
 Un quartier tracé avant le 24/12 garde sa place et ses rues droites (« pas », « pas_avant_u ») ; il gagne les nouvelles allures et
 les devantures. Les passants (40 au plus) sortent des maisons proches de ce qu'on regarde (« autour_u »).

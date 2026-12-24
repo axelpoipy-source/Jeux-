@@ -1,5 +1,5 @@
 {
-  "note": "Troisième étape de la cité (demandes d'Axel du 23/12) : on ne joue plus un personnage, « on devient roi, empereur, chef, maire au fil du temps ». Commence quand « savoir » est maîtrisé (Moyen Âge supposé, moment à confirmer par Axel : changer ce seul identifiant suffit). La vue d'en haut ne se quitte plus ; un souverain vieillit, meurt et laisse sa place à un héritier ; des décrets orientent la cité ; des expéditions vont chercher au loin ce que le personnage rapportait. Logique : scripts/regne.gd ; fenêtres : scripts/fenetre_regne.gd. Durées en journées de jeu (une journée = un an de vie).",
+  "note": "Troisième étape de la cité (demandes d'Axel du 23/12) : on ne joue plus un personnage, « on devient roi, empereur, chef, maire au fil du temps ». Commence quand « savoir » est maîtrisé (Moyen Âge supposé, moment à confirmer par Axel : changer ce seul identifiant suffit). On gouverne vu d'en haut, et le souverain peut se promener à pied dans sa ville (fenêtre « Gouverner ») ; un souverain vieillit, meurt et laisse sa place à un héritier ; des décrets orientent la cité ; des expéditions vont chercher au loin ce que le personnage rapportait. Logique : scripts/regne.gd ; fenêtres : scripts/fenetre_regne.gd. Durées en journées de jeu (une journée = un an de vie).",
   "savoir": "charrue_lourde",
   "habitants_min": 1000,
   "note_habitants_min": "Et une vraie ville : le savoir seul arrivait 30 minutes après le bronze (joueur automatique, 23/12), l'étape où l'on bâtit la cité avec son personnage n'avait pas le temps de vivre. 1 000 habitants demandent l'alphabet (plafond de 800 avant). Mesuré sur deux parties : 73 et 128 minutes après le bronze.",
@@ -12,10 +12,12 @@
   "heritiers": {"nombre": 3, "age_max": 45, "age_nouveau": [17, 24], "note": "Les plus jeunes adultes de la tribu. S'il en manque, un enfant de la cité devenu adulte se présente (un seul rejoint la tribu : celui qui règne)."},
   "titres": [
     {"id": "maire", "homme": "Maire", "femme": "Maire", "age": "industriel", "decrets": 3, "expeditions": 3},
-    {"id": "empereur", "homme": "Empereur", "femme": "Impératrice", "habitants": 4000, "decrets": 3, "expeditions": 3},
-    {"id": "roi", "homme": "Roi", "femme": "Reine", "habitants": 2000, "decrets": 2, "expeditions": 2},
+    {"id": "empereur", "homme": "Empereur", "femme": "Impératrice", "habitants": 4000, "coiffe": "couronne", "decrets": 3, "expeditions": 3},
+    {"id": "roi", "homme": "Roi", "femme": "Reine", "habitants": 2000, "coiffe": "couronne", "decrets": 2, "expeditions": 2},
     {"id": "chef", "homme": "Chef", "femme": "Cheffe", "decrets": 1, "expeditions": 1}
   ],
+  "atours": ["cotte", "manteau_fourrure", "chaperon"],
+  "note_atours": "Ce que la cité offre et fait enfiler à celui qui prend la tête du premier règne ; ses héritiers le gardent (critique du 24/12, remarque 13 : ces habits arrivaient quand plus personne ne marchait). « coiffe » d'un titre : ce qu'il montre sur la tête (data/coiffes.json), sauf si le joueur lui a mis une autre coiffe.",
   "note_titres": "Le premier dont toutes les conditions sont remplies. Un titre gagné ne se perd pas si la cité recule.",
   "effets_regne": {"savoir": 1.5},
   "note_effets_regne": "Ce que rapporte tout règne, avant traits et décrets. Le personnage ne marche plus : il n'apprend plus en faisant, et la cité restait 1 h 45 à 1 500 habitants faute de points de savoir (joueur automatique, 24/12). Les scribes d'une cité gouvernée comptent donc davantage.",
@@ -56,7 +58,7 @@
   "hasard": {"butin": [0.8, 1.25], "perte_chance": 0.12, "perte_gens": [1, 2]},
   "part_partie_max": 0.25,
   "textes": {
-    "presque": "À %d habitants, la cité demandera un chef", "gouverner": "Gouverner", "aide_gouverner": "Le souverain, sa lignée et les décrets",
+    "presque": "À %d habitants, la cité demandera un chef", "promener": "Se promener", "aide_promener": "Marcher dans ta ville. Le bouton Bâtiments te ramène en haut.", "promenade": "Bâtiments : revenir gouverner d'en haut", "gouverner": "Gouverner", "aide_gouverner": "Le souverain, sa lignée et les décrets",
     "expeditions": "Expéditions", "aide_expeditions": "Envoyer des habitants chercher au loin",
     "regne": "%s ans, règne depuis %d ans", "regne_debut": "%s ans, règne qui commence",
     "declin": "Ses forces baissent : la succession approche",

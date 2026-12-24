@@ -71,6 +71,9 @@ func _donnees() -> void:
 	for id in TISSES:
 		verifier(str(faites.get(id, {}).get("pres_de", "")) == "metier_tisser", "%s se tisse au métier" % id)
 	for id in D.coiffes["coiffes"]:
+		if D.regne["titres"].any(func(t): return t.get("coiffe", "") == id):      # la couronne ne se fabrique pas
+			verifier(D.texture(str(D.coiffes["coiffes"][id])) != null, "%s se voit sur la tête du souverain" % id)
+			continue
 		verifier(str(D.ressources[id].get("se_porte", "")) == "tete" and D.texture(str(D.coiffes["coiffes"][id])) != null, "%s se voit sur la tête" % id)
 
 
@@ -113,6 +116,8 @@ func _coiffes() -> void:
 	while p.monde.heros.occupe():        # il finit sa gorgée avant de se changer
 		await process_frame
 	for id in D.coiffes["coiffes"]:
+		if not D.ressources.has(id):         # la couronne : tests/test_regne.gd
+			continue
 		_nu()
 		E.ajouter({id: 1})
 		E.porter(id)

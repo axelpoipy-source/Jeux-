@@ -41,7 +41,8 @@
       },
       "effets": {
         "debloque": [
-          "forger_soc"
+          "forger_soc",
+          "batir_maison_colombages"
         ],
         "modificateurs": {}
       },

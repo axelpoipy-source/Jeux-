@@ -85,6 +85,45 @@ func _donnees() -> void:
 		verifier(bon and (not e.has("technologie") or d.technologies_par_id.has(e["technologie"])), "l'expédition « %s » ne nomme que ce qui existe" % e["id"])
 
 
+## Remarque 13 du 24/12 : le souverain porte les habits de son temps et se promène dans sa ville.
+func _promenade(regne: Node) -> void:
+	var hud: Node = _partie.hud
+	var h: Node2D = _partie.humain
+	var tenues: GDScript = load("res://scripts/tenues_epoque.gd")
+	var atours: Array = regne.conf()["atours"]
+	verifier(atours.all(func(id): return _etat.est_porte(id)), "le souverain est habillé par sa cité (%s)" % _etat.tenue)
+	verifier(_etat.coiffe_portee(regne.souverain()) == "chaperon", "un chef porte le chaperon")
+	var coiffes := {}
+	for i in 60:
+		coiffes[tenues.coiffe("moyen_age", i)] = true
+	verifier(coiffes.size() >= 4 and coiffes.has("chaperon") and not coiffes.has("lunettes"), "les habitants sont coiffés à la mode du temps, sans lunettes avant l'heure (%s)" % [coiffes.keys()])
+	verifier(tenues.coiffe("bronze", 3) == "", "rien de tel avant le Moyen Âge")
+	await seconde()
+	hud.basculer("regne")
+	await images(3)
+	var b: Button = hud._panneau.find_child("Promener", true, false)
+	verifier(b != null, "la fenêtre du souverain propose de se promener")
+	b.pressed.emit()
+	await images(3)
+	verifier(not _partie.vue_haute and _partie.gouverne() and regne.promenade, "il descend dans sa ville et gouverne toujours")
+	await seconde()
+	await seconde()
+	verifier(not _partie.vue_haute, "on ne le rappelle pas en haut")
+	var ou := h.position
+	Input.action_press("droite")
+	await images(40)
+	Input.action_release("droite")
+	verifier(h.position.distance_to(ou) > 5.0, "il marche (%.0f)" % h.position.distance_to(ou))
+	var jour: float = regne.etat()["jour"]
+	regne.compter(0.01)
+	verifier(regne.etat()["jour"] > jour, "le règne continue pendant ce temps")
+	hud.basculer("camp")
+	await images(3)
+	verifier(_partie.vue_haute and not regne.promenade, "« Bâtiments » ramène en haut")
+	_partie.fermer_vue_haute()
+	verifier(_partie.vue_haute, "et l'on y reste")
+
+
 func _jouer() -> void:
 	await images(5)
 	_donnees()
@@ -139,7 +178,8 @@ func _jouer() -> void:
 	verifier(cite.regne.decline(), "ses dernières années se voient")
 	cite.regne.etat()["fin_age"] = fin_prevue
 	_partie.fermer_vue_haute()
-	verifier(_partie.vue_haute, "on ne redescend plus")
+	verifier(_partie.vue_haute, "on ne redescend pas sans le vouloir")
+	await _promenade(regne)
 	await seconde()
 	touche(KEY_ESCAPE)
 	await images(3)
@@ -172,6 +212,13 @@ func _jouer() -> void:
 	_etat.cite["population"] = 2050.0
 	regne.compter(0.001)
 	verifier(regne.titre()["id"] == "roi", "2 050 habitants : roi ou reine")
+	verifier(_etat.coiffe_portee(regne.souverain()) == "couronne", "le roi montre sa couronne")
+	_etat.enlever("tete")
+	verifier(_etat.coiffe_portee(regne.souverain()) == "couronne", "même tête nue")
+	_etat.ajouter({"chapka": 1})
+	_etat.porter("chapka")
+	verifier(_etat.coiffe_portee(regne.souverain()) == "chapka", "sauf si le joueur lui choisit une autre coiffe")
+	_etat.porter("chaperon")
 	_etat.cite["population"] = 200.0
 	regne.compter(0.001)
 	verifier(regne.titre()["id"] == "roi", "le titre ne se perd pas")

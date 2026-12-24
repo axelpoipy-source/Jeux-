@@ -102,6 +102,50 @@
       "description": "Une maison de torchis au toit de chaume : ces gens-là ne repartiront plus."
     },
     {
+      "id": "voisin_maison_colombages",
+      "comme": "maison_colombages",
+      "nom": "maison à colombages des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Des pans de bois, du torchis, un toit pentu : chez eux aussi, les temps ont changé.",
+      "sprite": {
+        "feuille": "sprites/medieval/maison_colombages.png",
+        "variantes": [
+          "sprites/medieval/maison_colombages.png",
+          "sprites/medieval/maison_medievale_1.png",
+          "sprites/medieval/maison_medievale_2.png",
+          "sprites/medieval/maison_medievale_3.png",
+          "sprites/medieval/maison_medievale_4.png",
+          "sprites/medieval/maison_medievale_5.png",
+          "sprites/medieval/maison_medievale_6.png"
+        ],
+        "variante_selon_place": true,
+        "cadre": [
+          100,
+          102
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
       "id": "voisin_maison_briques",
       "comme": "maison_briques",
       "nom": "maison de briques des voisins",

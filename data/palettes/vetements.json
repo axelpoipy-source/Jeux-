@@ -87,6 +87,12 @@
     "bronze_4": "c49a4c",
     "bronze_5": "e3c77e",
     "bronze_6": "f6e9b8",
+    "or_1": "5a3c14",
+    "or_2": "8a6420",
+    "or_3": "b98f35",
+    "or_4": "dcb95a",
+    "or_5": "f0dc90",
+    "or_6": "fbf3cc",
     "osier_1": "3c2817",
     "osier_2": "5c4024",
     "osier_3": "7f5c34",
@@ -142,8 +148,11 @@
     "sprites/coiffes/chapeau_tresse.png",
     "sprites/coiffes/chaperon.png",
     "sprites/coiffes/chapka.png",
+    "sprites/coiffes/couronne.png",
     "sprites/coiffes/lunettes.png",
     "sprites/coiffes/petase.png",
+    "sprites/interieurs/pendus/hotte.png",
+    "sprites/outils_main/hotte.png",
     "ui/objets/bonnet_fourrure.png",
     "ui/objets/bonnet_laine.png",
     "ui/objets/chapeau_tresse.png",
@@ -194,8 +203,6 @@
     "ui/ressources/manteau_laine.png",
     "ui/ressources/petase.png",
     "ui/ressources/tunique_carreaux.png",
-    "ui/ressources/tunique_laine.png",
-    "sprites/outils_main/hotte.png",
-    "sprites/interieurs/pendus/hotte.png"
+    "ui/ressources/tunique_laine.png"
   ]
 }

@@ -10,6 +10,10 @@ Depuis le 24/12, l'interface prend le chêne et l'enluminure dès la **charrue l
 étape de l'Antiquité, `interface_de` dans `branches.json`) : avant, tout le Moyen Âge gardait le décor grec.
 L'âge lui-même ne change pas.
 
+La charrue lourde change aussi la ville et les gens (24/12, remarques 6 et 13 de la longue partie) : maisons à colombages, dans
+la cité et chez les voisins (`docs/gestion-cite.md`, « Allure de la cité »), et coiffes du temps (chaperon, bonnet de laine,
+chapeau de paille, lunettes une fois connues) sur la tribu et les passants (`data/tenues_epoque.json` « coiffes »).
+
 > Contradiction signalée : `docs/chronologie.md` met le Moyen Âge dans les âges intermédiaires mais
 > donne l'imprimerie (vers 1450) comme savoir d'entrée. On a donc des savoirs de l'âge qui
 > s'apprennent avant son entrée. Choix fait : on suit le tableau (Moyen Âge = âges intermédiaires) et

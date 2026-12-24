@@ -669,6 +669,64 @@
       }
     },
     {
+      "id": "maison_colombages",
+      "nom": "maison à colombages",
+      "role": "La maison du Moyen Âge : pans de bois, torchis et toit pentu où la pluie glisse.",
+      "plan": "jeu",
+      "categorie": "habitat",
+      "sprite": {
+        "feuille": "sprites/medieval/maison_colombages.png",
+        "cadre": [
+          100,
+          102
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "entrer",
+      "libelle_action": "Entrer dans la maison",
+      "duree_usage": 0.3,
+      "portee_action_px": 4,
+      "portee_bouton_px": 14,
+      "abri": {
+        "rayon_px": 44,
+        "froid_retire": 3,
+        "meteo": true,
+        "message": "Sous le toit de tuiles, le foyer ronfle et la pluie n'entre plus."
+      },
+      "batiment": {
+        "largeur_px": 80,
+        "facade_transparence": 0.15,
+        "evenement_entree": "batiment_entre",
+        "postes": [
+          {
+            "objet": "foyer_hutte",
+            "x": -26
+          },
+          {
+            "objet": "etabli_taille",
+            "x": 0
+          },
+          {
+            "objet": "couche_peaux",
+            "x": 26
+          }
+        ]
+      },
+      "camp": {
+        "places": 12,
+        "protection": {
+          "froid": 2,
+          "chaleur": 1
+        }
+      }
+    },
+    {
       "id": "stele_lois",
       "nom": "stèle des lois",
       "role": "La même règle pour tous : moins de disputes, la tribu va mieux.",

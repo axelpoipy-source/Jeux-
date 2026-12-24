@@ -29,6 +29,8 @@
     "maison_torchis": {"largeur": 160, "hauteur": 82, "mur": 56, "exposant": 3.4, "style": "torchis", "sol": "paille", "porte_x": 0, "zoom": 3, "chaleur_retire": 2,
       "meubles": [["etendre_lit_feuilles", -50, -36]]},
     "maison_briques": {"largeur": 188, "hauteur": 92, "mur": 58, "exposant": 0, "style": "briques", "sol": "dalles", "porte_x": -11, "zoom": 3, "chaleur_retire": 2,
+      "meubles": [["etendre_lit_feuilles", -66, -44]]},
+    "maison_colombages": {"largeur": 188, "hauteur": 92, "mur": 60, "exposant": 0, "style": "colombages", "sol": "planches", "porte_x": -11, "zoom": 3, "chaleur_retire": 1,
       "meubles": [["etendre_lit_feuilles", -66, -44]]}
   },
   "lumiere": {

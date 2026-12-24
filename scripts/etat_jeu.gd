@@ -474,7 +474,22 @@ func vetement_porte(m: Dictionary) -> String:
 ## Ce qu'un membre a sur la tête et qui se voit (data/coiffes.json), "" sinon.
 func coiffe_portee(m: Dictionary) -> String:
 	var id := str(m.get("coiffe", "")) if invite and int(m["id"]) != id_meneur() else str(tenue_de(m).get("tete", ""))
+	if not invite:
+		id = _coiffe_du_temps(m, id)
 	return id if Donnees.coiffes.get("coiffes", {}).has(id) else ""
+
+
+## Le souverain montre la couronne de son titre, sauf s'il a choisi une autre coiffe que celle de son sacre ;
+## les villageois tête nue suivent la mode de l'époque. Un joueur, lui, reste comme il s'est habillé.
+func _coiffe_du_temps(m: Dictionary, id: String) -> String:
+	var r: Dictionary = cite.get("regne", {})
+	if int(r.get("membre", 0)) == int(m["id"]) and not r.is_empty():
+		for t in Donnees.regne["titres"]:
+			if t["id"] == r["titre"] and t.has("coiffe") and (id == "" or id in Donnees.regne["atours"]):
+				return str(t["coiffe"])
+	if id != "" or sacs.has(int(m["id"])) or int(m["id"]) == id_meneur() or not est_adulte(m):
+		return id
+	return TenuesEpoque.coiffe(TenuesEpoque.actuelle(), int(m["id"]))
 
 
 ## Protection contre un climat : la somme de ce que le membre porte (la cape sur la fourrure).
