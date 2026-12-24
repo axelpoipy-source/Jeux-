@@ -476,6 +476,29 @@ func protege(p: Vector2) -> bool:
 	return fermee and dedans.has(case_de(p))
 
 
+## Les portes de l'enceinte fermée du feu : [{"porte": point, "dehors": direction, "devant": point}], la plus proche
+## de p d'abord ; [] si rien n'est fermé ou s'il n'y a pas de porte. C'est là qu'attendent les marchands.
+func devant_les_portes(p: Vector2) -> Array:
+	a_jour()
+	revoir()
+	var res := []
+	if not fermee:
+		return res
+	var recul := float(conf()["marchands"]["recul_u"])
+	for k in murs:
+		if not murs[k]["porte"]:
+			continue
+		var d := Vector2i(0, 1) if murs[k]["axe"] == "face" else Vector2i(1, 0)
+		if dedans.has(k + d) == dedans.has(k - d):
+			continue          # une porte d'une autre enceinte, ou entre deux cours
+		if dedans.has(k + d):
+			d = -d
+		var c := centre_de(k)
+		res.append({"porte": c, "dehors": Vector2(d), "devant": c + Vector2(d) * recul})
+	res.sort_custom(func(x, y): return x["devant"].distance_squared_to(p) < y["devant"].distance_squared_to(p))
+	return res
+
+
 # ------------------------------------------------------------------ passer ou non
 static func bete(o: Node) -> bool:
 	return o != null and "def" in o and o.def.has("comportement") and not (o.def.get("categorie", "") in ["nomade", "caravane"])
@@ -574,6 +597,9 @@ func route(a0: Vector2, b: Vector2, portes := true) -> PackedVector2Array:
 		_astar.update()
 		for k in murs:
 			_astar.set_point_solid(k, not murs[k]["porte"])
+			for d in HUIT:      # on longe un mur à un pas, sans le frôler
+				if _astar.region.has_point(k + d):
+					_astar.set_point_weight_scale(k + d, 3.0)
 		for y in range(_astar.region.position.y, _astar.region.end.y):
 			for x in range(_astar.region.position.x, _astar.region.end.x):
 				if barrage(Vector2i(x, y)):
@@ -723,16 +749,16 @@ static func _ligne(liste: Array, a0: Vector2i, b: Vector2i) -> void:
 
 ## Là où l'on ne peut pas planter, le tracé fait le tour de l'obstacle (par le dehors ou le dedans, au plus
 ## court) ; le long d'une eau profonde ou d'une paroi, il s'arrête : elle ferme l'enceinte à sa place. Il
-## reste au sec tant qu'il le peut ; un gué qui passe entre les maisons, lui, se barre de pieux.
-func contourner(boucle: Array, partout := false, au_sec := true) -> Array:
+## reste toujours au sec, un gué compris : une rivière qu'on passe à pied laisse donc un trou.
+func contourner(boucle: Array, partout := false) -> Array:
 	if boucle.size() < 4:
 		return boucle
-	var ok := boucle.map(func(k): return _plantable(k, partout, au_sec))
+	var ok := boucle.map(func(k): return posable(k, partout)["ok"])
 	if not (false in ok):
 		return boucle
 	var debut: int = ok.find(true)
 	if debut < 0:
-		return contourner(boucle, partout, false) if au_sec else []
+		return []
 	var res := []
 	var n := boucle.size()
 	var i := 0
@@ -747,21 +773,14 @@ func contourner(boucle: Array, partout := false, au_sec := true) -> Array:
 		while j < n and not ok[(debut + j) % n]:
 			j += 1
 		var but: Vector2i = boucle[(debut + j) % n]
-		var detour := _detour(res[-1], but, partout, au_sec)
-		if detour.is_empty() and au_sec:
-			return contourner(boucle, partout, false)
-		for v in detour:
+		for v in _detour(res[-1], but, partout):
 			if res[-1] != v:
 				res.append(v)
 		i = j
 	return res
 
 
-func _plantable(k: Vector2i, partout: bool, au_sec: bool) -> bool:
-	return posable(k, partout)["ok"] and not (au_sec and carte.eau_a(centre_de(k)) != 0)
-
-
-func _detour(a0: Vector2i, b: Vector2i, partout: bool, au_sec: bool) -> Array:
+func _detour(a0: Vector2i, b: Vector2i, partout: bool) -> Array:
 	var g := AStarGrid2D.new()
 	g.region = Rect2i(a0, Vector2i.ONE).merge(Rect2i(b, Vector2i.ONE)).grow(7)
 	g.cell_size = Vector2.ONE
@@ -770,7 +789,7 @@ func _detour(a0: Vector2i, b: Vector2i, partout: bool, au_sec: bool) -> Array:
 	for y in range(g.region.position.y, g.region.end.y):
 		for x in range(g.region.position.x, g.region.end.x):
 			var k := Vector2i(x, y)
-			if k != a0 and k != b and not _plantable(k, partout, au_sec):
+			if k != a0 and k != b and not posable(k, partout)["ok"]:
 				g.set_point_solid(k)
 	return Array(g.get_id_path(a0, b))
 

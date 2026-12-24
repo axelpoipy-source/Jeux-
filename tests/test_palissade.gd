@@ -91,6 +91,16 @@ func _essais() -> void:
 	var portes: Array = en.portes_pour(tour, a_lui)
 	verifier(portes.size() == 1 and E.droite(portes[0], a_lui) != "", "le tour a une porte, sur un bout droit")
 
+	var gues := 0
+	for x in range(-60, 60):
+		for y in range(-60, 60):
+			var kg: Vector2i = E.case_de(ici) + Vector2i(x, y)
+			if carte.eau_a(E.centre_de(kg)) != 0:
+				gues += 1
+				if en.posable(kg, true)["ok"]:
+					verifier(false, "une section dans l'eau en %s" % kg)
+	verifier(gues > 0, "rien ne se plante dans l'eau (%d cases d'eau essayées)" % gues)
+
 	# --- bâtir : une section demande un bois et un geste
 	etat.ajouter({"bois": 20})
 	var r: Dictionary = camp.recette("batir_palissade")
@@ -108,6 +118,47 @@ func _essais() -> void:
 	camp._maj_effets()
 	verifier(int(etat.camp_effets["bonus_etat_jour"]) >= 3, "la tribu se porte mieux derrière une enceinte fermée")
 	verifier(en.enclos_de(ici)["ferme"] and not en.enclos_de(ici + Vector2(900, 0))["ferme"], "enclos_de dit où l'on est enfermé")
+
+	# --- les marchands attendent devant la porte (Axel, 24/12)
+	var fin: Array = en.devant_les_portes(ici)
+	verifier(fin.size() == 1 and not en.protege(fin[0]["devant"]) and fin[0]["porte"] == E.centre_de(portes[0]), "devant la porte, c'est dehors")
+	var place: Vector2 = camp._devant_la_porte(ici)
+	verifier(not is_nan(place.x) and not en.protege(place) and place.distance_to(fin[0]["porte"]) < 100.0 and carte.libre(place, 14.0), "la caravane de passage a sa place devant la porte (%s)" % [place - ici])
+	var mv: Node = carte.vivant
+	for sens in 8:
+		var loin: Vector2 = ici + Vector2.from_angle(TAU * sens / 8.0) * 500.0
+		var droit := PackedVector2Array()
+		for i in 61:
+			droit.append(loin.lerp(ici, i / 60.0 * 0.82))
+		var pts: Array = mv._jusqu_a_la_porte("essai%d" % sens, [droit, []])
+		var dans := false
+		var saut := 0.0
+		for i in pts[0].size():
+			dans = dans or en.protege(pts[0][i]) or en.murs.has(E.case_de(pts[0][i]))
+			if i > 0:
+				saut = maxf(saut, pts[0][i].distance_to(pts[0][i - 1]))
+		verifier(not dans and saut < 14.0 and pts[0][-1].distance_to(fin[0]["devant"]) < 1.0, "route n°%d : elle contourne les pieux et finit devant la porte (pas le plus long : %.1f)" % [sens, saut])
+		if sens == 6:
+			var trajet: Array = mv._trajet({"cle": "essai6", "points": pts})
+			verifier(trajet[2] and not trajet[1], "le convoi attend du côté du camp")
+			var l := 0.0
+			for i in trajet[0].size() - 1:
+				l += trajet[0][i].distance_to(trajet[0][i + 1])
+			mv._creer_convoi("essai6#0", trajet[0], l, maxf(0.0, l - 60.0), 1.0, donnees.monde_vivant["routes"]["marchands"])
+			var grp: Array = mv._convois["essai6#0"]
+			mv._changer_de_route(grp, trajet[0], l, trajet)
+			mv.set_process(false)
+			_partie.humain.position = ici + Vector2(0, 24)
+			var entre_t := [false]
+			await _attendre(30.0, func():
+				entre_t[0] = entre_t[0] or grp.any(func(o): return en.protege(o.position))
+				return float(grp[0].convoi["pause"]) > 0.0)
+			verifier(float(grp[0].convoi["pause"]) > 40.0 and not entre_t[0] and grp[0].position.distance_to(fin[0]["porte"]) < 80.0, "le marchand s'arrête devant la porte et y attend (%.0f s)" % float(grp[0].convoi["pause"]))
+			for o in grp:
+				mv.noeuds.erase(o)
+				o.queue_free()
+			mv._convois.erase("essai6#0")
+			mv.set_process(true)
 
 	# --- traverser
 	var porte: Vector2 = E.centre_de(portes[0])

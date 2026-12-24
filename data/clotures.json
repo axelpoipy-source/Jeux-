@@ -95,6 +95,12 @@
       "desert": "hyene"
     }
   },
+  "marchands": {
+    "note": "Les marchands n'entrent pas derrière une palissade fermée qui a une porte : ils attendent devant (Axel, 24/12). recul_u : à quelle distance de la porte ; cote_u : à côté du passage ; attente_s : combien de temps un convoi y reste.",
+    "recul_u": 46,
+    "cote_u": 24,
+    "attente_s": [45, 75]
+  },
   "textes": {
     "tour": "Faire le tour",
     "gomme": "Effacer",

@@ -668,6 +668,8 @@ func routes(hp: Vector2, t: float) -> Array:
 			var pts := _points_route(cle, x, y)
 			if pts.is_empty():
 				continue
+			if y["cle"] == "camp":      # « camp » vient toujours en second
+				pts = _jusqu_a_la_porte(cle, pts)
 			res.append({"cle": cle, "a": x, "b": y, "points": pts,
 				"t": maxf(x["t"], y["t"]), "pavee": maxf(x["t_pavee"], y["t_pavee"]),
 				"marchands": mini(x["marchands"], y["marchands"]), "t_marchands": maxf(x["t_marchands"], y["t_marchands"])})
@@ -706,6 +708,100 @@ func _points_route(cle: String, a: Dictionary, b: Dictionary) -> Array:
 			marques.append([p.round(), tt, absi(hash([h, i]))])
 	_routes_points[cle] = [chemin, marques]
 	return _routes_points[cle]
+
+
+## La route du camp mène à la porte de sa palissade : elle s'arrête au mur, le longe et finit devant la porte
+## (Axel, 24/12 : le marchand attend devant). Sans enceinte fermée ni porte, elle ne change pas.
+var _routes_porte: Dictionary = {}     # clé de route -> {"version", "points"}
+
+
+func _jusqu_a_la_porte(cle: String, pts: Array) -> Array:
+	var en: Enceinte = carte.enceinte
+	if en.murs.is_empty():
+		return pts
+	var fin := en.devant_les_portes(pts[0][pts[0].size() / 2])
+	if fin.is_empty():
+		return pts
+	var signature := [en._version, en._feu_case]
+	if _routes_porte.get(cle, {}).get("version", []) == signature:
+		return _routes_porte[cle]["points"]
+	var chemin: PackedVector2Array = pts[0]
+	var n := chemin.size()
+	for i in chemin.size():
+		if en.protege(chemin[i]) or Enceinte.HUIT.any(func(d): return en.murs.has(Enceinte.case_de(chemin[i]) + d)):
+			n = i
+			break
+	var res := chemin.slice(0, maxi(1, n - 3))
+	var devant: Vector2 = fin[0]["devant"]
+	var suite := PackedVector2Array([res[-1]])
+	if en.traverse(res[-1], devant, 12.0):
+		suite.append_array(en.route(res[-1], devant, false).slice(1))
+	suite.append(devant)
+	for passe in 2:      # les angles du détour s'arrondissent
+		var doux := PackedVector2Array([suite[0]])
+		for i in suite.size() - 1:
+			doux.append(suite[i].lerp(suite[i + 1], 0.25))
+			doux.append(suite[i].lerp(suite[i + 1], 0.75))
+		doux.append(suite[-1])
+		suite = doux
+	var pas := float(conf().get("routes", {}).get("pas_u", 7))
+	var l := 0.0
+	for i in suite.size() - 1:
+		l += suite[i].distance_to(suite[i + 1])
+	for i in range(1, maxi(1, ceili(l / pas)) + 1):
+		res.append(Habitant.point_sur(suite, minf(l, i * pas)))
+	var h := hash([Etat.graine, "route", cle])
+	var marques := []
+	for i in res.size():
+		if carte.eau_a(res[i]) == 0:
+			marques.append([res[i].round(), float(i) / (res.size() - 1), absi(hash([h, i]))])
+	# le sol foulé continue jusque dans la porte
+	var porte: Vector2 = fin[0]["porte"]
+	for i in range(1, int(devant.distance_to(porte) / pas) + 2):
+		marques.append([(devant - fin[0]["dehors"] * pas * i).round(), 1.0, absi(hash([h, res.size() + i]))])
+	_routes_porte[cle] = {"version": signature, "points": [res, marques]}
+	return _routes_porte[cle]["points"]
+
+
+## De quel côté de la porte (selon travers) arrivent les convois : 1, -1, ou 0 si aucune route n'y mène.
+func cote_des_convois(devant: Vector2, travers: Vector2) -> float:
+	for cle in _routes_porte:
+		var ch: PackedVector2Array = _routes_porte[cle]["points"][0]
+		if ch[-1].distance_to(devant) < 2.0:
+			return 1.0 if travers.dot(ch[-1] - ch[maxi(0, ch.size() - 6)]) < 0.0 else -1.0
+	return 0.0
+
+
+## Le trajet des marchands sur cette route : ils s'arrêtent à côté du passage devant la porte du camp, et
+## devant celle d'un village voisin clos. [chemin, attend au début, attend à la fin]
+func _trajet(r: Dictionary) -> Array:
+	var chemin: PackedVector2Array = r["points"][0]
+	var c: Dictionary = Donnees.clotures["marchands"]
+	var fin := false
+	var debut := false
+	if _routes_porte.has(r["cle"]) and r["points"] == _routes_porte[r["cle"]]["points"]:
+		var avant := chemin[-1] - chemin[maxi(0, chemin.size() - 6)]
+		var e: Dictionary = carte.enceinte.devant_les_portes(chemin[-1])[0]
+		var travers: Vector2 = e["dehors"].orthogonal()
+		# du côté d'où ils viennent, pour ne pas couper le passage
+		chemin = chemin.duplicate()
+		chemin.append(chemin[-1] + travers * float(c["cote_u"]) * (1.0 if travers.dot(avant) < 0.0 else -1.0))
+		fin = true
+	var portes: Array = murs.filter(func(o): return is_instance_valid(o) and o.def.get("cloture", {}).get("role", "") == "porte")
+	if not portes.is_empty():
+		var recul := float(c["recul_u"])
+		var i0 := 0
+		var i1 := chemin.size() - 1
+		for i in mini(60, chemin.size() / 2):
+			if portes.any(func(o): return o.position.distance_to(chemin[i]) < recul):
+				i0 = i + 1
+			if not fin and portes.any(func(o): return o.position.distance_to(chemin[-1 - i]) < recul):
+				i1 = chemin.size() - 2 - i
+		debut = i0 > 0
+		fin = fin or i1 < chemin.size() - 1
+		if i1 > i0:
+			chemin = chemin.slice(i0, i1 + 1)
+	return [chemin, debut, fin]
 
 
 ## Part visible d'une route : elle se trace des deux bouts vers le milieu en croissance_jours.
@@ -763,7 +859,8 @@ func _maj_convois(liste: Array, hp: Vector2, t: float) -> void:
 	for r in liste:
 		if int(r["marchands"]) <= 0 or t < float(r["t_marchands"]) or avancement_route(r, t) < 1.0:
 			continue
-		var chemin: PackedVector2Array = r["points"][0]
+		var trajet := _trajet(r)
+		var chemin: PackedVector2Array = trajet[0]
 		var longueur := 0.0
 		for i in chemin.size() - 1:
 			longueur += chemin[i].distance_to(chemin[i + 1])
@@ -771,6 +868,7 @@ func _maj_convois(liste: Array, hp: Vector2, t: float) -> void:
 			var cle := "%s#%d" % [r["cle"], k]
 			voulus[cle] = true
 			if _convois.has(cle):
+				_changer_de_route(_convois[cle], chemin, longueur, trajet)
 				continue
 			var v := float(Donnees.objets.get(mc.get("marchand", ""), {}).get("comportement", {}).get("vitesse_px_s", 10))
 			var phase := float(absi(hash([Etat.graine, cle])) % 1000) / 1000.0 * 2.0
@@ -781,6 +879,7 @@ func _maj_convois(liste: Array, hp: Vector2, t: float) -> void:
 			if p.distance_to(hp) > actif or not _hors_de_vue(p, hp):
 				continue
 			_creer_convoi(cle, chemin, longueur, s, sens, mc)
+			_changer_de_route(_convois[cle], chemin, longueur, trajet)
 	for cle in _convois.keys():
 		var grp: Array = _convois[cle]
 		var loin: bool = grp.is_empty() or not is_instance_valid(grp[0]) or grp[0].position.distance_to(hp) > oubli
@@ -790,6 +889,27 @@ func _maj_convois(liste: Array, hp: Vector2, t: float) -> void:
 				if is_instance_valid(o):
 					o.queue_free()
 			_convois.erase(cle)
+
+
+## Une palissade s'est fermée (ou ouverte) : le convoi reprend sa marche au plus près sur le nouveau tracé.
+func _changer_de_route(grp: Array, chemin: PackedVector2Array, longueur: float, trajet: Array) -> void:
+	if grp.is_empty() or not is_instance_valid(grp[0]):
+		return
+	var c: Dictionary = grp[0].convoi
+	c["attend"] = [trajet[1], trajet[2]]
+	if c["chemin"] == chemin:
+		return
+	var mieux := INF
+	var s := 0.0
+	for i in chemin.size():
+		if i > 0:
+			s += chemin[i].distance_to(chemin[i - 1])
+		var d := chemin[i].distance_squared_to(grp[0].position)
+		if d < mieux:
+			mieux = d
+			c["s"] = s
+	c["chemin"] = chemin
+	c["longueur"] = longueur
 
 
 func _creer_convoi(cle: String, chemin: PackedVector2Array, longueur: float, s: float, sens: float, mc: Dictionary) -> void:
