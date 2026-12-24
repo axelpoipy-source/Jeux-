@@ -51,12 +51,30 @@
     }
   },
   "pont": {
-    "note": "Pont de rondins (recette construire_pont, « pres_d_eau ») : jeté d'une rive à l'autre d'un grand fleuve, au plus court, depuis un bord à moins de portee_px ; un fleuve plus large que longueur_max_px ne se ponte pas.",
+    "note": "Pont de rondins (demande d'Axel, 24/12 : « qui s'adapte à la longueur à traverser », tant de matière par mètre ; scripts/pont.gd). On le montre au-dessus de l'eau (ou sur la berge, à portee_px au plus) : il va seul d'une rive à l'autre au plus court, sur longueur_max_px au plus. Prix d'un mètre (metre_px unités) : le coût de la recette construire_pont. appui_px : ce qui repose sur chaque rive ; distance_px : jusqu'où de l'un des nôtres on peut le poser ; coin_part : l'eau doit continuer de chaque côté du milieu, sur cette part de la longueur (sinon on coupe un coin de berge) ; detour_max : longueur acceptée, en part de la plus courte, si la rive d'en face est encombrée ; detour_marche_px : détour que les nôtres font pour passer par un pont ; detour_gue : là où un gué suffit, allongement accepté pour garder les pieds au sec.",
+    "objet": "pont_rondins",
+    "metre_px": 16,
+    "largeur_px": 22,
+    "longueur_max_px": 480,
     "portee_px": 40,
-    "longueur_max_px": 140,
-    "largeur_px": 14,
-    "raison_loin": "Il faut être au bord d'un grand fleuve, pas trop large.",
-    "longueur_min_px": 32
+    "appui_px": 7,
+    "distance_px": 280,
+    "coin_part": 0.35,
+    "detour_max": 1.35,
+    "detour_marche_px": 700,
+    "detour_gue": 1.4,
+    "ombre_px": 9,
+    "textes": {
+      "eau": "Montre l'eau à traverser.",
+      "large": "Trop large : trouve un passage plus étroit.",
+      "rive": "La rive est encombrée.",
+      "pont": "Il y a déjà un pont ici.",
+      "loin": "Trop loin.",
+      "dehors": "Pas ici.",
+      "dessus": "Quelqu'un est sur le pont.",
+      "longueur": "%d m",
+      "par_metre": "/ m"
+    }
   },
   "poissons": {
     "note": "Un poisson pour par_cases cases d'eau, en moyenne. Espèces : data/monde/generation.json « poissons », selon le milieu de chaque code d'eau (un lac dans le marais est un marais).",

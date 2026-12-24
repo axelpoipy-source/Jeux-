@@ -830,8 +830,9 @@ func _vers_la_cible(delta: float) -> void:
 				sprite.play(_nom_repos())
 				_agir(o)
 				return
+		# par le pont si l'eau barre la route, par la porte si c'est un mur
+		var etape: Vector2 = carte.enceinte.vers(self, _etape(cible, delta))
 		var vers := cible - position
-		var etape: Vector2 = carte.enceinte.vers(self, cible)      # par la porte, si un mur barre la route
 		if etape != cible:
 			vers = etape - position
 		elif vers.length() < 1.5:
@@ -870,6 +871,26 @@ func _vers_la_cible(delta: float) -> void:
 		return
 	if sprite.animation != _nom_repos():
 		sprite.play(_nom_repos())
+
+
+## Où poser le pied d'abord pour aller en but : tout droit, ou par le pont si l'eau barre la route
+## (carte.par_un_pont, revu quelques fois par seconde).
+var _par := Vector2.INF
+var _par_but := Vector2.INF
+var _par_s := 0.0
+
+
+func _etape(but: Vector2, delta: float) -> Vector2:
+	if carte.ponts.is_empty():
+		return but
+	_par_s -= delta
+	if _par_s <= 0.0 or _par_but.distance_to(but) > 12.0 or position.distance_to(_par) < 2.0:
+		_par_s = 0.4
+		_par_but = but
+		_par = carte.par_un_pont(position, but)
+		if _par == but:
+			_par = Vector2.INF
+	return but if _par == Vector2.INF else _par
 
 
 ## Un villageois va et vient contre un rocher sans avancer : ses petits pas de côté le trompaient, il y
@@ -1064,7 +1085,8 @@ func _suivre_meneur(delta: float) -> void:
 			sprite.play(_nom_repos())
 		return
 	court = vers.length() > ecart * 3.0
-	var etape: Vector2 = carte.enceinte.vers(self, m.position)
+	# il a passé l'eau : on le rejoint par le pont ; une clôture entre nous : par sa porte
+	var etape: Vector2 = carte.enceinte.vers(self, _etape(m.position, delta))
 	if etape != m.position:
 		vers = etape - position
 		ecart = 0.0

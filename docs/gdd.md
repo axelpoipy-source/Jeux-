@@ -208,11 +208,12 @@ Le lointain n'apparaît plus en fondu : il est posé dans le paysage, à l'endro
 |---|---|---|
 | Gué | rivière peu profonde (`riviere_a`) | à pied |
 | Mare | prairie à mare, marais | à pied |
-| Rivière profonde | `fleuve_a` | pont de rondins (recherche, puis recette « Jeter un pont » au bord : 8 bois ; le pont reste) |
+| Rivière profonde | `fleuve_a` | pont de rondins (recherche, puis menu Bâtiments : on montre l'eau, il va seul d'une rive à l'autre ; 2 bois et 1 fibre par mètre) |
 | Lac | `lac_a` | radeau dans le stock (recherche, puis recette : 6 bois, 1 cuir) |
 | Mer et océan | entre les continents | pirogue dans le stock (recherche, puis recette près du feu : 10 bois, 2 éclats) ; le radeau ne tient pas la mer |
 
 - Buter sur une eau qu'on ne sait pas franchir l'éclaire : « bord_riviere » éclaire le pont de rondins, « bord_lac » le radeau, « bord_mer » le radeau et la pirogue. Ces savoirs forment la branche « Eau et voyages ».
+- **Pont à la mesure de l'eau** (demande d'Axel, 24/12 : « un bâtiment pont qui s'adapte à la longueur à traverser », tant de ressources par mètre). Sur la carte, le pont se choisit parmi les bâtiments : tenu au-dessus de l'eau, il se tend de lui-même entre les deux rives les plus proches, en ruisseau comme en grand fleuve, sur 30 m au plus, et affiche sa longueur et son prix. Le chantier se monte rondin après rondin, depuis notre rive, à mesure qu'on apporte de quoi ; il se déplace (sa longueur change, le surplus revient) et, fini, se déconstruit contre la moitié du bois. Le personnage et la tribu font seuls le détour par le pont quand l'eau barre la route, ou pour garder les pieds au sec si le détour est court. Réglages : `data/carte/generation.json` « pont » ; prix d'un mètre : la recette `construire_pont`.
 - Chronologie réelle : radeau vers 50 000 ans (traversée vers l'Australie), pirogue vers 10 000 ans (pirogue de Pesse), pont de rondins vers 5 800 ans (Sweet Track). Le radeau demande la pêche, la pirogue le radeau et le feu.
 - Sur un lac ou en mer, l'embarcation se dessine sous le personnage, qui flotte à la surface. Sur la carte vue de dessus (demande d'Axel du 18/12, « comme dans Don't Starve »), il faut aussi une pagaie au sac : elle se taille avec le savoir du radeau (2 bois, 1 éclat) ; sans elle, l'embarcation reste au bord et l'astuce « La pagaie » s'ouvre. Sur l'eau, le personnage rame à genoux près de l'avant du radeau, la pale plonge et fait gicler l'eau ; arrêté, il reste à genoux la pagaie en main. Les animaux ne traversent ni lacs, ni mer, ni rivières profondes (mais empruntent les ponts).
 - Poissons par milieu : rivière, lac, marais, mer.

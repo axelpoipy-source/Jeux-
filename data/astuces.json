@@ -605,7 +605,7 @@
       "id": "eau_riviere",
       "rubrique": "voyage",
       "titre": "Rivières profondes",
-      "texte": "Une rivière trop profonde arrête la marche. Avec le savoir du pont de rondins, du bois et un peu de travail, on jette un pont d'une rive à l'autre : il reste pour toujours.",
+      "texte": "Une rivière trop profonde arrête la marche. Avec le savoir du pont de rondins, choisis le pont parmi les bâtiments et montre l'eau : il va d'une rive à l'autre, et plus c'est large, plus il faut de bois et de fibres.",
       "declencheurs": [
         "signal:bord_riviere"
       ]

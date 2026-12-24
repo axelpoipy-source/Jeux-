@@ -54,6 +54,8 @@ var _anneau_de: Node2D = null
 var _placement: HBoxContainer     # valider / annuler la pose d'un bâtiment, et pourquoi c'est refusé
 var _placement_boutons: Dictionary = {}   # "confirmer", "annuler" -> bouton
 var _placement_raison: Label
+var _placement_prix: HBoxContainer    # pont : sa longueur et ce qu'il coûte, à mesure qu'on le déplace
+var _placement_cle := ""
 var _pointeur := Vector2.ZERO     # dernier endroit pointé, en pixels de l'écran
 var _souris := false              # ce dernier geste venait d'une vraie souris (pas d'un doigt)
 var _glisse_plan := false         # un doigt tient le plan fantôme
@@ -225,6 +227,10 @@ func _ready() -> void:
 	_placement_raison.add_theme_font_size_override("font_size", 8)
 	_placement_raison.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
 	_placement.add_child(_placement_raison)
+	_placement_prix = HBoxContainer.new()
+	_placement_prix.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_placement_prix.add_theme_constant_override("separation", 5)
+	_placement.add_child(_placement_prix)
 
 	# plans fantômes : un « ? » au-dessus du plan quand on s'en approche (demande d'Axel du 21/12)
 	_question = TextureButton.new()
@@ -2104,7 +2110,7 @@ func _entree_placement(event: InputEvent) -> bool:
 	else:
 		# le doigt posé sur le plan l'attrape là où il est ; ailleurs, le plan le rejoint
 		var p := _point_du_monde(event.position)
-		var sur_le_plan: bool = partie.rect_placement().grow(12.0).has_point(p)
+		var sur_le_plan: bool = not partie.placement["fantome"] is Pont and partie.rect_placement().grow(12.0).has_point(p)
 		_prise_plan = (partie.placement["pos"] if sur_le_plan else _pied_sous(event.position)) - p
 		_glisse_plan = true
 		partie.deplacer_placement(p + _prise_plan)
@@ -2113,6 +2119,8 @@ func _entree_placement(event: InputEvent) -> bool:
 
 ## Où est le pied du plan pour que son dessin soit centré sur ce point de l'écran.
 func _pied_sous(ecran: Vector2) -> Vector2:
+	if partie.placement["fantome"] is Pont:
+		return _point_du_monde(ecran)
 	return _point_du_monde(ecran) + Vector2(0, partie.rect_placement().size.y / 2.0)
 
 
@@ -2141,6 +2149,7 @@ func _suivre_placement(avec_camp: bool) -> void:
 	_placement_boutons["confirmer"].modulate.a = 1.0 if ok else 0.45
 	_placement_raison.text = str(partie.placement.get("raison", ""))
 	_placement_raison.visible = not ok and _placement_raison.text != ""
+	_montrer_longueur()
 	_placement.size = _placement.get_combined_minimum_size()
 	var ecran := _taille_ecran()
 	var p := Vector2(ecran.x / 2.0, ecran.y - 62.0)
@@ -2152,6 +2161,39 @@ func _suivre_placement(avec_camp: bool) -> void:
 	# la croix ne bouge pas quand la raison du refus change à sa droite (la souris la ratait)
 	p.x -= cote / 2.0 if _souris else _placement.size.x / 2.0
 	_placement.position = p.clamp(Vector2(4, 4), (ecran - _placement.size - Vector2(4, 4)).max(Vector2(4, 4))).round()
+
+
+## Un pont dit sa longueur et son prix pendant qu'on cherche où le jeter : vert si on a déjà tout.
+func _montrer_longueur() -> void:
+	var m := int(partie.placement.get("metres", 0))
+	_placement_prix.visible = m > 0
+	if m <= 0:
+		return
+	var r: Dictionary = partie.placement["recette"]
+	var cout: Dictionary = {} if Etat.creatif else Pont.recette(r, m)["cout"]
+	var cle := "%d %s" % [m, Etat.inventaire.hash()]
+	if cle == _placement_cle and _placement_prix.get_child_count() > 0:
+		return
+	_placement_cle = cle
+	for e in _placement_prix.get_children():
+		_placement_prix.remove_child(e)
+		e.queue_free()
+	var fond := PanelContainer.new()
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fond.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fond.add_theme_stylebox_override("panel", _placement_raison.get_theme_stylebox("normal"))
+	_placement_prix.add_child(fond)
+	var rang := HBoxContainer.new()
+	rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rang.add_theme_constant_override("separation", 6)
+	fond.add_child(rang)
+	var l := Label.new()
+	l.text = str(Pont.conf()["textes"]["longueur"]) % m
+	l.add_theme_font_size_override("font_size", 10)
+	l.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	rang.add_child(l)
+	for id in cout:
+		_rangee_ressources(rang, {id: cout[id]}, "vegetation_5" if Etat.disponible(str(id)) >= int(cout[id]) else "ocre_rouge_4")
 
 
 ## Point du monde sous un évènement : sa propre position, pas celle du pointeur (un deuxième doigt
@@ -4161,6 +4203,12 @@ func _carte_batiment(r: Dictionary) -> Button:
 			cout.alignment = BoxContainer.ALIGNMENT_CENTER
 			cout.add_theme_constant_override("separation", 2)
 			cout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if Pont.est(r):      # le prix d'un mètre
+			var par := Label.new()
+			par.text = str(Pont.conf()["textes"]["par_metre"])
+			par.add_theme_font_size_override("font_size", 10)
+			par.add_theme_color_override("font_color", _encre(teinte))
+			col.get_child(-1).add_child(par)
 		carte.custom_minimum_size.y += 13.0 * maxf(0.0, ceilf(ids.size() / 3.0) - 1.0)
 		if r.has("remplace"):
 			var fl := TextureRect.new()
