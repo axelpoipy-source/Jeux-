@@ -369,7 +369,7 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 		sprite.speed_scale = allure
 		sprite.play(tenu)
 		var impact := float(_outil_mvt.get("impact", 0.3)) / allure
-		Sons.geste(self, anim, impact, un / allure, _outil_id)
+		Sons.geste(self, anim, impact, un / allure)
 		if not _effet.is_empty():
 			_effet = _effet.duplicate()
 			_effet["cadence_s"] = un / allure

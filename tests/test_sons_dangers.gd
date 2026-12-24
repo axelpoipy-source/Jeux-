@@ -1,7 +1,6 @@
 extends SceneTree
-## Les sons de la crue, de l'incendie et des combats partent au bon moment (demande d'Axel du 24/12 : « cohérents
-## avec ce qui se passe à l'écran »). Les moments joués sont ceux d'outils/sons_cc0/plan_dangers.json, avec un son
-## du jeu à la place de ceux qu'Axel n'a pas encore choisis : on vérifie l'instant, pas l'enregistrement.
+## Les sons de la crue et de l'incendie partent au bon moment (demande d'Axel du 24/12 : « cohérents
+## avec ce qui se passe à l'écran »).
 ## Usage : godot --headless --fixed-fps 60 --path . -s tests/test_sons_dangers.gd
 
 const PAS := 1.0 / 360.0              # une seconde de jeu
@@ -48,7 +47,7 @@ func noter() -> void:
 	var a: Dictionary = _perils.actif()
 	for m in _s._moments:
 		if not _vus.has(m):
-			_vus[m] = [_perils.cite.diplomatie.phase(a) if a.has("dx") else str(a.get("id", "")), float(a.get("t", 0.0))]
+			_vus[m] = [str(a.get("id", "")), float(a.get("t", 0.0))]
 	for b in _s._mesures:
 		_boucles[b] = maxf(float(_boucles.get(b, 0.0)), float(_s._mesures[b]))
 
@@ -71,15 +70,6 @@ func _jouer() -> void:
 	var etat := root.get_node("Etat")
 	var tech := root.get_node("Technologies")
 	_s = root.get_node("Sons")
-	var jeu: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://outils/sons_cc0/plan_dangers.json"))["jeu"]
-	_s.donnees["moments"] = jeu["moments"].duplicate(true)
-	for m in _s.donnees["moments"].values():
-		m["sons"] = ["valider"]
-		m.erase("par_outil")
-	_s.donnees["sons"]["valider"]["portee_px"] = 2000
-	for a in jeu["ambiances"]:                 # leur niveau suffit
-		if not _s.donnees["ambiances"].any(func(x): return x["id"] == a["id"]):
-			_s.donnees["ambiances"].append(a)
 	await images(3)
 	await _partie.nouvelle_partie(7)
 	await images(5)
@@ -89,7 +79,7 @@ func _jouer() -> void:
 	etat.gestion_tribu = true
 	etat.temps_jeu = 360.0 * 60.0 + 100.0
 	etat.etat_tribu = 100.0
-	for id in ["agriculture", "poterie", "maison_torchis", "hutte_herbes", "grenier", "puits", "bronze", "lance_bronze", "ecriture", "commerce_etain", "armee", "traites"]:
+	for id in ["agriculture", "poterie", "maison_torchis", "hutte_herbes", "grenier", "puits", "bronze", "lance_bronze", "ecriture", "commerce_etain"]:
 		tech.etats[id]["etat"] = "maitrisee"
 	var cite: Node = _partie.monde.cite
 	await images(3)
@@ -119,55 +109,11 @@ func _jouer() -> void:
 	noter()
 	verifier(_vus.is_empty(), "rien de tout cela ne s'entend quand la cité est tranquille %s" % str(_vus))
 	if not "crue" in OS.get_cmdline_user_args():   # « -- crue » : la crue seule, pour aller vite
-		await _guerre(cite, tech)
 		await _incendie(etat)
 	await _crue(cite)
 	etat.effacer_sauvegarde()
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
 	quit(0 if _ok else 1)
-
-
-func _guerre(cite: Node, tech: Node) -> void:
-	var d: Node = cite.diplomatie
-	_partie.monde.vivant._eveiller(0.0)
-	for id in tech.etats:
-		if tech.etats[id]["etat"] == "maitrisee":
-			_partie.monde.vivant.maitrises[id] = 0.0
-	_partie.monde.vivant.invalider()
-	for i in 3:
-		d.etat()["messager"] = 0.0
-		for j in 60:
-			d.compter(PAS)
-	d.etat()["initiative"] = 1.0e6
-	d.etat()["messager"] = 1.0e6
-	d.etat()["demande"] = {}
-	var rival: String = d.voisins().keys()[0]
-	d.voisin(rival).merge({"relation": -62.0, "guerre": true, "treve": 0.0, "perdus": 0.0}, true)
-	d.etat()["soldats"] = 24.0
-	load("res://tests/aide_caravanes.gd").ouvrir_la_route(_partie, rival)
-	recommencer()
-	verifier(_perils.possible("attaque"), "l'attaque est possible")
-	_perils.commencer("attaque")
-	aller(_perils.lieu())
-	_perils.ordonner("milice")
-	await jouer(1.5)
-	verifier(quand("attaque_annoncee") == "arrive", "le cor sonne à l'annonce (%s)" % quand("attaque_annoncee"))
-	var annonce := float(_perils.decl("attaque")["annonce_s"])
-	while float(_perils.actif()["t"]) < annonce - 14.0:
-		_perils.compter(PAS)
-		await process_frame
-	await jouer(12.0)
-	verifier(not _vus.has("charge") and not _vus.has("coup_pare"), "pas de coup ni de cri avant le combat")
-	verifier(float(_boucles.get("marche_troupe", 0.0)) > 0.0, "la troupe s'entend marcher (%.2f)" % float(_boucles.get("marche_troupe", 0.0)))
-	for i in 200:                              # jusqu'au bout, à allure réelle : les coups suivent l'horloge des duels
-		if _perils.actif().is_empty():
-			break
-		await jouer(1.0)
-	for m in ["charge", "elan", "coup_pare", "coup_porte", "coup_vide", "guerrier_tombe"]:
-		verifier(quand(m) == "combat", "« %s » s'entend pendant le combat (%s)" % [m, quand(m)])
-	verifier(quand("fuite") == "fuite", "la fuite s'entend quand ils fuient (%s)" % quand("fuite"))
-	verifier(quand("victoire") == "fuite", "puis le cri de victoire (%s)" % quand("victoire"))
-	verifier(float(_boucles.get("bataille_loin", 0.0)) > 0.5, "la rumeur du combat")
 
 
 func _incendie(etat: Node) -> void:
@@ -210,7 +156,7 @@ func _crue(cite: Node) -> void:
 		var murs: Array = _perils.crue._murs_noyes()
 		if not murs.is_empty():
 			aller(murs[0])
-			await jouer(8.0)
+			await jouer(18.0)              # le bois craque toutes les 6 à 15 secondes
 			break
 	verifier(float(_boucles.get("crue_gronde", 0.0)) > avant, "elle gronde plus fort en montant (%.2f)" % float(_boucles.get("crue_gronde", 0.0)))
 	verifier(float(_boucles.get("remous_mur", 0.0)) > 0.0, "l'eau clapote contre les murs (%.2f)" % float(_boucles.get("remous_mur", 0.0)))

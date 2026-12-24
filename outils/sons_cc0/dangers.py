@@ -85,10 +85,11 @@ def preparer(travail):
 def integrer(travail, choix):
     """Copie les sons gardés et les branche dans data/sons.json ; un son refusé n'y laisse aucune trace."""
     index = json.load(open(os.path.join(travail, "index.json")))
+    choix = json.load(open(choix))
     d = json.load(open(SONS))
     os.makedirs(AUDIO, exist_ok=True)
     gardes = {}
-    for slot, i in json.load(open(choix)).items():
+    for slot, i in choix.items():
         if i < 0:
             continue
         c = index[slot][i]
@@ -112,8 +113,7 @@ def integrer(travail, choix):
             x["par_outil"] = {o: garder(ids) for o, ids in x["par_outil"].items() if garder(ids)}
         if x["sons"] or x.get("par_outil"):
             d["moments"][m] = x
-    neuves = {a["id"] for a in JEU["ambiances"]}
-    d["ambiances"] = [a for a in d["ambiances"] if a["id"] not in neuves]
+    d["ambiances"] = [a for a in d["ambiances"] if a["id"] not in choix]      # les sons d'un autre tour restent
     d["ambiances"] += [{**a, "fichier": gardes[a["id"]][0]} for a in JEU["ambiances"] if a["id"] in gardes]
     for a in d["ambiances"]:
         if a["id"] == "pluie" and "pluie_forte" in gardes:

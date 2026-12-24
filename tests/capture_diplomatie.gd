@@ -229,7 +229,7 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 
 func _filmer(hud: Node, perils: Node, d: Node) -> void:
 	perils.ordonner("allies")
-	while float(perils.actif()["t"]) < float(perils.decl("attaque")["annonce_s"]) - 6.0:
+	while float(perils.actif()["t"]) < float(perils.decl("attaque")["annonce_s"]) - 14.0:
 		perils.compter(PAS)
 		if float(perils.actif()["t"]) > 45.0:
 			await process_frame
@@ -238,12 +238,8 @@ func _filmer(hud: Node, perils: Node, d: Node) -> void:
 	hud._alertes.clear()
 	var n := 0
 	while not perils.actif().is_empty() and n < 1800:
-		if n == 540:                       # on saute le milieu de la bataille
-			for i in 12:
-				perils.compter(PAS)
 		perils.compter(PAS / 30.0)
 		await RenderingServer.frame_post_draw
-		if n % 2 == 0:
-			root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, n / 2], 0.92)
+		root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, n], 0.92)
 		n += 1
 	print("images ", n)

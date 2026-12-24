@@ -112,11 +112,6 @@ func _troupe_ennemie(a: Dictionary) -> Dictionary:
 	return x
 
 
-## Le pas d'une colonne en route, plus ou moins près (scripts/sons.gd).
-func pas_de_troupe(p: Vector2, portee: float) -> float:
-	return Troupe.troupe_en_marche(_gens, p, portee)
-
-
 # ------------------------------------------------------------------ qui marche, et où
 func _placer(x: Dictionary, voulus: Dictionary) -> void:
 	var tr := trait_de(x)
