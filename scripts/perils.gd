@@ -844,7 +844,7 @@ func compte() -> String:
 func lieu() -> Vector2:
 	var a := actif()
 	if a.has("dx"):
-		return Vector2(float(a["x"]), float(a["y"]))
+		return cite.diplomatie.troupe.champ(a)
 	var ks: Array = a.get("feux", []).map(func(f): return f["k"]) if a.has("feux") else a.get("menaces", [])
 	var somme := Vector2.ZERO
 	var n := 0

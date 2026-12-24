@@ -49,7 +49,7 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 
 - `scripts/diplomatie.gd` : relations, envois, campagnes, attaques (état `Etat.cite["diplomatie"]`).
 - `data/armee.json`, `scripts/armee.gd`, `scripts/fenetre_armee.gd` : l'équipement ; dessins `outils/assets_armes.py`.
-- `scripts/troupe.gd` : les soldats qu'on voit ; `scripts/fenetre_voisins.gd` : les fenêtres.
+- `scripts/troupe.gd` : les soldats qu'on voit ; `scripts/melee.gd` : la bataille devant la cité, réglée par « melee » de `data/diplomatie.json` : deux lignes de profil, une couleur et un étendard par camp, chacun garde sa place et celui de derrière prend celle de qui tombe, un terrain dégagé (le décor qui cacherait s'efface) ; `scripts/fenetre_voisins.gd` : les fenêtres.
 - `outils/assets_guerre.py` : caserne et boucliers portés.
 - `outils/assets_voisins.py` (atelier `outils/icones_fines.py`) : tout l'intérieur des fenêtres des voisins et des caravanes, blasons, visages, icônes, socles, jauge. Le décor peint en tête de page vient de la cinématique (`data/diplomatie.json` « tableaux »).
 - Vérifier : `tests/test_diplomatie.gd`, `tests/capture_diplomatie.gd`.

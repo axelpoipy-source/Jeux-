@@ -6,8 +6,10 @@ extends Node2D
 var diplo: Node = null
 var _gens: Dictionary = {}            # clé -> Soldat
 var _attente := 0.0
-var _terrain: Array = []              # places des duels de cette attaque
-var _terrain_de := -1
+var _champ := Vector2.ZERO            # où se tient cette bataille
+var _champ_de := -1
+var _etendards: Array = []            # le nôtre, le leur
+var _effaces: Array = []              # le décor rendu transparent, pour voir la bataille
 
 
 func configurer(d: Node) -> void:
@@ -51,6 +53,7 @@ func _voulus() -> Dictionary:
 	var a: Dictionary = diplo.cite.perils.actif()
 	if a.has("dx"):
 		_combat(res, a)
+	_planter(a)
 	var vu: Vector2 = diplo.cite.carte.regard if diplo.partie.vue_haute else diplo.partie.humain.position
 	for cle in res.keys():
 		if res[cle]["p"].distance_to(vu) > float(conf()["autour_u"]):
@@ -83,115 +86,151 @@ func _gardes(res: Dictionary) -> void:
 				"blason": 0, "geste": "", "vers": Vector2.DOWN}.merged(habits(tenues.pop_front()))
 
 
-## Deux lignes face à face au bord de la cité : elles s'avancent, se battent, et les vaincus s'enfuient.
+## Deux lignes face à face au bord de la cité, de profil : elles se font front, le premier rang se bat, celui
+## de derrière prend la place de qui tombe, et les vaincus s'enfuient ensemble.
 func _combat(res: Dictionary, a: Dictionary) -> void:
-	var ici := Vector2(float(a["x"]), float(a["y"]))
+	var c := Melee.conf()
 	var d := Vector2(float(a["dx"]), float(a["dy"]))
+	var axe := Vector2(1.0 if d.x >= 0.0 else -1.0, 0.0)          # de nous vers eux
+	champ(a)
 	var phase: String = diplo.phase(a)
 	var p: Dictionary = diplo.cite.perils.decl("attaque")
 	var loin := float(a["l"])
-	var marche := loin / float(conf()["vitesse_u_s"]) + 2.0
-	var approche: bool = phase == "arrive" and float(p["annonce_s"]) - float(a["t"]) > marche
-	var v: Dictionary = diplo.voisin(a["v"])
-	var eux := _combien(int(a["n"]))
+	var approche: bool = phase == "arrive" and float(p["annonce_s"]) - float(a["t"]) > loin / float(conf()["vitesse_u_s"]) + 5.0
 	var issue := str(a["issue"])
-	# pendant le combat, chaque camp perd un peu de monde ; les vaincus davantage
+	var perdu := issue == "perdu"
+	var fin := float(a["t"]) - float(a.get("fin", 0.0)) if phase == "fuite" else 0.0
+	# pendant le combat, chaque camp perd un peu de monde ; le plus faible davantage, et sa ligne recule
 	var u := clampf((float(a["t"]) - float(p["annonce_s"])) / float(p["combat_s"]), 0.0, 1.0)
 	var r: float = diplo.rapport_de_defense(a)
-	var debout_eux := eux - roundi(eux * u * clampf(0.35 * r, 0.1, 0.6)) if issue != "paye" else eux
-	var melee := Melee.conf()
-	var recule := float(melee["lignes_u"]) - float(conf()["ecart_u"]) * 0.75      # la charge part de là
-	var course := float(melee["course"])
-	var eux_debout := []
-	var nous_debout := []
-	for i in eux:
-		var place := _rang(ici, d, i, eux)
-		if phase == "combat" and i >= debout_eux:
-			continue
-		place += d * recule
-		var x := {"p": place, "de": place + d * loin, "blason": int(v.get("blason", 1)), "outil": str(conf()["outil_voisin"]), "geste": "", "vers": -d}
-		if approche and a.get("pts", []).size() > 2:
-			continue                         # encore sur la route : scripts/convois.gd les montre
-		if approche or phase == "fuite":
-			x["p"] = place + d * loin
-			x["de"] = place + d * loin
-			x["vers"] = d if phase == "fuite" else -d
-			x["vite"] = course if phase == "fuite" else 1.0
-		if phase == "fuite" and i >= debout_eux:
-			continue
+	var milieu := _champ + axe * clampf(r - 1.0, -1.0, 1.0) * float(c["pousse_u"]) * u
+	var recul := float(c["lignes_u"] if phase == "arrive" else c["garde_u"])
+
+	var nous := []
+	var archers := []
+	if issue != "paye":
+		nous = _les_notres(a)
+		archers = nous.filter(func(x): return Armee.piece(x["outil"]).get("deux_mains", false))
+		if archers.size() < nous.size():           # les archers tirent de derrière la ligne
+			nous = nous.filter(func(x): return not x in archers)
+		else:
+			archers = []
+	var eux := _combien(int(a["n"]))
+	var files := clampi(mini(eux, nous.size()) if not nous.is_empty() else eux, 1, int(c["files_max"]))
+	var places_eux := Melee.rangs(hash([int(a["k"]), 1]), eux, files, roundi(eux * u * clampf(0.35 * r, 0.1, 0.6)) if issue != "paye" else 0)
+	var places_nous := Melee.rangs(hash([int(a["k"]), 0]), nous.size(), files, roundi(nous.size() * u * clampf(0.3 / maxf(0.3, r), 0.08, 0.6)))
+	var front := [{}, {}]                          # file -> celui du premier rang
+
+	var blason := int(diplo.voisin(a["v"]).get("blason", 1))
+	if not (approche and a.get("pts", []).size() > 2):      # encore sur la route : scripts/convois.gd les montre
+		for i in places_eux:
+			var place := milieu + axe * recul + _place(places_eux[i], files, axe)
+			var x := {"p": place, "de": place + d * loin, "blason": blason, "outil": str(conf()["outil_voisin"]), "geste": "", "vers": -axe,
+				"couleur": _couleur(blason), "vite": 1.0 if phase == "arrive" else float(c["pas"])}
+			if approche:
+				x["p"] = x["de"]
+			elif phase == "fuite" and perdu and fin < float(c["joie_s"]) + 3.0:
+				x["joie"] = fin > float(c["joie_s"])
+			elif phase == "fuite":
+				x["p"] = place + d * loin
+				x["vite"] = 1.0 if perdu or issue == "paye" else float(c["course"])
+			if diplo.cite.carte.eau_a(x["p"]) == 0:
+				res["eux:%d:%d" % [int(a["k"]), i]] = x
+				if places_eux[i][1] == 0:
+					front[1][places_eux[i][0]] = x
+	for i in places_nous:
+		var x: Dictionary = nous[i]
+		x["p"] = milieu - axe * recul + _place(places_nous[i], files, -axe)
+		if places_nous[i][1] == 0:
+			front[0][places_nous[i][0]] = x
+	for i in archers.size():
+		archers[i]["p"] = milieu - axe * float(conf()["archers_u"]) + Vector2(0, (i - (archers.size() - 1) / 2.0) * float(c["file_u"]))
+		archers[i]["geste"] = "lancer" if phase == "combat" else ""
+	for x in places_nous.keys().map(func(i): return nous[i]) + archers:
+		x["de"] = x["p"] - d * 90.0
+		x["vers"] = axe
+		x["couleur"] = _couleur(0)
+		x["vite"] = float(c["pas"])
+		if perdu:
+			x["p"] = x["de"]
+			x["vite"] = float(c["course"])
+		elif phase == "fuite":
+			x["joie"] = fin > float(c["joie_s"])
 		if diplo.cite.carte.eau_a(x["p"]) == 0:
-			res["eux:%d:%d" % [int(a["k"]), i]] = x
-			eux_debout.append(x)
-	if issue == "paye":
-		return
-	var rangs := []
+			res["nous:%d:%s" % [int(a["k"]), x["cle"]]] = x
+	if phase == "combat":
+		for f in front[0]:
+			if front[1].has(f):
+				for camp in 2:
+					front[camp][f]["geste"] = "lancer"
+					front[camp][f]["duel"] = {"graine": absi(hash([int(a["k"]), "duel", f])), "cote": camp}
+
+
+## Où l'on se bat : le terrain est cherché une fois par attaque.
+func champ(a: Dictionary) -> Vector2:
+	if _champ_de != int(a["k"]):
+		_champ_de = int(a["k"])
+		_champ = Melee.champ(diplo.cite, Vector2(float(a["x"]), float(a["y"])), Vector2(float(a["dx"]), float(a["dy"])))
+	return _champ
+
+
+## Tous ceux qui défendent la cité : soldats, alliés, puis le peuple. Tous portent nos couleurs.
+func _les_notres(a: Dictionary) -> Array:
+	var res := []
 	for h in diplo.armee.tenues(_combien(diplo.au_camp())):
-		rangs.append([0, h["arme"], habits(h)])
+		res.append({"blason": 0}.merged(habits(h)))
 	if a["allies"]:
 		for cle in diplo.allies():
 			for i in 2:
-				rangs.append([int(diplo.voisin(cle)["blason"]), str(conf()["outil_voisin"])])
+				res.append({"blason": int(diplo.voisin(cle)["blason"]), "outil": str(conf()["outil_voisin"])})
 	if a["milice"]:
 		for i in 4:
-			rangs.append([-1, str(conf()["peuple"][i % conf()["peuple"].size()])])
-	rangs = rangs.slice(0, int(conf()["max"]) + 4)
-	var tombes := roundi(rangs.size() * u * clampf(0.3 / maxf(0.3, r), 0.08, 0.6))
-	for i in rangs.size() - tombes:
-		var place := _rang(ici, -d, i, rangs.size()) - d * recule
-		var x := {"p": place, "de": ici - d * 90.0 + d.orthogonal() * (i * 7.0 - rangs.size() * 3.5), "blason": rangs[i][0], "outil": rangs[i][1],
-			"geste": "", "vers": d}
-		if rangs[i].size() > 2:
-			x.merge(rangs[i][2])
-		if issue == "perdu":
-			x["p"] = x["de"]
-			x["vite"] = course
-		elif phase == "fuite":                # on les raccompagne en courant, puis on crie victoire
-			x["p"] = ici + d * float(melee["poursuite_u"]) + d.orthogonal() * (i - rangs.size() / 2.0) * 17.0
-			x["vite"] = course
-			x["joie"] = float(a["t"]) - float(a["fin"]) > float(melee["poursuite_s"])
-		if diplo.cite.carte.eau_a(x["p"]) == 0:
-			res["nous:%d:%d" % [int(a["k"]), i]] = x
-			nous_debout.append(x)
-	if phase == "combat":
-		var archers := nous_debout.filter(func(x): return Armee.piece(x["outil"]).get("deux_mains", false))
-		if archers.size() < nous_debout.size():           # les archers tirent de derrière la mêlée
-			nous_debout = nous_debout.filter(func(x): return not x in archers)
-			for i in archers.size():
-				var q: Vector2 = ici - d * float(conf()["archers_u"]) + d.orthogonal() * (i - (archers.size() - 1) / 2.0) * 20.0
-				if diplo.cite.carte.eau_a(q) == 0:
-					archers[i]["p"] = q
-				archers[i]["geste"] = "lancer"
-		_apparier(a, ici, d, eux_debout, nous_debout, mini(eux, rangs.size()))
+			res.append({"blason": 0, "outil": str(conf()["peuple"][i % conf()["peuple"].size()]), "bouclier": false})
+	res = res.slice(0, int(conf()["max"]) + 4)
+	for i in res.size():
+		res[i].merge({"cle": str(i), "geste": ""})
+	return res
 
 
-## Chacun son adversaire ; celui qui n'en a plus court prêter main-forte à un voisin.
-func _apparier(a: Dictionary, ici: Vector2, d: Vector2, eux: Array, nous: Array, duels: int) -> void:
-	var paires := mini(eux.size(), nous.size())
-	if paires == 0:
+func _couleur(blason: int) -> String:
+	var l: Array = Melee.conf()["couleurs"]
+	return str(l[blason % l.size()])
+
+
+## Place dans la ligne, [file, rang], comptée depuis le milieu du premier rang ; « derriere » s'éloigne de l'ennemi.
+func _place(q: Array, files: int, derriere: Vector2) -> Vector2:
+	var c := Melee.conf()
+	return derriere * (float(c["rang_u"]) * int(q[1]) + 7.0 * (int(q[0]) % 2)) + Vector2(0, (int(q[0]) - (files - 1) / 2.0) * float(c["file_u"]) + 4.0 * (int(q[1]) % 2))
+
+
+## Un étendard derrière chaque ligne, le temps de la bataille.
+func _planter(a: Dictionary) -> void:
+	var la: bool = a.has("dx") and _champ_de == int(a["k"]) and str(a["issue"]) != "paye" \
+			and float(diplo.cite.perils.decl("attaque")["annonce_s"]) - float(a["t"]) < 4.0
+	if not la:
+		for e in _etendards:
+			e.partir()
+		for o in _effaces:
+			if is_instance_valid(o):
+				create_tween().tween_property(o, "modulate:a", 1.0, 1.0)
+		_effaces.clear()
+		_etendards.clear()
 		return
-	if _terrain_de != int(a["k"]):
-		_terrain_de = int(a["k"])
-		_terrain = Melee.terrain(diplo.cite, ici, duels)
-	for camp in 2:
-		var gens: Array = [nous, eux][camp]
-		for i in gens.size():
-			var k: int = i % paires
-			var graine := absi(hash([int(a["k"]), "duel", k]))
-			# de côté plutôt que de haut en bas : on voit mieux les coups
-			var cote := signf(d.x) if absf(d.x) > 0.25 else (1.0 if graine % 2 == 0 else -1.0)
-			var axe := Vector2(cote, clampf(d.y, -0.45, 0.45)).normalized()
-			gens[i]["duel"] = {"o": _terrain[k % _terrain.size()] + Vector2(0, 16.0 * (k / _terrain.size())), "axe": axe, "graine": graine, "cote": camp, "aide": i / paires}
-			gens[i]["vite"] = float(Melee.conf()["course"])
-			gens[i]["geste"] = "lancer"
-
-
-## Place d'un soldat dans sa ligne : des rangs de cinq, un peu en désordre.
-func _rang(ici: Vector2, d: Vector2, i: int, n: int) -> Vector2:
-	var e := float(conf()["ecart_u"])
-	var par := mini(5, n)
-	var rang := i / par
-	var h := hash([i, n, "rang"])
-	return ici + d * (e * (0.75 + rang) + h % 5 - 2) + d.orthogonal() * ((i % par) - (par - 1) / 2.0) * e * 1.4
+	var c := Melee.conf()
+	if _etendards.is_empty():
+		var axe := Vector2(1.0 if float(a["dx"]) >= 0.0 else -1.0, 0.0)
+		for camp in 2:
+			var e := Melee.Etendard.new()
+			e.position = _champ + axe * (1.0 if camp == 1 else -1.0) * (float(c["lignes_u"]) + float(c["etendard_u"])) - Vector2(0, float(c["file_u"]) * 1.2)
+			e.scale.x = axe.x * (1.0 if camp == 1 else -1.0)      # il flotte vers l'arrière
+			diplo.cite.carte.objets.add_child(e)
+			e.configurer(int(diplo.voisin(a["v"]).get("blason", 1)) if camp == 1 else 0)
+			_etendards.append(e)
+		_effaces = Melee.caches(diplo.cite, _champ)
+		for o in _effaces:
+			create_tween().tween_property(o, "modulate:a", float(c["decor_efface"]), 1.0)
+	if str(a["issue"]) != "":
+		_etendards[0 if str(a["issue"]) == "perdu" else 1].tomber()
 
 
 # ------------------------------------------------------------------ un soldat
@@ -199,7 +238,7 @@ func _rang(ici: Vector2, d: Vector2, i: int, n: int) -> Vector2:
 class Soldat extends Node2D:
 	
 	static var _corps: Dictionary = {}          # « silhouette:tenue » -> images partagées par tous
-	static var horloge := 0.0                   # la même pour les deux combattants d'un duel
+	static var horloge := 0.0                   # la même pour les deux combattants d'une paire
 
 	var sprite: AnimatedSprite2D = null
 	var _main := Sprite2D.new()
@@ -240,6 +279,8 @@ class Soldat extends Node2D:
 			_corps[cle] = sprite.sprite_frames
 		_sources = FabriqueSprites.sources(_decl)
 		_offset = sprite.offset
+		if v.has("couleur"):                    # à la bataille, chaque camp porte sa couleur
+			p["vetement"] = v["couleur"]
 		sprite.material = Apparence.materiau(var_, p, epoque)
 		var m: Dictionary = _decl["animations"].get("marche", {})
 		_cadence = float(m.get("pas_px", 20)) * float(m.get("fps", 10)) / maxf(1.0, float(m.get("frames", 8)))
@@ -296,6 +337,7 @@ class Soldat extends Node2D:
 		var t := create_tween()
 		if _voulu.get("geste", "") != "":
 			set_process(false)
+			z_index = -1                     # on passe devant lui, jamais dessous
 			_main.visible = false
 			sprite.pause()
 			t.tween_property(sprite, "rotation", (-1.0 if sprite.flip_h else 1.0) * -PI / 2.0, 0.35)
@@ -304,7 +346,7 @@ class Soldat extends Node2D:
 			var glisse := position + (Vector2(6.0 if sprite.flip_h else -6.0, 0.0))      # jeté en arrière
 			t.parallel().tween_property(self, "position", glisse, 0.25)
 			_eclat(true, Vector2.ZERO)
-			t.tween_interval(6.0)
+			t.tween_interval(16.0)
 		t.tween_property(self, "modulate:a", 0.0, 0.8)
 		t.tween_callback(queue_free)
 
@@ -335,12 +377,12 @@ class Soldat extends Node2D:
 		var allure := _vitesse * float(_voulu.get("vite", 1.0))
 		if _voulu.get("joie", false):          # victoire : ils sautent, l'arme levée
 			_tenir("idle", _voulu["vers"])
-			sprite.position.y = -roundf(5.0 * absf(sin(horloge * 7.0 + position.x)))
+			sprite.position.y = -roundf(4.0 * maxf(0.0, sin(horloge * 6.0 + position.y * 0.05)))
 			return
 		if d.length() > 1.5:
 			position += d.limit_length(allure * delta)
 			sprite.speed_scale = allure / _cadence
-			_tenir("marche", d)
+			_tenir("marche", d if d.length() > 30.0 else _voulu["vers"])      # il se range sans tourner le dos
 		elif _voulu["geste"] != "":
 			sprite.speed_scale = 1.0
 			_frapper()
@@ -348,28 +390,22 @@ class Soldat extends Node2D:
 			sprite.speed_scale = 1.0
 			_tenir("idle", _voulu["vers"])
 
-	## Un duel : il tient sa place dans la passe d'armes (scripts/melee.gd), et frappe quand c'est à lui.
+	## Au premier rang : il tient sa place face au sien (scripts/melee.gd), et frappe quand c'est à lui.
 	func _se_battre(delta: float, x: Dictionary) -> void:
 		var graine := int(x["graine"])
 		var cote := int(x["cote"])
-		var ici: Vector2 = x["o"] + Melee.place(graine, cote, x["axe"], horloge)
-		var lui: Vector2 = x["o"] + Melee.place(graine, 1 - cote, x["axe"], horloge)
-		if int(x["aide"]) > 0:                 # venu en renfort : il harcèle l'adversaire sur le flanc
-			graine = absi(hash([graine, x["aide"]]))
-			var flanc: Vector2 = (ici - lui).normalized().rotated(1.1 if int(x["aide"]) % 2 else -1.1)
-			ici = lui + flanc * (Melee.place(graine, cote, flanc, horloge).length() + float(Melee.conf()["garde_u"]) * 0.7) * Vector2(1.0, 0.8)
-		var d := ici - position
+		var vers: Vector2 = _voulu["vers"]
 		var course := _vitesse * float(_voulu.get("vite", 1.0))
-		if d.length() > 26.0:                  # la charge
-			position += d.limit_length(course * delta)
+		var ici: Vector2 = _voulu["p"] + vers * Melee.elan(graine, cote, horloge)
+		if position.distance_to(_voulu["p"]) > 14.0:      # il monte à sa place, face à l'ennemi
+			position = position.move_toward(_voulu["p"], course * delta)
 			sprite.speed_scale = course / _cadence
-			_tenir("marche", d)
+			_tenir("marche", vers)
 			return
 		var avant := position
-		position = position.move_toward(ici, course * 1.6 * delta)
+		position = position.move_toward(ici, _vitesse * 1.6 * delta)
 		var p := Melee.passe(graine, horloge)
 		var coup := float(Melee.conf()["coup_s"])
-		var vers := lui - position
 		_pare = 0.0
 		if p["attaque"] == cote:
 			var mvt := _mouvement()
@@ -379,7 +415,7 @@ class Soldat extends Node2D:
 				return
 		elif p["issue"] == "pare":
 			_pare = clampf(1.0 - absf(p["s"] - coup) / 0.4, 0.0, 1.0)
-		if p["attaque"] != cote and int(x["aide"]) == 0 and p["s"] >= coup and p["s"] < coup + 0.3 and _passe != p["n"]:
+		if p["attaque"] != cote and p["s"] >= coup and p["s"] < coup + 0.3 and _passe != p["n"]:
 			_passe = p["n"]
 			if p["issue"] == "pare":
 				_eclat(false, vers.normalized() * 7.0 + Vector2(0, -14))
@@ -389,7 +425,7 @@ class Soldat extends Node2D:
 				create_tween().tween_property(sprite, "self_modulate", Color.WHITE, 0.25)
 		var pas := position.distance_to(avant) / maxf(delta, 0.001)
 		sprite.speed_scale = clampf(pas / _cadence, 0.5, 1.8)
-		_tenir("marche" if pas > 5.0 else "idle", vers)
+		_tenir("marche" if pas > 9.0 else "idle", vers)
 
 	## L'image du geste de son arme à cette part du mouvement ; faux si sa feuille ne l'a pas.
 	func _montrer_le_coup(mvt: String, vers: Vector2, part: float) -> bool:

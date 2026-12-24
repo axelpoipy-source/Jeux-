@@ -296,18 +296,25 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 
 func _filmer(hud: Node, perils: Node, d: Node) -> void:
 	perils.ordonner("allies")
-	while float(perils.actif()["t"]) < float(perils.decl("attaque")["annonce_s"]) - 6.0:
+	var debut := float(perils.decl("attaque")["annonce_s"])
+	while float(perils.actif()["t"]) < debut - 7.0:
 		perils.compter(PAS)
 		if float(perils.actif()["t"]) > 45.0:
 			await process_frame
-	aller(perils.lieu())
+	await images(20)
+	aller(d.troupe._champ - Vector2(0, 14))
 	hud._couper_alerte()
 	hud._alertes.clear()
+	hud.visible = false
+	var a: Dictionary = perils.actif()              # un adversaire à notre taille
+	a["n"] = int(int(a["n"]) * d.rapport_de_defense(a) / 1.35)
+	await images(20)
+	print("bataille en ", d.troupe._champ, " rapport ", d.rapport_de_defense(perils.actif()))
 	var n := 0
-	while not perils.actif().is_empty() and n < 1800:
-		if n == 540:                       # on saute le milieu de la bataille
-			for i in 12:
-				perils.compter(PAS)
+	while not perils.actif().is_empty() and n < 960:
+		var t := float(perils.actif()["t"]) - debut
+		if t > 11.0 and t < 22.0:                  # on saute le milieu de la bataille
+			perils.compter(11.0 * PAS)
 		perils.compter(PAS / 30.0)
 		await RenderingServer.frame_post_draw
 		if n % 2 == 0:
