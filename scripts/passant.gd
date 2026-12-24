@@ -135,7 +135,7 @@ func _repartir() -> void:
 	var feu: Dictionary = cite.perils.a_secourir(position)
 	if not enfant and not feu.is_empty() and tirage < 0.75:      # aux seaux !
 		but = feu
-		_geste = "lancer"
+		_geste = "frapper"
 	elif not enfant and tirage < 0.3:
 		but = _au_hasard(cite.en_chantier)
 		_geste = "frapper"

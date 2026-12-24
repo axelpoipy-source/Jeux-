@@ -325,8 +325,10 @@ func tenu(k: int) -> bool:
 
 
 func noye(k: int) -> bool:
-	return en_cours("crue") and float(_cotes.get(k, INF)) < etendue() \
-		and actif()["noyes"].any(func(x): return int(x) == k)
+	if not en_cours("crue") or not actif()["noyes"].any(func(x): return int(x) == k):
+		return false
+	var l := _lot(k)
+	return not l.is_empty() and cote(l) < etendue()
 
 
 func _suivre_crue(a: Dictionary, dt: float) -> void:
@@ -362,10 +364,19 @@ func _suivre_crue(a: Dictionary, dt: float) -> void:
 		_finir(str(p["fin_tenue" if a["noyes"].is_empty() else "fin" if limon else "fin_sans_champ"]))
 
 
+## Ce que la digue doit garder : tout ce qu'une crue pourrait atteindre un jour, pas seulement celle-ci.
+func _a_garder() -> Array:
+	var ks: Array = actif().get("menaces", []).map(func(k): return int(k))
+	for l in _menaces(float(decl("crue")["portee_u"])):
+		if not int(l["k"]) in ks:
+			ks.append(int(l["k"]))
+	return ks
+
+
 ## Ce que coûterait la digue contre la crue annoncée.
 func cout_digue() -> Dictionary:
 	var c: Dictionary = decl("crue")["digue"]
-	var n: int = actif().get("menaces", []).size()
+	var n := _a_garder().size()
 	var res := {}
 	for id in c["cout_par_lot"]:
 		res[id] = mini(int(c["cout_max"][id]), maxi(1, ceili(n * float(c["cout_par_lot"][id]))))
@@ -377,9 +388,9 @@ func _elever_la_digue() -> void:
 	var c: Dictionary = decl("crue")["digue"]
 	var d: Dictionary = etat()["digue"]
 	var gardes: Array = d.get("k", []).map(func(x): return int(x))
-	for k in actif()["menaces"]:
-		if not int(k) in gardes:
-			gardes.append(int(k))
+	for k in _a_garder():
+		if not k in gardes:
+			gardes.append(k)
 	var recul := INF
 	for k in gardes:
 		var l := _lot(k)
