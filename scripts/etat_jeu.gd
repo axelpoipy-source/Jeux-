@@ -24,7 +24,7 @@ const VERSION_SAUVEGARDE := 2
 
 ## Règles de génération de la carte : à augmenter quand une règle déplace les biomes. Une partie
 ## sauvegardée garde la sienne (generation.json « depuis_version »), son monde ne bouge pas sous elle.
-const VERSION_MONDE := 3
+const VERSION_MONDE := 4
 var graine: int = 0
 var version_monde := VERSION_MONDE  # règles de génération avec lesquelles ce monde est né
 var temps_jeu: float = 0.0

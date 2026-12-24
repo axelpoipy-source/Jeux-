@@ -123,7 +123,7 @@ func _process(delta: float) -> bool:
 		_etape = 1
 	if _etape == 1 and _attendu(2.0):
 		var h: Node2D = _partie.humain
-		verifier(h.sprite.animation == "idle", "le personnage s'arrête à destination ou sur un obstacle")
+		verifier(str(h.sprite.animation).begins_with("idle"), "le personnage s'arrête à destination ou sur un obstacle")
 		# vers l'eau : il s'arrête au bord
 		var eau: Dictionary = _partie.monde.eau_proche(h.position, 400.0)
 		verifier(not eau.is_empty(), "de l'eau en vue")

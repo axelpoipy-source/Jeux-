@@ -42,7 +42,7 @@ func _initialize() -> void:
 	# une partie d'avant garde son monde
 	etat.version_monde = 1
 	var v1 = load("res://scripts/generateur_carte.gd").new(3)
-	verifier(v1._ceinture.is_empty() and v1._climats.size() == carte["biomes"].size() - 1, "une partie plus ancienne garde ses climats")
+	verifier(v1._ceinture.is_empty() and v1._climats.size() == carte["biomes"].filter(func(b): return int(b.get("depuis_version", 1)) == 1).size(), "une partie plus ancienne garde ses climats")
 	etat.version_monde = etat.VERSION_MONDE
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
 	quit(0 if _ok else 1)
@@ -119,8 +119,8 @@ func _froid_et_desert() -> void:
 		var gen = load("res://scripts/generateur_carte.gd").new(g)
 		var deserts := 0
 		var fautes := 0
-		for y in range(-300, 300, 6):
-			for x in range(-300, 300, 6):
+		for y in range(-660, 660, 12):
+			for x in range(-660, 660, 12):
 				if gen.sommet_brut(x, y)[1] != "desert":
 					continue
 				deserts += 1

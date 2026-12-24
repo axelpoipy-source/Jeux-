@@ -190,6 +190,7 @@ func _jouer() -> void:
 
 
 func _guerre(hud: Node, cite: Node, rival: String) -> void:
+	load("res://tests/aide_caravanes.gd").ouvrir_la_route(_partie, rival)      # sans pont, l'ennemi ne passe pas l'eau
 	var perils: Node = cite.perils
 	var d: Node = cite.diplomatie
 	d.etat()["demande"] = {}

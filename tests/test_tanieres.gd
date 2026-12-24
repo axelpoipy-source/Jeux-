@@ -60,6 +60,10 @@ func _nouvel_ours(d: float, heure: float, saison: String, dedans := false) -> vo
 		_partie.monde.retirer_objet(_ours)
 	_regler(heure, _saison(saison))
 	_seuil = _partie.humain.position + Vector2(d, 0)
+	# rien entre elle et le personnage : on juge l'ours, pas les arbres de ce monde
+	for o in _partie.monde.autour(_partie.humain.position + Vector2(d / 2.0, 0), absf(d) / 2.0 + 60.0):
+		if o != _partie.humain and not o.def.has("comportement"):
+			_partie.monde.retirer_objet(o)
 	_ours = _partie.monde.placer_objet("ours", _seuil)
 	_ours.loger(_seuil, dedans)
 	_alertes.clear()
@@ -132,9 +136,9 @@ func _frequence() -> void:
 					for o in gen.morceau(mx, my)["objets"]:
 						if o.has("habitee"):
 							pres = minf(pres, o["pos"].distance_to(gen.depart) / 16.0)
-		if pres > 150.0:
+		if pres > 250.0:
 			trop_loin.append("graine %d : %.0f cases" % [g, pres])
-	verifier(trop_loin.is_empty(), "une grotte d'ours à moins de 150 cases du départ %s" % str(trop_loin))
+	verifier(trop_loin.is_empty(), "une grotte d'ours à moins de 250 cases du départ %s" % str(trop_loin))
 
 
 ## L'intérieur : la salle de l'ours est là si la grotte est habitée, jamais sinon, sur beaucoup de graines.

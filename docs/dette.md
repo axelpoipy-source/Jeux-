@@ -472,7 +472,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Voisins et guerre (24/12)
 
-- Caserne, blasons et icônes dessinés par code (`outils/assets_guerre.py`) : à refaire avec PixelLab quand le crédit revient.
+- Caserne, blasons et icônes dessinés par code (`outils/assets_guerre.py`, `outils/assets_voisins.py`) : à refaire avec PixelLab quand le crédit revient.
 - Rapports de force réglés par le calcul et les tests, pas encore par une vraie partie longue.
 - Les soldats portent les habits de la tribu ; seuls la lance et le bouclier les distinguent (pas de casque ni de cuirasse).
 - La bataille montre dix soldats par camp au plus, et le chef ne s'y bat pas lui-même : l'issue se calcule.
@@ -544,8 +544,16 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Caravanes (24/12)
 
 - Les marchands du monde vivant (ânes qui vont d'un village à l'autre) passent encore les gués à pied : la règle du pont vaut pour les caravanes envoyées ou reçues par la cité.
-- Chars, bélier et icônes sont dessinés par code (`outils/assets_caravanes.py`), à refaire avec PixelLab.
+- Chars et bélier sont dessinés par code (`outils/assets_caravanes.py`), à refaire avec PixelLab.
+- Les décors en tête de la page d'un voisin sont ceux de la cinématique : deux villes peuvent montrer le même.
 - Aucun son (roues, sabots) : à proposer à Axel.
 - Prix, danger et vitesse réglés par calcul, pas par une vraie partie.
 - Un voisin sur une île ou derrière une eau de plus de 30 m reste hors de portée par la terre : ce sera l'affaire des navires.
 - Dans un tournant serré, un char et sa bête se chevauchent un instant.
+
+## Grands biomes (24/12)
+
+- Les pays sont environ trois fois plus longs à traverser (une minute de marche au lieu de vingt secondes), dans les nouvelles parties seulement ; une partie commencée avant garde son monde.
+- Les plantes et les bêtes propres à un seul pays (dattes, renne, canneberge, riz sauvage…) sont donc plus loin du départ. Ce qui fait avancer reste proche : eau, silex, argile, résine, ocre, cuivre, étain, fer.
+- La forêt a pris au marais sa moitié la moins humide : elle restait une bande étroite.
+- Une tanière d'ours peut être à 250 cases du départ (150 avant).

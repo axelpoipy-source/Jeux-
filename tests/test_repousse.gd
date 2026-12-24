@@ -29,7 +29,7 @@ func _initialize() -> void:
 	root.add_child(p)
 	for i in 3:
 		await process_frame
-	p.nouvelle_partie(7)
+	p.nouvelle_partie(2)
 	for i in 12:
 		await process_frame
 	p.hud.fermer_panneau()
@@ -218,6 +218,8 @@ func _libre() -> void:
 	var mal := 0
 	for q in places:
 		for v in m.autour(q, 8.0):
+			if not v.visible:      # hors saison : elle ne gêne pas (repousse.convient)
+				continue
 			if v.rayon_solide > 0.0 or v.def.has("action") and not v.def.has("comportement"):
 				mal += 1
 	verifier(mal == 0, "jamais deux objets l'un sur l'autre (%d)" % mal)

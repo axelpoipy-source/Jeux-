@@ -109,6 +109,8 @@ func _jouer() -> void:
 	secondes(d, 5)
 	var res := str(v["specialite"])
 	var combien := func() -> float: return float(_etat.cite["vivres"]) if res == "vivres" else float(cite.stock(res)) if _etat.cite["stock"].has(res) else float(_etat.tout_le_stock().get(res, 0))
+	if _etat.cite["stock"].has(res):      # une réserve pleine ne reçoit plus rien
+		_etat.cite["stock"][res] = 0.0
 	var avant_commerce: float = combien.call()
 	secondes(d, 360)
 	verifier(combien.call() > avant_commerce, "leurs marchandises arrivent chaque jour (%s, %d)" % [res, combien.call() - avant_commerce])
@@ -306,6 +308,16 @@ func _jouer() -> void:
 			_partie.monde.retirer_objet(o)
 		_partie.monde.enceinte.a_refaire()
 	verifier(not d.palissade(), "sans tour, pas de palissade")
+
+	# --- les images de la fenêtre : chaque décor a la place de son bandeau et de sa vignette, chaque blason sa petite version
+	var dip: Dictionary = root.get_node("Donnees").diplomatie
+	for stade in dip["genre"]:
+		for t in dip["tableaux"][stade]:
+			var im := Image.load_from_file(ProjectSettings.globalize_path("res://assets/" + t["image"]))
+			var entier := Rect2(Vector2.ZERO, im.get_size())
+			verifier(entier.encloses(Rect2(t["coin"][0], t["coin"][1], 624, 168)) and entier.encloses(Rect2(t["vignette"][0], t["vignette"][1], 160, 60)), "%s : le décor tient dans %s" % [stade, t["image"]])
+	for i in int(dip["blasons"]) + 1:
+		verifier(ResourceLoader.exists("res://assets/ui/voisins/blason_%d_petit.png" % i), "le blason %d a sa petite version" % i)
 
 	# --- sauvegarde et invité
 	var copie: Dictionary = JSON.parse_string(JSON.stringify(_etat.cite["diplomatie"]))

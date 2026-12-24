@@ -1,10 +1,11 @@
 extends SceneTree
-## Un long pas (appareil lent, peu d'images par seconde) n'enjambe pas l'eau profonde : sur la graine 3, une
-## poche de rivière est entourée de mer ; on y sautait, puis on y restait enfermé (23/12).
+## Un long pas (appareil lent, peu d'images par seconde) n'enjambe pas l'eau profonde : sur la graine 16, une
+## poche de rivière est derrière un bras d'eau profonde ; on y sautait, puis on y restait enfermé (23/12).
 ## Usage : godot --headless --path . -s tests/test_long_pas.gd
 
-const RIVE := Vector2(-94, 248)
-const POCHE := Vector2(-48, 248)
+const RIVE := Vector2(-994, 1152)
+const BRAS := Vector2(-936, 1152)
+const POCHE := Vector2(-896, 1152)
 
 var _partie: Node
 var _n := 0
@@ -27,22 +28,22 @@ func verifier(ok: bool, quoi: String) -> void:
 func _process(_delta: float) -> bool:
 	_n += 1
 	if _n == 3:
-		_partie.nouvelle_partie(3)
+		_partie.nouvelle_partie(16)
 	if _n == 8:
 		_partie.hud.fermer_panneau()
 		_partie.monde.suivre(RIVE, true)
 	if _n == 20:
 		var k: Node = _partie.monde
 		var h: Node2D = _partie.humain
-		verifier(k.eau_a(RIVE) == 0 and k.eau_bloque(Vector2(-68, 248)) and k.eau_a(POCHE) == 3,
+		verifier(k.eau_a(RIVE) == 0 and k.eau_bloque(BRAS) and k.eau_a(POCHE) == 3,
 			"une rive, un bras de mer, une poche de rivière")
 		for delta in [0.016, 0.2, 0.5, 1.0]:
 			h.position = RIVE
 			for i in 40:
 				h._marcher(Vector2.RIGHT, delta)
-				if h.position.x > -66.0 and absf(h.position.y - 248.0) < 16.0:
+				if h.position.x > BRAS.x and absf(h.position.y - RIVE.y) < 16.0:
 					break
-			verifier(not (h.position.x > -66.0 and absf(h.position.y - 248.0) < 16.0), "à %.0f images par seconde, on ne saute pas le bras de mer (%s)" % [1.0 / delta, h.position.round()])
+			verifier(not (h.position.x > BRAS.x and absf(h.position.y - RIVE.y) < 16.0), "à %.0f images par seconde, on ne saute pas le bras de mer (%s)" % [1.0 / delta, h.position.round()])
 		# sur la terre ferme, un long pas mène toujours aussi loin
 		h.position = RIVE
 		var avant := h.position

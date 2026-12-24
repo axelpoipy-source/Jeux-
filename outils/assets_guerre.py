@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Voisins, casernes et guerre (demande d'Axel du 24/12, docs/diplomatie.md) : la caserne (murs de briques
-crénelés, porte à deux tours, cour avec râteliers de lances), les blasons des voisins et leurs boucliers
-portés, les visages de l'humeur d'un voisin, et les icônes des gestes.
+crénelés, porte à deux tours, cour avec râteliers de lances) et les boucliers portés par les
+voisins. Les images de leurs fenêtres (blasons, visages, icônes) : outils/assets_voisins.py.
 
-PixelLab étant épuisé, la caserne est dessinée avec le moteur de outils/assets_age_bronze.py ; les icônes,
-avec celui de outils/assets_mises_a_jour.py. À refaire avec PixelLab quand le crédit revient.
+PixelLab étant épuisé, la caserne est dessinée avec le moteur de outils/assets_age_bronze.py. À refaire avec PixelLab quand le crédit revient.
 
 Usage : python3 outils/assets_guerre.py   puis assets_chantiers.py et emprises.py (dans cet ordre).
 """
@@ -14,7 +13,7 @@ import os
 import numpy as np
 
 from assets_age_bronze import AQ, ASSETS, Iso, _porte_gauche, _touffes, briques, planches, terrasse, uni
-from assets_mises_a_jour import P, Toile, icone, sauver
+from assets_mises_a_jour import P, Toile, icone
 
 ECRITS = []
 
@@ -150,7 +149,7 @@ def caserne():
     return AQ.recadrer(brut.image(), 4)
 
 
-# ------------------------------------------------------------------ blasons
+# ------------------------------------------------------------------ boucliers portés
 def figure(t, nom, cx, cy, c, k=1.0):
     p = lambda x, y: (cx + x * k, cy + y * k)
     if nom == "soleil":
@@ -186,24 +185,8 @@ def figure(t, nom, cx, cy, c, k=1.0):
     return ""
 
 
-def blason(i):
-    fond, ombre, nom, c = BLASONS[i]
-
-    def dessin(t):
-        t.ellipse(15.5, 15.5, 13.4, 13.4, "bronze_2")
-        t.ellipse(15.5, 15, 13, 12.8, "bronze_4")
-        t.ellipse(15.5, 15.5, 11, 11, ombre)
-        t.ellipse(15, 14.6, 10.4, 10.2, fond)
-        if figure(t, nom, 15.5, 15.5, c) == "croissant":
-            t.ellipse(15.5, 15.5, 7, 7, c)
-            t.ellipse(18.5, 13.5, 5.8, 5.8, fond)
-        for x, y in ((8, 5), (6, 8), (10, 4)):
-            t.px(x, y, "bronze_5")
-    return dessin
-
-
 def bouclier(i):
-    """Le même, porté au bras : 16 pixels, sa figure réduite à une tache."""
+    """Le bouclier d'un voisin, porté au bras : 16 pixels, sa figure réduite à une tache."""
     fond, ombre, nom, c = BLASONS[i]
 
     def dessin(t):
@@ -218,174 +201,6 @@ def bouclier(i):
     return dessin
 
 
-# ------------------------------------------------------------------ icônes
-def visage(humeur):
-    """Humeur d'un voisin, de 0 (hostile) à 4 (ami)."""
-    peau = ["ocre_rouge_3", "roux_4", "sable_2", "vegetation_4", "vegetation_5"][humeur]
-    ombre = ["ocre_rouge_2", "roux_3", "sable_1", "vegetation_3", "vegetation_4"][humeur]
-
-    def dessin(t):
-        t.ellipse(9.5, 10, 8, 8, ombre)
-        t.ellipse(9, 9.4, 7.4, 7.2, peau)
-        for x in (6, 12):
-            t.rect(x, 7, x + 1, 9, "nuit_1")
-        if humeur == 0:
-            t.ligne((4, 4), (8, 6), "nuit_1")
-            t.ligne((15, 4), (11, 6), "nuit_1")
-        y = [15, 14, 13, 13, 12][humeur]
-        c = [-3, -1.5, 0, 1.6, 3][humeur]
-        for x in range(-4, 5):
-            t.px(int(9.5 + x), int(round(y + c * (1 - (x / 4.0) ** 2))), "nuit_1")
-    return dessin
-
-
-def lame(t, x0, y0, x1, y1):
-    t.membre((x0, y0), (x1, y1), 0.9, 0.9, "terre_3")
-    dx, dy = np.sign(x1 - x0), np.sign(y1 - y0)
-    t.poly([(x1 - dx * 1, y1 - dy * 3), (x1 + dx * 4, y1 + dy * 4), (x1 - dx * 3, y1 - dy * 1)], "bronze_4")
-    t.ligne((x1, y1), (x1 + dx * 3, y1 + dy * 3), "bronze_5")
-
-
-def ic_guerre(t):
-    """Deux lances croisées derrière un bouclier."""
-    lame(t, 5, 28, 24, 6)
-    lame(t, 26, 28, 7, 6)
-    t.ellipse(15.5, 19, 7, 7, "bronze_4")
-    t.ellipse(15.5, 19, 5.4, 5.4, "garance_2")
-    t.ellipse(15.5, 19, 1.8, 1.8, "bronze_5")
-
-
-def ic_attaque(t):
-    """Une troupe en marche : trois lances et trois boucliers, un étendard."""
-    for x, y in ((7, 7), (25, 7), (16, 4)):                     # celui du milieu est devant
-        cx = x - 1
-        t.membre((x + 5, 30), (x + 5, y + 2), 0.6, 0.6, "terre_3")
-        t.poly([(x + 3.6, y + 3), (x + 5, y - 3), (x + 6.4, y + 3)], "bronze_5")
-        t.poly([(cx - 4, y + 10), (cx + 4, y + 10), (cx + 5, 31), (cx - 5, 31)], "lin_2")
-        t.ellipse(cx, y + 7, 3.4, 3.8, "peau_3")
-        t.poly([(cx - 4, y + 7), (cx - 4, y + 4), (cx - 2, y + 2), (cx + 2, y + 2), (cx + 4, y + 4), (cx + 4, y + 7), (cx + 2, y + 5.6), (cx - 2, y + 5.6)], "bronze_4")
-        t.poly([(cx - 3, y + 2), (cx, y), (cx + 3, y + 2)], "garance_2")
-        t.ellipse(cx - 1, y + 17, 4.8, 5, "bronze_3")
-        t.ellipse(cx - 1, y + 17, 3.6, 3.8, "garance_2")
-        t.px(round(cx - 1), y + 17, "bronze_5")
-
-
-def ic_soldat(t):
-    """Un casque et une lance."""
-    t.membre((16, 18), (16, 4), 0.8, 0.8, "terre_3")
-    t.poly([(14, 5), (16, 0), (18, 5)], "bronze_5")
-    t.ellipse(7.5, 10, 5.6, 6, "peau_4")
-    t.poly([(2, 10), (2, 6), (5, 2), (10, 2), (13, 6), (13, 10), (10, 8), (5, 8)], "bronze_4")
-    t.poly([(4, 2), (7, 0), (11, 2), (8, 3)], "garance_2")
-    t.rect(5, 10, 5, 11, "nuit_1")
-    t.rect(9, 10, 9, 11, "nuit_1")
-    t.rect(3, 15, 12, 18, "garance_2")
-
-
-def ic_voisins(t):
-    """Deux toits, deux fumées, un chemin entre eux."""
-    for x, y, m, r in ((1, 4, "terre_4", "terre_2"), (11, 7, "sable_2", "garance_2")):
-        t.rect(x + 1, y + 5, x + 7, y + 10, m)
-        t.poly([(x - 1, y + 5), (x + 4, y), (x + 9, y + 5)], r)
-        t.rect(x + 3, y + 7, x + 5, y + 10, "nuit_1")
-    t.poly([(4, 15), (7, 15), (12, 18), (16, 17), (16, 19), (9, 19)], "sable_3")
-
-
-def main_(t, x, y, sens, manche):
-    t.membre((x, y), (x + sens * 9, y - 3), 3.2, 3.2, manche)
-    t.ellipse(x + sens * 12, y - 4, 4.4, 3.8, "peau_4")
-    t.ellipse(x + sens * 12, y - 5, 3.4, 2.6, "peau_5")
-
-
-def ic_alliance(t):
-    """Deux mains serrées."""
-    main_(t, 2, 21, 1, "garance_2")
-    main_(t, 29, 21, -1, "guede_2")
-    for x in (13, 15, 17):
-        t.ligne((x, 15), (x + 1, 19), "peau_2")
-    for x, y in ((15, 5), (9, 7), (22, 7)):
-        t.ligne((x, y), (x + (x - 15) // 5, y - 3), "bronze_5")
-
-
-def ic_cadeau(t):
-    """Un coffret noué."""
-    t.rect(5, 13, 26, 27, "terre_3")
-    t.rect(5, 13, 26, 15, "terre_4")
-    t.rect(14, 13, 17, 27, "garance_2")
-    t.rect(5, 19, 26, 21, "garance_2")
-    t.ellipse(11, 9, 4, 3, "garance_2")
-    t.ellipse(20, 9, 4, 3, "garance_2")
-    t.ellipse(11, 9, 1.6, 1, "garance_1")
-    t.ellipse(20, 9, 1.6, 1, "garance_1")
-
-
-def ic_commerce(t):
-    """Une balance à deux plateaux."""
-    t.rect(15, 4, 16, 26, "bronze_3")
-    t.rect(10, 26, 21, 28, "bronze_2")
-    t.rect(4, 7, 27, 8, "bronze_4")
-    for x, c in ((6, "sable_3"), (25, "patine_2")):
-        t.ligne((x, 8), (x - 4, 18), "lin_2")
-        t.ligne((x, 8), (x + 4, 18), "lin_2")
-        t.ellipse(x, 17, 3.4, 2.4, c)
-        t.poly([(x - 5, 18), (x + 5, 18), (x + 3, 21), (x - 3, 21)], "bronze_4")
-
-
-def ic_tribut(t):
-    """Une main ouverte où tombent des pièces."""
-    t.poly([(3, 20), (12, 19), (26, 17), (28, 19), (19, 26), (8, 27), (3, 26)], "peau_4")
-    t.poly([(3, 20), (12, 19), (17, 21), (12, 23), (3, 23)], "peau_5")
-    t.rect(0, 19, 4, 28, "garance_2")
-    for x, y in ((14, 14), (19, 9), (12, 6)):
-        t.ellipse(x, y, 3.4, 3, "bronze_3")
-        t.ellipse(x, y - 0.6, 2.6, 2, "bronze_5")
-
-
-def ic_paix(t):
-    """Un rameau d'olivier."""
-    t.membre((5, 27), (25, 5), 0.9, 0.7, "terre_2")
-    for i in range(5):
-        x, y = 8 + i * 4, 23 - i * 4.4
-        t.ellipse(x - 3, y - 2, 3.4, 2, "vegetation_4")
-        t.ellipse(x + 4, y + 2, 3.4, 2, "vegetation_3")
-    t.ellipse(18, 19, 2, 2.4, "vegetation_1")
-
-
-def ic_piller(t):
-    """Un sac de grain qu'on emporte."""
-    lame(t, 27, 29, 21, 5)
-    t.poly([(6, 12), (18, 12), (23, 20), (21, 28), (4, 28), (2, 20)], "sable_2")
-    t.poly([(6, 12), (12, 12), (9, 20), (10, 28), (4, 28), (2, 20)], "sable_3")
-    t.rect(8, 9, 16, 11, "terre_2")
-    t.poly([(7, 4), (12, 7), (17, 4), (16, 9), (8, 9)], "sable_2")
-
-
-def ic_soumettre(t):
-    """Une ville sous un étendard."""
-    t.rect(3, 19, 28, 28, "terre_4")
-    for x in (3, 10, 17, 24):
-        t.rect(x, 16, x + 4, 19, "terre_4")
-    t.rect(13, 22, 18, 28, "nuit_1")
-    t.rect(15, 2, 16, 18, "terre_2")
-    t.poly([(17, 3), (28, 5), (24, 8), (28, 12), (17, 12)], "garance_2")
-    t.ellipse(21, 7.6, 1.6, 1.6, "bronze_5")
-
-
-def ic_milice(t):
-    """Une fourche et un gourdin brandis : le peuple se lève."""
-    t.membre((9, 29), (9, 12), 1, 1, "terre_3")
-    for x in (5, 9, 13):
-        t.rect(x, 3, x + 1, 11, "gris_4")
-    t.rect(5, 11, 14, 12, "gris_4")
-    t.membre((22, 28), (24, 8), 1.4, 3.2, "terre_3")
-    t.ellipse(9, 22, 3.6, 3.2, "peau_4")
-    t.ellipse(22.6, 22, 3.6, 3.2, "peau_3")
-
-
-ICONES = {"guerre": ic_guerre, "attaque": ic_attaque, "alliance": ic_alliance, "cadeau": ic_cadeau, "commerce": ic_commerce,
-          "tribut": ic_tribut, "paix": ic_paix, "piller": ic_piller, "soumettre": ic_soumettre, "milice": ic_milice}
-
-
 def ecrire(img, rel):
     os.makedirs(os.path.dirname(os.path.join(ASSETS, rel)), exist_ok=True)
     img.save(os.path.join(ASSETS, rel))
@@ -396,19 +211,11 @@ def main():
     P.update(json.load(open(AQ.AB.PAL_ANTIQ, encoding="utf-8")) and {
         k: tuple(int(v[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
         for k, v in json.load(open(AQ.AB.PAL_ANTIQ, encoding="utf-8"))["couleurs"].items()})
-    for d in ("ui/voisins", "sprites/guerre"):
-        os.makedirs(os.path.join(ASSETS, d), exist_ok=True)
+    os.makedirs(os.path.join(ASSETS, "sprites/guerre"), exist_ok=True)
     ecrire(caserne(), "sprites/antiquite/caserne.png")
     for i in range(len(BLASONS)):
-        for rel, f, cote in (("ui/voisins/blason_%d.png" % i, blason(i), 32), ("sprites/guerre/bouclier_%d.png" % i, bouclier(i), 16)):
-            icone(rel, f, cote)
-            ECRITS.append(rel)
-    for n in range(5):
-        icone("ui/voisins/humeur_%d.png" % n, visage(n))
-        ECRITS.append("ui/voisins/humeur_%d.png" % n)
-    for nom, f, cote in [(n, f, 32) for n, f in ICONES.items()] + [("soldat", ic_soldat, 20), ("voisins", ic_voisins, 20)]:
-        icone("ui/voisins/%s.png" % nom, f, cote)
-        ECRITS.append("ui/voisins/%s.png" % nom)
+        icone("sprites/guerre/bouclier_%d.png" % i, bouclier(i), 16)
+        ECRITS.append("sprites/guerre/bouclier_%d.png" % i)
     for f in (AQ.PAL_PL, AQ.AB.PAL_ANTIQ):               # déclarées aux palettes de l'âge (tests/test_assets.gd)
         d = json.load(open(f, encoding="utf-8"))
         d["assets"] = sorted(set(d["assets"]) | set(ECRITS))
