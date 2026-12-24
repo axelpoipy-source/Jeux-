@@ -3476,6 +3476,10 @@ func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable
 		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_libre(id)
 		var c := _case_sac(Donnees.dessin_ressource(id), n, Etat.est_en_main(id) and not is_same(source, Etat.reserve), cote, au_toucher.bind(id))
 		c.tooltip_text = "%s · %s" % [Donnees.nom_ressource(id), JaugePoids.en_clair(Etat.poids(id))]
+		# de quoi voir d'un coup d'œil ce qui va se gâter (sac et réserve ; ailleurs, les deux sont mêlés)
+		var lieu := "sac" if is_same(source, Etat.inventaire) else ("reserve" if is_same(source, Etat.reserve) else "")
+		if lieu != "" and Conservation.jours(id) > 0.0 and not Etat.creatif:
+			_temps_restant(c, lieu, id)
 		c.set_meta("ressource", id)
 		grille.add_child(c)
 	var total := maxi(int(reglage.get("cases_min", 18)), ids.size())
@@ -3483,6 +3487,20 @@ func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable
 	for i in total - ids.size():
 		grille.add_child(_case_sac(null, 0, false, cote, Callable()))
 	return grille
+
+
+func _temps_restant(c: Button, lieu: String, id: String) -> void:
+	c.tooltip_text += "\n" + Conservation.phrase(lieu, id)
+	var t := Control.new()
+	t.name = "Fraicheur"
+	t.set_anchors_preset(Control.PRESET_FULL_RECT)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.draw.connect(func(): Conservation.dessiner(t, Rect2(Vector2.ZERO, t.size), lieu, id))
+	c.add_child(t)
+	# la fenêtre reste ouverte pendant que le temps passe
+	var suivre := func(_dj): t.queue_redraw()
+	t.tree_entered.connect(func(): Etat.vivres_vieillis.connect(suivre))
+	t.tree_exited.connect(func(): Etat.vivres_vieillis.disconnect(suivre))
 
 
 ## Réglage d'un bloc de data/inventaire.json, dans sa version agrandie sur écran tactile.

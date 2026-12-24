@@ -63,9 +63,9 @@ TERRAINS = {
     "roche": {"sol": ["pierre_1", "gris_4", "gris_5"], "bord": ["gris_4", "gris_5", "pierre_2"],
               "miettes": ["terre_2", "gris_5", "pierre_1"], "cailloux": ["gris_2", "gris_5", "pierre_2"],
               "touffe": "cailloux", "touffe_tons": ["roche_ombre", "gris_3", "gris_4", "gris_5"]},
-    "neige": {"sol": ["pierre_2", "neige_ombre", "ciel_4"], "bord": ["neige_ombre", "gris_5", "ciel_4"],
+    "neige": {"sol": ["neige_ombre", "neige_2", "neige_1"], "bord": ["neige_ombre", "neige_2", "neige_1"],
               "miettes": ["terre_2", "terre_3", "pierre_1"], "cailloux": ["gris_3", "gris_4", "pierre_1"],
-              "touffe": "congere", "touffe_tons": ["pierre_2", "neige_ombre", "gris_5", "ciel_4"]},
+              "touffe": "congere", "touffe_tons": ["pierre_2", "neige_ombre", "neige_2", "neige_1"]},
 }
 
 

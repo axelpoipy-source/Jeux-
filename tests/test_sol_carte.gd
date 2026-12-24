@@ -44,7 +44,7 @@ func _process(_delta: float) -> bool:
 	var total := 0
 	for t in k._choix_details:
 		total += k._choix_details[t]["choix"].size()
-	verifier(total == attendu and total >= 200, "chaque case de chaque planche de détails compte dans le choix (%d)" % total)
+	verifier(total == attendu and total >= 180, "chaque case de chaque planche de détails compte dans le choix (%d)" % total)
 	# posés autour du départ
 	var nappes_posees := 0
 	for nd in k._nappes:

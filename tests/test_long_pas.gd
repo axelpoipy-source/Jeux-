@@ -34,7 +34,7 @@ func _process(_delta: float) -> bool:
 	if _n == 20:
 		var k: Node = _partie.monde
 		var h: Node2D = _partie.humain
-		verifier(k.eau_a(RIVE) == 0 and k.eau_bloque(Vector2(-72, 248)) and k.eau_a(POCHE) == 3,
+		verifier(k.eau_a(RIVE) == 0 and k.eau_bloque(Vector2(-68, 248)) and k.eau_a(POCHE) == 3,
 			"une rive, un bras de mer, une poche de rivière")
 		for delta in [0.016, 0.2, 0.5, 1.0]:
 			h.position = RIVE

@@ -457,13 +457,6 @@
       "frequence": 0.004,
       "seuil": 0.3
     },
-    {
-      "id": "herbier_eau",
-      "sur": "eau",
-      "tuiles": "tiles/carte/nappes/herbier.png",
-      "frequence": 0.0054,
-      "seuil": 0.35
-    },
     {"id": "frange_seche_herbe", "sur": "herbe", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.011, "climat": {"temperature": [-0.45, -0.2], "seuil": [-0.35, 0.75]}},
     {"id": "frange_froide_herbe", "sur": "herbe", "comme": "toundra", "tuiles": "tiles/carte/nappes/frange_toundra.png", "frequence": 0.016, "climat": {"temperature": [-0.45, -0.31], "seuil": [-0.12, 0.75]}},
     {"id": "frange_seche_foret", "sur": "foret", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.011, "climat": {"temperature": [-0.45, -0.2], "seuil": [-0.35, 0.75]}},
@@ -536,12 +529,6 @@
         "tiles/carte/details/pl_neige.png"
       ],
       "densite": 0.1
-    },
-    "eau": {
-      "planches": [
-        "tiles/carte/details/eau.png"
-      ],
-      "densite": 0.05
     }
   },
   "terrains": [
@@ -560,45 +547,54 @@
     {
       "id": "sable",
       "tuiles": "tiles/carte/sable.png",
+      "tapis_neige": 0.35,
       "vitesse": 0.9
     },
     {
       "id": "rive",
       "tuiles": "tiles/carte/rive.png",
+      "tapis_neige": 0.6,
       "vitesse": 0.85
     },
     {
       "id": "marais",
       "tuiles": "tiles/carte/marais.png",
+      "tapis_neige": 0.75,
       "vitesse": 0.7
     },
     {
       "id": "steppe",
-      "tuiles": "tiles/carte/steppe.png"
+      "tuiles": "tiles/carte/steppe.png",
+      "tapis_neige": 0.9
     },
     {
       "id": "herbe",
-      "tuiles": "tiles/carte/herbe.png"
+      "tuiles": "tiles/carte/herbe.png",
+      "tapis_neige": 1.0
     },
     {
       "id": "foret",
       "tuiles": "tiles/carte/foret.png",
+      "tapis_neige": 0.85,
       "vitesse": 0.95
     },
     {
       "id": "toundra",
       "tuiles": "tiles/carte/toundra.png",
+      "tapis_neige": 0.95,
       "vitesse": 0.9
     },
     {
       "id": "roche",
       "tuiles": "tiles/carte/roche.png",
+      "tapis_neige": 0.6,
       "vitesse": 0.8
     },
     {
       "id": "neige",
       "climat_de": "neiges_eternelles",
       "tuiles": "tiles/carte/neige.png",
+      "tapis_neige": 1.0,
       "vitesse": 0.6
     },
     {
@@ -838,6 +834,15 @@
     "temperature_min": 0.1,
     "exclus": ["sapin", "meleze", "if", "bouleau", "sorbier", "edelweiss", "saxifrage", "bruyere", "airelle", "myrtillier", "dalle_givree", "meleze_dahurie", "epicea_nain", "bouleau_nain", "saule_arctique", "mousse_toundra", "oxyrie", "pavot_arctique", "camarine", "plaquebiere", "linaigrette", "canneberge"]
   },
+  "climat_des_plantes": {
+    "note": "Demande d'Axel (24/12) : jamais de plantes de climats opposés ensemble. Près d'une frontière, une espèce très marquée laisse la place aux autres du même biome : « min » et « max », température (celle qui choisit le biome, sans la perturbation) à partir ou en dessous de laquelle elle pousse. loin_du_depart_cases : elle ne pousse pas non plus autour du point de départ, au climat tempéré. Vaut pour les mondes nés depuis depuis_version.",
+    "depuis_version": 3,
+    "regles": [
+      {"especes": ["baobab", "kigelia", "marula"], "min": 0.27, "loin_du_depart_cases": 48},
+      {"especes": ["cactus_colonne", "figuier_barbarie", "agave", "aloes", "euphorbe", "palmier", "palmier_nain", "dattier", "dragonnier"], "min": 0.36, "loin_du_depart_cases": 48},
+      {"especes": ["bouleau", "saule", "peuplier", "aulne_glutineux", "sapin", "if", "hetre", "houx"], "max": 0.08}
+    ]
+  },
   "vegetation_exclus": {"collines": ["edelweiss", "saxifrage", "herbe_alpine", "dalle_givree", "olivier", "pistachier", "lavande"], "plaine": ["papyrus"]},
   "geologie_carte_note": "Socle rocheux par province de province_cases cases, tiré de la graine selon les poids du biome (par_biome) ; la province du départ prend le socle « depart ». Une roche listée dans une famille de « roches » n'est posée que sur ce socle ; les roches non listées (galets, rochers moussus, blocs erratiques…) vont partout où leur biome le permet. Silex au sol : seulement sur les socles « socles » (rognons de la craie et du calcaire) ou dans les règles de « types_regle » (galets des plages). Voir generateur_carte.socle_a / objets_permis.",
   "geologie_carte": {
@@ -922,6 +927,14 @@
       "acacia": "feuilles_savane", "acacia_epineux": "feuilles_savane", "baobab": "feuilles_savane", "kigelia": "feuilles_savane",
       "marula": "feuilles_savane", "jujubier": "feuilles_savane", "pistachier": "feuilles_savane"
     }
+  },
+  "rivage": {
+    "note": "La rive et l'eau (critique du 24/12 : eau plate, bords en escalier). Le niveau de l'eau est lu sur les bruits qui dessinent mers, rivières et lacs, et la rive passe où il s'annule, entre les sommets de la grille : pente_* disent de combien ces bruits changent en une case. creux_lac : jusqu'où un lac se creuse. Dessin : assets/shaders/eau.gdshader, du bord clair à l'eau sombre (couleurs de la palette).",
+    "pente_mer": 0.03,
+    "pente_riviere": 0.012,
+    "pente_lac": 0.03,
+    "creux_lac": 0.25,
+    "couleurs": {"claire": "eau_2", "moyenne": "eau_1", "sombre": "eau_3", "profonde": "eau_4", "ecume": "neige_1", "mouille": "terre_1"}
   },
   "reflets": {
     "note": "Éclats animés sur l'eau, un tous les n cases d'eau environ.",
@@ -1164,6 +1177,7 @@
       "rayon_px": 70
     }
   },
+  "note_tapis_neige": "tapis_neige : part du sol de ce terrain que couvre la neige de l'hiver (0 à 1) ; une nappe prend celle de son terrain, ou la sienne.",
   "note_variantes": "Terrains « variantes »: \"wang\" : sol PixelLab (outils/pixellab/sols_pixellab.py), 16 tuiles de Wang mêlées selon la graine (part_wang = part des sommets « variés ») pour qu'aucune tuile ne se répète en motif (demande d'Axel du 18/12). Sinon, texture périodique (outils/carte_tuiles.py).",
   "lisere": {
     "note": "Liseré clair autour du personnage dirigé, par-dessus le décor : cache (derrière un feuillage) et nuit (dehors, la nuit) sont ses opacités ; 0 l'éteint.",

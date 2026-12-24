@@ -176,6 +176,7 @@ func _jouer() -> void:
 	p.monde.placer_objet("feu_tribu", p.humain.position + Vector2(0, 30))
 	root.get_node("Etat").signaler("feu_tribu_allume")
 	await _images(20)
+	p.camp.maj_reserve()      # la tribu étale tout de suite sa peau à provisions, pas pendant qu'on vise la même place
 	h.fermer_panneau()
 	await _choisir(nom)
 	verifier(h._panneau == null and not p.placement.is_empty(), "un clic sur la carte ferme la fenêtre et tient le plan")

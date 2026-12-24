@@ -27,6 +27,7 @@ Contexte et conventions pour Claude Code. À lire en entier avant toute modifica
 - `docs/bibliotheque.md` : bibliothèque d'éléments (arbres, rochers, herbes…) où piocher pour peupler les mondes.
 - `docs/gestion-cite.md` : la cité de l'Antiquité, vue d'en haut (dès le bronze), et les trois étapes voulues par Axel.
 - `docs/diplomatie.md` : traiter avec les voisins, casernes, campagnes, attaques de la cité.
+- `docs/caravanes.md` : caravanes de commerce et de guerre d'une ville à l'autre, ponts, brigands.
 - `docs/monde-vivant.md` : tribus voisines, villages, villes, routes et marchands qui grandissent avec les savoirs du joueur.
 
 En cas de contradiction entre le code et ces documents, les documents gagnent ; signaler la contradiction plutôt que de choisir en silence.
@@ -66,6 +67,7 @@ tests/           # scripts de validation du seed et des données
 - Le froid ne touche jamais le désert : `generation.json` « ceinture_froide » (prairie, savane, puis désert autour des montagnes), « montagne_chaude », franges des « nappes ». Une règle qui déplace les biomes augmente `Etat.VERSION_MONDE` et porte « depuis_version » : une partie sauvegardée garde son monde.
 - Plans du décor (Axel, 22/12, « plans ») : pierres derrière les arbres et les buissons, herbes et fleurs libres partout, troncs et gros rochers jamais encastrés. Après un nouveau dessin de décor : `python3 outils/emprises.py`. Vérifier : `tests/test_plans.gd`.
 - Ce qui est bas et posé au sol reste sous les personnages et les bêtes (Axel, 22/12 : « je devrais pouvoir marcher dessus ») ; herbes et éléments hauts passent devant : `generation.json` « a_plat », `tests/test_a_plat.gd`.
+- Eau, neige, plantes (Axel, 24/12) : l'eau est peinte par `eau.gdshader`, jamais par des tuiles, et sa rive est celle de `carte.eau_a` (`generation.json` « rivage ») ; un nouveau terrain déclare « tapis_neige » ; une espèce de climat marqué entre dans « climat_des_plantes ». Toute lumière de feu passe par `Lueur.creer` (`flammes.json` « lueur ») ; un foyer a des flammes au pied arrondi sur un lit de braises, jamais coupées droit (« lit », `outils/assets_feu.py`). Vérifier : `tests/test_paysages.gd`, `tests/capture_paysages.gd`.
 - Sols sans quadrillage : une planche de deux matières contrastées tirée case par case fait un damier ; la recoudre (`outils/pixellab/matiere.py`) et poser la seconde matière en nappe.
 - Un script dans `tests/` valide chaque seed : accessibilité du gué, présence des lieux clés, respect des distances entre lieux clés.
 
@@ -96,6 +98,8 @@ tests/           # scripts de validation du seed et des données
 
 - **Bâtiments à l'échelle** (Axel, 24/12) : personnage = 30 unités ; ce qu'on manie (fours, foyers) à sa vraie taille, porte de maison d'au moins les deux tiers du personnage, monuments plus grands que les maisons. Un dessin trop petit ou trop grand se règle par son facteur dans `outils/echelle/batiments.json` (`outils/echelle_batiments.py`, puis `assets_chantiers.py`, `assets_perils.py`, `emprises.py`), jamais par un `scale` dans le jeu. Un bâtiment n'a pas d'ombre au sol (Axel, 24/12), seulement sa terre tassée. Vérifier : `tests/test_echelle.gd`.
 
+- **La nourriture se dégrade** (Axel, 24/12) selon l'aliment et selon le rangement : durées dans `data/conservation.json` (un nouvel aliment y entre par sa famille ou son id), bâtiments qui gardent mieux par `camp.conserve` (vitesse par ressource, famille ou « tout »), code `scripts/conservation.gd`. L'âge suit les quantités à part (`Etat.garde_sac`, `garde_reserve`, `garde` d'un ballot) : pour déplacer des vivres, passer par `Etat.deposer`, `reprendre`, `ajouter(gain, ages)`, sinon ils redeviennent frais. Vérifier : `tests/test_conservation.gd`, `tests/capture_conservation.gd`.
+
 - **Pont à la mesure de l'eau** (Axel, 24/12) : un bâtiment (`construire_pont`) qui va seul d'une rive à l'autre et coûte tant **par mètre** : le coût de la recette est celui d'un mètre, la longueur suit l'identifiant du chantier (`construire_pont@7`), à lire par `camp.recette(id)`, jamais en comparant l'identifiant brut. Logique et dessin `scripts/pont.gd`, réglages `data/carte/generation.json` « pont », pièces `outils/assets_pont.py`. Demander « l'eau barre-t-elle ? » par `carte.eau_bloque(p) and not carte.sur_pont(p)` ; les routes pavées y passent aussi. C'est la seule construction qui enjambe l'eau. Vérifier : `tests/test_pont.gd`, `tests/capture_pont.gd`.
 
 - **Ville libre** (Axel, 24/12 : « je veux pas que ce soit des villes pré-tracées », « retire les quadrillages ») : la cité ne trace jamais rien seule, aucun cadre ni grille dans la vue du ciel. Le joueur dessine rues et routes du doigt et déplace ses maisons où il veut, jamais l'une sur l'autre. `cite.decouper`, `cite.deplacer`, `scripts/routes_cite.gd`, réglages `data/cite.json` ; tests et captures dessinent leurs rues par `tests/aide_cite.gd`. Vérifier : `tests/test_cite.gd`.
@@ -108,6 +112,7 @@ tests/           # scripts de validation du seed et des données
 
 - **Dangers de la cité** (Axel, 24/12), réglés dans `data/perils.json`, joués par `scripts/perils.gd` : une crue ne vient que d'une eau qui coule (rivière, fleuve ; jamais un lac ni la mer), un incendie reste gérable, un seul danger à la fois, toujours annoncé et toujours avec un geste pour s'en défendre ; une ville n'en meurt jamais d'un coup. Vérifier : `tests/test_perils.gd`, `tests/capture_perils.gd`.
 - **Voisins et guerre** (Axel, 24/12), réglés dans `data/diplomatie.json`, joués par `scripts/diplomatie.gd` et `scripts/troupe.gd` : l'attaque de la cité est un danger comme les autres (`data/perils.json`), à la mesure de la cité, jamais mortelle, jamais en créatif ; les voisins sont ceux de `monde_vivant.gd`, jamais une liste à part. Vérifier : `tests/test_diplomatie.gd`, `tests/capture_diplomatie.gd`.
+- **Caravanes** (Axel, 24/12), réglées dans `data/caravanes.json`, jouées par `scripts/caravanes.gd` : caravanes de commerce, colonnes de guerre et troupes ennemies suivent un chemin au sec (`scripts/itineraire.gd`), il leur faut un pont à **chaque** passage d'eau, gué compris ; tout départ est un envoi de `diplomatie.gd` et tout ce qu'on en voit sort de `scripts/convois.gd`. Un autre moyen que la route (« mer ») s'inscrit dans `caravanes.porteurs`, jamais un système à part. La piste ouverte reste dégagée (`caravanes.reserve`). Vérifier : `tests/test_caravanes.gd`, `tests/capture_caravanes.gd`.
 
 ## 7. Interdits
 
