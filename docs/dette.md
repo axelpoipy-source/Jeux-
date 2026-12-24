@@ -550,3 +550,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Prix, danger et vitesse réglés par calcul, pas par une vraie partie.
 - Un voisin sur une île ou derrière une eau de plus de 30 m reste hors de portée par la terre : ce sera l'affaire des navires.
 - Dans un tournant serré, un char et sa bête se chevauchent un instant.
+
+## Grands biomes (24/12)
+
+- Les pays sont environ trois fois plus longs à traverser (une minute de marche au lieu de vingt secondes), dans les nouvelles parties seulement ; une partie commencée avant garde son monde.
+- Les plantes et les bêtes propres à un seul pays (dattes, renne, canneberge, riz sauvage…) sont donc plus loin du départ. Ce qui fait avancer reste proche : eau, silex, argile, résine, ocre, cuivre, étain, fer.
+- La forêt a pris au marais sa moitié la moins humide : elle restait une bande étroite.
+- Une tanière d'ours peut être à 250 cases du départ (150 avant).

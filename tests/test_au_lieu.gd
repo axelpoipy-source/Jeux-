@@ -55,7 +55,7 @@ func _jouer() -> void:
 	p = load("res://scenes/carte.tscn").instantiate()
 	root.add_child(p)
 	await _images()
-	p.nouvelle_partie(7)
+	p.nouvelle_partie(2)
 	await _images(5)
 	p.hud.fermer_panneau()
 	_donnees()

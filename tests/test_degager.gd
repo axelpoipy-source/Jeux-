@@ -32,7 +32,7 @@ func _initialize() -> void:
 func _process(d: float) -> bool:
 	_n += 1
 	if _n == 3:
-		p.nouvelle_partie(7)
+		p.nouvelle_partie(5)
 	if _n < 14:
 		return false
 	if _n == 14:
