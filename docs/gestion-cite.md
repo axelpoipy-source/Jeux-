@@ -90,7 +90,7 @@ déplace pas ce qui était montré. Un simple toucher pose un seul bâtiment. L'
 son dessin (« boite », `cite.taille_boite`). Réglages « trace » de chaque quartier et « rues » dans `data/cite.json`.
 
 Aucun quadrillage dans la vue du ciel (Axel, 24/12) : ce qui attend ses bâtisseurs, ce qu'on trace et ce qu'on déplace se
-voit en silhouette. « Déplacer » prend une maison, un champ ou un atelier, fini ou non, et le pose où l'on veut, jamais
+voit en silhouette. « Déplacer » prend une maison, un champ ou un atelier, fini ou non, et le pose où l'on veut, jamais Un bâtiment déplacé retient sa place d'origine (« o », « og » du lot) : ramené tout près, il s'y recale et l'accepte toujours, sauf l'eau ou quelqu'un dessus. Pendant le geste, la barre du haut dit ce qui gêne (`data/cite.json` « refus »).
 sur un autre (`cite.deplacer`). Un grand bâtiment fini ne bouge pas (règle du 23/12).
 
 **Route pavée** (Axel, 24/12) : avec les voies pavées, elle se tire d'un point à un autre (`scripts/routes_cite.gd`,
