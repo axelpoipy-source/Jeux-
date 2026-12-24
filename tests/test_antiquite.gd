@@ -399,12 +399,16 @@ func _process(_delta: float) -> bool:
 	etat.signaler("cereales_cultivees")
 	verifier(tech.idee("charrue_lourde"), "la récolte éclaire la charrue lourde")
 	etat.ajouter(donnees.technologies_par_id["charrue_lourde"]["apprentissage"].get("cout", {}))
+	var avant_charrue: Dictionary = _partie.hud._habillage()
 	verifier(tech.commencer("charrue_lourde"), "la charrue lourde s'apprend (le moulin à eau est maîtrisé)")
 	verifier(donnees.technologies_par_id["charrue_lourde"]["age"] == "ages_intermediaires", "la charrue lourde ouvre l'onglet des âges intermédiaires")
 	etat.ajouter({"fer": 2, "bois": 2})
 	_partie.faire_au_lieu(bf, "forger_soc")
 	verifier(etat.quantite("soc") == 1, "forger un soc de charrue")
 	_maitriser(tech, "charrue_lourde")
+	verifier(not str(avant_charrue.get("fenetre_panneau", "")).begins_with("ui/medieval/")
+		and str(_partie.hud._habillage().get("fenetre_panneau", "")).begins_with("ui/medieval/"),
+		"la charrue lourde habille l'interface en Moyen Âge, sans attendre l'imprimerie (%s puis %s)" % [avant_charrue.get("fenetre_panneau", ""), _partie.hud._habillage().get("fenetre_panneau", "")])
 	var champ2: Node = _poste("champ", depart + Vector2(150, 80))
 	var ble0: int = etat.quantite("ble_amidonnier")
 	if champ2.def["camp"].has("saisons"):
@@ -491,7 +495,7 @@ func _process(_delta: float) -> bool:
 	var images_manquantes: Array = []
 	for a in donnees.ages:
 		for e in a.get("etapes", []):
-			var txt := JSON.stringify(e["interface"])
+			var txt := JSON.stringify(e.get("interface", {}))
 			for m in RegEx.create_from_string("\"(ui/[^\"]+\\.png)\"").search_all(txt):
 				if not FileAccess.file_exists("res://assets/" + m.get_string(1)):
 					images_manquantes.append(m.get_string(1))

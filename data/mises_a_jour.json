@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-24c",
+      "date": "24 décembre, nuit (3)",
+      "notes": [
+        {
+          "icone": "ui/icone_fabriquer.png",
+          "texte": "Le Moyen Âge a son décor de chêne et d'enluminures dès la charrue lourde."
+        },
+        {
+          "icone": "ui/ressources/brique.png",
+          "texte": "Les villages voisins se bâtissent en briques : plus de huttes à côté des thermes."
+        },
+        {
+          "icone": "ui/ressources/fer.png",
+          "texte": "La flamme du haut fourneau sort enfin de sa cheminée."
+        }
+      ]
+    },
+    {
       "id": "2026-12-24b",
       "date": "24 décembre, nuit (2)",
       "notes": [
