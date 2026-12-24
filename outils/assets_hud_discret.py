@@ -66,15 +66,20 @@ def pastille_grande(presse=False):
 
 
 def pastille(presse=False):
-    """Disque de cuir sombre cerclé d'une cordelette perlée : 28 pixels fins (14 unités)."""
+    """Disque de cuir sombre cerclé d'os clair : 28 pixels fins (14 unités). Le cercle clair le détache
+    des feuillages sombres sur ordinateur (Axel, 24/12) ; la taille n'a pas changé."""
     t = Toile(P, 28, 28)
     c = 13.5
-    t.ellipse(c, c, 13, 13, "terre_1")
-    t.ellipse(c, c, 11.5, 11.5, "terre_2" if presse else "nuit_2")
-    t.ellipse(c - 1, c - 1, 9.5, 9.5, "terre_2" if presse else "terre_1")
-    for k in range(16):
-        a = k / 16 * 2 * math.pi
-        t.px(c + 12.2 * math.cos(a), c + 12.2 * math.sin(a), "sable_2" if k % 2 == 0 else "terre_3")
+    t.ellipse(c, c, 13, 13, "sable_2")                       # cercle d'os, éclairé d'en haut à gauche
+    for y in range(28):
+        for x in range(28):
+            if 11 <= math.hypot(x - c, y - c) <= 13 and x + y < 24:
+                t.px(x, y, "ciel_4" if presse else "sable_3")
+    t.ellipse(c, c, 11, 11, "terre_2" if presse else "nuit_2")
+    t.ellipse(c - 0.5, c - 0.5, 9.8, 9.8, "terre_2" if presse else "terre_1")
+    for k in range(8):                                        # huit entailles : le cercle est sculpté
+        a = (k + 0.5) / 8 * 2 * math.pi
+        t.px(c + 12.2 * math.cos(a), c + 12.2 * math.sin(a), "terre_3")
     _sauver(t, "ui/barre/pastille%s.png" % ("_presse" if presse else ""))
 
 

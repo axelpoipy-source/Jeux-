@@ -3603,8 +3603,9 @@ func ajouter_icone_lieu(parent: Control, r: Dictionary) -> void:
 
 
 ## Première image d'un objet du monde, réduite à une icône (taille en unités d'interface).
-func _icone_objet(id: String, taille := 12) -> Texture2D:
-	var cle := id if taille == 12 else "%s@%d" % [id, taille]
+## taille : hauteur au plus, en unités ; large : largeur au plus, si elle diffère.
+func _icone_objet(id: String, taille := 12, large := 0) -> Texture2D:
+	var cle := id if taille == 12 else "%s@%d,%d" % [id, taille, large]
 	if _icones_objets.has(cle):
 		return _icones_objets[cle]
 	var sp: Dictionary = Donnees.objets.get(id, {}).get("sprite", {})
@@ -3617,8 +3618,7 @@ func _icone_objet(id: String, taille := 12) -> Texture2D:
 	var util := img.get_used_rect()
 	if util.size.x > 0 and util.size.y > 0:
 		img = img.get_region(util)
-	var cible := taille * e
-	var f := int(ceil(max(img.get_width(), img.get_height()) / float(cible)))
+	var f := ceili(maxf(img.get_width() / float((large if large > 0 else taille) * e), img.get_height() / float(taille * e)))
 	if f > 1:
 		img.resize(max(1, img.get_width() / f), max(1, img.get_height() / f), Image.INTERPOLATE_NEAREST)
 	var t := ImageTexture.create_from_image(img)
@@ -3702,7 +3702,7 @@ func _remplir_camp(boite: Control) -> void:
 	_avis_camp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_avis_camp.visible = false
 	var grille := GridContainer.new()
-	grille.columns = 5
+	grille.columns = 4
 	grille.add_theme_constant_override("h_separation", 4)
 	grille.add_theme_constant_override("v_separation", 4)
 	boite.add_child(grille)
@@ -3719,7 +3719,7 @@ func _remplir_camp(boite: Control) -> void:
 			else:
 				outils.commencer())
 		retirer.name = "Deconstruire"
-		retirer.custom_minimum_size = Vector2(58, 50)
+		retirer.custom_minimum_size = Vector2(76, 66)
 	for r in liste:
 		grille.add_child(_carte_batiment(r))
 		# sans feu de la tribu, presque rien ne se bâtit : on le dit avant même qu'on essaie
@@ -3831,9 +3831,14 @@ func _carte_meuble(r: Dictionary, refus: String, risque := false) -> Button:
 		fermer_panneau()
 		partie.commencer_meuble(r))
 	var col := _colonne_meuble(carte)
-	var img := _image_meuble(col, str(r["place_objet"]), int(mots["image_px"]))
+	var fond := _vignette(col)
+	var centre := CenterContainer.new()
+	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fond.add_child(centre)
+	_image_meuble(centre, str(r["place_objet"]), int(mots["image_px"]))
 	if refus != "":
-		img.modulate = Color(1, 1, 1, 0.4)
+		_signe_empeche(fond)
 	if risque:
 		var feu := TextureRect.new()
 		feu.name = "Risque"
@@ -3945,6 +3950,29 @@ func _tete_logement(tete: Control) -> void:
 			"La réserve du camp", _encre("ciel_4"), 52.0))
 
 
+## Fond clair d'un bâtiment ou d'un meuble dans sa fenêtre (Axel, 24/12) : peau, lin, marbre ou parchemin
+## selon l'habillage de l'âge (« fenetre_vignette », outils/assets_vignettes.py).
+func _vignette(parent: Control) -> TextureRect:
+	var fond := TextureRect.new()
+	fond.name = "Vignette"
+	fond.texture = Donnees.texture(str(_habillage().get("fenetre_vignette", "ui/vignette_peau.png")))
+	fond.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	fond.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(fond)
+	return fond
+
+
+## Ce qui n'est pas encore possible garde son dessin entier et porte ce signe ; le toucher dit pourquoi.
+func _signe_empeche(fond: Control) -> void:
+	var s := TextureRect.new()
+	s.name = "Empeche"
+	s.texture = Donnees.texture("ui/empeche.png")
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.position = Vector2(3, fond.get_combined_minimum_size().y - s.texture.get_size().y - 3)
+	fond.add_child(s)
+
+
 ## Une carte du menu Bâtiments : le dessin du bâtiment et son coût en icônes (vert si le sac a
 ## déjà tout, sinon pâle : le plan se pose quand même, on y apportera les ressources ensuite).
 ## Toucher la carte : on choisit où poser le plan fantôme.
@@ -3954,7 +3982,7 @@ func _carte_batiment(r: Dictionary) -> Button:
 		var v: Dictionary = camp.verifier(r)
 		var carte := Button.new()
 		carte.focus_mode = Control.FOCUS_NONE
-		carte.custom_minimum_size = Vector2(58, 50)
+		carte.custom_minimum_size = Vector2(76, 66)
 		carte.tooltip_text = "%s\n%s" % [r.get("nom", ""), v["raison"]] if not v["ok"] else str(r.get("nom", ""))
 		carte.pressed.connect(func():
 			# refusé : la fenêtre reste ouverte et dit pourquoi (elle se fermait sans rien poser)
@@ -3965,39 +3993,39 @@ func _carte_batiment(r: Dictionary) -> Button:
 			fermer_panneau()
 			partie.commencer_placement(r))
 		var col := VBoxContainer.new()
-		col.alignment = BoxContainer.ALIGNMENT_CENTER
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.set_anchors_preset(Control.PRESET_FULL_RECT)
+		col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		col.offset_top = 2
 		col.add_theme_constant_override("separation", 1)
 		carte.add_child(col)
+		var fond := _vignette(col)
 		var img := TextureRect.new()
-		img.texture = _icone_objet(r["place_objet"], 28)
+		img.texture = _icone_objet(r["place_objet"], 44, 60)
 		img.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-		img.custom_minimum_size = Vector2(56, 30)
+		img.set_anchors_preset(Control.PRESET_FULL_RECT)
 		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_child(img)
-		# deux ressources par ligne : à trois, le dernier nombre débordait du cadre (critique du 23/12)
+		fond.add_child(img)
+		# trois ressources par ligne au plus : à quatre, le dernier nombre déborderait du cadre
 		var prix: Dictionary = r.get("cout", {})
 		var teinte := "ciel_4" if Etat.possede(prix) else "sable_2"
 		var ids: Array = prix.keys()
-		for k in range(0, ids.size(), 2):
+		for k in range(0, ids.size(), 3):
 			var part := {}
-			for id in ids.slice(k, k + 2):
+			for id in ids.slice(k, k + 3):
 				part[id] = prix[id]
 			var cout := _rangee_ressources(col, part, teinte)
 			cout.alignment = BoxContainer.ALIGNMENT_CENTER
 			cout.add_theme_constant_override("separation", 2)
 			cout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		carte.custom_minimum_size.y += 13.0 * maxf(0.0, ceilf(ids.size() / 2.0) - 1.0)
+		carte.custom_minimum_size.y += 13.0 * maxf(0.0, ceilf(ids.size() / 3.0) - 1.0)
 		if r.has("remplace"):
 			var fl := TextureRect.new()
 			fl.texture = _icone_objet(r["remplace"], 10)
-			fl.position = Vector2(2, 2)
+			fl.position = Vector2(6, 6)
 			fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			fl.modulate.a = 0.8
 			carte.add_child(fl)
 		if not v["ok"]:
-			img.modulate = Color(1, 1, 1, 0.45)
+			_signe_empeche(fond)
 		# à quoi il sert, en image, dans le coin ; le toucher ouvre sa page du livre
 		var usage := Repertoire.icone_usage(str(r["place_objet"]))
 		if usage != "":
@@ -4010,7 +4038,13 @@ func _carte_batiment(r: Dictionary) -> Button:
 			u.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			u.focus_mode = Control.FOCUS_NONE
 			u.size = Vector2(18, 18)
-			u.position = Vector2(39, 1)
+			u.position = Vector2(55, 3)
+			var cuir := TextureRect.new()       # une pastille de cuir : le signe se lit aussi sur le fond clair
+			cuir.texture = Donnees.texture("ui/barre/pastille.png")
+			cuir.position = Vector2(2, 2)
+			cuir.show_behind_parent = true
+			cuir.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			u.add_child(cuir)
 			u.tooltip_text = "À quoi ça sert"
 			u.pressed.connect(func(): ouvrir_batiment(str(r["id"])))
 			carte.add_child(u)
