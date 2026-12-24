@@ -1247,6 +1247,7 @@
       "plan": "jeu",
       "categorie": "camp",
       "fenetre": "port",
+      "ombre_pied": [[-38, 0], [60, -39], [25, -93], [-73, -54]],
       "sprite": {
         "feuille": "sprites/marine/port.png",
         "cadre": [
