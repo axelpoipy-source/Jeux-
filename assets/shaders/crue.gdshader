@@ -65,6 +65,11 @@ float crue_a(vec2 p, vec3 c, float t) {
 	return eau * marge_a(p) - rive + sin(t * 1.7 + p.x * 0.11 + p.y * 0.07) * 1.6;      // le bord bat
 }
 
+// Hauteur des vagues, dans le sens du courant (x) et en travers (y).
+float houle(vec2 q) {
+	return bruit(vec2(q.x / 30.0, q.y / 8.0 + 11.0)) * 0.6 + bruit(vec2(q.x / 12.0 + 7.0, q.y / 3.6)) * 0.4;
+}
+
 void vertex() {
 	lieu = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	force = COLOR.a;
@@ -76,7 +81,7 @@ void vertex() {
 		vec3 c = lire(pied);
 		bool sec = digue_n >= 1.0 && min(c.r - digue_l, autour - c.g) > 0.0;
 		// l'eau monte vite derrière son front, puis reste haute
-		fond = sec ? 0.0 : creux * smoothstep(0.0, 34.0, eau * marge_a(pied) - c.r);
+		fond = sec ? 0.0 : creux * smoothstep(-6.0, 14.0, eau * marge_a(pied) - c.r);
 	}
 }
 
@@ -91,9 +96,9 @@ void fragment() {
 	float garde = garde_a(p, c);
 	float mur = 5.0 * digue_n * (1.0 - smoothstep(etendue_max - 14.0, etendue_max, c.r)) * (1.0 - lac);
 	COLOR = vec4(0.0);
-	float profond = crue_a(p, c, TIME);
-	bool inonde = profond > 0.0 && c.r > 5.0;
-	if (mur > 0.2 && garde > -mur && garde < mur && c.r > 7.0) {
+	float profond = c.r > eau + 40.0 ? -99.0 : crue_a(p, c, TIME);      // loin au sec, rien à calculer
+	bool inonde = couche == 1 || couche == 2 || (profond > 0.0 && c.r > 5.0);      // un pied noyé l'est sur toute sa largeur
+	if (couche == 0 && mur > 0.2 && garde > -mur && garde < mur && c.r > 7.0) {
 		// la digue : le contour de ce qu'elle garde
 		float g = grain(p * 2.0);
 		vec3 t = garde > mur * 0.1 ? talus.rgb : talus_clair.rgb;
@@ -107,22 +112,24 @@ void fragment() {
 			vec2 q = p - zone.xy;
 			float a = dot(q, courant) - TIME * vitesse;
 			float b = dot(q, vec2(-courant.y, courant.x)) + sin(TIME * 0.9 + dot(q, courant) * 0.03) * 3.0;
-			float n = bruit(vec2(a / 19.0, b / 6.0)) * 0.6 + bruit(vec2(a / 8.0 + 7.0, b / 2.6)) * 0.4;
-			float fil = bruit(vec2(a / 30.0 + 3.0, b / 1.7));
-			float vague = bruit(vec2(a / 7.0, b / 15.0 + 11.0));
-			vec3 e = mix(eau_sombre.rgb, boue.rgb, 0.74) * 0.9;
-			if (n > 0.62) { e = mix(eau_claire.rgb, boue.rgb, 0.8); }
-			if (n < 0.34) { e = mix(eau_sombre.rgb, boue.rgb, 0.68) * 0.74; }
-			if (vague > 0.5 && vague < 0.6) { e *= 0.82; }          // le creux devant la vague
-			if (fil > 0.9 || (vague > 0.6 && vague < 0.65 && n > 0.4)) { e = mix(ecume.rgb, eau_claire.rgb, 0.25); }
+			// la houle : éclairée sur sa pente, sombre dans son creux
+			float h = houle(vec2(a, b));
+			float pente = h - houle(vec2(a - 1.5, b - 1.5));
+			float fil = bruit(vec2(a / 34.0 + 3.0, b / 2.2));
+			vec3 e = mix(eau_sombre.rgb, boue.rgb, 0.62) * 1.12;
+			if (pente > 0.06) { e = mix(eau_claire.rgb, boue.rgb, 0.62) * 1.12; }
+			if (pente < -0.06) { e = mix(eau_sombre.rgb, boue.rgb, 0.56) * 0.96; }
+			if (pente < -0.15) { e = mix(eau_sombre.rgb, boue.rgb, 0.5) * 0.8; }
+			if (pente > 0.16 && h > 0.6 && grain(floor(vec2(a / 2.0, b))) > 0.25) { e = ecume.rgb; }
+			else if (fil > 0.88) { e = mix(ecume.rgb, boue.rgb, 0.5) * 1.05; }
 			float o = inonde ? 0.97 : 0.9 * lit;
-			if (lac > 0.3) { o *= mix(1.0, smoothstep(0.0, 60.0, profond) * 0.8, lac); }
-			else if (inonde && c.r > 9.0) {
+			if (lac > 0.3) { o *= mix(1.0, smoothstep(0.0, 26.0, profond) * 0.94, lac); }
+			else if (couche == 0 && c.r > 9.0) {
 				if (profond < 3.0) { e = ecume.rgb; }
 				else if (profond < 5.5 && grain(floor(p) + floor(TIME * 6.0)) > 0.4) { e = mix(eau_claire.rgb, ecume.rgb, 0.6); }
 			}
 			COLOR = vec4(e, o * force);
-		} else if (couche == 0 && c.r > 5.0 && lac < 0.3) {
+		} else if (couche == 0 && c.r > 5.0 && lac < 0.3 && profond > -30.0) {
 			// le front d'eau vu de face : un rempart sombre sous sa crête, et son ombre sur le sol
 			float h = rempart * smoothstep(8.0, 60.0, eau);
 			bool dessous = false;

@@ -37,7 +37,7 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 ## Où c'est écrit
 
 - `scripts/diplomatie.gd` : relations, envois, campagnes, attaques (état `Etat.cite["diplomatie"]`).
-- `scripts/troupe.gd` : les soldats qu'on voit ; `scripts/fenetre_voisins.gd` : les fenêtres.
+- `scripts/troupe.gd` : les soldats qu'on voit ; `scripts/melee.gd` : leurs duels, où chaque paire joue la même passe d'armes (réglages « melee » de `data/diplomatie.json`) ; `scripts/fenetre_voisins.gd` : les fenêtres.
 - `outils/assets_guerre.py` : caserne et boucliers portés.
 - `outils/assets_voisins.py` (atelier `outils/icones_fines.py`) : tout l'intérieur des fenêtres des voisins et des caravanes, blasons, visages, icônes, socles, jauge. Le décor peint en tête de page vient de la cinématique (`data/diplomatie.json` « tableaux »).
 - Vérifier : `tests/test_diplomatie.gd`, `tests/capture_diplomatie.gd`.

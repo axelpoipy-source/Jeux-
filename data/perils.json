@@ -22,8 +22,8 @@
       "aide": "L'eau couvre ce qui est bâti au bord de la rivière. Elle gâte des vivres et peut emporter le torchis ; la brique tient bon.",
       "note": "eaux : codes de carte.eau_a (3 rivière, 4 grand fleuve). portee_u : au-delà, un bâtiment ne craint rien. etendue_u : jusqu'où l'eau s'étend, tirée à chaque crue. lots_min : pas de crue pour moins de bâtiments menacés.",
       "eaux": [3, 4],
-      "portee_u": 96,
-      "etendue_u": [64, 104],
+      "portee_u": 140,
+      "etendue_u": [112, 150],
       "lots_min": 2,
       "temps": {"note": "le ciel d'une crue : l'orage éclate à l'annonce et tient jusqu'au plus haut, puis il pleut encore.", "monte": "orage", "baisse": "pluie", "fondu_s": 8},
       "annonce_s": 60,
@@ -54,7 +54,8 @@
         "courant_u_s": 40,
         "rempart_u": 7,
         "epaves": ["tronc_couche_1", "branches_tombees_1", "tronc_couche_2", "branches_tombees_2"],
-        "epaves_max": 18,
+        "epaves_max": 26,
+        "epaves_autour_u": [560, 360],
         "epave_hors_de_l_eau": 0.62,
         "couleurs": {"boue": "sable_1", "eau_claire": "eau_2", "eau_sombre": "eau_1", "sombre": "terre_1", "ecume": "sable_3", "talus": "terre_2", "talus_clair": "terre_3"}
       }

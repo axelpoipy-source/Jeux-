@@ -205,6 +205,21 @@ func _filmer(perils: Node) -> void:
 func _filmer_la_crue(perils: Node) -> void:
 	_partie.hud._couper_alerte()
 	_partie.hud._alertes.clear()
+	_partie.hud.visible = false
+	# la maison menacée qui a le plus de voisines menacées
+	var ps: Array = perils.actif()["menaces"].map(func(k): return perils.cite._pos(perils._lot(int(k))))
+	var note := func(p: Vector2) -> int: return ps.filter(func(q): return q.distance_to(p) < 130.0).size()
+	ps.sort_custom(func(a, b): return note.call(a) > note.call(b))
+	aller(ps[0])
+	var jour := float(root.get_node("Etat")._tribu()["duree_jour_s"])
+	root.get_node("Etat").temps_jeu += fposmod(0.3 - root.get_node("Etat").heure(), 1.0) * jour      # en plein jour
+	if "apercu" in OS.get_cmdline_user_args():
+		for i in 2:
+			secondes([44, 50][i])
+			await images(60)
+			await prendre("apercu_%d" % i)
+		return
+	await images(40)
 	for n in 600:                              # 6 s d'orage, puis la montée en accéléré
 		perils.compter(PAS / 30.0 * (1.0 if n < 150 else 5.0))
 		await RenderingServer.frame_post_draw

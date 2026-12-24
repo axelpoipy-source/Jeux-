@@ -295,17 +295,25 @@ func _crue(cite: Node, perils: Node) -> void:
 	for i in 58:
 		perils.compter(PAS)
 	verifier(a["noyes"].is_empty(), "une minute pour se préparer")
+	verifier(_etat.meteo()["id"] == "orage", "l'orage éclate avec l'annonce de la crue")
 	for i in 90:
 		perils.compter(PAS)
 	verifier(a["noyes"].size() >= 1 and perils.niveau() == 1.0, "puis l'eau entre dans %d bâtiments" % a["noyes"].size())
-	verifier(cite.lots().filter(func(l): return perils.noye(int(l["k"]))).all(func(l): return perils.cote(l) < 116.0), "seulement ceux du bord")
+	verifier(cite.lots().filter(func(l): return perils.noye(int(l["k"]))).all(func(l): return perils.cote(l) < float(perils.decl("crue")["etendue_u"][1]) + 12.0), "seulement ceux du bord")
 	for i in 240:                         # l'image de l'eau se calcule par petites parts
 		await process_frame
 		if perils.crue.visible:
 			break
 	verifier(perils.crue.visible, "l'eau se voit")
+	var noyee: Dictionary = perils._lot(int(a["noyes"][0]))
+	for i in 200:
+		if perils.crue.hauteur(cite._pos(noyee)) > 15.0:
+			break
+		await process_frame
+	verifier(perils.crue.hauteur(cite._pos(noyee)) > 15.0, "l'eau monte à mi-mur (%.0f)" % perils.crue.hauteur(cite._pos(noyee)))
 	var champs_noyes: Array = a["noyes"].filter(func(k): return perils._lot(int(k))["t"] == "champs")
 	_jusqu_au_bout(perils)
+	verifier(_etat._ciel_de_crue().is_empty(), "le ciel reprend son cours ensuite")
 	verifier(int(a["emporte"]) <= 3, "elle emporte au plus 3 maisons (%d)" % int(a["emporte"]))
 	if not champs_noyes.is_empty():
 		verifier(perils.effet("recolte") > 1.0, "le limon rend les champs plus fertiles")

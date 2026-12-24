@@ -10,7 +10,7 @@ var _trempe: ShaderMaterial = null    # le bas d'un arbre, d'un rocher ou d'un m
 var _reflet: ShaderMaterial = null
 var _sillage: ShaderMaterial = null
 var _courant := Vector2.DOWN           # vers où court la rivière près de la cité
-var _epaves: Array = []                # [dessin, avance, travers] : troncs et branches emportés
+var _epaves: Array = []                # [dessin, place de départ] : troncs et branches emportés
 var _temps := 0.0
 var _noyes: Array = []                # [ce qui a le pied dans l'eau, ses deux dessins]
 var _attente := 0.0
@@ -268,11 +268,13 @@ func _charrier(delta: float) -> void:
 			var s := Epave.new()
 			s.preparer(t, float(d["epave_hors_de_l_eau"]), rng.randf() < 0.5)
 			perils.cite.carte.objets.add_child(s)
-			_epaves.append([s, rng.randf() * 4000.0, rng.randf_range(-0.5, 0.5)])
-	var long := _zone.size.length()
+			_epaves.append([s, Vector2(rng.randf(), rng.randf())])
+	# ils filent autour de ce qu'on regarde, et reviennent par l'autre bord, hors de la vue
+	var autour := Vector2(d["epaves_autour_u"][0], d["epaves_autour_u"][1])
+	var coin: Vector2 = perils.cite.carte.regard - autour
 	for x in _epaves:
-		var p: Vector2 = _zone.get_center() + _courant * (fposmod(float(x[1]) + _temps * float(d["courant_u_s"]), long) - long / 2.0) + _courant.orthogonal() * float(x[2]) * long * 0.6
-		x[0].position = p + Vector2(0, roundf(sin(_temps * 3.0 + float(x[1])) * 2.0) / 2.0)
+		var p: Vector2 = coin + (x[1] * autour * 2.0 + _courant * _temps * float(d["courant_u_s"]) - coin).posmodv(autour * 2.0)
+		x[0].position = p + Vector2(0, roundf(sin(_temps * 3.0 + p.x * 0.05) * 2.0) / 2.0)
 		x[0].visible = hauteur(p) > 9.0
 
 
@@ -304,7 +306,7 @@ func hauteur(p: Vector2) -> float:
 		return 0.0
 	var c := _image.get_pixelv(Vector2i(((p - _zone.position) / float(perils.decl("crue")["dessin"]["pas_u"])).round()).clamp(Vector2i.ZERO, _image.get_size() - Vector2i.ONE))
 	var b := (p - _zone.position).min(_zone.end - p)
-	return float(perils.decl("crue")["dessin"]["mur_u"]) * smoothstep(0.0, 34.0, _eau * smoothstep(20.0, 150.0, minf(b.x, b.y)) - c.r8)
+	return float(perils.decl("crue")["dessin"]["mur_u"]) * smoothstep(-6.0, 14.0, _eau * smoothstep(20.0, 150.0, minf(b.x, b.y)) - c.r8)
 
 
 ## L'eau de la crue couvre-t-elle ce point (pour ceux qui y pataugent, scripts/dans_l_eau.gd) ?
