@@ -168,7 +168,7 @@ func _finir_travail() -> void:
 ## de l'habitant n'a pas les attitudes.
 func _preparer_outil() -> String:
 	var mvt := Outillage.mouvement(str(_ouv.get("geste", "abattre")), outil)
-	_suivi = Outillage.preparer(sprite, str(def["sprite"]["feuille"]), mvt, "") if mvt != "" else []
+	_suivi = Outillage.preparer(sprite, feuille_portee, mvt, "") if mvt != "" else []
 	if _suivi.is_empty():
 		return ""
 	if _main == null:

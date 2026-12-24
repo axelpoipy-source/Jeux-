@@ -50,7 +50,7 @@ func commencer(corps: Node2D, lit: Node2D, reglage: Dictionary, duree: float) ->
 func rhabiller() -> void:
 	var sp: AnimatedSprite2D = _corps.sprite
 	_offset_debout = sp.offset
-	var src: Array = Donnees.sommeil.get("gens", {}).get(_corps.feuille(), [])
+	var src: Array = TenuesEpoque.dormeur(_corps.feuille())
 	if src.is_empty():
 		return
 	var feuilles := _conf("feuilles")
