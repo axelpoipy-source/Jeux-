@@ -82,7 +82,9 @@ L'étain réel est rare et lointain ; le jeu le fait chercher dans les graviers 
   cassitérites ; 2 cuirs + 2 viandes séchées → 2 cassitérites ; 4 viandes séchées → 1 cuivre.
 - **Prix au poids** (Axel, 23/12 : « Au début la monnaie sera de l'or de l'argent et du bronze », « Les prix seront
   fixés en poids ») : `data/commerce.json` donne la valeur de chaque chose en grammes d'argent (10 g d'or = 100 g
-  d'argent = 5 kg de bronze) et les offres des marchands. La fenêtre montre ces métaux en grammes ou en kilos. Au
+  d'argent = 5 kg de bronze) et les offres des marchands. La fenêtre montre ces métaux en grammes ou en kilos :
+  on y choisit une marchandise, puis chaque prix dit ce qu'on donne, ce qu'on en a et ce qu'on reçoit
+  (`scripts/fenetre_echange.gd`, Axel, 24/12 ; un prix battu par un autre est caché). Au
   bronze on paie en métal pesé ; les pièces viennent avec la monnaie. L'or et l'argent ne sont pas marqués sur la
   carte (rareté voulue par Axel) ; les marchands en vendent, au double de leur valeur, et ce troc fait découvrir
   l'orfèvrerie et la coupellation. Vérifier : `tests/test_commerce.gd`.

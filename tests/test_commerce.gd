@@ -70,6 +70,19 @@ func _process(_delta: float) -> bool:
 	for id in ["pepite_or", "argent", "bronze", "pieces"]:
 		verifier(id in c["reserves_au_joueur"], "%s : dépensé par le joueur seulement" % id)
 
+	# la fenêtre range les offres par marchandise : rien de vendu ne disparaît, un prix battu ne s'affiche plus
+	var fen := load("res://scripts/fenetre_echange.gd")
+	for nom in c["etals"]:
+		var toutes: Array = c["etals"][nom]
+		var montrees: Array = fen.sans_les_moins_bonnes(toutes)
+		verifier(fen.en_vente(toutes).all(func(id): return id in fen.en_vente(montrees)), "%s : chaque marchandise garde un prix (%d offres sur %d)" % [nom, montrees.size(), toutes.size()])
+	var deux_peaux := {"entree": {"peau": 2}, "sortie": {"cassiterite": 2}}
+	var trois_peaux := {"entree": {"peau": 3, "pot": 1}, "sortie": {"cassiterite": 2}}
+	verifier(fen.sans_les_moins_bonnes([trois_peaux, deux_peaux]) == [deux_peaux], "un prix plus cher pour la même chose est caché")
+	verifier(fen.sans_les_moins_bonnes([deux_peaux, deux_peaux.duplicate(true)]).size() == 2, "deux prix égaux ne se cachent pas l'un l'autre")
+	for id in ["caravane_marchande_1", "caravane_de_passage_1", "marchand_convoi", "voisin_marchand"]:
+		verifier(d.objets[id]["nom"] == "marchand", "%s s'appelle « marchand » tout court (Axel, 24/12)" % id)
+
 	print("RÉSULTAT : %d échec(s)" % _erreurs)
 	quit(1 if _erreurs > 0 else 0)
 	return true

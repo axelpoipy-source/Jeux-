@@ -944,7 +944,7 @@
     {
       "id": "voisin_marchand",
       "comme": "marchand_convoi",
-      "nom": "marchand en route",
+      "nom": "marchand",
       "sans": [
         "visible_si"
       ],

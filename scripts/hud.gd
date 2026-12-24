@@ -1294,7 +1294,7 @@ func _maj_stock() -> void:
 ## Rangée visuelle de ressources : icône + nombre pour chacune (le nom en infobulle).
 ## Sert au stock, aux coûts de recherche et aux recettes : le moins de texte possible à lire.
 ## « explique » : toucher une ressource ouvre sa page du livre (comment l'obtenir).
-func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel_4", explique := false, au_poids := false) -> HBoxContainer:
+func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel_4", explique := false) -> HBoxContainer:
 	var rangee := HBoxContainer.new()
 	rangee.add_theme_constant_override("separation", 5)
 	rangee.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -1315,8 +1315,6 @@ func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel
 			paire.add_child(ic)
 		var l := Label.new()
 		l.text = str(int(quantites[id])) if chemin != "" else "%d %s" % [int(quantites[id]), Donnees.nom_ressource(id)]
-		if au_poids and Donnees.texte_pese(id, int(quantites[id])) != "":
-			l.text = Donnees.texte_pese(id, int(quantites[id]))      # chez les marchands, le métal se pèse
 		l.add_theme_font_size_override("font_size", 10)
 		l.add_theme_color_override("font_color", _encre(couleur))
 		paire.add_child(l)
@@ -3008,6 +3006,8 @@ func _noter_retour() -> void:
 			_livre_retour = ["savoir", _panneau_arg, "ui/icone_arbre.png", "Retour au savoir"]
 		"camp":
 			_livre_retour = ["camp", null, "ui/icone_camp.png", "Retour aux bâtiments"]
+		"echange":
+			_livre_retour = ["echange", _panneau_arg, "ui/ressources/balance.png", "Retour au marchand"]
 		_:
 			_livre_retour = []
 
@@ -4596,8 +4596,6 @@ func _suivre_anneau() -> void:
 	_anneau.position = (ecran / scale - Vector2(0, 14)).round()
 
 
-## Marchands (caravane, comptoir) : on choisit son échange. Une rangée par offre, en icônes : ce
-## qu'on donne, une flèche, ce qu'on reçoit ; grisée quand le stock ne suffit pas.
 ## Fenêtre d'un bâtiment de production ou de transformation (scripts/fenetre_poste.gd).
 const ScPoste := preload("res://scripts/fenetre_poste.gd")
 var fenetres_postes := true      # le joueur automatique d'équilibrage les éteint
@@ -4621,6 +4619,7 @@ func _remplir_poste(boite: Control, poste) -> void:
 	f.construire(self, poste)
 
 
+## Marchands (caravane, comptoir) : on choisit la marchandise, puis son prix (scripts/fenetre_echange.gd).
 func ouvrir_echange(poste: Node) -> void:
 	_ouvrir("echange", poste)
 
@@ -4629,45 +4628,10 @@ func _remplir_echange(boite: Control, poste) -> void:
 	if not is_instance_valid(poste):
 		fermer_panneau()
 		return
-	var nom := str(poste.def.get("nom", "Échanger"))
-	_titre(boite, nom.left(1).to_upper() + nom.substr(1))
-	# beaucoup d'offres une fois les poids et la monnaie connus : deux colonnes, puis trois
-	var offres: Array = poste.offres()
-	var liste := GridContainer.new()
-	liste.columns = 1 if offres.size() <= 7 else (2 if offres.size() <= 16 else 3)
-	liste.add_theme_constant_override("h_separation", 4)
-	liste.add_theme_constant_override("v_separation", 3)
-	boite.add_child(liste)
-	for t in offres:
-		var ok: bool = Etat.possede(t.get("entree", {}))
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(200 if liste.columns == 1 else 128, 22)
-		b.disabled = not ok
-		b.tooltip_text = "Il manque : " + Etat.manquants(t.get("entree", {})) if not ok else "Échanger"
-		expliquer(b, func(): return "Il manque : " + Etat.manquants(t.get("entree", {})))
-		var rang := HBoxContainer.new()
-		rang.alignment = BoxContainer.ALIGNMENT_CENTER
-		rang.add_theme_constant_override("separation", 6)
-		rang.set_anchors_preset(Control.PRESET_FULL_RECT)
-		rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(rang)
-		var donne := _rangee_ressources(rang, t.get("entree", {}), "ciel_4" if ok else "fruit_2", false, true)
-		donne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var fleche := Label.new()
-		fleche.text = "›"
-		fleche.add_theme_color_override("font_color", _encre("ciel_4"))
-		fleche.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rang.add_child(fleche)
-		var recoit := _rangee_ressources(rang, t.get("sortie", {}), "ciel_4", false, true)
-		recoit.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if not ok:
-			rang.modulate = Color(1, 1, 1, 0.55)
-		b.pressed.connect(func():
-			if poste.echanger(t):
-				Sons.interface("ouvrir")
-			_remplir.call_deferred(poste))
-		liste.add_child(b)
+	var f := preload("res://scripts/fenetre_echange.gd").new()
+	f.name = "Echange"
+	boite.add_child(f)
+	f.construire(self, poste)
 
 
 ## Fiche dépliée (tous les détails) ou réduite à son résumé ; toute fiche s'ouvre réduite.

@@ -1051,7 +1051,7 @@
       },
       {
         "id": "convois",
-        "note": "Marchands d'étain en route avec leurs chevaux de bât : un marchand mène un à trois chevaux qui restent groupés et errent lentement. N'apparaissent qu'une fois le bronze maîtrisé (visible_si).",
+        "note": "Marchands en route avec leurs chevaux de bât : un marchand mène un à trois chevaux qui restent groupés et errent lentement. N'apparaissent qu'une fois le bronze maîtrisé (visible_si).",
         "territoire_morceaux": 10,
         "chance": 0.75,
         "distance_depart_min_morceaux": 3,
@@ -1062,7 +1062,7 @@
       },
       {
         "id": "caravanes",
-        "note": "Marchands d'étain de l'âge du bronze : rares, loin du départ, en plaine. Ils n'apparaissent qu'une fois le bronze maîtrisé (visible_si dans data/objets/antiquite.json).",
+        "note": "Marchands de l'âge du bronze : rares, loin du départ, en plaine. Ils n'apparaissent qu'une fois le bronze maîtrisé (visible_si dans data/objets/antiquite.json).",
         "territoire_morceaux": 9,
         "chance": 0.7,
         "distance_depart_min_morceaux": 4,
