@@ -62,10 +62,11 @@
   "quartiers": [
     {
       "id": "maisons", "nom": "Maisons", "icone": "ui/icone_logement.png", "aide": "Trace un quartier : les habitants y bâtissent leurs maisons et leurs rues.",
-      "pas_u": [80, 92], "allee_u": 18, "rue": true, "rue_tous": 3, "ecart_hasard_u": 4, "couleur": "ciel_4",
-      "_doc_batiments": "Le premier dont le savoir est maîtrisé est bâti ; quand un meilleur est appris, les maisons sont refaites une à une. cout : remplace celui de la recette quand la cité ne peut pas fournir une ressource. places : sinon celles du bâtiment (bloc « camp »).",
+      "pas_u": [74, 80], "pas_avant_u": [80, 92], "allee_u": 18, "rue": true, "rue_tous": 3, "ecart_hasard_u": 4, "couleur": "ciel_4",
+      "_doc_batiments": "Le premier dont le savoir est maîtrisé est bâti ; quand un meilleur est appris, les maisons sont refaites une à une. cout : remplace celui de la recette quand la cité ne peut pas fournir une ressource. places : sinon celles du bâtiment (bloc « camp »). dessins : les allures d'une maison finie, tirées de la graine (outils/assets_age_bronze.py, maison_cite), pour qu'une rue ne répète pas la même. pas_avant_u : l'écart des quartiers tracés avant le 24/12, dont les ruelles restent à leur place.",
       "batiments": [
-        {"recette": "batir_maison_briques", "technologie": "briques", "places_selon_savoirs": {"geometrie": 16, "beton": 30}},
+        {"recette": "batir_maison_briques", "technologie": "briques", "places_selon_savoirs": {"geometrie": 16, "beton": 30},
+          "dessins": ["sprites/antiquite/maison_briques.png", "sprites/antiquite/maison_cite_1.png", "sprites/antiquite/maison_cite_2.png", "sprites/antiquite/maison_cite_3.png", "sprites/antiquite/maison_cite_4.png"]},
         {"recette": "construire_maison_torchis", "technologie": "maison_torchis"},
         {"recette": "batir_hutte_herbes", "cout": {"herbes": 8, "bois": 5}}
       ]
@@ -101,8 +102,8 @@
   "rayon_marge_u": 170,
   "rues": {"note": "Rues entre les maisons, et le chemin de chaque quartier jusqu'au feu : terre battue, puis dalles avec les voies pavées.", "ruelle_u": 18, "pas_u": 6, "pavees_savoir": "voie_pavee", "pistes": {"dossier": "props/carte/assises", "prefixe": "sentier", "variantes": 4}, "pavees": {"dossier": "props/carte/routes", "prefixe": "pave", "variantes": 4}},
   "passants": {
-    "note": "Quelques habitants se voient dans les rues et les champs ; les autres sont seulement comptés (fluidité sur téléphone). un_sur : un passant pour tant d'habitants.",
-    "un_sur": 2.5, "max": 36, "vitesse_u_s": [13, 20], "pause_s": [1.5, 6.0], "geste_s": [4.0, 9.0], "enfants_un_sur": 6
+    "note": "Quelques habitants se voient dans les rues et les champs ; les autres sont seulement comptés (fluidité sur téléphone). un_sur : un passant pour tant d'habitants. autour_u : ils sortent des maisons proches de ce qu'on regarde (à pied, puis vu d'en haut), au lieu de se perdre dans les quartiers qu'on ne voit pas.",
+    "un_sur": 2.5, "max": 40, "autour_u": [330, 560], "retours_max": 4, "vitesse_u_s": [13, 20], "pause_s": [1.5, 6.0], "geste_s": [4.0, 9.0], "enfants_un_sur": 6
   },
   "vue": {
     "note": "La vue d'en haut : zoom d'arrivée, vitesse de déplacement (part de la largeur visible par seconde), distance permise au-delà du bord de la cité.",
