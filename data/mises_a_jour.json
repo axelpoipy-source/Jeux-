@@ -2,6 +2,50 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-24o",
+      "date": "24 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/voisins/voisins.png",
+          "texte": "Le bouton « Voisins » te fait connaître les villages d'à côté : cadeaux, commerce, alliance."
+        },
+        {
+          "icone": "ui/voisins/soldat.png",
+          "texte": "Bâtis une caserne et forme des soldats pour défendre ta cité ou partir en campagne."
+        },
+        {
+          "icone": "ui/voisins/attaque.png",
+          "texte": "Un voisin fâché peut attaquer : tu es prévenu, et tu peux lever le peuple, appeler tes alliés ou payer."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24n",
+      "date": "24 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/icone_savoirs.png",
+          "texte": "Au Moyen Âge, l'arbre des savoirs pend au mur d'un château, sur une tapisserie fleurie."
+        },
+        {
+          "icone": "ui/fenetre_bouton.png",
+          "texte": "Au Moyen Âge, les fenêtres prennent un cadre de chêne sculpté et un fond de velours bleu."
+        },
+        {
+          "icone": "ui/ressources/balance.png",
+          "texte": "Chez le marchand, choisis une marchandise : chaque prix dit ce que tu donnes et ce que tu reçois."
+        },
+        {
+          "icone": "ui/ressources/argent.png",
+          "texte": "Ce que tu possèdes s'affiche sous chaque prix, en vert si tu as assez, en rouge sinon."
+        },
+        {
+          "icone": "ui/ressources/farine.png",
+          "texte": "Moulins, pirogue, aurochs, biche, silex et os ont de nouveaux dessins."
+        }
+      ]
+    },
+    {
       "id": "2026-12-24m",
       "date": "24 décembre, après-midi",
       "notes": [
