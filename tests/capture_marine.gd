@@ -169,11 +169,13 @@ func _jouer() -> void:
 	await images(30)
 	# en mer : une flotte marchande, le navire d'un voisin, la bataille devant le port
 	var k: Node = d.caravanes
+	RenderingServer.render_loop_enabled = false       # rien à voir tant que les chemins se cherchent
 	for i in 2000:
 		await process_frame
 		if d.voisins().keys().all(func(cle): return m.cherchee(cle)):
 			break
 	var joints: Array = d.voisins().keys().filter(func(cle): return not m.ligne(cle).is_empty())
+	RenderingServer.render_loop_enabled = true
 	print("par la mer : ", joints)
 	if joints.is_empty():
 		quit()
