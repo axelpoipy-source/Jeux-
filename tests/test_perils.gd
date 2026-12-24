@@ -311,6 +311,16 @@ func _crue(cite: Node, perils: Node) -> void:
 			break
 		await process_frame
 	verifier(perils.crue.hauteur(cite._pos(noyee)) > 15.0, "l'eau monte à mi-mur (%.0f)" % perils.crue.hauteur(cite._pos(noyee)))
+	var passant = load("res://scripts/passant.gd").new()
+	cite.carte.objets.add_child(passant)
+	passant.configurer(cite, 3)
+	passant.position = cite._pos(noyee) + Vector2(0, 6)
+	for i in 400:
+		passant._process(0.05)
+		if perils.crue.recul(passant.position) > 20.0:
+			break
+	verifier(perils.crue.recul(passant.position) > 20.0, "un habitant surpris par l'eau court se mettre au sec")
+	passant.free()
 	var champs_noyes: Array = a["noyes"].filter(func(k): return perils._lot(int(k))["t"] == "champs")
 	_jusqu_au_bout(perils)
 	verifier(_etat._ciel_de_crue().is_empty(), "le ciel reprend son cours ensuite")

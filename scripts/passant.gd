@@ -19,6 +19,8 @@ var _cadence := 34.5                    # unités par seconde où ses pieds ne g
 var _ecart := Vector2.ZERO              # son côté de la rue : on ne marche pas en file
 var _porteur: PorteurDeSeau = null       # il court éteindre un incendie
 var _decl: Dictionary = {}
+var _vers := Vector2.ZERO               # par où il fuit
+var _fuit := false                       # l'eau monte : il court se mettre au sec
 var _lot := -1                          # d'où il part
 
 
@@ -102,6 +104,8 @@ func _process(delta: float) -> void:
 		_geste = ""
 		_pause = _rng.randf_range(0.5, 2.0)
 		_jouer("idle", Vector2.DOWN)
+	if _fuir_l_eau(delta):
+		return
 	if _pause > 0.0:
 		_pause -= delta
 		if _pause <= 0.0:
@@ -119,6 +123,38 @@ func _process(delta: float) -> void:
 	position += d.normalized() * pas
 	_jouer("marche", d)
 	sprite.speed_scale = _vitesse / _cadence
+
+
+## La crue approche : il lâche tout et court du côté où l'eau est le plus loin.
+func _fuir_l_eau(delta: float) -> bool:
+	var c: Dictionary = cite.conf()["passants"]
+	var recul: float = cite.perils.crue.recul(position)
+	if recul >= float(c["fuite_u"][1 if _fuit else 0]):
+		if _fuit:
+			_fuit = false
+			_chemin = PackedVector2Array()
+			_geste = ""
+			_pause = _rng.randf_range(1.0, 3.0)
+			sprite.speed_scale = 1.0
+			_jouer("idle", Vector2.DOWN)
+		return false
+	_fuit = true
+	var ou := Vector2.ZERO
+	var mieux := -INF
+	for i in 12:
+		var v := Vector2.from_angle(TAU * i / 12.0)
+		var note: float = minf(cite.perils.crue.recul(position + v * 32.0), 999.0) + v.dot(_vers) * 6.0      # sans zigzag
+		if cite.bloque(position + v * 8.0, 2.0) or cite.carte.eau_a(position + v * 8.0) != 0:
+			note -= 200.0
+		if note > mieux:
+			mieux = note
+			ou = v
+	_vers = ou
+	var allure := float(c["fuite_u_s"])
+	position += ou * allure * delta
+	_jouer("marche", ou)
+	sprite.speed_scale = allure / _cadence
+	return true
 
 
 func _arriver() -> void:
@@ -232,7 +268,7 @@ func _au_sec(route: PackedVector2Array) -> bool:
 		var n := maxi(1, int(a.distance_to(b) / 14.0))
 		for i in n + 1:
 			var p := a.lerp(b, float(i) / n)
-			if cite.carte.eau_a(p) != 0 or cite.perils.crue.mouille(p):
+			if cite.carte.eau_a(p) != 0 or cite.perils.crue.recul(p) < float(cite.conf()["passants"]["fuite_u"][0]) + 6.0:
 				return false
 		a = b
 	return true
