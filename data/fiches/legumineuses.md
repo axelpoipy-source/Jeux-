@@ -8,4 +8,4 @@ Il y a environ 10 500 ans, juste après les premières céréales, les paysans d
 
 Comme pour le blé, la plante a changé : chez les pois sauvages, la gousse éclate au soleil et projette les graines. Les paysans ont gardé sans le savoir les plantes dont les gousses restent fermées.
 
-Le champ de lentilles et de pois donne des légumineuses à chaque saison chaude, si quelqu'un le cultive.
+Lentilles, pois et pois chiches se sèment dans la terre bêchée, comme le blé.

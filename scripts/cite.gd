@@ -732,6 +732,7 @@ func batiments(region: Rect2, sauf := 0, seuil := true) -> Array:
 	for q in Etat.cite.get("quartiers", []):
 		if place_de(q).has_area():
 			res.append(place_de(q))
+	res.append_array(carte.champs.zones(g))      # ce que le joueur a semé lui-même
 	return res
 
 

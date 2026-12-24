@@ -553,8 +553,8 @@
     {
       "id": "champ",
       "nom": "champ",
-      "role": "On y sème et on y récolte des céréales, sans avoir à en chercher.",
-      "plan": "jeu",
+      "description": "Un champ de la cité ou des voisins, vu d'un bloc. Les siens, on les bêche et on les sème soi-même (data/champs.json).",
+      "plan": "decor",
       "categorie": "champ",
       "sprite": {
         "feuille": "sprites/camp/champ_pl.png",
@@ -569,91 +569,7 @@
             "fps": 1
           }
         }
-      },
-      "portee_action_px": 6,
-      "camp": {
-        "tache": "cultiver",
-        "transformations": [
-          {
-            "entree": {},
-            "sortie": {
-              "ble_amidonnier": 3,
-              "orge": 2,
-              "avoine_sauvage": 2,
-              "chou_sauvage": 1
-            },
-            "evenement": "cereales_cultivees",
-            "requiert": {
-              "technologie": "assolement_triennal",
-              "etats": [
-                "maitrisee"
-              ]
-            },
-            "note": "Assolement triennal : blé d'hiver, avoine et légumes de printemps, une sole au repos."
-          },
-          {
-            "entree": {},
-            "sortie": {
-              "ble_amidonnier": 3,
-              "orge": 3
-            },
-            "evenement": "cereales_cultivees",
-            "requiert": {
-              "technologie": "charrue_lourde",
-              "etats": [
-                "maitrisee"
-              ]
-            },
-            "note": "Charrue lourde : terres lourdes retournées, récolte triplée."
-          },
-          {
-            "entree": {},
-            "sortie": {
-              "ble_amidonnier": 3,
-              "orge": 2
-            },
-            "evenement": "cereales_cultivees",
-            "requiert": {
-              "technologie": "araire",
-              "etats": [
-                "maitrisee"
-              ]
-            },
-            "note": "Araire : le sillon ouvre la terre irriguée, cinq grains par passage."
-          },
-          {
-            "entree": {},
-            "sortie": {
-              "ble_amidonnier": 2,
-              "orge": 2
-            },
-            "evenement": "cereales_cultivees",
-            "requiert": {
-              "technologie": "irrigation",
-              "etats": [
-                "maitrisee"
-              ]
-            },
-            "note": "Champ irrigué : récolte doublée."
-          },
-          {
-            "entree": {},
-            "sortie": {
-              "ble_amidonnier": 1,
-              "orge": 1
-            },
-            "evenement": "cereales_cultivees"
-          }
-        ],
-        "saisons": [
-          "printemps",
-          "ete",
-          "automne"
-        ]
-      },
-      "action": "travailler",
-      "libelle_action": "Cultiver le champ",
-      "duree_usage": 4.0
+      }
     },
     {
       "id": "grenier",

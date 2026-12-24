@@ -10,4 +10,4 @@ Dans le sud de la Mésopotamie, il ne pleut presque jamais. Pourtant, vers 3000 
 
 **Le revers.** L'eau d'irrigation laisse un peu de sel en s'évaporant. Au fil des siècles, les terres de Sumer se sont salées : le blé a reculé devant l'orge, plus résistante.
 
-**Effet dans le jeu :** une fois l'irrigation maîtrisée, chaque récolte du champ est doublée.
+**Effet dans le jeu :** une fois l'irrigation maîtrisée, chaque case de champ donne trois grains au lieu de deux.

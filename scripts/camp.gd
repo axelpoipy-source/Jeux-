@@ -565,6 +565,8 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 	var sol := _assise(rect)
 	if carte.cite != null and carte.cite.occupe(rect):
 		return {"ok": false, "raison": "La place est prise."}
+	if carte.champs.seme_dans(rect):
+		return {"ok": false, "raison": Champs.texte("batir")}
 	for o in carte.places:
 		if not is_instance_valid(o) or o == sauf or not o.visible or not o.def.has("sprite") or _se_pousse(o):
 			continue
@@ -595,6 +597,7 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 ## a posé près du départ (silex, amadou…) est poussé juste à côté : rien d'utile ne se perd.
 func _faucher(rect: Rect2) -> void:
 	var carte: Node = partie.monde
+	carte.champs.effacer_dans(rect)
 	carte.traces.effacer_dans(rect, conf().get("degager", {}).get("traces", []))
 	for o in carte.places:
 		if is_instance_valid(o) and _se_pousse(o) and rect.has_point(o.position):
@@ -1204,6 +1207,8 @@ func taches_possibles() -> Array:
 		var t: String = o.def["camp"].get("tache", "")
 		if t != "":
 			postes[t] = true
+	if not partie.monde.champs.cases.is_empty():
+		postes["cultiver"] = true
 	var res := []
 	for t in conf().get("taches", []):
 		var c: Dictionary = t.get("cibles", {})
@@ -1260,6 +1265,10 @@ func cible_pour(h: Node2D, id_tache: String) -> Node:
 	var note := INF
 	var avant := Etat.portee_stock
 	Etat.portee_stock = "tribu"
+	if t["cibles"].get("poste", "") == "cultiver":
+		meilleur = partie.monde.champs.pour_villageois(h, centre, r)
+		Etat.portee_stock = avant
+		return meilleur
 	for o in partie.monde.autour(centre, r):
 		# rien de plus loin que le meilleur déjà trouvé : presque tout est écarté avant les
 		# vérifications, bien plus lourdes

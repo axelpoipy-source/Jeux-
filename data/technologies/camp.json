@@ -241,9 +241,7 @@
         ]
       },
       "effets": {
-        "debloque": [
-          "champ"
-        ],
+        "debloque": [],
         "modificateurs": {}
       },
       "fiche_savoir": "fiches/agriculture.md",

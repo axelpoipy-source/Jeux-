@@ -322,7 +322,7 @@
         "cereales": 4
       },
       "place_objet": "champ",
-      "camp": true,
+      "note": "Un champ de la cité seulement (data/cite.json) : les siens, on les bêche et on les sème (data/champs.json).",
       "camp_seulement": true,
       "chantier": {
         "gestes": 6
@@ -333,8 +333,7 @@
           "en_apprentissage",
           "maitrisee"
         ]
-      },
-      "evenement": "champ_construit"
+      }
     },
     {
       "id": "batir_grenier",

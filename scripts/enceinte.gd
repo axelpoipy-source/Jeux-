@@ -674,6 +674,8 @@ func posable(k: Vector2i, partout := false, f := "") -> Dictionary:
 		if z.is_empty() or p.distance_to(z[0]) > float(z[1]):
 			return {"ok": false, "raison": str(conf()["textes"]["trop_loin"])}
 	var pied := Rect2(p - Vector2(8, 8), Vector2(16, 16))
+	if carte.champs.seme_dans(pied):
+		return {"ok": false, "raison": Champs.texte("batir")}
 	for q in _obstacles(p):
 		if q.intersects(pied):
 			return {"ok": false, "raison": ""}
