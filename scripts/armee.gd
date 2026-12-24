@@ -97,7 +97,7 @@ func _heriter() -> void:
 func _nouvelle(n: int) -> Dictionary:
 	var e: Dictionary = diplo.etat()
 	e["unite_k"] = int(e.get("unite_k", 0)) + 1
-	return {"k": e["unite_k"], "n": n, "eq": {}, "veut": {}}
+	return {"k": e["unite_k"], "n": n, "eq": {}, "veut": e.get("consigne", {}).duplicate()}
 
 
 static func hommes(liste: Array) -> int:
@@ -364,7 +364,16 @@ func _remettre(id: String, n: int) -> void:
 	var gain := {id: n}
 	for x in piece(id).get("avec", {}):
 		gain[x] = int(piece(id)["avec"][x]) * n
-	diplo._a_la_reserve(gain)
+	_a_l_entrepot(gain)
+
+
+## Toujours l'entrepôt, jamais le sac du joueur : c'est là que les soldats se servent.
+func _a_l_entrepot(gain: Dictionary) -> void:
+	for id in gain:
+		if not Etat.ressources_connues.has(id):
+			Etat.ressources_connues[id] = false
+		Etat._entrer(Etat.reserve, id, int(gain[id]))
+	Etat.inventaire_change.emit()
 
 
 ## Donne une consigne à l'unité k (0 : toute l'armée) : à cette place (ou TOUT), cette pièce, MIEUX, ou "" pour
@@ -376,6 +385,12 @@ func equiper(k: int, place: String, id: String) -> bool:
 		Etat.pour_hote.emit("armee", [k, place, id], false)
 		return true
 	accorder()
+	if k == 0:                                # la consigne de toute l'armée vaut aussi pour les recrues à venir
+		var c: Dictionary = diplo.etat().get_or_add("consigne", {})
+		for p in places() if place == TOUT else [place]:
+			c[p] = id
+			if id == "":
+				c.erase(p)
 	var vises := unites().filter(func(u): return k == 0 or int(u["k"]) == k)
 	for u in vises:
 		for p in places() if place == TOUT else [place]:
@@ -494,7 +509,7 @@ func _fabriquer(dj: float) -> void:
 				for m in r["cout"]:
 					for i in int(r["cout"][m]):
 						diplo.cite._puiser(m)
-			diplo._a_la_reserve(r["produit"])
+			_a_l_entrepot(r["produit"])
 			e["ouvrage"] = float(e["ouvrage"]) - 1.0
 			c[id] = int(c[id]) - 1
 			fait += 1

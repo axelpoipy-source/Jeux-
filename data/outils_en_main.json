@@ -52,7 +52,10 @@
         "lance_bronze": "estoc",
         "epieu": "estoc",
         "arc": "tir_arc",
-        "propulseur": "tir_propulseur"
+        "propulseur": "tir_propulseur",
+        "lance_fer": "estoc",
+        "epee_bronze": "taille",
+        "epee_fer": "taille"
       }
     },
     "chasser": {
@@ -63,7 +66,10 @@
         "lance_bronze": "estoc",
         "epieu": "estoc",
         "arc": "tir_arc",
-        "propulseur": "tir_propulseur"
+        "propulseur": "tir_propulseur",
+        "lance_fer": "estoc",
+        "epee_bronze": "taille",
+        "epee_fer": "taille"
       }
     },
     "pecher": {
@@ -105,10 +111,60 @@
   },
   "mouvements": {
     "note": "Le geste de chaque outil (demande d'Axel, 23/12 : « une animation pour la lance et tous les outils »). duree : un coup, en secondes (le jeu l'ajuste pour finir un nombre entier de coups avec le geste) ; impact : instant du coup (son, éclats). cles : à l'instant t, pose du corps (« poses », la même partout ou [de profil, de face, de dos]), angle de l'outil [de profil, de face, de dos] ou le même partout (degrés, 0 = devant à droite, 90 = vers le bas ; de face et de dos l'outil est dans la main de droite et la cible au milieu : le coup finit vers 120 ou -125), avance : l'outil glisse dans l'axe, corps : le personnage se fend vers la cible, ecart [x, y], corde : arc bandé (ou mou de la ligne), ligne : 0 à 1, la ligne à pêcher va à l'eau, trait : angle de la flèche ou de la sagaie prête à partir, tenu_a : outil tenu ailleurs que dans la main, cache : l'outil n'est plus en main. part : ce qui part de la main (« projectiles »), à l'instant t, vers le point visé à « hauteur » du sol. devant : arme pointée devant soi (de dos, elle passe derrière le corps). Unités du monde.",
-    "jeter_seau": {"duree": 1.15, "impact": 0.5, "cles": [
-     {"t": 0, "pose": "repos", "angle": 90, "corps": 0}, {"t": 0.3, "pose": "repos", "angle": [150, 100, 100], "corps": -2},
-     {"t": 0.48, "pose": "tendu", "angle": [10, 80, -70], "corps": 4}, {"t": 0.72, "pose": "tendu", "angle": [-10, 80, -80], "corps": 4},
-     {"t": 0.95, "pose": "repos", "angle": 90, "corps": 0}, {"t": 1.15, "pose": "repos", "angle": 90, "corps": 0}]},
+    "jeter_seau": {
+      "duree": 1.15,
+      "impact": 0.5,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "repos",
+          "angle": 90,
+          "corps": 0
+        },
+        {
+          "t": 0.3,
+          "pose": "repos",
+          "angle": [
+            150,
+            100,
+            100
+          ],
+          "corps": -2
+        },
+        {
+          "t": 0.48,
+          "pose": "tendu",
+          "angle": [
+            10,
+            80,
+            -70
+          ],
+          "corps": 4
+        },
+        {
+          "t": 0.72,
+          "pose": "tendu",
+          "angle": [
+            -10,
+            80,
+            -80
+          ],
+          "corps": 4
+        },
+        {
+          "t": 0.95,
+          "pose": "repos",
+          "angle": 90,
+          "corps": 0
+        },
+        {
+          "t": 1.15,
+          "pose": "repos",
+          "angle": 90,
+          "corps": 0
+        }
+      ]
+    },
     "estoc": {
       "duree": 0.85,
       "impact": 0.36,
@@ -1687,6 +1743,102 @@
           "corps": 0
         }
       ]
+    },
+    "taille": {
+      "duree": 0.8,
+      "impact": 0.36,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "tendu",
+          "angle": [
+            -50,
+            -20,
+            -60
+          ],
+          "corps": 0
+        },
+        {
+          "t": 0.12,
+          "pose": "haut",
+          "angle": [
+            -100,
+            -75,
+            -35
+          ],
+          "corps": -1
+        },
+        {
+          "t": 0.26,
+          "pose": "haut",
+          "angle": [
+            -128,
+            -105,
+            -15
+          ],
+          "corps": -2
+        },
+        {
+          "t": 0.32,
+          "pose": "tendu",
+          "angle": [
+            -45,
+            45,
+            -65
+          ],
+          "corps": 3
+        },
+        {
+          "t": 0.36,
+          "pose": [
+            "fente",
+            "fente",
+            "tendu"
+          ],
+          "angle": [
+            14,
+            115,
+            -122
+          ],
+          "corps": 5,
+          "avance": 2
+        },
+        {
+          "t": 0.48,
+          "pose": [
+            "fente",
+            "fente",
+            "tendu"
+          ],
+          "angle": [
+            42,
+            140,
+            -140
+          ],
+          "corps": 5,
+          "avance": 2
+        },
+        {
+          "t": 0.6,
+          "pose": "tendu",
+          "angle": [
+            0,
+            90,
+            -100
+          ],
+          "corps": 1
+        },
+        {
+          "t": 0.8,
+          "pose": "tendu",
+          "angle": [
+            -50,
+            -20,
+            -60
+          ],
+          "corps": 0
+        }
+      ]
     }
   },
   "projectiles": {
@@ -1811,6 +1963,26 @@
           40
         ],
         "angle": -45
+      },
+      "lance_fer": {
+        "longueur": 54,
+        "prise_a": 0.42
+      },
+      "epee_bronze": {
+        "px": 36,
+        "prise": [
+          13,
+          53
+        ],
+        "angle": -45
+      },
+      "epee_fer": {
+        "px": 40,
+        "prise": [
+          12,
+          55
+        ],
+        "angle": -45
       }
     },
     "angles_repos": {
@@ -1819,7 +1991,10 @@
       "epieu": -80,
       "harpon": -80,
       "arc": 0,
-      "baton_fouir": -75
+      "baton_fouir": -75,
+      "lance_fer": -80,
+      "epee_bronze": -50,
+      "epee_fer": -50
     },
     "filet_ouvert_px": 46,
     "sans_bras_leve": [
@@ -1886,8 +2061,14 @@
   },
   "objets_tenus": {
     "note": "Ce qu'on tient à la main sans que ce soit un outil du sac (scripts/porteur_de_seau.gd). Même découpage que « outils » ; dessins : outils/assets_seau.py.",
-    "seau_plein": {"feuille": "sprites/outils_main/seau_plein.png", "case": 44},
-    "seau_vide": {"feuille": "sprites/outils_main/seau_vide.png", "case": 44}
+    "seau_plein": {
+      "feuille": "sprites/outils_main/seau_plein.png",
+      "case": 44
+    },
+    "seau_vide": {
+      "feuille": "sprites/outils_main/seau_vide.png",
+      "case": 44
+    }
   },
   "outils": {
     "hache_bronze": {
@@ -1917,6 +2098,18 @@
     "hotte": {
       "feuille": "sprites/outils_main/hotte.png",
       "case": 24
+    },
+    "epee_bronze": {
+      "feuille": "sprites/outils_main/epee_bronze.png",
+      "case": 80
+    },
+    "epee_fer": {
+      "feuille": "sprites/outils_main/epee_fer.png",
+      "case": 96
+    },
+    "lance_fer": {
+      "feuille": "sprites/outils_main/lance_fer.png",
+      "case": 64
     },
     "biface": {
       "feuille": "sprites/outils_main/biface.png",

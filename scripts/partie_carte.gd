@@ -1330,6 +1330,9 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if h == humain and h.peut_travailler() and ouvre_un_poste(o, au_doigt):
 		hud.ouvrir_poste(o)
 		return
+	if h == humain and au_doigt and ouvre_l_armee(o):
+		hud.ouvrir_armee()
+		return
 	# une bête d'élevage : ce qu'on fait d'elle se choisit dans sa fenêtre
 	if h == humain and hud and o.def.has("elevage") and not o.abattue:
 		hud.ouvrir_bete(o)
@@ -1510,6 +1513,11 @@ func selectionner_suivant() -> void:
 ## Toucher la cité d'en haut quand on la gouverne : un des siens montre ses tâches, un bâtiment ou un
 ## marchand ouvre sa fenêtre. Vrai si quelque chose a répondu.
 func toucher_d_en_haut(point: Vector2) -> bool:
+	if ouvre_l_armee(monde.objet_sous(point)):
+		hud.ouvrir_armee()
+		return true
+	if not gouverne():
+		return false
 	for id in humains:
 		var v: Node2D = humains[id]
 		if v != humain and is_instance_valid(v) and not Etat.diriges.has(int(id)) and v.rect_clic().has_point(point):
@@ -1811,6 +1819,12 @@ func ouvre_un_poste(o: Node, au_doigt: bool) -> bool:
 	if hud == null or not hud.fenetres_postes or not o.has_method("est_poste") or not o.est_poste():
 		return false
 	return au_doigt or not o.geste_propre() or o.cout_action().is_empty()
+
+
+## La caserne : sa fenêtre montre les soldats de la cité et ce qu'ils portent (scripts/fenetre_armee.gd).
+func ouvre_l_armee(o: Node) -> bool:
+	return o != null and o.def.get("camp") is Dictionary and o.def["camp"].get("cite_postes", {}).has("soldat") \
+		and hud != null and monde.cite != null and monde.cite.existe()
 
 
 var _touche: Node = null      # l'objet que le doigt ou la souris vient de toucher (et non le bouton main)

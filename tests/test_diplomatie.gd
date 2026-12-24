@@ -138,6 +138,62 @@ func _jouer() -> void:
 	cite.fixer("soldat", 5)
 	secondes(d, 360)
 
+	# --- l'équipement (scripts/armee.gd) : rien n'est donné, tout vient de l'entrepôt et y revient
+	var Ar: GDScript = load("res://scripts/armee.gd")
+	var ar: RefCounted = d.armee
+	verifier(Ar.hommes(ar.unites()) == 20 and ar.unites().size() == 2 and "Escouade" in ar.nom(ar.unites()[0]), "vingt soldats : deux escouades, pas vingt fenêtres")
+	verifier(is_equal_approx(d.force_au_camp(), 20 * 0.45), "sans armes, ils ne valent pas grand-chose")
+	_etat.reserve.erase("lance")
+	_etat.reserve["lance_bronze"] = 12
+	_etat.reserve["bouclier"] = 5
+	var u1 := int(ar.unites()[0]["k"])
+	var u2 := int(ar.unites()[1]["k"])
+	verifier(ar.equiper(u1, "arme", "lance_bronze") and int(_etat.reserve["lance_bronze"]) == 2, "une escouade prend dix lances d'un coup, et l'entrepôt se vide d'autant")
+	verifier(not ar.equiper(u1, "arme", "bouclier") and not ar.equiper(u1, "arme", "bois"), "un bouclier n'est pas une arme")
+	ar.equiper(u2, "arme", "lance_bronze")
+	verifier(ar.unite(u2)["eq"]["arme"] == {"lance_bronze": 2} and not _etat.reserve.has("lance_bronze"), "pas plus d'armes qu'on n'en a fabriqué")
+	_etat.reserve["lance_bronze"] = 20
+	secondes(d, 1)
+	verifier(int(ar.unite(u2)["eq"]["arme"]["lance_bronze"]) == 10 and int(_etat.reserve["lance_bronze"]) == 12, "celles qui manquaient sont prises dès qu'elles arrivent")
+	ar.equiper(0, Ar.TOUT, Ar.MIEUX)
+	verifier(ar.dispo("bouclier") == 0 and int(ar.unite(u1)["eq"]["bouclier"]["bouclier"]) == 5, "« Équiper tout le monde » sert aussi les boucliers")
+	_etat.reserve["arc"] = 10
+	_etat.reserve["fleche"] = 59
+	ar.equiper(u1, "arme", "arc")
+	verifier(ar.unite(u1)["eq"]["arme"].get("arc", 0) == 9 and int(_etat.reserve["fleche"]) == 5 and ar.unite(u1)["eq"]["bouclier"].get("bouclier", 0) == 1,
+		"un archer emporte six flèches et n'a pas de bouclier (%s, %s)" % [ar.unite(u1)["eq"], _etat.reserve.get("fleche")])
+	ar.equiper(u1, "arme", "lance_bronze")
+	verifier(ar.dispo("arc") == 9 and int(_etat.reserve["fleche"]) == 59 and int(_etat.reserve["lance_bronze"]) == 12, "changer d'arme rend l'ancienne et ses flèches (%d arcs)" % ar.dispo("arc"))
+	var lances := func() -> int: return int(_etat.reserve.get("lance_bronze", 0)) + ar._portees("lance_bronze")
+	verifier(lances.call() == 32, "aucune arme ne se perd ni ne se crée (%d)" % lances.call())
+	cite.fixer("soldat", -4)
+	secondes(d, 1)
+	verifier(d.soldats() == 16 and lances.call() == 32 and int(_etat.reserve["lance_bronze"]) == 16, "ceux qui retournent aux champs rendent leur lance")
+	cite.fixer("soldat", 4)
+	secondes(d, 360)
+	verifier(d.soldats() == 20 and ar._portees("lance_bronze") == 20, "les recrues reçoivent celle de leur escouade")
+	verifier(ar.tenues(3).all(func(h): return h["arme"] == "lance_bronze"), "et on la voit dans leur main")
+	# de un par un aux bataillons
+	d.etat()["soldats"] = 5.0
+	ar.accorder()
+	verifier(ar.unites().size() == 5 and lances.call() == 32, "cinq soldats : on les équipe un par un")
+	d.etat()["soldats"] = 300.0
+	ar.accorder()
+	verifier(ar.unites().size() == 6 and "Bataillon" in ar.nom(ar.unites()[0]) and ar._portees("lance_bronze") == 5, "trois cents : six bataillons (%d)" % ar.unites().size())
+	d.etat()["soldats"] = 20.0
+	ar.accorder()
+	secondes(d, 1)
+	verifier(ar.unites().size() == 2 and ar._portees("lance_bronze") == 20 and lances.call() == 32, "les mieux armés restent (%d)" % ar._portees("lance_bronze"))
+	# les artisans
+	verifier(not ar.commander("epee_fer", 3), "on ne commande pas ce qu'on ne sait pas faire")
+	_etat.reserve["cuir"] = 2
+	_etat.reserve["cordelette"] = 9
+	verifier(ar.commander("bouclier", 3), "les artisans prennent une commande de boucliers")
+	var avant_b: int = ar.dispo("bouclier") + ar._portees("bouclier")
+	secondes(d, 360 * 3)
+	verifier(ar.dispo("bouclier") + ar._portees("bouclier") == avant_b + 2 and ar.empeche("bouclier").get("manque", []) == ["cuir"], "ils en font deux, puis attendent du cuir")
+	ar.commander("bouclier", 0)
+
 	# --- campagne
 	var autre: String = d.voisins().keys()[1]
 	w["guerriers_max"] = 8
@@ -152,11 +208,17 @@ func _jouer() -> void:
 	verifier(d.refus(cle, "piller") == "" and not d.actions(v).any(func(a): return a["id"] == "piller"), "on ne propose pas d'attaquer un allié")
 	var amitie := float(v["relation"])
 	verifier(d.agir(autre, "piller", 20) and w["guerre"] and d.au_camp() == 0, "la campagne part, la guerre est déclarée")
+	verifier(ar.unites().is_empty() and Ar.force(d.campagne()["unites"]) >= 26.0 and ar.tenues(2, d.campagne())[0]["arme"] == "lance_bronze", "ils partent avec leurs armes")
 	verifier(float(v["relation"]) < amitie, "les autres voisins n'aiment pas cela")
 	verifier(not d.agir(autre, "soumettre", 5), "une seule campagne à la fois")
 	_etat.cite["vivres"] = 10.0
-	secondes(d, 240)
+	var debout := 20
+	for i in 240:
+		secondes(d, 1)
+		debout = int(d.campagne().get("n", debout))
 	verifier(d.campagne().is_empty() and d.au_camp() == d.soldats() and d.soldats() < 21, "les survivants rentrent (%d)" % d.soldats())
+	verifier(ar._portees("lance_bronze") == mini(d.soldats(), lances.call()), "tous une lance en main, recrues comprises (%d)" % ar._portees("lance_bronze"))
+	verifier(lances.call() == 32 - (0 if _etat.evenements_vus.has("campagne_gagnee") else 20 - debout), "battus, les lances des morts sont perdues ; vainqueurs, ils les rapportent (%d, %d debout)" % [lances.call(), debout])
 	d._bataille({"id": "soumettre", "k": 3, "v": autre, "t": 0.0, "d": 30.0, "n": 0})
 	w["guerriers_max"] = 1
 	w["perdus"] = 0.0
@@ -197,6 +259,7 @@ func _jouer() -> void:
 	d.etat()["soldats"] = 0.0
 	_etat.cite["fixes"]["soldat"] = 0
 	cite._memo.clear()
+	ar.accorder()
 	p.commencer("attaque")
 	var a: Dictionary = p.actif()
 	verifier(int(a["n"]) <= 15, "la troupe reste à la mesure de la cité (%d)" % int(a["n"]))
@@ -219,7 +282,9 @@ func _jouer() -> void:
 	verifier(_etat.evenements_vus.has("attaque_subie"), "la défaite fait réfléchir")
 
 	v["treve"] = 0.0
+	_etat.reserve["lance_bronze"] = 40
 	d.etat()["soldats"] = 30.0
+	ar.equiper(0, Ar.TOUT, Ar.MIEUX)
 	_etat.cite["fixes"]["soldat"] = 30
 	_peupler(cite, 240)
 	p.commencer("attaque")

@@ -66,17 +66,21 @@ func _combien(n: int) -> int:
 	return clampi(ceili(n / float(conf()["un_sur"])), mini(n, 2), int(conf()["max"]))
 
 
+## Ce qu'un des nôtres montre de son équipement (scripts/armee.gd).
+static func habits(h: Dictionary) -> Dictionary:
+	return {"outil": h["arme"], "bouclier": h["bouclier"] != "", "casque": h["tete"], "cuirasse": h["corps"]}
+
+
 func _gardes(res: Dictionary) -> void:
-	var reste: int = diplo.au_camp()
+	var tenues: Array = diplo.armee.tenues(mini(diplo.au_camp(), casernes().size() * int(conf()["gardes"])))
 	var place := Vector2(conf()["garde_u"][0], conf()["garde_u"][1])
 	var pas := Vector2(conf()["garde_pas_u"][0], conf()["garde_pas_u"][1])
 	for o in casernes():
 		for i in int(conf()["gardes"]):
-			if reste <= 0:
+			if tenues.is_empty():
 				return
-			reste -= 1
 			res["garde:%s:%d" % [str(o.position), i]] = {"p": o.position + place + pas * i, "de": o.position + place,
-				"blason": 0, "outil": diplo.outil(), "geste": "", "vers": Vector2.DOWN}
+				"blason": 0, "geste": "", "vers": Vector2.DOWN}.merged(habits(tenues.pop_front()))
 
 
 ## Deux lignes face à face au bord de la cité : elles s'avancent, se battent, et les vaincus s'enfuient.
@@ -121,8 +125,8 @@ func _combat(res: Dictionary, a: Dictionary) -> void:
 	if issue == "paye":
 		return
 	var rangs := []
-	for i in _combien(diplo.au_camp()):
-		rangs.append([0, diplo.outil()])
+	for h in diplo.armee.tenues(_combien(diplo.au_camp())):
+		rangs.append([0, h["arme"], habits(h)])
 	if a["allies"]:
 		for cle in diplo.allies():
 			for i in 2:
@@ -136,6 +140,8 @@ func _combat(res: Dictionary, a: Dictionary) -> void:
 		var place := _rang(ici, -d, i, rangs.size()) - d * recule
 		var x := {"p": place, "de": ici - d * 90.0 + d.orthogonal() * (i * 7.0 - rangs.size() * 3.5), "blason": rangs[i][0], "outil": rangs[i][1],
 			"geste": "", "vers": d}
+		if rangs[i].size() > 2:
+			x.merge(rangs[i][2])
 		if issue == "perdu":
 			x["p"] = x["de"]
 			x["vite"] = course
@@ -147,6 +153,14 @@ func _combat(res: Dictionary, a: Dictionary) -> void:
 			res["nous:%d:%d" % [int(a["k"]), i]] = x
 			nous_debout.append(x)
 	if phase == "combat":
+		var archers := nous_debout.filter(func(x): return Armee.piece(x["outil"]).get("deux_mains", false))
+		if archers.size() < nous_debout.size():           # les archers tirent de derrière la mêlée
+			nous_debout = nous_debout.filter(func(x): return not x in archers)
+			for i in archers.size():
+				var q: Vector2 = ici - d * float(conf()["archers_u"]) + d.orthogonal() * (i - (archers.size() - 1) / 2.0) * 20.0
+				if diplo.cite.carte.eau_a(q) == 0:
+					archers[i]["p"] = q
+				archers[i]["geste"] = "lancer"
 		_apparier(a, ici, d, eux_debout, nous_debout, mini(eux, rangs.size()))
 
 
@@ -203,6 +217,8 @@ class Soldat extends Node2D:
 	var _offset := Vector2.ZERO
 	var _passe := -1                 # la passe d'armes dont le coup a déjà porté
 	var _pare := 0.0                 # son bouclier se lève
+	var _image := -1                 # la dernière image de son tir
+	var _fils: Outillage.Fils = null # la corde de son arc
 
 	func configurer(graine: int, v: Dictionary, vitesse: float) -> void:
 		var rng := RandomNumberGenerator.new()
@@ -210,7 +226,6 @@ class Soldat extends Node2D:
 		position = v["de"]
 		_vitesse = vitesse * rng.randf_range(0.92, 1.08)
 		_tarde = float(v.get("court", 0.0)) + rng.randf_range(0.0, 0.3)
-		_outil = v["outil"]
 		var p := Apparence.au_hasard(rng)
 		var var_ := int(Apparence.silhouette(p["silhouette"])["variante"])
 		var tenues: Dictionary = Donnees.population["variantes"][var_]["tenues"]
@@ -229,23 +244,52 @@ class Soldat extends Node2D:
 		var m: Dictionary = _decl["animations"].get("marche", {})
 		_cadence = float(m.get("pas_px", 20)) * float(m.get("fps", 10)) / maxf(1.0, float(m.get("frames", 8)))
 		add_child(sprite)
-		var at := AtlasTexture.new()
-		at.atlas = Donnees.texture(str(Outillage.dessin(_outil)["feuille"]))
-		_main.texture = at
 		# Une hampe brune se perd sur la terre battue : on l'éclaircit un peu
 		var teinte: Array = Donnees.diplomatie["troupe"]["hampe_teinte"]
 		_main.self_modulate = Color(teinte[0], teinte[1], teinte[2])
 		add_child(_main)
-		if int(v["blason"]) >= 0 and v.get("bouclier", true):
-			_bouclier = Sprite2D.new()
-			_bouclier.texture = Donnees.texture("sprites/guerre/bouclier_%d.png" % int(v["blason"]))
-			add_child(_bouclier)
+		_equiper(v)
 		modulate.a = 0.0
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.5)
 		vouloir(v)
 
 	func vouloir(v: Dictionary) -> void:
+		var avant := _voulu
 		_voulu = v
+		if not avant.is_empty() and ["outil", "bouclier", "casque", "cuirasse"].any(func(k): return avant.get(k) != v.get(k)):
+			_equiper(v)
+
+	## Son arme (« » : à mains nues), son bouclier, son casque et sa cuirasse.
+	func _equiper(v: Dictionary) -> void:
+		_outil = str(v["outil"])
+		_suivi_nom = ""
+		var feuille := str(Outillage.dessin(_outil).get("feuille", ""))
+		var at := AtlasTexture.new()
+		if feuille != "":
+			at.atlas = Donnees.texture(feuille)
+		_main.texture = at if feuille != "" else null
+		if _fils:
+			_fils.queue_free()
+			_fils = null
+		if Donnees.outils_en_main["reglages"].get("cordes", {}).has(_outil):
+			_fils = Outillage.Fils.new()
+			add_child(_fils)
+		if _bouclier:
+			_bouclier.queue_free()
+			_bouclier = null
+		if int(v["blason"]) >= 0 and v.get("bouclier", true):
+			_bouclier = Sprite2D.new()
+			_bouclier.texture = Donnees.texture("sprites/guerre/bouclier_%d.png" % int(v["blason"]))
+			add_child(_bouclier)
+		for c in sprite.get_children():
+			if c is Coiffe:
+				c.queue_free()
+		for id in [v.get("cuirasse", ""), v.get("casque", "")]:
+			Coiffe.poser(sprite, _decl, id)
+
+	## Le mouvement de son arme ; à mains nues, un coup de poing.
+	func _mouvement() -> String:
+		return Outillage.mouvement(str(_voulu["geste"]), _outil) if _outil != "" else "coup_court"
 
 	## Il s'efface ; tombé au combat, il se couche d'abord.
 	func partir() -> void:
@@ -328,7 +372,7 @@ class Soldat extends Node2D:
 		var vers := lui - position
 		_pare = 0.0
 		if p["attaque"] == cote:
-			var mvt := Outillage.mouvement(str(_voulu["geste"]), _outil)
+			var mvt := _mouvement()
 			var m := Outillage.reglages(mvt)
 			var s: float = p["s"] - coup + float(m.get("impact", 0.4))
 			if s >= 0.0 and s < float(m.get("duree", 0.8)) and _montrer_le_coup(mvt, vers, s / float(m["duree"])):
@@ -373,7 +417,7 @@ class Soldat extends Node2D:
 		var c: Vector2 = im["corps"]
 		sprite.offset = _offset + Vector2(-c.x if sprite.flip_h else c.x, c.y)
 		_main.visible = not im["cache"]
-		_placer(float(im["x"]), float(im["y"]), float(im["angle"]))
+		_placer(float(im["x"]), float(im["y"]), float(im["angle"]), im)
 		_poser_bouclier()
 
 	func _eclat(poussiere: bool, p: Vector2) -> void:
@@ -408,7 +452,7 @@ class Soldat extends Node2D:
 	## Le geste de son arme (scripts/outillage.gd), comme le personnage du joueur.
 	func _frapper() -> void:
 		_tourner(_voulu["vers"])
-		var mvt := Outillage.mouvement(str(_voulu["geste"]), _outil)
+		var mvt := _mouvement()
 		var nom := Outillage.nom_anim(mvt, _vue)
 		_preparer(mvt)
 		if _suivi.is_empty():
@@ -417,16 +461,33 @@ class Soldat extends Node2D:
 		if sprite.animation != nom:
 			sprite.play(nom)
 			sprite.frame = randi_range_sur(_suivi.size())
+		_tirer(mvt)
 		_poser_le_coup()
+
+	## La flèche part à l'instant du geste.
+	func _tirer(mvt: String) -> void:
+		var part: Dictionary = Outillage.reglages(mvt).get("part", {})
+		var avant := _image
+		_image = sprite.frame
+		if part.is_empty() or _outil != "arc":
+			return
+		var i := int(float(part["t"]) / float(Outillage.reglages(mvt)["duree"]) * _suivi.size())
+		if (avant < i or _image < avant) and _image >= i:
+			var but: Vector2 = position + _voulu["vers"] * float(Donnees.diplomatie["troupe"]["tir_u"]) + Vector2(absi(hash([position, horloge])) % 40 - 20, -6)
+			Outillage.envoyer(get_parent(), str(part["quoi"]), position + _main.position, but)
 
 	## Chacun frappe à son moment, d'après sa place.
 	func randi_range_sur(n: int) -> int:
 		return absi(hash([_voulu["p"], _outil])) % maxi(1, n)
 
-	func _placer(x: float, y: float, angle: float) -> void:
+	func _placer(x: float, y: float, angle: float, im := {}) -> void:
 		Outillage.orienter(_main, _outil, angle, sprite.flip_h)
 		_main.position = sprite.position + Vector2(-x if sprite.flip_h else x, y)
 		_main.show_behind_parent = _vue == "dos"
+		if _fils:
+			_fils.show_behind_parent = _main.show_behind_parent
+			_fils.montrer(_outil, im if not im.is_empty() else {"angle": angle, "corde": 0.0, "ligne": 0.0, "trait": NAN}, _main.position, _voulu["vers"] * 60.0, sprite.flip_h,
+				Donnees.outils_en_main["projectiles"]["fleche"])
 
 	## À son bras libre : devant lui de face et de profil, caché derrière son corps de dos.
 	func _poser_bouclier() -> void:

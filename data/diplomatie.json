@@ -124,7 +124,7 @@
     "marche_u": 300,
     "vitesse_u_s": 26,
     "autour_u": 900,
-    "outil_voisin": "lance",
+    "outil_voisin": "lance", "archers_u": 62, "tir_u": 95,
     "peuple": ["epieu", "faucille", "hache_polie"],
     "bouclier_u": [4.5, -13.0]
   },

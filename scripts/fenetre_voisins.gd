@@ -21,7 +21,9 @@ func _init(h: CanvasLayer) -> void:
 
 func remplir(boite: Control, arg) -> void:
 	boite.add_theme_constant_override("separation", 4)
-	if arg is Dictionary and not diplo.voisin(str(arg.get("v", ""))).is_empty():
+	if arg is Dictionary and arg.get("page", "") == "armee":
+		FenetreArmee.new(hud).montrer(boite, arg)
+	elif arg is Dictionary and not diplo.voisin(str(arg.get("v", ""))).is_empty():
 		if arg.has("page"):
 			FenetreCaravane.new(hud).preparer(boite, arg)
 		elif arg.has("campagne"):
@@ -265,6 +267,9 @@ func _nos_soldats(boite: Control) -> void:
 	elif not diplo.campagne().is_empty():
 		texte += " · " + str(v["dehors"]) % int(diplo.campagne()["n"])
 	var mot: Label = _petit(_mot(l, texte, "sable_3"))
+	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if diplo.soldats() > 0:                    # ce que portent les soldats (scripts/fenetre_armee.gd)
+		_bouton(l, str(Donnees.armee["textes"]["titre"]), 60, func(): _aller({"page": "armee"})).name = "Armee"
 
 
 # ------------------------------------------------------------------ la liste
