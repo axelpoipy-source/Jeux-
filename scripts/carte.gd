@@ -28,7 +28,9 @@ var repousse := Repousse.new(self)     # ce qu'on a ramassé revient ailleurs, p
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
 var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
-var aqueducs: Node = null               # les aqueducs, de la rivière à la fontaine (scripts/aqueduc.gd)
+var enceinte: Enceinte = null           # palissades et clôtures (scripts/enceinte.gd)
+var maraude: Node = null                # la bête qui vole la nuit dans la réserve (scripts/maraude.gd)
+var _poses_solides: Array = []          # parmi les objets posés, ceux qui barrent le passage
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
 var position_arrivee := Vector2(INF, INF)   # où apparaît la prochaine recrue (nomade rencontré)
 var _a_charger: Array = []
@@ -94,6 +96,9 @@ func construire(graine: int) -> void:
 	if Souffle.trop():
 		await Souffle.pause()
 	atlas = Atlas.new(self)
+	enceinte = Enceinte.new()
+	enceinte.configurer(self)
+	add_child(enceinte)
 	# traces au ras du sol (souches, cendres, éboulis, pas, flaques) : sous les objets
 	traces = preload("res://scenes/traces.tscn").instantiate()
 	traces.monde = self
@@ -109,9 +114,6 @@ func construire(graine: int) -> void:
 		effets.name = "Effets"
 		add_child(effets)
 	effets.configurer(self)
-	aqueducs = preload("res://scripts/aqueduc.gd").new()
-	add_child(aqueducs)
-	aqueducs.configurer(self)
 	_eau_douce = _objet_virtuel("point_eau")
 	_eau_salee = _objet_virtuel("eau_mer")
 	sol_a_nu = _objet_virtuel("sol_a_nu")
@@ -577,9 +579,6 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 	if cite != null and cite.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement") \
 			and not def_carte(o["id"]).has("passage"):
 		return
-	# au pied d'un aqueduc non plus ; un filon ou une grotte, eux, y restent
-	if aqueducs != null and aqueducs.reserve(o["pos"]) and (cite == null or cite.def_naturelle(def_carte(o["id"]))):
-		return
 	# une tanière ne sort pas de terre au milieu d'un camp bâti avant elle, et nul ne s'installe dans une
 	# grotte visitée quand elles n'avaient pas encore d'habitant attitré
 	if o.has("emprise") and places.any(func(b): return is_instance_valid(b) and o["emprise"].has_point(b.position)):
@@ -661,9 +660,10 @@ func _effacer_en_attente(budget_us: int) -> void:
 
 
 func _creer(id: String, cle: String, pos: Vector2) -> Node2D:
-	var o := ObjetCarte.new()
+	var d := def_carte(id)
+	var o: ObjetCarte = load("res://scripts/bete_elevee.gd").new() if d.has("elevage") else ObjetCarte.new()
 	objets.add_child(o)
-	o.configurer(def_carte(id), cle, pos, self)
+	o.configurer(d, cle, pos, self)
 	_teinter(o)
 	_asseoir(o)
 	return o
@@ -910,6 +910,25 @@ func eau_a(p: Vector2) -> int:
 	return 0
 
 
+## Ce rectangle touche-t-il l'eau, même d'un coin ou d'une flaque ? Tout ce qui se bâtit le demande
+## (Axel, 24/12 : « Il ne doit pas être possible de construire dans l'eau »).
+func touche_l_eau(r: Rect2) -> bool:
+	var a := Vector2i((r.position / case_u).floor())
+	var b := Vector2i((r.end / case_u).floor()) + Vector2i.ONE
+	var mouille := false
+	for j in range(a.y, b.y + 1):
+		for i in range(a.x, b.x + 1):
+			mouille = mouille or sommet(i, j)[1] != 0
+	if not mouille:               # le cas courant : aucune eau autour, rien à sonder
+		return false
+	var n := Vector2i((r.size / 5.0).ceil()).max(Vector2i.ONE)
+	for j in n.y + 1:
+		for i in n.x + 1:
+			if eau_a(r.position + r.size * Vector2(float(i) / n.x, float(j) / n.y)) != 0:
+				return true
+	return false
+
+
 ## Eau qu'on ne peut pas traverser à pied (lac, mer, grand fleuve) ; la petite rivière se passe
 ## à gué, lentement.
 func eau_bloque(p: Vector2) -> bool:
@@ -969,6 +988,8 @@ func vitesse_a(p: Vector2) -> float:
 	var vc := float(Etat.camp_effets.get("vitesse_pres_du_camp", 1.0))
 	if vc != 1.0 and p.distance_to(Etat.camp_effets.get("centre", Vector2.INF)) < float(Donnees.camp.get("rayon_camp_px", 200)):
 		v *= vc
+	elif cite != null:
+		v *= cite.routes.vitesse(p)
 	return v
 
 
@@ -1140,7 +1161,7 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 				d.y *= 2.0       # emprise au sol aplatie (vue 3/4)
 				if d.length() < r + o.rayon_solide:
 					return false
-	for o in places:
+	for o in _poses_solides:
 		if is_instance_valid(o) and o != ignore and o.rayon_solide > 0.0:
 			var d: Vector2 = p - o.position
 			d.y *= 2.0
@@ -1153,7 +1174,7 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 				d.y *= 2.0
 				if d.length() < r + o.rayon_solide:
 					return false
-	if aqueducs != null and aqueducs.bloque(p, r):
+	if enceinte.bloque(p, r, ignore):
 		return false
 	return cite == null or not cite.bloque(p, r)
 
@@ -1288,6 +1309,7 @@ func _tous() -> Array:
 	res.append_array(places)
 	if vivant != null:
 		res.append_array(vivant.noeuds)
+		res.append_array(vivant.murs)
 	return res
 
 
@@ -1348,6 +1370,7 @@ func autour(p: Vector2, r: float, dessin := false) -> Array:
 	candidats.append_array(places)
 	if vivant != null:
 		candidats.append_array(vivant.noeuds)
+		candidats.append_array(vivant.murs)
 	for o in candidats:
 		if is_instance_valid(o) and o is ObjetCarte and p.distance_to(o.position) <= (minf(r, o.portee_dessin()) if dessin else r) + o.rayon_solide:
 			res.append(o)
@@ -1791,7 +1814,7 @@ func joueur_proche(p: Vector2) -> Node2D:
 	return res
 
 
-## Centre du repoussoir (feu, palissade, torche du meneur) qui couvre p, ou (INF, INF).
+## Centre du repoussoir (feu, torche du meneur) qui couvre p, ou (INF, INF).
 func repoussoir_proche(p: Vector2) -> Vector2:
 	var reg: Dictionary = Donnees.carte.get("predateurs", {})
 	var rep: Dictionary = reg.get("repoussoirs", {})
@@ -1815,12 +1838,15 @@ func repoussoir_proche(p: Vector2) -> Vector2:
 
 
 func est_protege(p: Vector2) -> bool:
-	return repoussoir_proche(p).x != INF
+	return enceinte.protege(p) or repoussoir_proche(p).x != INF
 
 
 func placer_objet(id: String, p: Vector2) -> Node:
 	var o := _creer(id, "", p)
 	places.append(o)
+	if o.rayon_solide > 0.0:
+		_poses_solides.append(o)
+	enceinte.a_refaire()
 	_sentiers_a_refaire()
 	return o
 
@@ -1861,6 +1887,8 @@ func effacer_restes(p: Vector2) -> void:
 
 func enlever(o: Node) -> void:
 	places.erase(o)
+	_poses_solides.erase(o)
+	enceinte.a_refaire()
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
 		e["solides"].erase(o)
@@ -1956,7 +1984,8 @@ func changements() -> Dictionary:
 		if is_instance_valid(o) and not o.is_queued_for_deletion():
 			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
 			# un feu qu'on nourrit : l'heure où il s'éteindra recule
-			s.append([o.def["id"], o.position, o.epuise, o.eteint, o.chantier, o.trajet, o.contenu, o.piece, o.en_feu(), int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
+			# (une bête d'élevage bouge sans cesse : sa place passe par « betes_autour »)
+			s.append([o.def["id"], o.etat if o.def.has("elevage") else o.position, o.epuise, o.abattue, o.eteint, o.chantier, o.contenu, o.piece, o.en_feu(), int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
 	if hash(s) != _dit.get("places", 0):
 		_dit["places"] = hash(s)
 		res["places"] = p
@@ -2056,7 +2085,9 @@ func _appliquer_places(liste: Array) -> void:
 		var ici := Vector2(e["x"], e["y"])
 		var trouve: Node = null
 		for o in restants:
-			if is_instance_valid(o) and o.def["id"] == e["id"] and o.position.distance_to(ici) < 1.0:
+			if not is_instance_valid(o) or o.def["id"] != e["id"]:
+				continue
+			if int(o.etat["n"]) == int(e["etat"].get("elevage", {}).get("n", -1)) if o.def.has("elevage") else o.position.distance_to(ici) < 1.0:
 				trouve = o
 				break
 		if trouve == null:
@@ -2065,7 +2096,10 @@ func _appliquer_places(liste: Array) -> void:
 			continue
 		restants.erase(trouve)
 		var et: Dictionary = e["etat"]
-		if trouve.epuise != bool(et.get("epuise", false)) or trouve.eteint != bool(et.get("eteint", false)) or trouve.chantier != et.get("chantier", {}) or trouve.trajet != et.get("trajet", {}) \
+		if trouve.def.has("elevage"):
+			trouve.depuis_dict(et)
+			continue
+		if trouve.epuise != bool(et.get("epuise", false)) or trouve.eteint != bool(et.get("eteint", false)) or trouve.chantier != et.get("chantier", {}) \
 				or trouve.contenu != et.get("contenu", {}) or trouve.piece != int(et.get("piece", -1)) or trouve.en_feu() != et.has("brule") or absf(trouve.vie - float(et.get("vie", -1.0))) > 10.0:
 			trouve.depuis_dict(et)
 	for o in restants:
@@ -2075,7 +2109,7 @@ func _appliquer_places(liste: Array) -> void:
 
 ## Comment désigner un objet à un autre appareil : sa clé dans la carte, sinon ce qu'il est et où.
 func reference(o: Node) -> Dictionary:
-	return {"cle": o.cle, "id": o.def.get("id", ""), "pos": o.position}
+	return {"cle": o.cle, "id": o.def.get("id", ""), "pos": o.position, "n": o.etat["n"] if o.def.has("elevage") else 0}
 
 
 ## L'objet désigné par un invité. Son morceau de carte est chargé s'il ne l'est pas encore ici ; un
@@ -2109,6 +2143,8 @@ func trouver(r: Dictionary) -> Node:
 	var meilleur: Node = null
 	var d := 40.0
 	for o in places + (vivant.noeuds if vivant != null else []):
+		if is_instance_valid(o) and o is ObjetCarte and o.def.has("elevage") and int(o.etat["n"]) == int(r.get("n", 0)):
+			return o
 		if is_instance_valid(o) and o is ObjetCarte and not o.is_queued_for_deletion() and o.def.get("id", "") == id and o.position.distance_to(p) < d:
 			d = o.position.distance_to(p)
 			meilleur = o
@@ -2125,6 +2161,9 @@ func betes_autour(p: Vector2, r: float) -> Dictionary:
 		for o in e["mobiles"]:
 			if is_instance_valid(o) and o.cle != "" and not o.epuise and o.sprite and o.def.has("comportement") and o.position.distance_to(p) < r:
 				res[o.cle] = o.pour_reseau()
+	for o in Elevage.betes(self):
+		if o.position.distance_to(p) < r:
+			res["e:%d" % int(o.etat["n"])] = o.pour_reseau()
 	return res
 
 
@@ -2133,6 +2172,9 @@ func placer_betes(d: Dictionary) -> void:
 		for o in e["mobiles"]:
 			if is_instance_valid(o) and d.has(o.cle):
 				o.recevoir_position(d[o.cle])
+	for o in Elevage.betes(self):
+		if d.has("e:%d" % int(o.etat["n"])):
+			o.recevoir_position(d["e:%d" % int(o.etat["n"])])
 
 
 # ------------------------------------------------------------------ assises des bâtiments
@@ -2312,7 +2354,7 @@ func vers_dict() -> Dictionary:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
 	return {"etats": etats, "retires": retires.keys(), "nus": _nus_en_liste(), "places": p, "ponts": pts, "traces": traces.vers_liste(), "repousse": repousse.vers_dict(),
 		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "interieurs": gen.interieurs, "depart": [gen.depart.x, gen.depart.y],
-		"vivant": vivant.vers_dict() if vivant != null else {}}
+		"vivant": vivant.vers_dict() if vivant != null else {}, "maraude": maraude.vers_dict() if maraude != null else {}}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -2328,7 +2370,11 @@ func depuis_dict(d: Dictionary) -> void:
 		retires[c] = true
 	_nus_de_liste(d.get("nus", []))
 	repousse.depuis_dict(d.get("repousse", {}))
-	for e in d.get("places", []):
+	for e in Enceinte.renouer(d.get("places", [])):
+		# un plan dont la recette n'existe plus (l'enclos tout fait d'avant le 24/12)
+		var rec := str(e.get("etat", {}).get("chantier", {}).get("recette", ""))
+		if rec != "" and not Donnees.recettes.any(func(r): return r["id"] == rec):
+			continue
 		var o := placer_objet(e["id"], Vector2(e["x"], e["y"]))
 		o.depuis_dict(e.get("etat", {}))
 	for pt in d.get("ponts", []):
@@ -2337,6 +2383,8 @@ func depuis_dict(d: Dictionary) -> void:
 	atlas.depuis_dict(d.get("atlas", {}))
 	if vivant != null:
 		vivant.depuis_dict(d.get("vivant", {}))
+	if maraude != null:
+		maraude.depuis_dict(d.get("maraude", {}))
 
 
 ## Tout ce qui marche (membres de la tribu, nomades, bêtes au sol) s'enfonce jusqu'aux genoux

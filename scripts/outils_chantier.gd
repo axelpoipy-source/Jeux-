@@ -71,7 +71,8 @@ func suivre_plan(o: Node, question: Rect2) -> void:
 	var montre: bool = o != null and not is_instance_valid(bulle) and not is_instance_valid(hud._bulle_plan) \
 		and (hud._vue_haute() or not hud.partie.humain.occupe())
 	# une amélioration garde la place du bâtiment qu'elle remplace
-	boutons["deplacer"].visible = montre and not o.chantier.has("ancien")
+	boutons["deplacer"].visible = montre and not o.chantier.has("ancien") \
+		and Enceinte.cloture_de(hud.partie.camp.recette(str(o.chantier["recette"]))).is_empty()
 	boutons["annuler"].visible = montre
 	if not montre:
 		return

@@ -3,6 +3,7 @@ extends SceneTree
 ## fenêtre des métiers, puis la ville qui a grandi, vue d'en haut et à pied.
 ## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_cite.gd -- dossier [tactile] [graine]
 
+const Aide := preload("res://tests/aide_cite.gd")
 var _partie: Node
 var _dossier := "/tmp"
 var _tactile := false
@@ -47,8 +48,7 @@ func maitriser(ids: Array) -> void:
 ## Trace les meilleurs terrains autour du feu.
 func quartier(type: String, taille: Vector2) -> void:
 	var cite: Node = _partie.monde.cite
-	var r: Rect2 = cite._site(type, taille, [150, 900])
-	cite.tracer(type, r)
+	Aide.tracer(cite, type, Aide.site(cite, type, taille, [150, 900]))
 
 
 func _jouer() -> void:
@@ -90,12 +90,13 @@ func _jouer() -> void:
 	await images(30)
 	await prendre("2_vue_d_en_haut")
 	hud.vue_cite.choisir("maisons")
-	var z: Rect2 = cite._site("maisons", Vector2(420, 290), [150, 900])
+	var z: Rect2 = Aide.site(cite, "maisons", Vector2(420, 290), [150, 900])
 	_partie.deplacer_regard(z.get_center() + Vector2(0, 60) - _partie.monde.regard, true)
 	await images(30)
 	var t: Transform2D = _partie.monde.get_canvas_transform()
-	hud.vue_cite._presser(t * z.position)
-	hud.vue_cite._glisser(t * z.end)
+	hud.vue_cite._presser(t * (z.position + Vector2(0, z.size.y * 0.7)))
+	for i in 40:                       # une rue en arc, au doigt
+		hud.vue_cite._glisser(t * (z.position + z.size * Vector2(i / 39.0, 0.7 - 0.45 * sin(PI * i / 39.0))))
 	await images(2)
 	await prendre("3_tracer")
 	hud.vue_cite._relacher(t * z.end)
