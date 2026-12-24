@@ -2,12 +2,34 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-24d",
-      "date": "24 décembre, nuit (3)",
+      "id": "2026-12-24e",
+      "date": "24 décembre, nuit (5)",
       "notes": [
         {"icone": "ui/branche_feu.png", "texte": "Un foyer se pose aussi dans l'abri en branches… mais tout y est sec : tu es prévenu, il brûlera !"},
         {"icone": "ui/ressources/hache_polie.png", "texte": "Le râtelier sert enfin : touche-le pour y pendre six outils. Tu les vois, et ils ne pèsent plus."},
         {"icone": "ui/mises_a_jour/village.png", "texte": "Ta hutte reste bien visible quand la flèche te montre quelque chose derrière elle."}
+      ]
+    },
+    {
+      "id": "2026-12-24d",
+      "date": "24 décembre, nuit (4)",
+      "notes": [
+        {
+          "icone": "ui/perils/incendie.png",
+          "texte": "Une maison de ta cité peut prendre feu : touche-la pour lancer la chaîne de seaux."
+        },
+        {
+          "icone": "ui/perils/crue.png",
+          "texte": "Les rivières débordent parfois : élève une digue pour garder tes maisons au sec."
+        },
+        {
+          "icone": "ui/perils/maladie.png",
+          "texte": "Une maladie peut gagner la ville : quarantaine et tisanes sauvent des vies."
+        },
+        {
+          "icone": "ui/perils/hiver.png",
+          "texte": "Certains hivers sont très durs : garde du bois d'avance pour chauffer ta cité."
+        }
       ]
     },
     {
