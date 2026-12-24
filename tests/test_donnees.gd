@@ -35,6 +35,11 @@ func _initialize() -> void:
 	# campement (data/camp.json) : événements émis par scripts/camp.gd et le bilan du jour
 	for ev in d.camp.get("evenements", []) + d.elevage["evenements"]:
 		evenements[ev] = true
+	# port (data/marine.json) : événements émis par scripts/marine.gd, un par type de navire lancé
+	for n in d.marine["navires"]:
+		evenements["navire_lance_" + str(n["id"])] = true
+		if n.has("canons"):
+			evenements["navire_arme"] = true
 	for o in d.objets.values():
 		if o.get("camp") is Dictionary:
 			for t in o["camp"].get("transformations", []):

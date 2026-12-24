@@ -4,7 +4,7 @@ extends FenetreVoisins
 ## peut mettre en chantier. On l'ouvre en touchant le port, à pied ou d'en haut. Argument : null (tout), ou
 ## {"k": numéro} pour un navire. La logique est dans scripts/marine.gd.
 
-const VIGNETTE := Vector2(56, 42)
+const VIGNETTE := Vector2(96, 60)
 
 var m: Node
 var mots: Dictionary
@@ -19,13 +19,14 @@ func _init(h: CanvasLayer) -> void:
 func remplir(boite: Control, _arg) -> void:
 	boite.add_theme_constant_override("separation", 4)
 	hud._titre(boite, str(mots["titre"]))
-	_etat_du_port(boite)
 	var defile := Defile.new()
 	defile.name = "Liste"
 	var liste := VBoxContainer.new()
 	liste.add_theme_constant_override("separation", 3)
 	defile.add_child(liste)
 	boite.add_child(defile)
+	_tableau_du_port(liste)
+	_etat_du_port(liste)
 	var flotte: Array = m.navires().duplicate()
 	flotte.reverse()
 	if not flotte.is_empty():
@@ -37,7 +38,7 @@ func remplir(boite: Control, _arg) -> void:
 	types.reverse()                             # le plus récent d'abord
 	for t in types:
 		_type(liste, t)
-	defile.custom_minimum_size = Vector2(LARGEUR + 8.0, hud._taille_ecran().y - 112.0)
+	defile.custom_minimum_size = Vector2(LARGEUR + 8.0, hud._taille_ecran().y - 92.0)
 	_refaire_quand_ca_change(boite)
 
 
@@ -49,6 +50,29 @@ func _refaire_quand_ca_change(boite: Control) -> void:
 	boite.tree_exiting.connect(func():
 		if m.change.is_connected(refaire):
 			m.change.disconnect(refaire))
+
+
+## Le port et sa flotte vus du large, dans un cadre.
+func _tableau_du_port(boite: Control) -> void:
+	var cadre := _encadrer(boite)
+	_image(cadre, "ui/marine/tableau_port.png", 0.0).custom_minimum_size = Vector2(LARGEUR - 4.0, 63)
+
+
+## Un cadre de bois à filet doré autour d'une image, comme un tableau.
+func _encadrer(boite: Control) -> PanelContainer:
+	var cadre := PanelContainer.new()
+	var b := StyleBoxFlat.new()
+	b.bg_color = Donnees.couleur("brun_1")
+	b.border_color = Donnees.couleur("bronze_3")
+	b.set_border_width_all(1)
+	b.set_corner_radius_all(1)
+	b.set_content_margin_all(2)
+	b.anti_aliasing = false
+	cadre.add_theme_stylebox_override("panel", b)
+	cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cadre.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	boite.add_child(cadre)
+	return cadre
 
 
 ## Relié ou non, les marins, et ce que rapporte la pêche.
@@ -82,14 +106,14 @@ func _carte_navire(liste: Control, id: String, canons: bool, haut: String, bas: 
 	var l := HBoxContainer.new()
 	l.add_theme_constant_override("separation", 6)
 	cadre.add_child(l)
-	var image := _image(l, "ui/marine/grand_%s%s.png" % [id, "_canons" if canons else ""], VIGNETTE.x)
+	var image := _image(_encadrer(l), "ui/marine/grand_%s%s.png" % [id, "_canons" if canons else ""], VIGNETTE.x)
 	image.custom_minimum_size = VIGNETTE
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	col.add_theme_constant_override("separation", 0)
 	l.add_child(col)
-	var large := LARGEUR - VIGNETTE.x - 104.0
+	var large := LARGEUR - VIGNETTE.x - 118.0
 	var nom: Label = hud._ligne(col, haut, "ciel_4", large)
 	nom.add_theme_font_size_override("font_size", 10)
 	if bas != "":
@@ -109,8 +133,7 @@ func _navire(liste: Control, n: Dictionary) -> void:
 		ou = str(mots["a_la_peche"]) if m.rations_par_jour() > 0.0 else str(mots["a_quai"])
 	var arme: bool = n.get("canons", false)
 	var c := _carte_navire(liste, n["t"], arme, str(t["nom"]), ou)
-	if arme:
-		_chiffres(c[1], [["ui/marine/canon.png", str(int(t["canons"]["n"]))]])
+	_chiffres(c[1], _ce_qu_il_porte(t, arme))
 	var gestes := VBoxContainer.new()
 	gestes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	c[0].add_child(gestes)
@@ -132,16 +155,7 @@ func _navire(liste: Control, n: Dictionary) -> void:
 func _type(liste: Control, t: Dictionary) -> void:
 	var pourquoi: String = m.refus(t["id"])
 	var c := _carte_navire(liste, t["id"], false, str(t["nom"]), str(t["aide"]))
-	var chiffres := []
-	if t.has("rations"):
-		chiffres.append(["ui/marine/poissons.png", str(mots["par_jour"]) % int(t["rations"])])
-	if t.has("soute"):
-		chiffres.append(["ui/ressources/pot.png", str(int(t["soute"]))])
-	if int(t.get("troupe", 0)) > 0:
-		chiffres.append(["ui/voisins/soldat.png", str(int(t["troupe"]))])
-	if t.has("canons"):
-		chiffres.append(["ui/marine/canon.png", str(int(t["canons"]["n"]))])
-	_chiffres(c[1], chiffres)
+	_chiffres(c[1], _ce_qu_il_porte(t, t.has("canons")))
 	var gestes := VBoxContainer.new()
 	gestes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	c[0].add_child(gestes)
@@ -152,6 +166,20 @@ func _type(liste: Control, t: Dictionary) -> void:
 	if b.disabled:
 		hud.expliquer(b, func(): return pourquoi)
 	_cout(gestes, t["cout"])
+
+
+## Marins à bord, poisson, marchandises, soldats, canons : une petite image et un nombre chacun.
+func _ce_qu_il_porte(t: Dictionary, canons: bool) -> Array:
+	var r := [["ui/marine/ancre.png", str(int(t["equipage"]))]]
+	if t.has("rations"):
+		r.append(["ui/marine/poissons.png", str(mots["par_jour"]) % int(t["rations"])])
+	if t.has("soute"):
+		r.append(["ui/ressources/pot.png", str(int(t["soute"]))])
+	if int(t.get("troupe", 0)) > 0:
+		r.append(["ui/voisins/soldat.png", str(int(t["troupe"]))])
+	if canons:
+		r.append(["ui/marine/canon.png", str(int(t["canons"]["n"]))])
+	return r
 
 
 func _chiffres(boite: Control, paires: Array) -> void:

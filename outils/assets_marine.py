@@ -829,6 +829,119 @@ def vignette(nom, large, haut, marge=1):
     return cadre
 
 
+# ------------------------------------------------------------------ les tableaux de la fenêtre du port
+def _bruit(l, h, pas, graine):
+    """Un bruit doux, de 0 à 1."""
+    r = np.random.default_rng(graine).random((h // pas[1] + 3, l // pas[0] + 3))
+    y, x = np.mgrid[0:h, 0:l]
+    fy, fx = y / pas[1], x / pas[0]
+    iy, ix = fy.astype(int), fx.astype(int)
+    ty, tx = fy - iy, fx - ix
+    ty, tx = ty * ty * (3 - 2 * ty), tx * tx * (3 - 2 * tx)
+    return (r[iy, ix] * (1 - tx) + r[iy, ix + 1] * tx) * (1 - ty) + (r[iy + 1, ix] * (1 - tx) + r[iy + 1, ix + 1] * tx) * ty
+
+
+TRAME = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
+
+
+def _degrade(v, noms):
+    """v de 0 à 1 -> les couleurs de la suite, fondues par une trame fine."""
+    h, l = v.shape
+    t = np.tile(TRAME, (h // 4 + 1, l // 4 + 1))[:h, :l]
+    i = np.clip(np.floor(np.clip(v, 0, 1) * (len(noms) - 1) + t), 0, len(noms) - 1).astype(int)
+    return np.array([PAL[n] for n in noms], np.uint8)[i]
+
+
+def paysage(l, h, horizon, graine, cote=True):
+    """Le ciel, une côte au loin et la mer : le fond d'un tableau, l'horizon à cette hauteur."""
+    y, x = np.mgrid[0:h, 0:l]
+    ciel = np.clip(y / max(1, horizon), 0, 1)
+    nuages = _bruit(l, h, (46, 9), graine) * 0.65 + _bruit(l, h, (15, 4), graine + 1) * 0.35
+    img = _degrade(ciel * 0.9, ["ciel_2", "ciel_3", "ciel_4", "neige_ombre"])
+    c = np.clip((nuages - 0.55) * 4.5 * (0.35 + ciel * 0.6), 0, 1)
+    m = c > np.tile(TRAME, (h // 4 + 1, l // 4 + 1))[:h, :l] * 0.55 + 0.12
+    img[m] = _degrade(c, ["ciel_4", "neige_ombre", "neige_ombre"])[m]
+    if cote:                                      # deux lignes de collines, la plus proche plus sombre
+        for k, (ht, noms) in enumerate(((0.42, ("lointain_3", "lointain_2")), (0.24, ("lointain_1", "vegetation_2")))):
+            crete = horizon - horizon * ht * (0.35 + _bruit(l, 1, (60 - 22 * k, 1), graine + 5 + k)[0] * 0.75) - _bruit(l, 1, (5, 1), graine + 9 + k)[0] * 2.5
+            sous = (y >= crete) & (y < horizon)
+            img[sous] = _degrade(np.clip((y - crete) / 14.0, 0, 1), noms)[sous]
+    mer = y >= horizon
+    p = (y - horizon) / max(1, h - horizon)       # de l'horizon à nos pieds
+    houle = _bruit(l, h, (22, 3), graine + 20) * (0.3 + 0.7 * p) + _bruit(l, h, (7, 2), graine + 21) * 0.35 * p
+    img[mer] = _degrade(np.clip(0.15 + p * 0.55 + (houle - 0.5) * 0.35, 0, 1), ["ciel_2", "eau_2", "eau_1", "nuit_2"] if "nuit_2" in PAL else ["ciel_2", "eau_2", "eau_1", "eau_1"])[mer]
+    rng = np.random.default_rng(graine + 30)      # des crêtes claires, plus longues vers nous
+    for _ in range(l * (h - horizon) // 130):
+        q = rng.random() ** 0.8
+        yy, xx = int(horizon + 1 + q * (h - horizon - 2)), int(rng.integers(0, l))
+        long = 2 + int(q * rng.integers(3, 9))
+        img[yy, xx:xx + long] = PAL["ciel_3" if rng.random() < 0.7 else "ciel_4"]
+    return Image.fromarray(img, "RGB").convert("RGBA")
+
+
+def _a_l_echelle(vol, cap, e):
+    global E
+    avant, E = E, e
+    img = vol.peindre(cap)[0]
+    E = avant
+    return img.crop(img.getbbox())
+
+
+def _poser(fond, img, x, y, enfonce=0):
+    """img, son pied à y : le bas dans l'eau, un reflet brisé et une ligne d'écume dessous."""
+    img = img.crop((0, 0, img.width, img.height - enfonce))
+    g = x - img.width // 2
+    a = np.array(fond)
+    s = np.array(img)
+    for k in range(min(img.height // 3, fond.height - y)):
+        lig = s[img.height - 1 - k * 2 if k * 2 < img.height else 0]
+        dec = int(round(math.sin(k * 0.9) * (1 + k * 0.12)))
+        for i in range(img.width):
+            xx = g + i + dec
+            if lig[i, 3] and 0 <= xx < fond.width and (i + k) % 3:
+                a[y + k, xx, :3] = a[y + k, xx, :3] * 0.62 + lig[i, :3] * 0.2
+    a[..., :3] = _dans_la_palette(a[..., :3])
+    f = Image.fromarray(a, "RGBA")
+    f.alpha_composite(img, (max(0, g), max(0, y - img.height)), (max(0, -g), max(0, img.height - y)))
+    d = np.array(f)
+    pied = np.nonzero(s[-3:, :, 3].any(0))[0]
+    for i in pied:
+        xx = g + i
+        if 0 <= xx < f.width and y < f.height and (i * 7) % 5:
+            d[y - 1 + (i // 5) % 2, xx, :3] = PAL["neige_ombre" if i % 3 else "ciel_4"]
+    return Image.fromarray(d, "RGBA")
+
+
+def tableau_navire(nom, l=192, h=120):
+    """Le navire sous voiles, en mer : l'image de sa carte dans la fenêtre du port."""
+    v = NAVIRES[nom](False)
+    e = 1.0
+    ref = _a_l_echelle(v, angle(5), 1.0)
+    e = min((l - 22) / ref.width, (h - 14) / ref.height, 1.95)
+    img = _a_l_echelle(v, angle(5), e)
+    graine = sum(map(ord, nom.replace("_canons", "")))
+    return _poser(paysage(l, h, int(h * 0.42), graine), img, l // 2, min(h - 5, int(h * 0.55 + img.height * 0.5)), 1)
+
+
+def tableau_port(l=624, h=128):
+    """Le port et sa flotte, vus du large : le bandeau en tête de la fenêtre."""
+    f = paysage(l, h, int(h * 0.4), 77)
+    for nom, cap, e, x, y in (("cogue", 4, 0.5, 296, 74), ("marchand", 5, 0.72, 392, 92), ("barque", 5, 0.95, 246, 104), ("triere", 5, 0.78, 524, 112), ("barque", 3, 0.8, 344, 118)):
+        f = _poser(f, _a_l_echelle(NAVIRES[nom](nom == "cogue"), angle(cap), e), x, y, 1)
+    a = np.array(f)                              # le quai de pierre et de terre, à gauche
+    b = _bruit(l, h, (9, 4), 3)
+    y, x = np.mgrid[0:h, 0:l]
+    bord = 196 - (y - 60) * 0.35 + b[:, :] * 10
+    terre = (y > 62 - x * 0.05) & (x < bord)
+    a[terre, :3] = _degrade(np.clip((y - 55) / 90 + (b - 0.5) * 0.6, 0, 1), ["sable_3", "sable_2", "terre_4", "terre_3"])[terre]
+    ecume = (y > 62) & (np.abs(x - bord) < 1.4)
+    a[ecume, :3] = PAL["neige_ombre"]
+    f = Image.fromarray(a, "RGBA")
+    maison = _a_l_echelle(port(), math.radians(-27), 0.98)
+    f.alpha_composite(maison, (22, h - 8 - maison.height))
+    return f
+
+
 def ic_ancre(t):
     """Une ancre à jas de bois."""
     t.ellipse(15.5, 5, 3.4, 3.4, "gris_4")
@@ -884,9 +997,10 @@ def main():
         icone("ui/marine/%s.png" % nom, f, 32)
         ECRITS.append("ui/marine/%s.png" % nom)
     for nom in NAVIRES:
-        ecrire(vignette(nom, 128, 96), "ui/marine/grand_%s.png" % nom)
+        ecrire(tableau_navire(nom), "ui/marine/grand_%s.png" % nom)
         if not nom.endswith("_canons"):
             ecrire(vignette(nom, 64, 64), "ui/marine/%s.png" % nom)
+    ecrire(tableau_port(), "ui/marine/tableau_port.png")
     with Pool() as p:
         planches = dict(p.map(un_navire, NAVIRES, chunksize=1))
     for d in planches.values():
