@@ -452,3 +452,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un arbre revient adulte, sans passer par la jeune pousse (aucun dessin de jeune plant).
 - Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
 - Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
+
+## Eau, neige et plantes (24/12)
+
+- Une partie d'avant garde ses plantes (cactus et baobabs près du départ compris) : seules les nouvelles parties ont les climats séparés. L'eau, la neige et les feux changent partout.
+- La rive d'une partie d'avant se déplace de 8 unités au plus (elle s'arrondit) : un objet posé juste au bord peut avoir les pieds dans l'eau.
+- La neige couvre le sol, les feuillages et les plantes, pas encore les rochers ni les toits.
+- À la frontière d'un pays chaud, la neige s'arrête par plaques : un arbre peut y être à moitié blanc.

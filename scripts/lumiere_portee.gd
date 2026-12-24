@@ -55,6 +55,8 @@ func _process(delta: float) -> void:
 		_lampe.texture = _halos[rayon]
 		_lampe.color = Donnees.couleur(str(s["couleur"]))
 	_t += delta
+	if not s.has("ressource"):
+		part *= Lueur.ombre_en(position, get_tree())      # près d'un feu, l'œil n'a pas besoin de la lune
 	var v := float(s.get("scintillement", 0.0))
 	_lampe.energy = float(s["energie"]) * part * (1.0 + v * (0.6 * sin(_t * 9.0) + 0.4 * sin(_t * 5.3)))
 

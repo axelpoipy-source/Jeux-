@@ -15,6 +15,15 @@ uniform float force = 1.0;
 uniform bool masque_actif = false;
 uniform sampler2D masque_chaud : filter_linear;
 uniform vec4 masque_rect = vec4(0.0, 0.0, 1.0, 1.0);
+// Neige de l'hiver (critique du 24/12 : elle était beige, et des arbres restaient vert vif) : elle prend tous
+// les verts selon leur clarté, quelle que soit leur teinte, et couvre le sol d'un tapis blanc bleuté.
+// tapis : part du sol couverte ; 0 pour un objet. enfoui : petit décor que ce tapis cache.
+uniform float neige = 0.0;
+uniform float tapis = 0.0;
+uniform bool enfoui = false;
+uniform vec4 neige_vive : source_color = vec4(1.0);
+uniform vec4 neige_douce : source_color = vec4(1.0);
+uniform vec4 neige_creuse : source_color = vec4(1.0);
 // Vent : la cime se déplace de vent * souplesse px par px de hauteur, le pied reste fixe.
 // L'origine des sprites est en bas au centre : la hauteur est -VERTEX.y.
 uniform float vent = 0.0;
@@ -74,9 +83,32 @@ void fragment() {
 	}
 	for (int i = 0; i < n; i++) {
 		if (distance(c.rgb, src[i].rgb) < 0.02) {
+			if (neige > 0.0 && !chaud) { break; }
 			vec3 cible = chaud ? dst_chaud[i].rgb : dst[i].rgb;
 			c.rgb = mix(c.rgb, cible, force);
 			break;
+		}
+	}
+	if (neige > 0.0 && !chaud) {
+		if (enfoui || tapis > 0.0) {
+			// le même tapis d'un sol à l'autre : il tombe et fond par plaques, ourlé d'une ombre à son bord
+			float reste = mix(0.98, 0.80, neige) - tapis * neige * 0.80 - plaques(monde_pos);
+			if (enfoui) {
+				c.a = reste < 0.0 ? 0.0 : c.a;
+			} else if (reste < 0.0) {
+				float creux = plaques(monde_pos * vec2(0.37, 0.61) + 91.0);
+				vec3 blanc = creux < 0.34 ? neige_douce.rgb : neige_vive.rgb;
+				float grain = hasard(floor(monde_pos * 2.0) + 7.0);
+				if (grain > 0.975) { blanc = neige_douce.rgb; }
+				if (reste > -0.035) { blanc = neige_creuse.rgb; }
+				else if (reste > -0.075) { blanc = neige_douce.rgb; }
+				c.rgb = blanc;
+			}
+		} else if (c.g > c.r * 0.93 && c.b < c.g * 1.02 && c.g > max(c.r, c.b) * 0.93 && c.g - min(c.r, c.b) > 0.035) {
+			float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+			vec3 blanc = l > 0.43 ? neige_vive.rgb : l > 0.32 ? neige_douce.rgb : l > 0.235 ? neige_creuse.rgb
+				: mix(c.rgb, neige_creuse.rgb, l > 0.17 ? 0.35 : 0.08);
+			c.rgb = mix(c.rgb, blanc, neige);
 		}
 	}
 	COLOR = c;

@@ -19,6 +19,7 @@ var teinte_meteo := Color.WHITE   # réglée par la météo (ciel couvert)
 var obscurite = null              # sous terre : teinte (Color) qui remplace celle du ciel, sinon null
 var eclair := 0.0                 # éclair d'orage, 0..1
 var vent := 0.0                   # réglé par la météo : < 0 vers la gauche, > 0 vers la droite
+var _materiaux_sol: Dictionary = {}    # part du sol couverte de neige -> ShaderMaterial (−1 : petit décor enfoui)
 var _materiaux_vent: Dictionary = {}   # souplesse -> ShaderMaterial (mêmes couleurs de saison)
 
 
@@ -32,6 +33,8 @@ func configurer(m: Node, ambiance: Dictionary, modulation: CanvasModulate, etoil
 	z_index = 6
 	materiau_saison = ShaderMaterial.new()
 	materiau_saison.shader = ShaderSaison
+	for c in Donnees.saisons.get("neige", {}).get("couleurs", {}):
+		materiau_saison.set_shader_parameter(c, Donnees.couleur(str(Donnees.saisons["neige"]["couleurs"][c])))
 	if monde.has_method("zones_chaudes"):
 		maj_zones(monde.zones_chaudes())
 	_saison_id = Etat.saison().get("id", "")
@@ -93,8 +96,23 @@ func materiau_vent(s: float) -> ShaderMaterial:
 	return _materiaux_vent[s]
 
 
+## Matériau d'un calque du sol : la neige de l'hiver le couvre en tapis (part de 0 à 1), ou enfouit son
+## petit décor (part −1).
+func materiau_sol(part: float) -> ShaderMaterial:
+	if part == 0.0:
+		return materiau_saison
+	if not _materiaux_sol.has(part):
+		var m: ShaderMaterial = materiau_saison.duplicate()
+		m.set_shader_parameter("tapis", absf(part))
+		m.set_shader_parameter("enfoui", part < 0.0)
+		_materiaux_sol[part] = m
+	return _materiaux_sol[part]
+
+
 func _param(nom: String, valeur) -> void:
 	materiau_saison.set_shader_parameter(nom, valeur)
+	for s in _materiaux_sol:
+		_materiaux_sol[s].set_shader_parameter(nom, valeur)
 	for s in _materiaux_vent:
 		_materiaux_vent[s].set_shader_parameter(nom, valeur)
 
@@ -133,6 +151,9 @@ func _regler_saison() -> void:
 	_param("dst", dst)
 	_param("dst_chaud", dch)
 	_param("force", force)
+	# la neige tombe au début de l'hiver, et fond de même au printemps
+	var neige := av if s.get("neige", false) else (1.0 - av if Etat.saison_precedente().get("neige", false) else 0.0)
+	_param("neige", neige if cle_couleurs == "couleurs_carte" else 0.0)
 
 
 ## État du ciel à une heure donnée (0..1) : {teinte: Color, etoiles: float}.

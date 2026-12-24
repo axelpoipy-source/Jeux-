@@ -1000,6 +1000,13 @@ func _recruter() -> bool:
 ## « hors_saison »: « cache » (champignons, céréales et légumes sauvages) : hors saison, la plante
 ## n'est pas là du tout (demande d'Axel : les ressources n'apparaissent qu'à leur saison).
 func maj_saison() -> void:
+	if sprite != null and str(def.get("categorie", "")) in Donnees.saisons.get("neige", {}).get("dessous", []):
+		# fleurs et champignons sans récolte : sous la neige jusqu'au printemps
+		if not def.has("saisons_recolte"):
+			visible = not epuise and not (carte.fane_l_hiver(position) and not Etat.creatif)
+			if not visible:
+				self.selectionne = false
+			return
 	if not def.has("saisons_recolte") or sprite == null:
 		return
 	var en_saison: bool = Etat.saison().get("id", "") in def["saisons_recolte"]
@@ -2348,20 +2355,7 @@ func _draw() -> void:
 
 
 func _creer_lumiere(l: Dictionary) -> void:
-	var g := Gradient.new()
-	g.set_color(0, Color(1, 1, 1, 1))
-	g.set_color(1, Color(1, 1, 1, 0))
-	var tex := GradientTexture2D.new()
-	tex.gradient = g
-	tex.fill = GradientTexture2D.FILL_RADIAL
-	tex.fill_from = Vector2(0.5, 0.5)
-	tex.fill_to = Vector2(1.0, 0.5)
-	tex.width = int(l["rayon_px"]) * 2
-	tex.height = int(l["rayon_px"]) * 2
-	_lumiere = PointLight2D.new()
-	_lumiere.texture = tex
-	_lumiere.color = Donnees.couleur(l["couleur"])
-	_lumiere.energy = float(l["energie"])
+	_lumiere = Lueur.creer(l)
 	_lumiere.position = Vector2(0, -8)
 	_energie = _lumiere.energy
 	_lueur = float(l.get("scintillement", 0.0))
@@ -2379,13 +2373,22 @@ var _brule := 0.0               # arbre frappé par la foudre : temps de feu res
 var _incendie: Dictionary = {}
 
 
+static var _brille: CanvasItemMaterial = null
+
+
 static func sprite_flamme(type: String) -> AnimatedSprite2D:
 	var t: Dictionary = Donnees.flammes.get("types", {}).get(type, {})
 	if t.is_empty():
 		push_warning("Flamme inconnue : " + type)
 		return null
-	return FabriqueSprites.creer({"feuille": t["feuille"], "cadre": t["cadre"],
+	var s := FabriqueSprites.creer({"feuille": t["feuille"], "cadre": t["cadre"],
 		"animations": {"flammes": {"ligne": 0, "frames": int(t.get("frames", 1)), "fps": float(t.get("fps", 8))}}})
+	# une flamme brille d'elle-même : la nuit ne l'assombrit pas
+	if _brille == null:
+		_brille = CanvasItemMaterial.new()
+		_brille.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	s.material = _brille
+	return s
 
 
 func _ajouter_flamme(type: String, p: Vector2, faible: Dictionary = {}) -> void:
