@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1cugaymdtrg4"
-path="res://.godot/imported/palissade_pl.png-f8ba2703ef5ebfb66dbb38ebf48b02e8.ctex"
+uid="uid://c2lev68ti0eyf"
+path="res://.godot/imported/etal_1.png-7dbe3947ab4a6d08346c44d3796a15ad.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/camp/palissade_pl.png"
-dest_files=["res://.godot/imported/palissade_pl.png-f8ba2703ef5ebfb66dbb38ebf48b02e8.ctex"]
+source_file="res://assets/sprites/antiquite/etal_1.png"
+dest_files=["res://.godot/imported/etal_1.png-7dbe3947ab4a6d08346c44d3796a15ad.ctex"]
 
 [params]
 
