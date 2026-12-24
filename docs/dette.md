@@ -89,7 +89,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Bâtiments dessinés par procédé (`outils/assets_camp.py`), une seule image chacun (le foyer de pierres a 3 images de flammes) ; pas d'intérieur où entrer, pas de version décorative désaturée.
 - Le sanctuaire (âge du bronze) attend que l'Antiquité soit ouverte ; le four de fondeur donne du cuivre mais rien ne s'en sert encore.
 - Le placement refuse tout chevauchement de dessins avec un bâtiment, un arbre ou un rocher : en forêt dense, il faut chercher une clairière (pas encore d'abattage automatique pour faire place).
-- Assises des bâtiments (sol tassé, touffes au pied des murs, ombre large, sentiers vers le feu, `generation.json` « assises ») : dessins par procédé (`outils/assets_assises_carte.py`), pas PixelLab. L'assise suit le terrain de la case au centre du bâtiment (pas de plaque à cheval sur deux terrains) ; elle disparaît avec le bâtiment au lieu de laisser une aire abandonnée ; les sentiers relient chaque bâtiment au feu le plus proche en courbe douce, sans contourner les autres bâtiments ni les arbres (ils passent dessous, au ras du sol).
+- Assises des bâtiments (sol tassé, touffes au pied des murs, sentiers vers le feu, `generation.json` « assises ») : dessins par procédé (`outils/assets_assises_carte.py`), pas PixelLab. L'assise suit le terrain de la case au centre du bâtiment (pas de plaque à cheval sur deux terrains) ; elle disparaît avec le bâtiment au lieu de laisser une aire abandonnée ; les sentiers relient chaque bâtiment au feu le plus proche en courbe douce, sans contourner les autres bâtiments ni les arbres (ils passent dessous, au ras du sol).
 
 ## Cohérence d'ensemble (audit du 18/12)
 - Vue de dessus (corrigé le 18/12) : poissons, grottes, bords d'eau, pont, radeau, pirogue et filon de cuivre sont sur la carte (tests/test_savoirs_carte.gd) ; pêche, nasse, radeau, pirogue, pont, peinture pariétale et le pont vers le bronze sont donc atteignables.
@@ -488,6 +488,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - L'embarcation est toujours vue de profil, même quand on monte ou descend ; seul le sillage suit la vraie direction. La voile se gonfle toujours vers l'avant, sans tenir compte du vent.
 - Le barreur garde l'image de repos du rameur, la pagaie en main : pas de geste propre à la barre.
 - Un morceau de carte sur trois porte des ossements, un tas au plus (`data/carte/generation.json` « rares ») : ils sont plus rares aussi dans les parties déjà commencées.
+
+## Bâtiments à l'échelle (24/12)
+
+- Les grands bâtiments (thermes, agora, grand bain, tour d'horloge, haut fourneau) sont des dessins agrandis puis affinés, pas redessinés : leurs pierres sont un peu plus grosses que celles des maisons. À refaire en natif quand le crédit PixelLab revient.
+- Les habitations restent resserrées par rapport à la réalité (une maison de 6 m en ferait 108 de large) : sans cela, trois maisons rempliraient l'écran d'un téléphone.
+- Dans une partie déjà commencée, les bâtiments grandissent sur place : deux maisons posées très près peuvent se toucher.
+- L'écart entre les maisons de la cité doit suivre la taille des dessins (branche claude/project-thread-1sye70, à fusionner avant celle-ci) ; les quartiers déjà bâtis gardent leur écart et se serrent.
 
 ## Eau, neige et plantes (24/12)
 

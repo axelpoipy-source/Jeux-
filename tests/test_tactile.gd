@@ -54,6 +54,16 @@ func _jouer() -> void:
 		h.fermer_panneau()
 		await _images()
 
+	# un bouton du plan de bâtiment tombé sur la manette garde son toucher (Axel joue au téléphone)
+	h._placement.visible = true
+	h._placement_boutons["confirmer"].visible = true
+	h._placement.global_position = Vector2.ZERO
+	var vers: Transform2D = h._placement_boutons["confirmer"].get_global_transform_with_canvas()
+	h._placement.global_position = j._centre / vers.get_scale() - h._placement_boutons["confirmer"].size / 2.0
+	verifier(j._dans_la_zone(j._centre) and not j._prend(j._centre), "la manette laisse son toucher au bouton qui pose un bâtiment")
+	h._placement.visible = false
+	verifier(j._prend(j._centre), "sans plan, elle le reprend")
+
 	# un pouce tient la manette, l'autre main touche un bouton
 	var bord: Vector2 = j._centre + Vector2(j._rayon * 0.8, 0)
 	await _doigt(0, bord, true)
