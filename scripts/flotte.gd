@@ -212,22 +212,28 @@ func _ancrages(a: Dictionary) -> Array:
 		return res
 	var base := Marine.a_mi_chemin(pts, float(g["loin_u"]))
 	var essais := []
-	for i in range(-9, 10):
-		for j in range(-9, 10):
+	for i in range(-16, 17):
+		for j in range(-16, 17):
 			essais.append(base + Vector2(i, j) * 48.0)
 	essais.sort_custom(func(p, r): return p.distance_squared_to(base) < r.distance_squared_to(base))
 	var gene: Array = q["grands"].map(func(m): return m[0]) + [q["b"]]
-	for p in essais:
-		if res.size() >= _combien(a):
-			break
-		var cap: float = (q["b"] - p).orthogonal().angle()
-		var v := Vector2.from_angle(cap)
-		if range(-2, 3).any(func(k): return not marine.cite.carte.eau_bloque(p + v * k * 52.0)) \
-				or gene.any(func(z): return z.distance_to(p) < 200.0) or res.any(func(z): return z[0].distance_to(p) < float(g["ecart_u"])):
-			continue
-		res.append([p, cap])
-	if res.is_empty():
-		res.append([base, (q["b"] - base).orthogonal().angle()])
+	# flanc au port, au large ; dans une rivière étroite, dans le sens du courant et plus près de nous
+	for serre in [1.0, 0.6]:
+		for p in essais:
+			if res.size() >= _combien(a):
+				break
+			if not marine.cite.carte.eau_bloque(p) or gene.any(func(z): return z.distance_to(p) < 200.0 * serre) \
+					or res.any(func(z): return z[0].distance_to(p) < float(g["ecart_u"])):
+				continue
+			for tour in (1 if serre == 1.0 else 4):
+				var cap: float = (q["b"] - p).orthogonal().angle() + tour * PI / 4.0
+				var v := Vector2.from_angle(cap)
+				if range(-2, 3).all(func(k): return marine.cite.carte.eau_bloque(p + v * k * 52.0)):
+					res.append([p, cap])
+					break
+	if res.is_empty():              # au pire, devant notre ponton
+		var devant: Vector2 = q["b"] + q["d"] * 34.0
+		res.append([devant, q["d"].orthogonal().angle()])
 	_places = [int(a["k"]), res]
 	return res
 

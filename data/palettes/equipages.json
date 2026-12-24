@@ -236,6 +236,7 @@
     "ui/marine/poissons.png",
     "ui/marine/poissons_petit.png",
     "ui/marine/tableau_port.png",
-    "ui/marine/triere.png"
+    "ui/marine/triere.png",
+    "sprites/chantiers/port.png"
   ]
 }

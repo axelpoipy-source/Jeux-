@@ -115,7 +115,8 @@ static func inonder(carte: Node, p: Vector2, n: int, r := INF) -> Dictionary:
 		i += 1
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
 			var v: Vector2i = c + d
-			if vus.has(v) or _milieu(v).distance_to(p) > r or not navigable(carte, _milieu(v)):
+			if vus.has(v) or _milieu(v).distance_to(p) > r or not navigable(carte, _milieu(v)) \
+					or not carte.eau_bloque((_milieu(c) + _milieu(v)) * 0.5):
 				continue
 			vus[v] = c
 			file.append(v)
@@ -143,13 +144,22 @@ static func _chemin(carte: Node, vus: Dictionary, c: Vector2i, depuis: Vector2) 
 		i = j
 		if Souffle.trop():
 			await Souffle.pause()
-	# des virages larges, jamais des coudes
+	# des virages larges, jamais des coudes ; un virage qui mordrait sur la rive se resserre
 	for tour in 2:
 		var doux := PackedVector2Array([droit[0]])
 		for k in range(1, droit.size() - 1):
-			var a := droit[k] + (droit[k - 1] - droit[k]).limit_length(minf(90.0, droit[k].distance_to(droit[k - 1]) * 0.3))
-			var b := droit[k] + (droit[k + 1] - droit[k]).limit_length(minf(90.0, droit[k].distance_to(droit[k + 1]) * 0.3))
-			doux.append_array([a, b])
+			var coupe := 0.3
+			while coupe > 0.03:
+				var a := droit[k] + (droit[k - 1] - droit[k]).limit_length(minf(90.0, droit[k].distance_to(droit[k - 1]) * coupe))
+				var b := droit[k] + (droit[k + 1] - droit[k]).limit_length(minf(90.0, droit[k].distance_to(droit[k + 1]) * coupe))
+				if _au_mouille(carte, a, b):
+					doux.append_array([a, b])
+					break
+				coupe *= 0.5
+			if coupe <= 0.03:
+				doux.append(droit[k])
+			if Souffle.trop():
+				await Souffle.pause()
 		doux.append(droit[-1])
 		droit = doux
 	return droit
@@ -160,7 +170,13 @@ static func _libre(carte: Node, a: Vector2, b: Vector2) -> bool:
 	for i in range(1, n):
 		if not navigable(carte, a.lerp(b, float(i) / n)):
 			return false
-	return true
+	return _au_mouille(carte, a, b)
+
+
+## La coque reste-t-elle sur l'eau de a à b ?
+static func _au_mouille(carte: Node, a: Vector2, b: Vector2) -> bool:
+	var n := maxi(ceili(a.distance_to(b) / 8.0), 1)
+	return range(n + 1).all(func(i): return carte.eau_bloque(a.lerp(b, float(i) / n)))
 
 
 # ------------------------------------------------------------------ poser le port
