@@ -22,6 +22,7 @@ var _vus: Dictionary = {}        # établissement -> stade déjà annoncé au jo
 var _sites: Dictionary = {}      # territoire (Vector2i) -> établissement possible ({} : aucun)
 var _construits: Dictionary = {} # clé d'établissement -> {"sig", "noeuds", "zones", "stade"}
 var noeuds: Array = []           # tout ce que le monde vivant a posé (vu par carte._tous)
+var murs: Array = []             # leurs palissades, à part : seule scripts/enceinte.gd s'en occupe
 var _zones: Dictionary = {}      # morceau -> [[position, rayon]] : places prises par les bâtiments
 var _routes_dessin: Node2D = null
 var routes_connues: Array = []       # routes à la dernière mise à jour (la carte du monde les retient)
@@ -72,6 +73,8 @@ func _eveiller(t: float) -> void:
 func _process(delta: float) -> void:
 	if carte == null or conf().is_empty():
 		return
+	if not _murs_dus.is_empty():
+		_planter()
 	_t += delta
 	if _t < 1.0:
 		return
@@ -269,7 +272,7 @@ func etat_site(s: Dictionary, t: float) -> Dictionary:
 	if t0 > t:
 		return e
 	e = {"actif": true, "depuis": t0, "centre": "", "batiments": [], "habitants": 0, "outil": "",
-		"routes": "", "t_routes": INF, "marchands": 0, "t_marchands": INF, "paliers": {}}
+		"routes": "", "t_routes": INF, "marchands": 0, "t_marchands": INF, "paliers": {}, "enceinte": ""}
 	var etal := float(conf().get("delai_jours", {}).get("etalement_jours", 0.3)) * jour_s()
 	var k := 0
 	var liste: Array = []
@@ -301,6 +304,8 @@ func etat_site(s: Dictionary, t: float) -> Dictionary:
 			else:
 				for j in n:
 					liste.append(b["id"])
+		if p.has("enceinte"):
+			e["enceinte"] = p["enceinte"]
 		e["habitants"] += int(p.get("habitants", 0))
 		if p.has("outil"):
 			e["outil"] = p["outil"]
@@ -365,7 +370,7 @@ func maj() -> void:
 		var e := etat_site(s, t)
 		if not e["actif"]:
 			continue
-		var sig := str([e["centre"], e["batiments"], e["habitants"], e["outil"]])
+		var sig := str([e["centre"], e["batiments"], e["habitants"], e["outil"], e["enceinte"], _passages(s).size() if e["enceinte"] != "" and _construits.has(s["cle"]) else 0])
 		var deja: Dictionary = _construits.get(s["cle"], {})
 		if deja.get("sig", "") != sig and _hors_de_vue(s["centre"], hp):
 			_construire(s, e, sig)
@@ -386,7 +391,7 @@ func maj() -> void:
 ## Pose (ou refait) l'établissement s dans l'état e.
 func _construire(s: Dictionary, e: Dictionary, sig: String) -> void:
 	_defaire(s["cle"])
-	var b := {"sig": sig, "noeuds": [], "zones": [], "centre": s["centre"], "stade": e["stade"]}
+	var b := {"sig": sig, "noeuds": [], "murs": [], "zones": [], "centre": s["centre"], "stade": e["stade"]}
 	_construits[s["cle"]] = b
 	var poses := disposer(s, e)
 	var mg: Dictionary = conf().get("places", {}).get("degagement_u", {})
@@ -402,7 +407,71 @@ func _construire(s: Dictionary, e: Dictionary, sig: String) -> void:
 		var o: Node = carte._creer(pz[0], "", pz[1])
 		b["noeuds"].append(o)
 		noeuds.append(o)
+	if e["enceinte"] != "":
+		_clore(s, str(e["enceinte"]), poses, b)
 	_poser_habitants(s, e, b)
+
+
+## La palissade du village fait tout le tour de ses maisons ; une porte s'ouvre où passe chaque route.
+func _clore(s: Dictionary, section: String, poses: Array, b: Dictionary) -> void:
+	var en: Enceinte = carte.enceinte
+	var cases := en.tour(poses.map(func(pz): return _rect(pz[0], pz[1])), s["centre"], true)
+	var ens := {}
+	for k in cases:
+		ens[k] = true
+	var existe := func(k): return ens.has(k)
+	var portes := en.portes_pour(cases, existe)
+	for q in _passages(s):
+		var pres := INF
+		var k0 := Vector2i.MAX
+		for k in cases:
+			var d: float = Enceinte.centre_de(k).distance_to(q)
+			if d < pres and Enceinte.droite(k, existe) != "" and not portes.any(func(v): return v != k and maxi(absi(v.x - k.x), absi(v.y - k.y)) < 3):
+				pres = d
+				k0 = k
+		if pres < 70.0 and not (k0 in portes):
+			portes.append(k0)
+	var porte := "voisin_" + str(Enceinte.famille(str(Enceinte.cloture(section)["famille"]))["porte"])
+	for k in cases:
+		var p := Enceinte.centre_de(k)
+		_reserver(b, Rect2(p - Vector2(12, 10), Vector2(24, 20)))
+		_murs_dus.append([b, porte if k in portes else section, p])
+	_faucher(b)
+
+
+## Les pieux se plantent quelques-uns par image : tout un village d'un coup ferait sauter des images.
+var _murs_dus: Array = []
+
+
+func _planter() -> void:
+	for i in mini(6, _murs_dus.size()):
+		var m: Array = _murs_dus.pop_back()
+		var o: Node = carte._creer(m[1], "", m[2])
+		m[0]["murs"].append(o)
+		murs.append(o)
+	if _murs_dus.is_empty():
+		carte.enceinte.a_refaire()
+
+
+## Là où les routes connues entrent dans le village : un point à une centaine d'unités du cœur, puis plus
+## loin s'il est grand (le tour choisit la section la plus proche).
+func _passages(s: Dictionary) -> Array:
+	var res := []
+	var r := 0.0
+	for z in _construits.get(s["cle"], {}).get("zones", []):
+		r = maxf(r, z.get_center().distance_to(s["centre"]) + 30.0)
+	for route in routes_connues:
+		var pts: PackedVector2Array = route["points"][0]
+		if pts.size() < 2:
+			continue
+		for bout in [[0, 1], [pts.size() - 1, -1]]:
+			if pts[bout[0]].distance_to(s["centre"]) > 200.0:
+				continue
+			var i: int = bout[0]
+			while i >= 0 and i < pts.size() and pts[i].distance_to(s["centre"]) < r:
+				i += bout[1]
+			res.append(pts[clampi(i, 0, pts.size() - 1)])
+	return res
 
 
 ## Où se pose chaque bâtiment : dans l'ordre de la liste, à la première place libre (du centre vers
@@ -496,6 +565,12 @@ func _defaire(cle: String) -> void:
 		noeuds.erase(o)
 		if is_instance_valid(o):
 			o.queue_free()
+	_murs_dus = _murs_dus.filter(func(m): return m[0] != b)
+	for o in b["murs"]:
+		murs.erase(o)
+		if is_instance_valid(o):
+			o.queue_free()
+	carte.enceinte.a_refaire()
 	for z in b["zones"]:
 		for m in _zones.keys():
 			_zones[m].erase(z)

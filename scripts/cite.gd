@@ -210,7 +210,8 @@ func _grandir(recolte: float, dj: float) -> void:
 		c["famine_dite"] = false
 	if frein() != "":
 		return
-	var gain: float = (pop * float(g["croissance_jour"]) + float(g["arrivees_jour"])) * dj * regne.effet("arrivees") * perils.effet("arrivees") * clampf(Etat.etat_tribu / 100.0, 0.4, 1.0)
+	var gain: float = (pop * float(g["croissance_jour"]) + float(g["arrivees_jour"])) * dj * regne.effet("arrivees") * perils.effet("arrivees") \
+		* (float(Donnees.clotures["defense"]["arrivees_cite"]) if carte.enceinte.fermee else 1.0) * clampf(Etat.etat_tribu / 100.0, 0.4, 1.0)
 	c["population"] = minf(float(plafond()), pop + gain)
 
 

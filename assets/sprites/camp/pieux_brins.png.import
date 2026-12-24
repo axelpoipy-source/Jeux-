@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1cugaymdtrg4"
-path="res://.godot/imported/palissade_pl.png-f8ba2703ef5ebfb66dbb38ebf48b02e8.ctex"
+uid="uid://01gj5e13shgg"
+path="res://.godot/imported/pieux_brins.png-93cd67a020bac0795eef00978f58cb90.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/camp/palissade_pl.png"
-dest_files=["res://.godot/imported/palissade_pl.png-f8ba2703ef5ebfb66dbb38ebf48b02e8.ctex"]
+source_file="res://assets/sprites/camp/pieux_brins.png"
+dest_files=["res://.godot/imported/pieux_brins.png-93cd67a020bac0795eef00978f58cb90.ctex"]
 
 [params]
 

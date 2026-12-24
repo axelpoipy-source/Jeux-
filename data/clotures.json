@@ -1,0 +1,87 @@
+{
+  "note": "Clôtures (demande d'Axel du 24/12 sur la palissade : « faut que ça se raccorde, faut qu'on puisse faire le tour, faut qu'il y ait une porte, faut que ça serve à quelque chose »). Des sections de pas_u unités, rangées sur une grille, que scripts/enceinte.gd raccorde dans toutes les directions, même d'une famille à l'autre ; scripts/trace_enceinte.gd les fait tracer au doigt. Un objet entre dans une famille par son bloc « cloture » : {famille, role : section ou porte}. Longueurs en unités du monde.",
+  "pas_u": 20,
+  "epaisseur_u": 3,
+  "porte_ouvre_u": 34,
+  "note_porte": "La porte s'ouvre d'elle-même pour les gens à moins de porte_ouvre_u, jamais pour une bête, et se referme derrière eux.",
+  "rayon_en_plus_u": 90,
+  "note_rayon": "La palissade entoure les bâtiments : elle peut aller rayon_en_plus_u plus loin qu'eux autour du feu.",
+  "tour": {
+    "note": "Le tour proposé suit les bâtiments, à cette distance : devant (au sud) il faut la hauteur des pieux. grand, tres_grand : à partir de combien de sections il a 2 puis 4 portes. rayon_min_u : le tour d'un camp encore vide.",
+    "cotes_u": 30,
+    "derriere_u": 16,
+    "devant_u": 58,
+    "rayon_min_u": 80,
+    "grand": 70,
+    "tres_grand": 130
+  },
+  "note_familles": "section, porte : les objets ; recette, recette_porte : ce qui les bâtit. brins : une rangée de petits morceaux de brin_px pixels fins (2 par unité), le pied 2 pixels au-dessus du bas, posés toutes les 5 unités vers chaque voisin. vues_porte : de face fermée, de face ouverte, de côté fermée, de côté ouverte (poteau du fond et battant), poteau de devant du côté ; seuil_px : place gardée sous le seuil. defense : une enceinte fermée autour du feu de la tribu la protège (bloc « defense »).",
+  "familles": {
+    "pieux": {
+      "section": "pieux",
+      "porte": "porte_pieux",
+      "recette": "batir_palissade",
+      "recette_porte": "batir_porte_pieux",
+      "haut_u": 46,
+      "brins": "sprites/camp/pieux_brins.png",
+      "brin_px": [
+        14,
+        104
+      ],
+      "vues_porte": "sprites/camp/porte_pieux_vues.png",
+      "vue_px": [
+        100,
+        200
+      ],
+      "seuil_px": 24,
+      "defense": true
+    }
+  },
+  "defense": {
+    "bonus_etat_jour": 3,
+    "arrivees_cite": 1.15,
+    "note": "Quand l'enceinte est fermée : ce que gagne chaque jour l'état de la tribu, et de combien arrivent plus vite les nouveaux habitants d'une cité. Dedans, aucun fauve n'attaque."
+  },
+  "maraude": {
+    "note": "Certaines nuits, une bête affamée vient voler dans la réserve de la tribu. Elle ne mord personne : s'en approcher la fait fuir. Une enceinte fermée l'arrête. Rien avant que la palissade soit au moins entrevue (« ? » de l'arbre), rien en mode créatif. chance : par nuit ; repit_jours : au moins autant de jours entre deux vols ; vivres_min : en dessous, la réserve ne l'attire pas ; part, max : ce qu'elle emporte de vivres.",
+    "technologie": "palissade",
+    "chance": 0.4,
+    "repit_jours": 2,
+    "vivres_min": 10,
+    "part": 0.12,
+    "max": 8,
+    "heure": [
+      0.72,
+      0.86
+    ],
+    "depart_u": 300,
+    "vitesse_u_s": 40,
+    "fuite_u_s": 95,
+    "fuit_a_u": 52,
+    "mange_s": 5,
+    "renonce_s": 9,
+    "betes": {
+      "defaut": "loup",
+      "savane": "hyene",
+      "desert": "hyene"
+    }
+  },
+  "textes": {
+    "tour": "Faire le tour",
+    "gomme": "Effacer",
+    "reprendre": "Revenir en arrière",
+    "aide": "Trace ta palissade. Touche un pieu pour y mettre une porte.",
+    "aide_gomme": "Passe sur ce que tu veux enlever.",
+    "fermee": "Enceinte fermée : les bêtes restent dehors",
+    "ouverte": "Il reste une ouverture : les bêtes passent",
+    "sans_porte": "Il faut une porte",
+    "porte_droite": "La porte va sur un bout bien droit",
+    "trop_loin": "Trop loin du feu de la tribu.",
+    "rien": "Trace d'abord ta palissade",
+    "close": "La palissade fait tout le tour : on dort tranquille !",
+    "rode": "Une bête rôde autour du camp...",
+    "arretee": "Elle tourne autour de la palissade, puis s'en va.",
+    "chassee": "Tu l'as fait fuir : rien n'a disparu.",
+    "vol": "Une bête a mangé dans la réserve : %s. Une palissade fermée l'arrêterait."
+  }
+}

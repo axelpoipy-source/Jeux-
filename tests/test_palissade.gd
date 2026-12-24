@@ -1,0 +1,154 @@
+extends SceneTree
+## La palissade (demande d'Axel du 24/12 : « faut que ça se raccorde, faut qu'on puisse faire le tour,
+## faut qu'il y ait une porte, faut que ça serve à quelque chose ») : raccords, tour, porte, bêtes
+## arrêtées, villageois qui passent par la porte, maraude, anciennes parties.
+## Usage : godot --headless --path . -s tests/test_palissade.gd
+
+var _echecs := 0
+var _partie: Node
+var _n := 0
+var _temps := 0.0
+
+
+func _initialize() -> void:
+	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://sauvegarde_test_palissade.json"
+	root.get_node("Etat").effacer_sauvegarde()
+	_partie = load("res://scenes/carte.tscn").instantiate()
+	root.add_child(_partie)
+
+
+func verifier(ok: bool, texte: String) -> void:
+	print(("ok " if ok else "ÉCHEC ") + texte)
+	if not ok:
+		_echecs += 1
+
+
+func _process(d: float) -> bool:
+	_n += 1
+	_temps += d
+	if _n == 3:
+		_partie.nouvelle_partie(7)
+	if _n == 10:
+		_essais()
+	return false
+
+
+## Attend s secondes de jeu, ou que cond soit vraie.
+func _attendre(s: float, cond := Callable()) -> void:
+	var fin := _temps + s
+	while _temps < fin and not (cond.is_valid() and cond.call()):
+		await process_frame
+
+
+func _vider(p: Vector2, r: float) -> void:
+	for o in _partie.monde.autour(p, r):
+		if o.def["id"] != "feu_tribu":
+			_partie.monde.retirer_objet(o)
+
+
+func _bete(id: String, p: Vector2) -> Node:
+	var o: Node = _partie.monde._creer(id, "", p)
+	_partie.monde.morceaux[_partie.monde.morceau_de(p)]["noeuds"].append(o)
+	_partie.monde.morceaux[_partie.monde.morceau_de(p)]["mobiles"].append(o)
+	return o
+
+
+func _essais() -> void:
+	var etat = root.get_node("Etat")
+	var techno = root.get_node("Technologies")
+	var donnees = root.get_node("Donnees")
+	var carte: Node = _partie.monde
+	var camp: Node = _partie.camp
+	var en: Node = carte.enceinte
+	var E = load("res://scripts/enceinte.gd")
+	for tch in donnees.technologies:
+		if tch["id"] in ["torchis", "maison_torchis", "palissade"]:
+			techno.maitriser(tch["id"])
+	# un coin de terre plate et sèche
+	var ici: Vector2 = E.centre_de(E.case_de(_partie.humain.position))
+	_vider(ici, 400.0)
+	var feu: Node = carte.placer_objet("feu_tribu", ici)
+	_partie.humain.position = ici + Vector2(0, 24)
+	await process_frame
+
+	_partie.hud.fermer_panneau()      # la fiche du savoir arrête le temps
+	paused = false
+	# --- raccords
+	var existe := func(l: Array) -> Callable: return func(k): return k in l
+	var c0 := Vector2i.ZERO + Vector2i(1000, 1000)
+	verifier(en.liens(c0, existe.call([c0 + Vector2i(1, 0), c0 + Vector2i(-1, 0)])).size() == 2, "un bout droit se raccorde des deux côtés")
+	verifier(en.liens(c0, existe.call([c0 + Vector2i(1, 0), c0 + Vector2i(1, 1)])) == [Vector2i(1, 0)], "pas de biais quand l'angle est déjà fait")
+	verifier(en.liens(c0, existe.call([c0 + Vector2i(1, 1), c0 + Vector2i(-1, -1)])).size() == 2, "une diagonale se raccorde")
+
+	# --- le tour proposé
+	var tour: Array = en.tour([Rect2(ici.x - 50, ici.y - 90, 100, 60)], ici)
+	var ens := {}
+	for k in tour:
+		ens[k] = true
+	var a_lui := func(k): return ens.has(k)
+	var bouts := tour.filter(func(k): return en.liens(k, a_lui).size() < 2)
+	verifier(tour.size() >= 20 and bouts.is_empty(), "le tour (%d sections) n'a aucun bout libre %s" % [tour.size(), str(bouts)])
+	var portes: Array = en.portes_pour(tour, a_lui)
+	verifier(portes.size() == 1 and E.droite(portes[0], a_lui) != "", "le tour a une porte, sur un bout droit")
+
+	# --- bâtir : une section demande un bois et un geste
+	etat.ajouter({"bois": 20})
+	var r: Dictionary = camp.recette("batir_palissade")
+	var o1: Node = camp.poser_chantier(r, E.centre_de(tour[0]))
+	en.a_jour()
+	verifier(en.plans.has(tour[0]) and not en.murs.has(tour[0]), "un plan ne barre pas la route")
+	verifier(camp.avancer(o1), "un geste plante une section")
+	en.a_jour()
+	verifier(en.murs.has(tour[0]) and not en.fermee, "la section est plantée, l'enceinte n'est pas encore fermée")
+	for k in tour:
+		if k != tour[0]:
+			carte.placer_objet("porte_pieux" if k in portes else "pieux", E.centre_de(k))
+	await _attendre(2.5)
+	verifier(en.fermee and en.protege(ici) and carte.est_protege(ici), "le tour fini, le feu est à l'abri")
+	camp._maj_effets()
+	verifier(int(etat.camp_effets["bonus_etat_jour"]) >= 3, "la tribu se porte mieux derrière une enceinte fermée")
+	verifier(en.enclos_de(ici)["ferme"] and not en.enclos_de(ici + Vector2(900, 0))["ferme"], "enclos_de dit où l'on est enfermé")
+
+	# --- traverser
+	var porte: Vector2 = E.centre_de(portes[0])
+	var mur: Vector2 = E.centre_de(tour.filter(func(k): return k.y == portes[0].y and absi(k.x - portes[0].x) > 1)[0])
+	verifier(not carte.libre(mur, 4.0, _partie.humain) and carte.libre(porte, 4.0, _partie.humain), "on ne traverse pas le mur, on passe la porte")
+	var loup := _bete("loup", porte + Vector2(0, 60))
+	verifier(not carte.libre(porte, 3.0, loup), "la porte ne s'ouvre pas pour une bête")
+	for x in range(-18, 19, 3):
+		if carte.libre(porte + Vector2(x, 0), 3.0, loup):
+			verifier(false, "un trou dans la porte, à %d" % x)
+	carte.retirer_objet(loup)
+
+	# --- le personnage sort par la porte, tout seul
+	var h: Node = _partie.humain
+	h.position = ici + Vector2(0, 20)
+	var but := ici + Vector2(0, -190)
+	h.aller_vers(but)
+	await _attendre(40.0, func(): return h.position.distance_to(but) < 12.0)
+	verifier(h.position.distance_to(but) < 12.0, "du feu à l'autre côté du mur, on passe par la porte (reste %d)" % h.position.distance_to(but))
+
+	# --- dehors, les bêtes : un loup lancé contre le mur reste dehors
+	loup = _bete("loup", ici + Vector2(0, -170))
+	var entre := false
+	for i in 600:
+		var d: Vector2 = (ici - loup.position).normalized()
+		loup._contourner(d, 2.0, true)
+		if en.protege(loup.position):
+			entre = true
+			break
+	verifier(not entre, "un loup qui veut entrer reste dehors")
+	carte.retirer_objet(loup)
+
+	# --- une brèche rouvre l'enceinte
+	carte.retirer_objet(en.murs[tour[3]]["o"])
+	await _attendre(2.5)
+	verifier(not en.fermee and not en.protege(ici), "un trou dans le mur : elle ne protège plus")
+
+	# --- une partie d'avant
+	var vieux: Array = E.renouer([{"id": "palissade", "x": 103.0, "y": 57.0, "etat": {}}, {"id": "feu_tribu", "x": 0.0, "y": 0.0, "etat": {}}])
+	verifier(vieux.size() == 4 and vieux.filter(func(e): return e["id"] == "pieux").size() == 3, "l'ancienne palissade devient trois sections raccordées")
+	var d: Dictionary = carte.vers_dict()
+	verifier(d["places"].any(func(e): return e["id"] == "porte_pieux"), "la porte est sauvegardée")
+	print("%d échec(s)" % _echecs)
+	quit(1 if _echecs > 0 else 0)

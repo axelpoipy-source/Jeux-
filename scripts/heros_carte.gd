@@ -822,7 +822,10 @@ func _vers_la_cible(delta: float) -> void:
 				_agir(o)
 				return
 		var vers := cible - position
-		if vers.length() < 1.5:
+		var etape: Vector2 = carte.enceinte.vers(self, cible)      # par la porte, si un mur barre la route
+		if etape != cible:
+			vers = etape - position
+		elif vers.length() < 1.5:
 			annuler()
 			sprite.play(_nom_repos())
 			_arrive()
@@ -1052,6 +1055,10 @@ func _suivre_meneur(delta: float) -> void:
 			sprite.play(_nom_repos())
 		return
 	court = vers.length() > ecart * 3.0
+	var etape: Vector2 = carte.enceinte.vers(self, m.position)
+	if etape != m.position:
+		vers = etape - position
+		ecart = 0.0
 	_marcher(vers.normalized(), delta, vers.length() - ecart, float(su.get("vitesse_facteur", 1.2)))
 
 
