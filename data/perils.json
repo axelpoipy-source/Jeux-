@@ -12,6 +12,7 @@
       "id": "crue",
       "nom": "Crue",
       "icone": "ui/perils/crue.png",
+      "tableau": {"image": "cinematique/pl_monde.png", "coin": [400, 190]},
       "poids": {"printemps": 5, "ete": 1.5, "automne": 4, "hiver": 0.5},
       "alerte": "La rivière monte ! L'eau sera dans les rues dans une minute.",
       "alerte_printemps": "La neige fond en montagne : la rivière monte vers la cité !",
@@ -35,6 +36,7 @@
       "etendue_selon_savoirs": {"irrigation": 0.85},
       "digue": {
         "nom": "Élever une digue",
+        "icone": "ui/perils/digue.png",
         "aide": "Un talus de terre et de pierres, qui reste pour toujours.",
         "cout_par_lot": {"argile": 1.5, "pierre": 0.5},
         "cout_max": {"argile": 24, "pierre": 8},
@@ -55,6 +57,7 @@
       "id": "incendie",
       "nom": "Incendie",
       "icone": "ui/perils/incendie.png",
+      "tableau": {"image": "cinematique/pl_cite.png", "coin": [120, 90]},
       "poids": {"printemps": 1.5, "ete": 5, "automne": 2, "hiver": 2.5},
       "alerte": "Au feu ! Une maison brûle dans la cité.",
       "fin": "Le feu est éteint. Les bâtisseurs relèvent ce qui a brûlé.",
@@ -66,7 +69,7 @@
       "brule_s": {"batir_hutte_herbes": 90, "construire_maison_torchis": 130, "batir_maison_briques": 240, "autre": 130},
       "eteint_s": {"loin": 260, "eau": 150, "aqueduc": 110},
       "portee_eau_u": 300,
-      "chaine": {"nom": "Former une chaîne de seaux", "aide": "Tous les bras au feu : il s'éteint bien plus vite.", "facteur": 2.6, "chantier": 0.3},
+      "chaine": {"nom": "Former une chaîne de seaux", "icone": "ui/perils/chaine.png", "aide": "Tous les bras au feu : il s'éteint bien plus vite.", "facteur": 2.6, "chantier": 0.3},
       "pluie": 1.6,
       "gagne_s": 70,
       "gagne_u": 105,
@@ -79,6 +82,7 @@
       "nom": "Maladie",
       "noms": {"antiquite": "Fièvre", "moyen_age": "Peste"},
       "icone": "ui/perils/maladie.png",
+      "tableau": {"image": "cinematique/pl_village.png", "coin": [240, 126]},
       "poids": {"printemps": 2, "ete": 3, "automne": 2.5, "hiver": 3},
       "alerte": "Une maladie se répand dans la cité : des habitants gardent le lit.",
       "fin": "La maladie s'éteint. %d habitants en sont morts.",
@@ -99,14 +103,15 @@
         {"objet": "aqueduc", "nom": "Aqueduc", "sommet": 0.75},
         {"technologie": "medecine", "nom": "Médecine", "sommet": 0.8, "mortalite": 0.35}
       ],
-      "quarantaine": {"nom": "Quarantaine", "aide": "Moins de malades, mais plus personne n'arrive et les chantiers ralentissent.", "sommet": 0.5, "chantier": 0.7},
-      "soins": {"nom": "Soigner aux plantes", "aide": "Des tisanes pour les malades : bien moins de morts.", "cout_par_habitant": {"herbes": 0.08}, "cout_max": {"herbes": 60}, "mortalite": 0.4},
-      "dessin": {"signe": "ui/perils/maladie.png"}
+      "quarantaine": {"nom": "Quarantaine", "icone": "ui/perils/quarantaine.png", "aide": "Moins de malades, mais plus personne n'arrive et les chantiers ralentissent.", "sommet": 0.5, "chantier": 0.7},
+      "soins": {"nom": "Soigner aux plantes", "icone": "ui/perils/soins.png", "aide": "Des tisanes pour les malades : bien moins de morts.", "cout_par_habitant": {"herbes": 0.08}, "cout_max": {"herbes": 60}, "mortalite": 0.4},
+      "dessin": {"signe": "ui/perils/maladie_petit.png"}
     },
     {
       "id": "hiver",
       "nom": "Hiver dur",
       "icone": "ui/perils/hiver.png",
+      "tableau": {"image": "cinematique/pl_toundra.png", "coin": [200, 116]},
       "poids": {"hiver": 5},
       "alerte": "Un grand froid s'installe : la cité brûle son bois pour se chauffer.",
       "fin": "Le grand froid s'éloigne.",
@@ -118,12 +123,13 @@
       "mortalite_jour": 0.02,
       "brique": 0.7,
       "note": "brique : le bois brûlé et les morts de froid sont multipliés par ce nombre dans une maison de briques, mieux fermée. Le bois de la réserve de la tribu sert aussi.",
-      "rations": {"nom": "Rationner les vivres", "aide": "On mange un tiers de moins ; plus personne ne s'installe tant que ça dure.", "rations": 0.66}
+      "rations": {"nom": "Rationner les vivres", "icone": "ui/perils/rations.png", "aide": "On mange un tiers de moins ; plus personne ne s'installe tant que ça dure.", "rations": 0.66}
     },
     {
       "id": "attaque",
       "nom": "Attaque",
       "icone": "ui/voisins/attaque.png",
+      "tableau": {"image": "cinematique/pl_cite.png", "coin": [470, 230]},
       "poids": {"printemps": 4, "ete": 4, "automne": 3, "hiver": 1},
       "alerte": "Des guerriers marchent sur la cité ! Ils viennent de chez un voisin hostile.",
       "aide": "Une bataille perdue coûte des vivres et des maisons.",
@@ -131,9 +137,9 @@
       "annonce_s": 75,
       "combat_s": 30,
       "fuite_s": 10,
-      "milice": {"nom": "Lever le peuple", "aide": "Tous aux fourches ; les chantiers s'arrêtent.", "chantier": 0.3},
-      "allies": {"nom": "Appeler les alliés", "aide": "Leurs guerriers accourent."},
-      "payer": {"nom": "Payer pour la paix", "aide": "Une part des greniers, et ils s'en vont."}
+      "milice": {"nom": "Lever le peuple", "icone": "ui/voisins/milice.png", "aide": "Tous aux fourches ; les chantiers s'arrêtent.", "chantier": 0.3},
+      "allies": {"nom": "Appeler les alliés", "icone": "ui/voisins/alliance.png", "aide": "Leurs guerriers accourent."},
+      "payer": {"nom": "Payer pour la paix", "icone": "ui/voisins/tribut.png", "aide": "Une part des greniers, et ils s'en vont."}
     }
   ],
   "voir": {

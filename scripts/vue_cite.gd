@@ -440,7 +440,7 @@ func _dessiner_trace() -> void:
 	for c in suite:
 		_silhouette(_calque, {"t": outil, "k": c["k"]}, c["p"], Color(1.1, 1.1, 1.1, 0.68) if c["ok"] else Color(non, 0.8))
 		if c["ok"] and _inondable(c["p"]):          # la rivière peut venir jusqu'ici
-			_calque.draw_texture_rect(Donnees.texture("ui/perils/crue.png"), Rect2(c["p"] - Vector2(8, 34), Vector2(16, 16)), false)
+			_calque.draw_texture_rect(Donnees.texture("ui/perils/crue_petit.png"), Rect2(c["p"] - Vector2(8, 34), Vector2(16, 16)), false)
 
 
 ## Une rue ou une route qu'on est en train de tirer.

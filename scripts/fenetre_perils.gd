@@ -1,42 +1,38 @@
 class_name FenetrePerils
-extends RefCounted
+extends FenetreVoisins
 ## Fenêtre du danger en cours dans la cité (data/perils.json) : ce qui se passe, ce qui protège déjà, et ce
 ## qu'on peut ordonner. Ouverte par hud._remplir ; la logique est dans scripts/perils.gd.
 
-const LARGEUR := 300.0
-
-var hud: CanvasLayer
 var perils: Node
-var v: Dictionary
 
 
 func _init(h: CanvasLayer) -> void:
-	hud = h
+	super(h)
 	perils = h.partie.monde.cite.perils
 	v = Donnees.perils["voir"]
 
 
-func remplir(boite: Control) -> void:
+func remplir(boite: Control, _arg = null) -> void:
 	var a: Dictionary = perils.actif()
 	if a.is_empty():
 		hud.fermer_panneau.call_deferred()
 		return
 	var p: Dictionary = perils.decl(a["id"])
 	boite.add_theme_constant_override("separation", 5)
-	hud._titre(boite, perils.nom())
-	var l := _rangee(boite)
-	_image(l, str(p["icone"]), 40.0)
+	var bande := _enseigne(boite, p, perils.nom(), 72.0, 38.0)
+	_image(bande, str(p["icone"]), 40.0).position = Vector2(6, -14)
 	var mots := VBoxContainer.new()
-	mots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	l.add_child(mots)
-	var compte: Label = hud._ligne(mots, perils.compte(), "ciel_4", LARGEUR - 52.0)
-	_petit(hud._ligne(mots, str(p["aide"]), "ciel_3", LARGEUR - 52.0))
+	mots.position = Vector2(54, 1)
+	mots.add_theme_constant_override("separation", -2)
+	bande.add_child(mots)
+	var compte := _mot(mots, perils.compte())
+	var aide: Label = _petit(hud._ligne(mots, str(p["aide"]), "ciel_3", LARGEUR - 66.0))
+	aide.add_theme_constant_override("line_spacing", -4)
 	var bas := _ce_qui_joue(a)
 	if bas != "":
 		_petit(hud._ligne(boite, bas, "sable_3", LARGEUR))
 	for g in perils.gestes():
-		_geste(boite, g)
+		_ordre(boite, g)
 	if a["id"] in ["crue", "incendie", "attaque"]:
 		var pied := HBoxContainer.new()
 		pied.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -63,28 +59,6 @@ func _etat_des_gestes() -> Array:
 	return perils.gestes().map(func(g): return [g["fait"], g["suite"], perils.manque_pour(g)])
 
 
-func _rangee(boite: Control) -> HBoxContainer:
-	var l := HBoxContainer.new()
-	l.add_theme_constant_override("separation", 8)
-	l.custom_minimum_size.x = LARGEUR
-	boite.add_child(l)
-	return l
-
-
-func _image(boite: Control, chemin: String, cote: float) -> void:
-	var ic := TextureRect.new()
-	ic.texture = Donnees.texture(chemin)
-	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ic.custom_minimum_size = Vector2(cote, cote)
-	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	boite.add_child(ic)
-
-
-func _petit(l: Label) -> void:
-	l.add_theme_font_size_override("font_size", 8)
-
-
 ## Ce qui aide déjà la cité ou aggrave le danger, en une phrase.
 func _ce_qui_joue(a: Dictionary) -> String:
 	match str(a["id"]):
@@ -107,20 +81,22 @@ func _ce_qui_joue(a: Dictionary) -> String:
 	return ""
 
 
-func _geste(boite: Control, g: Dictionary) -> void:
+func _ordre(boite: Control, g: Dictionary) -> void:
 	var l := _rangee(boite)
+	_pose(l, str(g["icone"]), 24.0)
 	var mots := VBoxContainer.new()
 	mots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mots.add_theme_constant_override("separation", 0)
 	l.add_child(mots)
-	hud._ligne(mots, str(g["nom"]), "ciel_4", LARGEUR - 84.0)
-	_petit(hud._ligne(mots, str(g["suite"]) if g["suite"] != "" else str(g["aide"]), "ciel_3", LARGEUR - 84.0))
+	hud._ligne(mots, str(g["nom"]), "ciel_4", LARGEUR - 114.0)
+	var aide: Label = _petit(hud._ligne(mots, str(g["suite"]) if g["suite"] != "" else str(g["aide"]), "ciel_3", LARGEUR - 114.0))
+	aide.add_theme_constant_override("line_spacing", -4)
 	var manque: Array = perils.manque_pour(g)
 	if not g["cout"].is_empty():
 		hud._rangee_ressources(mots, g["cout"], "ciel_4", true)
 	if not manque.is_empty():
-		_petit(hud._ligne(mots, str(v["manque"]) % ", ".join(manque.map(func(id): return "%s (%d)" % [Donnees.nom_ressource(id), perils.a_de_quoi(id)])), "fruit_2", LARGEUR - 84.0))
+		_petit(hud._ligne(mots, str(v["manque"]) % ", ".join(manque.map(func(id): return "%s (%d)" % [Donnees.nom_ressource(id), perils.a_de_quoi(id)])), "fruit_2", LARGEUR - 114.0))
 	var texte: String = str(v["arreter"]) if g["fait"] and g["arrete"] else str(v["fait"]) if g["fait"] else str(v["ordonner"])
 	var b: Button = hud._bouton(l, texte, func():
 		if perils.ordonner(g["id"]):
