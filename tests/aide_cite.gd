@@ -5,7 +5,7 @@ extends RefCounted
 
 ## Des rues qui ondulent, l'une sous l'autre, dans ce rectangle.
 static func rues_dans(cite: Node, type: String, r: Rect2) -> Array:
-	var b: Array = cite.quartier(type)["boite_u"]
+	var b: Array = cite.taille_boite(cite.quartier(type))
 	var large: float = 2.0 * (float(b[1]) + float(b[2])) + 40.0
 	var n := maxi(1, roundi(r.size.y / large))
 	var res := []

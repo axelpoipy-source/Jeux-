@@ -962,6 +962,8 @@ func vitesse_a(p: Vector2) -> float:
 	var vc := float(Etat.camp_effets.get("vitesse_pres_du_camp", 1.0))
 	if vc != 1.0 and p.distance_to(Etat.camp_effets.get("centre", Vector2.INF)) < float(Donnees.camp.get("rayon_camp_px", 200)):
 		v *= vc
+	elif cite != null:
+		v *= cite.routes.vitesse(p)
 	return v
 
 

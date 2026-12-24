@@ -96,10 +96,24 @@ def ic_deplacer(t):
     t.px(c - 1, c - 1, "sable_1")
 
 
+def ic_route(t):
+    """Une route de dalles qui serpente et s'éloigne, entre deux bornes."""
+    axe = [(12 + math.sin(i / 11.0 * 5.2) * 5.0 * (1 - i / 14.0), 22 - i * 1.75) for i in range(12)]
+    for bord, teinte in ((1.4, "brun_1"), (0.0, "sable_2")):
+        for i, (p0, p1) in enumerate(zip(axe, axe[1:])):
+            l0, l1 = 5.0 - i * 0.32, 5.0 - (i + 1) * 0.32
+            t.membre(p0, p1, l0 + bord, l1 + bord, teinte)
+    for i, (x, y) in enumerate(axe[:-1]):               # joints et dalles claires
+        l = 4.2 - i * 0.3
+        t.ligne((x - l, y), (x + l, y), "sable_1")
+        t.px(x - l * 0.4 + (i % 2) * l * 0.8, y - 1, "sable_3")
+
+
 def tout():
     for chemin, dessin, w, h in (("ui/plan_question.png", ic_question, 28, 28),
                                  ("ui/plan_demonter.png", ic_demonter, 24, 24),
-                                 ("ui/plan_deplacer.png", ic_deplacer, 24, 24)):
+                                 ("ui/plan_deplacer.png", ic_deplacer, 24, 24),
+                                 ("ui/icone_route.png", ic_route, 24, 24)):
         t = Toile(P, w, h)
         dessin(t)
         fin(t, chemin)

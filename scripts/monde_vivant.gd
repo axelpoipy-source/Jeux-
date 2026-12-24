@@ -576,10 +576,11 @@ func _bouts(hp: Vector2, t: float) -> Array:
 
 ## Routes : chaque bout se relie à ses voisins les plus proches (sans traverser lac, mer ni fleuve).
 func routes(hp: Vector2, t: float) -> Array:
+	var siennes: Array = carte.cite.routes.pour_les_marchands() if carte.cite != null and carte.cite.existe() else []
 	var rc: Dictionary = conf().get("routes", {})
 	var bouts := _bouts(hp, t)
 	var vues := {}
-	var res := []
+	var res := siennes                     # celles que le joueur a tirées
 	for a in bouts:
 		var proches := bouts.filter(func(b): return b != a and b["centre"].distance_to(a["centre"]) <= float(rc.get("portee_u", 3000)))
 		proches.sort_custom(func(x, y): return x["centre"].distance_to(a["centre"]) < y["centre"].distance_to(a["centre"]))

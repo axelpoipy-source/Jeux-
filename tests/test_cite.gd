@@ -144,6 +144,8 @@ func _jouer() -> void:
 	_verifier_allure(cite)
 	_verifier_rues_libres(cite)
 	_verifier_quartier_d_avant(cite)
+	_verifier_deplacer(cite)
+	_verifier_route(cite)
 	hud.vue_cite.choisir("effacer")
 	var l: Dictionary = cite.lots()[-1]
 	var n0: int = cite.lots().size()
@@ -389,6 +391,65 @@ func _verifier_quartier_d_avant(cite: Node) -> void:
 	verifier(rue.allees.size() == 2 and not rue.ruelles.is_empty() and rue.trajet(cite._pos(siens[0]), cite._pos(siens[5])).size() >= 3, "un quartier d'avant garde ses rangées et ses ruelles")
 	for l in siens:
 		cite.retirer(l)
+
+
+## Un bâtiment se déplace où l'on veut, sans jamais s'empiler (Axel, 24/12).
+func _verifier_deplacer(cite: Node) -> void:
+	var l: Dictionary = cite.lots().filter(func(a): return cite.bati(a) and a["t"] == "maisons")[0]
+	var autre: Dictionary = cite.lots().filter(func(a): return a != l and a["t"] == "maisons")[0]
+	var avant: Vector2 = cite._pos(l)
+	verifier(not cite.deplacer(l, cite._pos(autre) + Vector2(20, 5)) and cite._pos(l) == avant, "on n'empile pas deux maisons")
+	var n: int = cite.lots().size()
+	var ou := _grand_terrain(cite, 160.0) + Vector2(13, 7)
+	verifier(cite.deplacer(l, ou) and cite._pos(l) == ou, "une maison se pose où l'on veut, au pixel près")
+	verifier(cite.lots().size() == n and cite.bati(l) and cite._noeuds[int(l["k"])].position == ou, "elle y est tout de suite, déjà bâtie")
+	verifier(not _partie.monde.libre(ou - Vector2(0, 8), 4.0) and not cite.reserve(avant - Vector2(0, 20)), "ses murs ont suivi")
+	verifier(cite.rue_de(int(l["q"])) != null, "elle a son bout de rue")
+	verifier(cite.deplacer(l, avant), "et elle peut revenir")
+	_verifier_places(cite)
+
+
+## La route pavée va d'un point à un autre, s'accroche aux rues, se bâtit avec de la pierre et sert vraiment.
+func _verifier_route(cite: Node) -> void:
+	var routes: Node = cite.routes
+	verifier(routes.tracer(PackedVector2Array([Vector2.ZERO, Vector2(300, 0)])) == 0, "pas de route avant le savoir")
+	maitriser(["voie_pavee"])
+	var avant: Array = _etat.cite["lots"].duplicate()
+	var ou := _grand_terrain(cite, 420.0)
+	cite.tracer("maisons", cite.adoucir(PackedVector2Array([ou - Vector2(300, 0), ou - Vector2(170, 0)])))
+	var rue: Dictionary = _etat.cite["quartiers"][-1]
+	for l in cite.lots().filter(func(a): return int(a["q"]) == int(rue["k"])):
+		l["r"] = "construire_maison_torchis"
+		cite._indexer(l)
+		cite._dessiner(l)
+	cite._refaire_rues()
+	var bout: Vector2 = cite.rue_de(int(rue["k"])).tous_les_points()[-1]
+	var brut := PackedVector2Array()
+	for i in 41:
+		brut.append((bout + Vector2(18, 8)).lerp(ou + Vector2(280, 60), i / 40.0) + Vector2(0, 30.0 * sin(i / 6.0)))
+	var plan: Dictionary = routes.preparer(brut, cite.batiments(cite._cadre_de(brut), 0, false))
+	verifier(plan["accroches"][0] != Vector2.INF and plan["pts"][0].distance_to(bout) < 14.0, "son bout s'accroche à la rue voisine")
+	verifier(plan["arret"] == "" and plan["pts"][-1].distance_to(brut[-1]) < 14.0, "elle va jusqu'à l'autre bout")
+	verifier(routes.tracer(brut) > 20, "la route est tirée")
+	var r: Dictionary = routes.toutes()[-1]
+	verifier(int(r["fait"]) == 0 and routes.vitesse(plan["pts"][3]) == 1.0, "elle attend ses bâtisseurs")
+	verifier(cite.occupe(Rect2(plan["pts"][20], Vector2.ZERO).grow(4.0)) and cite.dans_un_quartier(plan["pts"][20]), "on ne bâtit pas dessus, rien n'y repousse")
+	var pierres := 0
+	while routes.avancer(func(_id): return pierres < 500):
+		pierres += 1
+	routes.montrer()
+	verifier(routes.finie(r) and pierres == ceili(plan["pts"].size() / 2.0), "%d pierres la pavent jusqu'au bout" % pierres)
+	verifier(_partie.monde.vitesse_a(plan["pts"][20]) > _partie.monde.vitesse_a(plan["pts"][20] + Vector2(0, 60)) * 1.2, "on y marche plus vite")
+	verifier(routes.pour_les_marchands().size() == 1 and _partie.monde.vivant.routes(ou, _etat.temps_jeu).any(func(x): return x["cle"] == "cite_%d" % int(r["k"])), "un marchand y va et vient")
+	verifier(routes.promenade(cite.rue_de(int(rue["k"])), 30).size() > 30, "les habitants de la rue s'y promènent")
+	var bloque: Dictionary = routes.preparer(PackedVector2Array([bout, cite._pos(cite.lots()[-1]) + Vector2(0, -10)]), cite.batiments(cite._cadre_de(PackedVector2Array([bout])).grow(300)))
+	verifier(bloque["arret"] == "gene", "elle ne traverse pas une maison")
+	var stock: float = _etat.cite["stock"].get("pierre", 0.0)
+	routes.retirer(r)
+	verifier(routes.toutes().is_empty() and _etat.cite["stock"]["pierre"] == stock + pierres and not routes.sur_les_dalles(plan["pts"][20]), "retirée, ses pierres reviennent")
+	for l in cite.lots().filter(func(a): return int(a["q"]) == int(rue["k"])):
+		cite.retirer(l)
+	_etat.cite["lots"] = avant
 
 
 ## Le milieu d'un terrain nu et sec, loin de la cité.

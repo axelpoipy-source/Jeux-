@@ -57,9 +57,9 @@
   "quartiers": [
     {
       "id": "maisons", "nom": "Maisons", "icone": "ui/icone_logement.png", "aide": "Dessine une rue du doigt : les maisons s'installent le long. En boucle, elle garde une place au milieu.",
-      "pas_u": [74, 80], "pas_avant_u": [80, 92], "allee_u": 18, "rue": true, "boite_u": [66, 60, 12],
+      "pas_u": [74, 80], "pas_avant_u": [80, 92], "allee_u": 18, "rue": true, "boite": {"large": 0.92, "haut": 0.88, "devant_u": 12},
       "trace": {
-        "note": "Rien n'est tracé d'avance : le joueur dessine une rue du doigt, de la forme qu'il veut, et les maisons s'installent des deux côtés, là où le terrain le permet. Elles se serrent par îlots (ilot : de… à…), coupés par une ruelle ou une cour murée (cours, part), plus ou moins en retrait (retrait_u, et retrait_ilot : la part commune à tout l'îlot). Une rue qui revient à son départ garde une place au milieu (place, boucle_min_u : sa longueur). boite_u, à côté : largeur, hauteur et devant de porte d'une maison.",
+        "note": "Rien n'est tracé d'avance : le joueur dessine une rue du doigt, de la forme qu'il veut, et les maisons s'installent des deux côtés, là où le terrain le permet. Elles se serrent par îlots (ilot : de… à…), coupés par une ruelle ou une cour murée (cours, part), plus ou moins en retrait (retrait_u, et retrait_ilot : la part commune à tout l'îlot). Une rue qui revient à son départ garde une place au milieu (place, boucle_min_u : sa longueur). boite, à côté : la part du plus grand dessin (largeur, hauteur) que chacun garde pour lui, et le devant de sa porte.",
         "ilot": [1, 3], "retrait_u": 14, "retrait_ilot": 0.7,
         "cours": {"part": 0.55, "large_u": 42, "dessins": ["sprites/antiquite/cour_1.png", "sprites/antiquite/cour_2.png", "sprites/antiquite/cour_3.png", "sprites/antiquite/cour_4.png", "sprites/antiquite/cour_5.png"]},
         "place": {"boucle_min_u": 380, "taille_u": [132, 80],
@@ -80,7 +80,7 @@
     },
     {
       "id": "champs", "nom": "Champs", "icone": "ui/branche_agriculture.png", "aide": "Dessine un sentier : les champs s'installent le long. Chacun fait travailler 8 paysans.",
-      "pas_u": [78, 58], "allee_u": 7, "rue": false, "boite_u": [77, 50, 4], "trace": {"ilot": [2, 4], "retrait_u": 8}, "ecart_hasard_u": 2, "couleur": "vegetation_5",
+      "pas_u": [78, 58], "allee_u": 7, "rue": false, "boite": {"large": 1.06, "haut": 1.04, "devant_u": 4}, "trace": {"ilot": [2, 4], "retrait_u": 8}, "ecart_hasard_u": 2, "couleur": "vegetation_5",
       "batiments": [
         {"recette": "batir_champ", "cout": {"pierre": 3, "bois": 2}, "postes": {"paysan": 8},
           "dessins": ["sprites/camp/champ_pl.png", "sprites/antiquite/champ_cite_1.png", "sprites/camp/champ_pl.png", "sprites/antiquite/champ_cite_2.png", "sprites/antiquite/champ_cite_3.png"]}
@@ -88,7 +88,7 @@
     },
     {
       "id": "ateliers", "nom": "Ateliers", "icone": "ui/icone_fabriquer.png", "technologie": "briques", "aide": "Dessine une rue d'artisans : chaque atelier en fait travailler 6.",
-      "pas_u": [56, 64], "allee_u": 18, "rue": true, "rue_tous": 4, "boite_u": [56, 44, 10], "trace": {"ilot": [2, 4], "retrait_u": 8}, "ecart_hasard_u": 4, "couleur": "sable_3", "melange": true,
+      "pas_u": [56, 64], "allee_u": 18, "rue": true, "rue_tous": 4, "boite": {"large": 1.0, "haut": 0.85, "devant_u": 10}, "trace": {"ilot": [2, 4], "retrait_u": 8}, "ecart_hasard_u": 4, "couleur": "sable_3", "melange": true,
       "batiments": [
         {"recette": "batir_four_potier", "technologie": "poterie", "postes": {"artisan": 6}},
         {"recette": "batir_metier_tisser", "technologie": "tissage", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}},
@@ -108,17 +108,24 @@
   "obstacles": {"note": "Ce que les habitants ne rasent pas pour bâtir : les grottes, les flancs de montagne et leurs filons. Arbres, buissons et pierres, eux, laissent la place.", "categories": ["grotte", "flanc_mine", "flanc_cuivre", "flanc_etain", "habitat"]},
   "quartier_max_u": 900,
   "rayon_marge_u": 170,
-  "rues": {"note": "Rues entre les maisons, et le chemin de chaque quartier jusqu'au feu : terre battue, puis dalles avec les voies pavées.", "ruelle_u": 18, "demi_u": 10, "sentier_u": 5, "trait_pas_u": 12, "trait_max_u": 1000, "pas_u": 6, "pavees_savoir": "voie_pavee", "pistes": {"dossier": "props/carte/assises", "prefixe": "sentier", "variantes": 4}, "pavees": {"dossier": "props/carte/routes", "prefixe": "pave", "variantes": 4}},
+  "rues": {"note": "Rues entre les maisons, et le chemin de chaque quartier jusqu'au feu : terre battue, puis dalles avec les voies pavées.", "ruelle_u": 18, "demi_u": 10, "sentier_u": 5, "trait_pas_u": 12, "trait_max_u": 1000, "riverain_u": 110, "pas_u": 6, "pavees_savoir": "voie_pavee", "pistes": {"dossier": "props/carte/assises", "prefixe": "sentier", "variantes": 4}, "pavees": {"dossier": "props/carte/routes", "prefixe": "pave", "variantes": 4}},
   "passants": {
+    "route_points": [20, 60],
     "note": "Quelques habitants se voient dans les rues et les champs ; les autres sont seulement comptés (fluidité sur téléphone). un_sur : un passant pour tant d'habitants. autour_u : ils sortent des maisons proches de ce qu'on regarde (à pied, puis vu d'en haut), au lieu de se perdre dans les quartiers qu'on ne voit pas.",
     "un_sur": 2.5, "max": 40, "autour_u": [330, 560], "retours_max": 4, "vitesse_u_s": [13, 20], "pause_s": [1.5, 6.0], "geste_s": [4.0, 9.0], "enfants_un_sur": 6
   },
+  "route": {
+    "note": "La route pavée se tire du doigt d'un point à un autre (scripts/routes_cite.gd) : ses bouts s'accrochent à ce qui est à moins de aimant_u (rue, route, feu, village voisin), les bâtisseurs la posent (points_par_pierre : points de 12 unités par pierre ; un tour de chantier sur un_tour_sur lui revient), on y marche plus vite et, dès marchands_des_u de long, un marchand y va et vient.",
+    "id": "route", "nom": "Route", "icone": "ui/icone_route.png", "aide": "Tire une route d'un point à un autre : on y marche plus vite et les marchands y passent.",
+    "technologie": "voie_pavee", "recette": "batir_voie_pavee", "evenement": "voie_construite", "matiere": "pierre", "points_par_pierre": 2, "un_tour_sur": 4,
+    "aimant_u": 34, "village_u": 90, "demi_u": 10, "max_u": 2600, "points_min": 5, "vitesse": 1.3, "marchands_des_u": 300
+  },
   "vue": {
     "note": "La vue d'en haut : zoom d'arrivée, vitesse de déplacement (part de la largeur visible par seconde), distance permise au-delà du bord de la cité.",
-    "zoom": 1, "vitesse": 0.7, "lissage_s": 0.12, "marge_u": 420, "feu_ecart_max_u": 60, "plan_z": 46, "cadrage_s": 0.6, "toucher_px": 12, "marge_barre": 6, "icone_retour": "ui/branche_voyage.png", "icone_grands": "ui/icone_camp.png", "icone_metiers": "ui/barre/tribu.png", "icone_habitants": "ui/barre/tribu.png", "icone_effacer": "ui/plan_demonter.png",
+    "zoom": 1, "vitesse": 0.7, "lissage_s": 0.12, "marge_u": 420, "feu_ecart_max_u": 60, "plan_z": 46, "plan_opacite": 0.6, "cadrage_s": 0.6, "toucher_px": 12, "marge_barre": 6, "icone_retour": "ui/branche_voyage.png", "icone_grands": "ui/icone_camp.png", "icone_metiers": "ui/barre/tribu.png", "icone_habitants": "ui/barre/tribu.png", "icone_effacer": "ui/plan_demonter.png", "icone_deplacer": "ui/plan_deplacer.png", "bord_px": 26,
     "textes": {
       "tracer": "Glisse sur le sol pour dessiner la rue", "tracer_rien": "Pas de place ici", "effacer": "Touche une maison, un champ ou un bâtiment à retirer",
-      "retour": "Marcher", "aide_retour": "Revenir à ton personnage", "grands": "Bâtiments", "aide_grands": "Un grand bâtiment, à poser où tu veux : les bâtisseurs le montent", "metiers": "Métiers", "aide_metiers": "Qui fait quoi dans la cité", "au_travail": "%d au travail sur %d habitants", "auto": "auto", "aide_auto": "La cité choisit elle-même ce nombre", "retirer": "Retirer", "grotte": "Sors d'abord de la grotte",
+      "retour": "Marcher", "aide_retour": "Revenir à ton personnage", "grands": "Bâtiments", "aide_grands": "Un grand bâtiment, à poser où tu veux : les bâtisseurs le montent", "metiers": "Métiers", "aide_metiers": "Qui fait quoi dans la cité", "au_travail": "%d au travail sur %d habitants", "auto": "auto", "aide_auto": "La cité choisit elle-même ce nombre", "retirer": "Retirer", "deplacer": "Déplacer", "aide_deplacer": "Prends une maison, un champ ou un atelier et pose-le où tu veux", "deplacer_grand": "Un grand bâtiment fini ne bouge plus : retire-le pour le rebâtir ailleurs", "deplacer_rien": "Touche une maison, un champ ou un atelier, puis glisse", "tracer_route": "Glisse d'un point à un autre pour tirer la route", "route_pierres": "%d pierres", "route_arret": "la route s'arrête : %s", "route_courte": "Trop court pour une route", "grotte": "Sors d'abord de la grotte",
       "retirer_sur": "Touche encore pour le retirer", "retire": "Retiré", "retire_rendu": "Retiré, les matières sont rendues",
       "en_rouge": "en rouge : %s", "les_tiens": "pour les tiens", "compte_cite": "·  %d / %d dans la cité", "tiens_et_habitants": "Les tiens : %d, avec %d habitants dans la cité"
     },

@@ -106,7 +106,7 @@ func _process(delta: float) -> void:
 		_arriver()
 		return
 	var d := _chemin[0] - position
-	var pas := _vitesse * delta
+	var pas: float = _vitesse * cite.routes.vitesse(position) * delta
 	if d.length() <= pas:
 		position = _chemin[0]
 		_chemin.remove_at(0)
@@ -146,6 +146,8 @@ func _repartir() -> void:
 		_geste = "cueillir"
 	elif tirage > 0.85 and not ici.is_empty() and _flaner(ici):
 		return
+	elif tirage > 0.65 and tirage < 0.8 and not ici.is_empty() and _prendre_la_route(ici):
+		return
 	if but.is_empty():
 		_geste = ""
 		but = _au_hasard(func(l): return l["t"] != "champs" and cite.bati(l) and (ici.is_empty() or int(l["q"]) == int(ici["q"]) or _rng.randf() < 0.15))
@@ -175,6 +177,21 @@ func _flaner(ici: Dictionary) -> bool:
 	for i in 9:                           # rien entre la rue et la place
 		if cite.bloque(route[-2].lerp(route[-1], i / 8.0), 2.0):
 			return false
+	_chemin = _a_son_cote(route)
+	return true
+
+
+## Un aller et retour sur la route pavée qui part de sa rue.
+func _prendre_la_route(ici: Dictionary) -> bool:
+	var rue: Node2D = cite.rue_de(int(ici["q"]))
+	var c: Dictionary = cite.conf()["passants"]
+	var tour: PackedVector2Array = cite.routes.promenade(rue, _rng.randi_range(int(c["route_points"][0]), int(c["route_points"][1]))) if rue != null else PackedVector2Array()
+	if tour.is_empty():
+		return false
+	var route: PackedVector2Array = rue.trajet(position, tour[0])
+	route.append_array(tour)
+	if not _au_sec(route):
+		return false
 	_chemin = _a_son_cote(route)
 	return true
 

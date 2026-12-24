@@ -1,7 +1,8 @@
 extends Node2D
 ## Les rues d'un quartier (data/cite.json « rues ») : celle que le joueur a dessinée (un quartier d'avant
-## le 24/12 garde ses allées en rangées et leurs ruelles) et le chemin jusqu'au feu de la tribu. Un seul dessin par quartier, en petits
-## bouts de sol nu, puis de dalles quand la cité connaît les voies pavées.
+## le 24/12 garde ses allées en rangées et leurs ruelles) et le chemin jusqu'au feu de la tribu.
+## Un seul dessin par quartier, en petits bouts de sol nu, puis de dalles quand la cité connaît les voies
+## pavées. Sert aussi aux routes que le joueur tire (scripts/routes_cite.gd).
 
 var allees: Dictionary = {}        # y de l'allée -> [x du début, x de la fin]
 var ruelles: Array = []            # x des ruelles, de haut en bas
@@ -105,11 +106,6 @@ func _relier() -> void:
 func _poser() -> void:
 	var c: Dictionary = _cite.conf()["rues"]
 	var pave: bool = Technologies.etat(c["pavees_savoir"]) == Technologies.MAITRISEE
-	var d: Dictionary = c["pavees" if pave else "pistes"]
-	if pave != _pave:
-		_pave = pave
-		_connus.clear()
-	var par_dessin := {}              # dessin -> places : dessiner les mêmes à la suite coûte bien moins
 	var points := []
 	var pas := float(c["pas_u"])
 	for i in range(_bornes.x, _bornes.y) if not trait_.is_empty() else []:
@@ -127,6 +123,18 @@ func _poser() -> void:
 			_semer(points, Vector2(x, ys[0]), Vector2(x, ys[-1]), pas)
 	for i in chemin.size() - 1:
 		_semer(points, chemin[i], chemin[i + 1], pas)
+	_marques = _dalles(points, pave)
+	queue_redraw()
+
+
+## Un dessin par point : [[dessin, ses places]…].
+func _dalles(points: Array, pave: bool) -> Array:
+	if pave != _pave:
+		_pave = pave
+		_connus.clear()
+	var c: Dictionary = _cite.conf()["rues"]
+	var d: Dictionary = c["pavees" if pave else "pistes"]
+	var par_dessin := {}              # dessin -> places : dessiner les mêmes à la suite coûte bien moins
 	for p in points:
 		if _connus.has(p):
 			var deja: Array = _connus[p]
@@ -145,10 +153,35 @@ func _poser() -> void:
 			par_dessin[t] = []
 		_connus[p] = [t, (p + Vector2(((h >> 4) % 3) - 1, ((h >> 7) % 3) - 1)).round()]
 		par_dessin[t].append(_connus[p][1])
-	_marques = []
+	var res := []
 	for t in par_dessin:
-		_marques.append([Donnees.texture(t), par_dessin[t]])
+		res.append([Donnees.texture(t), par_dessin[t]])
+	return res
+
+
+## Une route tirée par le joueur : deux files de dalles jusqu'au point « fait », le terrassement ensuite.
+func paver(pts: PackedVector2Array, fait: int, ecart: float) -> void:
+	trait_ = pts
+	_bornes = Vector2i(0, pts.size() - 1)
+	var pas := float(_cite.conf()["rues"]["pas_u"])
+	var terre := []
+	var dalles := []
+	for i in pts.size() - 1:
+		var n := (pts[mini(i + 2, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized().orthogonal() * ecart
+		for cote in [-1.0, 1.0]:
+			_semer(dalles if i < fait else terre, pts[i] + n * cote, pts[i + 1] + n * cote, pas)
+	_marques = _dalles(terre, false) + _dalles(dalles, true)
 	queue_redraw()
+
+
+## Tous les points où l'on peut rejoindre ces rues.
+func tous_les_points() -> PackedVector2Array:
+	if not trait_.is_empty():
+		return trait_.slice(_bornes.x, _bornes.y + 1)
+	var res := []
+	for y in allees:
+		_semer(res, Vector2(allees[y][0], y), Vector2(allees[y][1], y), 12.0)
+	return PackedVector2Array(res)
 
 
 func _semer(points: Array, a: Vector2, b: Vector2, pas: float) -> void:

@@ -30,6 +30,10 @@ var _recettes: Dictionary = {}
 var _memo: Dictionary = {}         # comptes déjà faits depuis la dernière seconde (places, postes, matières)
 
 
+var routes: Node2D = null              # les routes pavées (scripts/routes_cite.gd)
+var _boites: Dictionary = {}           # quartier -> [largeur, hauteur, devant] d'un de ses bâtiments
+
+
 func conf() -> Dictionary:
 	return Donnees.cite
 
@@ -43,6 +47,9 @@ func configurer(c: Node2D, p: Node) -> void:
 	perils = preload("res://scripts/perils.gd").new()
 	add_child(perils)
 	perils.configurer(self, partie)
+	routes = preload("res://scripts/routes_cite.gd").new()
+	add_child(routes)
+	routes.configurer(self)
 	for q in conf()["quartiers"]:
 		for b in q["batiments"]:
 			_recettes[b["recette"]] = partie.camp.recette(b["recette"])
@@ -486,7 +493,13 @@ func _batir(travail: float) -> void:
 		_credit -= 1.0
 		_tour += 1
 		var grands: bool = _tour % 10 < int(10.0 * float(conf()["chantiers"]["part_grands"]))
+		if _tour % int(conf()["route"]["un_tour_sur"]) == 0 and routes.avancer(_puiser):
+			routes.montrer()
+			continue
 		if not ((_poser_sur_un_grand() or _poser_sur_un_lot()) if grands else (_poser_sur_un_lot() or _poser_sur_un_grand())):
+			if routes.avancer(_puiser):          # rien d'autre à bâtir : tout le monde à la route
+				routes.montrer()
+				continue
 			_credit = 0.0
 			return
 
@@ -632,9 +645,21 @@ func zone_de(l: Dictionary) -> Rect2:
 	return z.merge(_cour(q, _pos(l))) if int(l.get("c", 0)) > 0 else z
 
 
-## Le terrain d'un bâtiment le long d'une rue dessinée ; seuil : avec le devant de sa porte.
-static func boite(q: Dictionary, p: Vector2, seuil := true) -> Rect2:
-	var b: Array = q["boite_u"]
+## Largeur, hauteur et devant de porte d'un bâtiment de ce quartier, d'après son plus grand dessin.
+func taille_boite(q: Dictionary) -> Array:
+	if not _boites.has(q["id"]):
+		var t := Vector2.ZERO
+		for b in q["batiments"]:
+			for d in b.get("dessins", [Donnees.objets[_recettes[b["recette"]]["place_objet"]]["sprite"]["feuille"]]):
+				t = t.max(Vector2(Donnees.texture(d).get_image().get_used_rect().size) / Donnees.ECHELLE_ART)
+		var part: Dictionary = q["boite"]
+		_boites[q["id"]] = [ceilf(t.x * float(part["large"])), ceilf(t.y * float(part["haut"])), float(part["devant_u"])]
+	return _boites[q["id"]]
+
+
+## Le terrain d'un bâtiment, où qu'il soit posé ; seuil : avec le devant de sa porte.
+func boite(q: Dictionary, p: Vector2, seuil := true) -> Rect2:
+	var b := taille_boite(q)
 	return Rect2(p.x - float(b[0]) / 2.0, p.y - float(b[1]) + 2.0, float(b[0]), float(b[1]) + (float(b[2]) if seuil else 0.0))
 
 
@@ -653,13 +678,35 @@ func _solide(l: Dictionary) -> Rect2:
 	return Rect2(l["x"] - t.x * 0.42, l["y"] - t.y * 0.34, t.x * 0.84, t.y * 0.34 - 2.0)
 
 
-## Ce rectangle touche-t-il un lot (pour les bâtiments posés à la main) ?
+## Ce rectangle touche-t-il un lot, une place ou une route (pour les bâtiments posés à la main) ?
 func occupe(r: Rect2) -> bool:
-	return lots().any(func(l): return zone_de(l).intersects(r))
+	return lots().any(func(l): return zone_de(l).intersects(r)) or _voies(r).any(func(v): return v.intersects(r))
 
 
-## Tout ce qui interdit de bâtir dans une région : bâtiments déjà posés, grottes, filons.
-func obstacles(region: Rect2) -> Array:
+## Tout ce qui interdit de bâtir dans une région : bâtiments, grottes, filons, places, rues et routes.
+func obstacles(region: Rect2, sauf := 0) -> Array:
+	return batiments(region, sauf) + _voies(region)
+
+
+## Les rues dessinées et les routes qui passent dans cette région, point par point.
+func _voies(region: Rect2) -> Array:
+	var g := region.grow(80.0)
+	var res := []
+	for q in Etat.cite.get("quartiers", []):
+		var demi := _demi_rue(q["t"])
+		for p in trait_de(q):
+			if g.has_point(p):
+				res.append(Rect2(p, Vector2.ZERO).grow(demi))
+	for r in routes.toutes():
+		for p in trait_de(r):
+			if g.has_point(p):
+				res.append(Rect2(p, Vector2.ZERO).grow(float(routes.conf()["demi_u"])))
+	return res
+
+
+## Ce qui est bâti ou qu'on ne rase pas dans cette région ; sauf : le numéro d'un lot à ne pas compter ;
+## seuil : avec le devant des portes, où l'on ne bâtit pas mais où une route peut passer.
+func batiments(region: Rect2, sauf := 0, seuil := true) -> Array:
 	var res := []
 	var g := region.grow(80.0)
 	for o in carte._tous():
@@ -669,15 +716,11 @@ func obstacles(region: Rect2) -> Array:
 			continue
 		res.append(partie.camp._rect_objet(o).grow(4.0))
 	for l in lots():
-		if g.has_point(_pos(l)):
-			res.append(zone_de(l).grow(-1.0))
+		if int(l["k"]) != sauf and g.has_point(_pos(l)):
+			res.append(zone_de(l).grow(-1.0) if seuil or not l.has("s") else boite(quartier(l["t"]), _pos(l), false))
 	for q in Etat.cite.get("quartiers", []):
 		if place_de(q).has_area():
 			res.append(place_de(q))
-		var demi := _demi_rue(q["t"])
-		for p in trait_de(q):              # on ne bâtit pas sur une rue
-			if g.has_point(p):
-				res.append(Rect2(p, Vector2.ZERO).grow(demi))
 	return res
 
 
@@ -701,9 +744,9 @@ func _demi_rue(type: String) -> float:
 
 
 ## Le trait du doigt, adouci, en points réguliers ; coupé s'il est trop long.
-func adoucir(brut: PackedVector2Array) -> PackedVector2Array:
+func adoucir(brut: PackedVector2Array, long := float(Donnees.cite["rues"]["trait_max_u"])) -> PackedVector2Array:
 	var pas := float(conf()["rues"]["trait_pas_u"])
-	var pts := _points_reguliers(brut, pas, float(conf()["rues"]["trait_max_u"]))
+	var pts := _points_reguliers(brut, pas, long)
 	for tour in 2:
 		var doux := pts.duplicate()
 		for i in range(1, pts.size() - 1):
@@ -741,8 +784,8 @@ func decouper(type: String, rue: PackedVector2Array, gene: Array) -> Dictionary:
 	if rue.is_empty():
 		return {"parcelles": [], "place": Rect2()}
 	if rue.size() < 3:
-		var p := (rue[0] + Vector2(0, float(q["boite_u"][1]) * 0.5)).round()
-		return {"parcelles": [{"p": p, "s": p + Vector2(0, float(q["boite_u"][2])), "c": 0, "ok": _parcelle_libre(boite(q, p), gene)}], "place": Rect2()}
+		var p := (rue[0] + Vector2(0, float(taille_boite(q)[1]) * 0.5)).round()
+		return {"parcelles": [{"p": p, "s": p + Vector2(0, float(taille_boite(q)[2])), "c": 0, "ok": _parcelle_libre(boite(q, p), gene)}], "place": Rect2()}
 	var vue := Rect2(rue[0], Vector2.ZERO)
 	for p in rue:
 		vue = vue.expand(p)
@@ -752,7 +795,7 @@ func decouper(type: String, rue: PackedVector2Array, gene: Array) -> Dictionary:
 	if place.has_area():
 		pris.append(place)
 	var res := []
-	for cote in ([-1.0, 1.0] if rue.size() * float(conf()["rues"]["trait_pas_u"]) > float(q["boite_u"][0]) * 1.4 else [-1.0]):
+	for cote in ([-1.0, 1.0] if rue.size() * float(conf()["rues"]["trait_pas_u"]) > float(taille_boite(q)[0]) * 1.4 else [-1.0]):
 		_border(q, rue, cote, pris, res)
 	if res.is_empty():
 		var p := _a_cote(q, rue, rue.size() / 2, -1.0, 0.0)
@@ -765,7 +808,7 @@ func _a_cote(q: Dictionary, rue: PackedVector2Array, i: int, cote: float, recul:
 	var n := _sens(rue, i).orthogonal() * cote
 	if absf(n.x) < 0.02:
 		n.x = 0.0
-	var b: Array = q["boite_u"]
+	var b := taille_boite(q)
 	var demi := Vector2(float(b[0]), float(b[1])) / 2.0
 	var c := rue[i] + n * (_demi_rue(q["id"]) + recul + absf(n.x) * demi.x + absf(n.y) * demi.y)
 	return (c + Vector2(0, demi.y - 2.0)).round()
@@ -783,7 +826,7 @@ func _border(q: Dictionary, rue: PackedVector2Array, cote: float, pris: Array, r
 	var cours: Dictionary = regle.get("cours", {})
 	var pas := float(conf()["rues"]["trait_pas_u"])
 	var demi := _demi_rue(q["id"])
-	var b: Array = q["boite_u"]
+	var b := taille_boite(q)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Etat.graine, "rue", q["id"], rue[0], cote])
 	var commun := float(regle.get("retrait_ilot", 0.0))
@@ -864,6 +907,8 @@ func _parcelle_libre(z: Rect2, gene: Array) -> bool:
 ## Dessine une rue : chaque terrain libre qui la borde devient un lot, que les habitants bâtiront seuls.
 ## Renvoie le nombre de lots ajoutés.
 func tracer(type: String, rue: PackedVector2Array) -> int:
+	if type == "route":
+		return routes.tracer(rue)
 	if not existe() or quartier(type).is_empty() or rue.is_empty():
 		return 0
 	var plan := decouper(type, rue, obstacles(_cadre_de(rue)))
@@ -876,16 +921,9 @@ func tracer(type: String, rue: PackedVector2Array) -> int:
 		Etat.pour_hote.emit("tracer", [type, rue], false)
 		return libres.size()
 	var c: Dictionary = Etat.cite
-	var numero := int(c["prochain"])
-	c["prochain"] = numero + 1
 	if rue.size() < 3:                   # un seul bâtiment : un bout de rue devant sa porte
-		var s: Vector2 = libres[0]["s"]
-		rue = PackedVector2Array([s - Vector2(24, 0), s - Vector2(12, 0), s, s + Vector2(12, 0), s + Vector2(24, 0)])
-	var pts := []
-	for p in rue:
-		pts.append_array([p.x, p.y])
-	var cadre := _cadre_de(rue)
-	c["quartiers"].append({"k": numero, "t": type, "x": cadre.position.x, "y": cadre.position.y, "w": cadre.size.x, "h": cadre.size.y, "pts": pts})
+		rue = _bout_de_rue(libres[0]["s"])
+	var numero := _ouvrir_quartier(type, rue)
 	var place: Rect2 = plan["place"]
 	if place.has_area():
 		c["quartiers"][-1]["place"] = [place.position.x, place.position.y, place.size.x, place.size.y]
@@ -901,6 +939,17 @@ func tracer(type: String, rue: PackedVector2Array) -> int:
 	return libres.size()
 
 
+func _ouvrir_quartier(type: String, rue: PackedVector2Array) -> int:
+	var numero := int(Etat.cite["prochain"])
+	Etat.cite["prochain"] = numero + 1
+	var pts := []
+	for p in rue:
+		pts.append_array([p.x, p.y])
+	var r := _cadre_de(rue)
+	Etat.cite["quartiers"].append({"k": numero, "t": type, "x": r.position.x, "y": r.position.y, "w": r.size.x, "h": r.size.y, "pts": pts})
+	return numero
+
+
 static func _cadre_de(rue: PackedVector2Array) -> Rect2:
 	var r := Rect2(rue[0], Vector2.ZERO)
 	for p in rue:
@@ -909,10 +958,10 @@ static func _cadre_de(rue: PackedVector2Array) -> Rect2:
 
 
 ## Pourquoi cette parcelle est refusée, en une phrase (data/cite.json « vue.refus »).
-func refus_parcelle(type: String, p: Vector2) -> String:
+func refus_parcelle(type: String, p: Vector2, sauf := 0) -> String:
 	var z := boite(quartier(type), p)
 	var dit := "gene"
-	if lots().any(func(l): return zone_de(l).grow(-1.0).intersects(z)):
+	if lots().any(func(l): return int(l["k"]) != sauf and zone_de(l).grow(-1.0).intersects(z)) or _voies(z).any(func(v): return v.intersects(z)):
 		dit = "pris"
 	elif range(16).any(func(i): return carte.eau_a(z.position + z.size * Vector2(i % 4, i / 4) / 3.0) != 0):
 		dit = "eau"
@@ -984,6 +1033,7 @@ func montrer_lots(changes: Array, partis: Array) -> void:
 		Etat.cite["lots"] = lots().filter(func(l): return not int(l["k"]) in partis)
 	for q in rues:
 		_refaire_rues(q)
+	routes.montrer()
 	_apres_changement(-1)
 
 
@@ -1020,11 +1070,63 @@ func fonder() -> void:
 
 # ------------------------------------------------------------------ dessin
 func _tout_redessiner() -> void:
+	routes.reprendre_les_dalles()
+	routes.montrer()
 	for l in lots():
 		if bati(l) or en_chantier(l):
 			_indexer(l)
 		_dessiner(l)
 	_apres_changement()
+
+
+## Déplace un bâtiment, fini ou non, où le joueur veut (demande d'Axel du 24/12), jamais sur un autre.
+## Près d'une rue, il en devient riverain ; ailleurs, il a son bout de rue à lui.
+func deplacer(l: Dictionary, p: Vector2) -> bool:
+	p = p.round()
+	if refus_deplacer(l, p) != "":
+		return false
+	if Etat.invite:
+		Etat.pour_hote.emit("deplacer_lot", [int(l["k"]), p], false)
+		return true
+	var q := quartier(l["t"])
+	var ancien := int(l["q"])
+	l["x"] = p.x
+	l["y"] = p.y
+	if int(l.get("c", 0)) > 0 and not _parcelle_libre(_cour(q, p), obstacles(_cour(q, p), int(l["k"]))):
+		l["c"] = 0
+	var seuil := p + Vector2(0, float(taille_boite(q)[2]))
+	var mieux := Vector2.INF
+	for a in Etat.cite["quartiers"]:
+		if a["t"] != l["t"]:
+			continue
+		for s in trait_de(a):
+			if s.distance_to(p) < minf(float(conf()["rues"]["riverain_u"]), mieux.distance_to(p)):
+				mieux = s
+				l["q"] = int(a["k"])
+	if mieux == Vector2.INF:
+		mieux = seuil
+		l["q"] = _ouvrir_quartier(l["t"], _bout_de_rue(seuil))
+	l["s"] = [mieux.x, mieux.y]
+	Etat.cite["quartiers"] = Etat.cite["quartiers"].filter(func(a): return int(a["k"]) != ancien or lots().any(func(b): return int(b["q"]) == ancien))
+	_effacer(int(l["k"]))
+	if bati(l) or en_chantier(l):
+		_raser(zone_de(l))
+		_indexer(l)
+	_dessiner(l)
+	_apres_changement()
+	return true
+
+
+## Pourquoi ce bâtiment ne peut pas aller là, en une phrase ; "" s'il peut.
+func refus_deplacer(l: Dictionary, p: Vector2) -> String:
+	var z := boite(quartier(l["t"]), p)
+	if not _parcelle_libre(z, obstacles(z, int(l["k"]))) or not _sans_personne({"t": l["t"], "k": l["k"], "r": l["r"], "x": p.x, "y": p.y}):
+		return refus_parcelle(l["t"], p, int(l["k"]))
+	return ""
+
+
+static func _bout_de_rue(s: Vector2) -> PackedVector2Array:
+	return PackedVector2Array([s - Vector2(24, 0), s - Vector2(12, 0), s, s + Vector2(12, 0), s + Vector2(24, 0)])
 
 
 ## Un lot a changé. rues : le quartier dont les rues sont à refaire (toutes par défaut, -1 : aucune).
@@ -1045,6 +1147,16 @@ func _texture(recette: String, posees: int) -> Texture2D:
 			deja[piece["ressource"]] = int(deja.get(piece["ressource"], 0)) + 1
 		_textures[cle] = partie.camp.texture_plan(r, deja)
 	return _textures[cle]
+
+
+## Comment se présentera un bâtiment pas encore bâti : son dessin fini, posé par son pied.
+func apercu(l: Dictionary) -> Texture2D:
+	var a := {"t": l["t"], "k": int(l["k"]), "r": str(l.get("r", ""))}
+	if a["r"] == "":
+		a["r"] = _mieux(a)
+	if a["r"] == "":                     # rien n'est encore fournissable : le plus simple
+		a["r"] = str(quartier(l["t"])["batiments"][-1]["recette"])
+	return _texture_finie(a)
 
 
 ## Une maison finie : une allure parmi « dessins », toujours la même pour ce lot.
@@ -1239,6 +1351,8 @@ func reserve(p: Vector2) -> bool:
 
 ## Ce point est-il dans un quartier tracé, bâti ou non ?
 func dans_un_quartier(p: Vector2) -> bool:
+	if not routes.sous(p).is_empty():
+		return true
 	for q in Etat.cite.get("quartiers", []):
 		if q.has("pts"):                 # une rue dessinée : ses terrains, et elle-même
 			if lots().any(func(l): return int(l["q"]) == int(q["k"]) and zone_de(l).has_point(p)) or place_de(q).has_point(p) \
