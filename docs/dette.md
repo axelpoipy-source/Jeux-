@@ -570,3 +570,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les plantes et les bêtes propres à un seul pays (dattes, renne, canneberge, riz sauvage…) sont donc plus loin du départ. Ce qui fait avancer reste proche : eau, silex, argile, résine, ocre, cuivre, étain, fer.
 - La forêt a pris au marais sa moitié la moins humide : elle restait une bande étroite.
 - Une tanière d'ours peut être à 250 cases du départ (150 avant).
+
+## Réseau des rivières (24/12)
+
+- Mondes de version 5 et plus : toute rivière descend jusqu'à la mer et se joint aux autres. Un monde commencé avant garde les siennes.
+- Un petit creux d'eau salée (moins de 12 points du réseau) ne compte pas comme une mer : la rivière le traverse et continue.
+- Une rivière peut franchir une légère bosse du relief ; rien ne le montre, la carte n'ayant pas de pentes.
+- Un pays très loin de toute mer n'a que des lacs.
+- Pas de courant : l'eau ne montre pas encore dans quel sens elle coule.

@@ -254,34 +254,51 @@ static func _compter_les_cases(carte: Node, p: Vector2, n: int) -> Dictionary:
 	return vus
 
 
-## Où tenir d'abord le plan : la rive la plus proche du feu où le port tient, ou NAN.
+## Où tenir d'abord le plan : la rive la plus proche du feu où le port tient, ou NAN. Les mares et les petits
+## lacs en chemin ne comptent pas : on cherche plus loin, jusqu'à loin_max_u.
 static func proposer(camp: Node, r: Dictionary, de: Vector2) -> Vector2:
 	var carte: Node = camp.partie.monde
 	var c: Dictionary = conf()["port"]
-	var rives := []
+	var eaux := {}                 # case -> cette eau est-elle assez grande
+	var essais := 0
 	var d := 160.0
 	while d <= float(c["loin_max_u"]):
 		var n := int(TAU * d / 90.0)
 		for i in n:
-			var p := (de + Vector2.from_angle(TAU * i / n) * d).round()
-			if carte.eau_bloque(p):
-				rives.append(p)
+			var eau := (de + Vector2.from_angle(TAU * i / n) * d).round()
+			if not carte.eau_bloque(eau) or not _grande_eau(carte, eau, eaux):
+				continue
+			for k in 12:
+				for e in [110.0, 150.0]:
+					var p: Vector2 = (eau + Vector2.from_angle(PI * 1.5 + PI * (k / 2 + 1) / 6.0 * (1 if k % 2 == 0 else -1)) * e).round()
+					if carte.eau_a(p) != 0 or ponton(carte, p).is_empty():
+						continue
+					essais += 1
+					if camp.place_valide(r, p)["ok"]:
+						return p
+					if essais > int(c["essais_max"]):
+						return Vector2(NAN, NAN)
 		d += 70.0
-		if rives.size() > 30:
-			break
-	var essais := 0
-	for eau in rives:
-		for i in 12:
-			for e in [110.0, 150.0]:
-				var p: Vector2 = (eau + Vector2.from_angle(PI * 1.5 + PI * (i / 2 + 1) / 6.0 * (1 if i % 2 == 0 else -1)) * e).round()
-				if carte.eau_a(p) != 0:
-					continue
-				essais += 1
-				if camp.place_valide(r, p)["ok"]:
-					return p
-				if essais > 260:
-					return Vector2(NAN, NAN)
 	return Vector2(NAN, NAN)
+
+
+## L'eau en p est-elle assez grande pour un port ? Une eau n'est mesurée qu'une fois : tout ce qu'on en a vu est retenu.
+static func _grande_eau(carte: Node, p: Vector2, eaux: Dictionary) -> bool:
+	var ici := _case(p)
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			var c := ici + Vector2i(x, y)
+			if not eaux.has(c):
+				if not navigable(carte, _milieu(c)):
+					eaux[c] = false
+					continue
+				var n := int(conf()["port"]["cases_min"])
+				var vus := _compter_les_cases(carte, _milieu(c), n)
+				for v in vus:
+					eaux[v] = vus.size() >= n
+			if eaux[c]:
+				return true
+	return false
 
 
 # ------------------------------------------------------------------ le port

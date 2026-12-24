@@ -1,0 +1,295 @@
+class_name Rivieres
+extends RefCounted
+## Réseau des rivières (demande d'Axel, 24/12 : « que les rivières se rejoignent en fleuve et finissent dans
+## la mer »). Des points semés sur la terre, à ecart_cases les uns des autres, s'écoulent chacun vers un
+## voisin, par le chemin le plus facile jusqu'à la mer : le long des vallées (bruit « riviere »), sans
+## remonter les pentes. Les chemins qui se rencontrent ne se quittent plus : c'est un arbre, chaque
+## confluent grossit la rivière, et tout finit dans la mer. Réglages : generation.json « rivieres ».
+##
+## Le monde est sans fin : le réseau se calcule par pans de « pan » x « pan » points, avec une marge plus
+## longue que la plus longue rivière. Un point s'écoule donc pareil d'un pan à l'autre, et un monde se
+## retrouve le même quel que soit le chemin du joueur. Vérifier : tests/test_rivieres.gd.
+
+var gen: GenerateurCarte
+var c: Dictionary
+var ecart: float               # entre deux points, en unités
+var _pans: Dictionary = {}     # pan -> {carreau -> traits de rivière qui y passent [ax, ay, bx, by, demi-largeur en a, en b]}
+var _meandre := FastNoiseLite.new()
+const HAUT := 0.8660254        # hauteur d'une rangée de triangles
+const LOIN := 1 << 29
+
+
+func _init(g: GenerateurCarte) -> void:
+	gen = g
+	c = g.conf["rivieres"]
+	ecart = float(c["ecart_cases"]) * g.case_u
+	_meandre.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_meandre.seed = hash([g.graine, "meandre"]) & 0x7fffffff
+	_meandre.frequency = 1.0 / (float(c["meandre"]["longueur_cases"]) * g.case_u)
+	_meandre.fractal_octaves = 1
+
+
+# ------------------------------------------------------------------ lire
+## Demi-largeur moins distance au fil de l'eau, en cases (positif : dans la rivière), et demi-largeur ici.
+func lire(x: float, y: float) -> Vector2:
+	var q := _tordre(x, y)
+	var pan := _pan_de(q)
+	if not _pans.has(pan):
+		Souffle.d_une_traite(_calculer.bind(pan))
+	return _lire_dans(pan, q)
+
+
+func _lire_dans(pan: Vector2i, q: Vector2) -> Vector2:
+	var cote := float(c["carreau_cases"]) * gen.case_u
+	var liste = _pans[pan].get(Vector2i(floori(q.x / cote), floori(q.y / cote)))
+	var mieux := Vector2(-9.0, 0.0)
+	if liste == null:
+		return mieux
+	for t: PackedFloat32Array in liste:
+		var dx := t[2] - t[0]
+		var dy := t[3] - t[1]
+		var k := clampf(((q.x - t[0]) * dx + (q.y - t[1]) * dy) / maxf(dx * dx + dy * dy, 0.001), 0.0, 1.0)
+		var ex := q.x - t[0] - dx * k
+		var ey := q.y - t[1] - dy * k
+		var l := t[4] + (t[5] - t[4]) * k
+		var n := l - sqrt(ex * ex + ey * ey) / gen.case_u
+		if n > mieux.x:
+			mieux = Vector2(n, l)
+	return mieux
+
+
+## Les méandres : on lit le réseau à travers une eau qui tremble, il ondule.
+func _tordre(x: float, y: float) -> Vector2:
+	var f := float(c["meandre"]["force_cases"]) * gen.case_u
+	return Vector2(x + _meandre.get_noise_2d(x, y) * f, y + _meandre.get_noise_2d(x + 9137.0, y - 5519.0) * f)
+
+
+func _pan_de(q: Vector2) -> Vector2i:
+	var n := float(c["pan"])
+	return Vector2i(floori(q.x / (ecart * n)), floori(q.y / (ecart * HAUT * n)))
+
+
+## Prépare ce qu'il faut autour d'un morceau de carte, en partageant le calcul entre les images.
+func preparer(r: Rect2) -> void:
+	for p in [r.position, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), r.end]:
+		var pan := _pan_de(_tordre(p.x, p.y))
+		if not _pans.has(pan):
+			await _calculer(pan)
+
+
+# ------------------------------------------------------------------ calculer
+func _point(u: int, v: int) -> Vector2:
+	var h := hash([gen.graine, "source", u, v])
+	var j := float(c["hasard"])
+	return Vector2(u + 0.5 * posmod(v, 2) + (float(h & 1023) / 1023.0 - 0.5) * j,
+		(v + (float((h >> 10) & 1023) / 1023.0 - 0.5) * j) * HAUT) * ecart
+
+
+func _altitude(q: Vector2) -> float:
+	var w := _tordre(q.x, q.y)       # l'endroit du monde que ce point du réseau dessine
+	return gen.relief(2.0 * q.x - w.x, 2.0 * q.y - w.y)
+
+
+## Les six voisins d'un point, selon la parité de sa rangée ; k et k + 3 se font face.
+const VOISINS := [
+	[Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1)],
+	[Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, -1)],
+]
+
+
+func _calculer(pan: Vector2i) -> void:
+	var np := int(c["pan"])
+	var marge := int(c["marge"])
+	var n := np + 2 * marge
+	var u0 := pan.x * np - marge
+	var v0 := pan.y * np - marge
+	var mer := float(gen.conf["altitudes"]["mer"])
+	var haut := float(gen.conf["bruits"]["riviere"]["altitude_max"])
+	var traits := {}
+	var pts := PackedVector2Array()
+	var alts := PackedFloat32Array()
+	var vals := PackedFloat32Array()
+	pts.resize(n * n)
+	alts.resize(n * n)
+	vals.resize(n * n)
+	var vallee := float(c["vallee"])
+	for v in n:
+		if Souffle.trop():
+			await Souffle.pause()
+		for u in n:
+			var k := v * n + u
+			var p := _point(u0 + u, v0 + v)
+			pts[k] = p
+			alts[k] = _altitude(p)
+			vals[k] = absf(gen._b("riviere", p.x, p.y))
+	# le chemin le plus facile vers la mer, de proche en proche en partant d'elle ; coûts entiers, rangés
+	# par casiers, et à égalité le plus petit voisin : le résultat ne dépend pas de l'ordre
+	var cout := PackedInt32Array()
+	cout.resize(n * n)
+	cout.fill(LOIN)
+	var aval := PackedInt32Array()         # direction 0 à 5, ou 6 à 11 quand la mer est au bout
+	aval.resize(n * n)
+	aval.fill(-1)
+	var large := await _grandes_mers(alts, mer, n, v0)
+	var fin := int(c["cout_max"])
+	var casiers: Array = []
+	casiers.resize(fin + 1)
+	var monte := float(c["montee"])
+	for v in range(1, n - 1):
+		if Souffle.trop():
+			await Souffle.pause()
+		for u in range(1, n - 1):
+			var k := v * n + u
+			if alts[k] < mer or alts[k] > haut:
+				continue
+			var vois: Array = VOISINS[posmod(v0 + v, 2)]
+			for d in 6:
+				var k2: int = k + vois[d].x + vois[d].y * n
+				if not large[k2]:
+					continue
+				# une côte n'a pas partout son embouchure : les rivières se cherchent avant d'y arriver
+				var e := int(c["cote"][0]) + posmod(hash([gen.graine, "embouchure", u0 + u, v0 + v]), int(c["cote"][1]))
+				if e < cout[k]:
+					cout[k] = e
+					aval[k] = 6 + d
+			if cout[k] <= fin:
+				if casiers[cout[k]] == null:
+					casiers[cout[k]] = PackedInt32Array()
+				casiers[cout[k]].append(k)
+	for prix in fin + 1:
+		if casiers[prix] == null:
+			continue
+		if Souffle.trop():
+			await Souffle.pause()
+		for k: int in casiers[prix]:
+			if cout[k] != prix:
+				continue
+			var u := k % n
+			var v := k / n
+			if u == 0 or v == 0 or u == n - 1 or v == n - 1:
+				continue
+			var vois: Array = VOISINS[posmod(v0 + v, 2)]
+			for d in 6:
+				var k2: int = k + vois[d].x + vois[d].y * n      # d'où l'eau viendrait
+				if alts[k2] < mer or alts[k2] > haut or cout[k2] <= prix:
+					continue
+				var e := prix + 1 + int(10.0 * (1.0 + vallee * minf(1.0, (vals[k] + vals[k2]) * 1.5) + monte * maxf(0.0, alts[k] - alts[k2])))
+				if e > fin or e > cout[k2]:
+					continue
+				var vers := posmod(d + 3, 6)
+				if e == cout[k2] and aval[k2] <= vers:
+					continue
+				if e < cout[k2]:
+					if casiers[e] == null:
+						casiers[e] = PackedInt32Array()
+					casiers[e].append(k2)
+				cout[k2] = e
+				aval[k2] = vers
+	# le débit : chaque point ajoute sa source à tout ce qui est en aval, du plus loin au plus près de la mer
+	var debit := PackedInt32Array()
+	debit.resize(n * n)
+	for prix in range(fin, -1, -1):
+		if casiers[prix] == null:
+			continue
+		for k: int in casiers[prix]:
+			if cout[k] != prix:
+				continue
+			debit[k] += 1
+			if aval[k] < 6:
+				debit[_vers(k, aval[k], n, v0)] += debit[k]
+	# les rivières de ce pan : une courbe par point, du milieu d'un affluent au milieu de l'aval ; tous les
+	# affluents d'un point se rejoignent ainsi sans angle
+	var seuil := int(c["debit_min"])
+	for v in range(marge - 2, marge + np + 2):
+		if Souffle.trop():
+			await Souffle.pause()
+		for u in range(marge - 2, marge + np + 2):
+			var k := v * n + u
+			if aval[k] < 0 or debit[k] < seuil:
+				continue
+			var au_bout := aval[k] >= 6
+			var k2 := _vers(k, aval[k] % 6, n, v0)
+			var p := pts[k]
+			var bout := pts[k2]
+			var m := (p + bout) * 0.5
+			var l := largeur(debit[k])
+			var vois: Array = VOISINS[posmod(v0 + v, 2)]
+			var source := true
+			for d in 6:
+				var ka: int = k + vois[d].x + vois[d].y * n
+				if aval[ka] == posmod(d + 3, 6) and debit[ka] >= seuil:
+					source = false
+					_courbe(traits, (pts[ka] + p) * 0.5, p, m, largeur(debit[ka]), l)
+			if source:
+				_courbe(traits, p, (p + m) * 0.5, m, float(c["source"]), l)
+			if au_bout:
+				_courbe(traits, m, (m + bout) * 0.5, bout, l, l * float(c["embouchure"]))
+	_pans[pan] = traits
+
+
+## Les points en pleine mer. Un creux d'eau salée de quelques points n'en est pas une : les rivières le
+## traversent et vont plus loin. Une mer qui sort de la fenêtre calculée est grande.
+func _grandes_mers(alts: PackedFloat32Array, mer: float, n: int, v0: int) -> PackedByteArray:
+	var grande := PackedByteArray()
+	grande.resize(n * n)
+	var vu := PackedByteArray()
+	vu.resize(n * n)
+	var mini_ := int(c["mer_points"])
+	for k0 in n * n:
+		if vu[k0] or alts[k0] >= mer:
+			continue
+		if Souffle.trop():
+			await Souffle.pause()
+		vu[k0] = 1
+		var nappe := PackedInt32Array([k0])
+		var ouverte := false
+		var i := 0
+		while i < nappe.size():
+			var k := nappe[i]
+			i += 1
+			var u := k % n
+			var v := k / n
+			if u == 0 or v == 0 or u == n - 1 or v == n - 1:
+				ouverte = true
+				continue
+			for d in 6:
+				var k2 := _vers(k, d, n, v0)
+				if not vu[k2] and alts[k2] < mer:
+					vu[k2] = 1
+					nappe.append(k2)
+		if ouverte or nappe.size() >= mini_:
+			for k in nappe:
+				grande[k] = 1
+	return grande
+
+
+func _vers(k: int, d: int, n: int, v0: int) -> int:
+	var o: Vector2i = VOISINS[posmod(v0 + k / n, 2)][d]
+	return k + o.x + o.y * n
+
+
+## Demi-largeur (en cases) d'une rivière qui reçoit « debit » sources.
+func largeur(debit: int) -> float:
+	var l: Array = c["largeur"]
+	return minf(float(l[1]), float(l[0]) + float(c["grossit"]) * sqrt(float(debit - int(c["debit_min"]))))
+
+
+## Une courbe de a à b, tirée vers t, rangée en petits traits dans les carreaux qu'elle touche.
+func _courbe(traits: Dictionary, a: Vector2, t: Vector2, b: Vector2, la: float, lb: float) -> void:
+	var cote := float(c["carreau_cases"]) * gen.case_u
+	var pas := 5
+	var p := a
+	for i in pas:
+		var s := float(i + 1) / pas
+		var q := a.lerp(t, s).lerp(t.lerp(b, s), s)
+		var l0 := lerpf(la, lb, s - 1.0 / pas)
+		var l1 := lerpf(la, lb, s)
+		var r := Rect2(p, Vector2.ZERO).expand(q).grow((maxf(l0, l1) + 2.5) * gen.case_u)
+		var trait_ := PackedFloat32Array([p.x, p.y, q.x, q.y, l0, l1])
+		for j in range(floori(r.position.y / cote), floori(r.end.y / cote) + 1):
+			for k in range(floori(r.position.x / cote), floori(r.end.x / cote) + 1):
+				var ca := Vector2i(k, j)
+				if not traits.has(ca):
+					traits[ca] = []
+				traits[ca].append(trait_)
+		p = q
