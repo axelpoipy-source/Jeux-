@@ -363,7 +363,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## La cité (23/12, étape 2 : `docs/gestion-cite.md`)
 - La troisième étape (gouverner sans personnage, titres, héritiers, expéditions) n'est pas faite.
-- À plusieurs, un invité ne voit pas la cité de l'hôte : elle n'est ni envoyée ni dessinée chez lui.
+- À plusieurs, un invité voit la cité de l'hôte et peut y tracer, retirer et régler les métiers ; mais ses passants ne sont pas les mêmes que chez l'hôte, et seul l'hôte gouverne (décrets, expéditions, succession) : l'invité garde son personnage.
 - Les saisons ne changent pas la récolte des champs de la cité (moyenne sur l'année) ; le froid et la maladie ne touchent pas ses habitants.
 - Les artisans de la cité ne font que des briques ; l'atelier dessiné (four, métier à tisser, aire de taille) ne change rien à ce qu'ils produisent.
 - Les matières de la cité sont à part de la réserve de la tribu : le joueur ne peut pas y puiser à pied.

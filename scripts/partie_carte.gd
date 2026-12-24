@@ -19,6 +19,7 @@ var interieurs: Node = null           # entrer dans les habitations et s'y insta
 var accueil := false                  # nouvelle partie : on compose d'abord son personnage
 var creation: CanvasLayer = null      # l'écran de création ouvert (scripts/creation_personnage.gd)
 var vue_haute := false                # on regarde la cité d'en haut, sans diriger son personnage
+var chez_l_hote := false              # le monde montré est celui d'un hôte : jamais gardé ici comme sa propre partie
 var placement: Dictionary = {}        # bâtiment en cours de placement : {"recette", "pos", "fantome", "ok"}
 
 
@@ -244,7 +245,7 @@ func ouvrir_creation(g: int, creatif := Etat.creatif) -> void:
 		return
 	ensemble._a_rouvrir = ""
 	var avant := {}
-	if not Etat.invite and Etat.vivant and monde != null and humain != null:
+	if not Etat.invite and not chez_l_hote and Etat.vivant and monde != null and humain != null:
 		sauvegarder()
 		avant = JSON.parse_string(JSON.stringify(_instantane()))
 	Engine.time_scale = 1.0
@@ -331,6 +332,7 @@ func _construire_monde(g: int, personne: Dictionary = {}, ecran: Node = null) ->
 	if ecran:
 		Souffle.commencer(float(Donnees.cinematique["construction_ms"][0]))      # la cinématique ne saccade pas
 	await _construire(g)
+	chez_l_hote = false
 	if ecran:
 		await ecran.avancer(0.2)
 	var depart: Vector2 = await _chercher_depart()
@@ -1446,7 +1448,7 @@ func ouvrir_vue_haute() -> void:
 
 ## La troisième étape (scripts/regne.gd) : on gouverne la cité, plus personne ne se dirige à la main.
 func gouverne() -> bool:
-	return monde != null and monde.cite != null and monde.cite.regne.en_place()
+	return not Etat.invite and monde != null and monde.cite != null and monde.cite.regne.en_place()
 
 
 func selectionner_suivant() -> void:
@@ -1858,7 +1860,7 @@ func _terminer_recette(r: Dictionary) -> void:
 # ------------------------------------------------------------------ sauvegarde
 func sauvegarder(montrer := false) -> void:
 	_depuis_sauvegarde = 0.0
-	if Etat.invite or not Etat.vivant or monde == null or humain == null:
+	if Etat.invite or chez_l_hote or not Etat.vivant or monde == null or humain == null:
 		return
 	var ecrite: bool = Etat.ecrire_sauvegarde(_instantane())
 	if ecrite:
@@ -1894,6 +1896,7 @@ func charger(c: Dictionary = {}) -> void:
 		monde.suivre(depart, true)
 		_creer_humain(m["id"], depart)
 	selectionner(humains.get(int(c.get("selection", 0)), humains.values()[0]))
+	chez_l_hote = Etat.invite
 	signaler_tribu()
 	_accorder_zoom()
 	monde._maj_lieu()
