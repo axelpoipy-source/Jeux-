@@ -34,11 +34,20 @@ func _process(_delta: float) -> void:
 func _suivre() -> void:
 	var anim := String(_corps.animation)
 	var src: Array = _sources.get(anim, [])
+	var image := _corps.frame
+	var geste := Outillage.lire_nom(anim)
+	if src.is_empty() and anim.begins_with("outil_"):      # un coup d'outil : sa planche dit quelle attitude est montrée
+		var vue := str(geste[1])
+		var pose := _corps.sprite_frames.get_frame_texture(anim, image) as AtlasTexture
+		src = _sources.get("idle" if vue == "" else "idle_" + vue, []).duplicate()
+		if pose != null and not src.is_empty():
+			src[1] = int(pose.region.position.y / pose.region.size.y)
+			image = int(pose.region.position.x / pose.region.size.x)
 	var suivi: Array = [] if src.is_empty() else Donnees.coiffes["tetes"].get(TenuesEpoque.origine(src[0]), {}).get(str(src[1]), [])
-	visible = _corps.frame < suivi.size()
+	visible = image < suivi.size()
 	if not visible:
 		return
-	var p: Array = suivi[_corps.frame]
+	var p: Array = suivi[image]
 	var prise: Array = Donnees.coiffes["prise"]
 	var large := float(Donnees.coiffes["case"][0])
 	frame = 1 if anim.ends_with("_face") else (2 if anim.ends_with("_dos") else 0)

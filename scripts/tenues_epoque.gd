@@ -106,5 +106,7 @@ static func teinture(vetement: String, qui: int) -> Dictionary:
 	var h: Dictionary = conf().get("habits", {}).get(vetement, {})
 	if h.has("teinture"):
 		return h["teinture"]
+	if conf().get("camps", {}).has(vetement):      # à la bataille (scripts/troupe.gd)
+		return conf()["camps"][vetement]
 	var t: Dictionary = conf()["teintures"]
 	return t[vetement] if t.has(vetement) else t.values()[absi(hash(["teinture", qui])) % t.size()]

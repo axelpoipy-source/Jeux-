@@ -311,10 +311,7 @@ func _filmer(hud: Node, perils: Node, d: Node) -> void:
 	await images(20)
 	print("bataille en ", d.troupe._champ, " rapport ", d.rapport_de_defense(perils.actif()))
 	var n := 0
-	while not perils.actif().is_empty() and n < 960:
-		var t := float(perils.actif()["t"]) - debut
-		if t > 11.0 and t < 22.0:                  # on saute le milieu de la bataille
-			perils.compter(11.0 * PAS)
+	while not perils.actif().is_empty() and n < 1300:
 		perils.compter(PAS / 30.0)
 		await RenderingServer.frame_post_draw
 		if n % 2 == 0:

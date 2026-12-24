@@ -68,6 +68,12 @@
       "8d9cc0"
     ]
   },
+  "note_camps": "Teintures d'un camp à la bataille, assorties à son étendard (data/diplomatie.json « melee » « couleurs ») ; jamais tirées au sort pour les gens.",
+  "camps": {
+    "camp_vert": {"etoffe": ["262e1a", "3b4727", "56623a", "74824a", "94a068", "b6be90"], "seconde": ["7d7260", "a89c80", "cbbf9f", "e6dcc0", "f2ead6"]},
+    "camp_patine": {"etoffe": ["1c332c", "2c4c42", "3f6b5c", "588473", "6f9e88", "9cc0ae"], "seconde": ["7d7260", "a89c80", "cbbf9f", "e6dcc0", "f2ead6"]},
+    "camp_gris": {"etoffe": ["2e2b29", "4a4643", "6c6660", "928a80", "b0a89c", "cdc6ba"], "seconde": ["7d7260", "a89c80", "cbbf9f", "e6dcc0", "f2ead6"]}
+  },
   "teintures": {
     "cuir": {
       "nom": "Lin écru et garance",

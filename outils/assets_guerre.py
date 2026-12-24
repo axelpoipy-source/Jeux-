@@ -25,7 +25,7 @@ BLASONS = [
     ("lin_4", "lin_2", "taureau", "brun_2"),
     ("patine_2", "patine_1", "vague", "lin_4"),
     ("sable_2", "sable_1", "barres", "garance_1"),
-    ("fruit_2", "fruit_1", "etoile", "lin_4"),
+    ("guede_1", "nuit_1", "etoile", "lin_4"),
     ("terre_4", "terre_3", "arbre", "vegetation_1"),
     ("guede_2", "guede_1", "losange", "bronze_5"),
     ("gris_4", "gris_3", "lance", "nuit_1"),

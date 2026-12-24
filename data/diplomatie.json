@@ -121,7 +121,7 @@
     "note": "La bataille devant la cité (scripts/melee.gd) : deux lignes face à face. files_max : soldats de front ; file_u, rang_u : écarts entre deux files, entre deux rangs ; garde_u : distance du premier rang au milieu ; lignes_u : la même, avant le choc ; passe_s : une passe d'armes ; coup_s : quand le coup porte ; fente_u : le pas de celui qui frappe ; recul_u : le pas en arrière, selon l'issue ; pousse_u : de combien le plus fort fait reculer l'autre ligne ; pas : vitesse du choc, course : de la fuite, en fois la marche ; champ_u : moitié du terrain cherché, essayé tous les champ_pas_u ; couleurs : la teinture portée par chaque camp, d'après son blason (data/tenues_epoque.json), 0 pour les nôtres ; decor_efface : ce qu'il reste, pendant la bataille, d'un arbre ou d'un buisson qui la cacherait.",
     "files_max": 5, "file_u": 27, "rang_u": 19, "garde_u": 14, "lignes_u": 52, "passe_s": 2.1, "coup_s": 1.0, "fente_u": 6,
     "recul_u": {"pare": 2, "touche": 5, "esquive": 7}, "pousse_u": 26, "pas": 1.4, "course": 2.0, "champ_u": [88, 70], "champ_pas_u": 34, "joie_s": 1.4, "etendard_u": 30,
-    "couleurs": ["ocre_rouge", "gris", "gris", "blanchi", "gris", "ocre_jaune", "blanchi", "gris", "gris", "blanchi"],
+    "couleurs": ["ocre_rouge", "gris", "camp_vert", "blanchi", "camp_patine", "ocre_jaune", "gris", "ocre_jaune", "gris", "camp_gris"],
     "decor_efface": 0.22
   },
   "troupe": {
