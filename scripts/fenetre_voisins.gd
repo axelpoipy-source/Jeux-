@@ -279,7 +279,7 @@ func _en_route(boite: Control, e: Dictionary) -> void:
 	if e["id"] == "caravane" or e.get("attend", false):
 		_petit(hud._ligne(l, _dit_caravane(e, reste), "sable_3", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
 		return
-	var texte := str(v["en_route"]) % [str(a["nom"]).to_lower(), ceili(reste)] if reste > 0.0 else str(v["retour"]) % ceili(reste + float(e["d"]))
+	var texte := str(v["en_route"]) % [str(a["nom"]).to_lower(), ceili(reste)] if reste > 0.0 else str(v["retour" if e.has("n") else "retour_messager"]) % ceili(reste + float(e["d"]))
 	_petit(hud._ligne(l, texte, "sable_3", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
 
 

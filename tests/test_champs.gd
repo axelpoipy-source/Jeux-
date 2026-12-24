@@ -159,6 +159,8 @@ func _un_par_un() -> void:
 	c.semer(_m + Vector2i(1, 1))
 	verifier(str(c.cases[_m + Vector2i(1, 1)]["c"]) == "orge", "la graine tenue passe avant")
 	verifier(not p.camp.place_valide(p.camp.recette("batir_tas_bois"), c.centre(_m))["ok"], "on ne bâtit pas sur un champ semé")
+	var e: Node = p.monde.enceinte
+	verifier(not e.posable(e.case_de(c.centre(_m)), true)["ok"] and e.posable(e.case_de(c.centre(_m) - Vector2(0, 30)), true)["ok"], "une clôture passe à côté d'un champ semé, pas dedans")
 	# pousser
 	var ages := {}
 	var t0: float = E.temps_jeu

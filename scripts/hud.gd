@@ -2163,6 +2163,12 @@ func _suivre_placement(avec_camp: bool) -> void:
 	_placement.position = p.clamp(Vector2(4, 4), (ecran - _placement.size - Vector2(4, 4)).max(Vector2(4, 4))).round()
 
 
+## Le point p de l'écran est-il sur un bouton du plan (valider, annuler) ?
+func sur_bouton_du_plan(p: Vector2) -> bool:
+	return _placement.visible and _placement_boutons.values().any(func(b):
+		return b.visible and (b.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, b.size)).has_point(p))
+
+
 ## Un pont dit sa longueur et son prix pendant qu'on cherche où le jeter : vert si on a déjà tout.
 func _montrer_longueur() -> void:
 	var m := int(partie.placement.get("metres", 0))

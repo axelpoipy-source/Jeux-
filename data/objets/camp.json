@@ -10,8 +10,8 @@
       "sprite": {
         "feuille": "sprites/camp/tas_bois_pl.png",
         "cadre": [
-          40,
-          32
+          34,
+          28
         ],
         "animations": {
           "statique": {
@@ -50,8 +50,8 @@
       "sprite": {
         "feuille": "sprites/camp/foyer_pierres_pl.png",
         "cadre": [
-          38,
-          24
+          28,
+          18
         ],
         "animations": {
           "statique": {
@@ -160,8 +160,8 @@
       "sprite": {
         "feuille": "sprites/camp/aire_taille_pl.png",
         "cadre": [
-          38,
-          32
+          28,
+          24
         ],
         "animations": {
           "statique": {
@@ -238,8 +238,8 @@
       "sprite": {
         "feuille": "sprites/camp/peau_provisions_pl.png",
         "cadre": [
-          40,
-          38
+          32,
+          30
         ],
         "animations": {
           "vide": {
@@ -277,8 +277,8 @@
       "sprite": {
         "feuille": "sprites/camp/remise_pl.png",
         "cadre": [
-          40,
-          40
+          46,
+          46
         ],
         "animations": {
           "vide": {
@@ -347,8 +347,8 @@
       "sprite": {
         "feuille": "sprites/camp/hutte_herbes_pl.png",
         "cadre": [
-          70,
-          58
+          84,
+          70
         ],
         "animations": {
           "statique": {
@@ -382,8 +382,8 @@
       "sprite": {
         "feuille": "sprites/camp/hutte_mammouth_pl.png",
         "cadre": [
-          70,
-          56
+          84,
+          68
         ],
         "animations": {
           "statique": {
@@ -449,8 +449,8 @@
       "sprite": {
         "feuille": "sprites/camp/tumulus_pl.png",
         "cadre": [
-          40,
-          34
+          60,
+          52
         ],
         "animations": {
           "statique": {
@@ -479,8 +479,8 @@
       "sprite": {
         "feuille": "sprites/camp/nasse_pl.png",
         "cadre": [
-          38,
-          28
+          24,
+          18
         ],
         "animations": {
           "statique": {
@@ -560,8 +560,8 @@
       "sprite": {
         "feuille": "sprites/camp/champ_pl.png",
         "cadre": [
-          72,
-          48
+          98,
+          64
         ],
         "animations": {
           "statique": {
@@ -581,8 +581,8 @@
       "sprite": {
         "feuille": "sprites/camp/grenier_pl.png",
         "cadre": [
-          34,
-          40
+          44,
+          52
         ],
         "animations": {
           "statique": {
@@ -611,8 +611,8 @@
       "sprite": {
         "feuille": "sprites/camp/enclos_pl.png",
         "cadre": [
-          66,
-          60
+          92,
+          84
         ],
         "animations": {
           "statique": {
@@ -648,8 +648,8 @@
       "sprite": {
         "feuille": "sprites/camp/four_potier_pl.png",
         "cadre": [
-          38,
-          34
+          30,
+          28
         ],
         "animations": {
           "statique": {
@@ -726,8 +726,8 @@
       "flammes": [
         {
           "type": "bouche",
-          "x": 7,
-          "y": -6
+          "x": 6,
+          "y": -5
         }
       ]
     },
@@ -980,8 +980,8 @@
       "sprite": {
         "feuille": "sprites/camp/four_fondeur_pl.png",
         "cadre": [
-          28,
-          34
+          24,
+          28
         ],
         "animations": {
           "statique": {
@@ -1110,7 +1110,7 @@
         {
           "type": "cheminee",
           "x": 0,
-          "y": -27
+          "y": -23
         }
       ]
     },

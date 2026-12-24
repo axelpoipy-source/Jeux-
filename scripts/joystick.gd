@@ -45,6 +45,12 @@ func _dans_la_zone(p: Vector2) -> bool:
 	return p.distance_to(_centre) <= _rayon * float(_conf.get("zone", 1.6))
 
 
+## Le doigt posé en p prend-il la manette ? Pas s'il touche « valider » ou « annuler » d'un plan de
+## bâtiment posé tout près : la manette avalait le toucher et le bâtiment ne se posait jamais.
+func _prend(p: Vector2) -> bool:
+	return _dans_la_zone(p) and not partie.hud.sur_bouton_du_plan(p)
+
+
 func _input(event: InputEvent) -> void:
 	if _en_relais:
 		return
@@ -63,7 +69,7 @@ func _manier(event: InputEvent) -> void:
 	# la souris est celle du doigt qui tient la manette (et non d'un doigt posé sur un bouton)
 	var a_moi := _doigt == -2 or (_doigt >= 0 and _doigt == _doigt_souris)
 	if event is InputEventScreenTouch:
-		if event.pressed and _dans_la_zone(event.position) \
+		if event.pressed and _prend(event.position) \
 				and (_doigt == -1 or (_doigt == -2 and _doigt_souris == -1)):
 			_doigt = event.index
 			_viser(event.position)
@@ -77,7 +83,7 @@ func _manier(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		# la souris (ou le doigt émulé en souris) sur la manette ne fait pas marcher le
 		# personnage vers ce point
-		if event.pressed and _doigt == -1 and _dans_la_zone(event.position):
+		if event.pressed and _doigt == -1 and _prend(event.position):
 			_doigt = -2
 			_viser(event.position)
 			get_viewport().set_input_as_handled()

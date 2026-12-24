@@ -1239,10 +1239,11 @@ func _vivre(delta: float) -> void:
 		if h.position.y < position.y - 2 and _peut_cacher() and def.get("cloture", {}).get("role", "") != "porte":      # une porte s'ouvre
 			# tête, corps ou pieds derrière lui : il suffit qu'un seul soit caché
 			var r := rect_clic()
-			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)))
+			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)) \
+				and (not def.has("camp") or FabriqueSprites.peint(sprite, h.position - Vector2(0, y), 3.0)))
 		var a := 1.0
-		if cache:
-			a = float(tr.get("alpha", 0.5))
+		if cache:      # un bâtiment laisse voir le personnage sans disparaître (critique du 24/12, étal du comptoir)
+			a = float(tr.get("alpha_batiment_cache", 0.5)) if def.has("camp") else float(tr.get("alpha", 0.5))
 		elif devant:      # pour un objet montré par la flèche, une hutte ne disparaît pas (critique du 24/12)
 			a = float(tr.get("alpha_batiment", 0.6)) if def.has("camp") else float(tr.get("alpha", 0.5))
 		if cache and "cache_a" in h:

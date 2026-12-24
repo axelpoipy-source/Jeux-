@@ -1284,7 +1284,7 @@ func _dessiner(l: Dictionary) -> void:
 
 ## Le sol tassé au pied des murs (mêmes dessins que les bâtiments du camp).
 func _asseoir(s: Sprite2D, l: Dictionary) -> void:
-	_tasser(s, 104 if l["t"] == "maisons" else 64, Vector2(0, -6))
+	_tasser(s, 128 if l["t"] == "maisons" else 80, Vector2(0, -6))
 
 
 func _tasser(s: Sprite2D, large: int, p: Vector2) -> void:

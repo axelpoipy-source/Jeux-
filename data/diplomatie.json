@@ -136,6 +136,7 @@
     "commerce": "Commerce", "alliance": "Alliance", "vassal": "Vous paie tribut", "guerre": "En guerre",
     "en_route": "En route : %s, %d s",
     "retour": "Les soldats rentrent : %d s",
+    "retour_messager": "Le messager rentre : %d s",
     "expeditions": "Expéditions",
     "retour_liste": "Retour",
     "accepter": "Accepter", "refuser": "Refuser",

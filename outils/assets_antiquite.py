@@ -46,7 +46,6 @@ OBJETS = {
     "comptoir": ("caravane_3", 0.8, "sprites/antiquite/comptoir.png"),
     "charrette": ("batiments_0", 0.8, "sprites/antiquite/charrette.png"),
     "charrette_bois": ("batiments_1", 0.8, "sprites/antiquite/charrette_bois.png"),
-    "canal": ("batiments_2", 0.9, "sprites/antiquite/canal.png"),
     "bas_fourneau": ("batiments_3", 0.7, "sprites/antiquite/bas_fourneau.png"),
     "four_fondeur": ("petits_14", 1.0, "sprites/camp/four_fondeur.png"),
     "scories_1": ("petits_12", 0.7, "sprites/antiquite/scories_fondeur_1.png"),

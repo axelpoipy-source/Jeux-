@@ -1003,7 +1003,7 @@ func touche_l_eau(r: Rect2) -> bool:
 			mouille = mouille or sommet(i, j)[1] != 0
 	if not mouille:               # le cas courant : aucune eau autour, rien à sonder
 		return false
-	var n := Vector2i((r.size / 5.0).ceil()).max(Vector2i.ONE)
+	var n := Vector2i((r.size / 3.0).ceil()).max(Vector2i.ONE)
 	for j in n.y + 1:
 		for i in n.x + 1:
 			if eau_a(r.position + r.size * Vector2(float(i) / n.x, float(j) / n.y)) != 0:
@@ -2295,7 +2295,7 @@ func placer_betes(d: Dictionary) -> void:
 ## Demande d'Axel (18/12) : les bâtiments s'intègrent à ce qui les entoure. Sous chaque bâtiment
 ## (data/carte/generation.json « assises »), une plaque de sol tassé dans les teintes du terrain de
 ## la case, l'herbe couchée au bord ; une touffe (herbe, congère, sable, cailloux) à chaque pied des
-## murs ; une ombre plus large ; une teinte du terrain à peine posée sur le bâtiment. Tout découle
+## murs ; pas d'ombre (Axel, 24/12) ; une teinte du terrain à peine posée sur le bâtiment. Tout découle
 ## de la position et de la graine : rien à sauvegarder, l'assise revient avec le bâtiment.
 var _sentiers: Node2D = null
 var _sentiers_sales := false

@@ -140,8 +140,8 @@
       "sprite": {
         "feuille": "sprites/maison_torchis_pl.png",
         "cadre": [
-          72,
-          70
+          98,
+          94
         ],
         "animations": {
           "statique": {
@@ -167,8 +167,8 @@
         "interieur": {
           "feuille": "sprites/maison_torchis_interieur_pl.png",
           "cadre": [
-            72,
-            70
+            98,
+            94
           ],
           "animations": {
             "statique": {
