@@ -45,7 +45,7 @@ func ouvrir(o: Node) -> int:
 
 
 func entrer(o: Node) -> void:
-	if partie._passe or partie.humain == null or partie.vue_haute:
+	if partie._passe or partie.humain == null or partie.vue_haute or o.en_feu():
 		return
 	var rang := ouvrir(o)
 	if rang < 0:
@@ -67,6 +67,7 @@ func sortir() -> void:
 
 ## Chaque image : en marchant droit dans la porte d'une habitation, on entre ; de même pour en sortir.
 func suivre() -> void:
+	_suivre_feux()
 	var h: Node2D = partie.humain
 	if partie._passe or h == null or carte() == null or h.occupe():
 		return
@@ -137,9 +138,7 @@ func recettes() -> Array:
 func refus(r: Dictionary, rang: int) -> String:
 	if rang < 0:
 		return _mot("dehors")
-	if not Donnees.objets.get(str(r.get("place_objet", "")), {}).has("meuble"):
-		return _mot("pas_ici")
-	return str(carte().gen.piece(rang).get("sans", {}).get(str(r["id"]), ""))
+	return "" if Donnees.objets.get(str(r.get("place_objet", "")), {}).has("meuble") else _mot("pas_ici")
 
 
 ## Place au sol d'un meuble posé en p : étalé, presque tout son dessin (les coins sont ronds) ; debout, son pied.
@@ -311,6 +310,7 @@ func reprendre(o: Node) -> void:
 	if not est_meuble(o) or carte().gen.rang_interieur(o.position) < 0:
 		return
 	var rendu: Dictionary = recette_de(o).get("cout", {}).duplicate()
+	_plus(rendu, o.contenu)
 	var la: Vector2 = o.position
 	carte().retirer_objet(o)
 	if not Etat.peut_porter(rendu):
@@ -328,6 +328,127 @@ func _degager() -> void:
 	var h: Node2D = partie.humain
 	if h != null and not carte().libre(h.position, 4.0, h):
 		h.position = partie._place_libre_pres_de(h.position)
+
+
+# ------------------------------------------------------------------ le râtelier
+## Pend un outil du sac au râtelier o (demande d'Axel du 24/12). Chez un invité, c'est l'hôte qui le fait.
+func pendre(o: Node, id: String) -> bool:
+	if not Etat.est_outil(id) or Etat.quantite_libre(id) <= 0:
+		Etat.refuser(_mot("pas_outil"))
+		return false
+	if o.outils_pendus() >= o.crochets():
+		Etat.refuser(_mot("crochets_pris"))
+		return false
+	if Etat.invite:
+		Etat.pour_hote.emit("pendre", [carte().reference(o), id], false)
+		return true
+	Etat.lacher(id, 1)
+	_plus(o.contenu, {id: 1})
+	o.maj_ratelier()
+	return true
+
+
+## Reprend au sac un outil du râtelier.
+func decrocher(o: Node, id: String) -> bool:
+	if int(o.contenu.get(id, 0)) <= 0:
+		return false
+	if Etat.place_au_sac(id) <= 0:
+		Etat.refuser_pour("sac_plein")
+		return false
+	if Etat.invite:
+		Etat.pour_hote.emit("decrocher", [carte().reference(o), id], false)
+		return true
+	o.contenu[id] -= 1
+	if o.contenu[id] <= 0:
+		o.contenu.erase(id)
+	o.maj_ratelier()
+	Etat.ajouter({id: 1})
+	return true
+
+
+# ------------------------------------------------------------------ le feu chez soi
+var _averti := false              # chez un invité, dont les évènements vus sont ceux de l'hôte
+var _feu_vu := 0.0                 # heure de jeu du dernier regard
+var _prend: Dictionary = {}        # habitation -> depuis combien de temps une flamme y couve
+var _dit: Dictionary = {}          # habitation en feu -> phrases déjà dites
+
+const REGARD_S := 0.25
+
+
+## Ce meuble mettrait-il le feu à cette pièce ? (demande d'Axel du 24/12 : prévenir, sans interdire)
+func risque(r: Dictionary, rang: int) -> bool:
+	return not Etat.creatif and _brulerait(rang) and Donnees.objets.get(str(r.get("place_objet", "")), {}).has("flammes")
+
+
+func _brulerait(rang: int) -> bool:
+	return bool(carte().gen.piece(rang).get("brule", false))
+
+
+## L'avertissement, la première fois de la partie ; ensuite « ».
+func avertir() -> String:
+	if Etat.evenements_vus.has("averti_feu") or Etat.invite and _averti:
+		return ""
+	_averti = true
+	Etat.evenements_vus["averti_feu"] = true
+	return str(conf()["feu"]["avertir"])
+
+
+## L'habitation dont voici la pièce, ou null.
+func maison(rang: int) -> Node:
+	for o in carte().places:
+		if is_instance_valid(o) and rang >= 0 and o.piece == rang and not o.is_queued_for_deletion():
+			return o
+	return null
+
+
+## Une flamme posée où tout est sec finit par prendre aux murs ; puis l'habitation brûle, et ceux qui
+## s'attardent dedans en sortent brûlés.
+func _suivre_feux() -> void:
+	if carte() == null or absf(Etat.temps_jeu - _feu_vu) < REGARD_S:
+		return
+	var pas := clampf(Etat.temps_jeu - _feu_vu, 0.0, 1.0)
+	_feu_vu = Etat.temps_jeu
+	for o in carte().places.duplicate():
+		if not is_instance_valid(o) or o.piece < 0 or o.is_queued_for_deletion():
+			continue
+		if o.en_feu():
+			_suivre_incendie(o)
+		elif not Etat.invite and not Etat.creatif and _brulerait(o.piece) \
+				and meubles(o.piece).any(func(m): return m.def.has("flammes")):
+			_prend[o] = float(_prend.get(o, 0.0)) + pas
+			if _prend[o] >= float(conf()["feu"]["prend_s"]):
+				_prend.erase(o)
+				o.embraser(Donnees.flammes[str(conf()["feu"]["incendie"])])
+				_suivre_incendie(o)
+		else:
+			_prend.erase(o)
+
+
+func _suivre_incendie(o: Node) -> void:
+	var f: Dictionary = o._incendie
+	if not f.has("dedans_s"):
+		return
+	var s: float = o.part_brulee() * float(f["duree_s"])
+	var deja: Dictionary = _dit.get_or_add(o, {})
+	var mot := "message_debut"
+	if s >= float(f["dedans_s"]):
+		if not deja.has("sortis"):
+			deja["sortis"] = true
+			if not Etat.invite:
+				for h in partie.humains.values():
+					if is_instance_valid(h) and carte().gen.rang_interieur(h.position) == o.piece:
+						Etat.blesser(h.membre_id, float(f["degats"]), str(f["cause"]))
+			faire_sortir(o.piece)
+		return
+	if s >= float(f["alerte_s"]):
+		mot = "message_alerte"
+	if rang_ici() != o.piece:
+		mot = "message_dehors"
+		if not deja.is_empty() or partie.humain == null or partie.humain.position.distance_to(o.position) > 400.0:
+			return
+	if not deja.has(mot) and partie.hud:
+		deja[mot] = true
+		partie.hud.phrase_au_dessus(str(f[mot]), partie.humain)
 
 
 # ------------------------------------------------------------------ le bâtiment change ou disparaît
@@ -352,12 +473,24 @@ func vider(o: Node) -> void:
 	faire_sortir(rang)
 	o.piece = -1
 	var rendu := {}
+	var feu: Dictionary = o.calcine()
 	for m in dans(rang):
-		var a: Dictionary = recette_de(m).get("cout", {}) if est_meuble(m) else m.contenu
-		for id in a:
-			rendu[id] = int(rendu.get(id, 0)) + int(a[id])
+		var a: Dictionary = recette_de(m).get("cout", {}).duplicate() if est_meuble(m) else {}
+		if not feu.is_empty():
+			for id in a.keys():
+				if not id in feu["resiste"]:
+					a.erase(id)
+		_plus(rendu, a)
+		_plus(rendu, m.contenu)      # les outils du râtelier se retrouvent toujours
 		if est_meuble(m) or not m.contenu.is_empty():
 			carte().retirer_objet(m)
 	if not rendu.is_empty() and not Etat.creatif:      # en créatif, rien ne coûte : rien à rendre
 		var id := str(Donnees.camp.get("reserve", {}).get("ballot", "ballot"))
 		carte().placer_objet(id, o.position + Vector2(0, 4)).contenu = rendu
+	if not feu.is_empty() and partie.hud:
+		partie.hud.phrase_au_dessus(str(feu["message_fin"]), partie.humain)
+
+
+static func _plus(total: Dictionary, a: Dictionary) -> void:
+	for id in a:
+		total[id] = int(total.get(id, 0)) + int(a[id])

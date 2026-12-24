@@ -895,6 +895,10 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null and _chez_lui(h, o.position):
 				partie.interieurs.reprendre(o)
+		"pendre", "decrocher":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null and _chez_lui(h, o.position):
+				partie.interieurs.call(nom, o, a[1])
 		"tracer", "retirer_lot", "fixer", "rendre_auto", "ordonner":
 			_dans_la_cite(nom, a)
 		"tache":

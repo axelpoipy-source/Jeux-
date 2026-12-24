@@ -179,7 +179,10 @@ func _cache_le_but() -> bool:
 		return false
 	# même un rondin, trop bas pour cacher quelqu'un, cachait la branche derrière lui (critique du 23/12)
 	var r := rect_clic()
-	return r.has_point(b.position - Vector2(0, 5)) or r.has_point(b.position - Vector2(0, 14))
+	var points := [b.position - Vector2(0, 5), b.position - Vector2(0, 14)]
+	if def.has("camp"):      # le cadre d'un bâtiment déborde sur l'herbe : seul son dessin cache
+		return points.any(func(p): return FabriqueSprites.peint(sprite, p, 3.0))
+	return points.any(func(p): return r.has_point(p))
 
 
 ## Assez grand pour cacher le personnage (data/carte/generation.json « translucide »).
@@ -333,7 +336,7 @@ func _gain_attendu(meneur := true) -> Dictionary:
 
 func _verifier(meneur: bool) -> Dictionary:
 	if _brule > 0.0:
-		return {"ok": false, "raison": "L'arbre brûle : on ne peut pas s'en approcher."}
+		return {"ok": false, "raison": str(_incendie.get("message_pres", ""))}
 	if epuise:
 		return {"ok": restes > 0, "raison": ""}
 	if abattue:
@@ -609,6 +612,52 @@ func agir(acteur_id: int) -> void:
 ## Zone de stockage du camp (bloc « camp.stockage ») : elle s'ouvre au toucher (Hud.ouvrir_reserve).
 func est_depot() -> bool:
 	return _camp().has("stockage")
+
+
+## Râtelier : combien d'outils y tiennent (bloc « camp.outils »), 0 si ce n'en est pas un.
+func crochets() -> int:
+	return int(_camp().get("outils", 0))
+
+
+func outils_pendus() -> int:
+	return contenu.values().reduce(func(a, b): return a + b, 0)
+
+
+var _pendus: Array = []
+
+## Montre les outils pendus au râtelier (« camp.colonnes_x », « camp.rangs_y ») : deux courts l'un sous
+## l'autre dans une colonne, ou deux longs (lance, arc…) côte à côte.
+func maj_ratelier() -> void:
+	if crochets() <= 0:
+		return
+	for s in _pendus:
+		s.queue_free()
+	_pendus.clear()
+	var xs: Array = _camp()["colonnes_x"]
+	var ys: Array = _camp()["rangs_y"]
+	var courts := []
+	var longs := []
+	for id in contenu:
+		var t := Donnees.texture("sprites/interieurs/pendus/%s.png" % id)
+		if t != null:
+			for i in int(contenu[id]):
+				(longs if t.get_height() > float(ys[1]) - float(ys[0]) else courts).append(t)
+	var colonne := 0
+	for lot in [courts, longs]:
+		for i in range(0, lot.size(), 2):
+			var paire: Array = lot.slice(i, i + 2)
+			for j in paire.size():
+				if colonne >= xs.size():
+					return
+				var t: Texture2D = paire[j]
+				var s := Sprite2D.new()
+				s.texture = t
+				s.centered = false
+				var ecart: float = 0.0 if lot == courts or paire.size() == 1 else (-0.5 if j == 0 else 0.5) * (paire[0].get_width() + paire[1].get_width() + 1.0) / 2.0
+				s.position = Vector2(float(xs[colonne]) + ecart - t.get_width() / 2.0, float(ys[j if lot == courts else 0])).round()
+				add_child(s)
+				_pendus.append(s)
+			colonne += 1
 
 
 ## Une habitation de la tribu, où l'on entre (data/carte/interieurs.json).
@@ -1128,7 +1177,11 @@ func _vivre(delta: float) -> void:
 			# tête, corps ou pieds derrière lui : il suffit qu'un seul soit caché
 			var r := rect_clic()
 			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)))
-		var a := float(tr.get("alpha", 0.5)) if cache or devant else 1.0
+		var a := 1.0
+		if cache:
+			a = float(tr.get("alpha", 0.5))
+		elif devant:      # pour un objet montré par la flèche, une hutte ne disparaît pas (critique du 24/12)
+			a = float(tr.get("alpha_batiment", 0.6)) if def.has("camp") else float(tr.get("alpha", 0.5))
 		if cache and "cache_a" in h:
 			h.cache_a = Engine.get_process_frames()      # le personnage se cerne d'un liseré clair
 		if _devant != null:
@@ -2454,15 +2507,29 @@ func en_feu() -> bool:
 	return _brule > 0.0
 
 
-## La foudre embrase l'arbre (data/flammes.json « incendie_arbre ») : le feu est tiré de l'image de
+## Avancée de l'incendie, de 0 (il prend) à 1 (tout est consumé).
+func part_brulee() -> float:
+	return clampf(1.0 - _brule / float(_incendie.get("duree_s", 40.0)), 0.0, 1.0) if _brule > 0.0 else 0.0
+
+
+## Un bâtiment consumé : ce qui rendait son contenu (Interieurs.vider) ne garde que ce qui résiste au feu.
+func calcine() -> Dictionary:
+	return _incendie if _consume else {}
+
+
+var _consume := false
+
+
+## Vaut pour un arbre et pour un bâtiment (« incendie_batiment » : il disparaît à la fin). reste : le
+## temps de feu qu'il lui reste, en reprenant une partie. La foudre embrase l'arbre (data/flammes.json « incendie_arbre ») : le feu est tiré de l'image de
 ## l'arbre lui-même (scripts/incendie.gd : braise dans le bois et le feuillage, flammes qui montent
 ## de son contour) et le gagne en plusieurs étapes ; lumière qui vacille, forte chaleur ; au bout,
 ## souche calcinée et braises où prendre le feu.
-func embraser(conf: Dictionary) -> void:
+func embraser(conf: Dictionary, reste := -1.0) -> void:
 	if _brule > 0.0 or epuise or sprite == null:
 		return
 	_incendie = conf
-	_brule = float(conf.get("duree_s", 40.0))
+	_brule = float(conf.get("duree_s", 40.0)) if reste < 0.0 else reste
 	carte.embrases[self] = true
 	self.selectionne = false
 	var u := _rect_dessine()
@@ -2480,11 +2547,8 @@ func embraser(conf: Dictionary) -> void:
 		_feu_arbre.offset = Vector2(-c.x / 2.0, -c.y - float(marge) / Donnees.ECHELLE_ART).round()
 		_feu_arbre.flip_h = sprite.flip_h
 		add_child(_feu_arbre)
-		var couleurs := {}
-		for nom in Incendie.TONS + ["nuit_1", "brun_1", "brun_2"]:
-			couleurs[nom] = Donnees.couleur(nom)
 		_constructeur = Incendie.new(self, float(conf.get("budget_ms", 3.0)))
-		_constructeur.construire(img, hash([Etat.graine, "incendie", cle, def.get("id", ""), position]), conf, couleurs, _etape_prete)
+		_constructeur.construire(img, hash([Etat.graine, "incendie", cle, def.get("id", ""), position]), conf, Incendie.couleurs(), _etape_prete)
 	_revoir_traitement()
 
 
@@ -2511,31 +2575,14 @@ func _image_arbre() -> Image:
 func _etape_prete(rang: int, images: Array) -> void:
 	if _feu_arbre == null or not is_instance_valid(_feu_arbre):
 		return
-	var nom := "etape_%d" % rang
-	var sf := _feu_arbre.sprite_frames
-	sf.add_animation(nom)
-	sf.set_animation_speed(nom, float(_incendie.get("fps", 10)))
-	for im: Image in images:
-		var tex := ImageTexture.create_from_image(im)
-		tex.set_size_override(Vector2i(im.get_width() / Donnees.ECHELLE_ART, im.get_height() / Donnees.ECHELLE_ART))
-		sf.add_frame(nom, tex)
+	Incendie.ajouter_etape(_feu_arbre.sprite_frames, rang, images, float(_incendie.get("fps", 10)))
 	_maj_etape()
 
 
 ## Le feu gagne l'arbre : l'étape jouée suit la part de l'incendie écoulée (« debut_etapes »).
 func _maj_etape() -> void:
-	if _feu_arbre == null:
-		return
-	var part := 1.0 - _brule / float(_incendie.get("duree_s", 40.0))
-	var debuts: Array = _incendie.get("debut_etapes", [0.0])
-	var voulue := ""
-	for k in debuts.size():
-		if part >= float(debuts[k]) and _feu_arbre.sprite_frames.has_animation("etape_%d" % k):
-			voulue = "etape_%d" % k
-	if voulue != "" and _feu_arbre.animation != voulue:
-		var f := _feu_arbre.frame
-		_feu_arbre.play(voulue)
-		_feu_arbre.frame = f
+	if _feu_arbre != null:
+		Incendie.jouer_etape(_feu_arbre, _incendie, part_brulee())
 
 
 ## Partie dessinée de l'image (sans le vide du cadre), en unités du monde depuis le pied.
@@ -2561,6 +2608,9 @@ func _bruler(delta: float) -> void:
 		var sombre := Donnees.couleur("brun_2").lerp(Color.WHITE, 0.25)
 		sprite.modulate = Color.WHITE.lerp(sombre, part * float(_incendie.get("noircir", 0.0)))
 		_maj_etape()
+		return
+	if carte.places.has(self):
+		_s_effondrer()
 		return
 	_brule = 0.0
 	for f in _flammes:
@@ -2601,6 +2651,18 @@ func _bruler(delta: float) -> void:
 		carte.repousse.partir(self)
 	carte.noter_etat(self)
 	_revoir_traitement()
+
+
+## Le bâtiment s'effondre : il ne reste que des cendres. Chez un invité, il part quand l'hôte le dit.
+func _s_effondrer() -> void:
+	if Etat.invite:
+		_brule = 0.01
+		return
+	_consume = true
+	if _incendie.has("trace") and carte.traces:
+		for d in _incendie.get("tas", [[0, 0]]):      # répartis sur tout ce que couvrait le bâtiment
+			carte.traces.ajouter(str(_incendie["trace"]), position.x + float(d[0]) * _largeur, 0.0, position.y + float(d[1]) * _largeur)
+	carte.retirer_objet(self)
 
 
 func _montrer_plan(t: Texture2D) -> void:
@@ -2675,6 +2737,8 @@ func vers_dict() -> Dictionary:
 		d["contenu"] = contenu.duplicate()
 	if piece >= 0:
 		d["piece"] = piece
+	if _brule > 0.0 and carte.places.has(self):
+		d["brule"] = {"feu": Donnees.flammes.find_key(_incendie), "s": _brule}
 	return d
 
 
@@ -2693,6 +2757,9 @@ func depuis_dict(d: Dictionary) -> void:
 	contenu.clear()
 	for id in d.get("contenu", {}):
 		contenu[str(id)] = int(d["contenu"][id])
+	maj_ratelier()
+	if d.has("brule") and _brule <= 0.0:
+		embraser.call_deferred(Donnees.flammes.get(str(d["brule"]["feu"]), {}), float(d["brule"]["s"]))
 	if not chantier.is_empty():
 		maj_plan.call_deferred()
 	_revoir_traitement()

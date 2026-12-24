@@ -2328,6 +2328,8 @@ func _remplir(arg) -> void:
 			_remplir_poste(boite, arg)
 		"reserve":
 			_remplir_reserve(boite, arg)
+		"ratelier":
+			_remplir_ratelier(boite, arg)
 	_panneau.reset_size()
 	await get_tree().process_frame
 	if not is_instance_valid(_panneau) or not is_instance_valid(boite):
@@ -3397,6 +3399,20 @@ func _remplir_reserve(boite: Control, zone) -> void:
 	f.construire(self, zone)
 
 
+func ouvrir_ratelier(o: Node) -> void:
+	_ouvrir("ratelier", o)
+
+
+func _remplir_ratelier(boite: Control, o) -> void:
+	if not is_instance_valid(o):
+		fermer_panneau()
+		return
+	var f := preload("res://scripts/fenetre_ratelier.gd").new()
+	f.name = "Ratelier"
+	boite.add_child(f)
+	f.construire(self, o)
+
+
 ## Trop lourd : le sac tremble dans la barre et une petite phrase dit quoi faire au-dessus du meneur.
 var _refus_ms := -10000
 
@@ -3738,7 +3754,7 @@ func _remplir_maison(boite: Control) -> void:
 	grille.add_theme_constant_override("v_separation", 4)
 	boite.add_child(grille)
 	for r in it.recettes():
-		grille.add_child(_carte_meuble(r, it.refus(r, rang)))
+		grille.add_child(_carte_meuble(r, it.refus(r, rang), it.risque(r, rang)))
 	_centrer(_ligne(boite, str(mots["deja"]), "ciel_4", 120))
 	var la: Array = it.meubles(rang)
 	if la.is_empty():
@@ -3793,8 +3809,8 @@ func _colonne_meuble(b: Button) -> VBoxContainer:
 
 
 ## Un meuble à poser : son dessin, son nom et son coût. On ne peut pas le payer, ou il ne va pas ici : la fenêtre
-## reste ouverte et dit pourquoi.
-func _carte_meuble(r: Dictionary, refus: String) -> Button:
+## reste ouverte et dit pourquoi. risque : il mettrait le feu à la maison ; on prévient une première fois.
+func _carte_meuble(r: Dictionary, refus: String, risque := false) -> Button:
 	var carte := Button.new()
 	carte.name = str(r["id"])
 	carte.focus_mode = Control.FOCUS_NONE
@@ -3806,6 +3822,8 @@ func _carte_meuble(r: Dictionary, refus: String) -> Button:
 		var raison := refus
 		if raison == "" and not Etat.possede(prix):
 			raison = "Il manque : " + Etat.manquants(prix)
+		if raison == "" and risque:
+			raison = partie.interieurs.avertir()
 		if raison != "":
 			_aviser_maison(raison)
 			return
@@ -3815,6 +3833,13 @@ func _carte_meuble(r: Dictionary, refus: String) -> Button:
 	var img := _image_meuble(col, str(r["place_objet"]), int(mots["image_px"]))
 	if refus != "":
 		img.modulate = Color(1, 1, 1, 0.4)
+	if risque:
+		var feu := TextureRect.new()
+		feu.name = "Risque"
+		feu.texture = Donnees.texture(str(Donnees.interieurs["feu"]["icone"]))
+		feu.position = Vector2(4, 4)
+		feu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		carte.add_child(feu)
 	_nom_meuble(col, str(r["place_objet"]))
 	var cout := _rangee_ressources(col, prix, "ciel_4" if Etat.possede(prix) else "sable_2")
 	cout.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -3825,6 +3850,9 @@ func _carte_meuble(r: Dictionary, refus: String) -> Button:
 
 func _aviser_maison(raison: String) -> void:
 	_avis_camp.text = raison
+	# une phrase longue passe à la ligne au lieu d'élargir la fenêtre
+	_avis_camp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_avis_camp.custom_minimum_size.x = 300
 	_avis_camp.visible = true
 	var tw := _avis_camp.create_tween().set_loops(2)
 	tw.tween_property(_avis_camp, "modulate", Color(1.0, 0.55, 0.5), 0.12)

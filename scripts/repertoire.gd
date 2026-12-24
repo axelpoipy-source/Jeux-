@@ -283,6 +283,8 @@ static func usages(objet: String) -> Array:
 				a_venir.append({"icone": "", "texte": "", "entree": t.get("entree", {}), "sortie": t.get("sortie", {}), "savoir": manque})
 	if c.has("stockage"):
 		_usage(res, "stockage", int(c["stockage"]))
+	if c.has("outils"):
+		_usage(res, "outils", int(c["outils"]))
 	if c.has("conserve"):
 		_usage(res, "conserve")
 		res[-1]["liste"] = c["conserve"]

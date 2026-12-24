@@ -1309,6 +1309,9 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		camp.maj_reserve()
 		hud.ouvrir_reserve(o)
 		return
+	if h == humain and hud and hud.fenetres_postes and o.has_method("crochets") and o.crochets() > 0:
+		hud.ouvrir_ratelier(o)
+		return
 	if h == humain:
 		Creatif.s_outiller(o)
 	var v: Dictionary = o.verifier()

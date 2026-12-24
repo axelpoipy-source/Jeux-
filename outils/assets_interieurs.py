@@ -17,6 +17,7 @@ import math
 import os
 
 import numpy as np
+import outils_en_main
 from PIL import Image, ImageDraw
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -457,31 +458,47 @@ def panier():
     return o.fini()
 
 
+def outils_pendus():
+    """Chaque outil de l'outillage, debout, tel qu'il pend au râtelier (« pendus/<id>.png »), tiré de
+    l'outil en main (outils/outils_en_main.py) ou, s'il n'y est pas, de son dessin du sac."""
+    en_main = json.load(open(os.path.join(RACINE, "data", "outils_en_main.json")))
+    angles = en_main["reglages"]["angles"]
+    os.makedirs(os.path.join(SORTIE, "pendus"), exist_ok=True)
+    couleurs = []
+    for ident, r in outils_en_main.ressources_outils().items():
+        o = en_main["outils"].get(ident)
+        if o:
+            bande = Image.open(os.path.join(RACINE, "assets", o["feuille"])).convert("RGBA")
+            c = o["case"]
+            # l'arc se tient par le milieu : à l'angle 0 il est déjà debout
+            k = 0 if ident == "arc" else angles * 3 // 4
+            im = bande.crop((k * c, 0, (k + 1) * c, c))
+        else:
+            icone = Image.open(os.path.join(RACINE, "assets", r["dessin_sac"])).convert("RGBA")
+            im = outils_en_main.tourner(icone, (icone.width / 2, icone.height / 2), -45, -90, 56)
+        im = im.crop(im.getbbox())
+        # grille de 4 px, l'outil au milieu et en haut
+        cadre = Image.new("RGBA", (-(-im.width // 4) * 4, -(-im.height // 4) * 4), (0, 0, 0, 0))
+        cadre.paste(im, ((cadre.width - im.width) // 4 * 2, 0))
+        cadre.save(os.path.join(SORTIE, "pendus", ident + ".png"))
+        couleurs.append((o["feuille"] if o else r["dessin_sac"], "sprites/interieurs/pendus/%s.png" % ident))
+    outils_en_main.palettes(couleurs)
+
+
 def ratelier():
-    """Deux fourches, une barre, et les outils qui y pendent."""
-    o = Dessin(28, 30)
-    for x in (6, 47):
-        o.trait((x, 14, x, 56), "terre_2", 3)
-        o.trait((x - 1, 14, x - 1, 56), "terre_3")
-        o.trait((x, 14, x - 4, 7), "terre_2", 2)
-        o.trait((x, 14, x + 4, 7), "terre_2", 2)
-    o.trait((2, 13, 52, 12), "terre_3", 3)
-    o.trait((2, 12, 52, 11), "terre_4")
-    o.trait((5, 46, 48, 45), "terre_2", 2)
-    # une lance, un biface emmanché, une peau roulée et des lanières
-    o.trait((15, 14, 17, 50), "roux_4", 2)
-    o.poly([(13, 50), (21, 50), (17, 57)], "pierre_2")
-    o.trait((17, 50, 17, 56), "pierre_1")
-    o.trait((27, 14, 26, 34), "roux_3", 2)
-    o.poly([(21, 30), (32, 29), (31, 38), (23, 38)], "pierre_1")
-    o.poly([(22, 30), (28, 30), (27, 35), (23, 36)], "pierre_2")
-    o.trait((23, 32, 30, 32), "sable_2")
-    o.rect(35, 15, 42, 33, "peau_4")
-    o.rect(35, 15, 37, 33, "peau_5")
-    o.trait((35, 21, 42, 21), "roux_1")
-    o.trait((35, 28, 42, 28), "roux_1")
-    for x in (15, 27, 38):
-        o.rect(x - 1, 10, x + 1, 15, "sable_1")
+    """Deux fourches et deux barres, vides : le jeu y pend les outils qu'on y range."""
+    o = Dessin(40, 36)
+    for x in (5, 74):
+        o.trait((x, 14, x, 69), "terre_2", 3)
+        o.trait((x - 1, 14, x - 1, 69), "terre_3")
+        o.trait((x, 14, x - 4, 6), "terre_2", 2)
+        o.trait((x, 14, x + 4, 6), "terre_2", 2)
+    for y in (12, 42):
+        o.trait((2, y, 77, y - 1), "terre_3", 3)
+        o.trait((2, y - 1, 77, y - 2), "terre_4")
+    for x in (14, 31, 49, 66):
+        for y in (12, 42):
+            o.rect(x - 1, y - 3, x + 1, y + 2, "sable_1")
     return o.fini()
 
 
@@ -548,6 +565,7 @@ def main():
                     ("jarre", a_la_palette(de_l_atelier("pot", 28, 30, (16, 16)))), ("panier", panier()),
                     ("lampe", a_la_palette(de_l_atelier("lampe_graisse", 22, 18, (12, 12))))):
         im.save(os.path.join(SORTIE, nom + ".png"))
+    outils_pendus()
 
 
 if __name__ == "__main__":

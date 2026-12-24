@@ -16,10 +16,10 @@
   "fondu_s": [0.16, 0.26],
   "suite_px": 260,
   "marge_corps_px": 4,
-  "batiments_note": "largeur, hauteur : le sol, en unités (un humain en fait 16 de large) ; mur : hauteur du mur du fond ; exposant : rondeur de la pièce (0 : rectangle) ; style, sol : dessin (outils/assets_interieurs.py) ; porte_x : la porte sur le dessin du bâtiment, vers la droite ; zoom : gros plan de la caméra ; chaleur_retire : fraîcheur des murs l'été (le froid : bloc « abri » du bâtiment) ; meubles : ce qu'on y trouve la première fois [recette, x, y depuis la porte] ; sans : meubles refusés ici et pourquoi.",
+  "batiments_note": "largeur, hauteur : le sol, en unités (un humain en fait 16 de large) ; mur : hauteur du mur du fond ; exposant : rondeur de la pièce (0 : rectangle) ; style, sol : dessin (outils/assets_interieurs.py) ; porte_x : la porte sur le dessin du bâtiment, vers la droite ; zoom : gros plan de la caméra ; chaleur_retire : fraîcheur des murs l'été (le froid : bloc « abri » du bâtiment) ; meubles : ce qu'on y trouve la première fois [recette, x, y depuis la porte] ; brule : tout y est sec, une flamme y met le feu (bloc « feu »).",
   "batiments": {
     "abri_branches": {"largeur": 72, "hauteur": 42, "mur": 40, "exposant": 2.6, "style": "branches", "sol": "feuilles", "porte_x": -8, "zoom": 4, "chaleur_retire": 1,
-      "meubles": [["etendre_lit_feuilles", -15, -15]], "sans": {"poser_foyer": "Trop de bois sec : tout brûlerait.", "poser_lampe": "Trop de bois sec : tout brûlerait."}},
+      "meubles": [["etendre_lit_feuilles", -15, -15]], "brule": true},
     "hutte_herbes": {"largeur": 104, "hauteur": 56, "mur": 48, "exposant": 2.4, "style": "chaume", "sol": "paille", "porte_x": 0, "zoom": 3, "chaleur_retire": 1,
       "meubles": [["etendre_lit_feuilles", -28, -22]]},
     "tente_peaux": {"largeur": 112, "hauteur": 62, "mur": 52, "exposant": 2.4, "style": "peaux", "sol": "terre", "porte_x": 12, "zoom": 3, "chaleur_retire": 0,
@@ -36,10 +36,16 @@
     "jour": "b9ad9c", "nuit": "565472", "vide": "nuit_1",
     "porte": {"longueur": 46, "largeur": 34, "couleur": "ciel_4", "force": 0.34, "couleur_nuit": "ciel_2", "force_nuit": 0.12}
   },
-  "messages": {"place_prise": "La place est prise.", "hors": "Contre le mur, ça ne tient pas.", "porte": "Il faut laisser la porte libre.", "enferme": "On ne pourrait plus passer.", "dehors": "Ça se pose à l'intérieur d'un abri.", "pas_ici": "Pas à l'intérieur.", "quelqu_un": "Quelqu'un se tient là."},
+  "feu": {
+    "note": "Une flamme posée dans une habitation « brule » (demande d'Axel du 24/12 : ne pas l'interdire, prévenir une première fois, puis tout brûle). prend_s : le temps de jeu avant que les murs prennent ; incendie : le feu, dans data/flammes.json ; icone : le signe sur les meubles à flamme ; avertir : dit une seule fois par partie.",
+    "prend_s": 5, "incendie": "incendie_batiment", "icone": "ui/branche_feu.png",
+    "avertir": "Trop de bois sec : une flamme ici brûlerait tout. Touche encore pour la poser quand même."
+  },
+  "messages": {"pas_outil": "Seuls les outils y pendent", "crochets_pris": "Tous les crochets sont pris", "place_prise": "La place est prise.", "hors": "Contre le mur, ça ne tient pas.", "porte": "Il faut laisser la porte libre.", "enferme": "On ne pourrait plus passer.", "dehors": "Ça se pose à l'intérieur d'un abri.", "pas_ici": "Pas à l'intérieur.", "quelqu_un": "Quelqu'un se tient là."},
   "fenetre": {
     "note": "Fenêtre Bâtiments quand on est chez soi : ce qu'on peut poser (dans l'ordre), puis ce qui est déjà là, à déplacer ou à reprendre.",
     "titre": "Chez soi", "poser": "À poser", "deja": "Déjà là", "deplacer": "Déplacer", "reprendre": "Reprendre", "vide": "Rien n'est encore posé ici.",
+    "ratelier": {"titre": "Râtelier à outils", "sac": "Tes outils", "pendus": "Au râtelier", "case": 34, "colonnes_sac": 4, "colonnes": 3, "rangs_visibles": 3, "vide": "Aucun outil libre dans ton sac"},
     "colonnes": 4, "case": [92, 82], "image_px": 44, "colonnes_la": 3, "case_la": [92, 46], "image_la_px": 26,
     "noms": {"lit_feuilles": "Lit de feuilles", "litiere_herbes": "Litière", "couche_peaux": "Fourrures", "foyer_hutte": "Foyer", "lampe_posee": "Lampe", "natte": "Natte", "siege_rondin": "Siège", "table_basse": "Table", "ratelier_outils": "Râtelier", "etabli_taille": "Établi", "panier_provisions": "Panier", "jarre_provisions": "Jarre"},
     "recettes": ["etendre_lit_feuilles", "etendre_litiere", "etendre_fourrures", "poser_foyer", "poser_lampe", "poser_natte", "poser_rondin", "poser_table", "poser_ratelier", "poser_etabli", "poser_panier", "poser_jarre"]

@@ -26,6 +26,7 @@
       "sprite": "props/cendres.png",
       "duree_s": 900,
       "fondu_s": 6,
+      "fondu_entree_s": 1.5,
       "variantes_carte": [
         "props/carte/cendres_pl_1.png",
         "props/carte/cendres_pl_2.png",
