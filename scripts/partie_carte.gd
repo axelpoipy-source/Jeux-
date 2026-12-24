@@ -1563,13 +1563,15 @@ func commencer_placement(r: Dictionary) -> void:
 		camp.poser_chantier(r, Vector2.ZERO)
 		return
 	annuler_placement()
-	var p: Vector2 = camp.proposer_place(r, humain.position if humain else Vector2(NAN, NAN))
+	var p: Vector2 = camp.proposer_place(r, monde.regard if vue_haute else humain.position if humain else Vector2(NAN, NAN))
 	if is_nan(p.x):
 		var f0: Node = feu_tribu()
 		p = (f0.position if f0 else humain.position) + Vector2(60, 0)
 	# le camp est hors de l'écran : le plan paraît quand même sous les yeux, près du meneur
-	if humain and not hud.montre_point(p):
-		p = monde.regard if vue_haute else humain.position + Vector2(0, 40)
+	if vue_haute and not hud.montre_point(p):
+		deplacer_regard(p - monde.regard)      # la vue glisse jusqu'à la première place libre
+	elif humain and not hud.montre_point(p):
+		p = humain.position + Vector2(0, 40)
 	_tenir_plan(r, p)
 
 

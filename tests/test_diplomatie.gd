@@ -258,7 +258,33 @@ func _jouer() -> void:
 	p._finir("")
 	d.rencontrer(cle)
 	verifier(hud._panneau_nom == "voisins", "toucher leur feu ouvre la même fenêtre")
+	for essai in [[{}, "messager"], [{"n": 5}, "soldats"]]:
+		var envoi := {"id": "cadeau", "k": 9999, "v": cle, "t": 30.0, "d": 20.0}
+		envoi.merge(essai[0])
+		d.etat()["envois"].append(envoi)
+		d.rencontrer(cle)
+		var dits: Array = hud._panneau.find_children("*", "Label", true, false).map(func(l): return l.text.to_lower())
+		verifier(dits.any(func(x): return x.contains(essai[1] + " rentre")), "au retour, on lit que ce sont les %s" % essai[1])
+		d.etat()["envois"].erase(envoi)
 	hud.fermer_panneau()
+
+	# --- poser une caserne dans la cité : vite, et les bâtisseurs dégagent arbres et rochers
+	_partie.camp._maj_rayon_cite()
+	var rc: Dictionary = _partie.camp.recette("batir_caserne")
+	var t0 := Time.get_ticks_msec()
+	var ou: Vector2 = _partie.camp.proposer_place(rc, cite.centre())
+	verifier(not is_nan(ou.x) and _partie.camp.place_valide(rc, ou)["ok"] and Time.get_ticks_msec() - t0 < 3000, "la caserne trouve sa place (%d ms)" % (Time.get_ticks_msec() - t0))
+	var arbres: Array = _partie.monde._tous().filter(func(o): return o.get("rayon_solide") != null and o.visible and o.rayon_solide > 0.0 and str(o.def.get("action", "")) == "abattre" and not o.epuise)
+	arbres.sort_custom(func(a, b): return a.position.distance_squared_to(cite.centre()) < b.position.distance_squared_to(cite.centre()))
+	var essaye := false
+	for arbre in arbres:
+		var la: Vector2 = arbre.position + Vector2(0, 14)
+		if _partie.camp.place_valide(rc, la)["ok"]:
+			essaye = true
+			_partie.monde.retirer_objet(_partie.camp.poser_chantier(rc, la))
+			verifier(not is_instance_valid(arbre) or arbre.is_queued_for_deletion() or not arbre.visible, "l'arbre qui gênait est abattu")
+			break
+	verifier(essaye, "un arbre n'empêche pas de bâtir dans la cité")
 
 	# --- la palissade : un tour de pieux fermé renforce la défense, un enclos à bêtes non
 	var E = load("res://scripts/enceinte.gd")
