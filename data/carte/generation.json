@@ -24,7 +24,7 @@
     "4": "riviere"
   },
   "navigation": {
-    "note": "Embarcations du sac qui laissent naviguer sur chaque eau : le radeau sur les lacs, la pirogue sur les lacs et la mer (comme dans la vue de côté). Les grands fleuves se passent sur un pont. Il faut aussi une pagaie au sac (« pagaie ») pour avancer sur l'eau : sans elle, on reste au bord. recul_coque_px : le radeau est dessiné un peu plus haut que les genoux du rameur, pour que la pagaie plonge dans l'eau devant lui.",
+    "note": "Embarcations du sac qui laissent naviguer sur chaque eau : le radeau sur les lacs, la pirogue sur les lacs et la mer (comme dans la vue de côté). Les grands fleuves se passent sur un pont. Il faut aussi une pagaie au sac (« pagaie ») pour avancer sur l'eau : sans elle, on reste au bord.",
     "1": [
       "radeau",
       "pirogue"
@@ -35,7 +35,20 @@
     "pagaie": "pagaie",
     "voile": {"ressource": "voile", "facteur": 1.7, "note": "Une voile au sac : l'embarcation file 1,7 fois plus vite (savoir voile)."},
     "boussole": {"ressource": "aiguille_aimantee", "facteur": 1.25, "note": "Une boussole au sac : on navigue droit, 1,25 fois plus vite (savoir boussole). Se cumule avec la voile."},
-    "recul_coque_px": 7
+    "coques": {
+      "note": "Dessins des embarcations (outils/barque_relief.py), en unités du monde : cadre d'une image, « pied » = hauteur du personnage au-dessus du bas du cadre. Ligne 0 de la feuille : derrière le personnage ; ligne 1 : le bord proche, devant lui.",
+      "cadre": [72, 64],
+      "pied": 15,
+      "radeau": {"nue": {"feuille": "sprites/navigation/radeau.png"}, "voile": {"feuille": "sprites/navigation/radeau_voile.png", "images": 4, "fps": 5}},
+      "pirogue": {"nue": {"feuille": "sprites/navigation/pirogue.png"}, "voile": {"feuille": "sprites/navigation/pirogue_voile.png", "images": 4, "fps": 5}}
+    },
+    "sillage": {
+      "note": "Écume laissée par la poupe : durée de vie, écart entre deux points, ouverture du V, distance de la poupe au personnage (de côté, de face).",
+      "vie_s": 1.6,
+      "ecart_px": 3,
+      "largeur_px": 9,
+      "demi_coque_px": [22, 5]
+    }
   },
   "pont": {
     "note": "Pont de rondins (recette construire_pont, « pres_d_eau ») : jeté d'une rive à l'autre d'un grand fleuve, au plus court, depuis un bord à moins de portee_px ; un fleuve plus large que longueur_max_px ne se ponte pas.",
@@ -662,6 +675,10 @@
       {"objet": "feuilles_mortes", "nombre": 4, "distance_px": [40, 150]},
       {"objet": "galets_2", "nombre": 1, "distance_px": [50, 170]}
     ]
+  },
+  "rares": {
+    "note": "Critique esthétique du 24/12 (remarque 8, validée par Axel) : des ossements plus rares, jamais deux sur un même écran. Une catégorie d'objets n'apparaît que dans un morceau de carte sur « un_morceau_sur », une seule fois.",
+    "carcasse": {"un_morceau_sur": 3}
   },
   "plans": {
     "note": "Demande d'Axel (22/12) : un ordre logique de plans, pas une place vide autour de chaque chose. Herbes, fleurs et petites plantes poussent partout, sous les arbres et contre les rochers, et ne gênent personne. Une pierre (catégories « pierres », et tout ce qui se mine) qui passerait par-dessus un arbre ou un buisson (« plantes ») glisse derrière lui ou à côté ; un petit objet à ramasser (« au_sol ») glisse devant, bien visible. Troncs et gros rochers ne s'encastrent pas. couvre_max : part du plus petit dessin qu'une pierre peut couvrir ; cache_max : part de la pierre qu'un buisson peut cacher ; base_arbre : part de la largeur du pied qui compte comme tronc ; profondeur : part de la hauteur d'une pierre qui touche le sol ; portee_px : glissement le plus long ; bord_px : retrait des pierres au bord d'un morceau de carte (les morceaux se génèrent sans se voir). Dessins mesurés par outils/emprises.py.",

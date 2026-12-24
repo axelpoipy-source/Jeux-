@@ -465,6 +465,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La bataille montre dix soldats par camp au plus, et le chef ne s'y bat pas lui-même : l'issue se calcule.
 - Une campagne se voit partir et revenir ; le combat chez le voisin et ses dégâts ne se voient pas sur la carte.
 - Aucun son propre (cor, choc des lances) : chaque son attend l'accord d'Axel.
+## Bêtes, os, silex, embarcations et moulins redessinés (24/12)
+
+- Faits sans PixelLab (crédit à zéro). Aurochs et biche : dessins PixelLab retouchés au pixel (`outils/betes_retouche.py`). Carcasses, silex, moulins et embarcations : modelés en volume (`outils/relief.py`).
+- Le lion des cavernes garde sa crinière (choix d'Axel, 24/12) : à redessiner sans crinière avec PixelLab quand le crédit revient. L'essai en volume, plus lisse, reste dans `outils/betes_relief.py`, non posé.
+- `outils/pixellab/integrer_faune.py` réécrit toutes les bêtes : après lui, relancer `outils/betes_retouche.py`, sinon le gaur et les bois de la biche reviennent.
+- L'embarcation est toujours vue de profil, même quand on monte ou descend ; seul le sillage suit la vraie direction. La voile se gonfle toujours vers l'avant, sans tenir compte du vent.
+- Le barreur garde l'image de repos du rameur, la pagaie en main : pas de geste propre à la barre.
+- Un morceau de carte sur trois porte des ossements, un tas au plus (`data/carte/generation.json` « rares ») : ils sont plus rares aussi dans les parties déjà commencées.
 
 ## Élevage (24/12)
 

@@ -66,7 +66,9 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 			# plusieurs feuilles possibles (entrées de grotte…) : la graine choisit
 			decl = decl.duplicate()
 			var vs: Array = decl["variantes"]
-			if decl.get("variante_selon_place", false):      # les maisons d'une même ville diffèrent
+			# les maisons d'une même ville diffèrent ; de même tout ce qui est posé sans numéro d'ordre
+			# (silex autour du départ, critique du 24/12 : tous avaient le même dessin)
+			if decl.get("variante_selon_place", false) or c == "":
 				decl["feuille"] = vs[absi(hash([Etat.graine, "variante", Vector2i(position)])) % vs.size()]
 			else:
 				decl["feuille"] = vs[_rng.randi_range(0, vs.size() - 1)]

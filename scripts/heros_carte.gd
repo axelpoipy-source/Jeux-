@@ -7,6 +7,8 @@ extends Node2D
 ## qu'on leur a confiée (data/camp.json « taches ») : bois, cueillette, chasse, pierres, bâtir,
 ## cuisine, artisanat, culture.
 
+const DansLEau := preload("res://scripts/dans_l_eau.gd")
+
 var membre_id := 0
 var carte: Node = null
 var partie: Node = null
@@ -1146,7 +1148,8 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		sprite.flip_h = dir.x < 0.0
 	var anim := "course" if court and sprite.sprite_frames.has_animation("course") else "marche"
 	if en_bateau() and sprite.sprite_frames.has_animation("ramer"):
-		anim = "ramer"
+		# sous voile, il tient la barre au lieu de ramer
+		anim = "ramer_repos" if DansLEau.voile_hissee() and sprite.sprite_frames.has_animation("ramer_repos") else "ramer"
 		vue = ""
 	else:
 		# de dos en montant, de face en descendant, de profil en travers (le pas réel compte,
@@ -1156,10 +1159,11 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		anim = FabriqueSprites.nom(sprite, anim, vue)
 	if sprite.animation != anim:
 		sprite.play(anim)
-	Sons.pas(self, p.distance_to(position), anim, sprite.frame)
+	if anim != "ramer_repos":
+		Sons.pas(self, p.distance_to(position), anim, sprite.frame)
 	if anim == "course" and carte.effets:
 		carte.effets.pas(self, "course")
-	if anim == "ramer":
+	if anim.begins_with("ramer"):
 		sprite.speed_scale = 1.0
 		position = p
 		return
