@@ -1,0 +1,32 @@
+{
+  "note": "Échelle des bâtiments (outils/echelle_batiments.py) : facteur appliqué au dessin d'origine. cadre, flammes et porte_x sont les valeurs d'origine, remplies au premier passage.",
+  "batiments": {
+    "hutte_herbes": {"facteur": 1.2, "cadre": [70, 58]},
+    "hutte_mammouth": {"facteur": 1.2, "cadre": [70, 56], "porte_x": -8},
+    "maison_torchis": {"facteur": 1.35, "cadre": [72, 70]},
+    "maison_briques": {"facteur": 1.38, "cadre": [72, 62], "porte_x": -8},
+    "voisin_maison_briques": {"facteur": 1.38, "cadre": [72, 74]},
+    "foyer_pierres": {"facteur": 0.75, "cadre": [38, 24], "flammes": [[0, -11]]},
+    "tas_bois": {"facteur": 0.85, "cadre": [40, 32]},
+    "aire_taille": {"facteur": 0.75, "cadre": [38, 32]},
+    "peau_provisions": {"facteur": 0.8, "cadre": [40, 38]},
+    "remise": {"facteur": 1.15, "cadre": [40, 40]},
+    "tumulus": {"facteur": 1.5, "cadre": [40, 34]},
+    "nasse": {"facteur": 0.65, "cadre": [38, 28]},
+    "champ": {"facteur": 1.35, "cadre": [72, 48]},
+    "champ_legumes": {"facteur": 1.3, "cadre": [58, 58]},
+    "grenier": {"facteur": 1.3, "cadre": [34, 40]},
+    "enclos": {"facteur": 1.4, "cadre": [66, 60]},
+    "four_potier": {"facteur": 0.8, "cadre": [38, 34], "flammes": [[7, -6]]},
+    "four_fondeur": {"facteur": 0.85, "cadre": [28, 34], "flammes": [[0, -27]]},
+    "four_pain": {"facteur": 0.75, "cadre": [44, 38], "flammes": [[-5, -17]]},
+    "bas_fourneau": {"facteur": 0.85, "cadre": [38, 40], "flammes": [[-5, -10], [0, -35]]},
+    "cadran_solaire": {"facteur": 0.75, "cadre": [34, 42]},
+    "four_a_chaux": {"facteur": 1.2, "cadre": [40, 42], "flammes": [[-2, -1]]},
+    "bains": {"facteur": 1.6, "cadre": [84, 58]},
+    "agora": {"facteur": 1.7, "cadre": [76, 60]},
+    "thermes": {"facteur": 1.9, "cadre": [72, 56], "flammes": [[-27, -19]]},
+    "horloge": {"facteur": 2.6, "cadre": [22, 44]},
+    "haut_fourneau": {"facteur": 1.9, "cadre": [40, 42], "flammes": [[-1, -37]]}
+  }
+}

@@ -192,6 +192,10 @@ func _peut_cacher() -> bool:
 		and z_index >= 0      # ce qui est à plat sous les pieds ne cache personne
 
 
+func _est_batiment() -> bool:
+	return def.has("camp") or str(def.get("categorie", "")) in ["habitat", "camp", "champ"]
+
+
 func est_interactif() -> bool:
 	if def.has("visible_si") and not visible:
 		return false
@@ -1177,6 +1181,8 @@ func _vivre(delta: float) -> void:
 			# tête, corps ou pieds derrière lui : il suffit qu'un seul soit caché
 			var r := rect_clic()
 			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)))
+			if cache and _est_batiment():      # à côté du toit, dans le coin vide du cadre, il ne cache personne
+				cache = [22.0, 12.0, 3.0].any(func(y): return FabriqueSprites.peint(sprite, h.position - Vector2(0, y)))
 		var a := 1.0
 		if cache:
 			a = float(tr.get("alpha", 0.5))

@@ -10,8 +10,8 @@
       "sprite": {
         "feuille": "sprites/camp/champ_legumes_pl_1.png",
         "cadre": [
-          58,
-          58
+          76,
+          76
         ],
         "animations": {
           "statique": {

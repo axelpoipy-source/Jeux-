@@ -28,7 +28,7 @@
     "premier_rayon_u": 62,
     "pas_rayon_u": 34,
     "ecart_u": 40,
-    "nombre": 90,
+    "nombre": 130,
     "essais_centre": 14,
     "degagement_u": {
       "note": "Autour du dessin de chaque bâtiment, la végétation ne pousse pas : sur les côtés, au-dessus, et surtout devant (un arbre planté devant cacherait la maison).",
@@ -36,7 +36,7 @@
       "haut": 6,
       "devant": 60
     },
-    "anneaux": 11
+    "anneaux": 14
   },
   "delai_jours": {
     "note": "Délai, en jours de jeu (6 minutes), entre la maîtrise d'un savoir par le joueur et le palier correspondant chez un voisin : propre à chaque voisin et à chaque palier. etalement_jours : un voisin qui naît tard rattrape son retard palier après palier, à ce rythme.",

@@ -123,8 +123,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/maison_cite_1.png",
         "cadre": [
-          72,
-          74
+          100,
+          102
         ],
         "animations": {
           "statique": {

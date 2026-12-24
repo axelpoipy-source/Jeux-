@@ -452,3 +452,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un arbre revient adulte, sans passer par la jeune pousse (aucun dessin de jeune plant).
 - Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
 - Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
+
+## Bâtiments à l'échelle (24/12)
+
+- Les grands bâtiments (thermes, agora, grand bain, tour d'horloge, haut fourneau) sont des dessins agrandis puis affinés, pas redessinés : leurs pierres sont un peu plus grosses que celles des maisons. À refaire en natif quand le crédit PixelLab revient.
+- Les habitations restent resserrées par rapport à la réalité (une maison de 6 m en ferait 108 de large) : sans cela, trois maisons rempliraient l'écran d'un téléphone.
+- Dans une partie déjà commencée, les bâtiments grandissent sur place : deux maisons posées très près peuvent se toucher.
+- L'écart entre les maisons de la cité doit suivre la taille des dessins (branche claude/project-thread-1sye70, à fusionner avant celle-ci) ; les quartiers déjà bâtis gardent leur écart et se serrent.
