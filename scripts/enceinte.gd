@@ -720,16 +720,17 @@ static func _ligne(liste: Array, a0: Vector2i, b: Vector2i) -> void:
 
 
 ## Là où l'on ne peut pas planter, le tracé fait le tour de l'obstacle (par le dehors ou le dedans, au plus
-## court) ; le long d'une eau profonde ou d'une paroi, il s'arrête : elle ferme l'enceinte à sa place.
-func contourner(boucle: Array, partout := false) -> Array:
+## court) ; le long d'une eau profonde ou d'une paroi, il s'arrête : elle ferme l'enceinte à sa place. Il
+## reste au sec tant qu'il le peut ; un gué qui passe entre les maisons, lui, se barre de pieux.
+func contourner(boucle: Array, partout := false, au_sec := true) -> Array:
 	if boucle.size() < 4:
 		return boucle
-	var ok := boucle.map(func(k): return posable(k, partout)["ok"])
+	var ok := boucle.map(func(k): return _plantable(k, partout, au_sec))
 	if not (false in ok):
 		return boucle
 	var debut: int = ok.find(true)
 	if debut < 0:
-		return []
+		return contourner(boucle, partout, false) if au_sec else []
 	var res := []
 	var n := boucle.size()
 	var i := 0
@@ -744,14 +745,21 @@ func contourner(boucle: Array, partout := false) -> Array:
 		while j < n and not ok[(debut + j) % n]:
 			j += 1
 		var but: Vector2i = boucle[(debut + j) % n]
-		for v in _detour(res[-1], but, partout):
+		var detour := _detour(res[-1], but, partout, au_sec)
+		if detour.is_empty() and au_sec:
+			return contourner(boucle, partout, false)
+		for v in detour:
 			if res[-1] != v:
 				res.append(v)
 		i = j
 	return res
 
 
-func _detour(a0: Vector2i, b: Vector2i, partout: bool) -> Array:
+func _plantable(k: Vector2i, partout: bool, au_sec: bool) -> bool:
+	return posable(k, partout)["ok"] and not (au_sec and carte.eau_a(centre_de(k)) != 0)
+
+
+func _detour(a0: Vector2i, b: Vector2i, partout: bool, au_sec: bool) -> Array:
 	var g := AStarGrid2D.new()
 	g.region = Rect2i(a0, Vector2i.ONE).merge(Rect2i(b, Vector2i.ONE)).grow(7)
 	g.cell_size = Vector2.ONE
@@ -760,7 +768,7 @@ func _detour(a0: Vector2i, b: Vector2i, partout: bool) -> Array:
 	for y in range(g.region.position.y, g.region.end.y):
 		for x in range(g.region.position.x, g.region.end.x):
 			var k := Vector2i(x, y)
-			if k != a0 and k != b and not posable(k, partout)["ok"]:
+			if k != a0 and k != b and not _plantable(k, partout, au_sec):
 				g.set_point_solid(k)
 	return Array(g.get_id_path(a0, b))
 

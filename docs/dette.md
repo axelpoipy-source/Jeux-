@@ -460,3 +460,12 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les petits sont tirés des adultes (réduits, sans cornes, robe claire), pas dessinés à part.
 - L'enclos des tribus voisines reste l'ancien bloc tout fait (objet « enclos »), que le joueur ne peut plus bâtir.
 - L'herbe d'un enclos se compte à sa surface : ni usure du pré, ni différence entre herbe et sable.
+
+## Palissade (24/12)
+
+- Les passants de la cité et les convois de marchands ne tiennent pas compte des murs : si une rue ou une route n'arrive pas à une porte, ils traversent les pieux.
+- La bête affamée ne se montre que chez l'hôte ; un invité ne la voit pas, il lit seulement ce qu'elle a pris. Les bêtes qui volent (loup, hyène) reprennent les dessins existants et n'ont pas de son à elles.
+- Une palissade ne s'use pas, ne brûle pas et ne s'escalade pas ; aucun humain ne l'attaque encore.
+- Chaque section est un objet de la carte : un tour compte 30 à 60 sections, plusieurs milliers ralentiraient le jeu.
+- Le tour proposé suit les bâtiments du camp ; quand la cité grandit au-delà, le joueur retrace lui-même un tour plus large.
+- Une ancienne palissade d'avant le 24/12 devient trois sections raccordées, à la même place.

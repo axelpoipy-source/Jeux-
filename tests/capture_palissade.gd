@@ -9,6 +9,8 @@ var _n := 0
 
 
 func _initialize() -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_size(Vector2i(1920, 1080) if not "doigt" in OS.get_cmdline_user_args() else Vector2i(1600, 720))
 	var a := OS.get_cmdline_user_args()
 	if a.size() > 0:
 		_dossier = a[0]
@@ -49,12 +51,17 @@ func _jouer() -> void:
 			techno.maitriser(t)
 	_p.hud.fermer_panneau()
 	paused = false
+	Input.warp_mouse(Vector2(4, 400))
 	_p.hud.guide.set_process(false)
 	_p.hud.guide._carte.visible = false
 	_p.hud.guide._fleche.visible = false
 	var ici: Vector2 = (_p.humain.position / 20.0).round() * 20.0
 	for o in carte.autour(ici, 190.0):
 		if o.def.has("passage") or str(o.def.get("categorie", "")) in ["rocher", "bloc_mine"]:
+			carte.retirer_objet(o)
+	# devant la porte, on voit clair
+	for o in carte.autour(ici + Vector2(0, 130), 110.0):
+		if o.def.get("action", "") == "abattre":
 			carte.retirer_objet(o)
 	carte.placer_objet("feu_tribu", ici)
 	for b in [["maison_torchis", Vector2(-62, -8)], ["maison_torchis", Vector2(66, -14)], ["hutte_herbes", Vector2(-4, -62)], ["sechoir", Vector2(50, 40)], ["tas_bois", Vector2(-46, 44)]]:
@@ -99,5 +106,7 @@ func _jouer() -> void:
 			porte = e["o"].position
 	_p.humain.position = porte + Vector2(3, 6)
 	await _attendre(70)
+	Input.warp_mouse(Vector2(4, 400))
+	await _attendre(5)
 	await _photo("4_porte")
 	quit()

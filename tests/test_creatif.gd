@@ -128,7 +128,7 @@ func _catalogue() -> void:
 	for c in C.chapitres(C.conf()["onglets"][1]):
 		for x in c["contenu"]:
 			batis.append_array(x["objets"])
-	verifier(D.recettes.all(func(r): return not r.get("camp", false) or not r.has("place_objet") or r["place_objet"] in batis), "tous les bâtiments sont au catalogue (%d)" % batis.size())
+	verifier(D.recettes.all(func(r): return not r.get("camp", false) or r.get("hors_menu", false) or not r.has("place_objet") or r["place_objet"] in batis), "tous les bâtiments sont au catalogue (%d)" % batis.size())
 	verifier(D.recettes.all(func(r): return not r.get("interieur", false) or r["place_objet"] in batis), "tous les meubles aussi")
 
 
@@ -151,7 +151,8 @@ func _poser_et_effacer() -> void:
 		for c in C.chapitres(o):
 			for x in c["contenu"]:
 				for id in x["objets"]:
-					if D.objets[id].has("aquatique") or C._recette_de(id).has("pres_d_eau"):
+					if D.objets[id].has("aquatique") or C._recette_de(id).has("pres_d_eau") \
+							or D.objets[id].has("cloture"):      # elle se trace (tests/test_palissade.gd)
 						continue
 					var n := _poser([id], Vector2(0, 40))
 					if n == null:

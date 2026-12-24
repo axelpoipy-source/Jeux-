@@ -932,8 +932,8 @@
     {
       "id": "pieux",
       "nom": "palissade",
-      "role": "Fermée tout autour, elle arrête les bêtes : la tribu dort tranquille et la réserve reste pleine.",
-      "plan": "jeu",
+      "role": "Fermée tout autour, elle arrête les bêtes : ta tribu et ta réserve sont à l'abri.",
+      "plan": "fond",
       "categorie": "cloture",
       "sans_ombre": true,
       "sprite": {
@@ -960,7 +960,7 @@
       "id": "porte_pieux",
       "nom": "porte de la palissade",
       "role": "Elle s'ouvre devant les tiens et reste fermée devant les bêtes.",
-      "plan": "jeu",
+      "plan": "fond",
       "categorie": "cloture",
       "sans_ombre": true,
       "sprite": {
