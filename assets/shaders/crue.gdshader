@@ -10,6 +10,8 @@ uniform float digue_l = 0.0;                     // distance de la digue à l'ea
 uniform float digue_n = 0.0;                     // part de la digue déjà levée
 uniform float autour = 90.0;
 uniform float etendue_max = 120.0;              // plus loin, aucune crue ne vient : pas de digue
+uniform int couche = 0;                         // 0 : la nappe ; 1 : ce qui trempe d'un objet ; 2 : son reflet
+uniform float creux = 8.0;                       // hauteur d'un pied noyé, au plus
 uniform vec4 boue : source_color;
 uniform vec4 eau_claire : source_color;
 uniform vec4 eau_sombre : source_color;
@@ -20,10 +22,22 @@ uniform vec4 talus_clair : source_color;
 
 varying vec2 lieu;
 varying float force;                            // champs noyés : on les devine sous l'eau
+varying float haut;                             // hauteur sous (positif) ou sur le pied de l'objet
+varying float cote;                             // écart au milieu de son pied, de -1 à 1
+varying flat float fond;                        // eau autour de son pied, en unités
 
 void vertex() {
 	lieu = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	force = COLOR.a;
+	if (couche > 0) {
+		vec2 pied = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xy;
+		haut = VERTEX.y;
+		cote = VERTEX.x / max(1.0, COLOR.r * 128.0);      // demi-largeur du pied, donnée par scripts/crue.gd
+		vec3 c = texture(champ, ((pied - zone.xy) / (zone.zw / vec2(textureSize(champ, 0))) + 0.5) / vec2(textureSize(champ, 0))).rgb * 255.0;
+		vec2 b = min(pied - zone.xy, zone.xy + zone.zw - pied);
+		bool sec = digue_n >= 1.0 && min(c.r - digue_l, autour - c.g) > 0.0;
+		fond = sec ? 0.0 : clamp((eau * smoothstep(20.0, 150.0, min(b.x, b.y)) - c.r) * 0.4, 0.0, creux);
+	}
 }
 
 float grain(vec2 p) {
@@ -40,6 +54,9 @@ float bruit(vec2 p) {
 }
 
 void fragment() {
+	vec2 uv = UV;
+	if (couche == 2) { uv.x += floor(sin(lieu.y * 0.9 + TIME * 2.0) * 1.4 + 0.5) * TEXTURE_PIXEL_SIZE.x; }
+	vec4 dessin = texture(TEXTURE, uv);
 	vec2 p = floor(lieu * 2.0) / 2.0;
 	vec2 pas = zone.zw / vec2(textureSize(champ, 0));
 	vec2 dans = p - zone.xy;
@@ -77,6 +94,22 @@ void fragment() {
 			else if (inonde && profond < 2.5) { e = ecume.rgb; a = 0.75; }
 			else if (inonde && profond < 7.0) { a = 0.7; }
 			COLOR = vec4(e, a * force);
+		}
+	}
+	if (couche > 0) {
+		vec4 vue = dessin;
+		// la surface fait le tour du pied : plus basse devant, au milieu, et elle clapote
+		float h = floor(haut * 2.0) / 2.0;
+		float ligne = -fond + 2.5 * (1.0 - min(1.0, cote * cote)) + 0.5 * step(0.0, sin(TIME * 2.2 + p.x * 0.7));
+		if (couche == 2) {
+			// le reflet tremble et se perd à quelques unités du pied
+			COLOR = vec4(mix(vue.rgb, eau_sombre.rgb, 0.55), vue.a * 0.5 * step(0.5, fond) * step(0.01, COLOR.a) * smoothstep(-38.0, -4.0, haut));
+		} else if (vue.a < 0.5 || fond < 0.5 || h < ligne) {
+			COLOR.a = 0.0;
+		} else if (h < ligne + 1.0) {
+			COLOR = vec4(ecume.rgb, 0.8);                 // l'écume contre le tronc
+		} else {
+			COLOR.a = smoothstep(0.0, 6.0, h - ligne) * 0.25 + 0.75;
 		}
 	}
 }

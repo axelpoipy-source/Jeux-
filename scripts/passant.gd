@@ -17,6 +17,8 @@ var _vitesse := 15.0
 var _vue := "face"
 var _cadence := 34.5                    # unités par seconde où ses pieds ne glissent pas
 var _ecart := Vector2.ZERO              # son côté de la rue : on ne marche pas en file
+var _porteur: PorteurDeSeau = null       # il court éteindre un incendie
+var _decl: Dictionary = {}
 var _lot := -1                          # d'où il part
 
 
@@ -63,6 +65,7 @@ func _habiller() -> void:
 	var pop: Dictionary = Donnees.population
 	var tenues: Dictionary = (pop["variante_enfant"] if enfant else pop["variantes"][v])["tenues"]
 	var decl := TenuesEpoque.choisir(tenues, tenue, _epoque)
+	_decl = decl
 	var cle := str(decl["feuille"])
 	if _corps.has(cle):
 		sprite = AnimatedSprite2D.new()
@@ -87,6 +90,18 @@ func _draw() -> void:
 
 
 func _process(delta: float) -> void:
+	if not enfant and cite.perils.donner_un_seau(self):
+		if _porteur == null:
+			_porteur = PorteurDeSeau.new(self)
+		_porteur.mener(delta)
+		return
+	if _porteur != null:                    # le feu est éteint : il pose son seau et reprend sa journée
+		_porteur.finir()
+		_porteur = null
+		_chemin = PackedVector2Array()
+		_geste = ""
+		_pause = _rng.randf_range(0.5, 2.0)
+		_jouer("idle", Vector2.DOWN)
 	if _pause > 0.0:
 		_pause -= delta
 		if _pause <= 0.0:
@@ -128,7 +143,7 @@ func _repartir() -> void:
 	var but := {}
 	var tirage := _rng.randf()
 	var feu: Dictionary = cite.perils.a_secourir(position)
-	if not enfant and not feu.is_empty() and tirage < 0.75:      # aux seaux !
+	if not enfant and not feu.is_empty() and tirage < 0.4:      # sans seau, on bat les flammes
 		but = feu
 		_geste = "frapper"
 	elif not enfant and tirage < 0.3:

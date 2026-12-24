@@ -6,6 +6,10 @@ extends Node2D
 
 var perils: Node = null
 var _mat: ShaderMaterial = null
+var _trempe: ShaderMaterial = null    # le bas d'un arbre, d'un rocher ou d'un mur, sous la surface
+var _reflet: ShaderMaterial = null
+var _noyes: Array = []                # [ce qui a le pied dans l'eau, ses deux dessins]
+var _attente := 0.0
 var _devant: Dictionary = {}          # numéro de lot -> l'eau devant ses murs, ou sur le champ noyé
 var _zone := Rect2()
 var _calcul: Souffle.Travail = null
@@ -27,6 +31,11 @@ func configurer(p: Node) -> void:
 	_mat.set_shader_parameter("etendue_max", float(perils.decl("crue")["etendue_u"][1]) + 16.0)
 	_mat.set_shader_parameter("autour", float(perils.decl("crue")["digue"]["autour_u"]))
 	material = _mat
+	_trempe = _mat.duplicate()
+	_trempe.set_shader_parameter("couche", 1)
+	_trempe.set_shader_parameter("creux", float(d["mur_u"]))
+	_reflet = _trempe.duplicate()
+	_reflet.set_shader_parameter("couche", 2)
 	visible = false
 
 
@@ -39,6 +48,7 @@ func _process(delta: float) -> void:
 	if not crue and digue.is_empty() and _trouble <= 0.0:
 		visible = false
 		_suivre_les_pieds()
+		_rendre_le_decor()
 		return
 	var pour := [perils.actif()["menaces"].duplicate() if crue else [], digue.get("k", []).duplicate()]
 	if pour != _pour and (_calcul == null or not crue or _calcul.fini) and (crue or not digue.is_empty()):
@@ -46,19 +56,84 @@ func _process(delta: float) -> void:
 		_calcul = Souffle.Travail.new(_champ.bind(_lots(pour[0] + pour[1]), _lots(pour[1])))
 	if _calcul != null and not _calcul.fini:
 		if _calcul.avancer(2.0) and _calcul.resultat is ImageTexture:
-			_mat.set_shader_parameter("champ", _calcul.resultat)
-			_mat.set_shader_parameter("zone", Vector4(_zone.position.x, _zone.position.y, _zone.size.x, _zone.size.y))
+			_regler("champ", _calcul.resultat)
+			_regler("zone", Vector4(_zone.position.x, _zone.position.y, _zone.size.x, _zone.size.y))
 			visible = true
 			queue_redraw()
 	elif _calcul != null:
 		visible = true
 	_eau = lerpf(_eau, perils.etendue(), minf(1.0, delta * 1.5))
 	_trouble = move_toward(_trouble, 1.0 if crue else 0.0, delta / 12.0)
-	_mat.set_shader_parameter("eau", _eau)
+	_regler("eau", _eau)
 	_mat.set_shader_parameter("trouble", _trouble)
-	_mat.set_shader_parameter("digue_l", float(digue.get("l", 0.0)))
-	_mat.set_shader_parameter("digue_n", float(digue.get("n", 0.0)))
+	_regler("digue_l", float(digue.get("l", 0.0)))
+	_regler("digue_n", float(digue.get("n", 0.0)))
 	_suivre_les_pieds()
+	_attente -= delta
+	if _attente <= 0.0:
+		_attente = 0.5
+		_tremper_le_decor()
+
+
+func _regler(nom: String, v) -> void:
+	for m in [_mat, _trempe, _reflet]:
+		m.set_shader_parameter(nom, v)
+
+
+# ------------------------------------------------------------------ ce qui se dresse dans l'eau
+## Arbres, buissons, rochers et bâtiments ont le pied sous la surface, l'écume autour et leur reflet devant
+## (Axel, 24/12 : « on dirait que les arbres sont au-dessus de l'eau »).
+func _tremper_le_decor() -> void:
+	var carte: Node2D = perils.cite.carte
+	_noyes = _noyes.filter(func(x): return is_instance_valid(x[0]) and is_instance_valid(x[1]))
+	if _eau < 6.0:
+		if not _noyes.is_empty():
+			_rendre_le_decor()
+		return
+	var deja := {}
+	for x in _noyes:
+		deja[x[0]] = true
+	for o in carte.autour(carte.regard, 640.0):
+		if deja.has(o) or o.sprite == null or not o.visible or o.def.has("comportement") or o.def.has("aquatique") or not mouille(o.position):
+			continue
+		var t: Texture2D = o.sprite.sprite_frames.get_frame_texture(o.sprite.animation, o.sprite.frame)
+		if t == null:
+			continue
+		var e: Array = Donnees.emprises.get(str(o.def["id"]), [])
+		var demi: float = maxf(absf(float(e[4])), absf(float(e[5]))) if e.size() > 5 else t.get_size().x * 0.3
+		_tremper(o, t, o.sprite.offset, o.sprite.flip_h, demi)
+		o.dans_la_crue = true
+		o.queue_redraw()
+
+
+func _tremper(o: Node2D, t: Texture2D, offset: Vector2, flip: bool, demi: float) -> void:
+	var paire := []
+	for m in [_reflet, _trempe]:
+		var s := Sprite2D.new()
+		s.centered = false
+		s.texture = t
+		s.offset = offset
+		s.flip_h = flip
+		s.material = m
+		s.self_modulate = Color(clampf(demi, 2.0, 128.0) / 128.0, 1, 1)
+		if m == _reflet:
+			s.scale.y = -0.7
+			s.z_as_relative = false
+			s.z_index = z_index + 1
+		o.add_child(s)
+		paire.append(s)
+	_noyes.append([o] + paire)
+
+
+func _rendre_le_decor() -> void:
+	for x in _noyes:
+		for s in x.slice(1):
+			if is_instance_valid(s):
+				s.queue_free()
+		if is_instance_valid(x[0]) and "dans_la_crue" in x[0]:
+			x[0].dans_la_crue = false
+			x[0].queue_redraw()
+	_noyes.clear()
 
 
 func _lots(ks: Array) -> Array:
@@ -144,18 +219,23 @@ func _draw() -> void:
 		draw_rect(_zone.grow(-float(perils.decl("crue")["dessin"]["pas_u"])), Color.WHITE)
 
 
-## Les murs ont les pieds dans l'eau, les champs sont dessous : une bande d'eau par bâtiment noyé, posée sur
-## son dessin pour que ceux qui passent devant restent devant.
+## Les murs ont les pieds dans l'eau, les champs sont dessous : une nappe posée sur le dessin du champ noyé,
+## pour que ceux qui passent devant restent devant.
 func _suivre_les_pieds() -> void:
 	var noyes: Array = perils.actif().get("noyes", []) if perils.en_cours("crue") else []
 	for k in noyes:
-		var maison = perils.cite._noeuds.get(int(k))
-		if is_instance_valid(maison) and not is_instance_valid(_devant.get(int(k))):
+		var lot = perils.cite._noeuds.get(int(k))
+		if not is_instance_valid(lot) or lot.texture == null or is_instance_valid(_devant.get(int(k))):
+			continue
+		if perils._lot(int(k)).get("t", "") == "champs":
 			var n := Node2D.new()
 			n.material = _mat
-			n.draw.connect(_dessiner_devant.bind(n, int(k)))
-			maison.add_child(n)
+			n.draw.connect(_couvrir_le_champ.bind(n, int(k)))
+			lot.add_child(n)
 			_devant[int(k)] = n
+		else:
+			_tremper(lot, lot.texture, lot.offset, lot.flip_h, lot.texture.get_size().x * 0.42)
+			_devant[int(k)] = _noyes[-1][2]
 	if noyes.is_empty() and not _devant.is_empty():
 		for k in _devant:
 			if is_instance_valid(_devant[k]):
@@ -163,14 +243,10 @@ func _suivre_les_pieds() -> void:
 		_devant.clear()
 
 
-func _dessiner_devant(n: Node2D, k: int) -> void:
+func _couvrir_le_champ(n: Node2D, k: int) -> void:
 	var l: Dictionary = perils._lot(k)
 	if l.is_empty():
 		return
-	var champ: bool = l["t"] == "champs"
 	var r: Rect2 = perils.cite.zone_de(l)
 	r.position -= perils.cite._pos(l)
-	if not champ:
-		var haut := float(perils.decl("crue")["dessin"]["mur_u"])
-		r = Rect2(r.position.x, -haut, r.size.x, haut + 2.0)
-	n.draw_rect(r, Color(1, 1, 1, 0.65 if champ else 1.0))
+	n.draw_rect(r, Color(1, 1, 1, 0.65))

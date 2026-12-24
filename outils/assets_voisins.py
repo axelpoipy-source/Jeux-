@@ -605,6 +605,16 @@ def rations(t):
     epi(t, (30, 17), (43, 3))
 
 
+def abattre(t):
+    """La cabane qu'on jette à bas : la hache entre dans ses murs, des éclats volent."""
+    maison(t, 17, 46, 1.02)
+    t.poser(t.poly([(12, 21), (18, 27), (15, 31), (21, 38), (17, 39), (11, 32), (14, 28)]), "nuit", 1, trait=0.3)
+    t.poser(t.tige((24, 27), (45, 43), r=1.7), "bois_clair", 1.4, 0.1, matiere=fibres(38))
+    t.poser(t.poly([(20, 25), (27, 17), (36, 14), (33, 23), (34, 30), (28, 33), (24, 32)]), "gris", 3.4, 0.18, matiere=martele)
+    for x, y, c in ((40, 10, "bois_clair"), (44, 18, "grain"), (31, 6, "grain"), (41, 26, "bois_clair")):
+        t.poser(t.poly([(x - 2, y + 1), (x + 1, y - 2), (x + 2, y), (x - 1, y + 2)]), c, 1)
+
+
 # ------------------------------------------------------------------ l'habillage : socles, cartouches, jauge
 # bord sombre, métal, métal clair, fond clair, son grain, son ombre, couture ; un par habillage de l'âge
 AGES = {
@@ -710,7 +720,7 @@ def dessins():
     d += [(nom + "_petit", f, 32) for nom, f in ICONES.items()]
     d += [("../perils/" + n, f, 80) for n, f in (("crue", crue), ("incendie", incendie), ("maladie", maladie), ("hiver", hiver))]
     d += [("../perils/" + n + "_petit", f, 32) for n, f in (("crue", crue), ("maladie", maladie))]
-    d += [("../perils/" + n, f, 48) for n, f in (("digue", digue), ("chaine", chaine), ("quarantaine", quarantaine), ("soins", soins), ("rations", rations))]
+    d += [("../perils/" + n, f, 48) for n, f in (("digue", digue), ("chaine", chaine), ("quarantaine", quarantaine), ("soins", soins), ("rations", rations), ("abattre", abattre))]
     return d + [("attaque", attaque, 80), ("attaque_petit", attaque, 32), ("guerre_grand", guerre, 80), ("soldat", soldat, 32), ("soldat_grand", soldat, 48),
                 ("voisins", voisins, 28), ("signe_cherche", signe(1), 24), ("signe_chez_eux", signe(-1), 24), ("curseur", curseur, 24)]
 

@@ -386,7 +386,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Fréquence et effets réglés par calcul (`docs/gestion-cite.md`), pas encore par une vraie partie.
 - Les dangers ne touchent que les parcelles de la cité et ses habitants comptés : ni les bâtiments posés à la main, ni les membres nommés de la tribu. Au bord de l'eau, le camp voit passer la crue sans dommage.
 - La hauteur du terrain n'existe pas sur la carte : la crue s'étend selon la distance à la rivière, et la digue suit la rive à distance égale.
-- Les habitants accourus battent les flammes (geste « frapper ») : les seaux ne sont pas dessinés. Pas de son propre à la crue ni à la maladie (tout nouveau son attend l'accord d'Axel) ; un incendie reprend le crépitement du feu de camp.
+- Les porteurs de seau vont droit au point d'eau, sans contourner les arbres ; sans point d'eau à portée, ils puisent chez une voisine. L'eau d'une crue s'arrête à dix unités sur les pieds, même au plus profond. Pas de son propre à la crue ni à la maladie (tout nouveau son attend l'accord d'Axel) ; un incendie reprend le crépitement du feu de camp.
 - Dessins faits par script (signes, ruines tirées des maisons), à refaire peut-être avec PixelLab.
 
 ## Choisir ce que l'on ramasse (23/12)
