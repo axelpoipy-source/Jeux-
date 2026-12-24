@@ -3,7 +3,7 @@ extends SceneTree
 ## moments (campement de la préhistoire, village de l'âge du bronze, ville antique), puis une route
 ## pavée avec un convoi de marchands.
 ## Usage (avec un affichage, ex. xvfb-run) :
-##   godot --path . -s tests/capture_monde_vivant.gd -- dossier_de_sortie [graine]
+##   godot --path . -s tests/capture_monde_vivant.gd -- dossier_de_sortie [graine] [loin]
 
 var _partie: Node
 var _n := 0
@@ -62,6 +62,9 @@ func _aller(mv, p: Vector2) -> void:
 	mv.maj()
 	_partie.humain.position = p
 	k.suivre(p, true)
+	if "loin" in _args:
+		_partie._zoom_cible = 1.0
+		_partie.hud.visible = false
 	_partie._cadrer()
 	_partie.hud.fermer_panneau()
 

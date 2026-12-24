@@ -3274,11 +3274,11 @@
       "nom": "lion des cavernes",
       "plan": "jeu",
       "sprite": {
-        "_doc": "Bête modelée en volume (outils/betes_relief.py), profil vers l'est.",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/lion_cavernes_pl.png",
         "cadre": [
-          56,
-          36
+          38,
+          38
         ],
         "animations": {
           "idle": {
@@ -3288,12 +3288,12 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 8,
+            "frames": 9,
             "fps": 14
           }
         },
@@ -3308,12 +3308,12 @@
               },
               "marche": {
                 "ligne": 1,
-                "frames": 8,
+                "frames": 9,
                 "fps": 10
               },
               "fuite": {
                 "ligne": 2,
-                "frames": 8,
+                "frames": 9,
                 "fps": 14
               }
             }
@@ -3328,12 +3328,12 @@
               },
               "marche": {
                 "ligne": 1,
-                "frames": 8,
+                "frames": 9,
                 "fps": 10
               },
               "fuite": {
                 "ligne": 2,
-                "frames": 8,
+                "frames": 9,
                 "fps": 14
               }
             }
