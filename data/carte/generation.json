@@ -116,7 +116,7 @@
     "boue": "pas_boue"
   },
   "assises": {
-    "note": "Demande d'Axel (18/12) : les bâtiments s'intègrent à ce qui les entoure. Sous chaque bâtiment des catégories (ou ids) listées, une plaque de sol tassé (largeur = part de la largeur du sprite, la plus grande des tailles qui tient, plus petite si elle toucherait l'eau), dessinée dans la famille du terrain de la case (terrains : terrain de la carte -> famille ; dessins outils/assets_assises_carte.py) ; une touffe au pied de chaque mur (ecart = part de la largeur) ; une ombre large et douce ; une teinte du terrain [r, g, b, part] posée sur le bâtiment ; des sentiers foulés jusqu'au feu de la tribu (vers) à moins de portee_u. Tout découle de la position et de la graine.",
+    "note": "Demande d'Axel (18/12) : les bâtiments s'intègrent à ce qui les entoure. Sous chaque bâtiment des catégories (ou ids) listées, une plaque de sol tassé (largeur = part de la largeur du sprite, la plus grande des tailles qui tient, plus petite si elle toucherait l'eau), dessinée dans la famille du terrain de la case (terrains : terrain de la carte -> famille ; dessins outils/assets_assises_carte.py) ; une touffe au pied de chaque mur (ecart = part de la largeur) ; jamais d'ombre (Axel, 24/12) ; une teinte du terrain [r, g, b, part] posée sur le bâtiment ; des sentiers foulés jusqu'au feu de la tribu (vers) à moins de portee_u. Tout découle de la position et de la graine.",
     "categories": [
       "camp",
       "camp_plat",
@@ -165,11 +165,6 @@
         "camp_plat",
         "feu_camp"
       ]
-    },
-    "ombre": {
-      "largeur": 0.5,
-      "aplati": 0.3,
-      "opacite": 0.17
     },
     "teintes": {
       "sable": [

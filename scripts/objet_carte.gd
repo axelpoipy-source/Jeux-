@@ -2322,24 +2322,17 @@ func _draw() -> void:
 	var hh := maxf(2.0, round(l * 0.35))
 	var ombre := Donnees.couleur("nuit_1")
 	ombre.a = 0.28
-	var ob: Dictionary = Donnees.carte.get("assises", {}).get("ombre", {}) if has_meta("assise") else {}
-	if not ob.is_empty():
-		# bâtiment : ombre large et douce qui l'assoit, plus dense au pied des murs
-		l = round(_largeur * float(ob.get("largeur", 0.46)))
-		hh = maxf(3.0, round(l * float(ob.get("aplati", 0.3))))
-		ombre.a = float(ob.get("opacite", 0.18))
-		var large := PackedVector2Array()
-		for k in 20:
-			var ang := TAU * k / 20.0
-			large.append(Vector2(round(cos(ang) * l * 1.12), round(sin(ang) * hh * 1.2 - 1)))
-		draw_colored_polygon(large, ombre)
-		l = round(l * 0.86)
-		hh = round(hh * 0.7)
+	# un bâtiment n'a pas d'ombre (Axel, 24/12) : seul son anneau de sélection garde sa largeur
+	var sans := has_meta("assise") or _est_batiment()
+	if sans:
+		l = round(_largeur * 0.43)
+		hh = maxf(3.0, round(l * 0.25))
 	var pts := PackedVector2Array()
 	for k in 16:
 		var ang := TAU * k / 16.0
 		pts.append(Vector2(round(cos(ang) * l), round(sin(ang) * hh - 1)))
-	draw_colored_polygon(pts, ombre)
+	if not sans:
+		draw_colored_polygon(pts, ombre)
 	if def.has("chasse") and (selectionne or blessures > 0):
 		_dessiner_chasse()
 	if selectionne:
