@@ -124,6 +124,16 @@ func meubles(rang: int) -> Array:
 	return dans(rang).filter(func(o): return est_meuble(o))
 
 
+## Ce qu'une maison bien meublée apporte chaque jour à la tribu (Axel, 24/12) : le « confort » de chaque
+## sorte de meuble posé chez soi, compté une fois, jusqu'à un plafond.
+func confort() -> float:
+	var sortes := {}
+	for o in carte().places:
+		if est_meuble(o) and o.def.has("confort") and carte().gen.rang_interieur(o.position) >= 0:
+			sortes[o.def["id"]] = float(o.def["confort"])
+	return minf(float(conf()["confort_max"]), sortes.values().reduce(func(a, b): return a + b, 0.0))
+
+
 ## Ce que la tribu sait poser chez elle, dans l'ordre de la fenêtre.
 func recettes() -> Array:
 	var res := []

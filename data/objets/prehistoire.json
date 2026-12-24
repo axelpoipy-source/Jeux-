@@ -4057,6 +4057,7 @@
         ]
       },
       "action": "pecher",
+      "gros": true,
       "libelle_action": "Pêcher le saumon",
       "duree_usage": 4.0,
       "requiert": {
@@ -4108,6 +4109,7 @@
         ]
       },
       "action": "pecher",
+      "gros": true,
       "libelle_action": "Pêcher le brochet",
       "duree_usage": 4.0,
       "requiert": {
@@ -4159,6 +4161,7 @@
         ]
       },
       "action": "pecher",
+      "gros": true,
       "libelle_action": "Pêcher la carpe",
       "duree_usage": 4.0,
       "requiert": {
@@ -4261,6 +4264,7 @@
         ]
       },
       "action": "pecher",
+      "gros": true,
       "libelle_action": "Pêcher le bar",
       "duree_usage": 4.0,
       "requiert": {

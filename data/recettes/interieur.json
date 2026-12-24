@@ -163,6 +163,22 @@
           "maitrisee"
         ]
       }
+    },
+    {
+      "id": "poser_disque",
+      "nom": "Poser le disque du ciel",
+      "cout": {"disque_ciel": 1},
+      "place_objet": "disque_pose",
+      "interieur": true,
+      "requiert": {"technologie": "disque_ciel", "etats": ["en_apprentissage", "maitrisee"]}
+    },
+    {
+      "id": "poser_plan",
+      "nom": "Poser un plan de géomètre",
+      "cout": {"plan_geometre": 1},
+      "place_objet": "plan_pose",
+      "interieur": true,
+      "requiert": {"technologie": "geometrie", "etats": ["en_apprentissage", "maitrisee"]}
     }
   ]
 }

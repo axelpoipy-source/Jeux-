@@ -46,7 +46,7 @@
     {"id": "batisseur", "nom": "Bâtisseurs", "icone": "ui/branche_outils.png", "aide": "Montent les maisons et les grands bâtiments.", "gestes": 30, "part": 0.3},
     {"id": "bucheron", "nom": "Bûcherons", "icone": "ui/ressources/bois.png", "aide": "Rapportent le bois et les herbes des toits.", "produit": {"bois": 10, "herbes": 5}, "part": 0.25},
     {"id": "carrier", "nom": "Carriers", "icone": "ui/ressources/pierre.png", "aide": "Rapportent de la pierre et de l'argile.", "produit": {"argile": 10, "pierre": 4}, "part": 0.25},
-    {"id": "artisan", "nom": "Artisans", "icone": "ui/ressources/pot.png", "aide": "Cuisent les briques, dans les ateliers.", "technologie": "briques", "consomme": {"argile": 5, "bois": 1.5}, "produit": {"brique": 8}, "part": 0.25, "part_ateliers": 0.1, "par_atelier": true},
+    {"id": "artisan", "nom": "Artisans", "icone": "ui/ressources/pot.png", "aide": "Briques, pots, étoffe, outils et cuir : chaque atelier fait ce qu'il montre.", "technologie": "briques", "part": 0.25, "part_ateliers": 0.1, "par_atelier": true},
     {"id": "scribe", "nom": "Scribes", "icone": "ui/point_savoir.png", "aide": "Gagnent des points de savoir.", "technologie": "ecriture", "savoir": 0.5, "part": 0.05},
     {"id": "soldat", "nom": "Soldats", "icone": "ui/voisins/soldat.png", "aide": "Défendent la cité. Il leur faut une caserne.", "technologie": "armee", "part": 0.1, "par_atelier": true},
     {"id": "marin", "nom": "Marins", "icone": "ui/marine/ancre.png", "aide": "Équipages des navires. Il leur faut un port.", "technologie": "port", "part": 0.1, "par_atelier": true}
@@ -91,13 +91,25 @@
     {
       "id": "ateliers", "nom": "Ateliers", "icone": "ui/icone_fabriquer.png", "technologie": "briques", "aide": "Dessine une rue d'artisans : chaque atelier en fait travailler 6.",
       "pas_u": [56, 64], "allee_u": 18, "rue": true, "rue_tous": 4, "boite": {"large": 1.0, "haut": 0.85, "devant_u": 10}, "trace": {"ilot": [2, 4], "retrait_u": 8}, "ecart_hasard_u": 4, "couleur": "sable_3", "melange": true,
+      "tour": ["batir_four_potier", "batir_cadre_tanner", "batir_four_potier", "batir_metier_tisser", "batir_four_potier", "batir_aire_taille"],
+      "note_fabrique": "Chaque atelier fait ce qu'il montre (Axel, 24/12) : « fabrique », par artisan et par journée. « a_la_reserve » : pour la tribu, jusqu'à « assez » ; le reste entre aux matières de la cité, sert à ses habitants (« biens ») et se vend par caravane. Un atelier sur deux est un four : la ville est en briques.",
       "batiments": [
-        {"recette": "batir_four_potier", "technologie": "poterie", "postes": {"artisan": 6}},
-        {"recette": "batir_metier_tisser", "technologie": "tissage", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}},
-        {"recette": "batir_aire_taille", "technologie": "taille_silex", "postes": {"artisan": 6}}
+        {"recette": "batir_four_potier", "technologie": "poterie", "postes": {"artisan": 6}, "fabrique": {"consomme": {"argile": 9, "bois": 2.5}, "produit": {"brique": 14, "pot": 1}}},
+        {"recette": "batir_cadre_tanner", "technologie": "travail_peaux", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}, "fabrique": {"consomme": {"vivres": 1, "bois": 0.5}, "produit": {"cuir": 0.5}, "a_la_reserve": true, "assez": 10}},
+        {"recette": "batir_metier_tisser", "technologie": "tissage", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}, "fabrique": {"consomme": {"herbes": 2}, "produit": {"tissu": 1.5}}},
+        {"recette": "batir_aire_taille", "technologie": "taille_silex", "postes": {"artisan": 6}, "fabrique": {"consomme": {"pierre": 1, "bois": 1}, "produit": {"outillage": 1.5}}}
       ]
     }
   ],
+  "biens": {
+    "nom": "un atelier de la cité",
+    "note": "Ce que font les ateliers sert aux habitants : par_habitant_jour s'use chaque journée, et tant qu'il en reste, « effets » (mêmes mots que data/regne.json) s'applique à la cité.",
+    "liste": {
+      "pot": {"par_habitant_jour": 0.004, "effets": {"recolte": 1.06}},
+      "tissu": {"par_habitant_jour": 0.008, "effets": {"arrivees": 1.1}},
+      "outillage": {"par_habitant_jour": 0.008, "effets": {"chantier": 1.1, "matieres": 1.06}}
+    }
+  },
   "chantiers": {
     "note": "Maisons montées en même temps : une par tranche de « par_batisseurs » bâtisseurs. Le dessin se monte pièce par pièce comme les plans du joueur (data/chantiers.json). abattis_u : arbres abattus aussi tout autour de la parcelle ; abattis_devant_u : et devant, là où leur feuillage cacherait la maison. part_grands : part du travail donnée d'abord aux grands bâtiments posés par le joueur.",
     "par_batisseurs": 5,
