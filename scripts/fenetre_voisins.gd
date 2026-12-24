@@ -128,8 +128,13 @@ func _liens(boite: Control, x: Dictionary) -> void:
 ## Le décor peint d'un voisin (data/diplomatie.json, « tableaux ») dans un cadre aux couleurs de l'âge. Rend
 ## l'image, sur laquelle on pose le reste.
 func _tableau(boite: Control, x: Dictionary, taille: Vector2, coin := "coin") -> TextureRect:
+	if x.has("tableau"):                   # un décor donné d'avance (un danger)
+		return _decor(boite, x["tableau"], taille, coin)
 	var choix: Array = Donnees.diplomatie["tableaux"].get(x["stade"], Donnees.diplomatie["tableaux"]["village"])
-	var d: Dictionary = choix[int(x["blason"]) % choix.size()]
+	return _decor(boite, choix[int(x["blason"]) % choix.size()], taille, coin)
+
+
+func _decor(boite: Control, d: Dictionary, taille: Vector2, coin := "coin") -> TextureRect:
 	var vue := AtlasTexture.new()
 	vue.atlas = Donnees.texture(str(d["image"]))
 	# la texture compte en unités : deux pixels d'art par unité

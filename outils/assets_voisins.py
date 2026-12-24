@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """L'intérieur des fenêtres des voisins et des caravanes, au pixel fin (Axel, 24/12 : « fais plus de détail
 dans les fenêtres, c'est grossier ») : blasons martelés, visages de l'humeur, icônes des gestes, socles clairs
-des marchandises, jauge ciselée. Les mêmes noms de fichiers qu'avant, dans assets/ui/voisins/.
+des marchandises, jauge ciselée (assets/ui/voisins/), et la fenêtre des dangers (assets/ui/perils/).
 
 Usage : python3 outils/assets_voisins.py [planche.png]   (planche : toutes les images côte à côte, pour juger)
 """
@@ -456,6 +456,155 @@ def signe(sens):
     return dessin
 
 
+# ------------------------------------------------------------------ les dangers de la cité
+def maison(t, cx, sol, k, mur="argile", toit="grain"):
+    """Une maison à toit de chaume, porte et fenêtre."""
+    q = lambda x, y: (cx + x * k, sol + y * k)
+    t.poser(t.poly([q(-11, -15), q(11, -15), q(11, 0), q(-11, 0)]), mur, 2, 0.12, matiere=grains)
+    for x in (-10, 10):
+        t.poser(t.tige(q(x, -15), q(x, 0), r=1.1 * k), "bois", 1, trait=0.4)
+    t.poser(t.poly([q(-4, 0), q(-4, -9), q(3, -9), q(3, 0)]), "nuit", 1)
+    t.poser(t.poly([q(5, -10), q(8.6, -10), q(8.6, -6), q(5, -6)]), "nuit", 0.8, trait=0.5)
+    t.poser(t.poly([q(-15, -13), q(-6, -26), q(6, -26), q(15, -13)]), toit, 4 * k, 0.04, matiere=chaume)
+    t.poser(t.tige(q(-6, -26), q(6, -26), r=1.3 * k), "bois", 1.2, 0.1)
+
+
+def vague(t, y, phase, ton, haut=2.6):
+    pts = [(x, y - haut * (0.5 + 0.5 * np.sin(x * .42 + phase)) ** 2) for x in np.arange(1, 47.1, .5)]
+    t.poser(t.poly([*pts, (47, 47), (1, 47)]), "eau", 3, ton, trait=0.7)
+    for i in range(2, len(pts) - 2):                         # l'écume sur les crêtes
+        if pts[i][1] < y - haut * .55:
+            t.aplat(t.disque(pts[i][0], pts[i][1] + .7, .75), "ciel_4")
+
+
+def crue(t):
+    maison(t, 25, 37, 1.12)
+    t.poser(t.tige((3, 27), (9, 24), r=1.5), "bois", 1.3)
+    vague(t, 31, 0.4, 0.06, 4)
+    t.poser(t.poly([(6, 36), (17, 33.4), (18, 36), (7, 38.8)]), "bois_clair", 1.2)
+    vague(t, 38, 2.4, -.06, 3.2)
+    vague(t, 43.6, 4.3, -.18, 2.4)
+
+
+def flamme(t, cx, sol, l, h, rampe="feu", ton=0.0):
+    q = lambda x, y: (cx + x * l, sol - y * h)
+    t.poser(t.poly([q(-.5, .12), q(-.46, .4), q(-.3, .56), q(-.24, .42), q(-.12, .8), q(.06, 1), q(.06, .72), q(.2, .6), q(.28, .78), q(.44, .46), q(.5, .16), q(.3, 0), q(-.3, 0)]), rampe, l * .22, ton, trait=0)
+
+
+def incendie(t):
+    for x, y, r in ((12, 8, 5), (20, 5, 4.4), (33, 7, 5.4), (39, 12, 4)):
+        t.poser(t.disque(x, y, r), "gris", 4, -.16, matiere=grains, trait=0.3)
+    maison(t, 24, 45, 1.15, "bois", "bois")
+    flamme(t, 24, 33, 38, 30, ton=-.3)
+    flamme(t, 24, 32, 27, 22, ton=.02)
+    flamme(t, 24.6, 31, 15, 14, ton=.36)
+    t.poser(t.tige((9, 32), (39, 32), r=1.3), "nuit", 1.2, trait=0)
+    flamme(t, 23.6, 45, 8, 10, ton=.1)
+    flamme(t, 23.8, 45, 4, 6, ton=.4)
+    flamme(t, 41, 46, 9, 14, ton=-.05)
+    flamme(t, 41, 46, 5, 8, ton=.36)
+
+
+def maladie(t):
+    """Un malade au lit, un linge sur le front, un bol de tisane près de lui."""
+    t.poser(t.rect(2, 13, 6, 44), "bois", 1.6, 0.1, matiere=fibres(90))
+    t.poser(t.rect(42, 25, 46, 44), "bois", 1.6, 0.1, matiere=fibres(90))
+    t.poser(t.rect(4, 33, 44, 40), "bois", 1.6, matiere=fibres(0))
+    t.poser(t.poly([(6, 25), (9, 20), (20, 20), (23, 27), (22, 34), (6, 34)]), "lin", 4, 0.06, matiere=toile)
+    t.poser(t.disque(14.6, 23, 7.6, 8), "nuit", 4, 0.12, matiere=fibres(60))
+    t.poser(t.disque(15.6, 24, 6.4, 7), "peau", 5, 0.06)
+    t.poser(t.poly([(8.4, 20.6), (11, 16), (19, 15.6), (22.4, 20), (15.4, 21.8)]), "neige", 2, 0.06)
+    for x in (13.2, 18.6):
+        t.aplat(t.tige((x - 1.3, 24.2), (x + 1.3, 24.2), r=.55), "nuit_1")
+        t.aplat(t.disque(x - .2, 26.6, 1.3, .8), "fruit_2")
+    t.aplat(t.tige((14.4, 29), (16, 28.2), (17.6, 29), r=.5), "garance_1")
+    t.poser(t.poly([(16, 33), (20, 28.6), (30, 25), (41, 28.4), (43, 32), (43, 37.6), (15, 37.6)]), "vert", 5, matiere=toile)
+    for x in (25, 32, 39):
+        t.aplat(t.tige((x, 27.4), (x + 1.6, 37), r=.4), "vegetation_5")
+    for x in (28, 34, 40):                                       # la fièvre
+        t.poser(t.tige((x, 19), (x + 2, 15), (x, 11), (x + 2, 7), r=1.05), "garance", 1, 0.18)
+
+
+def hiver(t):
+    neige = [(0, 41), (10, 38.4), (24, 40), (38, 38), (48, 41), (48, 47), (0, 47)]
+    maison(t, 24, 42, 1.12, "bois_clair", "bois")
+    t.poser(t.poly([(5.6, 28.6), (15, 13), (18, 11), (31, 11), (34, 14), (42.4, 28.6), (38, 27), (35, 30.4), (31, 26.4), (26, 30), (21, 26.6), (16, 30.6), (11, 27)]), "neige", 4, 0.12)
+    for x, h in ((13, 4), (21, 3), (28, 4.6), (37, 3.4)):           # glaçons
+        t.poser(t.poly([(x - 1.2, 28.6), (x + 1.2, 28.6), (x, 29.6 + h)]), "neige", 1, 0.1, trait=0.3)
+    t.poser(t.poly(neige), "neige", 3, 0.12)
+    for x, y, r in ((7, 9, 4), (40, 6.4, 3.6), (43.4, 19, 2.8), (4.6, 23, 2.6), (24, 5, 2.8)):
+        for i in range(3):
+            a = np.pi * i / 3
+            t.poser(t.tige((x - np.cos(a) * r, y - np.sin(a) * r), (x + np.cos(a) * r, y + np.sin(a) * r), r=.62), "neige", .6, 0.3, trait=0)
+
+
+def digue(t):
+    """Un talus de terre et de pierres qui retient l'eau."""
+    vague(t, 20, 1.0, 0.04, 3.4)
+    vague(t, 28, 3.0, -.08, 3)
+    t.poser(t.poly([(12, 46), (24, 17), (33, 17), (47, 42), (47, 46)]), "bois", 5, 0.06, matiere=grains)
+    for x, y, rx, ry in ((18, 40, 5.4, 4.4), (22, 30.6, 4.8, 4.2), (27.6, 21.6, 5.4, 4.2), (28.6, 38.6, 6, 4.8), (31.4, 29.6, 5, 4.4), (39.4, 40, 5.6, 4.6)):
+        t.poser(t.disque(x, y, rx, ry), "gris", 3.4, 0.08, matiere=martele)
+
+
+def seau(t, cx, cy, k=1.0):
+    q = lambda x, y: (cx + x * k, cy + y * k)
+    t.poser(t.tige(q(-9, -8), q(-7, -16), q(0, -19), q(7, -16), q(9, -8), r=1.0 * k), "lin", .9)
+    t.poser(t.poly([q(-10.4, -8), q(10.4, -8), q(8, 13), q(-8, 13)]), "bois_clair", 4 * k, matiere=fibres(90))
+    for x in (-5, 0, 5):
+        t.aplat(t.tige(q(x * 1.1, -6), q(x * .85, 13), r=.35), "terre_1")
+    for y, w in ((-3, 10), (7.4, 9)):
+        t.poser(t.rect(*q(-w, y), *q(w, y + 2.4)), "bronze", 1, trait=0.4)
+    t.poser(t.disque(*q(0, -8), 10.4 * k, 3.4 * k), "eau", 2, 0.12)
+
+
+def chaine(t):
+    seau(t, 15, 31)
+    seau(t, 35, 34, .84)
+    for x, y in ((8, 11), (14, 5.6), (21, 9.4), (28, 5), (33, 12)):
+        t.poser(t.poly([(x, y - 3.6), (x + 2.2, y + .6), (x, y + 2.8), (x - 2.2, y + .6)]), "eau", 1.8, 0.16)
+
+
+def quarantaine(t):
+    """Une porte barrée de deux planches."""
+    t.poser(t.disque(24, 17, 15) | t.rect(9, 17, 39, 46), "argile", 2, 0.12, matiere=briques)
+    t.poser(t.disque(24, 19, 10.6) | t.rect(13.4, 19, 34.6, 46), "bois", 2, matiere=fibres(90))
+    for x in (18.6, 24, 29.4):
+        t.aplat(t.rect(x, 10, x + .6, 46), "brun_2")
+    t.poser(t.tige((8, 21), (40, 38), r=2.7), "bois_clair", 2, 0.06, matiere=fibres(28))
+    t.poser(t.tige((40, 21), (8, 38), r=2.7), "bois_clair", 2, 0.06, matiere=fibres(-28))
+    for x, y in ((11, 22.6), (37, 36.4), (37, 22.6), (11, 36.4), (24, 29.5)):
+        t.poser(t.disque(x, y, 1.3), "gris", 1, 0.2, trait=0.3)
+
+
+def soins(t):
+    """Un bol de tisane fumante et ses herbes."""
+    for x in (17, 24, 31):
+        t.poser(t.tige((x, 20), (x + 2, 15.6), (x - .6, 11), (x + 1.6, 6), r=1.15, r1=.6), "neige", .8, 0.1, trait=0.2)
+    for x, y, a in ((37, 22, -60), (41, 25, -30), (34.6, 18, -80), (42, 30, 5)):
+        t.poser(t.disque(x, y, 5.4, 2.1, a), "vert", 1.8, 0.12)
+    t.poser(t.poly([(5, 25), (41, 25), (38, 35), (31, 41.6), (31, 45), (15, 45), (15, 41.6), (8, 35)]), "argile", 8, 0.02, matiere=martele)
+    t.poser(t.disque(23, 25, 18, 5), "argile", 1.6, 0.14)
+    t.poser(t.disque(23, 25.2, 15.4, 3.6), "vert", 1.6, -.08)
+    for x in range(9, 38, 5):
+        t.aplat(t.poly([(x, 34.4), (x + 2.2, 32), (x + 4.4, 34.4), (x + 2.2, 36.6)]) & ~t.poly([(x + 1.2, 34.4), (x + 2.2, 33.2), (x + 3.3, 34.4), (x + 2.2, 35.4)]), "lin_3")
+
+
+def rations(t):
+    """Un pain entamé et sa part comptée."""
+    t.poser(t.disque(24, 40, 22, 6), "bois", 2, 0.08, matiere=fibres(0))
+    part = t.poly([(22, 26), (52, 16), (52, 40)])
+    t.poser(t.disque(21, 27, 18, 13.4) & ~part, "argile", 8, 0.16)
+    mie = t.poly([(22, 26), (37.4, 20.8), (38.6, 25), (25, 29.4)])
+    t.poser(mie & t.disque(21, 27, 18, 13.4), "sable", 1, 0.3, trait=0.4)
+    for x, h in ((9.6, 6), (16, 8.4), (22.6, 8.6)):                   # la croûte fendue
+        t.aplat(t.tige((x - 2, 24 + h * .6), (x + 3, 24 - h), r=.8), "peau_2")
+        t.aplat(t.tige((x - 1.2, 24 + h * .6), (x + 3.8, 24 - h), r=.5), "sable_3")
+    t.poser(t.poly([(29, 38), (44, 30.6), (47, 35), (45, 40.6), (33, 43)]), "argile", 3, 0.14)
+    t.poser(t.poly([(29, 38), (44, 30.6), (45, 34.4), (32, 41)]), "sable", 1.2, 0.3, trait=0.4)
+    epi(t, (30, 17), (43, 3))
+
+
 # ------------------------------------------------------------------ l'habillage : socles, cartouches, jauge
 # bord sombre, métal, métal clair, fond clair, son grain, son ombre, couture ; un par habillage de l'âge
 AGES = {
@@ -559,6 +708,9 @@ def dessins():
     d += [("humeur_%d" % h, humeur(h), 48) for h in range(5)]
     d += [(nom, f, 48) for nom, f in ICONES.items()]
     d += [(nom + "_petit", f, 32) for nom, f in ICONES.items()]
+    d += [("../perils/" + n, f, 80) for n, f in (("crue", crue), ("incendie", incendie), ("maladie", maladie), ("hiver", hiver))]
+    d += [("../perils/" + n + "_petit", f, 32) for n, f in (("crue", crue), ("maladie", maladie))]
+    d += [("../perils/" + n, f, 48) for n, f in (("digue", digue), ("chaine", chaine), ("quarantaine", quarantaine), ("soins", soins), ("rations", rations))]
     return d + [("attaque", attaque, 80), ("attaque_petit", attaque, 32), ("guerre_grand", guerre, 80), ("soldat", soldat, 32), ("soldat_grand", soldat, 48),
                 ("voisins", voisins, 28), ("signe_cherche", signe(1), 24), ("signe_chez_eux", signe(-1), 24), ("curseur", curseur, 24)]
 
@@ -573,7 +725,7 @@ def peindre(i):
 def main():
     with Pool() as p:
         for (nom, _, _), img in zip(dessins(), p.map(peindre, range(len(dessins())))):
-            ecrire("ui/voisins/%s.png" % nom, img)
+            ecrire(os.path.normpath("ui/voisins/%s.png" % nom), img)
     ecrire("ui/voisins/jauge.png", jauge())
     for age, tons in AGES.items():
         ecrire("ui/voisins/socle_%s.png" % age, _plaque(48, 48, tons, couture=False))

@@ -41,6 +41,8 @@ R = {
     "eau": ["guede_1", "nuit_bleue_3", "eau_1", "eau_1", "eau_2", "eau_2", "ciel_4"],
     "nuit": ["nuit_1", "nuit_1", "brun_1", "brun_2", "terre_1", "terre_2", "terre_2"],
     "rouge": ["ocre_rouge_1", "ocre_rouge_1", "ocre_rouge_2", "ocre_rouge_2", "ocre_rouge_3", "ocre_rouge_3", "ocre_rouge_4"],
+    "feu": ["feu_3", "feu_3", "feu_1", "feu_1", "feu_1", "feu_2", "feu_2"],
+    "neige": ["lointain_1", "ciel_2", "lointain_2", "neige_ombre", "neige_ombre", "ciel_4", "ciel_4"],
     "sable": ["terre_2", "terre_3", "sable_1", "sable_1", "sable_2", "sable_2", "sable_3"],
 }
 
