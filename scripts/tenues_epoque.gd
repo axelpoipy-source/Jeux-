@@ -26,8 +26,14 @@ static func actuelle() -> String:
 	return res
 
 
+## L'époque du dessin d'un vêtement : la sienne s'il en a une (« habits »), sinon celle qu'on vit.
+static func de_l_habit(tenue: String, epoque: String) -> String:
+	return str(conf().get("habits", {}).get(tenue, {}).get("epoque", epoque))
+
+
 ## Le dessin d'une personne (« tenues » d'une variante de data/population.json) portant « tenue ».
 static func choisir(tenues: Dictionary, tenue: String, epoque: String) -> Dictionary:
+	epoque = de_l_habit(tenue, epoque)
 	if epoque == "" or not tenues.has("vetement_leger"):
 		return tenues.get(tenue, tenues[""])
 	var c := coupe(tenue)
@@ -94,7 +100,11 @@ static func dormeur(feuille: String) -> Array:
 	return []
 
 
-## La teinture de quelqu'un : celle du vêtement choisi par le joueur, sinon une par personne.
+## La teinture de quelqu'un : celle de l'habit qu'il porte (« habits »), celle du vêtement choisi par le
+## joueur, sinon une par personne.
 static func teinture(vetement: String, qui: int) -> Dictionary:
+	var h: Dictionary = conf().get("habits", {}).get(vetement, {})
+	if h.has("teinture"):
+		return h["teinture"]
 	var t: Dictionary = conf()["teintures"]
 	return t[vetement] if t.has(vetement) else t.values()[absi(hash(["teinture", qui])) % t.size()]

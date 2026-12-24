@@ -487,3 +487,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - L'habit d'époque ne se fabrique pas et ne protège de rien : il suit les savoirs. Le livre et le sac montrent toujours les vêtements de la préhistoire.
 - Quatre tenues (bronze, fer, Antiquité classique, Moyen Âge) ; celle du Moyen Âge sert aussi après l'imprimerie.
 - Les gens peints dans une image fixe (caravanes de marchands) gardent leur dessin.
+
+## De vraies choses à porter (24/12)
+
+- Un seul habit se voit à la fois sur le personnage (celui qui couvre le mieux le climat), plus le couvre-chef. La gourde, le collier et la hotte ne se voient que dans la fenêtre du sac.
+- Au Moyen Âge, le bonnet peint sur les personnages dépasse un peu sous les lunettes.
+- La laine n'est pas une ressource : les étoffes se tissent avec des peaux ou des fibres, en attendant l'élevage.
+- Les villageois ne boivent pas à une gourde ; ils portent ce que le joueur leur laisse.
+- Objets et couvre-chefs dessinés par code (`outils/assets_vetements.py`), faute de crédit PixelLab.
