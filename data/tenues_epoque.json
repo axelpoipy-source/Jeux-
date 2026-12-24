@@ -1,0 +1,323 @@
+{
+  "note": "Une tenue par époque (critique du 24/12, remarque 1) : dès qu'un savoir d'entrée est maîtrisé, toute la tribu s'habille comme les gens de ce temps (scripts/tenues_epoque.gd). « epoques » : dans l'ordre, id (nom des feuilles, sprites/epoques/) et savoir qui l'ouvre ; avant le premier, les peaux et la tunique d'origine. « creatif » : l'époque choisie en mode créatif, où tout est maîtrisé. « coupes » : ce que l'on porte (data/ressources) et la coupe qui se voit. « voisins » : retard d'un village voisin sur le joueur, en jours de jeu, et une personne sur combien porte l'habit chaud en pays tempéré. « cles » : teintes réservées des feuilles (outils/assets_tenues_epoque.py), de la plus sombre à la plus claire. « teintures » : par choix de vêtement du joueur (data/apparence.json), les teintes qui les remplacent ; les autres habitants en tirent une chacun. Dessins : outils/assets_tenues_epoque.py. « habits » : un vêtement qui a son époque à lui se montre tel quel, même après ; « teinture » : sa couleur, celle de son dessin.",
+  "epoques": [
+    {
+      "id": "bronze",
+      "savoir": "bronze",
+      "nom": "Tunique de laine et de lin tissés, ceinture à disque de bronze"
+    },
+    {
+      "id": "fer",
+      "savoir": "fer",
+      "nom": "Laine à carreaux, braies et torque"
+    },
+    {
+      "id": "classique",
+      "savoir": "alphabet",
+      "nom": "Chiton et manteau drapé"
+    },
+    {
+      "id": "moyen_age",
+      "savoir": "charrue_lourde",
+      "nom": "Cotte, chausses et chaperon"
+    }
+  ],
+  "creatif": {
+    "prehistoire": "",
+    "antiquite": "classique",
+    "*": "moyen_age"
+  },
+  "coupes": {
+    "": "leger",
+    "vetement_leger": "leger",
+    "cape_fourrure": "chaud",
+    "vetement_chaud": "chaud",
+    "tunique_laine": "leger",
+    "tunique_carreaux": "leger",
+    "chiton": "leger",
+    "cotte": "leger",
+    "manteau_laine": "chaud",
+    "manteau_drape": "chaud",
+    "manteau_fourrure": "chaud"
+  },
+  "origines": {
+    "leger": "vetement_leger",
+    "chaud": "vetement_chaud"
+  },
+  "voisins": {
+    "delai_jours": [
+      0.6,
+      2.5
+    ],
+    "chaud_un_sur": 4
+  },
+  "cles": {
+    "etoffe": [
+      "4b4232",
+      "7d7261",
+      "a89c81",
+      "cbbfa0",
+      "e6dcc1",
+      "f3ecd9"
+    ],
+    "seconde": [
+      "1b2338",
+      "26304e",
+      "3f4f7b",
+      "6475a4",
+      "8d9cc0"
+    ]
+  },
+  "teintures": {
+    "cuir": {
+      "nom": "Lin écru et garance",
+      "etoffe": [
+        "4a3f30",
+        "7d7260",
+        "a89c80",
+        "cbbf9f",
+        "e6dcc0",
+        "f2ead6"
+      ],
+      "seconde": [
+        "3f1614",
+        "6e2420",
+        "9c3a2e",
+        "b5594a",
+        "cc8573"
+      ]
+    },
+    "fume": {
+      "nom": "Brou de noix et gaude",
+      "etoffe": [
+        "261918",
+        "3c2a22",
+        "553c2e",
+        "6e5140",
+        "8a6a54",
+        "a5866c"
+      ],
+      "seconde": [
+        "5a442a",
+        "8d6b2e",
+        "b08d3e",
+        "ccaa5a",
+        "e0c886"
+      ]
+    },
+    "ocre_rouge": {
+      "nom": "Garance et lin",
+      "etoffe": [
+        "3f1614",
+        "5e1f1b",
+        "83302a",
+        "9c3a2e",
+        "b5594a",
+        "cc8573"
+      ],
+      "seconde": [
+        "7d7260",
+        "a89c80",
+        "cbbf9f",
+        "e6dcc0",
+        "f2ead6"
+      ]
+    },
+    "ocre_jaune": {
+      "nom": "Gaude et brou de noix",
+      "etoffe": [
+        "5a442a",
+        "84652f",
+        "a68441",
+        "c4a052",
+        "dabb74",
+        "ead79f"
+      ],
+      "seconde": [
+        "261918",
+        "3c2a22",
+        "553c2e",
+        "6e5140",
+        "8a6a54"
+      ]
+    },
+    "gris": {
+      "nom": "Guède et lin",
+      "etoffe": [
+        "1b2338",
+        "26304d",
+        "3a4870",
+        "4f6190",
+        "6f82ae",
+        "95a5c8"
+      ],
+      "seconde": [
+        "7d7260",
+        "a89c80",
+        "cbbf9f",
+        "e6dcc0",
+        "f2ead6"
+      ]
+    },
+    "blanchi": {
+      "nom": "Lin blanchi et guède",
+      "etoffe": [
+        "6c6660",
+        "928a80",
+        "b8afa2",
+        "d8d1c4",
+        "ece6da",
+        "faf6ec"
+      ],
+      "seconde": [
+        "1b2338",
+        "26304d",
+        "3f4f7a",
+        "6475a3",
+        "8d9cc0"
+      ]
+    }
+  },
+  "habits": {
+    "tunique_laine": {
+      "epoque": "bronze",
+      "teinture": {
+        "etoffe": [
+          "261918",
+          "3c2a22",
+          "553c2e",
+          "6e5140",
+          "8a6a54",
+          "a5866c"
+        ],
+        "seconde": [
+          "6c6660",
+          "928a80",
+          "b8afa2",
+          "d8d1c4",
+          "ece6da"
+        ]
+      }
+    },
+    "manteau_laine": {
+      "epoque": "bronze",
+      "teinture": {
+        "etoffe": [
+          "261918",
+          "3c2a22",
+          "553c2e",
+          "6e5140",
+          "8a6a54",
+          "a5866c"
+        ],
+        "seconde": [
+          "6c6660",
+          "928a80",
+          "b8afa2",
+          "d8d1c4",
+          "ece6da"
+        ]
+      }
+    },
+    "tunique_carreaux": {
+      "epoque": "fer",
+      "teinture": {
+        "etoffe": [
+          "1d2a20",
+          "2c4030",
+          "3f5a42",
+          "587657",
+          "7a9472",
+          "a3b697"
+        ],
+        "seconde": [
+          "1b2338",
+          "26304d",
+          "3f4f7a",
+          "6475a3",
+          "8d9cc0"
+        ]
+      }
+    },
+    "chiton": {
+      "epoque": "classique",
+      "teinture": {
+        "etoffe": [
+          "6c6660",
+          "928a80",
+          "b8afa2",
+          "d8d1c4",
+          "ece6da",
+          "faf6ec"
+        ],
+        "seconde": [
+          "1b2338",
+          "26304d",
+          "3f4f7a",
+          "6475a3",
+          "8d9cc0"
+        ]
+      }
+    },
+    "manteau_drape": {
+      "epoque": "classique",
+      "teinture": {
+        "etoffe": [
+          "4a3f30",
+          "7d7260",
+          "a89c80",
+          "cbbf9f",
+          "e6dcc0",
+          "f2ead6"
+        ],
+        "seconde": [
+          "3f1614",
+          "6e2420",
+          "9c3a2e",
+          "b5594a",
+          "cc8573"
+        ]
+      }
+    },
+    "cotte": {
+      "epoque": "moyen_age",
+      "teinture": {
+        "etoffe": [
+          "1b2338",
+          "26304d",
+          "3a4870",
+          "4f6190",
+          "6f82ae",
+          "95a5c8"
+        ],
+        "seconde": [
+          "7d7260",
+          "a89c80",
+          "cbbf9f",
+          "e6dcc0",
+          "f2ead6"
+        ]
+      }
+    },
+    "manteau_fourrure": {
+      "epoque": "moyen_age",
+      "teinture": {
+        "etoffe": [
+          "1d2a20",
+          "2c4030",
+          "3f5a42",
+          "587657",
+          "7a9472",
+          "a3b697"
+        ],
+        "seconde": [
+          "3a3836",
+          "56534f",
+          "787470",
+          "9c968c",
+          "c0b9ac"
+        ]
+      }
+    }
+  }
+}

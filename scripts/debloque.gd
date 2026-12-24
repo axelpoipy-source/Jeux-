@@ -54,6 +54,9 @@ static func pour(id: String) -> Array:
 		if not c.is_empty():
 			_noter(res, vus, str(c["texte"]), {"icone": c["icone"]})
 	_cite(res, vus, id)
+	for a in Donnees.diplomatie.get("actions", []):            # ce qu'on pourra proposer aux voisins
+		if str(a.get("technologie", "")) == id:
+			_noter(res, vus, str(a["nom"]), {"icone": a["icone"]})
 	return res
 
 

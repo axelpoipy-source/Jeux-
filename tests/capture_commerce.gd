@@ -47,6 +47,7 @@ func _process(_delta: float) -> bool:
 			"pieces_argent": 6, "pieces_bronze": 20})
 	if _n == 30:
 		_h = _partie.monde.heros.position
+		if _args.size() > 3: _partie.hud._taille_barre(true)
 		_car = k.placer_objet("caravane_marchande_2", _libre(k, _h + Vector2(20, 60), 30.0))
 		t.etats["commerce_etain"]["etat"] = "maitrisee"
 		_partie.hud.ouvrir_echange(_car)
@@ -57,6 +58,10 @@ func _process(_delta: float) -> bool:
 		_partie.hud.ouvrir_echange(_car)
 	if _n == 90:
 		_photo("echange_monnaie.png")
+		_car.set_meta("marchandise", "cuivre")
+		_partie.hud.ouvrir_echange(_car)
+	if _n == 105:
+		_photo("echange_cuivre.png")
 		_partie.hud.ouvrir_ressource("pieces_argent")
 	if _n == 120:
 		_photo("page_pieces.png")

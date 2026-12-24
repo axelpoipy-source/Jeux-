@@ -48,5 +48,7 @@ static func recevoir(cite: Node2D, m: Dictionary) -> void:
 	if cite.get("perils") != null:
 		cite.perils._effets.clear()
 	cite.montrer_lots(m["lots"], m["partis"])
+	if cite.get("diplomatie") != null:
+		cite.diplomatie.change.emit()
 	if nait and cite.partie.hud:
 		cite.partie.hud.celebrer(cite.conf()["fondation"]["celebration"])

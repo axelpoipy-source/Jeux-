@@ -54,7 +54,7 @@ static func lire_nom(anim: String) -> Array:
 ## « cache ». Vide si la feuille du personnage n'a pas les attitudes.
 static func preparer(sprite: AnimatedSprite2D, feuille: String, mvt: String, vue: String) -> Array:
 	var m := reglages(mvt)
-	var poses: Dictionary = _oem().get("poses", {}).get(feuille, {})
+	var poses: Dictionary = _oem().get("poses", {}).get(TenuesEpoque.origine(feuille), {})
 	if m.is_empty() or poses.is_empty():
 		return []
 	var cadence := float(_oem()["reglages"].get("cadence", 20.0))

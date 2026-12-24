@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import figurants_pl as fp
 import palette_pl as pp
+import raccord_ciel
 
 BRUTS = os.path.join(pp.ICI, "bruts", "cinematique")
 SORTIE = os.path.join(pp.RACINE, "assets", "cinematique")
@@ -167,6 +168,9 @@ def huttes():
 def generer():
     for n in DECORS:
         ecrire(Image.open(os.path.join(BRUTS, n + ".png")), "pl_" + n)
+    for n, reglage in raccord_ciel.CIELS.items():      # une couture du ciel effacée (critique du 24/12)
+        f = os.path.join(SORTIE, "pl_%s.png" % n)
+        raccord_ciel.raccorder(Image.open(f), **reglage).save(f)
     huttes()
     figurants()
     attelage()

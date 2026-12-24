@@ -96,6 +96,29 @@
       "evenement": "lance_bronze_coulee"
     },
     {
+      "id": "batir_caserne",
+      "nom": "Bâtir une caserne",
+      "cout": {
+        "brique": 22,
+        "bois": 8,
+        "pierre": 4
+      },
+      "place_objet": "caserne",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 14
+      },
+      "requiert": {
+        "technologie": "armee",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "caserne_batie"
+    },
+    {
       "id": "tailler_balance",
       "nom": "Fabriquer une balance",
       "cout": {
@@ -1001,6 +1024,275 @@
         ]
       },
       "evenement": "livre_imprime"
+    },
+    {
+      "id": "tisser_tunique_laine",
+      "nom": "Tisser une tunique de laine",
+      "cout": {
+        "fibres": 4,
+        "peau": 1
+      },
+      "produit": {
+        "tunique_laine": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "bronze",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser",
+      "decouverte": {
+        "ressources": [
+          "peau",
+          "fibres"
+        ],
+        "message": "La laine des peaux se file comme les fibres : des habits à tisser au métier. C'est noté dans le livre."
+      }
+    },
+    {
+      "id": "feutrer_bonnet_laine",
+      "nom": "Feutrer un bonnet de laine",
+      "cout": {
+        "fibres": 2,
+        "peau": 1
+      },
+      "produit": {
+        "bonnet_laine": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "bronze",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser"
+    },
+    {
+      "id": "tisser_manteau_laine",
+      "nom": "Tisser un manteau de laine",
+      "cout": {
+        "fibres": 4,
+        "peau": 2,
+        "bronze": 1
+      },
+      "produit": {
+        "manteau_laine": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "bronze",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser"
+    },
+    {
+      "id": "coudre_chapka",
+      "nom": "Coudre une chapka",
+      "cout": {
+        "peau": 2,
+        "cuir": 1
+      },
+      "produit": {
+        "chapka": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "fer",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "tisser_tunique_carreaux",
+      "nom": "Tisser une tunique à carreaux et des braies",
+      "cout": {
+        "fibres": 6,
+        "peau": 1,
+        "cuir": 1
+      },
+      "produit": {
+        "tunique_carreaux": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "fer",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser"
+    },
+    {
+      "id": "feutrer_petase",
+      "nom": "Feutrer un pétase",
+      "cout": {
+        "fibres": 2,
+        "peau": 1,
+        "cordelette": 1
+      },
+      "produit": {
+        "petase": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "alphabet",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser"
+    },
+    {
+      "id": "tisser_chiton",
+      "nom": "Tisser un chiton",
+      "cout": {
+        "fibres": 8
+      },
+      "produit": {
+        "chiton": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "alphabet",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser"
+    },
+    {
+      "id": "tisser_manteau_drape",
+      "nom": "Tisser un manteau drapé",
+      "cout": {
+        "fibres": 6,
+        "peau": 1
+      },
+      "produit": {
+        "manteau_drape": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "alphabet",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser"
+    },
+    {
+      "id": "bouillir_gourde_cuir",
+      "nom": "Façonner une gourde de cuir bouilli",
+      "cout": {
+        "cuir": 2,
+        "colle": 1,
+        "cordelette": 1
+      },
+      "produit": {
+        "gourde_cuir": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "charrue_lourde",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "tisser_chaperon",
+      "nom": "Tisser un chaperon",
+      "cout": {
+        "fibres": 4,
+        "peau": 1,
+        "ocre": 1
+      },
+      "produit": {
+        "chaperon": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "charrue_lourde",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser"
+    },
+    {
+      "id": "tisser_cotte",
+      "nom": "Tisser une cotte",
+      "cout": {
+        "fibres": 8,
+        "peau": 1
+      },
+      "produit": {
+        "cotte": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "charrue_lourde",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser"
+    },
+    {
+      "id": "doubler_manteau",
+      "nom": "Doubler un manteau de fourrure",
+      "cout": {
+        "fibres": 6,
+        "peau": 3
+      },
+      "produit": {
+        "manteau_fourrure": 1
+      },
+      "duree": 7.0,
+      "requiert": {
+        "technologie": "charrue_lourde",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser"
+    },
+    {
+      "id": "tresser_hotte",
+      "nom": "Tresser une hotte",
+      "cout": {
+        "bois": 2,
+        "fibres": 6,
+        "cuir": 1
+      },
+      "produit": {
+        "hotte": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "charrue_lourde",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
     }
   ]
 }

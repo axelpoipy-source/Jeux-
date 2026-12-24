@@ -262,6 +262,76 @@
       ],
       "dessin": "ui/objets/coquillages.png",
       "dessin_sac": "ui/objets/sac/coquillages.png"
+    },
+    "bonnet_fourrure": {
+      "nom": "bonnet de fourrure",
+      "se_porte": "tete",
+      "vetement": {
+        "froid": 1
+      },
+      "description": "Peau à longs poils cousue en calotte et rabattue sur les oreilles.",
+      "au_sol": [
+        "props/atelier/bonnet_fourrure_0.png",
+        "props/atelier/bonnet_fourrure_1.png"
+      ],
+      "dessin": "ui/objets/bonnet_fourrure.png",
+      "dessin_sac": "ui/objets/sac/bonnet_fourrure.png",
+      "icone": "ui/ressources/bonnet_fourrure.png"
+    },
+    "chapeau_tresse": {
+      "nom": "chapeau tressé",
+      "se_porte": "tete",
+      "vetement": {
+        "chaleur": 1
+      },
+      "description": "Tiges sèches tressées en rond : de l'ombre partout où l'on va.",
+      "au_sol": [
+        "props/atelier/chapeau_tresse_0.png",
+        "props/atelier/chapeau_tresse_1.png"
+      ],
+      "dessin": "ui/objets/chapeau_tresse.png",
+      "dessin_sac": "ui/objets/sac/chapeau_tresse.png",
+      "icone": "ui/ressources/chapeau_tresse.png"
+    },
+    "gourde_peau": {
+      "nom": "gourde de peau",
+      "se_porte": "cou",
+      "gourde": {
+        "gorgees": 3,
+        "effet_besoins": {
+          "eau": 35
+        },
+        "allure": 1.15,
+        "allure_s": 60
+      },
+      "description": "Trois gorgées d'eau. Bois à une rivière : elle se remplit.",
+      "au_sol": [
+        "props/atelier/gourde_peau_0.png",
+        "props/atelier/gourde_peau_1.png"
+      ],
+      "dessin": "ui/objets/gourde_peau.png",
+      "dessin_sac": "ui/objets/sac/gourde_peau.png",
+      "icone": "ui/ressources/gourde_peau.png"
+    },
+    "gourde_terre": {
+      "nom": "gourde de terre cuite",
+      "se_porte": "cou",
+      "gourde": {
+        "gorgees": 5,
+        "effet_besoins": {
+          "eau": 35
+        },
+        "allure": 1.15,
+        "allure_s": 75
+      },
+      "description": "Cinq gorgées d'eau. Bois à une rivière : elle se remplit.",
+      "au_sol": [
+        "props/atelier/gourde_terre_0.png",
+        "props/atelier/gourde_terre_1.png"
+      ],
+      "dessin": "ui/objets/gourde_terre.png",
+      "dessin_sac": "ui/objets/sac/gourde_terre.png",
+      "icone": "ui/ressources/gourde_terre.png"
     }
   }
 }
