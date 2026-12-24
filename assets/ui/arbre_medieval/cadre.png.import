@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djbef0muopevq"
-path="res://.godot/imported/sac_chene.png-b6966353d2cede01aef94dde7211ff01.ctex"
+uid="uid://dj77ivpe08k0b"
+path="res://.godot/imported/cadre.png-d3d6e76de13a78b8415edc1d1e909ee3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/medieval/sac_chene.png"
-dest_files=["res://.godot/imported/sac_chene.png-b6966353d2cede01aef94dde7211ff01.ctex"]
+source_file="res://assets/ui/arbre_medieval/cadre.png"
+dest_files=["res://.godot/imported/cadre.png-d3d6e76de13a78b8415edc1d1e909ee3.ctex"]
 
 [params]
 

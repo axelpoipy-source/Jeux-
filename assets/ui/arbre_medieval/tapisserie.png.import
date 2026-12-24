@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://phmvf23lwt40"
-path="res://.godot/imported/bulle_chene.png-9641b3bea73b771249a9e447bbbd02c4.ctex"
+uid="uid://dkrqo40uoufry"
+path="res://.godot/imported/tapisserie.png-3067654b02c4697f913fac6c50557f7a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/medieval/bulle_chene.png"
-dest_files=["res://.godot/imported/bulle_chene.png-9641b3bea73b771249a9e447bbbd02c4.ctex"]
+source_file="res://assets/ui/arbre_medieval/tapisserie.png"
+dest_files=["res://.godot/imported/tapisserie.png-3067654b02c4697f913fac6c50557f7a.ctex"]
 
 [params]
 

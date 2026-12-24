@@ -1067,21 +1067,6 @@ def _roue_aubes(t, cx, cy, r, angle):
     t.peindre(AA.ellipse(t, cx, cy, 2, 2), "terre_1")
 
 
-def motif_rosace():
-    """Rosace de cathédrale : cercles de pierre, huit pétales de vitrail (azur, vermillon, or)."""
-    n = 96
-    t = AA.Toile(n, n, 1)
-    y, x = AA.coords(t)
-    r = np.hypot(x - 48, y - 48)
-    a = np.arctan2(y - 48, x - 48)
-    t.peindre((r < 44) & (r > 40), "terre_1")
-    petales = (r < 38) & (r > 12) & (np.cos(a * 8) > -.2)
-    t.peindre(petales & (np.cos(a * 4) > 0), "guede_2")
-    t.peindre(petales & (np.cos(a * 4) <= 0), "garance_2")
-    t.peindre((r < 38) & (r > 12) & (np.abs(np.cos(a * 8) + .2) < .12), "terre_1")
-    t.peindre((r < 11) & (r > 8), "terre_1")
-    t.peindre(r < 8, "bronze_4")
-    return t
 
 
 def habillage_medieval():
@@ -1089,7 +1074,6 @@ def habillage_medieval():
         img = Image.open(os.path.join(RACINE, "assets/ui/antiquite/%s.png" % src))
         table = ENLUMINURE if src == "medaillon_bronze" else MEDIEVAL
         AB.ecrire(repeindre(img, table), "ui/medieval/%s.png" % dst)
-    AB.ecrire(motif_rosace().image(), "ui/medieval/motif_rosace.png")
 
 
 def ic_papier(t):

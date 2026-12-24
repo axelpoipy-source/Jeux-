@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dft452k4dpmke"
-path="res://.godot/imported/cordon_chene.png-f5d472d45e26fd4b3f74615ec74ae5ff.ctex"
+uid="uid://bsepabru3sfnm"
+path="res://.godot/imported/masque.png-76f6d26f4d8e31119c682c08bd722c89.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/medieval/cordon_chene.png"
-dest_files=["res://.godot/imported/cordon_chene.png-f5d472d45e26fd4b3f74615ec74ae5ff.ctex"]
+source_file="res://assets/ui/arbre_medieval/masque.png"
+dest_files=["res://.godot/imported/masque.png-76f6d26f4d8e31119c682c08bd722c89.ctex"]
 
 [params]
 

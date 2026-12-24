@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://k5wrp2j372kc"
-path="res://.godot/imported/motif_rosace.png-eb3866eb888bbdc36b7f919621fef157.ctex"
+uid="uid://b1s8nm7tlnyj5"
+path="res://.godot/imported/lievre.png-b9c220b99e1f9466cbd8f1b3e9e29881.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/medieval/motif_rosace.png"
-dest_files=["res://.godot/imported/motif_rosace.png-eb3866eb888bbdc36b7f919621fef157.ctex"]
+source_file="res://assets/ui/arbre_medieval/lievre.png"
+dest_files=["res://.godot/imported/lievre.png-b9c220b99e1f9466cbd8f1b3e9e29881.ctex"]
 
 [params]
 

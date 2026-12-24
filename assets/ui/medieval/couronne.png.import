@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1iqq7rw58haq"
-path="res://.godot/imported/fenetre_chene.png-96fe30033492a1762f50606ff81b5410.ctex"
+uid="uid://vf4s3ju7ujor"
+path="res://.godot/imported/couronne.png-2dae5e2491c2f12c8314ed243d9d19eb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/medieval/fenetre_chene.png"
-dest_files=["res://.godot/imported/fenetre_chene.png-96fe30033492a1762f50606ff81b5410.ctex"]
+source_file="res://assets/ui/medieval/couronne.png"
+dest_files=["res://.godot/imported/couronne.png-2dae5e2491c2f12c8314ed243d9d19eb.ctex"]
 
 [params]
 
