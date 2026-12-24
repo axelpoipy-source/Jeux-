@@ -4,6 +4,7 @@ extends SceneTree
 ## et le personnage reste jouable. Ce test joue de vrais clics, doigts et touches.
 ## Usage : godot --headless --path . -s tests/test_cite.gd
 
+const Aide := preload("res://tests/aide_cite.gd")
 var _partie: Node
 var _ok := true
 var _etat: Node
@@ -82,9 +83,10 @@ func _jouer() -> void:
 	await images(3)
 	verifier(cite.existe(), "la cité naît quand le bronze est maîtrisé")
 	verifier(cite.population() == 20, "20 habitants au départ (%d)" % cite.population())
-	var maisons: Array = cite.lots().filter(func(l): return l["t"] == "maisons")
-	var champs: Array = cite.lots().filter(func(l): return l["t"] == "champs")
-	verifier(maisons.size() >= 3 and champs.size() >= 2, "un premier quartier et des champs sont tracés (%d, %d)" % [maisons.size(), champs.size()])
+	verifier(cite.lots().is_empty() and _etat.cite["quartiers"].is_empty(), "rien n'est tracé d'avance : la ville attend le doigt du joueur")
+	for q in [["maisons", Vector2(240, 140)], ["champs", Vector2(330, 140)]]:
+		var n: int = Aide.tracer(cite, q[0], Aide.site(cite, q[0], q[1], [130, 900]))
+		verifier(n >= 3, "une première rue de %s : %d places" % [q[0], n])
 	_verifier_places(cite)
 
 	# elle vit seule
@@ -131,15 +133,17 @@ func _jouer() -> void:
 		var t: Transform2D = _partie.monde.get_canvas_transform()
 		await images(40)               # la caméra finit de s'élever
 		t = _partie.monde.get_canvas_transform()
-		clic(t * (place - Vector2(100, 100)), true)
-		bouger(t * (place + Vector2(100, 100)))
+		clic(t * (place + Vector2(-110, 40)), true)
+		for i in range(1, 12):
+			bouger(t * (place + Vector2(-110 + 20 * i, 40 - 60 * sin(PI * i / 11.0))))
 		await images(2)
-		verifier(hud.vue_cite._parcelles.size() >= 4, "%s : le tracé montre ses parcelles (%d)" % [type, hud.vue_cite._parcelles.size()])
-		clic(t * (place + Vector2(100, 100)), false)
-		verifier(cite.lots().size() > n, "%s : le quartier est tracé (+%d)" % [type, cite.lots().size() - n])
+		verifier(hud.vue_cite._parcelles.size() >= 3, "%s : le tracé montre ses parcelles (%d)" % [type, hud.vue_cite._parcelles.size()])
+		clic(t * (place + Vector2(110, 40)), false)
+		verifier(cite.lots().size() > n, "%s : la rue en arc est tracée (+%d)" % [type, cite.lots().size() - n])
 	_verifier_places(cite)
 	_verifier_allure(cite)
-	_verifier_ilots(cite)
+	_verifier_rues_libres(cite)
+	_verifier_quartier_d_avant(cite)
 	hud.vue_cite.choisir("effacer")
 	var l: Dictionary = cite.lots()[-1]
 	var n0: int = cite.lots().size()
@@ -287,43 +291,58 @@ func _verifier_allure(cite: Node) -> void:
 	_partie.monde.regard = avant
 
 
-## Un grand quartier n'est pas une grille : coupures décalées, retraits, cours, une place, et des rues
-## où l'on va de toute porte à toute autre.
-func _verifier_ilots(cite: Node) -> void:
+## Une rue prend la forme que le joueur lui donne : droite, montante, en S ou en boucle. Les maisons la
+## bordent des deux côtés sans la couvrir ; deux traits ne donnent jamais la même ville.
+func _verifier_rues_libres(cite: Node) -> void:
 	var q: Dictionary = cite.quartier("maisons")
+	var formes := {
+		"droite": func(a: float): return Vector2(400.0 * a, 0),
+		"montante": func(a: float): return Vector2(20.0 * a, -400.0 * a),
+		"en biais": func(a: float): return Vector2(300.0 * a, 260.0 * a),
+		"en S": func(a: float): return Vector2(420.0 * a, 90.0 * sin(TAU * a)),
+		"en boucle": func(a: float): return Vector2.from_angle(TAU * a) * Vector2(150, 125)}
 	var cours := 0
-	var places := 0
-	for n in 12:
-		var r := Rect2(Vector2(n * 1000.0, 0), Vector2(480, 380))
-		var plan: Dictionary = cite._tracer_ilots(q, r)
-		var rangees := {}
-		for c in plan["parcelles"]:
-			cours += int(int(c["c"]) > 0)
-			rangees[c["a"]] = rangees.get(c["a"], []) + [c["p"].x]
-			var z: Rect2 = cite._parcelle(q, c["p"])
-			if not r.grow_side(SIDE_TOP, float(q["trace"]["courbe_u"])).grow(1.0).encloses(z) or plan["place"].intersects(z.grow(-1.0)):
-				verifier(false, "une parcelle déborde de son tracé ou sur la place (%s)" % c)
-		places += int(plan["place"].has_area())
-		var xs: Array = rangees.values()
-		if xs.size() < 3 or xs[0] == xs[1] and xs[1] == xs[2]:
-			verifier(false, "des rangées toutes pareilles (%s)" % [xs])
-		# le même tracé donne le même quartier ; l'étirer ne déplace pas ce qui était montré
-		var moins: Array = cite._tracer_ilots(q, Rect2(r.position, Vector2(480, 200)))["parcelles"]
-		verifier(range(moins.size()).filter(func(i): return i < xs[0].size() and moins[i]["p"] != plan["parcelles"][i]["p"]).is_empty(), "étirer le tracé ne le bouscule pas")
-	verifier(cours >= 6 and places == 12, "douze grands quartiers : %d cours, %d places" % [cours, places])
+	var vues := {}
+	for nom in formes:
+		# loin de tout : seul le trait compte ; le terrain, plus bas, avec un vrai quartier
+		var ou := _grand_terrain(cite, 420.0)
+		var brut := PackedVector2Array()
+		for i in 81:
+			brut.append(ou + formes[nom].call(i / 80.0) - formes[nom].call(0.5) * float(nom != "en boucle"))
+		var rue: PackedVector2Array = cite.adoucir(brut)
+		var plan: Dictionary = cite.decouper("maisons", rue, cite.obstacles(Rect2(ou, Vector2.ZERO).grow(600.0)))
+		var libres: Array = plan["parcelles"].filter(func(c): return c["ok"])
+		var faute := ""
+		for a in libres:
+			cours += int(a["c"] > 0)
+			var z: Rect2 = cite.boite(q, a["p"], false)
+			if Array(rue).any(func(p): return z.grow(6.0).has_point(p)) or z.intersects(plan["place"]):
+				faute = "une maison sur la rue ou la place"
+			for b in libres:
+				if a != b and cite.boite(q, a["p"]).grow(-0.5).intersects(cite.boite(q, b["p"])):
+					faute = "deux maisons l'une sur l'autre"
+		verifier(faute == "" and libres.size() >= 7, "rue %s : %d maisons %s" % [nom, libres.size(), faute])
+		verifier(plan["place"].has_area() == (nom == "en boucle"), "rue %s : place au milieu ? %s" % [nom, plan["place"].has_area()])
+		vues[str(libres.map(func(c): return c["p"] - ou))] = true
+		if nom == "en boucle":
+			_verifier_place(cite, rue)
+		else:                              # allonger le trait ne déplace pas ce qui était montré
+			var court: Array = cite.decouper("maisons", rue.slice(0, rue.size() - 4), cite.obstacles(Rect2(ou, Vector2.ZERO).grow(600.0)))["parcelles"]
+			verifier(court[0]["p"] == libres[0]["p"], "rue %s : l'allonger ne bouscule pas le début" % nom)
+	verifier(vues.size() == formes.size() and cours >= 3, "chaque trait donne une autre ville (%d cours)" % cours)
+	# le terrain décide : pas de maison dans l'eau, même si la rue la longe
+	var rive := _bord_de_l_eau(cite)
+	if rive != Vector2.INF:
+		var p: Array = cite.decouper("maisons", cite.adoucir(PackedVector2Array([rive - Vector2(150, 0), rive + Vector2(150, 0)])), [])["parcelles"]
+		verifier(p.all(func(c): return not c["ok"] or _partie.monde.eau_a(c["p"]) == 0), "au bord de l'eau, on ne bâtit qu'au sec (%d)" % p.size())
+	# d'un simple toucher : une seule maison
+	verifier(cite.decouper("maisons", PackedVector2Array([Vector2(9, 9)]), [])["parcelles"].size() == 1, "un simple toucher : une seule maison")
 
-	# un vrai quartier avec sa place, bâti d'un coup
-	var ou := Rect2()
-	var c0: Vector2 = cite.centre()
-	for d in range(300, 1500, 60):
-		for i in 16:
-			var z := Rect2(c0 + Vector2.from_angle(TAU * i / 16.0) * d - Vector2(200, 160), Vector2(400, 320))
-			var gene: Array = cite.obstacles(z)
-			if not ou.has_area() and cite.decouper("maisons", z, gene).all(func(a): return a["ok"]) and cite._parcelle_libre(cite._tracer_ilots(q, z)["place"], gene):
-				ou = z
-	verifier(ou.has_area(), "un terrain pour un grand quartier")
+
+## Une rue en boucle, bâtie d'un coup : sa place est dressée, et on va de toute porte à toute autre.
+func _verifier_place(cite: Node, trait_: PackedVector2Array) -> void:
 	var avant: Array = _etat.cite["lots"].duplicate()
-	cite.tracer("maisons", ou)
+	cite.tracer("maisons", trait_)
 	var k: int = int(_etat.cite["quartiers"][-1]["k"])
 	var siens: Array = cite.lots().filter(func(l): return int(l["q"]) == k)
 	for l in siens:
@@ -334,21 +353,66 @@ func _verifier_ilots(cite: Node) -> void:
 	cite._refaire_rues()
 	var place: Rect2 = cite.place_de(_etat.cite["quartiers"][-1])
 	verifier(place.has_area() and cite._places[k].size() == 3 and cite.reserve(place.get_center()), "la place est dressée et réservée")
-	verifier(cite.decouper("maisons", place, cite.obstacles(place)).all(func(a): return not a["ok"]), "on ne bâtit pas sur la place")
+	verifier(not cite.decouper("maisons", PackedVector2Array([place.get_center()]), cite.obstacles(place))["parcelles"][0]["ok"], "on ne bâtit pas sur la place")
+	verifier(cite.dans_un_quartier(trait_[3]) and cite.dans_un_quartier(place.get_center()), "la rue et la place sont à la cité")
 	_verifier_places(cite)
 	var rue: Node2D = cite.rue_de(k)
 	var murs := 0
 	for a in siens:
 		for b in siens:
-			var pts: PackedVector2Array = rue.trajet(cite._pos(a) + Vector2(0, 4), cite._pos(b) + Vector2(0, 4))
+			var pts: PackedVector2Array = rue.trajet(Vector2(a["s"][0], a["s"][1]), Vector2(b["s"][0], b["s"][1]))
 			for i in pts.size() - 1:
-				for j in 9:
-					murs += int(siens.any(func(l): return cite._solide(l).grow(-2.0).has_point(pts[i].lerp(pts[i + 1], j / 8.0))))
+				for j in 5:
+					murs += int(siens.any(func(l): return cite._solide(l).grow(-2.0).has_point(pts[i].lerp(pts[i + 1], j / 4.0))))
 	verifier(murs == 0, "aucun trajet ne traverse une maison (%d)" % murs)
 	for l in siens:
 		cite.retirer(l)
 	verifier(not cite._places.has(k) and not cite.reserve(place.get_center()), "le quartier retiré, sa place disparaît")
 	_etat.cite["lots"] = avant
+
+
+## Une partie d'avant garde son quartier en rangées, tel quel.
+func _verifier_quartier_d_avant(cite: Node) -> void:
+	var o := _grand_terrain(cite, 260.0)
+	var siens := []
+	for i in 6:
+		siens.append({"k": 80000 + i, "q": 79999, "t": "maisons", "x": o.x + 37 + 74 * (i % 3), "y": o.y + 62 + 80 * (i / 3), "r": "batir_maison_briques", "v": "", "n": 0, "f": false})
+	_etat.cite["quartiers"].append({"k": 79999, "t": "maisons", "x": o.x, "y": o.y, "w": 240.0, "h": 160.0, "pas": 74})
+	_etat.cite["lots"].append_array(siens)
+	for l in siens:
+		cite._raser(cite.zone_de(l))
+		cite._indexer(l)
+		cite._dessiner(l)
+	cite._refaire_rues()
+	_verifier_places(cite)
+	var rue: Node2D = cite.rue_de(79999)
+	verifier(rue.allees.size() == 2 and not rue.ruelles.is_empty() and rue.trajet(cite._pos(siens[0]), cite._pos(siens[5])).size() >= 3, "un quartier d'avant garde ses rangées et ses ruelles")
+	for l in siens:
+		cite.retirer(l)
+
+
+## Le milieu d'un terrain nu et sec, loin de la cité.
+func _grand_terrain(cite: Node, r: float) -> Vector2:
+	for d in range(500, 6000, 150):
+		for i in 24:
+			var c: Vector2 = (cite.centre() + Vector2.from_angle(TAU * i / 24.0) * d).round()
+			var sec := true
+			for x in range(-4, 5):
+				for y in range(-4, 5):
+					if sec:
+						sec = _partie.monde.eau_a(c + Vector2(x, y) * r * 0.2) == 0
+			if sec and cite.obstacles(Rect2(c, Vector2.ZERO).grow(r * 0.8)).filter(func(z): return z.get_center().distance_to(c) < r).is_empty():
+				return c
+	return cite.centre()
+
+
+func _bord_de_l_eau(cite: Node) -> Vector2:
+	for d in range(100, 3000, 40):
+		for i in 24:
+			var c: Vector2 = cite.centre() + Vector2.from_angle(TAU * i / 24.0) * d
+			if _partie.monde.eau_a(c) != 0:
+				return c
+	return Vector2.INF
 
 
 func _verifier_places(cite: Node) -> void:
@@ -368,7 +432,7 @@ func _terrain_libre(cite: Node, type: String) -> Vector2:
 		for i in 16:
 			var p := c + Vector2.from_angle(TAU * i / 16.0) * d
 			var z := Rect2(p - Vector2(100, 100), Vector2(200, 200))
-			var parcelles: Array = cite.decouper(type, z, cite.obstacles(z))
+			var parcelles: Array = cite.decouper(type, Aide.rues_dans(cite, type, z)[0], cite.obstacles(z))["parcelles"]
 			if parcelles.size() > 3 and parcelles.all(func(a): return a["ok"]):
 				return p
 	return c

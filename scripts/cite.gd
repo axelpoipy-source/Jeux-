@@ -626,10 +626,19 @@ func rayon() -> float:
 ## Parcelle d'un lot : le bâtiment, sa cour s'il en a une et sa part de rue, devant.
 func zone_de(l: Dictionary) -> Rect2:
 	var q := quartier(l["t"])
-	var z := _parcelle(q, _pos(l))
+	if not l.has("s"):
+		return _parcelle(q, _pos(l))
+	var z := boite(q, _pos(l))
 	return z.merge(_cour(q, _pos(l))) if int(l.get("c", 0)) > 0 else z
 
 
+## Le terrain d'un bâtiment le long d'une rue dessinée ; seuil : avec le devant de sa porte.
+static func boite(q: Dictionary, p: Vector2, seuil := true) -> Rect2:
+	var b: Array = q["boite_u"]
+	return Rect2(p.x - float(b[0]) / 2.0, p.y - float(b[1]) + 2.0, float(b[0]), float(b[1]) + (float(b[2]) if seuil else 0.0))
+
+
+## Parcelle d'un quartier d'avant le 24/12, tracé en rangées.
 static func _parcelle(q: Dictionary, p: Vector2) -> Rect2:
 	var t := Vector2(float(q["pas_u"][0]), float(q["pas_u"][1]))
 	return Rect2(p.x - t.x / 2.0, p.y - t.y + float(q["allee_u"]), t.x, t.y)
@@ -665,6 +674,10 @@ func obstacles(region: Rect2) -> Array:
 	for q in Etat.cite.get("quartiers", []):
 		if place_de(q).has_area():
 			res.append(place_de(q))
+		var demi := _demi_rue(q["t"])
+		for p in trait_de(q):              # on ne bâtit pas sur une rue
+			if g.has_point(p):
+				res.append(Rect2(p, Vector2.ZERO).grow(demi))
 	return res
 
 
@@ -674,98 +687,165 @@ static func place_de(q: Dictionary) -> Rect2:
 	return Rect2(float(p[0]), float(p[1]), float(p[2]), float(p[3])) if p.size() == 4 else Rect2()
 
 
-## Les parcelles que donnerait ce tracé : [{"p": pied du bâtiment, "a": rue devant lui, "c": sa cour
-## (numéro du dessin, 0 : aucune), "ok": libre}].
-func decouper(type: String, r: Rect2, gene: Array) -> Array:
-	var q := quartier(type)
-	var res: Array = _tracer_ilots(q, r)["parcelles"]
-	for c in res:
-		c["ok"] = _parcelle_libre(_parcelle(q, c["p"]), gene)
-		if int(c["c"]) > 0 and not (c["ok"] and _parcelle_libre(_cour(q, c["p"]), gene)):
-			c["c"] = 0
+## La rue dessinée d'un quartier, de point en point ; vide s'il date d'avant.
+static func trait_de(q: Dictionary) -> PackedVector2Array:
+	var res := PackedVector2Array()
+	var pts: Array = q.get("pts", [])
+	for i in range(0, pts.size() - 1, 2):
+		res.append(Vector2(float(pts[i]), float(pts[i + 1])))
 	return res
 
 
-## Une ville ne se bâtit pas au cordeau (data/cite.json « trace ») : des îlots de maisons accolées,
-## coupés par une ruelle, une cour ou la place ; des rangées inégales, des maisons en retrait. Tout vient
-## de la graine et du coin du tracé : le dessin ne bouge pas pendant que le joueur l'étire.
-## {"parcelles": [{"p", "a", "c"}], "place": Rect2, vide s'il n'y en a pas, "courbe": voir onde}.
-func _tracer_ilots(q: Dictionary, r: Rect2) -> Dictionary:
-	var regle: Dictionary = q["trace"]
-	var t := Vector2(float(q["pas_u"][0]), float(q["pas_u"][1]))
-	var ruelle := float(conf()["rues"]["ruelle_u"])
-	var cours: Dictionary = regle.get("cours", {})
-	var pl: Dictionary = regle.get("place", {})
-	var rng := RandomNumberGenerator.new()
-	var graine := hash([Etat.graine, "ilots", q["id"], r.position])
+func _demi_rue(type: String) -> float:
+	return float(conf()["rues"]["demi_u" if quartier(type)["rue"] else "sentier_u"])
+
+
+## Le trait du doigt, adouci, en points réguliers ; coupé s'il est trop long.
+func adoucir(brut: PackedVector2Array) -> PackedVector2Array:
+	var pas := float(conf()["rues"]["trait_pas_u"])
+	var pts := _points_reguliers(brut, pas, float(conf()["rues"]["trait_max_u"]))
+	for tour in 2:
+		var doux := pts.duplicate()
+		for i in range(1, pts.size() - 1):
+			doux[i] = (pts[i - 1] + pts[i] * 2.0 + pts[i + 1]) / 4.0
+		pts = doux
+	for i in pts.size():
+		pts[i] = pts[i].round()
+	return pts
+
+
+static func _points_reguliers(brut: PackedVector2Array, pas: float, long: float) -> PackedVector2Array:
+	var res := PackedVector2Array()
+	if brut.is_empty():
+		return res
+	res.append(brut[0])
+	var reste := pas
+	for i in range(1, brut.size()):
+		var a := brut[i - 1]
+		var d := a.distance_to(brut[i])
+		while d >= reste and res.size() * pas < long:
+			a = a.move_toward(brut[i], reste)
+			d -= reste
+			reste = pas
+			res.append(a)
+		reste -= d
+	return res
+
+
+## Ce que donnerait cette rue (points de « adoucir ») : {"parcelles": [{"p": pied du bâtiment, "s": point de
+## la rue devant lui, "c": sa cour (numéro du dessin, 0 : aucune), "ok": libre}], "place": Rect2 ou vide}.
+## Les bâtiments cherchent leur place de proche en proche, d'un côté puis de l'autre : le trait du joueur
+## et le terrain décident, la graine ne fait que varier. Un simple toucher : un seul bâtiment, à cet endroit.
+func decouper(type: String, rue: PackedVector2Array, gene: Array) -> Dictionary:
+	var q := quartier(type)
+	if rue.is_empty():
+		return {"parcelles": [], "place": Rect2()}
+	if rue.size() < 3:
+		var p := (rue[0] + Vector2(0, float(q["boite_u"][1]) * 0.5)).round()
+		return {"parcelles": [{"p": p, "s": p + Vector2(0, float(q["boite_u"][2])), "c": 0, "ok": _parcelle_libre(boite(q, p), gene)}], "place": Rect2()}
+	var vue := Rect2(rue[0], Vector2.ZERO)
+	for p in rue:
+		vue = vue.expand(p)
+	vue = vue.grow(160.0)
+	var pris := gene.filter(func(g): return g.intersects(vue))
+	var place := _place_au_milieu(q, rue, pris)
+	if place.has_area():
+		pris.append(place)
 	var res := []
-	var place := Rect2()
-	var bas := t.y                       # bord bas de la rangée
-	var rang := 0
-	var large: bool = r.size.x >= t.x * 3.5
-	# toutes les rues du quartier ondulent ensemble : les rangées ne se touchent pas pour autant
-	var courbe := []
-	var pente := 0.0
-	if r.size.x >= t.x * 2.0 and regle.has("courbe_u"):
-		rng.seed = graine
-		var long := rng.randf_range(float(regle["courbe_long_u"][0]), float(regle["courbe_long_u"][1]))
-		courbe = [float(regle["courbe_u"]), roundf(long), roundf(r.position.x + rng.randf() * long)]
-		pente = PI * float(regle["courbe_u"]) / long * t.x
-	while bas <= r.size.y + 1.0:
-		rng.seed = hash([graine, rang])
-		var respire := roundf(rng.randf_range(float(regle["respire_u"][0]), float(regle["respire_u"][1])))
-		var x := roundf(rng.randf() * float(regle.get("decale_u", 0.0))) if large else 0.0
-		# la première coupure tombe n'importe où : les ruelles ne s'alignent pas d'une rangée à l'autre
-		var reste := rng.randi_range(1, int(regle["ilot"][1]))
-		var part := float(regle.get("retrait_ilot", 0.0))
-		var cour_avant := false              # après une cour, une ruelle : chaque rangée se traverse
-		var ilot := rng.randf()              # de combien l'îlot recule de la rue
-		var a_place := false
-		if rang == 1 and not pl.is_empty() and r.size.x >= float(pl["largeur_min_u"]) \
-				and r.size.y >= (t.y + float(regle["respire_u"][1])) * int(pl["rangees_min"]):
-			a_place = true
-		while x + t.x <= r.size.x + 1.0:
-			var recul := roundf((ilot * part + rng.randf() * (1.0 - part)) * maxf(0.0, respire - pente))
-			var devant := r.position.y + bas - float(q["allee_u"])
-			var milieu_x := r.position.x + x + t.x / 2.0
-			var c := {"p": Vector2(milieu_x, devant + onde(courbe, milieu_x) - (recul if rang > 0 else 0.0)).round(),
-				"a": roundf(devant + float(q["allee_u"]) * 0.5), "c": 0}
-			res.append(c)
-			x += t.x
-			reste -= 1
-			if reste > 0:
-				continue
+	for cote in ([-1.0, 1.0] if rue.size() * float(conf()["rues"]["trait_pas_u"]) > float(q["boite_u"][0]) * 1.4 else [-1.0]):
+		_border(q, rue, cote, pris, res)
+	if res.is_empty():
+		var p := _a_cote(q, rue, rue.size() / 2, -1.0, 0.0)
+		res.append({"p": p, "s": rue[rue.size() / 2], "c": 0, "ok": false})
+	return {"parcelles": res, "place": place}
+
+
+## Le pied d'un bâtiment posé contre la rue, au point i, de ce côté.
+func _a_cote(q: Dictionary, rue: PackedVector2Array, i: int, cote: float, recul: float) -> Vector2:
+	var n := _sens(rue, i).orthogonal() * cote
+	if absf(n.x) < 0.02:
+		n.x = 0.0
+	var b: Array = q["boite_u"]
+	var demi := Vector2(float(b[0]), float(b[1])) / 2.0
+	var c := rue[i] + n * (_demi_rue(q["id"]) + recul + absf(n.x) * demi.x + absf(n.y) * demi.y)
+	return (c + Vector2(0, demi.y - 2.0)).round()
+
+
+static func _sens(rue: PackedVector2Array, i: int) -> Vector2:
+	var d := rue[mini(i + 2, rue.size() - 1)] - rue[maxi(i - 2, 0)]
+	d = d.normalized() if d != Vector2.ZERO else Vector2.RIGHT
+	return d if d.x > 0.0 or d.x == 0.0 and d.y > 0.0 else -d       # le même côté, quel que soit le sens du doigt
+
+
+## Les bâtiments d'un côté de la rue, dans l'ordre ; pris s'allonge à mesure.
+func _border(q: Dictionary, rue: PackedVector2Array, cote: float, pris: Array, res: Array) -> void:
+	var regle: Dictionary = q["trace"]
+	var cours: Dictionary = regle.get("cours", {})
+	var pas := float(conf()["rues"]["trait_pas_u"])
+	var demi := _demi_rue(q["id"])
+	var b: Array = q["boite_u"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([Etat.graine, "rue", q["id"], rue[0], cote])
+	var commun := float(regle.get("retrait_ilot", 0.0))
+	var ilot := rng.randf()
+	var reste := rng.randi_range(1, int(regle["ilot"][1]))
+	var recul := 0.0
+	var tirage := rng.randf()
+	var dessin := rng.randi()
+	var i := 0
+	while i < rue.size():
+		recul = roundf((ilot * commun + tirage * (1.0 - commun)) * float(regle["retrait_u"]))
+		var p := _a_cote(q, rue, i, cote, recul)
+		if not _tient(boite(q, p), boite(q, p, false), rue, demi, pris):
+			i += 1
+			continue
+		var l := {"p": p, "s": rue[i], "c": 0, "ok": true}
+		res.append(l)
+		pris.append(boite(q, p))
+		reste -= 1
+		var ecart := 0.0
+		if reste <= 0:
+			ecart = float(conf()["rues"]["ruelle_u"])
+			if not cours.is_empty() and tirage < float(cours["part"]):
+				var z := _cour(q, p)
+				if _tient(z, Rect2(z.position, z.size - Vector2(0, float(b[2]))), rue, demi, pris):
+					l["c"] = 1 + posmod(dessin, cours["dessins"].size())
+					pris.append(z)
+					ecart = 0.0
 			ilot = rng.randf()
 			reste = rng.randi_range(int(regle["ilot"][0]), int(regle["ilot"][1]))
-			var tirage := rng.randf()
-			var dessin := rng.randi_range(1, maxi(1, cours.get("dessins", []).size()))
-			if a_place:
-				a_place = false
-				if x + float(pl["large_u"]) <= r.size.x + 1.0:
-					var haut := bas - t.y + onde(courbe, r.position.x + x + float(pl["large_u"]) * 0.5)
-					place = Rect2((r.position + Vector2(x, haut)).round(), Vector2(float(pl["large_u"]), t.y))
-					x += float(pl["large_u"])
-			elif not cour_avant and tirage < float(cours.get("part", 0.0)) and x + float(cours["large_u"]) <= r.size.x + 1.0:
-				c["c"] = dessin
-				x += float(cours["large_u"])
-				cour_avant = true
-			else:
-				x += ruelle
-				cour_avant = false
-		rang += 1
-		rng.seed = hash([graine, rang])
-		bas += t.y + roundf(rng.randf_range(float(regle["respire_u"][0]), float(regle["respire_u"][1])))
-	return {"parcelles": res, "place": place, "courbe": courbe}
+		tirage = rng.randf()
+		dessin = rng.randi()
+		var t := _sens(rue, i).abs()
+		i += maxi(1, int((minf(float(b[0]) / maxf(t.x, 0.01), (float(b[1]) + float(b[2])) / maxf(t.y, 0.01)) * 0.8 + ecart) / pas))
 
 
-## De combien une rue monte en x (jamais ne descend) : [hauteur, longueur, départ], vide si elle est droite.
-static func onde(courbe: Array, x: float) -> float:
-	return -float(courbe[0]) * (0.5 + 0.5 * sin(TAU * (x - float(courbe[2])) / float(courbe[1]))) if courbe.size() == 3 else 0.0
+## Ce terrain est-il libre, et hors de la rue ?
+func _tient(z: Rect2, murs: Rect2, rue: PackedVector2Array, demi: float, pris: Array) -> bool:
+	var large := murs.grow(demi - 1.0)
+	for p in rue:
+		if large.has_point(p):
+			return false
+	return _parcelle_libre(z, pris)
+
+
+## Une rue qui revient à son départ garde une place en son milieu, si elle y tient.
+func _place_au_milieu(q: Dictionary, rue: PackedVector2Array, pris: Array) -> Rect2:
+	var pl: Dictionary = q["trace"].get("place", {})
+	var pas := float(conf()["rues"]["trait_pas_u"])
+	if pl.is_empty() or rue.size() * pas < float(pl["boucle_min_u"]) or rue[0].distance_to(rue[-1]) > pas * 4.0:
+		return Rect2()
+	var c := Vector2.ZERO
+	for p in rue:
+		c += p / rue.size()
+	var t := Vector2(float(pl["taille_u"][0]), float(pl["taille_u"][1]))
+	var z := Rect2((c - t / 2.0).round(), t)
+	return z if _tient(z, z, rue, _demi_rue(q["id"]), pris) else Rect2()
 
 
 ## La cour murée à droite d'une maison.
 func _cour(q: Dictionary, p: Vector2) -> Rect2:
-	var z := _parcelle(q, p)
+	var z := boite(q, p)
 	return Rect2(z.end.x, z.position.y, float(q["trace"]["cours"]["large_u"]), z.size.y)
 
 
@@ -781,37 +861,39 @@ func _parcelle_libre(z: Rect2, gene: Array) -> bool:
 	return carte.au_grand_air(z.get_center()) and (carte.vivant == null or not carte.vivant.reserve(z.get_center()))
 
 
-## Trace un quartier : chaque parcelle libre devient un lot, que les habitants bâtiront seuls.
+## Dessine une rue : chaque terrain libre qui la borde devient un lot, que les habitants bâtiront seuls.
 ## Renvoie le nombre de lots ajoutés.
-func tracer(type: String, r: Rect2) -> int:
-	if not existe() or quartier(type).is_empty():
+func tracer(type: String, rue: PackedVector2Array) -> int:
+	if not existe() or quartier(type).is_empty() or rue.is_empty():
 		return 0
-	var gene := obstacles(r)
-	var libres := decouper(type, r, gene).filter(func(c): return c["ok"])
+	var plan := decouper(type, rue, obstacles(_cadre_de(rue)))
+	var libres: Array = plan["parcelles"].filter(func(c): return c["ok"])
 	var reste := int(conf()["lots_max"]) - lots().size()
 	libres = libres.slice(0, maxi(0, reste))
 	if libres.is_empty():
 		return 0
 	if Etat.invite:
-		Etat.pour_hote.emit("tracer", [type, r], false)
+		Etat.pour_hote.emit("tracer", [type, rue], false)
 		return libres.size()
 	var c: Dictionary = Etat.cite
 	var numero := int(c["prochain"])
 	c["prochain"] = numero + 1
-	c["quartiers"].append({"k": numero, "t": type, "x": r.position.x, "y": r.position.y, "w": r.size.x, "h": r.size.y,
-		"pas": quartier(type)["pas_u"][0]})
-	var plan := _tracer_ilots(quartier(type), r)
+	if rue.size() < 3:                   # un seul bâtiment : un bout de rue devant sa porte
+		var s: Vector2 = libres[0]["s"]
+		rue = PackedVector2Array([s - Vector2(24, 0), s - Vector2(12, 0), s, s + Vector2(12, 0), s + Vector2(24, 0)])
+	var pts := []
+	for p in rue:
+		pts.append_array([p.x, p.y])
+	var cadre := _cadre_de(rue)
+	c["quartiers"].append({"k": numero, "t": type, "x": cadre.position.x, "y": cadre.position.y, "w": cadre.size.x, "h": cadre.size.y, "pts": pts})
 	var place: Rect2 = plan["place"]
-	c["quartiers"][-1]["courbe"] = plan["courbe"]
-	if place.has_area() and _parcelle_libre(place, gene):
+	if place.has_area():
 		c["quartiers"][-1]["place"] = [place.position.x, place.position.y, place.size.x, place.size.y]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Etat.graine, "quartier", numero])
-	var e := float(quartier(type)["ecart_hasard_u"])
 	for l in libres:
-		var p: Vector2 = l["p"]
-		c["lots"].append({"k": int(c["prochain"]), "q": numero, "t": type, "x": roundf(p.x + rng.randf_range(-e, e)), "y": p.y,
-			"r": "", "v": "", "n": 0, "f": rng.randf() < 0.5, "a": l["a"], "c": l["c"]})
+		c["lots"].append({"k": int(c["prochain"]), "q": numero, "t": type, "x": l["p"].x, "y": l["p"].y,
+			"r": "", "v": "", "n": 0, "f": rng.randf() < 0.5, "s": [l["s"].x, l["s"].y], "c": l["c"]})
 		c["prochain"] = int(c["prochain"]) + 1
 		_dessiner(c["lots"][-1])
 	Etat.essayer("signal:quartier_" + type)
@@ -819,9 +901,16 @@ func tracer(type: String, r: Rect2) -> int:
 	return libres.size()
 
 
+static func _cadre_de(rue: PackedVector2Array) -> Rect2:
+	var r := Rect2(rue[0], Vector2.ZERO)
+	for p in rue:
+		r = r.expand(p)
+	return r
+
+
 ## Pourquoi cette parcelle est refusée, en une phrase (data/cite.json « vue.refus »).
 func refus_parcelle(type: String, p: Vector2) -> String:
-	var z := _parcelle(quartier(type), p)
+	var z := boite(quartier(type), p)
 	var dit := "gene"
 	if lots().any(func(l): return zone_de(l).grow(-1.0).intersects(z)):
 		dit = "pris"
@@ -923,35 +1012,10 @@ func fonder() -> void:
 	var feu: Vector2 = partie.feu_tribu().position
 	Etat.cite = {"population": float(f["habitants"]), "vivres": float(f["habitants"]) * float(f["jours_vivres"]),
 		"stock": f["stock"].duplicate(), "fixes": {}, "quartiers": [], "lots": [], "prochain": 1, "x": feu.x, "y": feu.y}
-	for q in f["quartiers"]:
-		var r := _site(q["type"], Vector2(float(q["taille_u"][0]), float(q["taille_u"][1])), f["distance_u"])
-		if r.has_area():
-			tracer(q["type"], r)
 	if partie.hud:
 		partie.hud.celebrer(f["celebration"])
 	Etat.essayer("signal:cite_fondee")
 	fondee.emit()
-
-
-## Le terrain le plus proche du feu où tient le plus de parcelles.
-func _site(type: String, taille: Vector2, d: Array) -> Rect2:
-	var c := centre()
-	var gene := obstacles(Rect2(c, Vector2.ZERO).grow(float(d[1]) + taille.length()))
-	var decalage := float(hash([Etat.graine, "site", type]) % 360) / 360.0 * TAU
-	var mieux := Rect2()
-	var note := 0.0
-	var r := float(d[0])
-	while r <= float(d[1]):
-		for i in 16:
-			var z := Rect2((c + Vector2.from_angle(decalage + TAU * i / 16.0) * r * Vector2(1.0, 0.85) - taille / 2.0).round(), taille)
-			var lots_ici := decouper(type, z, gene)
-			var libres := lots_ici.filter(func(l): return l["ok"]).size()
-			var n := float(libres) / maxf(1.0, lots_ici.size()) - r * 0.0004
-			if libres > 0 and n > note:
-				note = n
-				mieux = z
-		r += 45.0
-	return mieux
 
 
 # ------------------------------------------------------------------ dessin
@@ -1010,7 +1074,7 @@ func _dessiner(l: Dictionary) -> void:
 		s = Sprite2D.new()
 		s.centered = false
 		s.position = _pos(l)
-		if not l.has("a") and quartier(l["t"])["rue"]:      # quartier d'avant le 24/12 : un léger retrait, à l'œil
+		if not l.has("s") and quartier(l["t"])["rue"]:      # quartier d'avant le 24/12 : un léger retrait, à l'œil
 			s.position.y -= hash([Etat.graine, "retrait", k]) % 6
 		s.flip_h = l["f"]
 		if carte.cycle:
@@ -1176,7 +1240,11 @@ func reserve(p: Vector2) -> bool:
 ## Ce point est-il dans un quartier tracé, bâti ou non ?
 func dans_un_quartier(p: Vector2) -> bool:
 	for q in Etat.cite.get("quartiers", []):
-		if Rect2(float(q["x"]), float(q["y"]), float(q["w"]), float(q["h"])).has_point(p):
+		if q.has("pts"):                 # une rue dessinée : ses terrains, et elle-même
+			if lots().any(func(l): return int(l["q"]) == int(q["k"]) and zone_de(l).has_point(p)) or place_de(q).has_point(p) \
+					or Array(trait_de(q)).any(func(a): return a.distance_to(p) < 14.0):
+				return true
+		elif Rect2(float(q["x"]), float(q["y"]), float(q["w"]), float(q["h"])).has_point(p):
 			return true
 	return false
 

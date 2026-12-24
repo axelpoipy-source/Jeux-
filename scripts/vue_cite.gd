@@ -19,11 +19,12 @@ var _ouverte_s := 0.0
 var _decalage := 0.0                   # pixels : du milieu de l'écran au milieu de ce qui reste libre
 var _tenu := false
 var _appui := Vector2.INF              # écran : où le pointeur s'est posé, tant qu'il n'a pas glissé
-var _depuis := Vector2.ZERO            # monde : où le tracé a commencé
+var _brut := PackedVector2Array()      # monde : par où le doigt est passé
+var _rue := PackedVector2Array()       # monde : la rue qu'il dessine, adoucie
+var _place := Rect2()                  # la place que garderait une rue en boucle
 var _dernier := Vector2.ZERO           # écran : dernier point du pointeur
 var _gene: Array = []
 var _parcelles: Array = []
-var _cadre := Rect2()
 
 
 func configurer(h: CanvasLayer) -> void:
@@ -219,8 +220,9 @@ func _presser(ecran: Vector2) -> void:
 		_tenu = false
 		_retirer_sous(hud._point_du_monde(ecran))
 	elif outil != "":
-		_depuis = hud._point_du_monde(ecran)
-		_gene = partie.monde.cite.obstacles(Rect2(_depuis, Vector2.ZERO).grow(float(Donnees.cite["quartier_max_u"])))
+		_brut = PackedVector2Array([hud._point_du_monde(ecran)])
+		_rue = PackedVector2Array()
+		_gene = partie.monde.cite.obstacles(Rect2(_brut[0], Vector2.ZERO).grow(float(Donnees.cite["quartier_max_u"])))
 		_tracer_jusqu_a(ecran)
 
 
@@ -267,7 +269,7 @@ func _relacher(ecran: Vector2) -> void:
 			partie.toucher_d_en_haut(hud._point_du_monde(ecran))
 	if outil != "":
 		_tracer_jusqu_a(ecran)
-		var n: int = partie.monde.cite.tracer(outil, _cadre)
+		var n: int = partie.monde.cite.tracer(outil, _rue)
 		if n > 0:
 			Sons.interface("ouvrir")
 		else:
@@ -281,29 +283,26 @@ func lacher() -> void:
 	_tenu = false
 	_appui = Vector2.INF
 	_parcelles = []
+	_brut = PackedVector2Array()
+	_rue = PackedVector2Array()
+	_place = Rect2()
 	_gene = []
 	_au_bord = {}
 	if is_instance_valid(_calque):
 		_calque.queue_redraw()
 
 
-## Du point de départ jusqu'au pointeur, en parcelles entières ; sans glisser, une seule parcelle.
+## La rue suit le doigt ; sans glisser, un seul bâtiment.
 func _tracer_jusqu_a(ecran: Vector2) -> void:
 	var p: Vector2 = hud._point_du_monde(ecran)
-	var q: Dictionary = partie.monde.cite.quartier(outil)
-	var t := Vector2(float(q["pas_u"][0]), float(q["pas_u"][1]))
-	var max_u := float(Donnees.cite["quartier_max_u"])
-	var v := (p - _depuis).clamp(Vector2(-max_u, -max_u), Vector2(max_u, max_u))
-	var r := Rect2(_depuis, v).abs()
-	if r.size.x < t.x:
-		r = Rect2(_depuis.x - t.x / 2.0, r.position.y, t.x, r.size.y)
-	if r.size.y < t.y:
-		r = Rect2(r.position.x, _depuis.y - t.y / 2.0, r.size.x, t.y)
-	r = Rect2(r.position.round(), r.size.floor())
-	if r == _cadre and not _parcelles.is_empty():
+	if not _rue.is_empty() and p.distance_to(_brut[-1]) < 6.0:
 		return
-	_cadre = r
-	_parcelles = partie.monde.cite.decouper(outil, r, _gene)
+	if _appui == Vector2.INF:
+		_brut.append(p)
+	_rue = partie.monde.cite.adoucir(_brut)
+	var plan: Dictionary = partie.monde.cite.decouper(outil, _rue, _gene)
+	_parcelles = plan["parcelles"]
+	_place = plan["place"]
 	_calque.queue_redraw()
 	_dire_trace()
 
@@ -321,8 +320,17 @@ func _dessiner_trace() -> void:
 	var q: Dictionary = cite.quartier(outil)
 	var bon := Donnees.couleur(str(q["couleur"]))
 	var non := Donnees.couleur("ocre_rouge_4")
+	if _rue.size() > 2:
+		var demi: float = cite._demi_rue(outil)
+		_calque.draw_polyline(_rue, Color(Donnees.couleur("brun_1"), 0.7), demi * 2.0 + 2.0)
+		_calque.draw_polyline(_rue, Donnees.couleur("sable_3"), demi * 2.0 - 1.0)
+	if _place.has_area():
+		_calque.draw_rect(_place, Color(Donnees.couleur("sable_3"), 0.8))
+		_calque.draw_rect(_place, Donnees.couleur("brun_1"), false, 1.0)
 	for c in _parcelles:
-		var z: Rect2 = cite._parcelle(q, c["p"]).grow(-3.0)
+		var z: Rect2 = cite.boite(q, c["p"]).grow(-2.0)
+		if int(c["c"]) > 0:
+			_calque.draw_rect(cite._cour(q, c["p"]).grow(-3.0), Color(bon, 0.25))
 		var t: Color = bon if c["ok"] else non
 		_calque.draw_rect(z, Color(t, 0.4 if c["ok"] else 0.3))
 		_calque.draw_rect(z, Color(t, 0.9), false, 1.0)
@@ -406,7 +414,7 @@ var _au_bord: Dictionary = {}          # parcelle -> craint-elle la rivière (d�
 
 func _inondable(p: Vector2) -> bool:
 	if not _au_bord.has(p):
-		_au_bord[p] = partie.monde.cite.perils.inondable(partie.monde.cite._parcelle(partie.monde.cite.quartier(outil), p))
+		_au_bord[p] = partie.monde.cite.perils.inondable(partie.monde.cite.boite(partie.monde.cite.quartier(outil), p))
 	return _au_bord[p]
 
 

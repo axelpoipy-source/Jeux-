@@ -172,6 +172,9 @@ func _flaner(ici: Dictionary) -> bool:
 	var route: PackedVector2Array = rue.trajet(position, Vector2(_rng.randf_range(z.position.x + 8.0, z.end.x - 8.0), z.end.y - _rng.randf_range(0.0, 8.0)))
 	if not _au_sec(route):
 		return false
+	for i in 9:                           # rien entre la rue et la place
+		if cite.bloque(route[-2].lerp(route[-1], i / 8.0), 2.0):
+			return false
 	_chemin = _a_son_cote(route)
 	return true
 
@@ -210,7 +213,10 @@ func _au_sec(route: PackedVector2Array) -> bool:
 	return true
 
 
+## Devant sa porte ; une maison qui tourne le dos à la rue ou la borde de côté : au bord de la rue.
 func _porte(l: Dictionary) -> Vector2:
+	if l.has("s") and float(l["s"][1]) < float(l["y"]) + 2.0:
+		return Vector2(float(l["s"][0]), float(l["s"][1])) + _ecart
 	return Vector2(float(l["x"]) + _rng.randf_range(-10.0, 10.0), float(l["y"]) + 4.0)
 
 
