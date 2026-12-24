@@ -22,6 +22,8 @@ var personne: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _racine: Control
 var _decor: Control
+var _peint: Texture2D            # gardée ici : la cinématique oublie ses images en s'effaçant
+var _herbe: Control             # l'herbe du décor devant ses pieds
 var _scene: Node2D              # le personnage et son ombre
 var _sprite: AnimatedSprite2D
 var _vue := 0
@@ -150,11 +152,16 @@ func _suivre_liaison() -> void:
 func _montrer_panneau() -> void:
 	_decor = Control.new()
 	_decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_decor.draw.connect(func(): _dessiner_plaine())
+	_peint = Donnees.texture(_reg["decor"]["image"])
+	_decor.draw.connect(func(): _dessiner_decor())
 	_racine.add_child(_decor)
 	_scene = Node2D.new()
 	_scene.draw.connect(_dessiner_ombre)
 	_racine.add_child(_scene)
+	_herbe = Control.new()
+	_herbe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_herbe.draw.connect(_dessiner_herbe)
+	_racine.add_child(_herbe)
 	if ensemble and _connu:
 		_creer_panneau_lien()
 	else:
@@ -188,34 +195,63 @@ func _placer() -> void:
 		_recit.placer(e)
 	if _panneau:
 		_decor.size = e
-		_decor.queue_redraw()
 		_panneau.reset_size()
 		_panneau.position = Vector2(e.x - _panneau.size.x - 8, (e.y - _panneau.size.y) / 2).round()
 		_scene.position = Vector2(_panneau.position.x / 2, _sol()).round()
-		_tourner.position = (_scene.position + Vector2(-_tourner.size.x / 2, 8)).round()
+		_decor.queue_redraw()
+		_herbe.queue_redraw()
+		_tourner.position = (_scene.position + Vector2(44, -_tourner.size.y)).round()
 		if _croix:
 			_croix.position = (_panneau.position + Vector2(_panneau.size.x - 21, -5)).max(Vector2(2, 2))
 
 
-## La plaine à l'aube, derrière le personnage.
-func _dessiner_plaine() -> void:
-	_decor.draw_rect(Rect2(Vector2.ZERO, _decor.size), Donnees.couleur("ciel_1"))
-	for suite in [["backgrounds/ciel_aube.png"], ["backgrounds/loin_pl_plaine_a.png", "backgrounds/loin_pl_plaine_b.png"]]:
-		var t := Donnees.texture(suite[0]).get_size()
-		for k in ceili(_decor.size.x / t.x):
-			_decor.draw_texture(Donnees.texture(suite[k % suite.size()]), Vector2(k * t.x, _decor.size.y - t.y))
+## Un décor de la cinématique derrière le personnage (Axel, 24/12), qui reste debout au même endroit du
+## paysage quelle que soit la taille de l'écran : data/apparence.json « decor », « pieds » en pixels de l'image.
+func _cadre_decor() -> Rect2:
+	var d: Dictionary = _reg["decor"]
+	var image := _peint.get_size() * Donnees.ECHELLE_ART
+	# un nombre entier de vrais pixels d'écran par pixel peint, le plus petit qui couvre l'écran
+	var par_unite := maxf(0.01, get_viewport().get_final_transform().get_scale().x * Donnees.ECHELLE_ART)
+	var e := _decor.size
+	var k := ceilf(maxf(e.x / image.x, e.y / image.y) * par_unite) / par_unite
+	var coin := _scene.position - Vector2(d["pieds"][0], d["pieds"][1]) * k
+	coin = coin.clamp(e - image * k, Vector2.ZERO)
+	return Rect2((coin * par_unite).round() / par_unite, image * k)
 
 
-## Hauteur où l'on marche : l'herbe du premier plan.
+func _dessiner_decor() -> void:
+	_decor.draw_texture_rect(_peint, _cadre_decor(), false)
+
+
+## L'herbe du décor, repeinte devant les pieds : la même découpe que dans la scène de la cinématique.
+func _dessiner_herbe() -> void:
+	var cadre := _cadre_decor()
+	var image := _peint.get_size() * Donnees.ECHELLE_ART
+	for s in Donnees.cinematique["scenes"]:
+		if s["id"] != _reg["decor"]["scene"]:
+			continue
+		for c in s["couches"]:
+			if not c.has("decoupe"):
+				continue
+			var forme := PackedVector2Array()
+			var dans := PackedVector2Array()
+			for q in c["points"]:
+				dans.append(Vector2(q[0], q[1]) / image)
+				forme.append(cadre.position + Vector2(q[0], q[1]) / image * cadre.size)
+			_herbe.draw_colored_polygon(forme, Color.WHITE, dans, _peint)
+
+
+## Hauteur où l'on marche : l'herbe au bas du décor, devant la grotte.
 func _sol() -> float:
-	return _ecran().y - 50.0
+	return _ecran().y - 20.0
 
 
 func _dessiner_ombre() -> void:
-	var c := Donnees.couleur("nuit_1")
-	c.a = 0.4
+	var c := Color(str(_reg["decor"]["gens"]["ombre"]))
+	c.a = 0.45
 	var k: float = _sprite.scale.x if _sprite else GRAND
-	_scene.draw_set_transform(Vector2(0, -k), 0.0, Vector2(1.0, 0.28))
+	# couchée du côté opposé au soleil
+	_scene.draw_set_transform(Vector2(-4 * signf(_reg["decor"]["gens"]["source"][0]), -0.6) * k, 0.0, Vector2(1.4, 0.24))
 	_scene.draw_circle(Vector2.ZERO, 10.0 * k, c)
 
 
@@ -464,12 +500,18 @@ func _poser_sprite(taille: float) -> void:
 		_sprite.queue_free()
 	_sprite = Apparence.sprite(personne)
 	_sprite.scale = Vector2(taille, taille)
+	var gens: Dictionary = _reg["decor"]["gens"]
+	ScriptCinematique.fondre(_sprite, gens, taille / Donnees.ECHELLE_ART)
+	_sprite.material.set_shader_parameter("source", Vector2(gens["source"][0], gens["source"][1]).normalized())
+	for cle in ["force", "face"]:
+		_sprite.material.set_shader_parameter(cle, float(gens[cle]))
 	_scene.add_child(_sprite)
 	_scene.queue_redraw()
 
 
 func _poser_vue() -> void:
 	_sprite.flip_h = VUES[_vue][1]
+	_sprite.material.set_shader_parameter("sens", -1.0 if _sprite.flip_h else 1.0)
 	_sprite.play(FabriqueSprites.nom(_sprite, "idle", VUES[_vue][0]))
 
 

@@ -62,6 +62,14 @@ func _initialize() -> void:
 	var c = p.creation
 	verifier(c._croix == null, "après une défaite, pas de partie où revenir")
 
+	# le décor de la cinématique couvre tout l'écran, et le personnage s'y tient sur le chemin
+	await process_frame
+	var cadre: Rect2 = c._cadre_decor()
+	verifier(cadre.grow(0.5).encloses(Rect2(Vector2.ZERO, c._decor.size)), "le décor peint couvre l'écran (%s)" % cadre)
+	var decor: Dictionary = c._reg["decor"]
+	var pied: Vector2 = cadre.position + Vector2(decor["pieds"][0], decor["pieds"][1]) * cadre.size / (c._peint.get_size() * 2.0)
+	verifier(pied.distance_to(c._scene.position) < 12.0, "le personnage est debout sur le chemin du décor (%s)" % (pied - c._scene.position))
+
 	# composer, puis lancer
 	c._choisir_silhouette("femme")
 	verifier(c.personne["cheveux"] == "brun", "la silhouette apporte ses teintes tant qu'on n'y a pas touché")
