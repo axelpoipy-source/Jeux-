@@ -92,7 +92,7 @@ func _initialize() -> void:
 				erreurs.append("bâtiment %s : poste inconnu %s" % [o["id"], p["objet"]])
 			elif abs(float(p["x"])) > float(bat.get("largeur_px", 48)) / 2.0:
 				erreurs.append("bâtiment %s : poste %s hors des murs" % [o["id"], p["objet"]])
-		if o.get("plan") == "jeu" and not o.has("action"):
+		if o.get("plan") == "jeu" and not o.has("action") and not o.has("cloture"):      # une clôture barre la route, elle ne s'utilise pas
 			erreurs.append("objet %s : sur le plan de jeu sans action" % o["id"])
 	# minage : outils, minerais et procédés pointent vers des ressources et technologies connues
 	for ou in d.minage.get("outils", []):
