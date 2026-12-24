@@ -365,6 +365,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La troisième étape (gouverner sans personnage, titres, héritiers, expéditions) n'est pas faite.
 - À plusieurs, un invité voit la cité de l'hôte et peut y tracer, retirer et régler les métiers ; mais ses passants ne sont pas les mêmes que chez l'hôte, et seul l'hôte gouverne (décrets, expéditions, succession) : l'invité garde son personnage.
 - Les saisons ne changent pas la récolte des champs de la cité (moyenne sur l'année), sauf pendant un hiver dur.
+- Les cours, étals et devantures de la cité sont un décor : on ne les touche pas. Les quartiers tracés avant le 24/12 restent en rangées droites tant qu'on ne les retrace pas.
 - Les artisans de la cité ne font que des briques ; l'atelier dessiné (four, métier à tisser, aire de taille) ne change rien à ce qu'ils produisent.
 - Les matières de la cité sont à part de la réserve de la tribu : le joueur ne peut pas y puiser à pied.
 - Les maisons de la cité n'abritent pas le personnage du froid et n'ouvrent aucune fenêtre ; les bêtes traversent encore les champs.

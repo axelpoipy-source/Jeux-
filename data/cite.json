@@ -7,7 +7,7 @@
     "note_vivres": "Les familles qui s'installent apportent leurs réserves : de quoi tenir jusqu'à la première récolte.",
     "stock": {"bois": 40, "argile": 24, "pierre": 14, "herbes": 20},
     "quartiers": [
-      {"type": "maisons", "taille_u": [262, 190]},
+      {"type": "maisons", "taille_u": [290, 200]},
       {"type": "champs", "taille_u": [240, 122]}
     ],
     "distance_u": [150, 620],
@@ -62,25 +62,39 @@
   "quartiers": [
     {
       "id": "maisons", "nom": "Maisons", "icone": "ui/icone_logement.png", "aide": "Trace un quartier : les habitants y bâtissent leurs maisons et leurs rues.",
-      "pas_u": [74, 80], "pas_avant_u": [80, 92], "allee_u": 18, "rue": true, "rue_tous": 3, "ecart_hasard_u": 4, "couleur": "ciel_4",
+      "pas_u": [66, 78], "pas_avant_u": [80, 92], "allee_u": 18, "rue": true, "trace": {
+        "note": "Un quartier n'est pas une grille : des îlots de maisons accolées, coupés au hasard de la graine par une ruelle ou une cour murée ; chaque rangée respire plus ou moins et chaque maison recule un peu de la rue. Un grand quartier garde une place. ilot : maisons accolées, de… à… ; retrait_ilot : part de ce terrain dont tout un îlot recule, le reste maison par maison ; courbe_u : les rues ondulent de tant, sur « courbe_long_u » de long ; respire_u : terrain de plus entre deux rangées ; cours : part des coupures ; place : seulement s'il a assez de rangées et de largeur.",
+        "ilot": [1, 3],
+        "retrait_ilot": 0.7,
+        "respire_u": [11, 24],
+        "courbe_u": 20, "courbe_long_u": [420, 640],
+        "cours": {"part": 0.65, "large_u": 42, "dessins": ["sprites/antiquite/cour_1.png", "sprites/antiquite/cour_2.png", "sprites/antiquite/cour_3.png", "sprites/antiquite/cour_4.png", "sprites/antiquite/cour_5.png"]},
+        "place": {"rangees_min": 3, "largeur_min_u": 270, "large_u": 132,
+          "meubles": [{"dessin": "sprites/antiquite/place_arbre.png", "x": 0.5, "y": 0.62, "solide_u": [34, 15]}, {"dessin": "sprites/antiquite/etal_1.png", "x": 0.16, "y": 0.62, "solide_u": [26, 10]}, {"dessin": "sprites/antiquite/etal_2.png", "x": 0.85, "y": 0.86, "solide_u": [26, 10]}]}
+      },
+      "devants": {"note": "Ce que les gens posent au pied du mur, hors de la porte.", "part": 0.6, "x_u": 25, "dessins": ["sprites/antiquite/devant_1.png", "sprites/antiquite/devant_2.png", "sprites/antiquite/devant_3.png", "sprites/antiquite/devant_4.png", "sprites/antiquite/devant_5.png", "sprites/antiquite/devant_6.png"]},
+       "ecart_hasard_u": 1, "couleur": "ciel_4",
       "_doc_batiments": "Le premier dont le savoir est maîtrisé est bâti ; quand un meilleur est appris, les maisons sont refaites une à une. cout : remplace celui de la recette quand la cité ne peut pas fournir une ressource. places : sinon celles du bâtiment (bloc « camp »). dessins : les allures d'une maison finie, tirées de la graine (outils/assets_age_bronze.py, maison_cite), pour qu'une rue ne répète pas la même. pas_avant_u : l'écart des quartiers tracés avant le 24/12, dont les ruelles restent à leur place.",
       "batiments": [
         {"recette": "batir_maison_briques", "technologie": "briques", "places_selon_savoirs": {"geometrie": 16, "beton": 30},
-          "dessins": ["sprites/antiquite/maison_briques.png", "sprites/antiquite/maison_cite_1.png", "sprites/antiquite/maison_cite_2.png", "sprites/antiquite/maison_cite_3.png", "sprites/antiquite/maison_cite_4.png"]},
-        {"recette": "construire_maison_torchis", "technologie": "maison_torchis"},
-        {"recette": "batir_hutte_herbes", "cout": {"herbes": 8, "bois": 5}}
+          "dessins": ["sprites/antiquite/maison_briques.png", "sprites/antiquite/maison_cite_1.png", "sprites/antiquite/maison_cite_2.png", "sprites/antiquite/maison_cite_3.png", "sprites/antiquite/maison_cite_4.png", "sprites/antiquite/maison_cite_5.png"]},
+        {"recette": "construire_maison_torchis", "technologie": "maison_torchis",
+          "dessins": ["sprites/maison_torchis_pl.png", "sprites/antiquite/torchis_cite_1.png", "sprites/antiquite/torchis_cite_2.png"]},
+        {"recette": "batir_hutte_herbes", "cout": {"herbes": 8, "bois": 5},
+          "dessins": ["sprites/camp/hutte_herbes_pl.png", "sprites/antiquite/hutte_cite_1.png", "sprites/antiquite/hutte_cite_2.png"]}
       ]
     },
     {
       "id": "champs", "nom": "Champs", "icone": "ui/branche_agriculture.png", "aide": "Trace des champs : chacun fait travailler 8 paysans.",
-      "pas_u": [78, 58], "allee_u": 7, "rue": false, "rue_tous": 4, "ecart_hasard_u": 2, "couleur": "vegetation_5",
+      "pas_u": [78, 58], "allee_u": 7, "rue": false, "trace": {"ilot": [2, 4], "respire_u": [6, 14], "decale_u": 36, "courbe_u": 12, "courbe_long_u": [420, 640]}, "ecart_hasard_u": 2, "couleur": "vegetation_5",
       "batiments": [
-        {"recette": "batir_champ", "cout": {"pierre": 3, "bois": 2}, "postes": {"paysan": 8}}
+        {"recette": "batir_champ", "cout": {"pierre": 3, "bois": 2}, "postes": {"paysan": 8},
+          "dessins": ["sprites/camp/champ_pl.png", "sprites/antiquite/champ_cite_1.png", "sprites/camp/champ_pl.png", "sprites/antiquite/champ_cite_2.png", "sprites/antiquite/champ_cite_3.png"]}
       ]
     },
     {
       "id": "ateliers", "nom": "Ateliers", "icone": "ui/icone_fabriquer.png", "technologie": "briques", "aide": "Trace un quartier d'artisans : chaque atelier en fait travailler 6.",
-      "pas_u": [56, 64], "allee_u": 18, "rue": true, "rue_tous": 4, "ecart_hasard_u": 4, "couleur": "sable_3", "melange": true,
+      "pas_u": [56, 64], "allee_u": 18, "rue": true, "trace": {"ilot": [2, 4], "respire_u": [8, 16], "courbe_u": 14, "courbe_long_u": [380, 560]}, "ecart_hasard_u": 4, "couleur": "sable_3", "melange": true,
       "batiments": [
         {"recette": "batir_four_potier", "technologie": "poterie", "postes": {"artisan": 6}},
         {"recette": "batir_metier_tisser", "technologie": "tissage", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}},
