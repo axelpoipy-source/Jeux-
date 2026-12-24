@@ -209,6 +209,8 @@ class Lance extends Node2D:
 		rotation = dp.angle()
 
 	func _process(delta: float) -> void:
+		if _t < _duree and _t + delta >= _duree:
+			Sons.moment("trait_plante", _b)
 		_t += delta
 		if _t < _duree:
 			_placer(_t / _duree)

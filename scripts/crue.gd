@@ -20,6 +20,8 @@ var _calcul: Souffle.Travail = null
 var _pour := []                       # ce que montre le champ calculé : [lots, digue]
 var _eau := 0.0                       # étendue montrée, qui rejoint celle du compte sans saut
 var _trouble := 0.0
+var _craque := 6.0                    # avant le prochain craquement de bois
+var _deborde := -1                   # numéro de la crue dont on a entendu l'eau sortir du lit
 var _image: Image = null
 
 
@@ -79,6 +81,7 @@ func _process(delta: float) -> void:
 	_regler("digue_n", float(digue.get("n", 0.0)))
 	_suivre_les_pieds()
 	_charrier(delta)
+	_sonner(delta)
 	_attente -= delta
 	if _attente <= 0.0:
 		_attente = 0.5
@@ -272,10 +275,13 @@ func _charrier(delta: float) -> void:
 	# ils filent autour de ce qu'on regarde, et reviennent par l'autre bord, hors de la vue
 	var autour := Vector2(d["epaves_autour_u"][0], d["epaves_autour_u"][1])
 	var coin: Vector2 = perils.cite.carte.regard - autour
+	var murs := _murs_noyes()
 	for x in _epaves:
 		var p: Vector2 = coin + (x[1] * autour * 2.0 + _courant * _temps * float(d["courant_u_s"]) - coin).posmodv(autour * 2.0)
 		x[0].position = p + Vector2(0, roundf(sin(_temps * 3.0 + p.x * 0.05) * 2.0) / 2.0)
 		x[0].visible = hauteur(p) > 9.0
+		if x[0].visible and murs.any(func(q): return absf(q.x - p.x) < 34.0 and absf(q.y - p.y) < 16.0):
+			Sons.moment("debris", p)
 
 
 ## Un tronc ou une branche à demi noyé, son écume devant lui.
@@ -298,6 +304,55 @@ class Epave extends Node2D:
 		var l := _t.get_size().x * 0.36
 		for i in 7:
 			draw_rect(Rect2(roundf(-l + l * 2.0 * i / 6.0), -1.0 + (i % 2), l / 4.0, 1.0), c)
+
+
+# ------------------------------------------------------------------ ce qu'on entend (scripts/sons.gd)
+## Au milieu des bâtiments noyés les plus proches ; les champs n'ont pas de murs.
+func _murs_noyes() -> Array:
+	if not perils.en_cours("crue"):
+		return []
+	return perils.actif()["noyes"].filter(func(k): return perils.noye(int(k))).map(func(k): return perils._lot(int(k))) \
+		.filter(func(l): return l["t"] != "champs").map(func(l): return perils.cite._pos(l))
+
+
+## L'eau sort du lit une fois ; puis, de temps en temps, le bois craque ou un tronc cogne un mur.
+func _sonner(delta: float) -> void:
+	if not perils.en_cours("crue"):
+		return
+	var a: Dictionary = perils.actif()
+	var monte := float(a["t"]) - float(perils.decl("crue")["annonce_s"])
+	if _deborde != int(a["k"]) and monte > 3.0:
+		_deborde = int(a["k"])
+		if monte < 12.0 and grondement(perils.cite.carte.regard, 420.0) > 0.0:      # pas en rouvrant une partie
+			Sons.moment("crue_deborde")
+	_craque -= delta
+	if _craque > 0.0:
+		return
+	_craque = Sons.prochain("bois_craque")
+	var murs := _murs_noyes()
+	if murs.is_empty():
+		return
+	var ici: Vector2 = perils.cite.carte.regard
+	murs.sort_custom(func(x, y): return x.distance_squared_to(ici) < y.distance_squared_to(ici))
+	Sons.moment("bois_craque", murs[0])
+
+
+## Force du grondement à ce point : dès l'annonce, puis de plus en plus fort, tant qu'on est à portee de l'eau.
+func grondement(p: Vector2, portee: float) -> float:
+	if _image == null or not visible or _trouble <= 0.0:
+		return 0.0
+	var dedans := p.clamp(_zone.position, _zone.end)
+	var c := _image.get_pixelv(Vector2i(((dedans - _zone.position) / float(perils.decl("crue")["dessin"]["pas_u"])).round()).clamp(Vector2i.ZERO, _image.get_size() - Vector2i.ONE))
+	var loin := maxf(0.0, c.r8 - _eau) + p.distance_to(dedans)
+	return _trouble * (0.35 + 0.65 * perils.niveau()) * clampf(1.0 - loin / portee, 0.0, 1.0)
+
+
+## L'eau contre les murs d'une maison noyée proche.
+func remous(p: Vector2, portee: float) -> float:
+	var pres := portee
+	for q in _murs_noyes():
+		pres = minf(pres, p.distance_to(q))
+	return 1.0 - pres / portee
 
 
 ## Hauteur de la crue sur un pied posé là, comme dans crue.gdshader.

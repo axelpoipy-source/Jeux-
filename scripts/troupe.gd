@@ -8,6 +8,7 @@ var _gens: Dictionary = {}            # clé -> Soldat
 var _attente := 0.0
 var _terrain: Array = []              # places des duels de cette attaque
 var _terrain_de := -1
+var _entendu := [-1, ""]              # attaque et phase déjà entendues
 
 
 func configurer(d: Node) -> void:
@@ -25,6 +26,50 @@ func _process(delta: float) -> void:
 		return
 	_attente = 0.25
 	montrer(_voulus())
+	_sonner()
+
+
+## Les grands moments de l'attaque s'entendent quand ils commencent : le cor à l'annonce, la charge, la fuite.
+func _sonner() -> void:
+	var a: Dictionary = diplo.cite.perils.actif()
+	if not a.has("dx"):
+		return
+	var phase: String = diplo.phase(a)
+	var avant: String = _entendu[1] if _entendu[0] == int(a["k"]) else ""
+	if avant == phase:
+		return
+	_entendu = [int(a["k"]), phase]
+	var ici := Vector2(float(a["x"]), float(a["y"]))
+	if phase == "arrive" and float(a["t"]) < 3.0:
+		Sons.moment("attaque_annoncee")
+	elif avant != "" and phase == "combat":          # rouvrir une partie en plein combat ne refait pas la charge
+		Sons.moment("charge", ici)
+	elif avant != "" and phase == "fuite" and str(a["issue"]) != "paye":
+		Sons.moment("fuite", ici)
+
+
+## La mêlée, de loin : 1 quand on y est, 0 au-delà de portee.
+func rumeur(p: Vector2, portee: float) -> float:
+	var a: Dictionary = diplo.cite.perils.actif()
+	if not a.has("dx") or diplo.phase(a) != "combat":
+		return 0.0
+	return clampf(1.0 - p.distance_to(Vector2(float(a["x"]), float(a["y"]))) / portee, 0.0, 1.0)
+
+
+## Des soldats qui marchent vers leur ligne, plus ou moins près.
+func pas_de_troupe(p: Vector2, portee: float) -> float:
+	return troupe_en_marche(_gens, p, portee)
+
+
+## Au moins trois soldats en marche : un garde seul ne fait pas une troupe.
+static func troupe_en_marche(gens: Dictionary, p: Vector2, portee: float) -> float:
+	var n := 0
+	var pres := portee
+	for s in gens.values():
+		if is_instance_valid(s) and s is Soldat and s.en_marche():
+			n += 1
+			pres = minf(pres, p.distance_to(s.position))
+	return 0.0 if n < 3 else 1.0 - pres / portee
 
 
 ## Fait paraître, marcher ou disparaître les soldats pour que l'on voie ceux-là.
@@ -203,6 +248,8 @@ class Soldat extends Node2D:
 	var _offset := Vector2.ZERO
 	var _passe := -1                 # la passe d'armes dont le coup a déjà porté
 	var _pare := 0.0                 # son bouclier se lève
+	var _souffle := -1               # la passe d'armes où il a déjà soufflé en frappant
+	var _crie := false               # il a crié victoire
 
 	func configurer(graine: int, v: Dictionary, vitesse: float) -> void:
 		var rng := RandomNumberGenerator.new()
@@ -247,6 +294,11 @@ class Soldat extends Node2D:
 	func vouloir(v: Dictionary) -> void:
 		_voulu = v
 
+	func en_marche() -> bool:
+		if _voulu.has("duel") or _voulu.get("joie", false) or float(_voulu.get("vite", 1.0)) > 1.0:
+			return false
+		return float(_voulu["allure"]) > 0.0 if _voulu.has("allure") else _tarde <= 0.0 and position.distance_to(_voulu["p"]) > 1.5
+
 	## Il s'efface ; tombé au combat, il se couche d'abord.
 	func partir() -> void:
 		var t := create_tween()
@@ -260,6 +312,7 @@ class Soldat extends Node2D:
 			var glisse := position + (Vector2(6.0 if sprite.flip_h else -6.0, 0.0))      # jeté en arrière
 			t.parallel().tween_property(self, "position", glisse, 0.25)
 			_eclat(true, Vector2.ZERO)
+			Sons.moment("guerrier_tombe", position)
 			t.tween_interval(6.0)
 		t.tween_property(self, "modulate:a", 0.0, 0.8)
 		t.tween_callback(queue_free)
@@ -290,6 +343,9 @@ class Soldat extends Node2D:
 		var d: Vector2 = _voulu["p"] - position
 		var allure := _vitesse * float(_voulu.get("vite", 1.0))
 		if _voulu.get("joie", false):          # victoire : ils sautent, l'arme levée
+			if not _crie:
+				_crie = true
+				Sons.moment("victoire", position)
 			_tenir("idle", _voulu["vers"])
 			sprite.position.y = -roundf(5.0 * absf(sin(horloge * 7.0 + position.x)))
 			return
@@ -331,12 +387,16 @@ class Soldat extends Node2D:
 			var mvt := Outillage.mouvement(str(_voulu["geste"]), _outil)
 			var m := Outillage.reglages(mvt)
 			var s: float = p["s"] - coup + float(m.get("impact", 0.4))
+			if _souffle != p["n"] and p["s"] >= coup - 0.35 and p["s"] < coup:
+				_souffle = p["n"]
+				Sons.moment("elan", position)
 			if s >= 0.0 and s < float(m.get("duree", 0.8)) and _montrer_le_coup(mvt, vers, s / float(m["duree"])):
 				return
 		elif p["issue"] == "pare":
 			_pare = clampf(1.0 - absf(p["s"] - coup) / 0.4, 0.0, 1.0)
 		if p["attaque"] != cote and int(x["aide"]) == 0 and p["s"] >= coup and p["s"] < coup + 0.3 and _passe != p["n"]:
 			_passe = p["n"]
+			Sons.moment({"pare": "coup_pare", "touche": "coup_porte"}.get(p["issue"], "coup_vide"), position, _outil)
 			if p["issue"] == "pare":
 				_eclat(false, vers.normalized() * 7.0 + Vector2(0, -14))
 			elif p["issue"] == "touche":

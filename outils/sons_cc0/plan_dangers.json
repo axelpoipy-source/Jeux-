@@ -1,5 +1,5 @@
 {
- "note": "Sons de la crue, des seaux et des combats (demande d'Axel du 24/12). Par son : nom montré sur la page d'écoute, moment du jeu, section, genre (boucle, coup, extrait), puis les choix : id Freesound, début et durée de l'extrait en secondes. Le premier choix est celui que Claude conseille. Lu par dangers.py.",
+ "note": "Sons de la crue, des seaux et des combats (demande d'Axel du 24/12). Par son : nom montré sur la page d'écoute, moment du jeu, section, genre (boucle, coup, extrait), puis les choix : id Freesound, début et durée de l'extrait en secondes. Le premier choix est celui que Claude conseille. Lu par dangers.py. « jeu » : où et comment le jeu les joue.",
  "sons": {
   "crue_gronde": {"nom": "La rivière en crue gronde", "quand": "En boucle, plus fort près de l'eau et quand elle monte.", "sec": "eau", "genre": "boucle", "db": -25, "choix": [[379906, 3, 22], [82084, 1.5, 10], [436576, 0, 10]]},
   "crue_monte": {"nom": "L'eau sort du lit et envahit les rues", "quand": "Une fois, au moment où elle déborde.", "sec": "eau", "genre": "extrait", "db": -24, "fondus": [1.2, 2.5], "choix": [[161717, 0, 9], [454338, 2, 9], [380645, 13, 9]]},
@@ -26,5 +26,39 @@
   "bataille_loin": {"nom": "La rumeur du combat, de loin", "quand": "En boucle, quand le combat est hors de l'écran.", "sec": "combat", "genre": "boucle", "db": -30, "bas": 2500, "choix": [[376646, 0, 60], [175950, 0, 60]]},
   "arc": {"nom": "La corde de l'arc", "quand": "Ta chasse à l'arc, et les archers s'il y en a un jour.", "sec": "combat", "genre": "extrait", "db": -27, "fondus": [0.005, 0.15], "choix": [[384918, 0, 0.7], [394179, 0, 0.4], [179996, 0.2, 0.9]]},
   "fleche_plantee": {"nom": "La flèche se plante", "quand": "Quand elle arrive.", "sec": "combat", "genre": "extrait", "db": -27, "fondus": [0.005, 0.15], "choix": [[534956, 0, 0.6], [708223, 0.3, 0.6], [205938, 0, 0.6]]}
+ },
+ "jeu": {
+  "note": "Ce que « integrer » met dans data/sons.json pour les sons gardés. volumes : dB ; portees : d'où on les entend ; moments, ambiances et gestes : tels quels, sans les sons refusés.",
+  "volumes": {"crue_monte": -1, "bois_craque": -2, "debris": -3, "maison_brisee": 0, "tonnerre_proche": 0, "seau_remplir": -5, "seau_jeter": -4, "feu_eteint": -5, "cor": -3, "cri_charge": -1, "bouclier": -3, "metal": -5, "touche": -3, "arme_air": -5, "effort": -6, "chute_corps": -2, "fuite": -3, "victoire": -1, "arc": -4, "fleche_plantee": -5},
+  "portees": {"cri_charge": 700, "fuite": 500, "victoire": 700, "maison_brisee": 600},
+  "moments": {
+   "crue_deborde": {"sons": ["crue_monte"], "partout": true},
+   "bois_craque": {"sons": ["bois_craque"], "intervalle_s": [6, 15]},
+   "debris": {"sons": ["debris"], "ecart_s": 3.5},
+   "maison_brisee": {"sons": ["maison_brisee"], "ecart_s": 1.0},
+   "foudre": {"sons": ["tonnerre_proche"], "partout": true, "ecart_s": 4.0},
+   "seau_remplir": {"sons": ["seau_remplir"], "ecart_s": 0.9},
+   "seau_jeter": {"sons": ["seau_jeter"], "ecart_s": 0.5},
+   "feu_siffle": {"sons": ["feu_eteint"], "ecart_s": 2.0},
+   "feu_gagne": {"sons": ["allumer"], "ecart_s": 1.0},
+   "attaque_annoncee": {"sons": ["cor"], "partout": true},
+   "charge": {"sons": ["cri_charge"]},
+   "elan": {"sons": ["effort"], "chance": 0.35, "ecart_s": 0.6},
+   "coup_pare": {"sons": ["bouclier"], "par_outil": {"lance_bronze": ["bouclier", "bouclier", "metal"]}, "ecart_s": 0.12},
+   "coup_porte": {"sons": ["touche"], "ecart_s": 0.12},
+   "coup_vide": {"sons": ["arme_air"], "ecart_s": 0.12},
+   "guerrier_tombe": {"sons": ["chute_corps"], "ecart_s": 0.3},
+   "fuite": {"sons": ["fuite"]},
+   "victoire": {"sons": ["victoire"], "ecart_s": 8.0},
+   "trait_plante": {"sons": ["fleche_plantee"], "ecart_s": 0.1}
+  },
+  "ambiances": [
+   {"id": "crue_gronde", "volume_db": 0, "regle": "scene", "scene": "crue", "portee_px": 420, "sauf_biomes": ["grotte", "interieur"]},
+   {"id": "remous_mur", "volume_db": -3, "regle": "scene", "scene": "remous", "portee_px": 200, "sauf_biomes": ["grotte", "interieur"]},
+   {"id": "pluie_forte", "volume_db": -2, "regle": "precipitation", "type": "pluie", "meteo": ["orage"]},
+   {"id": "marche_troupe", "volume_db": -3, "regle": "scene", "scene": "marche", "portee_px": 420, "sauf_biomes": ["grotte", "interieur"]},
+   {"id": "bataille_loin", "volume_db": -5, "regle": "scene", "scene": "bataille", "portee_px": 900, "sauf_biomes": ["grotte", "interieur"]}
+  ],
+  "gestes": {"arc": {"animations": ["lancer", "chasser"], "outil": "arc"}}
  }
 }

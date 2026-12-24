@@ -4,14 +4,17 @@ licence CC0 vérifiée sur la page de chacun), en tire les extraits adoucis et l
 Rien n'entre dans le jeu tant qu'Axel n'a pas choisi : « integrer » ne copie que ses choix.
 Usage : python3 outils/sons_cc0/dangers.py preparer <travail>
         python3 outils/sons_cc0/dangers.py integrer <travail> <choix.json>   (choix.json : {"cor": 0, "metal": -1, …})"""
-import html, json, os, re, subprocess, sys, time, urllib.parse
+import html, json, os, re, shutil, subprocess, sys, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 from traiter import boucle, coups, ecrire, fondus, lire, niveau, passe_bas, passe_haut, rogner, SR
 
-PLAN = json.load(open(os.path.join(ICI, "plan_dangers.json")))["sons"]
-AUDIO = os.path.join(ICI, "..", "..", "assets", "audio", "dangers")
+TOUT = json.load(open(os.path.join(ICI, "plan_dangers.json")))
+PLAN, JEU = TOUT["sons"], TOUT["jeu"]
+RACINE = os.path.join(ICI, "..", "..")
+AUDIO = os.path.join(RACINE, "assets", "audio", "dangers")
+SONS = os.path.join(RACINE, "data", "sons.json")
 
 
 def curl(*a):
@@ -80,18 +83,47 @@ def preparer(travail):
 
 
 def integrer(travail, choix):
+    """Copie les sons gardés et les branche dans data/sons.json ; un son refusé n'y laisse aucune trace."""
     index = json.load(open(os.path.join(travail, "index.json")))
+    d = json.load(open(SONS))
     os.makedirs(AUDIO, exist_ok=True)
+    gardes = {}
     for slot, i in json.load(open(choix)).items():
         if i < 0:
             continue
         c = index[slot][i]
-        noms = []
+        gardes[slot] = []
         for k, f in enumerate(c["fichiers"]):
             nom = slot + (f"_{k + 1}" if len(c["fichiers"]) > 1 else "") + os.path.splitext(f)[1]
-            open(os.path.join(AUDIO, nom), "wb").write(open(os.path.join(travail, "sortie", f), "rb").read())
-            noms.append(nom)
+            shutil.copyfile(os.path.join(travail, "sortie", f), os.path.join(AUDIO, nom))
+            gardes[slot].append("dangers/" + nom)
         print(f"| dangers/{slot} | {c['titre']} | {c['auteur']} | {c['page']} |")      # lignes de SOURCES.md
+    for slot, fichiers in gardes.items():
+        if PLAN[slot]["genre"] != "boucle":
+            s = {"fichiers": fichiers, "volume_db": JEU["volumes"][slot], "hauteur": [0.93, 1.07], "bus": "Bruits"}
+            if slot in JEU["portees"]:
+                s["portee_px"] = JEU["portees"][slot]
+            d["sons"][slot] = s
+    garder = lambda ids: [i for i in ids if i in d["sons"]]
+    d["moments"] = {}
+    for m, x in JEU["moments"].items():
+        x = {**x, "sons": garder(x["sons"])}
+        if "par_outil" in x:
+            x["par_outil"] = {o: garder(ids) for o, ids in x["par_outil"].items() if garder(ids)}
+        if x["sons"] or x.get("par_outil"):
+            d["moments"][m] = x
+    neuves = {a["id"] for a in JEU["ambiances"]}
+    d["ambiances"] = [a for a in d["ambiances"] if a["id"] not in neuves]
+    d["ambiances"] += [{**a, "fichier": gardes[a["id"]][0]} for a in JEU["ambiances"] if a["id"] in gardes]
+    for a in d["ambiances"]:
+        if a["id"] == "pluie" and "pluie_forte" in gardes:
+            a["sauf_meteo"] = ["orage"]          # l'averse d'orage a son propre son
+    for son, g in JEU["gestes"].items():
+        for anim in g["animations"]:
+            if son in gardes:
+                d["gestes"][anim]["par_outil"] = {g["outil"]: son}
+    with open(SONS, "w") as f:
+        json.dump(d, f, ensure_ascii=False, indent=2)
 
 
 if __name__ == "__main__":
