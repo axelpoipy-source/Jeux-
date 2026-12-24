@@ -8,6 +8,14 @@
         {
           "icone": "ui/mises_a_jour/carte.png",
           "texte": "Les paysages sont bien plus vastes : forêts, déserts et prairies à perte de vue (nouvelle partie)."
+        },
+        {
+          "icone": "ui/voisins/voisins.png",
+          "texte": "Chaque voisin a son décor peint, son blason et le visage de son chef selon son humeur."
+        },
+        {
+          "icone": "ui/voisins/attaque.png",
+          "texte": "Les fenêtres des caravanes et des dangers de la cité sont peintes en détail."
         }
       ]
     },
