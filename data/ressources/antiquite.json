@@ -683,6 +683,18 @@
       "dessin_sac": "ui/objets/sac/manteau_fourrure.png",
       "icone": "ui/ressources/manteau_fourrure.png"
     },
+    "seau": {
+      "nom": "seau",
+      "nom_pluriel": "seaux",
+      "description": "Douelles de bois cerclées. Un par villageois pour éteindre un incendie.",
+      "au_sol": [
+        "props/atelier/seau_0.png",
+        "props/atelier/seau_1.png"
+      ],
+      "dessin": "ui/objets/seau.png",
+      "dessin_sac": "ui/objets/sac/seau.png",
+      "icone": "ui/ressources/seau.png"
+    },
     "hotte": {
       "nom": "hotte",
       "se_porte": "dos",

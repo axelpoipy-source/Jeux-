@@ -141,6 +141,25 @@
       "evenement": "balance_fabriquee"
     },
     {
+      "id": "cercler_seaux",
+      "nom": "Cercler des seaux",
+      "cout": {
+        "bois": 4,
+        "cordelette": 1
+      },
+      "produit": {
+        "seau": 4
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "bronze",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
       "id": "coudre_soufflet",
       "nom": "Coudre un soufflet de forge",
       "cout": {

@@ -152,6 +152,8 @@ func _incendie(cite: Node, perils: Node) -> void:
 	_batir_tout(cite, "construire_maison_torchis")
 	var perdus := []
 	var sauves := []
+	_seaux(cite, perils)
+	_etat.reserve["seau"] = perils.accourus()
 	for essai in 12:
 		for aide in [false, true]:
 			_batir_tout(cite, "construire_maison_torchis")
@@ -178,6 +180,39 @@ func _incendie(cite: Node, perils: Node) -> void:
 	cite.changee.emit()
 	verifier(not perils.etat()["ruines"].any(func(x): return int(x[0]) == int(l["k"])), "la ruine s'en va quand on rebâtit")
 	l["v"] = ""
+
+
+## Un seau par villageois dans la réserve ; sans seau, il reste à abattre la maison, qui part avec son contenu.
+func _seaux(cite: Node, perils: Node) -> void:
+	_etat.reserve.erase("seau")
+	perils.commencer("incendie")
+	verifier(not perils.ordonner("chaine") and not perils.actif()["chaine"], "sans seau, pas de chaîne")
+	var l: Dictionary = perils._lot(int(perils.actif()["feux"][0]["k"]))
+	_etat.cite["vivres"] = 1000.0
+	verifier(perils.ordonner("abattre") and not cite.bati(l) and perils.actif()["feux"].is_empty(), "abattre la maison arrête le feu")
+	verifier(float(_etat.cite["vivres"]) < 1000.0 and float(_etat.cite["vivres"]) > 0.0, "et ce qu'elle contient est perdu (%d vivres sur 1000)" % (1000 - int(_etat.cite["vivres"])))
+	_jusqu_au_bout(perils)
+	_batir_tout(cite, "construire_maison_torchis")
+	perils.commencer("incendie")
+	var temps := []
+	for n in [2, perils.accourus()]:
+		_etat.reserve["seau"] = n
+		perils.actif()["chaine"] = false
+		verifier(perils.ordonner("chaine") and int(_etat.reserve["seau"]) == n, "les seaux sont rendus (%d)" % n)
+		var f: Dictionary = perils.actif()["feux"][0]
+		var e := float(f["e"])
+		perils.compter(PAS)
+		temps.append(float(f["e"]) - e)
+	verifier(temps[1] > temps[0] * 1.5, "plus il y a de seaux, plus vite il s'éteint (%s)" % [temps])
+	var gens := []
+	for i in perils.accourus() + 4:
+		gens.append(Node2D.new())
+	var porteurs := gens.filter(func(p): return perils.donner_un_seau(p))
+	verifier(porteurs.size() == perils.accourus(), "autant de porteurs que de seaux (%d)" % porteurs.size())
+	perils._porteurs.clear()
+	for p in gens:
+		p.free()
+	_jusqu_au_bout(perils)
 
 
 func _maladie(cite: Node, perils: Node) -> void:
@@ -260,17 +295,25 @@ func _crue(cite: Node, perils: Node) -> void:
 	for i in 58:
 		perils.compter(PAS)
 	verifier(a["noyes"].is_empty(), "une minute pour se préparer")
+	verifier(_etat.meteo()["id"] == "orage", "l'orage éclate avec l'annonce de la crue")
 	for i in 90:
 		perils.compter(PAS)
 	verifier(a["noyes"].size() >= 1 and perils.niveau() == 1.0, "puis l'eau entre dans %d bâtiments" % a["noyes"].size())
-	verifier(cite.lots().filter(func(l): return perils.noye(int(l["k"]))).all(func(l): return perils.cote(l) < 116.0), "seulement ceux du bord")
+	verifier(cite.lots().filter(func(l): return perils.noye(int(l["k"]))).all(func(l): return perils.cote(l) < float(perils.decl("crue")["etendue_u"][1]) + 12.0), "seulement ceux du bord")
 	for i in 240:                         # l'image de l'eau se calcule par petites parts
 		await process_frame
 		if perils.crue.visible:
 			break
 	verifier(perils.crue.visible, "l'eau se voit")
+	var noyee: Dictionary = perils._lot(int(a["noyes"][0]))
+	for i in 200:
+		if perils.crue.hauteur(cite._pos(noyee)) > 15.0:
+			break
+		await process_frame
+	verifier(perils.crue.hauteur(cite._pos(noyee)) > 15.0, "l'eau monte à mi-mur (%.0f)" % perils.crue.hauteur(cite._pos(noyee)))
 	var champs_noyes: Array = a["noyes"].filter(func(k): return perils._lot(int(k))["t"] == "champs")
 	_jusqu_au_bout(perils)
+	verifier(_etat._ciel_de_crue().is_empty(), "le ciel reprend son cours ensuite")
 	verifier(int(a["emporte"]) <= 3, "elle emporte au plus 3 maisons (%d)" % int(a["emporte"]))
 	if not champs_noyes.is_empty():
 		verifier(perils.effet("recolte") > 1.0, "le limon rend les champs plus fertiles")
