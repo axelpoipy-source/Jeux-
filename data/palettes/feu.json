@@ -4,10 +4,14 @@
   "note": "Tons supplémentaires du feu (20/12) : cœur pâle (feu_4) et rouge sombre des pointes et des braises (feu_5). Comme feu_1..3, ils sont réservés à ce qui brûle : seuls les assets listés ici peuvent s'en servir (outils/assets_feu.py).",
   "couleurs": {
     "feu_4": "fff2c2",
+    "feu_lueur": "ff9a48",
     "feu_5": "7e2317"
   },
   "assets": [
     "props/carte/souche_calcinee.png",
+    "sprites/feu/feu_camp_pl_devant.png",
+    "sprites/feu/feu_camp_pl_eteint.png",
+    "sprites/feu/feu_tribu_pl_devant.png",
     "sprites/feu/flammes_bouche.png",
     "sprites/feu/flammes_brasier.png",
     "sprites/feu/flammes_cheminee.png",
@@ -22,7 +26,7 @@
     "sprites/feu/foyer_tribu_devant.png",
     "sprites/feu/foyer_voyage.png",
     "sprites/feu/foyer_voyage_devant.png",
-    "ui/ressenti_rechauffe.png",
-    "ui/grand/ressenti_rechauffe.png"
+    "ui/grand/ressenti_rechauffe.png",
+    "ui/ressenti_rechauffe.png"
   ]
 }

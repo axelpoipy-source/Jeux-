@@ -475,6 +475,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le barreur garde l'image de repos du rameur, la pagaie en main : pas de geste propre à la barre.
 - Un morceau de carte sur trois porte des ossements, un tas au plus (`data/carte/generation.json` « rares ») : ils sont plus rares aussi dans les parties déjà commencées.
 
+## Eau, neige et plantes (24/12)
+
+- Une partie d'avant garde ses plantes (cactus et baobabs près du départ compris) : seules les nouvelles parties ont les climats séparés. L'eau, la neige et les feux changent partout.
+- La rive d'une partie d'avant se déplace de 8 unités au plus (elle s'arrondit) : un objet posé juste au bord peut avoir les pieds dans l'eau.
+- La neige se pose sur le haut des bâtiments et des rochers d'après leur silhouette : un pilier ou un mur haut en reçoit comme un toit.
+- À la frontière d'un pays chaud, la neige s'arrête par plaques : un arbre peut y être à moitié blanc.
+
 ## Élevage (24/12)
 
 - La confiance d'une bête sauvage à demi apprivoisée s'oublie quand son morceau de carte se décharge.

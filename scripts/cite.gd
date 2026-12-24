@@ -1195,7 +1195,7 @@ func _dessiner(l: Dictionary) -> void:
 			s.position.y -= hash([Etat.graine, "retrait", k]) % 6
 		s.flip_h = l["f"]
 		if carte.cycle:
-			s.material = carte.cycle.materiau_saison
+			s.material = carte.cycle.materiau_toit() if quartier(l["t"])["rue"] else carte.cycle.materiau_saison
 		carte.objets.add_child(s)
 		_noeuds[k] = s
 		if quartier(l["t"])["rue"]:

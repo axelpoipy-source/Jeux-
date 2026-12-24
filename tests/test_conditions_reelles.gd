@@ -81,7 +81,10 @@ func _process(_delta: float) -> bool:
 			verifier(not lit.is_empty(), "la recette du lit existe")
 			E.inventaire["feuilles"] = 8
 			var v: Dictionary = _partie.verifier_recette(lit)
-			verifier(not v["ok"], "au milieu du gué, pas de lit (%s)" % v["raison"])
+			# là où la rivière est étroite, le jeu propose la rive la plus proche : au sec, ou pas de lit
+			var ou: Vector2 = _partie._point_de_pose(lit)
+			verifier(not v["ok"] if ou == Vector2.INF else k.eau_a(ou) == 0 and not _partie.camp.dans_l_eau(lit, ou),
+				"au milieu du gué, jamais de lit dans l'eau (%s)" % (v["raison"] if ou == Vector2.INF else "sur la rive"))
 
 		# 2. le ressenti de chaleur ne se redit pas avant rappel_s
 		var c: Dictionary = D.climat["chaleur"]
