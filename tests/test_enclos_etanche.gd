@@ -64,7 +64,7 @@ func _jouer() -> void:
 	E = load("res://scripts/enceinte.gd")
 	var fermes := {"barriere": 0, "pieux": 0}
 	var trous := []
-	for graine in [8, 10, 11, 14, 23]:
+	for graine in [1, 4, 5, 16]:
 		_p.nouvelle_partie(graine)
 		for i in 30:
 			await process_frame
