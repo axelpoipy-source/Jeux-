@@ -562,3 +562,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un équipage est immobile à bord ; avant le bronze (mode créatif), il porte déjà l'habit du bronze.
 - Sous un pont, les navires serrent leurs voiles mais leur mât reste dressé, dessiné sous le tablier.
 - Un seul port par cité. Un invité en réseau ne voit pas la flotte, comme le reste de la cité.
+
+## Grands biomes (24/12)
+
+- Les pays sont environ trois fois plus longs à traverser (une minute de marche au lieu de vingt secondes), dans les nouvelles parties seulement ; une partie commencée avant garde son monde.
+- Les plantes et les bêtes propres à un seul pays (dattes, renne, canneberge, riz sauvage…) sont donc plus loin du départ. Ce qui fait avancer reste proche : eau, silex, argile, résine, ocre, cuivre, étain, fer.
+- La forêt a pris au marais sa moitié la moins humide : elle restait une bande étroite.
+- Une tanière d'ours peut être à 250 cases du départ (150 avant).

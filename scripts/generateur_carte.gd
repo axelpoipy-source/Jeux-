@@ -13,6 +13,7 @@ var terrains: Array = []           # définitions, dans l'ordre d'empilement
 var index_terrain: Dictionary = {} # id -> rang
 var _bruits: Dictionary = {}
 var _climats: Array = []           # biomes choisis par le climat, dans l'ordre d'essai
+var _amplitude := 0.1              # force du bruit « melange »
 var _ceinture: Dictionary = {}     # generation.json « ceinture_froide »
 var _marquees: Array = []          # generation.json « climat_des_plantes »
 var depart := Vector2.ZERO         # point de départ de la partie (aucun prédateur tout près)
@@ -48,9 +49,16 @@ func _init(g: int) -> void:
 		var n := FastNoiseLite.new()
 		n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 		n.seed = hash([graine, nom]) & 0x7fffffff
-		n.frequency = float(b[nom].get("frequence", 0.01))
+		var rb: Dictionary = b[nom].duplicate()
+		var versions: Dictionary = rb.get("versions", {})
+		for v in versions:                # un monde commencé avant garde la taille de ses pays
+			if int(v) <= Etat.version_monde:
+				rb.merge(versions[v], true)
+		if nom == "melange":
+			_amplitude = float(rb.get("amplitude", 0.1))
+		n.frequency = float(rb.get("frequence", 0.01))
 		n.fractal_type = FastNoiseLite.FRACTAL_FBM
-		n.fractal_octaves = int(b[nom].get("octaves", 2))
+		n.fractal_octaves = int(rb.get("octaves", 2))
 		_bruits[nom] = n
 
 
@@ -366,7 +374,7 @@ func sommet_brut(i: int, j: int) -> Array:
 	var y := j * case_u
 	var bconf: Dictionary = conf["bruits"]
 	var alt: Dictionary = conf["altitudes"]
-	var m := _b("melange", x, y) * float(bconf["melange"].get("amplitude", 0.1))
+	var m := _b("melange", x, y) * _amplitude
 	# l'altitude est étirée (le bruit fractal reste le plus souvent entre -0,6 et 0,6)
 	var a := _b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)) + m * 0.5
 	_rivage(x, y, a)
@@ -434,7 +442,7 @@ func _rivage(x: float, y: float, a: float) -> void:
 func temperature(i: int, j: int) -> float:
 	var x := i * case_u
 	var y := j * case_u
-	var m := _b("melange", x, y) * float(conf["bruits"]["melange"].get("amplitude", 0.1))
+	var m := _b("melange", x, y) * _amplitude
 	var a := _b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)) + m * 0.5
 	return _temperature(x, y, a, m)
 
@@ -522,7 +530,7 @@ func _haut(c: Vector2i) -> bool:
 func humidite(i: int, j: int) -> float:
 	var x := i * case_u
 	var y := j * case_u
-	return _b("humidite", x, y) * 1.8 + _b("melange", x, y) * float(conf["bruits"]["melange"].get("amplitude", 0.1))
+	return _b("humidite", x, y) * 1.8 + _b("melange", x, y) * _amplitude
 
 
 func biome_climat(t: float, h: float) -> Dictionary:
@@ -1549,7 +1557,7 @@ func _eau_sur_la_ligne(a: Vector2, b: Vector2) -> float:
 func altitude(i: int, j: int) -> float:
 	var x := i * case_u
 	var y := j * case_u
-	var m := _b("melange", x, y) * float(conf["bruits"]["melange"].get("amplitude", 0.1))
+	var m := _b("melange", x, y) * _amplitude
 	return _b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)) + m * 0.5
 
 

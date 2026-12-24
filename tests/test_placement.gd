@@ -152,7 +152,7 @@ func _places() -> void:
 
 func _jouer() -> void:
 	await _images(3)
-	p.nouvelle_partie(7)
+	p.nouvelle_partie(2)
 	await _images(10)
 	var h: Node = p.hud
 	h.fermer_panneau()
