@@ -447,6 +447,7 @@ func _inflammables() -> Array:
 
 
 func _allumer(a: Dictionary, l: Dictionary) -> void:
+	Sons.moment("feu_gagne", cite._pos(l))
 	a["feux"].append({"k": int(l["k"]), "b": 0.0, "e": 0.0, "eau": _eau_pres_de(cite._pos(l))})
 
 
@@ -612,6 +613,7 @@ func _voisin(a: Dictionary, l: Dictionary, r: float) -> Dictionary:
 
 ## Le bâtiment est perdu : ses murs laissent une ruine que les bâtisseurs relèveront.
 func _perdre(l: Dictionary, sorte: String) -> void:
+	Sons.moment("maison_brisee", cite._pos(l))
 	# 1 : torchis et huttes, 2 : briques, 3 : ateliers (outils/assets_perils.py)
 	var forme := 3 if l["t"] == "ateliers" else 2 if l["r"] == "batir_maison_briques" else 1
 	etat()["ruines"].append([int(l["k"]), "%s_%d" % [sorte, forme]])

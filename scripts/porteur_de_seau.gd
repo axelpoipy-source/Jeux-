@@ -71,6 +71,7 @@ func mener(delta: float) -> void:
 			_suivi = []
 		else:
 			_attente = PUISER_S
+			Sons.moment("seau_remplir", _p.global_position)
 		return
 	var d := _chemin[0] - _p.position
 	_p.position += d.normalized() * pas
@@ -161,6 +162,7 @@ func _jeter(delta: float) -> void:
 		_parti = true
 		_plein = false
 		_choisir("seau_vide")
+		Sons.moment("seau_jeter", _p.global_position)
 		var eau := EauJetee.new()
 		_p.get_parent().add_child(eau)
 		eau.lancer(_p.position + _main.position, cible, maxf(_p.position.y, _p.cite._pos(_but).y) + 1.0, hash([_p.position, _jet]))
@@ -195,6 +197,8 @@ class EauJetee extends Node2D:
 			_gouttes.append([rng.randf_range(0.0, 0.16), Vector2(rng.randf_range(-9, 9), rng.randf_range(-6, 6)), rng.randf_range(7.0, 15.0), 1.0 if i % 3 else 2.0])
 
 	func _process(delta: float) -> void:
+		if _t < VOL and _t + delta >= VOL:
+			Sons.moment("feu_siffle", global_position + _b)
 		_t += delta
 		queue_redraw()
 		if _t > VOL + VAPEUR + 0.2:

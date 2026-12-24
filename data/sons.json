@@ -510,6 +510,97 @@
         1.0
       ],
       "bus": "Bruits"
+    },
+    "crue_monte": {
+      "fichiers": [
+        "dangers/crue_monte.ogg"
+      ],
+      "volume_db": -1,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "bois_craque": {
+      "fichiers": [
+        "dangers/bois_craque.wav"
+      ],
+      "volume_db": -2,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "debris": {
+      "fichiers": [
+        "dangers/debris_1.wav",
+        "dangers/debris_2.wav",
+        "dangers/debris_3.wav"
+      ],
+      "volume_db": -3,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "maison_brisee": {
+      "fichiers": [
+        "dangers/maison_brisee.wav"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits",
+      "portee_px": 600
+    },
+    "tonnerre_proche": {
+      "fichiers": [
+        "dangers/tonnerre_proche.ogg"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "seau_remplir": {
+      "fichiers": [
+        "dangers/seau_remplir.wav"
+      ],
+      "volume_db": -5,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "seau_jeter": {
+      "fichiers": [
+        "dangers/seau_jeter.wav"
+      ],
+      "volume_db": -4,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "feu_eteint": {
+      "fichiers": [
+        "dangers/feu_eteint.wav"
+      ],
+      "volume_db": -5,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
     }
   },
   "interface": {
@@ -660,7 +751,10 @@
       "fichier": "ambiance/pluie.ogg",
       "volume_db": -4,
       "regle": "precipitation",
-      "type": "pluie"
+      "type": "pluie",
+      "sauf_meteo": [
+        "orage"
+      ]
     },
     {
       "id": "feu",
@@ -723,6 +817,40 @@
         "grotte",
         "interieur"
       ]
+    },
+    {
+      "id": "crue_gronde",
+      "volume_db": 0,
+      "regle": "scene",
+      "scene": "crue",
+      "portee_px": 420,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fichier": "dangers/crue_gronde.ogg"
+    },
+    {
+      "id": "remous_mur",
+      "volume_db": -3,
+      "regle": "scene",
+      "scene": "remous",
+      "portee_px": 200,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fichier": "dangers/remous_mur.ogg"
+    },
+    {
+      "id": "pluie_forte",
+      "volume_db": -2,
+      "regle": "precipitation",
+      "type": "pluie",
+      "meteo": [
+        "orage"
+      ],
+      "fichier": "dangers/pluie_forte.ogg"
     }
   ],
   "fondu_s": 1.5,
@@ -813,5 +941,65 @@
       "cri_cheval",
       "tonnerre"
     ]
+  },
+  "moments": {
+    "crue_deborde": {
+      "sons": [
+        "crue_monte"
+      ],
+      "partout": true
+    },
+    "bois_craque": {
+      "sons": [
+        "bois_craque"
+      ],
+      "intervalle_s": [
+        6,
+        15
+      ]
+    },
+    "debris": {
+      "sons": [
+        "debris"
+      ],
+      "ecart_s": 3.5
+    },
+    "maison_brisee": {
+      "sons": [
+        "maison_brisee"
+      ],
+      "ecart_s": 1.0
+    },
+    "foudre": {
+      "sons": [
+        "tonnerre_proche"
+      ],
+      "partout": true,
+      "ecart_s": 4.0
+    },
+    "seau_remplir": {
+      "sons": [
+        "seau_remplir"
+      ],
+      "ecart_s": 0.9
+    },
+    "seau_jeter": {
+      "sons": [
+        "seau_jeter"
+      ],
+      "ecart_s": 0.5
+    },
+    "feu_siffle": {
+      "sons": [
+        "feu_eteint"
+      ],
+      "ecart_s": 2.0
+    },
+    "feu_gagne": {
+      "sons": [
+        "allumer"
+      ],
+      "ecart_s": 1.0
+    }
   }
 }
