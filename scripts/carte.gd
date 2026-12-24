@@ -645,6 +645,10 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 	if cite != null and cite.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement") \
 			and not def_carte(o["id"]).has("passage"):
 		return
+	# les pistes des caravanes restent dégagées
+	if cite != null and cite.diplomatie != null and cite.diplomatie.caravanes.reserve(o["pos"], def_carte(o["id"])) \
+			and not def_carte(o["id"]).has("comportement") and not def_carte(o["id"]).has("passage"):
+		return
 	# une tanière ne sort pas de terre au milieu d'un camp bâti avant elle, et nul ne s'installe dans une
 	# grotte visitée quand elles n'avaient pas encore d'habitant attitré
 	if o.has("emprise") and places.any(func(b): return is_instance_valid(b) and o["emprise"].has_point(b.position)):

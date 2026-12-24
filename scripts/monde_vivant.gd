@@ -691,6 +691,8 @@ func routes(hp: Vector2, t: float) -> Array:
 			res.append({"cle": cle, "a": x, "b": y, "points": pts,
 				"t": maxf(x["t"], y["t"]), "pavee": maxf(x["t_pavee"], y["t_pavee"]),
 				"marchands": mini(x["marchands"], y["marchands"]), "t_marchands": maxf(x["t_marchands"], y["t_marchands"])})
+	if carte.cite != null and carte.cite.existe():
+		res.append_array(carte.cite.diplomatie.caravanes.pistes())      # celles que nos caravanes ont ouvertes
 	return res
 
 

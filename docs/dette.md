@@ -526,3 +526,12 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La laine n'est pas une ressource : les étoffes se tissent avec des peaux ou des fibres, en attendant l'élevage.
 - Les villageois ne boivent pas à une gourde ; ils portent ce que le joueur leur laisse.
 - Objets et couvre-chefs dessinés par code (`outils/assets_vetements.py`), faute de crédit PixelLab.
+
+## Caravanes (24/12)
+
+- Les marchands du monde vivant (ânes qui vont d'un village à l'autre) passent encore les gués à pied : la règle du pont vaut pour les caravanes envoyées ou reçues par la cité.
+- Chars, bélier et icônes sont dessinés par code (`outils/assets_caravanes.py`), à refaire avec PixelLab.
+- Aucun son (roues, sabots) : à proposer à Axel.
+- Prix, danger et vitesse réglés par calcul, pas par une vraie partie.
+- Un voisin sur une île ou derrière une eau de plus de 30 m reste hors de portée par la terre : ce sera l'affaire des navires.
+- Dans un tournant serré, un char et sa bête se chevauchent un instant.
