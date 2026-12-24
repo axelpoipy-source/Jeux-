@@ -364,15 +364,25 @@ func hauteur(p: Vector2) -> float:
 	return float(perils.decl("crue")["dessin"]["mur_u"]) * smoothstep(-6.0, 14.0, _eau * smoothstep(20.0, 150.0, minf(b.x, b.y)) - c.r8)
 
 
+## À combien d'unités de l'eau est ce point : négatif s'il est déjà dedans, INF sans crue.
+func recul(p: Vector2) -> float:
+	if _image == null or not visible or _eau < 6.0 or not _zone.has_point(p):
+		return INF
+	var c := _image.get_pixelv(Vector2i(((p - _zone.position) / float(perils.decl("crue")["dessin"]["pas_u"])).round()).clamp(Vector2i.ZERO, _image.get_size() - Vector2i.ONE))
+	return c.r8 - _eau if c.r8 < 255 and not _derriere_la_digue(c) else INF
+
+
 ## L'eau de la crue couvre-t-elle ce point (pour ceux qui y pataugent, scripts/dans_l_eau.gd) ?
 func mouille(p: Vector2) -> bool:
 	if _image == null or not visible or _eau < 12.0 or not _zone.has_point(p):
 		return false
 	var c := _image.get_pixelv(Vector2i(((p - _zone.position) / float(perils.decl("crue")["dessin"]["pas_u"])).round()).clamp(Vector2i.ZERO, _image.get_size() - Vector2i.ONE))
+	return c.r8 > 0 and c.r8 < _eau - 6.0 and not _derriere_la_digue(c)
+
+
+func _derriere_la_digue(c: Color) -> bool:
 	var digue: Dictionary = perils.etat()["digue"]
-	if float(digue.get("n", 0.0)) >= 1.0 and c.r8 > float(digue["l"]) and c.g8 < float(perils.decl("crue")["digue"]["autour_u"]):
-		return false
-	return c.r8 > 0 and c.r8 < _eau - 6.0
+	return float(digue.get("n", 0.0)) >= 1.0 and c.r8 > float(digue["l"]) and c.g8 < float(perils.decl("crue")["digue"]["autour_u"])
 
 
 func _draw() -> void:
