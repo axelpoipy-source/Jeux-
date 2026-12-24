@@ -53,9 +53,9 @@ func _maj_rayon_cite() -> void:
 	_rayon_cite = c.rayon() if c != null and c.existe() else 0.0
 
 
-## Où l'on boit au camp : trou d'eau, puits, aqueduc (bloc « camp.eau_potable »).
+## Où l'on boit au camp : trou d'eau, puits, fontaine (bloc « camp.eau_potable »).
 func points_d_eau() -> Array:
-	return batiments().filter(func(o): return o.def["camp"].get("eau_potable", false) and o.est_interactif())
+	return batiments().filter(func(o): return o.def["camp"].get("eau_potable", false) and o.est_interactif() and not partie.monde.canaux.assoiffe(o))
 
 
 func chantiers() -> Array:
@@ -93,6 +93,8 @@ func _maj_effets() -> void:
 		"centre": f.position, "vitesse_pres_du_camp": 1.0}
 	for o in batiments():
 		var c: Dictionary = o.def["camp"]
+		if partie.monde.canaux.assoiffe(o):      # pas d'eau, pas de bain ni de fontaine (scripts/canaux.gd)
+			continue
 		e["places"] += int(c.get("places", 0))
 		var prot: Dictionary = c.get("protection", {})
 		var cy: Dictionary = c.get("cycle_jour", {})
@@ -772,7 +774,7 @@ func _achever(o: Node, r: Dictionary) -> void:
 	partie.monde.retirer_objet(o)
 	partie.interieurs.rendre_piece(partie.monde.placer_objet(r["place_objet"], p), int(o.chantier.get("piece", -1)))
 	if Enceinte.cloture_de(r).get("role", "") == "section":
-		partie.monde.enceinte.plantee(p)      # une parmi cinquante : elle se plante sans discours
+		partie.monde.clotures(str(Enceinte.cloture_de(r)["famille"])).plantee(p)      # une parmi cinquante : elle se plante sans discours
 	else:
 		Etat.dire("%s : terminé !" % str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"])).capitalize())
 	if r.has("evenement"):
@@ -861,7 +863,7 @@ func poser_enceinte(famille: String, liste: Array) -> void:
 	var f := Enceinte.famille(famille)
 	if f.is_empty() or liste.size() > 2000:
 		return
-	var en: Enceinte = partie.monde.enceinte
+	var en: Enceinte = partie.monde.clotures(famille)
 	if not Etat.creatif and (not Etat.savoir_atteint(recette(str(f["recette"]))) or not verifier(recette(str(f["recette"])))["ok"]):
 		return
 	var premier := Vector2(INF, INF)

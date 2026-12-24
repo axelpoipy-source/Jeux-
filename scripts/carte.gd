@@ -30,6 +30,7 @@ var camp: Node = null                   # système du campement (scripts/camp.gd
 var champs: Champs = null               # la terre bêchée et ce qui y pousse (scripts/champs.gd)
 var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
 var enceinte: Enceinte = null           # palissades et clôtures (scripts/enceinte.gd)
+var canaux: Canaux = null               # canaux de pierre et leur eau (scripts/canaux.gd)
 var maraude: Node = null                # la bête qui vole la nuit dans la réserve (scripts/maraude.gd)
 var _poses_solides: Array = []          # parmi les objets posés, ceux qui barrent le passage
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
@@ -100,6 +101,9 @@ func construire(graine: int) -> void:
 	enceinte = Enceinte.new()
 	enceinte.configurer(self)
 	add_child(enceinte)
+	canaux = Canaux.new()
+	canaux.configurer(self)
+	add_child(canaux)
 	champs = Champs.new()
 	champs.preparer(self)
 	add_child(champs)
@@ -1849,12 +1853,18 @@ func est_protege(p: Vector2) -> bool:
 	return enceinte.protege(p) or repoussoir_proche(p).x != INF
 
 
+## Qui tient cette famille de clôtures : les murs, ou ce qui est couché au sol.
+func clotures(famille: String) -> Enceinte:
+	return canaux if Enceinte.famille(famille).get("au_sol", false) else enceinte
+
+
 func placer_objet(id: String, p: Vector2) -> Node:
 	var o := _creer(id, "", p)
 	places.append(o)
 	if o.rayon_solide > 0.0:
 		_poses_solides.append(o)
 	enceinte.a_refaire()
+	canaux.a_refaire()
 	_sentiers_a_refaire()
 	return o
 
@@ -1897,6 +1907,7 @@ func enlever(o: Node) -> void:
 	places.erase(o)
 	_poses_solides.erase(o)
 	enceinte.a_refaire()
+	canaux.a_refaire()
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
 		e["solides"].erase(o)
@@ -2386,11 +2397,11 @@ func depuis_dict(d: Dictionary) -> void:
 	repousse.depuis_dict(d.get("repousse", {}))
 	champs.depuis_dict(d.get("champs", {}))
 	for e in Enceinte.renouer(d.get("places", [])):
+		if champs.reprendre_ancien(e):
+			continue
 		# un plan dont la recette n'existe plus (l'enclos tout fait d'avant le 24/12)
 		var rec := str(e.get("etat", {}).get("chantier", {}).get("recette", ""))
 		if rec != "" and not Donnees.recettes.any(func(r): return r["id"] == rec):
-			continue
-		if champs.reprendre_ancien(e):
 			continue
 		var o := placer_objet(e["id"], Vector2(e["x"], e["y"]))
 		o.depuis_dict(e.get("etat", {}))

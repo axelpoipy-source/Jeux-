@@ -172,11 +172,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les caravanes de la carte restent immobiles ; celles qui font halte au camp (une fois le commerce maîtrisé)
   apparaissent et repartent sans qu'on les voie marcher.
 - Le héros choisit son échange dans une fenêtre ; un villageois au comptoir prend la première offre possible.
-- Le canal d'irrigation n'a pas à être relié à la rivière ni au champ : c'est le savoir maîtrisé qui grossit la
-  récolte de tous les champs.
+- Canaux (24/12) : l'eau ne connaît ni pente ni débit, un seul canal arrose autant qu'on veut ; il passe sous une palissade sans la gêner ; il ne part que d'une eau douce (rivière, fleuve, lac), jamais d'un puits. Les villes voisines ont une fontaine sans canal dessiné. Les champs de la cité profitent d'un canal qui les longe (`data/cite.json`), les maisons non.
 - Les convois de marchands (marchand + chevaux de bât) errent autour de leur lieu de départ : ils ne vont pas
   d'une ville à l'autre. Le cheval de bât est le cheval sauvage repeint et bâté, de profil seulement.
-- L'aqueduc est un bâtiment du camp : il n'a pas à être relié à une source sur la carte.
 
 - Âge du bronze complété (23/12) : la maison de briques, la stèle, la balance et le soufflet sont dessinés par code
   faute de crédit PixelLab. Le soufflet à planches est d'une forme plus tardive que les soufflets de peau foulés au pied
@@ -236,7 +234,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | 2026-12-21 | Interface discrète (barre, réservoirs, petit nom) | Les petites icônes du haut et leur disque de cuir, les réservoirs des besoins et le cartouche du petit nom gardent le style de la préhistoire à tous les âges (les fenêtres, elles, changent d'habillage). Le nom qui apparaît au survol d'un objet de la carte est son nom de données, en minuscules (« chêne »). Plusieurs membres peuvent porter le même prénom (data/population.json « noms »). | Déclarer des variantes par âge dans « interface.textures » ; vérifier les noms d'objets ; tirer les prénoms sans doublon. |
 ## Monde vivant (21/12)
 
-- Les voisins (tribus, hameaux, villages, villes) réutilisent les bâtiments du camp du joueur (tente, maisons de torchis et de briques, agora, thermes, aqueduc…) : il n'y a pas encore de maisons propres aux âges suivants (maison romaine à tuiles, maison médiévale à colombages). Une ville antique ou médiévale est donc faite de maisons de briques à toit plat autour de ses monuments. À dessiner (PixelLab quand le crédit revient) puis à brancher par un palier « remplace » dans data/monde_vivant.json, sans code.
+- Les voisins (tribus, hameaux, villages, villes) réutilisent les bâtiments du camp du joueur (tente, maisons de torchis et de briques, agora, thermes, fontaine…) : il n'y a pas encore de maisons propres aux âges suivants (maison romaine à tuiles, maison médiévale à colombages). Une ville antique ou médiévale est donc faite de maisons de briques à toit plat autour de ses monuments. À dessiner (PixelLab quand le crédit revient) puis à brancher par un palier « remplace » dans data/monde_vivant.json, sans code.
 - Les voisins ne font que vivre sous les yeux du joueur : on les salue, on échange au comptoir et avec les marchands, mais ils ne recrutent pas, ne se battent pas, ne cèdent pas de savoir. Leurs ouvriers font le geste d'abattre sans faire tomber l'arbre.
 - Une route est une courbe douce tirée de la graine entre deux établissements ; elle ne cherche pas de chemin : une route qui croiserait un lac, la mer ou un grand fleuve n'est pas tracée (les petites rivières se passent à gué). Elle peut passer sous un arbre.
 - Les convois de marchands ne sont pas sauvegardés : leur place sur la route se recalcule depuis l'heure du jeu quand ils réapparaissent hors de vue.

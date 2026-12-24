@@ -303,6 +303,8 @@ static func usages(objet: String) -> Array:
 		_usage(res, "rechauffe")
 	if c.get("eau_potable", false):
 		_usage(res, "eau_potable")
+	if c.has("eau_courante"):
+		_usage(res, "eau_vite" if c["eau_courante"].has("duree") else "eau_ou_puits" if c["eau_courante"].get("puits", false) else "eau_courante")
 	if c.has("vitesse_pres_du_camp"):
 		_usage(res, "vitesse")
 	if int(c.get("bonus_etat_jour", 0)) > 0:

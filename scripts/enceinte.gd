@@ -14,6 +14,7 @@ const QUATRE := [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1
 const RAYON_CORPS := 4.0
 
 var carte: Node = null
+var au_sol := false            # ce système-ci tient-il les familles couchées au sol (scripts/canaux.gd) ?
 var murs: Dictionary = {}        # case -> {"o", "famille", "porte", "liens": [case voisine], "axe": "face"/"cote", "ouverte"}
 var plans: Dictionary = {}       # case -> la même chose, pour ce qui n'est encore qu'un plan
 var fermee := false              # une enceinte défensive entoure-t-elle le feu de la tribu ?
@@ -94,7 +95,7 @@ func a_jour() -> void:
 		if not is_instance_valid(o) or o.is_queued_for_deletion():
 			continue
 		var c := _de(o)
-		if c.is_empty():
+		if c.is_empty() or bool(famille(str(c["famille"])).get("au_sol", false)) != au_sol:
 			continue
 		var k := case_de(o.position)
 		var e := {"o": o, "famille": str(c["famille"]), "porte": c["role"] == "porte", "liens": [], "axe": "face", "ouverte": false}
@@ -851,6 +852,7 @@ static func droite(k: Vector2i, existe: Callable) -> String:
 static func renouer(places: Array) -> Array:
 	var res := []
 	var prises := {}
+	places = _renommer(places)
 	for e in places:
 		if not cloture(str(e["id"])).is_empty():
 			prises[case_de(Vector2(e["x"], e["y"]))] = true
@@ -867,4 +869,31 @@ static func renouer(places: Array) -> Array:
 			prises[k] = true
 			var p := centre_de(k)
 			res.append({"id": "chantier" if plan else "pieux", "x": p.x, "y": p.y, "etat": e.get("etat", {})})
+	return res
+
+
+## Les objets et les recettes qui ont changé de nom (« ancien_id ») : l'aqueduc d'avant le 24/12 est devenu
+## une fontaine, l'ancien canal d'une pièce une section de canal, posée sur la grille.
+static func _renommer(places: Array) -> Array:
+	var noms := {}
+	for liste in [Donnees.objets.values(), Donnees.recettes]:
+		for d in liste:
+			if d.has("ancien_id") and not d.has("herite_de"):      # le « comme » d'un voisin le recopie
+				noms[d["ancien_id"]] = d["id"]
+	var res := []
+	for e in places:
+		var id := str(noms.get(e["id"], e["id"]))
+		var rec := str(e.get("etat", {}).get("chantier", {}).get("recette", ""))
+		var neuve := str(noms.get(rec, rec))
+		var p := Vector2(e["x"], e["y"])
+		if id == "canal" or neuve == "batir_canal":
+			p = centre_de(case_de(p))
+		if id != e["id"] or neuve != rec or p != Vector2(e["x"], e["y"]):
+			e = e.duplicate(true)
+			e["id"] = id
+			e["x"] = p.x
+			e["y"] = p.y
+			if neuve != rec:
+				e["etat"]["chantier"]["recette"] = neuve
+		res.append(e)
 	return res

@@ -382,6 +382,11 @@ func vers_dict() -> Dictionary:
 func depuis_dict(d: Dictionary) -> void:
 	reinitialiser()
 	var rendus := 0
+	# un savoir qui a changé de nom (« ancien_id ») se retrouve sous le nouveau
+	for t in Donnees.technologies:
+		if d.has(t.get("ancien_id", "")) and not d.has(t["id"]):
+			d = d.duplicate()
+			d[t["id"]] = d[t["ancien_id"]]
 	for id in d:
 		if etats.has(id):
 			etats[id] = d[id].duplicate(true)

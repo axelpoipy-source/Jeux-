@@ -179,7 +179,7 @@ func _un_par_un() -> void:
 	verifier(p.objet_a_portee(p.humain) != null and p.objet_a_portee(p.humain).def["id"] == "culture_mure", "le bouton d'action vise les épis mûrs")
 	g.agir(id)
 	verifier(E.quantite("ble_amidonnier") == ble + 2 and c.vide(_m) and _vus.has("cereales_cultivees"), "deux grains de blé, il reste du chaume")
-	for s in [["irrigation", 3], ["araire", 4], ["charrue_lourde", 5], ["assolement_triennal", 6]]:
+	for s in [["araire", 3], ["charrue_lourde", 4], ["assolement_triennal", 5]]:
 		T.etats[s[0]]["etat"] = "maitrisee"
 		verifier(C.rendement() == s[1], "%s : %d grains par case" % s)
 	for s in ["irrigation", "araire", "charrue_lourde", "assolement_triennal"]:

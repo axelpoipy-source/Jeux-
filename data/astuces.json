@@ -782,7 +782,7 @@
       "id": "peril_maladie",
       "rubrique": "cite",
       "titre": "La maladie en ville",
-      "texte": "Elle court quand on s'entasse. Des bains, des thermes, un aqueduc et la médecine en protègent. La quarantaine et les tisanes sauvent des vies.",
+      "texte": "Elle court quand on s'entasse. Des bains, des thermes, une fontaine et la médecine en protègent. La quarantaine et les tisanes sauvent des vies.",
       "declencheurs": [
         "signal:peril_maladie"
       ]
