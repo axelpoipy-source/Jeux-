@@ -49,6 +49,7 @@ var _tablier: Pont = null
 var piece := -1                 # habitation : rang de sa pièce (scripts/interieurs.gd), -1 tant qu'on n'y est pas entré
 var traits: Dictionary = {}     # flèches plantées dans la bête, à reprendre en la dépeçant : {ressource: nombre}
 var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
+var garde: Dictionary = {}      # l'âge de ses aliments (scripts/conservation.gd)
 var _depose_vu: Dictionary = {}  # dépôt déjà dessiné sur le plan
 var _montage: Tween = null      # pièces d'une poignée en train de se poser
 var _plan: Sprite2D = null      # dessin du plan fantôme (camp.texture_plan)
@@ -713,9 +714,11 @@ func _reprendre_ballot() -> void:
 		var n := int(contenu[id])
 		var k := n if Etat.au_camp else mini(n, Etat.place_au_sac(id))
 		if k > 0:
-			Etat.ajouter({id: k})
+			Conservation.accorder(garde, contenu, id)
+			Etat.ajouter({id: k}, garde)
 			pris[id] = k
 			contenu[id] = n - k
+			Conservation.accorder(garde, contenu, id)
 			if n == k:
 				contenu.erase(id)
 	Etat.dire("+ " + Donnees.texte_cout(pris))
@@ -1053,6 +1056,13 @@ func _recruter() -> bool:
 ## « hors_saison »: « cache » (champignons, céréales et légumes sauvages) : hors saison, la plante
 ## n'est pas là du tout (demande d'Axel : les ressources n'apparaissent qu'à leur saison).
 func maj_saison() -> void:
+	if sprite != null and str(def.get("categorie", "")) in Donnees.saisons.get("neige", {}).get("dessous", []):
+		# fleurs et champignons sans récolte : sous la neige jusqu'au printemps
+		if not def.has("saisons_recolte"):
+			visible = not epuise and not (carte.fane_l_hiver(position) and not Etat.creatif)
+			if not visible:
+				self.selectionne = false
+			return
 	if not def.has("saisons_recolte") or sprite == null:
 		return
 	var en_saison: bool = Etat.saison().get("id", "") in def["saisons_recolte"]
@@ -2419,20 +2429,7 @@ func _draw() -> void:
 
 
 func _creer_lumiere(l: Dictionary) -> void:
-	var g := Gradient.new()
-	g.set_color(0, Color(1, 1, 1, 1))
-	g.set_color(1, Color(1, 1, 1, 0))
-	var tex := GradientTexture2D.new()
-	tex.gradient = g
-	tex.fill = GradientTexture2D.FILL_RADIAL
-	tex.fill_from = Vector2(0.5, 0.5)
-	tex.fill_to = Vector2(1.0, 0.5)
-	tex.width = int(l["rayon_px"]) * 2
-	tex.height = int(l["rayon_px"]) * 2
-	_lumiere = PointLight2D.new()
-	_lumiere.texture = tex
-	_lumiere.color = Donnees.couleur(l["couleur"])
-	_lumiere.energy = float(l["energie"])
+	_lumiere = Lueur.creer(l)
 	_lumiere.position = Vector2(0, -8)
 	_energie = _lumiere.energy
 	_lueur = float(l.get("scintillement", 0.0))
@@ -2450,13 +2447,22 @@ var _brule := 0.0               # arbre frappé par la foudre : temps de feu res
 var _incendie: Dictionary = {}
 
 
+static var _brille: CanvasItemMaterial = null
+
+
 static func sprite_flamme(type: String) -> AnimatedSprite2D:
 	var t: Dictionary = Donnees.flammes.get("types", {}).get(type, {})
 	if t.is_empty():
 		push_warning("Flamme inconnue : " + type)
 		return null
-	return FabriqueSprites.creer({"feuille": t["feuille"], "cadre": t["cadre"],
+	var s := FabriqueSprites.creer({"feuille": t["feuille"], "cadre": t["cadre"],
 		"animations": {"flammes": {"ligne": 0, "frames": int(t.get("frames", 1)), "fps": float(t.get("fps", 8))}}})
+	# une flamme brille d'elle-même : la nuit ne l'assombrit pas
+	if _brille == null:
+		_brille = CanvasItemMaterial.new()
+		_brille.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	s.material = _brille
+	return s
 
 
 func _ajouter_flamme(type: String, p: Vector2, faible: Dictionary = {}) -> void:
@@ -2867,6 +2873,8 @@ func vers_dict() -> Dictionary:
 		d["entaille_a"] = entaille_a
 	if not contenu.is_empty():
 		d["contenu"] = contenu.duplicate()
+		if not garde.is_empty():
+			d["garde"] = garde.duplicate(true)
 	if piece >= 0:
 		d["piece"] = piece
 	if not pont.is_empty():
@@ -2894,6 +2902,7 @@ func depuis_dict(d: Dictionary) -> void:
 	contenu.clear()
 	for id in d.get("contenu", {}):
 		contenu[str(id)] = int(d["contenu"][id])
+	garde = Conservation.relire(d.get("garde", {}))
 	maj_ratelier()
 	if d.has("brule") and _brule <= 0.0:
 		embraser.call_deferred(Donnees.flammes.get(str(d["brule"]["feu"]), {}), float(d["brule"]["s"]))

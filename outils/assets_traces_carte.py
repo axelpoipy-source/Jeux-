@@ -254,7 +254,7 @@ def main():
     foyer()
     eclats()
     tessons()
-    pas("neige", "neige_ombre", "ciel_4")
+    pas("neige", "neige_ombre", "neige_1")
     pas("sable", "sable_1", "sable_3")
     pas("boue", "terre_1", "terre_3")
 

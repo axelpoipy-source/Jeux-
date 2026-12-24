@@ -41,7 +41,7 @@ func _enclos() -> bool:
 ## Le bord de ce qu'on ferme : autour du village pour une palissade, autour de rien pour un enclos.
 func _bord() -> Array:
 	if _enclos():
-		var z := enceinte().enferme(neuf.keys(), existe)
+		var z := enceinte().enferme(neuf.keys(), existe, int(Elevage.conf("jour")["cases_par_bete"]))
 		_betes = Elevage.nourries(z.get("cases", {}).size())
 		return z.get("bord", [])
 	return enceinte().fermerait(_centre(), existe)

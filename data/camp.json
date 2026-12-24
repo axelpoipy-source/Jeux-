@@ -27,7 +27,7 @@
     "places": {"icone": "ui/icone_logement.png", "texte": "%d places pour dormir"},
     "stockage": {"icone": "ui/reserve_ouvrir.png", "texte": "Réserve : %d de poids"},
     "outils": {"icone": "ui/ressources/biface.png", "texte": "%d outils s'y rangent"},
-    "conserve": {"icone": "ui/besoin_nourriture.png", "texte": "Les vivres s'y gardent"},
+    "conserve": {"icone": "ui/besoin_nourriture.png", "texte": "Les vivres s'y gardent jusqu'à %s fois plus longtemps"},
     "chaque_jour": {"icone": "ui/temps.png", "texte": "Chaque jour"},
     "froid": {"icone": "ui/ressenti_froid.png", "texte": "Moins froid au camp"},
     "chaleur": {"icone": "ui/ressenti_chaleur.png", "texte": "Moins chaud au camp"},
@@ -134,21 +134,6 @@
     "note_grace": "Critique du 23/12 : la vie de la tribu tombait à chaque aube dès le premier feu, avant qu'un débutant puisse bâtir. Les premières aubes au camp ne coûtent rien ; le manque de toit se dit tout de même.",
     "evenement": "manque_logement",
     "message": "%d membres dorment dehors : il faut plus de logements au camp."
-  },
-  "perissables": {
-    "perte_jour": 0.25,
-    "ressources": [
-      "viande_crue",
-      "poisson_cru",
-      "baies",
-      "fruits",
-      "champignons",
-      "cereales",
-      "legumes",
-      "lait"
-    ],
-    "evenement": "nourriture_perdue",
-    "message": "Une part des vivres s'est gâtée pendant la nuit (%s)."
   },
   "tribu_nombreuse": 6,
   "eau_lointaine_evenement": "eau_lointaine",

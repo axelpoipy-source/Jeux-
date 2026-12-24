@@ -89,6 +89,7 @@ var symboles_carte: Dictionary = {} # data/carte/symboles.json : petits dessins 
 var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
 var sommeil: Dictionary = {}       # data/sommeil.json : comment on dort (lits, couvertures, souffle)
 var flammes: Dictionary = {}       # data/flammes.json : flammes animées de ce qui brûle, arbre en feu
+var conservation: Dictionary = {}   # data/conservation.json : combien de temps se garde chaque aliment
 var alimentation: Dictionary = {}   # data/alimentation.json : familles d'aliments, repas variés
 var ensemble: Dictionary = {}       # data/ensemble.json : jouer à plusieurs (liaison, couleurs, messages)
 var pistes: Dictionary = {}         # data/pistes.json : quoi chercher et où (lieux, verbes, compléments)
@@ -216,6 +217,7 @@ func charger() -> void:
 	clotures = _lire(RACINE + "clotures.json")
 	chantiers = _lire(RACINE + "chantiers.json").get("batiments", {})
 	reglages = _lire(RACINE + "reglages.json")
+	conservation = _lire(RACINE + "conservation.json")
 	alimentation = _lire(RACINE + "alimentation.json")
 	livre = _lire(RACINE + "livre.json")
 	creatif = _lire(RACINE + "creatif.json")

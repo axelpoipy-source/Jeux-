@@ -1110,7 +1110,7 @@ func evite(o: Node) -> bool:
 	return inaccessibles.has(o) and float(inaccessibles[o]) > Etat.temps_jeu
 
 
-const PAS_MAX := 6.0       # plus court que la plus étroite bande d'eau profonde
+const PAS_MAX := 2.0       # plus court que la plus étroite bande d'eau profonde (la rive arrondie en laisse de très minces)
 
 
 ## Où mène un pas depuis p dans la direction dir : tout droit, sinon en glissant le long de l'obstacle ;
