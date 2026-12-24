@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-24y",
+      "date": "24 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/marine/ancre.png",
+          "texte": "Bâtis un port, relie-le à ta ville par une route et envoie tes navires."
+        },
+        {
+          "icone": "ui/marine/canon.png",
+          "texte": "Sept navires d'époque ; les plus grands portent des canons sur les côtés."
+        },
+        {
+          "icone": "ui/marine/barque.png",
+          "texte": "Des barques de pêche rapportent du poisson chaque jour."
+        },
+        {
+          "icone": "ui/marine/caraque.png",
+          "texte": "Chaque navire a trois façons de couler."
+        }
+      ]
+    },
+    {
       "id": "2026-12-24x",
       "date": "24 décembre, fin d'après-midi",
       "notes": [
