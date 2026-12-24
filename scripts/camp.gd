@@ -813,6 +813,56 @@ func deplacer_chantier(o: Node, p: Vector2) -> Node:
 	return neuf
 
 
+## Le tracé d'une palissade (scripts/trace_enceinte.gd) : liste = [[case x, case y, porte ?]…]. Chaque case
+## devient un plan ; une section déjà plantée qui change de rôle est défaite et rend son bois. En mode
+## créatif, tout est planté aussitôt.
+func poser_enceinte(famille: String, liste: Array) -> void:
+	if Etat.invite:
+		Etat.pour_hote.emit("poser_enceinte", [famille, liste], false)
+		return
+	var f := Enceinte.famille(famille)
+	if f.is_empty() or liste.size() > 2000:
+		return
+	var en: Enceinte = partie.monde.enceinte
+	if not Etat.creatif and (not Etat.savoir_atteint(recette(str(f["recette"]))) or not verifier(recette(str(f["recette"])))["ok"]):
+		return
+	var premier := Vector2(INF, INF)
+	for x in liste:
+		if not (x is Array) or x.size() != 3:
+			continue
+		var k := Vector2i(int(x[0]), int(x[1]))
+		var p := Enceinte.centre_de(k)
+		en.a_jour()
+		var deja := en.a(k)
+		if not deja.is_empty():
+			if deja["porte"] == bool(x[2]) or not (deja["o"] in partie.monde.places):
+				continue
+			if deja["o"].chantier.is_empty():
+				if Etat.creatif:
+					partie.monde.retirer_objet(deja["o"])
+				else:
+					deconstruire(deja["o"])
+			else:
+				demonter(deja["o"])
+		elif not en.posable(k, Etat.creatif)["ok"]:
+			continue
+		if Etat.creatif:
+			partie.monde.placer_objet(str(f["porte" if x[2] else "section"]), p)
+			en.plantee(p)
+			continue
+		var o: Node = partie.monde.placer_objet("chantier", p)
+		o.chantier = {"recette": str(f["recette_porte" if x[2] else "recette"]), "depose": {}, "pris": {}}
+		partie.monde.noter_etat(o)
+		if partie.humain and p.distance_to(partie.humain.position) < premier.distance_to(partie.humain.position):
+			premier = p
+	en.a_refaire()
+	Etat.signaler("chantier_pose")
+	if not Etat.creatif and premier.x != INF:
+		Etat.essayer("fait:chantier")
+		en.suite.call_deferred(premier)
+	_maj_effets()
+
+
 # ------------------------------------------------------------------ déconstruire (Axel, 23/12)
 ## La recette qui a bâti cet objet fini, ou {} s'il n'est pas un bâtiment du camp.
 func recette_du_bati(o: Node) -> Dictionary:

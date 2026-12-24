@@ -10,6 +10,7 @@ faut qu'il y ait une porte »). Dessins en pixels fins (2 par unité du monde), 
 
 Usage : python3 outils/assets_palissade.py   (depuis la racine du projet)
 """
+import math
 import os
 import random
 import sys
@@ -237,7 +238,38 @@ def cadrer(im, w, h):
     return f
 
 
+def icone_tour():
+    """Le tour du village : des pieux en rond, une porte ouverte devant."""
+    im = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    ronds = sorted(((11.5 + 9.5 * math.cos(a), 14.5 + 6.5 * math.sin(a)) for a in [math.tau * (k + 0.5) / 14 for k in range(14)]), key=lambda q: q[1])
+    for x, y in ronds:
+        x, y = round(x), round(y)
+        if y > 19 and abs(x - 11.5) < 3:
+            continue                        # la porte
+        for dy in range(6):
+            im.putpixel((x, y - dy), c("sable_3" if dy == 5 else "terre_4"))
+            if dy < 5:
+                im.putpixel((x + 1, y - dy), c("terre_3"))
+    return cerner(im)
+
+
+def icone_reprendre():
+    """Une flèche qui revient sur ses pas."""
+    im = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    for k in range(120):
+        a = math.radians(-165 + k * 2)
+        for r in (5.6, 6.6, 7.4):
+            im.putpixel((round(12.5 + r * math.cos(a)), round(13 + r * math.sin(a))), c("sable_3" if r < 7 else "sable_2"))
+    for k in range(6):                      # la pointe, vers le bas à gauche
+        for x in range(k, 11 - k):
+            im.putpixel((x + 1, 11 + k), c("sable_3" if x < 6 else "sable_2"))
+    return cerner(im)
+
+
 if __name__ == "__main__":
+    os.makedirs(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets/ui/clotures"), exist_ok=True)
+    enregistrer(icone_tour(), "ui/clotures/tour.png")
+    enregistrer(icone_reprendre(), "ui/clotures/reprendre.png")
     b = brins()
     feuille(b, "sprites/camp/pieux_brins.png")
     v = vues()

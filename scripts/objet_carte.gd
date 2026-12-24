@@ -750,7 +750,9 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		return
 	if def.get("action", "") == "batir":
 		var p := position
-		if carte.camp.avancer(self) and meneur and not Enceinte.cloture_de(carte.camp.recette(str(chantier["recette"]))).is_empty():
+		var mur := not Enceinte.cloture_de(carte.camp.recette(str(chantier["recette"]))).is_empty()
+		carte.camp.avancer(self)
+		if mur and meneur:      # ce même pan s'il n'est pas fini (la porte demande deux gestes), sinon le suivant
 			carte.enceinte.suite.call_deferred(p)
 		return
 	if def.get("action", "") == "reprendre":
@@ -1191,6 +1193,8 @@ func _vivre(delta: float) -> void:
 		if _devant != null:
 			a = 1.0      # un foyer bas et ouvert : effacer ses seules pierres du fond le coupait net en deux
 		sprite.modulate.a = move_toward(sprite.modulate.a, a, delta * 3.0)
+		for x in _pieces:
+			x.modulate.a = sprite.modulate.a
 		for f in _flammes:      # le feu d'un four s'efface avec lui
 			for s in [f["vive"], f["faible"]]:
 				if s != null:
@@ -2314,7 +2318,7 @@ func _set_selectionne(v: bool) -> void:
 
 ## Ombre au sol, ellipse pixelisée sous le pied ; anneau sous l'objet visé.
 func _draw() -> void:
-	if sprite == null or _clarte != null or def.has("aquatique") or (def.get("sans_ombre", false) and not selectionne and _hauteur_vol <= 0.0):
+	if sprite == null or _clarte != null or def.has("aquatique") or not _pieces.is_empty() or (def.get("sans_ombre", false) and not selectionne and _hauteur_vol <= 0.0):
 		return
 	var l := clampf(_largeur * 0.32, 4.0, 30.0)
 	if _hauteur_vol > 0.0:
@@ -2693,7 +2697,6 @@ func vetir_cloture(images: Array, plan: bool) -> void:
 		s.offset = -im[0]["pied"]
 		s.position = im[1]
 		s.use_parent_material = not plan
-		s.modulate.a = sprite.modulate.a if sprite and not plan else 1.0
 		add_child(s)
 		_pieces.append(s)
 		var r := Rect2(s.position + s.offset, t.get_size())
@@ -2701,6 +2704,13 @@ func vetir_cloture(images: Array, plan: bool) -> void:
 	_largeur = maxf(_zone_peinte.size.x, 30.0)
 	if plan:
 		_plan = _pieces[0]
+		if has_meta("assise"):      # un plan de clôture n'a ni terre battue ni sentier
+			for n in get_children():
+				if n is Sprite2D and not (n in _pieces):
+					n.queue_free()
+			remove_meta("assise")
+			carte._sentiers_a_refaire()
+	queue_redraw()
 
 
 func _montrer_plan(t: Texture2D) -> void:
