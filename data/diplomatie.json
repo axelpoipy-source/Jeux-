@@ -106,7 +106,7 @@
     "perdu": {"vivres": [0.15, 0.4], "maisons": 2, "habitants": [0.005, 0.02], "soldats": 0.4},
     "gagne": {"soldats": 0.12, "eux": 0.45},
     "treve_jours": 5,
-    "gene": ["arbre", "fruitier", "rocher"], "gene_u": 85, "a_l_ecart_u": 95
+    "champ_u": [130, 150], "a_l_ecart_u": 95
   },
   "troupe": {
     "note": "Les soldats qu'on voit : quelques-uns pour toute la troupe.",

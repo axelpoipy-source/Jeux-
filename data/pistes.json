@@ -110,6 +110,7 @@
   "evenements": {
     "note": "Objectif dont l'évènement vient de plusieurs objets : l'objet à montrer.",
     "minerai_extrait": "flanc_gris",
-    "sommeil_pris": "lit_feuilles"
+    "sommeil_pris": "lit_feuilles",
+    "alliance_juree": "voisin_feu"
   }
 }

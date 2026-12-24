@@ -144,15 +144,6 @@
     "sprites/antiquite/torchis_cite_1.png",
     "sprites/antiquite/torchis_cite_2.png",
     "sprites/camp/four_fondeur.png",
-    "sprites/chantiers/bains.png",
-    "sprites/chantiers/bas_fourneau.png",
-    "sprites/chantiers/canal.png",
-    "sprites/chantiers/caserne.png",
-    "sprites/chantiers/charrette.png",
-    "sprites/chantiers/comptoir.png",
-    "sprites/chantiers/four_pain.png",
-    "sprites/chantiers/maison_briques.png",
-    "sprites/chantiers/stele_lois.png",
     "sprites/guerre/bouclier_0.png",
     "sprites/guerre/bouclier_1.png",
     "sprites/guerre/bouclier_2.png",
@@ -243,6 +234,15 @@
     "ui/voisins/soldat.png",
     "ui/voisins/soumettre.png",
     "ui/voisins/tribut.png",
-    "ui/voisins/voisins.png"
+    "ui/voisins/voisins.png",
+    "sprites/chantiers/caserne.png",
+    "sprites/chantiers/maison_briques.png",
+    "sprites/chantiers/stele_lois.png",
+    "sprites/chantiers/four_pain.png",
+    "sprites/chantiers/bains.png",
+    "sprites/chantiers/charrette.png",
+    "sprites/chantiers/canal.png",
+    "sprites/chantiers/comptoir.png",
+    "sprites/chantiers/bas_fourneau.png"
   ]
 }

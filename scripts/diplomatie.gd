@@ -688,12 +688,27 @@ func _front(vers: Vector2) -> Array:
 		if sec < 60.0:
 			continue
 		# un terrain dégagé, que l'on voit bien, plutôt que sous les arbres ; et du côté d'où ils viennent
-		var gene: int = cite.carte.autour(m, float(a["gene_u"])).filter(func(o): return a["gene"].has(o.def.get("categorie", ""))).size()
-		var n := 2.0 * sec / marche - absf(vers.angle_to(d)) / PI - 0.3 * gene
+		var n := 2.0 * sec / marche - absf(vers.angle_to(d)) / PI - 3.0 * _encombre(m)
 		if n > note:
 			note = n
 			mieux = [m.round(), d, sec]
 	return mieux
+
+
+## Part du champ de bataille cachée par les grands dessins du décor, ou sous l'eau (0 : tout se voit).
+func _encombre(m: Vector2) -> float:
+	var t: Array = conf()["attaque"]["champ_u"]
+	var champ := Rect2(m - Vector2(t[0] / 2.0, t[1] * 0.6), Vector2(t[0], t[1]))
+	var cache := 0.0
+	for o in cite.carte.autour(m, champ.size.length()):
+		var e: Array = Donnees.emprises.get(o.def["id"], [])
+		if e.size() >= 4 and float(e[1]) < -30.0:
+			cache += champ.intersection(Rect2(o.position + Vector2(e[0], e[1]), Vector2(e[2] - e[0], e[3] - e[1]))).get_area()
+	for i in 5:
+		for j in 5:
+			if cite.carte.eau_a(champ.position + champ.size * Vector2(i, j) / 4.0) != 0:
+				cache += champ.get_area() / 25.0
+	return cache / champ.get_area()
 
 
 func allies() -> Array:

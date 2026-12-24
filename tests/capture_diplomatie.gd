@@ -211,5 +211,8 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 		await process_frame
 	aller(perils.lieu())
 	await images(20)
-	await images(60)                       # l'annonce s'efface
+	hud._couper_alerte()                   # l'annonce a eu le temps d'être lue
+	hud._alertes.clear()
+	hud._phrase.visible = false
+	await images(8)
 	await prendre("7_bataille")
