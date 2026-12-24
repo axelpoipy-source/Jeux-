@@ -141,7 +141,7 @@ func _process(_delta: float) -> bool:
 		quit(1)
 		return true
 	if _n == 3:
-		_partie.nouvelle_partie(7)
+		_partie.nouvelle_partie(1)
 	if _n < 8:
 		return false
 	var etat = root.get_node("Etat")

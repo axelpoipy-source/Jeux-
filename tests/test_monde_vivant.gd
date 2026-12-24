@@ -97,7 +97,7 @@ func _process(_delta: float) -> bool:
 	var etat = root.get_node("Etat")
 	if _n == 3:
 		_donnees()
-		_partie.nouvelle_partie(7)
+		_partie.nouvelle_partie(2)
 		return false
 	if _n < 10 or _partie.monde == null or _partie.humain == null:
 		return false

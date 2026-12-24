@@ -49,4 +49,4 @@ Axel, 24/12 : « Les personnes sur le bateau sont pas cohérentes avec ceux sur 
 
 Ajouter un navire : une ligne dans `data/marine.json` « navires », son modèle dans `NAVIRES` de l'outil, ses façons de couler dans `FACONS`, puis relancer les deux outils. Aucun code de jeu.
 
-Vérifier : `tests/test_marine.gd` ; `tests/capture_marine.gd` (dossier, puis `tactile` pour le téléphone, `mer` pour les voyages et la bataille) ; `tests/capture_naufrages.gd` (images ou film).
+Vérifier : `tests/test_marine.gd`, `tests/test_port_rives.gd` ; `tests/capture_marine.gd` (dossier, puis `tactile` pour le téléphone, `mer` pour les voyages et la bataille) ; `tests/capture_naufrages.gd` (images ou film).
