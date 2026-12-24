@@ -108,7 +108,7 @@ func _jouer() -> void:
 		verifier(T.idee("pont_rondins"), "buter sur la rivière éclaire le pont de rondins")
 		T.etats["pont_rondins"]["etat"] = "en_apprentissage"
 		T.etats["pont_rondins"]["progression"] = {"construire_pont": 0}
-		E.ajouter({"bois": 8})
+		E.ajouter({"bois": 2, "fibres": 1})
 		for r in root.get_node("Donnees").recettes:
 			if r["id"] == "construire_pont":
 				verifier(p.verifier_recette(r)["ok"], "au bord de la rivière, on peut jeter un pont")

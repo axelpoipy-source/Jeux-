@@ -41,6 +41,8 @@ var index := 0                # pour la géologie (scripts/minage.gd)
 var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
 var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
+var pont: Array = []            # pont fini : ses deux bouts [ax, ay, bx, by] (scripts/pont.gd)
+var _tablier: Pont = null
 var piece := -1                 # habitation : rang de sa pièce (scripts/interieurs.gd), -1 tant qu'on n'y est pas entré
 var traits: Dictionary = {}     # flèches plantées dans la bête, à reprendre en la dépeçant : {ressource: nombre}
 var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
@@ -114,6 +116,7 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		var teinte := Donnees.couleur("eau_2").lerp(Color.WHITE, 0.4)
 		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
 		sprite.modulate = teinte
+		z_index = Pont.Z - 1      # il passe sous les ponts
 	maj_saison()
 	if a_plat():
 		z_index = int(Donnees.carte["a_plat"]["z"])
@@ -269,6 +272,9 @@ func rect_clic() -> Rect2:
 	if _plan != null:
 		var tp := _plan.texture.get_size()
 		return Rect2(position.x - tp.x / 2 - 3, position.y - tp.y - 3, tp.x + 6, tp.y + 6)
+	if _tablier != null:
+		# en chantier, son « ? » et sa bulle se tiennent à la rive d'où l'on bâtit
+		return _tablier.cadre() if chantier.is_empty() else Rect2(position - Vector2(14, 16), Vector2(28, 22))
 	if sprite == null:
 		return Rect2(position - Vector2(8, 8), Vector2(16, 16))
 	var t := FabriqueSprites.taille(def["sprite"])
@@ -277,10 +283,15 @@ func rect_clic() -> Rect2:
 	return Rect2(position.x - t.x / 2 - 3, position.y - t.y - 3, t.x + 6, t.y + 6)
 
 
+## Ce point est-il sur lui ? Un pont se touche tout du long, mais pas à côté.
+func sous(p: Vector2) -> bool:
+	return _tablier.contient(p, 3.0) if _tablier != null else rect_clic().has_point(p)
+
+
 ## Jusqu'où son dessin (debout ou couché) peut s'étendre depuis ses pieds, marges du toucher comprises.
 var _portee_dessin := -1.0
 func portee_dessin() -> float:
-	if _clarte != null or _plan != null or not def.has("sprite"):
+	if _clarte != null or _plan != null or _tablier != null or not def.has("sprite"):
 		return INF
 	if _portee_dessin < 0.0:
 		var t := FabriqueSprites.taille(def["sprite"])
@@ -301,7 +312,7 @@ func translucide() -> bool:
 func toucher_en(p: Vector2) -> int:
 	if Defrichage.souche(self):
 		return 2 if Rect2(position - Vector2(12, 16), Vector2(24, 22)).has_point(p) else 0
-	if not rect_clic().has_point(p):
+	if not sous(p):
 		return 0
 	if _plan != null or sprite == null or not sprite.visible or abattue:
 		return 2
@@ -2755,6 +2766,11 @@ func maj_plan() -> void:
 		carte.enceinte.a_refaire()      # il se dessine avec ses voisines
 		return
 	var d: Dictionary = carte.camp.depose(self)
+	if chantier.has("pont"):
+		var premier := _tablier == null
+		maj_pont()
+		_tablier.montrer(r, carte.camp.montage(r, d), premier)
+		return
 	var neuf := _plan == null
 	if neuf:
 		_plan = Sprite2D.new()
@@ -2786,6 +2802,21 @@ func maj_plan() -> void:
 	queue_redraw()
 
 
+## Le pont que porte cet objet, tendu d'une rive à l'autre ; le dessin du menu ne se voit pas ici.
+func maj_pont() -> void:
+	var l := Pont.du(self)
+	if l.is_empty():
+		return
+	if _tablier == null:
+		_tablier = Pont.new()
+		add_child(_tablier)
+	if sprite:
+		sprite.visible = false
+	_tablier.tendre(l[0], l[1], position)
+	if not pont.is_empty():
+		carte.maj_ponts()
+
+
 ## L'objet a-t-il changé depuis sa naissance ? Sinon son état n'a pas à être gardé (carte.noter_etat).
 func a_change() -> bool:
 	return epuise or abattue or usages > 0 or entaille_a >= 0.0 or repousse_restante > 0.0 or vie > 0.0 or restes > 0 or not chantier.is_empty()
@@ -2811,6 +2842,8 @@ func vers_dict() -> Dictionary:
 		d["contenu"] = contenu.duplicate()
 	if piece >= 0:
 		d["piece"] = piece
+	if not pont.is_empty():
+		d["pont"] = pont.duplicate()
 	if _brule > 0.0 and carte.places.has(self):
 		d["brule"] = {"feu": Donnees.flammes.find_key(_incendie), "s": _brule}
 	return d
@@ -2828,6 +2861,9 @@ func depuis_dict(d: Dictionary) -> void:
 		_maj_eteint()
 	chantier = d.get("chantier", {}).duplicate(true)
 	piece = int(d.get("piece", -1))
+	pont = d.get("pont", []).duplicate()
+	if not pont.is_empty():
+		maj_pont()
 	contenu.clear()
 	for id in d.get("contenu", {}):
 		contenu[str(id)] = int(d["contenu"][id])
