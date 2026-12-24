@@ -591,7 +591,7 @@
       },
       "portee_action_px": 6,
       "camp": {
-        "note": "Le canal lui-même n'a pas d'effet direct : c'est l'irrigation maîtrisée qui double la récolte des champs (data/objets/camp.json, champ)."
+        "note": "Le canal lui-même n'a pas d'effet direct : c'est l'irrigation maîtrisée qui grossit la récolte des champs (data/champs.json)."
       },
       "action": "examiner",
       "libelle_action": "Regarder le canal",
@@ -607,8 +607,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/maison_briques.png",
         "cadre": [
-          72,
-          62
+          100,
+          86
         ],
         "animations": {
           "statique": {
@@ -634,8 +634,8 @@
         "interieur": {
           "feuille": "sprites/antiquite/maison_briques_interieur.png",
           "cadre": [
-            72,
-            62
+            100,
+            86
           ],
           "animations": {
             "statique": {
@@ -709,8 +709,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/four_pain.png",
         "cadre": [
-          44,
-          38
+          32,
+          28
         ],
         "animations": {
           "statique": {
@@ -748,8 +748,8 @@
       "flammes": [
         {
           "type": "bouche",
-          "x": -5,
-          "y": -17
+          "x": -4,
+          "y": -13
         }
       ]
     },
@@ -762,8 +762,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/bains.png",
         "cadre": [
-          84,
-          58
+          134,
+          92
         ],
         "animations": {
           "statique": {
@@ -795,8 +795,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/bas_fourneau.png",
         "cadre": [
-          38,
-          40
+          32,
+          34
         ],
         "animations": {
           "statique": {
@@ -835,13 +835,13 @@
       "flammes": [
         {
           "type": "bouche",
-          "x": -5,
-          "y": -10
+          "x": -4,
+          "y": -8
         },
         {
           "type": "cheminee",
           "x": 0,
-          "y": -35
+          "y": -30
         }
       ]
     },
@@ -1061,8 +1061,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/cadran_solaire_pl_1.png",
         "cadre": [
-          34,
-          42
+          26,
+          32
         ],
         "animations": {
           "statique": {
@@ -1129,8 +1129,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/four_a_chaux_pl_1.png",
         "cadre": [
-          40,
-          42
+          48,
+          50
         ],
         "animations": {
           "statique": {
@@ -1187,8 +1187,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/agora_pl_1.png",
         "cadre": [
-          76,
-          60
+          130,
+          102
         ],
         "animations": {
           "statique": {
@@ -1247,7 +1247,6 @@
       "plan": "jeu",
       "categorie": "camp",
       "fenetre": "port",
-      "ombre_pied": [[-38, 0], [60, -39], [25, -93], [-73, -54]],
       "sprite": {
         "feuille": "sprites/marine/port.png",
         "cadre": [
@@ -1311,8 +1310,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/thermes_pl_1.png",
         "cadre": [
-          72,
-          56
+          136,
+          106
         ],
         "animations": {
           "statique": {
@@ -1344,8 +1343,8 @@
       "flammes": [
         {
           "type": "bouche",
-          "x": -30,
-          "y": -12
+          "x": -51,
+          "y": -36
         }
       ]
     },
@@ -1438,8 +1437,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/horloge_pl_1.png",
         "cadre": [
-          22,
-          44
+          58,
+          114
         ],
         "animations": {
           "statique": {
@@ -1475,8 +1474,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/haut_fourneau_pl_1.png",
         "cadre": [
-          40,
-          42
+          76,
+          80
         ],
         "animations": {
           "statique": {
@@ -1519,8 +1518,8 @@
       "flammes": [
         {
           "type": "cheminee",
-          "x": -1,
-          "y": -37
+          "x": -2,
+          "y": -70
         }
       ]
     }

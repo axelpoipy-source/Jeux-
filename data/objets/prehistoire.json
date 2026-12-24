@@ -4653,6 +4653,9 @@
       "miner": "miner",
       "chasser": "lancer",
       "pecher": "pecher",
+      "becher": "becher",
+      "semer": "action",
+      "moissonner": "cueillir",
       "tailler": "tailler",
       "batir": "batir",
       "boire": "boire",
@@ -4668,7 +4671,8 @@
         "batir": "action",
         "lancer": "chasser",
         "laver": "cueillir",
-        "degager": "action"
+        "degager": "action",
+        "becher": "action"
       }
     },
     "course": {

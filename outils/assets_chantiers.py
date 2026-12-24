@@ -263,14 +263,6 @@ PLANS["champ"] = {
     "ordre": [et("pierre", ["bord_g", "bord_h", "bord_b"], caches=[[bouche("terre")], [], []]), et("bois", ["br_h", "br_b"]),
               et("cereales", "terre", 4, rangs=2)], "pousses": "jaune"}
 
-PLANS["champ_legumes"] = {
-    "zones": [("bord", TOUT)] + [("v%d" % (i + 1), R(x1, 40, x2, 97)) for i, (x1, x2) in enumerate([(16, 44), (44, 60), (60, 101)])] +
-             [("v4", P(58, 2, 101, 2, 101, 30, 97, 47, 60, 47))] +
-             [("t1", L(x, y1, x, y2)) for x, y1, y2 in [(23, 9, 46), (36, 12, 46), (50, 5, 46)]] +
-             [("t2", L(x, y1, x + 1, y2)) for x, y1, y2 in [(41, 44, 68), (57, 40, 68), (70, 44, 68), (85, 43, 68)]],
-    "ordre": [et("pierre", "bord", 3, rangs=2, caches=[[("masque", "terre", R(16, 40, 101, 97))], [], []]),
-              et("bois", ["t1", "t2"]), et("legumineuses", ["v1", "v2", "v3", "v4"])]}
-
 PLANS["grenier"] = {
     "zones": [("mur", TOUT), ("toit", P(18, 0, 24, 4, 52, 16, 34, 46, 0, 30)), ("sg", R(5, 53, 14, 68)), ("sm", R(29, 62, 39, 80)), ("sd", R(58, 52, 61, 62)),
               ("plg", P(0, 44, 10, 48, 34, 58, 34, 66, 24, 62, 0, 53)), ("pld", P(34, 58, 58, 48, 68, 46, 68, 54, 46, 62, 34, 66)),
@@ -826,6 +818,26 @@ def ecrire(nom, feuille, pieces):
     return {"dessin": feuille, "planche": chemin, "pieces": decl}
 
 
+def a_l_echelle(x, kx, ky):
+    """Le plan d'un bâtiment remis à l'échelle (outils/echelle_batiments.py) : les zones et les pièces
+    cachées sont écrites pour le dessin d'origine et suivent sa nouvelle taille."""
+    def points(p):
+        return tuple(v * (ky if i % 2 else kx) for i, v in enumerate(p))
+    if isinstance(x, dict):
+        return {c: a_l_echelle(v, kx, ky) for c, v in x.items()}
+    if isinstance(x, list):
+        return [a_l_echelle(v, kx, ky) for v in x]
+    if not isinstance(x, tuple) or not x:
+        return x
+    if x[0] in ("L", "perche"):
+        return (x[0], points(x[1]), max(2, round(x[2] * kx)))
+    if x[0] in ("P", "E") and isinstance(x[1], tuple):
+        return (x[0], points(x[1]), x[2])
+    if x[0] == "disque" and not isinstance(x[1], tuple):
+        return ("disque",) + tuple(round(v) for v in points(x[1:5])) + x[5:]
+    return tuple(a_l_echelle(v, kx, ky) for v in x)
+
+
 def donnees():
     couts, objets = {}, {}
 
@@ -862,9 +874,14 @@ def main():
     palette = np.unique(np.concatenate([a[a[..., 3] == 255][:, :3] for a in ref]), axis=0)
     sortie = {}
     rangees = []
+    echelle = json.load(open(os.path.join(RACINE, "outils", "echelle", "batiments.json"), encoding="utf-8"))["batiments"]
     for nom, cout in couts.items():
         assert nom in PLANS, "bâtiment sans plan de montage : " + nom
-        pieces = composer(nom, PLANS[nom], cout, arts[nom][1], palette)
+        plan = PLANS[nom]
+        if nom in echelle:
+            origine, cadre = echelle[nom]["cadre"], objets[nom]["sprite"]["cadre"]
+            plan = a_l_echelle(plan, cadre[0] / origine[0], cadre[1] / origine[1])
+        pieces = composer(nom, plan, cout, arts[nom][1], palette)
         sortie[nom] = ecrire(nom, arts[nom][0], pieces)
         rangees.append((nom, arts[nom][1], pieces))
     with open(RACINE + "/data/chantiers.json", "w", encoding="utf-8") as f:

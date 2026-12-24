@@ -757,6 +757,7 @@ func batiments(region: Rect2, sauf := 0, seuil := true) -> Array:
 	for q in Etat.cite.get("quartiers", []):
 		if place_de(q).has_area():
 			res.append(place_de(q))
+	res.append_array(carte.champs.zones(g))      # ce que le joueur a semé lui-même
 	return res
 
 
@@ -1298,7 +1299,7 @@ func _dessiner(l: Dictionary) -> void:
 
 ## Le sol tassé au pied des murs (mêmes dessins que les bâtiments du camp).
 func _asseoir(s: Sprite2D, l: Dictionary) -> void:
-	_tasser(s, 104 if l["t"] == "maisons" else 64, Vector2(0, -6))
+	_tasser(s, 128 if l["t"] == "maisons" else 80, Vector2(0, -6))
 
 
 func _tasser(s: Sprite2D, large: int, p: Vector2) -> void:

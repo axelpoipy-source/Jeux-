@@ -58,6 +58,7 @@ func _tout() -> void:
 	await _au_loin()
 	await _detour()
 	await _arbre_devant()
+	await _etal_devant()
 	await _bandeau()
 	await _abri()
 	await _rondin()
@@ -321,6 +322,21 @@ func _detour() -> void:
 	verifier(mouille == 0, "sans entrer dans l'eau (%d pas mouillés)" % mouille)
 	p.set_process(true)
 	g.set_process(true)
+
+
+## L'étal du comptoir laisse voir le personnage qui passe derrière, sans disparaître (critique du 24/12).
+func _etal_devant() -> void:
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	var ou: Vector2 = p.humain.position
+	var etal = p.monde.placer_objet("comptoir", ou + Vector2(0, 14))
+	var plus_bas := 1.0
+	for i in 200:
+		p.humain.position = ou
+		await _images(1)
+		plus_bas = minf(plus_bas, etal.sprite.modulate.a)
+	verifier(plus_bas < 0.7 and plus_bas >= 0.45, "derrière l'étal, on se voit et l'étal reste visible (%.2f)" % plus_bas)
+	p.monde.retirer_objet(etal)
 
 
 ## Un grand arbre devant ce que montre la flèche devient translucide ; plus loin, il reste plein.

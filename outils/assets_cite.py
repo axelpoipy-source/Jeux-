@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image
 
 import assets_age_bronze as B
+import echelle_batiments as EB
 from assets_age_bronze import AQ, ASSETS, PALETTE, Iso, enduit, natte, planches, rayures, uni
 
 DOSSIER = "sprites/antiquite"
@@ -20,8 +21,25 @@ TERRE = (186, 142, 100)
 BOIS = (122, 82, 54)
 
 
+# Dessinés à la taille d'origine, puis mis à l'échelle de leur bâtiment (outils/echelle/batiments.json).
+ECHELLE_DE = {"maison_cite": "maison_briques", "torchis_cite": "maison_torchis", "hutte_cite": "hutte_herbes",
+              "champ_cite": "champ"}
+ECHELLE_COUR = 1.3           # la cour d'une maison agrandie ; ce qu'on manie (étals, jarres) garde sa taille
+
+
 def jeu(rel):
-    return Image.open(os.path.join(ASSETS, rel)).convert("RGBA")
+    """Un dessin du jeu à sa taille d'origine, même si outils/echelle_batiments.py l'a agrandi."""
+    source = os.path.join(EB.DOSSIER, "sources", rel)
+    return Image.open(source if os.path.isfile(source) else os.path.join(ASSETS, rel)).convert("RGBA")
+
+
+def a_l_echelle(nom, img):
+    famille = nom.rsplit("_", 1)[0]
+    if famille != "cour" and famille not in ECHELLE_DE:
+        return img
+    k = ECHELLE_COUR if famille == "cour" else EB.facteur(ECHELLE_DE[famille])
+    l, h = EB.cadre_mis((img.width / EB.ART, img.height / EB.ART), k)
+    return EB.mettre(img, l * EB.ART, h * EB.ART)
 
 
 def pied(img, mult=4):
@@ -221,7 +239,7 @@ def cour(n):
                 m = (np.abs(t.x - X) + np.abs(t.y - Y) * 1.2) < 2.8
                 t._poser(m, np.where((t.y < Y)[..., None], np.array((128, 150, 80.)), np.array((74, 100, 58.))), trait=False)
     elif n == 4:
-        four = jeu("sprites/antiquite/four_pain.png")
+        four = Image.open(os.path.join(ASSETS, "sprites/antiquite/four_pain.png")).convert("RGBA")   # agrandi ensuite avec la cour
         four = four.crop(four.getbbox())
         t.coller(four.resize((four.width * 6 // 10, four.height * 6 // 10), Image.NEAREST), 38, 86)
         buches(t, 20, 6, 14, 3)
@@ -322,7 +340,7 @@ def main():
     ecrits = []
     for nom, f in DESSINS.items():
         rel = "%s/%s.png" % (DOSSIER, nom)
-        f().save(os.path.join(ASSETS, rel))
+        a_l_echelle(nom, f()).save(os.path.join(ASSETS, rel))
         ecrits.append(rel)
     for f in (AQ.PAL_PL, AQ.AB.PAL_ANTIQ):               # déclarées aux palettes de l'âge (tests/test_assets.gd)
         d = json.load(open(f, encoding="utf-8"))

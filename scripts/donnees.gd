@@ -61,6 +61,7 @@ var chasse: Dictionary = {}         # data/chasse.json : tailles de gibier, arme
 var minage: Dictionary = {}         # data/minage.json : outils, minerais, procédés du minage
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
 var outils_en_main: Dictionary = {} # data/outils_en_main.json : outil dessiné dans la main pendant les gestes
+var champs: Dictionary = {}         # data/champs.json : terre bêchée, cultures, pousse, rendement
 var chantiers: Dictionary = {}      # data/chantiers.json : pièces de chaque bâtiment, dans l'ordre du montage
 var coiffes: Dictionary = {}        # data/coiffes.json : chapeaux portés et place de la tête dans chaque image
 var tenues_epoque: Dictionary = {}  # data/tenues_epoque.json : une tenue par époque
@@ -209,6 +210,7 @@ func charger() -> void:
 	cite = _lire(RACINE + "cite.json")
 	regne = _lire(RACINE + "regne.json")
 	perils = _lire(RACINE + "perils.json")
+	champs = _lire(RACINE + "champs.json")
 	diplomatie = _lire(RACINE + "diplomatie.json")
 	marine = _lire(RACINE + "marine.json")
 	marine_planches = _lire(RACINE + "marine_planches.json")

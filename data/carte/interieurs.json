@@ -24,11 +24,11 @@
       "meubles": [["etendre_lit_feuilles", -28, -22]]},
     "tente_peaux": {"largeur": 112, "hauteur": 62, "mur": 52, "exposant": 2.4, "style": "peaux", "sol": "terre", "porte_x": 12, "zoom": 3, "chaleur_retire": 0,
       "meubles": [["etendre_lit_feuilles", -30, -24]]},
-    "hutte_mammouth": {"largeur": 128, "hauteur": 70, "mur": 52, "exposant": 2.5, "style": "os", "sol": "terre", "porte_x": -8, "zoom": 3, "chaleur_retire": 0,
+    "hutte_mammouth": {"largeur": 128, "hauteur": 70, "mur": 52, "exposant": 2.5, "style": "os", "sol": "terre", "porte_x": -10, "zoom": 3, "chaleur_retire": 0,
       "meubles": [["etendre_lit_feuilles", -36, -28]]},
     "maison_torchis": {"largeur": 160, "hauteur": 82, "mur": 56, "exposant": 3.4, "style": "torchis", "sol": "paille", "porte_x": 0, "zoom": 3, "chaleur_retire": 2,
       "meubles": [["etendre_lit_feuilles", -50, -36]]},
-    "maison_briques": {"largeur": 188, "hauteur": 92, "mur": 58, "exposant": 0, "style": "briques", "sol": "dalles", "porte_x": -8, "zoom": 3, "chaleur_retire": 2,
+    "maison_briques": {"largeur": 188, "hauteur": 92, "mur": 58, "exposant": 0, "style": "briques", "sol": "dalles", "porte_x": -11, "zoom": 3, "chaleur_retire": 2,
       "meubles": [["etendre_lit_feuilles", -66, -44]]}
   },
   "lumiere": {

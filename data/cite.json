@@ -63,11 +63,11 @@
       "trace": {
         "note": "Rien n'est tracé d'avance : le joueur dessine une rue du doigt, de la forme qu'il veut, et les maisons s'installent des deux côtés, là où le terrain le permet. Elles se serrent par îlots (ilot : de… à…), coupés par une ruelle ou une cour murée (cours, part), plus ou moins en retrait (retrait_u, et retrait_ilot : la part commune à tout l'îlot). Une rue qui revient à son départ garde une place au milieu (place, boucle_min_u : sa longueur). boite, à côté : la part du plus grand dessin (largeur, hauteur) que chacun garde pour lui, et le devant de sa porte.",
         "ilot": [2, 4], "retrait_u": 8, "retrait_ilot": 0.7,
-        "cours": {"part": 0.75, "large_u": 42, "dessins": ["sprites/antiquite/cour_1.png", "sprites/antiquite/cour_2.png", "sprites/antiquite/cour_3.png", "sprites/antiquite/cour_4.png", "sprites/antiquite/cour_5.png"]},
+        "cours": {"part": 0.75, "large_u": 54, "dessins": ["sprites/antiquite/cour_1.png", "sprites/antiquite/cour_2.png", "sprites/antiquite/cour_3.png", "sprites/antiquite/cour_4.png", "sprites/antiquite/cour_5.png"]},
         "place": {"boucle_min_u": 380, "taille_u": [132, 80],
           "meubles": [{"dessin": "sprites/antiquite/place_arbre.png", "x": 0.5, "y": 0.62, "solide_u": [34, 15]}, {"dessin": "sprites/antiquite/etal_1.png", "x": 0.16, "y": 0.62, "solide_u": [26, 10]}, {"dessin": "sprites/antiquite/etal_2.png", "x": 0.85, "y": 0.86, "solide_u": [26, 10]}]}
       },
-      "devants": {"note": "Ce que les gens posent au pied du mur, hors de la porte.", "part": 0.6, "x_u": 25, "dessins": ["sprites/antiquite/devant_1.png", "sprites/antiquite/devant_2.png", "sprites/antiquite/devant_3.png", "sprites/antiquite/devant_4.png", "sprites/antiquite/devant_5.png", "sprites/antiquite/devant_6.png"]},
+      "devants": {"note": "Ce que les gens posent au pied du mur, hors de la porte.", "part": 0.6, "x_u": 34, "dessins": ["sprites/antiquite/devant_1.png", "sprites/antiquite/devant_2.png", "sprites/antiquite/devant_3.png", "sprites/antiquite/devant_4.png", "sprites/antiquite/devant_5.png", "sprites/antiquite/devant_6.png"]},
       "rue_tous": 3,
        "ecart_hasard_u": 1, "couleur": "ciel_4",
       "_doc_batiments": "Le premier dont le savoir est maîtrisé est bâti ; quand un meilleur est appris, les maisons sont refaites une à une. cout : remplace celui de la recette quand la cité ne peut pas fournir une ressource. places : sinon celles du bâtiment (bloc « camp »). dessins : les allures d'une maison finie, tirées de la graine (outils/assets_age_bronze.py, maison_cite), pour qu'une rue ne répète pas la même. pas_avant_u : l'écart des quartiers tracés avant le 24/12, dont les ruelles restent à leur place.",

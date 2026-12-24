@@ -29,7 +29,8 @@ et des paysans ; une transition en trois temps.
   Les parcelles vertes ou claires seront bâties, les rouges non, et une phrase dit pourquoi (déjà pris, eau, bâtiment…).
   Un simple toucher pose une seule parcelle. Ce qui attend ses bâtisseurs garde son cadre et son signe, vu d'en haut.
   Les Ateliers viennent avec le savoir des briques. « Retirer » demande un second toucher pour ce qui est bâti. Les arbres sont abattus quand le chantier commence.
-- **Bâtiments** : la fenêtre d'avant, pour les grands bâtiments ; ils se posent dans toute la cité et les
+- **Bâtiments** : la fenêtre d'avant, pour les grands bâtiments ; ils se posent dans toute la cité (le plan paraît à la première place libre près de ce qu'on regarde,
+  arbres et rochers sont rasés) et les
   bâtisseurs les montent d'abord, avec les matières de la cité puis celles de la tribu.
 - **Métiers** : paysans, bâtisseurs, bûcherons, carriers, artisans (briques), scribes (écriture). La cité se
   répartit seule ; le joueur peut fixer un nombre, « auto » le rend.

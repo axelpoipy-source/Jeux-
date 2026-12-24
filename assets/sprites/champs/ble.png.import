@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cusynwn75nvx2"
-path="res://.godot/imported/champ_legumes.png-4f4d35fbaf9a680099743490942d2030.ctex"
+uid="uid://co67jymg76fqy"
+path="res://.godot/imported/ble.png-a2a43561049b847aed787f1aa03c1061.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/camp/champ_legumes.png"
-dest_files=["res://.godot/imported/champ_legumes.png-4f4d35fbaf9a680099743490942d2030.ctex"]
+source_file="res://assets/sprites/champs/ble.png"
+dest_files=["res://.godot/imported/ble.png-a2a43561049b847aed787f1aa03c1061.ctex"]
 
 [params]
 

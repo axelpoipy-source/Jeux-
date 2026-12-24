@@ -1239,10 +1239,11 @@ func _vivre(delta: float) -> void:
 		if h.position.y < position.y - 2 and _peut_cacher() and def.get("cloture", {}).get("role", "") != "porte":      # une porte s'ouvre
 			# tête, corps ou pieds derrière lui : il suffit qu'un seul soit caché
 			var r := rect_clic()
-			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)))
+			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)) \
+				and (not def.has("camp") or FabriqueSprites.peint(sprite, h.position - Vector2(0, y), 3.0)))
 		var a := 1.0
-		if cache:
-			a = float(tr.get("alpha", 0.5))
+		if cache:      # un bâtiment laisse voir le personnage sans disparaître (critique du 24/12, étal du comptoir)
+			a = float(tr.get("alpha_batiment_cache", 0.5)) if def.has("camp") else float(tr.get("alpha", 0.5))
 		elif devant:      # pour un objet montré par la flèche, une hutte ne disparaît pas (critique du 24/12)
 			a = float(tr.get("alpha_batiment", 0.6)) if def.has("camp") else float(tr.get("alpha", 0.5))
 		if cache and "cache_a" in h:
@@ -2388,14 +2389,7 @@ func _draw() -> void:
 	var ombre := Donnees.couleur("nuit_1")
 	ombre.a = 0.28
 	var ob: Dictionary = Donnees.carte.get("assises", {}).get("ombre", {}) if has_meta("assise") else {}
-	if def.has("ombre_pied"):
-		# bâtiment tourné en biais : l'ombre suit son plancher, un peu débordée vers le bas
-		for e in [Vector2(0, 5), Vector2(0, 2)]:
-			var pied := PackedVector2Array()
-			for q in def["ombre_pied"]:
-				pied.append(Vector2(q[0], q[1]) + e)
-			draw_colored_polygon(pied, Color(ombre, float(ob.get("opacite", 0.18))))
-	elif not ob.is_empty():
+	if not ob.is_empty():
 		# bâtiment : ombre large et douce qui l'assoit, plus dense au pied des murs
 		l = round(_largeur * float(ob.get("largeur", 0.46)))
 		hh = maxf(3.0, round(l * float(ob.get("aplati", 0.3))))
@@ -2411,8 +2405,7 @@ func _draw() -> void:
 	for k in 16:
 		var ang := TAU * k / 16.0
 		pts.append(Vector2(round(cos(ang) * l), round(sin(ang) * hh - 1)))
-	if not def.has("ombre_pied"):
-		draw_colored_polygon(pts, ombre)
+	draw_colored_polygon(pts, ombre)
 	if confiance > 0 or selectionne and Elevage.nourrissable(self):
 		_dessiner_confiance()
 	elif def.has("chasse") and (selectionne or blessures > 0):

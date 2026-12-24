@@ -72,9 +72,8 @@ func _initialize() -> void:
 			if r in CULTIVEES:
 				sauvage_cultive.append(id)
 	verifier(sauvage_cultive.is_empty(), "aucune plante sauvage ne donne de blé, d'orge, de lentilles ou de pois cultivés %s" % [sauvage_cultive])
-	var champ: Dictionary = D.objets["champ"]["camp"]["transformations"][0]["sortie"]
-	verifier(champ.has("ble_amidonnier") and champ.has("orge"), "le champ donne du blé amidonnier et de l'orge")
-	verifier(D.objets.has("champ_legumes"), "champ de lentilles et de pois")
+	var recoltes: Array = D.champs["cultures"].values().map(func(q): return q["recolte"])
+	verifier(["ble_amidonnier", "orge", "lentille", "pois"].all(func(r): return r in recoltes), "ils viennent des champs que l'on sème")
 	var t: Dictionary = D.technologies_par_id["legumineuses"]
 	verifier("agriculture" in t["prerequis"] and int(t["il_y_a_ans"]) < int(D.technologies_par_id["agriculture"]["il_y_a_ans"]),
 		"les légumineuses se cultivent après l'agriculture (%d ans)" % int(t["il_y_a_ans"]))
