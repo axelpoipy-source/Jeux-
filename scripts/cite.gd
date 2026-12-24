@@ -19,6 +19,7 @@ var _index: Dictionary = {}        # morceau de carte -> [{"k", "zone", "solide"
 var _rues: Dictionary = {}         # numéro de quartier -> son calque de rues
 var _passants: Array = []
 var regne: Node = null             # gouverner la cité (scripts/regne.gd), la troisième étape
+var perils: Node = null            # crues, incendies, maladies, hivers durs (scripts/perils.gd)
 var _attente := 0.0
 var _tour := 0
 var _credit := 0.0                 # travail des bâtisseurs pas encore posé
@@ -38,6 +39,9 @@ func configurer(c: Node2D, p: Node) -> void:
 	regne = preload("res://scripts/regne.gd").new()
 	add_child(regne)
 	regne.configurer(self, partie)
+	perils = preload("res://scripts/perils.gd").new()
+	add_child(perils)
+	perils.configurer(self, partie)
 	for q in conf()["quartiers"]:
 		for b in q["batiments"]:
 			_recettes[b["recette"]] = partie.camp.recette(b["recette"])
@@ -107,17 +111,18 @@ func peut_naitre() -> bool:
 ## Avance la cité de dj journées : vivres, matières, chantiers, savoir, naissances.
 func compter(dj: float) -> void:
 	_memo.clear()
+	perils.compter(dj)
 	var c: Dictionary = Etat.cite
 	var m := metiers()
 	var pop := float(c["population"])
 	var recolte := rations_par_jour(m)
-	c["vivres"] = clampf(float(c["vivres"]) + (recolte - pop * regne.effet("rations")) * dj, 0.0, maxf(pop, 1.0) * float(conf()["rations"]["jours_max"]))
+	c["vivres"] = clampf(float(c["vivres"]) + (recolte - pop * regne.effet("rations") * perils.effet("rations")) * dj, 0.0, maxf(pop, 1.0) * float(conf()["rations"]["jours_max"]))
 	_produire(m, dj)
 	if Etat.creatif:                      # rien ne manque jamais : les chantiers n'attendent que les bras
 		c["vivres"] = maxf(pop, 1.0) * float(conf()["rations"]["jours_max"])
 		for id in c["stock"]:
 			c["stock"][id] = maxf(float(c["stock"][id]), float(stock_max()))
-	_batir(float(m.get("batisseur", 0)) * float(metier("batisseur")["gestes"]) * regne.effet("chantier") * dj)
+	_batir(float(m.get("batisseur", 0)) * float(metier("batisseur")["gestes"]) * regne.effet("chantier") * perils.effet("chantier") * dj)
 	_etudier(m, dj)
 	_grandir(recolte, dj)
 	regne.compter(dj)
@@ -126,7 +131,7 @@ func compter(dj: float) -> void:
 func rations_par_jour(m: Dictionary) -> float:
 	var n := int(m.get("paysan", 0))
 	var aux_champs := mini(n, postes("paysan"))
-	return aux_champs * rations_par_paysan() + (n - aux_champs) * float(conf()["rations"]["sans_champ"])
+	return aux_champs * rations_par_paysan() * perils.effet("recolte") + (n - aux_champs) * float(conf()["rations"]["sans_champ"])
 
 
 func rations_par_paysan() -> float:
@@ -189,7 +194,7 @@ func _grandir(recolte: float, dj: float) -> void:
 	var c: Dictionary = Etat.cite
 	var g: Dictionary = conf()["population"]
 	var pop := float(c["population"])
-	if float(c["vivres"]) <= 0.0 and recolte < pop:
+	if float(c["vivres"]) <= 0.0 and recolte < pop * perils.effet("rations"):
 		c["population"] = maxf(float(g["minimum"]), pop - pop * (1.0 - recolte / pop) * float(g["famine_jour"]) * dj)
 		if not c.get("famine_dite", false):
 			c["famine_dite"] = true
@@ -199,7 +204,7 @@ func _grandir(recolte: float, dj: float) -> void:
 		c["famine_dite"] = false
 	if frein() != "":
 		return
-	var gain: float = (pop * float(g["croissance_jour"]) + float(g["arrivees_jour"])) * dj * regne.effet("arrivees") * clampf(Etat.etat_tribu / 100.0, 0.4, 1.0)
+	var gain: float = (pop * float(g["croissance_jour"]) + float(g["arrivees_jour"])) * dj * regne.effet("arrivees") * perils.effet("arrivees") * clampf(Etat.etat_tribu / 100.0, 0.4, 1.0)
 	c["population"] = minf(float(plafond()), pop + gain)
 
 
@@ -279,7 +284,7 @@ func metiers_connus() -> Array:
 
 
 func actifs() -> int:
-	return int(float(Etat.cite["population"]) * float(conf()["population"]["part_active"]))
+	return int(float(Etat.cite["population"]) * float(conf()["population"]["part_active"]) * perils.effet("bras"))
 
 
 ## Places de travail offertes par les bâtiments finis des quartiers.
@@ -740,6 +745,18 @@ func retirer(l: Dictionary) -> void:
 		_index[m] = _index[m].filter(func(e): return e["k"] != k)
 	if not lots().any(func(a): return int(a["q"]) == int(l["q"])):
 		Etat.cite["quartiers"] = Etat.cite["quartiers"].filter(func(q): return int(q["k"]) != int(l["q"]))
+	_apres_changement(int(l["q"]))
+
+
+## Un feu ou une crue a détruit ce bâtiment : la parcelle attend de nouveau ses bâtisseurs.
+func perdre(l: Dictionary) -> void:
+	l["r"] = ""
+	l["v"] = ""
+	l["n"] = 0
+	var k := int(l["k"])
+	for m in _index:
+		_index[m] = _index[m].filter(func(e): return e["k"] != k)
+	_dessiner(l)
 	_apres_changement(int(l["q"]))
 
 
