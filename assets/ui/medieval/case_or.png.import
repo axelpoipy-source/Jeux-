@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cu3cfcbno6mjv"
-path="res://.godot/imported/frise_medieval.png-76247ed7e638da6f6e55b284c8f14949.ctex"
+uid="uid://b2ovwo7acsftu"
+path="res://.godot/imported/case_or.png-27a3a9c26ac58f38c3a1f3ee72e08f10.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/medieval/frise_medieval.png"
-dest_files=["res://.godot/imported/frise_medieval.png-76247ed7e638da6f6e55b284c8f14949.ctex"]
+source_file="res://assets/ui/medieval/case_or.png"
+dest_files=["res://.godot/imported/case_or.png-27a3a9c26ac58f38c3a1f3ee72e08f10.ctex"]
 
 [params]
 

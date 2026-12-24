@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b46ucfm608s4g"
-path="res://.godot/imported/case_ferrure.png-f7fb7d0f4ffe8ed2dbf9dff518847a5a.ctex"
+uid="uid://bopmt1lxurmgr"
+path="res://.godot/imported/fenetre_sculptee.png-777cc6b5f735260d620ef56325b5def7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/medieval/case_ferrure.png"
-dest_files=["res://.godot/imported/case_ferrure.png-f7fb7d0f4ffe8ed2dbf9dff518847a5a.ctex"]
+source_file="res://assets/ui/medieval/fenetre_sculptee.png"
+dest_files=["res://.godot/imported/fenetre_sculptee.png-777cc6b5f735260d620ef56325b5def7.ctex"]
 
 [params]
 

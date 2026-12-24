@@ -269,49 +269,78 @@
         "note": "Passage d'âge : l'imprimerie maîtrisée."
       },
       "interface": {
-        "note": "Âges intermédiaires (après l'imprimerie) : chêne sombre, ferrures, parchemin, enluminures d'or et de vermillon, rosace (outils/assets_antiquite.py, habillage_medieval).",
-        "fenetre_panneau": "ui/medieval/fenetre_chene.png",
+        "note": "Moyen Âge, dès la charrue lourde (outils/assets_medieval.py) : fenêtres au cadre de chêne sculpté, ferrures à bossettes, filet d'or et velours bleu nuit, fronton à la fleur de lis (« fenetre_couronne ») ; arbre sur une tapisserie mille-fleurs pendue au mur du château. « fenetre_coin » : taille des coins du cadre en pixels fins quand elle dépasse « fenetre_marge ». Atelier, sac et calendrier : outils/assets_antiquite.py, habillage_medieval.",
+        "fenetre_panneau": "ui/medieval/fenetre_sculptee.png",
         "fenetre_marge": 28,
-        "fenetre_frise": "ui/medieval/frise_medieval.png",
-        "fenetre_bouton": "ui/medieval/bouton_ferrure.png",
-        "fenetre_bouton_presse": "ui/medieval/bouton_ferrure_presse.png",
-        "fenetre_bulle": "ui/medieval/bulle_chene.png",
+        "fenetre_coin": 40,
+        "fenetre_couronne": "ui/medieval/couronne.png",
+        "fenetre_frise": "ui/medieval/frise_rinceau.png",
+        "fenetre_bouton": "ui/medieval/bouton_chene.png",
+        "fenetre_bouton_presse": "ui/medieval/bouton_chene_presse.png",
+        "fenetre_bulle": "ui/medieval/bulle_velours.png",
         "fenetre_vignette": "ui/medieval/vignette_parchemin.png",
         "titre": "bronze_5",
-        "ombre_texte": "brun_1",
+        "ombre_texte": "nuit_1",
         "encres": {
-          "ciel_2": "lin_2",
-          "ciel_3": "lin_3"
+          "ciel_2": "lin_3",
+          "ciel_3": "lin_3",
+          "terre_4": "lin_2"
         },
-        "arbre_fond": "ui/medieval/chene.png",
-        "arbre_peau": "ui/medieval/arbre_parchemin.png",
-        "arbre_peau_marge": 20,
-        "arbre_cadre": "ui/medieval/cadre_ferrure.png",
+        "arbre_fond": "ui/arbre_medieval/mur.png",
+        "arbre_paroi": {
+          "image": "ui/arbre_medieval/tapisserie.png",
+          "masque": "ui/arbre_medieval/masque.png",
+          "bord": "ui/arbre_medieval/bord.png",
+          "marge": 64
+        },
+        "arbre_cadre": "ui/arbre_medieval/cadre.png",
         "arbre_medaillon": "ui/medieval/medaillon_enlumine.png",
+        "arbre_motifs_marge": 21,
         "arbre_motifs": [
           {
-            "image": "ui/medieval/motif_rosace.png",
+            "image": "ui/arbre_medieval/licorne.png",
             "coin": [
               0,
               1
             ]
           },
           {
-            "image": "ui/medieval/motif_soleil.png",
+            "image": "ui/arbre_medieval/cerf.png",
+            "coin": [
+              1,
+              0.42
+            ]
+          },
+          {
+            "image": "ui/arbre_medieval/lapin.png",
+            "coin": [
+              0.17,
+              1
+            ]
+          },
+          {
+            "image": "ui/arbre_medieval/lievre.png",
             "coin": [
               1,
               1
             ]
+          },
+          {
+            "image": "ui/arbre_medieval/heron.png",
+            "coin": [
+              0,
+              0.3
+            ]
           }
         ],
-        "encre": "brun_1",
-        "encre_pale": "lin_1",
-        "manque": "garance_2",
-        "trait": "terre_1",
+        "encre": "lin_4",
+        "encre_pale": "lin_3",
+        "manque": "ocre_rouge_4",
+        "trait": "bronze_4",
         "trait_ombre": "bronze_1",
-        "ligature": "lin_3",
+        "ligature": "bronze_5",
         "esquisse": "lin_2",
-        "creux": "terre_2",
+        "creux": "guede_1",
         "lueur": "bronze_5",
         "progression": "garance_2",
         "textures": {
@@ -319,11 +348,11 @@
           "ui/atelier_prairie.png": "ui/medieval/chene.png",
           "ui/atelier_peau_bete.png": "ui/medieval/atelier_parchemin.png",
           "ui/atelier_cadre.png": "ui/medieval/cadre_ferrure.png",
-          "ui/sac_panneau.png": "ui/medieval/sac_chene.png",
-          "ui/sac_case.png": "ui/medieval/case_ferrure.png",
-          "ui/sac_case_choisie.png": "ui/medieval/case_ferrure_choisie.png",
-          "ui/sac_frise.png": "ui/medieval/frise_medieval.png",
-          "ui/sac_cordon.png": "ui/medieval/cordon_chene.png",
+          "ui/sac_panneau.png": "ui/medieval/fenetre_sculptee.png",
+          "ui/sac_case.png": "ui/medieval/case_chene.png",
+          "ui/sac_case_choisie.png": "ui/medieval/case_or.png",
+          "ui/sac_frise.png": "ui/medieval/frise_rinceau.png",
+          "ui/sac_cordon.png": "ui/medieval/cordon_or.png",
           "ui/tenue_niche.png": "ui/medieval/tenue_niche.png",
           "ui/rebut.png": "ui/medieval/rebut.png",
           "ui/cadran_saisons.png": "ui/medieval/cadran_saisons.png",
@@ -331,7 +360,8 @@
           "ui/calendrier_signes.png": "ui/medieval/calendrier_signes.png",
           "ui/calendrier_signes_grand.png": "ui/medieval/calendrier_signes_grand.png",
           "ui/calendrier_grand.png": "ui/medieval/calendrier_grand.png"
-        }
+        },
+        "encre_ombre": "vegetation_0"
       }
     },
     {

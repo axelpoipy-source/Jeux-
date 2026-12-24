@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dkfnoslkxxwa0"
-path="res://.godot/imported/bouton_ferrure_presse.png-21153631252bdea14015814b47cac5c6.ctex"
+uid="uid://b7u7isajuokoj"
+path="res://.godot/imported/lapin.png-4ff2f6f6cb8db83b19d417bae9ce93a2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/medieval/bouton_ferrure_presse.png"
-dest_files=["res://.godot/imported/bouton_ferrure_presse.png-21153631252bdea14015814b47cac5c6.ctex"]
+source_file="res://assets/ui/arbre_medieval/lapin.png"
+dest_files=["res://.godot/imported/lapin.png-4ff2f6f6cb8db83b19d417bae9ce93a2.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://sskb7ryg8m5f"
-path="res://.godot/imported/case_ferrure_choisie.png-fcd1cbbdf51b01adaf601bf966610c54.ctex"
+uid="uid://ie75hdxwyh85"
+path="res://.godot/imported/mur.png-a4a426ccb170ab2f59a003aa8abbfc5a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/medieval/case_ferrure_choisie.png"
-dest_files=["res://.godot/imported/case_ferrure_choisie.png-fcd1cbbdf51b01adaf601bf966610c54.ctex"]
+source_file="res://assets/ui/arbre_medieval/mur.png"
+dest_files=["res://.godot/imported/mur.png-a4a426ccb170ab2f59a003aa8abbfc5a.ctex"]
 
 [params]
 

@@ -448,8 +448,7 @@ func _habiller_theme(t: Theme, h := _habillage()) -> void:
 	# à répéter entre eux et la carte graphique y tirait des rayures (photo d'Axel du 23/12).
 	var m: float = float(h.get("fenetre_marge", 24))
 	var fen := _cuir(h["fenetre_panneau"], m / 2.0 + 2.0)
-	fen.set_texture_margin_all(m / Donnees.ECHELLE_ART)
-	fen.set_meta("marge_px", int(m))
+	_regler_coins(fen, h, m)
 	t.set_stylebox("panel", "PanelContainer", fen)
 	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var b := _cuir(h["fenetre_bouton_presse"] if etat == "pressed" else h["fenetre_bouton"], 3)
@@ -480,6 +479,15 @@ func _habiller_theme(t: Theme, h := _habillage()) -> void:
 		t.set_stylebox("grabber", barre, lan)
 		t.set_stylebox("grabber_highlight", barre, lan_vive)
 		t.set_stylebox("grabber_pressed", barre, lan_vive)
+
+
+## Coins du cadre d'une fenêtre (« fenetre_coin », sinon la marge) et fronton posé au milieu du haut.
+func _regler_coins(s: StyleBoxTexture, h: Dictionary, marge: float) -> void:
+	var coin := float(h.get("fenetre_coin", marge))
+	s.set_texture_margin_all(coin / Donnees.ECHELLE_ART)
+	s.set_meta("marge_px", int(coin))
+	if h.has("fenetre_couronne"):
+		s.set_meta("couronne", h["fenetre_couronne"])
 
 
 ## Couleur d'encre d'une fenêtre : l'habillage de l'âge peut remplacer une teinte peu lisible
@@ -725,10 +733,30 @@ func _cuire_panneau(p: PanelContainer) -> void:
 	var cuit := StyleBoxTexture.new()
 	var marge: int = int(sb.get_meta("marge_px", sb.texture_margin_left))
 	cuit.texture = cuire_9_tranches(sb.texture, marge, p.size)
+	if sb.has_meta("couronne"):
+		cuit.texture = _couronner(cuit.texture, str(sb.get_meta("couronne")), marge)
 	for cote in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		cuit.set_content_margin(cote, sb.get_content_margin(cote))
 	cuit.modulate_color = sb.modulate_color
 	p.add_theme_stylebox_override("panel", cuit)
+
+
+## Un cadre cuit, son fronton posé au milieu du haut ; un petit panneau, trop étroit, s'en passe.
+func _couronner(cadre: ImageTexture, chemin: String, marge: int) -> ImageTexture:
+	var motif: Image = Donnees.image_art(chemin)
+	var taille: Vector2i = cadre.get_image().get_size()
+	if taille.x < marge * 2 + motif.get_width() * 2 or taille.y < motif.get_height() * 5:
+		return cadre
+	var cle := "couronne|%s|%s" % [chemin, cadre.get_rid()]
+	if not _cadres_cuits.has(cle):
+		var img := cadre.get_image()
+		motif = motif.duplicate()
+		motif.convert(Image.FORMAT_RGBA8)
+		img.blend_rect(motif, Rect2i(Vector2i.ZERO, motif.get_size()), Vector2i((taille.x - motif.get_width()) / 2, 0))
+		var t := ImageTexture.create_from_image(img)
+		t.set_size_override(taille / Donnees.ECHELLE_ART)
+		_cadres_cuits[cle] = t
+	return _cadres_cuits[cle]
 
 
 ## Boutons dont l'infobulle rappelle la touche de l'action (mise à jour si le joueur change ses touches).
@@ -3044,8 +3072,7 @@ var _recettes_neuves: Dictionary = {}
 func _style_sac() -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
 	s.texture = Donnees.texture("ui/sac_panneau.png")
-	s.set_texture_margin_all(14)
-	s.set_meta("marge_px", 28)        # coins de 28 pixels fins (disques d'os) pour le cadre cuit
+	_regler_coins(s, _habillage(), 28)        # coins de 28 pixels fins (disques d'os) pour le cadre cuit
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.set_content_margin_all(15)

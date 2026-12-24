@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dx7ahy2l07dky"
-path="res://.godot/imported/motif_soleil.png-6360d68dbdef4c52d21dd64d30a93f6c.ctex"
+uid="uid://37h22kirmfpo"
+path="res://.godot/imported/bord.png-db99260b19280108015d5be7031b64bb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/medieval/motif_soleil.png"
-dest_files=["res://.godot/imported/motif_soleil.png-6360d68dbdef4c52d21dd64d30a93f6c.ctex"]
+source_file="res://assets/ui/arbre_medieval/bord.png"
+dest_files=["res://.godot/imported/bord.png-db99260b19280108015d5be7031b64bb.ctex"]
 
 [params]
 

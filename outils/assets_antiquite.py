@@ -1150,28 +1150,9 @@ MEDIEVAL = {"guede_1": "brun_1", "guede_2": "terre_1", "guede_3": "terre_2",
             "bronze_1": "gris_1", "bronze_2": "gris_2", "bronze_3": "gris_3", "bronze_4": "gris_4", "bronze_5": "gris_5",
             "patine_1": "garance_1", "patine_2": "garance_2"}
 ENLUMINURE = {"guede_1": "brun_1", "guede_2": "garance_1", "guede_3": "garance_2", "patine_1": "guede_2", "patine_2": "guede_3"}
-HABILLAGE_MEDIEVAL = {"fenetre_laine": "fenetre_chene", "bulle_laine": "bulle_chene", "bouton_bronze": "bouton_ferrure",
-                      "bouton_bronze_presse": "bouton_ferrure_presse", "laine": "chene", "atelier_lin": "atelier_parchemin",
-                      "arbre_lin": "arbre_parchemin", "cadre_bronze": "cadre_ferrure", "medaillon_bronze": "medaillon_enlumine",
-                      "motif_soleil": "motif_soleil", "sac_laine": "sac_chene", "case_bronze": "case_ferrure",
-                      "case_bronze_choisie": "case_ferrure_choisie", "frise_spirale": "frise_medieval", "cordon_laine": "cordon_chene"}
-
-
-def motif_rosace():
-    """Rosace de cathédrale : cercles de pierre, huit pétales de vitrail (azur, vermillon, or)."""
-    n = 96
-    t = AA.Toile(n, n, 1)
-    y, x = AA.coords(t)
-    r = np.hypot(x - 48, y - 48)
-    a = np.arctan2(y - 48, x - 48)
-    t.peindre((r < 44) & (r > 40), "terre_1")
-    petales = (r < 38) & (r > 12) & (np.cos(a * 8) > -.2)
-    t.peindre(petales & (np.cos(a * 4) > 0), "guede_2")
-    t.peindre(petales & (np.cos(a * 4) <= 0), "garance_2")
-    t.peindre((r < 38) & (r > 12) & (np.abs(np.cos(a * 8) + .2) < .12), "terre_1")
-    t.peindre((r < 11) & (r > 8), "terre_1")
-    t.peindre(r < 8, "bronze_4")
-    return t
+# (fenêtres, sac et arbre du Moyen Âge : outils/assets_medieval.py)
+HABILLAGE_MEDIEVAL = {"laine": "chene", "atelier_lin": "atelier_parchemin", "cadre_bronze": "cadre_ferrure",
+                      "medaillon_bronze": "medaillon_enlumine"}
 
 
 def habillage_medieval():
@@ -1179,7 +1160,6 @@ def habillage_medieval():
         img = Image.open(os.path.join(RACINE, "assets/ui/antiquite/%s.png" % src))
         table = ENLUMINURE if src == "medaillon_bronze" else MEDIEVAL
         AB.ecrire(repeindre(img, table), "ui/medieval/%s.png" % dst)
-    AB.ecrire(motif_rosace().image(), "ui/medieval/motif_rosace.png")
 
 
 def ic_papier(t):

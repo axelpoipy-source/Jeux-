@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://td1ec6j1bapl"
-path="res://.godot/imported/arbre_parchemin.png-12ec7db60bf68e22d9dfc903cf502f9b.ctex"
+uid="uid://ci1qcw2vw1tda"
+path="res://.godot/imported/cerf.png-040b230430fadbea486f4e178bcc131e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/medieval/arbre_parchemin.png"
-dest_files=["res://.godot/imported/arbre_parchemin.png-12ec7db60bf68e22d9dfc903cf502f9b.ctex"]
+source_file="res://assets/ui/arbre_medieval/cerf.png"
+dest_files=["res://.godot/imported/cerf.png-040b230430fadbea486f4e178bcc131e.ctex"]
 
 [params]
 
