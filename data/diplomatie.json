@@ -123,6 +123,13 @@
     "peuple": ["epieu", "faucille", "hache_polie"],
     "bouclier_u": [4.5, -13.0]
   },
+  "tableaux": {
+    "note": "Le décor peint en tête de la page d'un voisin, selon sa taille : un morceau d'une image de la cinématique, « coin » en pixels de l'image (haut à gauche), au moins 624 pixels à droite et 168 dessous ; « vignette » : le coin du petit morceau (160 x 60) montré dans la liste, le blason en cache la gauche. S'il y en a plusieurs, le blason choisit.",
+    "campement": [{"image": "cinematique/pl_camp_soir.png", "coin": [440, 116], "vignette": [570, 150]}, {"image": "cinematique/pl_camp_soir.png", "coin": [100, 130], "vignette": [290, 170]}],
+    "hameau": [{"image": "cinematique/pl_village.png", "coin": [480, 96], "vignette": [740, 180]}, {"image": "cinematique/pl_village.png", "coin": [240, 90], "vignette": [270, 180]}],
+    "village": [{"image": "cinematique/pl_village.png", "coin": [240, 90], "vignette": [270, 180]}, {"image": "cinematique/pl_village.png", "coin": [480, 96], "vignette": [740, 180]}],
+    "ville": [{"image": "cinematique/pl_cite.png", "coin": [120, 100], "vignette": [270, 170]}, {"image": "cinematique/pl_cite_jour.png", "coin": [60, 90], "vignette": [350, 140]}, {"image": "cinematique/pl_cite_jour.png", "coin": [420, 70], "vignette": [520, 95]}]
+  },
   "voir": {
     "titre": "Voisins",
     "aucun": "Aucun voisin connu. Pars en voir, ou attends : un messager finira par venir.",
