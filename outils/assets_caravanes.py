@@ -14,7 +14,7 @@ import os
 from PIL import Image
 
 from assets_age_bronze import AQ, ASSETS
-from assets_mises_a_jour import P, Toile, icone
+from assets_mises_a_jour import P, Toile
 
 L, H, N = 112, 88, 4         # un cadre de 56 x 44 unités, en pixels fins ; quatre images
 SOL = 85
@@ -240,43 +240,6 @@ CHARS = {"char_boeufs": (boeufs, c_boeufs, 23, 16), "chariot_rayons": (rayons, c
          "char_guerre": (guerre, c_guerre, 23, 16), "belier": (belier, c_belier, 23, 11)}
 
 
-def ic_caravane(t):
-    """Un char chargé sur une route."""
-    t.poly([(0, 27), (31, 23), (31, 28), (0, 31)], "sable_2")
-    for x, y, c in ((9, 10, "sable_2"), (16, 8, "garance_2"), (22, 11, "sable_3")):
-        t.ellipse(x, y, 4.4, 4, c)
-    t.rect(4, 13, 27, 19, "terre_4")
-    t.rect(4, 16, 27, 16, "terre_2")
-    t.membre((26, 18), (31, 15), 0.9, 0.9, "terre_3")
-    for x in (10, 21):
-        t.ellipse(x, 22, 5, 5, "terre_2")
-        t.ellipse(x, 22, 3.4, 3.4, "terre_4")
-        t.ellipse(x, 22, 1.2, 1.2, "nuit_1")
-
-
-def ic_pont(t):
-    """Le pont qui manque : deux rives, l'eau, un tablier en pointillé."""
-    t.rect(0, 18, 31, 29, "eau_2")
-    t.ligne((9, 23), (13, 23), "ciel_4")
-    t.ligne((18, 26), (22, 26), "ciel_4")
-    t.poly([(0, 14), (7, 14), (9, 29), (0, 29)], "vegetation_3")
-    t.poly([(24, 14), (31, 14), (31, 29), (22, 29)], "vegetation_3")
-    for x in (5, 12, 19):
-        t.rect(x, 11, x + 4, 14, "terre_4")
-        t.rect(x, 14, x + 4, 14, "terre_2")
-    t.rect(25, 11, 28, 14, "terre_4")
-
-
-def ic_troc(t):
-    """Deux flèches croisées : ceci contre cela."""
-    for y, d, c, o in ((11, 1, "vegetation_4", "vegetation_3"), (21, -1, "sable_3", "sable_1")):
-        q, b = (4, 20) if d > 0 else (27, 11)
-        t.rect(min(q, b), y - 2, max(q, b), y + 2, c)
-        t.rect(min(q, b), y + 1, max(q, b), y + 2, o)
-        t.poly([(b, y - 6), (b + 7 * d, y), (b, y + 6)], c)
-        t.poly([(b, y + 1), (b + 6 * d, y + 1), (b, y + 6)], o)
-
-
 def ecrire(img, rel):
     os.makedirs(os.path.dirname(os.path.join(ASSETS, rel)), exist_ok=True)
     img.save(os.path.join(ASSETS, rel))
@@ -296,9 +259,6 @@ def main():
                 t.contour()
                 planche.paste(t.img, (i * L, 0))
             ecrire(planche, "sprites/caravanes/%s%s.png" % (nom, v))
-    for nom, f in (("caravane", ic_caravane), ("pont_manque", ic_pont), ("troc", ic_troc)):
-        icone("ui/voisins/%s.png" % nom, f, 32)
-        ECRITS.append("ui/voisins/%s.png" % nom)
     for f in (AQ.PAL_PL, AQ.AB.PAL_ANTIQ):               # déclarées aux palettes de l'âge (tests/test_assets.gd)
         d = json.load(open(f, encoding="utf-8"))
         d["assets"] = sorted(set(d["assets"]) | set(ECRITS))

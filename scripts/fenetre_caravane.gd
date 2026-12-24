@@ -12,7 +12,7 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 	var x: Dictionary = diplo.voisin(cle)
 	var o := _choix(cle, arg)
 	boite.add_theme_constant_override("separation", 3)
-	hud._titre(boite, c.mot(t, "titre", str(o["par"])) % x["nom"])
+	_enseigne(boite, x, c.mot(t, "titre", str(o["par"])) % x["nom"], 24.0)
 	_etal(boite, str(t["emporte"]), "emporte", c.emportables(), x, o)
 	_etal(boite, str(t["rapporte"]), "rapporte", c.demandables(x), x, o)
 
@@ -22,7 +22,7 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 	var mer: bool = o["par"] == "mer"
 	_compteur(milieu, "chars", "ui/marine/ancre.png" if mer else "ui/voisins/caravane.png", str(t["navires" if mer else "chars"]), o, 1, 1, c.chars_max(o["par"]))
 	if diplo.soldats() > 0:
-		_compteur(milieu, "escorte", "ui/voisins/soldat.png", str(t["escorte"]), o, int(Donnees.caravanes["commerce"]["escorte_pas"]), 0,
+		_compteur(milieu, "escorte", "ui/voisins/soldat_grand.png", str(t["escorte"]), o, int(Donnees.caravanes["commerce"]["escorte_pas"]), 0,
 			mini(diplo.au_camp(), int(Donnees.caravanes["commerce"]["escorte_max"])))
 
 	var m: Dictionary = c.marche(cle, o)
@@ -96,6 +96,8 @@ func _etal(boite: Control, titre: String, quoi: String, ids: Array, x: Dictionar
 		b.custom_minimum_size = Vector2(38, 37)
 		b.set_meta(quoi, id)
 		b.tooltip_text = _nom(id)
+		for etat in ["normal", "hover", "pressed", "hover_pressed"]:
+			b.add_theme_stylebox_override(etat, _plaque("pressed" in etat))
 		b.pressed.connect(func(): _aller(o.merged({quoi: id}, true)))
 		l.add_child(b)
 		var col := VBoxContainer.new()
@@ -106,11 +108,10 @@ func _etal(boite: Control, titre: String, quoi: String, ids: Array, x: Dictionar
 		b.add_child(col)
 		_image(col, icone(id), 24.0)
 		var n: int = c.en_reserve(id) if quoi == "emporte" else int(c.marche(str(o["v"]), o.merged({"rapporte": id}, true))["m"])
-		var compte: Label = _petit(hud._ligne(col, str(n), "ciel_4", 0))
+		var compte: Label = _a_l_encre(_petit(_mot(col, str(n), "ciel_4")))
 		compte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		compte.autowrap_mode = TextServer.AUTOWRAP_OFF
 		if quoi == "emporte" and (id == c.cherche(x) or id == x["specialite"]):
-			var signe := _image(b, "ui/voisins/%s.png" % ("humeur_4" if id == c.cherche(x) else "humeur_1"), 12.0)
+			var signe := _image(b, "ui/voisins/%s.png" % ("signe_cherche" if id == c.cherche(x) else "signe_chez_eux"), 12.0)
 			signe.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 			signe.offset_left = -14
 			signe.offset_right = -2
@@ -128,9 +129,9 @@ func _compteur(boite: Control, quoi: String, image: String, aide: String, o: Dic
 	_image(l, image, 24.0, aide)
 	var moins := _bouton(l, "−", 28, func(): _aller(o.merged({quoi: maxi(mini_, n - pas)}, true)), n > mini_)
 	moins.name = "Moins_" + quoi
-	var mot: Label = hud._ligne(l, str(n), "ciel_4", 16)
+	var mot := _mot(l, str(n))
+	mot.custom_minimum_size.x = 16
 	mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mot.autowrap_mode = TextServer.AUTOWRAP_OFF
 	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var plus := _bouton(l, "+", 28, func(): _aller(o.merged({quoi: mini(maxi_, n + pas)}, true)), n < maxi_)
 	plus.name = "Plus_" + quoi

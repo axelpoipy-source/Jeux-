@@ -69,6 +69,16 @@ func _mots(boite: Control, haut: String, bas: String, large: float) -> void:
 		_petit(hud._ligne(mots, bas, "ciel_3", large))
 
 
+## Quelques mots sur une seule ligne. hud._ligne sans largeur se replierait lettre à lettre le temps d'une image,
+## et la fenêtre, mesurée à ce moment-là, deviendrait géante.
+func _mot(boite: Control, texte: String, couleur := "ciel_4") -> Label:
+	var l := Label.new()
+	l.text = texte
+	l.add_theme_color_override("font_color", hud._encre(couleur))
+	boite.add_child(l)
+	return l
+
+
 func _petit(l: Label) -> Label:
 	l.add_theme_font_size_override("font_size", 8)
 	return l
@@ -98,14 +108,113 @@ func _se_refaire(boite: Control) -> void:
 			diplo.change.disconnect(refaire))
 
 
-static func blason(x: Dictionary) -> String:
-	return "ui/voisins/blason_%d.png" % int(x["blason"])
+static func blason(x: Dictionary, petit := false) -> String:
+	return petite("ui/voisins/blason_%d.png" % int(x["blason"]), petit)
 
 
-func _liens(boite: Control, x: Dictionary, cote: float) -> void:
+## La même image dessinée pour une petite place (outils/assets_voisins.py) : une grande, réduite, perdrait ses traits.
+static func petite(chemin: String, oui := true) -> String:
+	var p := chemin.replace(".png", "_petit.png")
+	return p if oui and ResourceLoader.exists("res://assets/" + p) else chemin
+
+
+func _liens(boite: Control, x: Dictionary) -> void:
 	for id in ["commerce", "alliance", "vassal", "guerre"]:
 		if x[id]:
-			_image(boite, "ui/voisins/%s.png" % {"vassal": "tribut"}.get(id, id), cote, str(v[id]))
+			_image(boite, "ui/voisins/%s_petit.png" % {"vassal": "tribut"}.get(id, id), 16.0, str(v[id]))
+
+
+# ------------------------------------------------------------------ habillage de l'intérieur
+## Le décor peint d'un voisin (data/diplomatie.json, « tableaux ») dans un cadre aux couleurs de l'âge. Rend
+## l'image, sur laquelle on pose le reste.
+func _tableau(boite: Control, x: Dictionary, taille: Vector2, coin := "coin") -> TextureRect:
+	var choix: Array = Donnees.diplomatie["tableaux"].get(x["stade"], Donnees.diplomatie["tableaux"]["village"])
+	var d: Dictionary = choix[int(x["blason"]) % choix.size()]
+	var vue := AtlasTexture.new()
+	vue.atlas = Donnees.texture(str(d["image"]))
+	# la texture compte en unités : deux pixels d'art par unité
+	vue.region = Rect2(Vector2(d[coin][0], d[coin][1]) / float(Donnees.ECHELLE_ART), taille)
+	if coin == "coin":
+		vue.region.position.y += roundf((84.0 - taille.y) * 0.6)      # un bandeau bas montre les toits plutôt que le ciel
+	var h: Dictionary = hud._habillage()
+	var parent := boite
+	for teinte in [h.get("trait_ombre", "brun_1"), h.get("trait", "terre_4"), h.get("trait_ombre", "brun_1")]:
+		var filet := StyleBoxFlat.new()
+		filet.bg_color = Donnees.couleur(str(teinte))
+		filet.set_content_margin_all(1)
+		var cadre := PanelContainer.new()
+		cadre.add_theme_stylebox_override("panel", filet)
+		cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		cadre.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		parent.add_child(cadre)
+		parent = cadre
+	var image := TextureRect.new()
+	image.texture = vue
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(image)
+	return image
+
+
+## Une page s'ouvre sur le décor du voisin, son nom écrit dessus ; « bandeau » : la hauteur de la bande sombre
+## du bas, où se lisent les détails (rendue, avec ses marges).
+func _enseigne(boite: Control, x: Dictionary, titre: String, haut: float, bandeau := 0.0) -> Control:
+	var image := _tableau(boite, x, Vector2(LARGEUR - 6.0, haut))
+	image.name = "Enseigne"
+	var h: Dictionary = hud._habillage()
+	var mot := Label.new()
+	mot.text = titre
+	mot.add_theme_font_size_override("font_size", 16)
+	mot.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	mot.add_theme_color_override("font_outline_color", Donnees.couleur(str(h.get("ombre_texte", "brun_1"))))
+	mot.add_theme_constant_override("outline_size", 5)
+	mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mot.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	mot.offset_top = minf(3.0, roundf((haut - 23.0) / 2.0))
+	image.add_child(mot)
+	if bandeau <= 0.0:
+		return image
+	var bas := ColorRect.new()
+	bas.color = Color(Donnees.couleur("nuit_1"), 0.8)
+	bas.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bas.offset_top = -bandeau
+	bas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	image.add_child(bas)
+	var filet := ColorRect.new()
+	filet.color = Donnees.couleur(str(h.get("trait", "terre_4")))
+	filet.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	filet.offset_bottom = 1
+	bas.add_child(filet)
+	return bas
+
+
+## La plaque claire de l'âge (branches.json, « fenetre_socle »), où une marchandise ou un geste se détache.
+func _plaque(choisie := false) -> StyleBoxTexture:
+	var h: Dictionary = hud._habillage()
+	var s := StyleBoxTexture.new()
+	s.texture = Donnees.texture(str(h.get("fenetre_socle_choisi" if choisie else "fenetre_socle", "ui/voisins/socle_bronze.png")))
+	s.set_texture_margin_all(6)
+	s.set_content_margin_all(2)
+	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	return s
+
+
+## Une image posée sur sa plaque.
+func _pose(boite: Control, chemin: String, cote: float, aide := "") -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _plaque())
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	boite.add_child(p)
+	_image(p, chemin, cote, aide)
+	return p
+
+
+## Un mot écrit sur une plaque claire : encre sombre, sans ombre.
+func _a_l_encre(l: Label) -> Label:
+	l.add_theme_color_override("font_color", Donnees.couleur("brun_1"))
+	l.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+	return l
 
 
 static func icone(id: String) -> String:
@@ -118,16 +227,20 @@ static func _nom(id: String) -> String:
 
 ## Ce qui part contre ce qui vient : {"emporte", "n", "rapporte", "m"}.
 func _troc(boite: Control, m: Dictionary) -> void:
-	var troc := _rangee(boite)
-	troc.name = "Troc"
-	troc.alignment = BoxContainer.ALIGNMENT_CENTER
+	var plaque := PanelContainer.new()
+	plaque.name = "Troc"
+	plaque.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var fond := _plaque()
+	fond.content_margin_left = 6
+	fond.content_margin_right = 8
+	plaque.add_theme_stylebox_override("panel", fond)
+	boite.add_child(plaque)
+	var troc := _rangee(plaque, 0.0)
 	for k in [["emporte", "n"], ["rapporte", "m"]]:
 		if k[1] == "m":
 			_image(troc, "ui/voisins/troc.png", 24.0)
 		_image(troc, icone(m[k[0]]), 24.0, _nom(m[k[0]]))
-		var n: Label = hud._ligne(troc, str(int(m[k[1]])), "ciel_4", 0)
-		n.autowrap_mode = TextServer.AUTOWRAP_OFF
-		n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_a_l_encre(_mot(troc, str(int(m[k[1]])))).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 func _genre(x: Dictionary) -> String:
@@ -138,7 +251,7 @@ func _genre(x: Dictionary) -> String:
 func _nos_soldats(boite: Control) -> void:
 	var l := _rangee(boite)
 	l.alignment = BoxContainer.ALIGNMENT_CENTER
-	_image(l, "ui/voisins/soldat.png", 14.0)
+	_image(l, "ui/voisins/soldat.png", 16.0)
 	var texte := str(v["soldats"]) % [diplo.soldats(), diplo.places_de_soldats()]
 	if not diplo._maitrisee("armee"):
 		texte = str(v["sans_savoir"])
@@ -146,8 +259,7 @@ func _nos_soldats(boite: Control) -> void:
 		texte = str(v["sans_caserne"])
 	elif not diplo.campagne().is_empty():
 		texte += " · " + str(v["dehors"]) % int(diplo.campagne()["n"])
-	var mot: Label = _petit(hud._ligne(l, texte, "sable_3", 0))
-	mot.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var mot: Label = _petit(_mot(l, texte, "sable_3"))
 
 
 # ------------------------------------------------------------------ la liste
@@ -171,7 +283,7 @@ func _liste(boite: Control) -> void:
 		boite.add_child(defile)
 		for cle in cles:
 			_carte(liste, cle)
-		defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(cles.size() * 39.0, hud._taille_ecran().y - 128.0))
+		defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(cles.size() * 45.0, hud._taille_ecran().y - 128.0))
 	if hud.partie.gouverne():
 		var pied := HBoxContainer.new()
 		pied.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -183,7 +295,7 @@ func _carte(liste: Control, cle: String) -> void:
 	var x: Dictionary = diplo.voisin(cle)
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(LARGEUR, 36)
+	b.custom_minimum_size = Vector2(LARGEUR, 42)
 	b.set_meta("voisin", cle)
 	b.pressed.connect(func(): _aller({"v": cle}))
 	liste.add_child(b)
@@ -193,14 +305,16 @@ func _carte(liste: Control, cle: String) -> void:
 	l.offset_right = -8
 	l.add_theme_constant_override("separation", 6)
 	b.add_child(l)
-	_image(l, blason(x), 28.0)
+	var vue := _tableau(l, x, Vector2(80, 30), "vignette")
+	var ecu := _image(vue, blason(x, true), 28.0)
+	ecu.position = Vector2(1, 1)
 	_mots(l, str(x["nom"]), str(v["habitants"]) % [_genre(x), int(x["habitants"])], 110.0)
 	var d: Dictionary = diplo.demande()
 	if d.get("v", "") == cle:
-		_image(l, str(diplo.initiative(d["id"])["icone"]), 20.0).modulate = Color(1.15, 1.15, 1.15)
+		_image(l, petite(str(diplo.initiative(d["id"])["icone"])), 16.0)
 		_image(l, "ui/plan_question.png", 16.0)
-	_liens(l, x, 20.0)
-	_image(l, str(diplo.humeur(x)["icone"]), 20.0)
+	_liens(l, x)
+	_image(l, str(diplo.humeur(x)["icone"]), 24.0)
 	_laisser_passer(l)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -209,23 +323,24 @@ func _carte(liste: Control, cle: String) -> void:
 func _un_voisin(boite: Control, cle: String) -> void:
 	var x: Dictionary = diplo.voisin(cle)
 	var h: Dictionary = diplo.humeur(x)
-	hud._titre(boite, str(x["nom"]))
-	var l := _rangee(boite)
-	_image(l, blason(x), 40.0)
+	var bas := _enseigne(boite, x, str(x["nom"]), 76.0 if diplo.demande().get("v", "") == cle else 84.0, 42.0)
+	_image(bas, blason(x), 40.0).position = Vector2(6, -14)
 	var mots := VBoxContainer.new()
-	mots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mots.add_theme_constant_override("separation", -1)
-	l.add_child(mots)
-	var haut: Label = hud._ligne(mots, "%s %s" % [_genre(x), str(Donnees.diplomatie["gouvernement"].get(x["stade"], ""))], "ciel_4", LARGEUR - 120.0)
+	mots.position = Vector2(52, 2)
+	mots.add_theme_constant_override("separation", -2)
+	bas.add_child(mots)
+	var haut: Label = hud._ligne(mots, "%s %s" % [_genre(x), str(Donnees.diplomatie["gouvernement"].get(x["stade"], ""))], "ciel_4", 170)
 	haut.autowrap_mode = TextServer.AUTOWRAP_OFF
 	haut.add_theme_font_size_override("font_size", 9)
-	_petit(hud._ligne(mots, str(diplo.temperament(x)["nom"]), "ciel_3", LARGEUR - 120.0))
-	var compte := _rangee(mots, LARGEUR - 120.0)
+	_petit(hud._ligne(mots, str(diplo.temperament(x)["nom"]), "ciel_3", 170))
+	var compte := _rangee(mots, 170.0)
+	compte.add_theme_constant_override("separation", 3)
 	for paire in [["ui/icone_logement.png", str(int(x["habitants"]))], ["ui/voisins/soldat.png", str(diplo.guerriers(x))],
 			[Donnees.icone_ressource(str(x["specialite"])), "%d / j" % int(x["specialite_n"])]]:
-		_image(compte, paire[0], 12.0)
-		_petit(hud._ligne(compte, paire[1], "ciel_4", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
-	_humeur(l, x, h)
+		_image(compte, paire[0], 16.0 if "soldat" in paire[0] else 12.0)
+		var mot: Label = _petit(_mot(compte, paire[1] + "  ", "ciel_4"))
+		mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_humeur(bas, x, h)
 	var route: Array = diplo.etat()["envois"].filter(func(e): return e["v"] == cle)
 	for e in route:
 		_en_route(boite, e)
@@ -243,8 +358,8 @@ func _un_voisin(boite: Control, cle: String) -> void:
 		var gestes: Array = diplo.actions(x)
 		for a in gestes:
 			_geste(grille, cle, a)
-		var haut_max: float = hud._taille_ecran().y - 168.0 - 20.0 * route.size()
-		defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(ceilf(gestes.size() / 2.0) * 45.0, haut_max))
+		var haut_max: float = hud._taille_ecran().y - 172.0 - 20.0 * route.size()
+		defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(ceilf(gestes.size() / 2.0) * 41.0, haut_max))
 	var pied := HBoxContainer.new()
 	pied.alignment = BoxContainer.ALIGNMENT_CENTER
 	pied.add_theme_constant_override("separation", 6)
@@ -255,32 +370,33 @@ func _un_voisin(boite: Control, cle: String) -> void:
 
 ## L'humeur : son visage, son nom, et une jauge de la guerre à l'amitié.
 func _humeur(boite: Control, x: Dictionary, h: Dictionary) -> void:
-	var col := VBoxContainer.new()
-	col.custom_minimum_size.x = 74
-	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	col.add_theme_constant_override("separation", 1)
-	boite.add_child(col)
+	_image(boite, str(h["icone"]), 24.0).position = Vector2(LARGEUR - 6.0 - 53.0, -12)
 	var haut := HBoxContainer.new()
-	haut.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_child(haut)
-	_image(haut, str(h["icone"]), 20.0)
-	_liens(haut, x, 16.0)
-	var mot: Label = _petit(hud._ligne(col, str(v["guerre"]) if x["guerre"] else str(h["nom"]), "ciel_4", 74))
+	haut.position = Vector2(LARGEUR - 6.0 - 80.0 - 58.0, 23)
+	haut.custom_minimum_size = Vector2(54, 16)
+	haut.alignment = BoxContainer.ALIGNMENT_END
+	haut.add_theme_constant_override("separation", 2)
+	boite.add_child(haut)
+	_liens(haut, x)
+	var mot: Label = _petit(hud._ligne(boite, str(v["guerre"]) if x["guerre"] else str(h["nom"]), "ciel_4", 78))
+	mot.position = Vector2(LARGEUR - 6.0 - 80.0, 12)
 	mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(Jauge.new((float(x["relation"]) + 100.0) / 200.0))
+	var jauge := Jauge.new((float(x["relation"]) + 100.0) / 200.0)
+	jauge.position = Vector2(LARGEUR - 6.0 - 78.0, 27)
+	boite.add_child(jauge)
 
 
 func _en_route(boite: Control, e: Dictionary) -> void:
 	var a: Dictionary = diplo.action(e["id"])
 	var l := _rangee(boite)
 	l.alignment = BoxContainer.ALIGNMENT_CENTER
-	_image(l, str(a["icone"]), 16.0)
+	_image(l, petite(str(a["icone"])), 16.0)
 	var reste := float(e["d"]) - float(e["t"])
 	if e["id"] == "caravane" or e.get("attend", false):
-		_petit(hud._ligne(l, _dit_caravane(e, reste), "sable_3", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
+		_petit(_mot(l, _dit_caravane(e, reste), "sable_3"))
 		return
 	var texte := str(v["en_route"]) % [str(a["nom"]).to_lower(), ceili(reste)] if reste > 0.0 else str(v["retour"]) % ceili(reste + float(e["d"]))
-	_petit(hud._ligne(l, texte, "sable_3", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
+	_petit(_mot(l, texte, "sable_3"))
 
 
 func _dit_caravane(e: Dictionary, reste: float) -> String:
@@ -320,8 +436,7 @@ func _chemin(boite: Control, cle: String, par: String, arg: Dictionary, suite :=
 	if not gues.is_empty():
 		_image(l, "ui/voisins/pont_manque.png", 24.0)
 	if non != "" or suite != "":
-		var mot: Label = _petit(hud._ligne(l, non if non != "" else suite, "sable_3" if non != "" else "ciel_4", 0))
-		mot.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var mot: Label = _petit(_mot(l, non if non != "" else suite, "sable_3" if non != "" else "ciel_4"))
 		mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if not gues.is_empty():
 		_bouton(l, str(t["marquer"]), 70, func(): _marquer(gues)).name = "Marquer"
@@ -340,7 +455,7 @@ func _marquer(gues: Array) -> void:
 func _demande(boite: Control) -> void:
 	var i: Dictionary = diplo.initiative(diplo.demande()["id"])
 	var l := _rangee(boite)
-	_image(l, str(i["icone"]), 32.0)
+	_pose(l, str(i["icone"]).replace("attaque.png", "attaque_petit.png"), 24.0)
 	var q: Label = hud._ligne(l, diplo.question(), "ciel_4", LARGEUR - 40.0)
 	q.add_theme_font_size_override("font_size", 10)
 	var d: Dictionary = diplo.demande()
@@ -361,17 +476,17 @@ func _geste(grille: Control, cle: String, a: Dictionary) -> void:
 	var pourquoi: String = diplo.refus(cle, a["id"])
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2((LARGEUR - 4.0) / 2.0, 42)
+	b.custom_minimum_size = Vector2((LARGEUR - 4.0) / 2.0, 38)
 	b.disabled = pourquoi != ""
 	b.set_meta("geste", a["id"])
 	grille.add_child(b)
 	var l := HBoxContainer.new()
 	l.set_anchors_preset(Control.PRESET_FULL_RECT)
-	l.offset_left = 6
+	l.offset_left = 5
 	l.offset_right = -5
 	l.add_theme_constant_override("separation", 5)
 	b.add_child(l)
-	_image(l, str(a["icone"]), 24.0)
+	_pose(l, str(a["icone"]), 24.0)
 	var mots := VBoxContainer.new()
 	mots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -382,6 +497,7 @@ func _geste(grille: Control, cle: String, a: Dictionary) -> void:
 	nom.add_theme_font_size_override("font_size", 9)
 	var aide: Label = hud._ligne(mots, pourquoi if pourquoi != "" else str(a["aide"]), "sable_3" if pourquoi != "" else "ciel_3", 100)
 	aide.add_theme_font_size_override("font_size", 7)
+	aide.add_theme_constant_override("line_spacing", -4)
 	_laisser_passer(l)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if pourquoi != "":
@@ -400,18 +516,19 @@ func _geste(grille: Control, cle: String, a: Dictionary) -> void:
 func _campagne(boite: Control, cle: String, id: String, par: String) -> void:
 	var x: Dictionary = diplo.voisin(cle)
 	var a: Dictionary = diplo.action(id)
-	hud._titre(boite, "%s : %s" % [a["nom"], x["nom"]])
-	var l := _rangee(boite)
+	var image := _enseigne(boite, x, "%s : %s" % [a["nom"], x["nom"]], 84.0, 19.0)
+	var l := _rangee(image, LARGEUR - 6.0)
+	l.position = Vector2(0, -41)
 	l.alignment = BoxContainer.ALIGNMENT_CENTER
 	l.add_theme_constant_override("separation", 14)
 	for camp in [["ui/voisins/blason_0.png", str(v["nous"]), diplo.au_camp()], ["", "", 0], [blason(x), str(v["eux"]), diplo.guerriers(x)]]:
 		if camp[0] == "":
-			_image(l, "ui/voisins/guerre.png", 32.0)
+			_image(l, "ui/voisins/guerre_grand.png", 40.0)
 			continue
 		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 0)
+		col.add_theme_constant_override("separation", 1)
 		l.add_child(col)
-		_image(col, camp[0], 36.0)
+		_image(col, camp[0], 40.0)
 		var n: Label = hud._ligne(col, "%s : %d" % [camp[1], camp[2]], "ciel_4", 80)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var bas: Label = _petit(hud._ligne(boite, str(a["aide"]) + " " + str(v["defense_vide"]), "ciel_3", LARGEUR))
@@ -456,14 +573,9 @@ class Jauge extends Control:
 
 	func _init(u: float) -> void:
 		_u = clampf(u, 0.0, 1.0)
-		custom_minimum_size = Vector2(74, 9)
+		custom_minimum_size = Vector2(74, 12)
+		size = custom_minimum_size
 
 	func _draw() -> void:
-		var r := Rect2(0, 2, size.x, 5)
-		draw_rect(r.grow(1), Donnees.couleur("brun_1"))
-		var tons := ["ocre_rouge_2", "roux_4", "sable_2", "vegetation_3", "vegetation_4"]
-		for i in tons.size():
-			draw_rect(Rect2(r.position.x + r.size.x * i / tons.size(), r.position.y, r.size.x / tons.size(), r.size.y), Donnees.couleur(tons[i]))
-		var x := roundf(1.0 + (size.x - 3.0) * _u)
-		draw_rect(Rect2(x - 2, 0, 5, 9), Donnees.couleur("brun_1"))
-		draw_rect(Rect2(x - 1, 1, 3, 7), Donnees.couleur("sable_3"))
+		draw_texture(Donnees.texture("ui/voisins/jauge.png"), Vector2(0, 1))
+		draw_texture(Donnees.texture("ui/voisins/curseur.png"), Vector2(roundf(66.0 * _u) - 2.0, 0))

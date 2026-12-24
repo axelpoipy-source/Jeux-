@@ -281,6 +281,16 @@ func _jouer() -> void:
 		_partie.monde.enceinte.a_refaire()
 	verifier(not d.palissade(), "sans tour, pas de palissade")
 
+	# --- les images de la fenêtre : chaque décor a la place de son bandeau et de sa vignette, chaque blason sa petite version
+	var dip: Dictionary = root.get_node("Donnees").diplomatie
+	for stade in dip["genre"]:
+		for t in dip["tableaux"][stade]:
+			var im := Image.load_from_file(ProjectSettings.globalize_path("res://assets/" + t["image"]))
+			var entier := Rect2(Vector2.ZERO, im.get_size())
+			verifier(entier.encloses(Rect2(t["coin"][0], t["coin"][1], 624, 168)) and entier.encloses(Rect2(t["vignette"][0], t["vignette"][1], 160, 60)), "%s : le décor tient dans %s" % [stade, t["image"]])
+	for i in int(dip["blasons"]) + 1:
+		verifier(ResourceLoader.exists("res://assets/ui/voisins/blason_%d_petit.png" % i), "le blason %d a sa petite version" % i)
+
 	# --- sauvegarde et invité
 	var copie: Dictionary = JSON.parse_string(JSON.stringify(_etat.cite["diplomatie"]))
 	_etat.cite["diplomatie"] = copie
