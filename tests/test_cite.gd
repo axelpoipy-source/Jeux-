@@ -4,6 +4,7 @@ extends SceneTree
 ## et le personnage reste jouable. Ce test joue de vrais clics, doigts et touches.
 ## Usage : godot --headless --path . -s tests/test_cite.gd
 
+const Aide := preload("res://tests/aide_cite.gd")
 var _partie: Node
 var _ok := true
 var _etat: Node
@@ -81,10 +82,12 @@ func _jouer() -> void:
 	cite._attente = 2.0
 	await images(3)
 	verifier(cite.existe(), "la cité naît quand le bronze est maîtrisé")
+	await _verifier_annonce()
 	verifier(cite.population() == 20, "20 habitants au départ (%d)" % cite.population())
-	var maisons: Array = cite.lots().filter(func(l): return l["t"] == "maisons")
-	var champs: Array = cite.lots().filter(func(l): return l["t"] == "champs")
-	verifier(maisons.size() >= 3 and champs.size() >= 2, "un premier quartier et des champs sont tracés (%d, %d)" % [maisons.size(), champs.size()])
+	verifier(cite.lots().is_empty() and _etat.cite["quartiers"].is_empty(), "rien n'est tracé d'avance : la ville attend le doigt du joueur")
+	for q in [["maisons", Vector2(240, 140)], ["champs", Vector2(330, 140)]]:
+		var n: int = Aide.tracer(cite, q[0], Aide.site(cite, q[0], q[1], [130, 900]))
+		verifier(n >= 3, "une première rue de %s : %d places" % [q[0], n])
 	_verifier_places(cite)
 
 	# elle vit seule
@@ -131,14 +134,19 @@ func _jouer() -> void:
 		var t: Transform2D = _partie.monde.get_canvas_transform()
 		await images(40)               # la caméra finit de s'élever
 		t = _partie.monde.get_canvas_transform()
-		clic(t * (place - Vector2(100, 100)), true)
-		bouger(t * (place + Vector2(100, 100)))
+		clic(t * (place + Vector2(-110, 40)), true)
+		for i in range(1, 12):
+			bouger(t * (place + Vector2(-110 + 20 * i, 40 - 60 * sin(PI * i / 11.0))))
 		await images(2)
-		verifier(hud.vue_cite._parcelles.size() >= 4, "%s : le tracé montre ses parcelles (%d)" % [type, hud.vue_cite._parcelles.size()])
-		clic(t * (place + Vector2(100, 100)), false)
-		verifier(cite.lots().size() > n, "%s : le quartier est tracé (+%d)" % [type, cite.lots().size() - n])
+		verifier(hud.vue_cite._parcelles.size() >= 3, "%s : le tracé montre ses parcelles (%d)" % [type, hud.vue_cite._parcelles.size()])
+		clic(t * (place + Vector2(110, 40)), false)
+		verifier(cite.lots().size() > n, "%s : la rue en arc est tracée (+%d)" % [type, cite.lots().size() - n])
 	_verifier_places(cite)
 	_verifier_allure(cite)
+	_verifier_rues_libres(cite)
+	_verifier_quartier_d_avant(cite)
+	_verifier_deplacer(cite)
+	_verifier_route(cite)
 	hud.vue_cite.choisir("effacer")
 	var l: Dictionary = cite.lots()[-1]
 	var n0: int = cite.lots().size()
@@ -261,6 +269,13 @@ func _verifier_allure(cite: Node) -> void:
 		l["k"] = k
 		vues[cite._texture_finie(l)] = true
 	verifier(vues.size() >= 4, "%d allures de maison de briques" % vues.size())
+	var pareilles := 0
+	for k in 40:
+		var voisine: Dictionary = l.duplicate()
+		l["k"] = k
+		voisine["k"] = k + 1
+		pareilles += int(cite._texture_finie(l) == cite._texture_finie(voisine))
+	verifier(pareilles == 0, "deux voisines ne se ressemblent jamais (%d)" % pareilles)
 	l["k"] = 7
 	verifier(cite._texture_finie(l) == cite._texture_finie(l), "une maison garde son allure")
 	for i in 30:
@@ -277,6 +292,189 @@ func _verifier_allure(cite: Node) -> void:
 	verifier(not cite._passants.is_empty() and cite._passants.all(func(a): return a.position.distance_to(vu) <= r),
 		"les %d passants sortent des maisons proches de ce qu'on regarde" % cite._passants.size())
 	_partie.monde.regard = avant
+
+
+## Une rue prend la forme que le joueur lui donne : droite, montante, en S ou en boucle. Les maisons la
+## bordent des deux côtés sans la couvrir ; deux traits ne donnent jamais la même ville.
+func _verifier_rues_libres(cite: Node) -> void:
+	var q: Dictionary = cite.quartier("maisons")
+	var formes := {
+		"droite": func(a: float): return Vector2(400.0 * a, 0),
+		"montante": func(a: float): return Vector2(20.0 * a, -400.0 * a),
+		"en biais": func(a: float): return Vector2(300.0 * a, 260.0 * a),
+		"en S": func(a: float): return Vector2(420.0 * a, 90.0 * sin(TAU * a)),
+		"en boucle": func(a: float): return Vector2.from_angle(TAU * a) * Vector2(150, 125)}
+	var cours := 0
+	var vues := {}
+	for nom in formes:
+		# loin de tout : seul le trait compte ; le terrain, plus bas, avec un vrai quartier
+		var ou := _grand_terrain(cite, 420.0)
+		var brut := PackedVector2Array()
+		for i in 81:
+			brut.append(ou + formes[nom].call(i / 80.0) - formes[nom].call(0.5) * float(nom != "en boucle"))
+		var rue: PackedVector2Array = cite.adoucir(brut)
+		var plan: Dictionary = cite.decouper("maisons", rue, cite.obstacles(Rect2(ou, Vector2.ZERO).grow(600.0)))
+		var libres: Array = plan["parcelles"].filter(func(c): return c["ok"])
+		var faute := ""
+		for a in libres:
+			cours += int(a["c"] > 0)
+			var z: Rect2 = cite.boite(q, a["p"], false)
+			if Array(rue).any(func(p): return z.grow(6.0).has_point(p)) or z.intersects(plan["place"]):
+				faute = "une maison sur la rue ou la place"
+			for b in libres:
+				if a != b and cite.boite(q, a["p"]).grow(-0.5).intersects(cite.boite(q, b["p"])):
+					faute = "deux maisons l'une sur l'autre"
+		verifier(faute == "" and libres.size() >= 7, "rue %s : %d maisons %s" % [nom, libres.size(), faute])
+		verifier(plan["place"].has_area() == (nom == "en boucle"), "rue %s : place au milieu ? %s" % [nom, plan["place"].has_area()])
+		vues[str(libres.map(func(c): return c["p"] - ou))] = true
+		if nom == "en boucle":
+			_verifier_place(cite, rue)
+		else:                              # allonger le trait ne déplace pas ce qui était montré
+			var court: Array = cite.decouper("maisons", rue.slice(0, rue.size() - 4), cite.obstacles(Rect2(ou, Vector2.ZERO).grow(600.0)))["parcelles"]
+			verifier(court[0]["p"] == libres[0]["p"], "rue %s : l'allonger ne bouscule pas le début" % nom)
+	verifier(vues.size() == formes.size() and cours >= 3, "chaque trait donne une autre ville (%d cours)" % cours)
+	# le terrain décide : pas de maison dans l'eau, même si la rue la longe
+	var rive := _bord_de_l_eau(cite)
+	if rive != Vector2.INF:
+		var p: Array = cite.decouper("maisons", cite.adoucir(PackedVector2Array([rive - Vector2(150, 0), rive + Vector2(150, 0)])), [])["parcelles"]
+		verifier(p.all(func(c): return not c["ok"] or _partie.monde.eau_a(c["p"]) == 0), "au bord de l'eau, on ne bâtit qu'au sec (%d)" % p.size())
+	# d'un simple toucher : une seule maison
+	verifier(cite.decouper("maisons", PackedVector2Array([Vector2(9, 9)]), [])["parcelles"].size() == 1, "un simple toucher : une seule maison")
+
+
+## Une rue en boucle, bâtie d'un coup : sa place est dressée, et on va de toute porte à toute autre.
+func _verifier_place(cite: Node, trait_: PackedVector2Array) -> void:
+	var avant: Array = _etat.cite["lots"].duplicate()
+	cite.tracer("maisons", trait_)
+	var k: int = int(_etat.cite["quartiers"][-1]["k"])
+	var siens: Array = cite.lots().filter(func(l): return int(l["q"]) == k)
+	for l in siens:
+		cite._raser(cite.zone_de(l))
+		l["r"] = "batir_maison_briques"
+		cite._indexer(l)
+		cite._dessiner(l)
+	cite._refaire_rues()
+	var place: Rect2 = cite.place_de(_etat.cite["quartiers"][-1])
+	verifier(place.has_area() and cite._places[k].size() == 3 and cite.reserve(place.get_center()), "la place est dressée et réservée")
+	verifier(not cite.decouper("maisons", PackedVector2Array([place.get_center()]), cite.obstacles(place))["parcelles"][0]["ok"], "on ne bâtit pas sur la place")
+	verifier(cite.dans_un_quartier(trait_[3]) and cite.dans_un_quartier(place.get_center()), "la rue et la place sont à la cité")
+	_verifier_places(cite)
+	var rue: Node2D = cite.rue_de(k)
+	var murs := 0
+	for a in siens:
+		for b in siens:
+			var pts: PackedVector2Array = rue.trajet(Vector2(a["s"][0], a["s"][1]), Vector2(b["s"][0], b["s"][1]))
+			for i in pts.size() - 1:
+				for j in 5:
+					murs += int(siens.any(func(l): return cite._solide(l).grow(-2.0).has_point(pts[i].lerp(pts[i + 1], j / 4.0))))
+	verifier(murs == 0, "aucun trajet ne traverse une maison (%d)" % murs)
+	for l in siens:
+		cite.retirer(l)
+	verifier(not cite._places.has(k) and not cite.reserve(place.get_center()), "le quartier retiré, sa place disparaît")
+	_etat.cite["lots"] = avant
+
+
+## Une partie d'avant garde son quartier en rangées, tel quel.
+func _verifier_quartier_d_avant(cite: Node) -> void:
+	var o := _grand_terrain(cite, 260.0)
+	var siens := []
+	for i in 6:
+		siens.append({"k": 80000 + i, "q": 79999, "t": "maisons", "x": o.x + 37 + 74 * (i % 3), "y": o.y + 62 + 80 * (i / 3), "r": "batir_maison_briques", "v": "", "n": 0, "f": false})
+	_etat.cite["quartiers"].append({"k": 79999, "t": "maisons", "x": o.x, "y": o.y, "w": 240.0, "h": 160.0, "pas": 74})
+	_etat.cite["lots"].append_array(siens)
+	for l in siens:
+		cite._raser(cite.zone_de(l))
+		cite._indexer(l)
+		cite._dessiner(l)
+	cite._refaire_rues()
+	_verifier_places(cite)
+	var rue: Node2D = cite.rue_de(79999)
+	verifier(rue.allees.size() == 2 and not rue.ruelles.is_empty() and rue.trajet(cite._pos(siens[0]), cite._pos(siens[5])).size() >= 3, "un quartier d'avant garde ses rangées et ses ruelles")
+	for l in siens:
+		cite.retirer(l)
+
+
+## Un bâtiment se déplace où l'on veut, sans jamais s'empiler (Axel, 24/12).
+func _verifier_deplacer(cite: Node) -> void:
+	var l: Dictionary = cite.lots().filter(func(a): return cite.bati(a) and a["t"] == "maisons")[0]
+	var autre: Dictionary = cite.lots().filter(func(a): return a != l and a["t"] == "maisons")[0]
+	var avant: Vector2 = cite._pos(l)
+	verifier(not cite.deplacer(l, cite._pos(autre) + Vector2(20, 5)) and cite._pos(l) == avant, "on n'empile pas deux maisons")
+	var n: int = cite.lots().size()
+	var ou := _grand_terrain(cite, 160.0) + Vector2(13, 7)
+	verifier(cite.deplacer(l, ou) and cite._pos(l) == ou, "une maison se pose où l'on veut, au pixel près")
+	verifier(cite.lots().size() == n and cite.bati(l) and cite._noeuds[int(l["k"])].position == ou, "elle y est tout de suite, déjà bâtie")
+	verifier(not _partie.monde.libre(ou - Vector2(0, 8), 4.0) and not cite.reserve(avant - Vector2(0, 20)), "ses murs ont suivi")
+	verifier(cite.rue_de(int(l["q"])) != null, "elle a son bout de rue")
+	verifier(cite.deplacer(l, avant), "et elle peut revenir")
+	_verifier_places(cite)
+
+
+## La route pavée va d'un point à un autre, s'accroche aux rues, se bâtit avec de la pierre et sert vraiment.
+func _verifier_route(cite: Node) -> void:
+	var routes: Node = cite.routes
+	verifier(routes.tracer(PackedVector2Array([Vector2.ZERO, Vector2(300, 0)])) == 0, "pas de route avant le savoir")
+	maitriser(["voie_pavee"])
+	var avant: Array = _etat.cite["lots"].duplicate()
+	var ou := _grand_terrain(cite, 420.0)
+	cite.tracer("maisons", cite.adoucir(PackedVector2Array([ou - Vector2(300, 0), ou - Vector2(170, 0)])))
+	var rue: Dictionary = _etat.cite["quartiers"][-1]
+	for l in cite.lots().filter(func(a): return int(a["q"]) == int(rue["k"])):
+		l["r"] = "construire_maison_torchis"
+		cite._indexer(l)
+		cite._dessiner(l)
+	cite._refaire_rues()
+	var bout: Vector2 = cite.rue_de(int(rue["k"])).tous_les_points()[-1]
+	var brut := PackedVector2Array()
+	for i in 41:
+		brut.append((bout + Vector2(18, 8)).lerp(ou + Vector2(280, 60), i / 40.0) + Vector2(0, 30.0 * sin(i / 6.0)))
+	var plan: Dictionary = routes.preparer(brut, cite.batiments(cite._cadre_de(brut), 0, false))
+	verifier(plan["accroches"][0] != Vector2.INF and plan["pts"][0].distance_to(bout) < 14.0, "son bout s'accroche à la rue voisine")
+	verifier(plan["arret"] == "" and plan["pts"][-1].distance_to(brut[-1]) < 14.0, "elle va jusqu'à l'autre bout")
+	verifier(routes.tracer(brut) > 20, "la route est tirée")
+	var r: Dictionary = routes.toutes()[-1]
+	verifier(int(r["fait"]) == 0 and routes.vitesse(plan["pts"][3]) == 1.0, "elle attend ses bâtisseurs")
+	verifier(cite.occupe(Rect2(plan["pts"][20], Vector2.ZERO).grow(4.0)) and cite.dans_un_quartier(plan["pts"][20]), "on ne bâtit pas dessus, rien n'y repousse")
+	var pierres := 0
+	while routes.avancer(func(_id): return pierres < 500):
+		pierres += 1
+	routes.montrer()
+	verifier(routes.finie(r) and pierres == ceili(plan["pts"].size() / 2.0), "%d pierres la pavent jusqu'au bout" % pierres)
+	verifier(_partie.monde.vitesse_a(plan["pts"][20]) > _partie.monde.vitesse_a(plan["pts"][20] + Vector2(0, 60)) * 1.2, "on y marche plus vite")
+	verifier(routes.pour_les_marchands().size() == 1 and _partie.monde.vivant.routes(ou, _etat.temps_jeu).any(func(x): return x["cle"] == "cite_%d" % int(r["k"])), "un marchand y va et vient")
+	verifier(routes.promenade(cite.rue_de(int(rue["k"])), 30).size() > 30, "les habitants de la rue s'y promènent")
+	var bloque: Dictionary = routes.preparer(PackedVector2Array([bout, cite._pos(cite.lots()[-1]) + Vector2(0, -10)]), cite.batiments(cite._cadre_de(PackedVector2Array([bout])).grow(300)))
+	verifier(bloque["arret"] == "gene", "elle ne traverse pas une maison")
+	var stock: float = _etat.cite["stock"].get("pierre", 0.0)
+	routes.retirer(r)
+	verifier(routes.toutes().is_empty() and _etat.cite["stock"]["pierre"] == stock + pierres and not routes.sur_les_dalles(plan["pts"][20]), "retirée, ses pierres reviennent")
+	for l in cite.lots().filter(func(a): return int(a["q"]) == int(rue["k"])):
+		cite.retirer(l)
+	_etat.cite["lots"] = avant
+
+
+## Le milieu d'un terrain nu et sec, loin de la cité.
+func _grand_terrain(cite: Node, r: float) -> Vector2:
+	for d in range(500, 6000, 150):
+		for i in 24:
+			var c: Vector2 = (cite.centre() + Vector2.from_angle(TAU * i / 24.0) * d).round()
+			var sec := true
+			for x in range(-4, 5):
+				for y in range(-4, 5):
+					if sec:
+						sec = _partie.monde.eau_a(c + Vector2(x, y) * r * 0.2) == 0
+			if sec and cite.obstacles(Rect2(c, Vector2.ZERO).grow(r * 0.8)).filter(func(z): return z.get_center().distance_to(c) < r).is_empty():
+				return c
+	return cite.centre()
+
+
+func _bord_de_l_eau(cite: Node) -> Vector2:
+	for d in range(100, 3000, 40):
+		for i in 24:
+			var c: Vector2 = cite.centre() + Vector2.from_angle(TAU * i / 24.0) * d
+			if _partie.monde.eau_a(c) != 0:
+				return c
+	return Vector2.INF
 
 
 func _verifier_places(cite: Node) -> void:
@@ -296,7 +494,27 @@ func _terrain_libre(cite: Node, type: String) -> Vector2:
 		for i in 16:
 			var p := c + Vector2.from_angle(TAU * i / 16.0) * d
 			var z := Rect2(p - Vector2(100, 100), Vector2(200, 200))
-			var parcelles: Array = cite.decouper(type, z, cite.obstacles(z))
+			var parcelles: Array = cite.decouper(type, Aide.rues_dans(cite, type, z)[0], cite.obstacles(z))["parcelles"]
 			if parcelles.size() > 3 and parcelles.all(func(a): return a["ok"]):
 				return p
 	return c
+
+
+## L'annonce de la naissance est ornée (tableau, croix rouge), et chaque tableau tient dans son image.
+func _verifier_annonce() -> void:
+	var donnees := root.get_node("Donnees")
+	var annonces: Array = [donnees.cite["fondation"]["celebration"], donnees.regne["celebration"]]
+	for source in [donnees.ages, donnees.technologies_par_id.values()]:
+		annonces.append_array(source.filter(func(x): return x.has("celebration")).map(func(x): return x["celebration"]))
+	for c in annonces:
+		var z: Array = c["tableau"]["zone"]
+		var image: Image = donnees.image_art(c["tableau"]["image"])
+		verifier(Rect2i(Vector2i.ZERO, image.get_size()).encloses(Rect2i(z[0], z[1], z[2], z[3])), "tableau entier : %s" % c["titre"])
+	var bandeau: Control = _partie.hud._bandeau_age
+	verifier(is_instance_valid(bandeau), "la naissance de la cité est annoncée")
+	if not is_instance_valid(bandeau):
+		return
+	verifier(bandeau.find_child("Tableau", true, false) != null, "l'annonce montre un tableau")
+	bandeau.find_child("CroixFermer", true, false).pressed.emit()
+	await images(2)
+	verifier(not is_instance_valid(bandeau), "la croix rouge ferme l'annonce")

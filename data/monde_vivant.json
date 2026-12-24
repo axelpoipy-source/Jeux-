@@ -324,13 +324,8 @@
     {
       "id": "palissade",
       "technologie": "palissade",
-      "note": "Le village se protège d'une palissade.",
-      "batiments": [
-        {
-          "id": "voisin_palissade",
-          "nombre": 1
-        }
-      ],
+      "note": "Le village s'entoure d'une palissade, avec ses portes (scripts/enceinte.gd).",
+      "enceinte": "voisin_pieux",
       "importance_min": 0.35
     },
     {
@@ -416,6 +411,18 @@
           "importance_min": 0.45
         }
       ]
+    },
+    {
+      "id": "caserne",
+      "technologie": "armee",
+      "note": "Les plus grands voisins dressent une caserne : leurs guerriers sont plus nombreux (data/diplomatie.json).",
+      "batiments": [
+        {
+          "id": "voisin_caserne",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.4
     },
     {
       "id": "fer",

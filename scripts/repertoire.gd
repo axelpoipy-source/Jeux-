@@ -167,6 +167,8 @@ static func facons(res: String) -> Array:
 		var outil := outil_pour(d)
 		# un geste à part sur l'objet (entailler un pin sans l'abattre) a ses propres conditions
 		var manque := savoir_manquant(d.get("entaille", {}) if s["action"] == "entailler" else d)
+		if manque == "" and str(s.get("savoir", "")) != "" and Technologies.etat(s["savoir"]) != Technologies.MAITRISEE:
+			manque = s["savoir"]
 		# les étapes ne valent que pour la ressource qu'elles donnent, pas pour le bois du même arbre
 		var etapes: Array = d.get("etapes", []).duplicate(true) if d.get("ressource_etapes", {}).has(res) else []
 		# le geste qui donne la ressource dit combien on en prend
@@ -339,23 +341,30 @@ static func transformations(camp: Dictionary) -> Array:
 static func _usages_cite(res: Array, objet: String) -> void:
 	if Technologies.etat(str(Donnees.cite.get("savoir", ""))) != Technologies.MAITRISEE:
 		return
+	if _camp(objet).has("cite_postes"):          # un grand bâtiment qui emploie des habitants (la caserne)
+		_usage(res, "cite_postes", _qui(_camp(objet)["cite_postes"]))
 	var recette := str(recette_de(objet).get("id", ""))
 	for q in Donnees.cite.get("quartiers", []):
 		for b in q.get("batiments", []):
 			if str(b.get("recette", "")) != recette:
 				continue
 			if b.has("postes"):
-				var qui := []
-				for m in Donnees.cite.get("metiers", []):
-					if b["postes"].has(m["id"]):
-						qui.append("%d %s" % [int(b["postes"][m["id"]]), str(m["nom"]).to_lower()])
-				_usage(res, "cite_postes", ", ".join(qui))
+				_usage(res, "cite_postes", _qui(b["postes"]))
 			elif q["id"] == "maisons":
 				var n := int(b.get("places", _camp(objet).get("places", 0)))
 				for s in b.get("places_selon_savoirs", {}):
 					if Technologies.etat(s) == Technologies.MAITRISEE:
 						n = maxi(n, int(b["places_selon_savoirs"][s]))
 				_usage(res, "cite_places", n)
+
+
+## « 30 soldats, 6 artisans » : les métiers que ces postes emploient.
+static func _qui(postes: Dictionary) -> String:
+	var qui := []
+	for m in Donnees.cite.get("metiers", []):
+		if postes.has(m["id"]):
+			qui.append("%d %s" % [int(postes[m["id"]]), str(m["nom"]).to_lower()])
+	return ", ".join(qui)
 
 
 ## Ajoute un usage déclaré dans data/camp.json « usages » ; valeur : le nombre ou le mot de son texte.

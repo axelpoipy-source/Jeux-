@@ -7,7 +7,7 @@ extends SceneTree
 const VUES_TOUT := ["S:ressources", "S:batiments", "S:recettes", "r:mure", "r:hache_bronze", "R:repas", "b:batir_four_potier", "b:batir_four_fondeur", "b:batir_comptoir", "b:batir_maison_briques",
 	"b:batir_grenier", "b:batir_thermes", "b:dresser_stele", "camp", "arbre"]
 const VUES := ["r:colle", "r:resine", "r:ecorce_bouleau", "r:bois", "r:peau", "r:cuir", "r:pot", "r:lance", "r:baies", "r:cassiterite",
-	"b:construire_abri_branches", "b:batir_foyer_pierres", "b:batir_peau_provisions", "b:batir_fosse_reserve", "b:batir_enclos",
+	"b:construire_abri_branches", "b:batir_foyer_pierres", "b:batir_peau_provisions", "b:batir_fosse_reserve", "b:batir_barriere",
 	"b:batir_metier_tisser", "b:batir_fumoir", "livre", "camp", "arbre", "points", "savoir", "s:poterie", "s:agriculture"]
 
 var _partie: Node

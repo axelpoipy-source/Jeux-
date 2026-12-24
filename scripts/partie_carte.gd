@@ -89,6 +89,10 @@ func _construire(graine: int) -> void:
 	monde.cite = preload("res://scripts/cite.gd").new()
 	monde.add_child(monde.cite)
 	monde.cite.configurer(monde, self)
+	# la bête affamée qui vient voler la nuit (data/clotures.json « maraude »)
+	monde.maraude = preload("res://scripts/maraude.gd").new()
+	monde.add_child(monde.maraude)
+	monde.maraude.configurer(self)
 	# filons des passages d'âge : marqués sur la carte du monde dès qu'on sait s'en servir
 	monde.reperes = Reperes.new()
 	monde.add_child(monde.reperes)
@@ -1057,9 +1061,15 @@ func _au_pixel(cam: Vector2, suivi: Vector2) -> Vector2:
 	return ((suivi * e).round() + ((cam - suivi) * e).round() + milieu - milieu.floor()) / e
 
 
+## Pendant qu'on trace une palissade, la caméra montre tout le tour (scripts/trace_enceinte.gd).
+var regard_trace := Vector2(NAN, NAN)
+
+
 ## À pied, la caméra suit le buste du personnage ; chez soi, elle reste au milieu de la pièce, et ne bouge
 ## que si le gros plan est trop serré pour la montrer entière.
 func _cible_a_pied() -> Vector2:
+	if not is_nan(regard_trace.x):
+		return regard_trace
 	var p: Vector2 = humain.position + Vector2(0, -12)
 	var piece: Node2D = monde._piece
 	if piece == null or not monde.dedans(humain.position):
@@ -1317,6 +1327,10 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if h == humain and h.peut_travailler() and ouvre_un_poste(o, au_doigt):
 		hud.ouvrir_poste(o)
 		return
+	# une bête d'élevage : ce qu'on fait d'elle se choisit dans sa fenêtre
+	if h == humain and hud and o.def.has("elevage") and not o.abattue:
+		hud.ouvrir_bete(o)
+		return
 	# zone de stockage : le sac d'un côté, la réserve du camp de l'autre
 	if h == humain and hud and hud.fenetres_postes and o.has_method("est_depot") and o.est_depot():
 		camp.maj_reserve()
@@ -1550,6 +1564,22 @@ func deplacer_regard(d: Vector2, d_un_coup := false) -> void:
 ## chantier ; un bâtiment neuf passe par le placement (demande d'Axel du 22/12) : à la souris, le plan
 ## fantôme suit le pointeur et un clic le pose ; au doigt, on le glisse, puis on valide.
 func commencer_placement(r: Dictionary) -> void:
+	if r.has("se_tire") and monde.cite.existe():      # une route se tire d'un point à un autre
+		hud.fermer_panneau()
+		if not vue_haute:
+			ouvrir_vue_haute()
+		if vue_haute:
+			hud.vue_cite.choisir(str(r["se_tire"]))
+		return
+	var cl := Enceinte.cloture_de(r)
+	if not cl.is_empty() and not monde.dedans(humain.position):
+		annuler_placement()
+		var vc: Dictionary = {"ok": true} if Etat.creatif else camp.verifier(r)
+		if vc["ok"]:
+			hud.trace.commencer(str(cl["famille"]))      # elle ne se pose pas : elle se trace
+		else:
+			Etat.dire(vc["raison"])
+		return
 	if Creatif.a_soi(r):
 		annuler_placement()
 		_tenir_plan(r, monde.regard if vue_haute else Creatif.premiere_place(self, r))
@@ -1580,16 +1610,18 @@ func commencer_deplacement(o: Node) -> void:
 	if r.is_empty():
 		return
 	o.modulate.a = 0.35
-	_tenir_plan(r, o.position, o)
+	var bouts := Pont.du(o)
+	_tenir_plan(r, o.position if bouts.is_empty() else (bouts[0] + bouts[1]) / 2.0, o)
 
 
 ## Le plan fantôme du bâtiment, à déplacer du doigt avant de le poser. o : le chantier qu'on déplace.
 func _tenir_plan(r: Dictionary, p: Vector2, o: Node = null) -> void:
-	var f := Sprite2D.new()
-	# le bâtiment fini, translucide (le plan pâle se perdait dans l'herbe une fois au bout de la souris)
-	f.texture = Creatif.texture(r) if Creatif.a_soi(r) else camp.texture_plan(r, r.get("cout", {}))
-	f.centered = false
-	f.offset = Vector2(-int(f.texture.get_size().x) / 2, -f.texture.get_size().y)
+	var f: Node2D = Pont.new() if Pont.est(r) else Sprite2D.new()
+	if f is Sprite2D:
+		# le bâtiment fini, translucide (le plan pâle se perdait dans l'herbe une fois au bout de la souris)
+		f.texture = Creatif.texture(r) if Creatif.a_soi(r) else camp.texture_plan(r, r.get("cout", {}))
+		f.centered = false
+		f.offset = Vector2(-int(f.texture.get_size().x) / 2, -f.texture.get_size().y)
 	f.z_index = 50
 	monde.objets.add_child(f)
 	var zone := ZonePose.new()
@@ -1637,6 +1669,8 @@ func deplacer_placement(p: Vector2) -> void:
 
 ## Dessin du plan en cours de placement, dans le monde.
 func rect_placement() -> Rect2:
+	if placement["fantome"] is Pont:
+		return placement["fantome"].cadre() if placement["ok"] else Rect2(placement["pos"], Vector2.ZERO).grow(10.0)
 	return camp.rect_de(placement["recette"]["place_objet"], placement["pos"])
 
 
@@ -1658,7 +1692,14 @@ func _maj_placement() -> void:
 		v = camp.place_valide(r, placement["pos"], tenu)
 	placement["ok"] = v["ok"]
 	placement["raison"] = v["raison"]
-	placement["zone"].montrer([] if chez_soi or Creatif.a_soi(r) else camp.zone_de_pose(r), placement["pos"])
+	if f is Pont:      # il va seul d'une rive à l'autre ; faute de traversée, le dernier reste, en rouge
+		if v["ok"]:
+			f.tendre(v["a"], v["b"], f.position)
+		elif f.a != f.b:
+			var d: Vector2 = (f.b - f.a) / 2.0
+			f.tendre(f.position - d, f.position + d, f.position)
+		placement["metres"] = Pont.metres(v["a"].distance_to(v["b"])) if v["ok"] else 0
+	placement["zone"].montrer([] if chez_soi or f is Pont or Creatif.a_soi(r) else camp.zone_de_pose(r), placement["pos"])
 	placement["zone"].designer(v.get("gene"))
 	f.modulate = Color(1, 1, 1, 0.65) if v["ok"] else Color(1.0, 0.4, 0.35, 0.75)
 
@@ -1794,9 +1835,7 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 		var non: String = interieurs.refus(r, monde.gen.rang_interieur(p))
 		if non != "":
 			return {"ok": false, "raison": non}
-	if str(r.get("pres_d_eau", "")) == "pont" and monde.traversee_a_ponter(p).is_empty():
-		return {"ok": false, "raison": Donnees.carte["pont"]["raison_loin"]}
-	if r.has("pres_d_eau") and str(r["pres_d_eau"]) != "pont" and monde.eau_proche(p, 40.0).is_empty():
+	if r.has("pres_d_eau") and monde.eau_proche(p, 40.0).is_empty():
 		return {"ok": false, "raison": "Il faut être au bord de l'eau."}
 	if r.has("remplace") and monde.objet_place_proche(r["remplace"], p, float(r.get("portee_px", 60))) == null:
 		return {"ok": false, "raison": _trop_loin_du_lieu(str(r["remplace"]))}
@@ -1831,17 +1870,21 @@ func _point_de_pose(r: Dictionary) -> Vector2:
 	var ecart := float(r.get("ecart_px", 14))
 	var face := -1.0 if humain.sprite.flip_h else 1.0
 	var places: Array[Vector2] = []
+	var sec := func(q: Vector2): return monde.eau_a(q) == 0 and not camp.dans_l_eau(r, q)
 	for d in [Vector2(face * ecart, 2), Vector2(-face * ecart, 2), Vector2(0, ecart), Vector2(0, -ecart)]:
 		var q: Vector2 = humain.position + d
-		if monde.eau_a(q) == 0:
+		if sec.call(q):
 			places.append(q)
-	if places.is_empty():
-		return Vector2.INF
+	var pres_de_l_eau := places.is_empty()
 	for k in [1.5, 2.0, 2.5, 3.0]:
 		for i in 16:
 			var q: Vector2 = humain.position + Vector2.from_angle(TAU * i / 16.0) * ecart * k
-			if monde.eau_a(q) == 0 and monde.sous_terre(q) == monde.sous_terre(humain.position):
+			if monde.sous_terre(q) == monde.sous_terre(humain.position) and sec.call(q):
 				places.append(q)
+		if pres_de_l_eau and not places.is_empty():      # les pieds dans l'eau : la rive la plus proche
+			break
+	if places.is_empty():
+		return Vector2.INF
 	var taille := FabriqueSprites.taille(Donnees.objets[r["place_objet"]]["sprite"])
 	var voisins: Array = monde.autour(humain.position, 280.0)
 	var mieux: Vector2 = places[0]
@@ -1857,10 +1900,6 @@ func _point_de_pose(r: Dictionary) -> Vector2:
 
 
 func _terminer_recette(r: Dictionary) -> void:
-	if str(r.get("pres_d_eau", "")) == "pont":
-		var t: Array = monde.traversee_a_ponter(humain.position)
-		if not t.is_empty():
-			monde.poser_pont(t[0], t[1])
 	if r.has("produit"):
 		Etat.ajouter(r["produit"])
 		Etat.prendre_en_main_neuf(r["produit"])
@@ -1868,7 +1907,8 @@ func _terminer_recette(r: Dictionary) -> void:
 	if r.has("place_objet"):
 		var p: Vector2 = _point_de_pose(r)
 		if p == Vector2.INF:
-			p = humain.position
+			p = monde.au_sec(humain.position, 200.0)
+			p = p if p != Vector2.INF else humain.position
 		if r.has("remplace"):
 			var ancien: Node = monde.objet_place_proche(r["remplace"], humain.position, float(r.get("portee_px", 60)))
 			if ancien:

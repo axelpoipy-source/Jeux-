@@ -56,7 +56,7 @@ static func regler(cle: String, valeur) -> void:
 ## L'outil qu'il faudrait prendre pour agir sur o, ou "" si rien ne manque.
 static func outil_pour(o: Node) -> String:
 	var def: Dictionary = o.def
-	if o.epuise or o.abattue or Defrichage.vise(o):
+	if o.epuise or o.abattue or Defrichage.vise(o) or Elevage.nourrissable(o):
 		return ""
 	if def.has("minage"):
 		return str(Minage.outils_de(def)[0]["ressource"]) if Minage.outil(true, def).is_empty() else ""
@@ -109,7 +109,7 @@ static func chapitres(onglet: Dictionary) -> Array:
 			var par_id := {}
 			var vus := []
 			for r in Donnees.recettes:
-				if r.has("place_objet") and (r.get("camp", false) or r["id"] in onglet["ids"]) and not r["place_objet"] in vus:
+				if r.has("place_objet") and not r.get("hors_menu", false) and (r.get("camp", false) or r["id"] in onglet["ids"]) and not r["place_objet"] in vus:
 					vus.append(r["place_objet"])
 					par_id[r["id"]] = {"objets": [r["place_objet"]], "nom": str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"]))}
 			return _du_livre("batiments", par_id.keys(), func(id): return par_id[id]) + [_meubles(onglet, vus)]
@@ -207,10 +207,11 @@ static func place_valide(partie: Node, r: Dictionary, p: Vector2) -> Dictionary:
 	if recette.is_empty():
 		var rive := str(def.get("categorie", "")) in ["plante_eau", "coquillage"]
 		return _verdict("" if rive or carte.eau_a(p) == 0 else "sur_terre")
+	if Pont.est(r):
+		return Pont.place_valide(partie, recette, p)
 	var rect: Rect2 = partie.camp.rect_de(id, p)
-	for x in [rect.position.x + 2, p.x, rect.end.x - 2]:
-		if carte.eau_a(Vector2(x, p.y - 4)) != 0:
-			return _verdict("sur_terre")
+	if partie.camp.dans_l_eau(recette, p):
+		return _verdict("sur_terre")
 	if carte.sous_terre(p):
 		return {"ok": false, "raison": str(Donnees.grottes.get("camp_interdit", ""))}
 	var feu: Node = partie.feu_tribu()
@@ -237,7 +238,8 @@ static func _verdict(raison: String, gene: Node = null) -> Dictionary:
 
 static func poser(partie: Node, r: Dictionary, p: Vector2) -> void:
 	var id := str(r["place_objet"])
-	if not place_valide(partie, r, p)["ok"]:
+	var v := place_valide(partie, r, p)
+	if not v["ok"]:
 		return
 	if Etat.invite:
 		Etat.pour_hote.emit("poser_creatif", [id, p], false)
@@ -245,9 +247,12 @@ static func poser(partie: Node, r: Dictionary, p: Vector2) -> void:
 	var carte: Node = partie.monde
 	var recette := _recette_de(id)
 	var chez_soi: bool = carte.dedans(p)
-	if not recette.is_empty() and not chez_soi:
-		_faire_place(partie, partie.camp.rect_de(id, p))
-	carte.placer_objet(id, p.round())
+	if v.has("a"):
+		carte.poser_pont(v["a"], v["b"])
+	else:
+		if not recette.is_empty() and not chez_soi:
+			_faire_place(partie, partie.camp.rect_de(id, p))
+		carte.placer_objet(id, p.round())
 	if carte.effets:
 		carte.effets.emettre(str(conf()["effet_pose"]), p)
 	if recette.has("evenement"):
@@ -270,6 +275,8 @@ static func premiere_place(partie: Node, r: Dictionary) -> Vector2:
 static func place_a_cote(partie: Node, r: Dictionary, p: Vector2) -> Vector2:
 	if partie.monde.dedans(p):
 		return partie.interieurs.proposer(_recette_de(str(r["place_objet"])), p)
+	if Pont.est(r):
+		return Vector2.INF      # un pont posé en appelle rarement un second tout à côté
 	var pas: Vector2 = (partie.camp.rect_de(str(r["place_objet"]), p).size + Vector2(6, 6)).max(Vector2(20, 20))
 	for tour in [1.0, 1.5, 2.0, 3.0]:
 		for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
@@ -317,7 +324,7 @@ static func refus_de_gommer(partie: Node, o: Node) -> String:
 static func sous_la_gomme(partie: Node, p: Vector2) -> Node:
 	var res: Node = null
 	for o in partie.monde.autour(p, 200.0):
-		if o.visible and not o.is_queued_for_deletion() and o.rect_clic().has_point(p) and not _protege(partie, o) \
+		if o.visible and not o.is_queued_for_deletion() and o.sous(p) and not _protege(partie, o) \
 				and (res == null or _devant(o, res)):
 			res = o
 	return res

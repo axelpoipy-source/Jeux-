@@ -86,6 +86,9 @@
     ],
     "tri": [
       "R"
+    ],
+    "boire": [
+      "X"
     ]
   },
   "noms": {
@@ -114,7 +117,8 @@
     "pile": "Toute la pile, ou vers la barre (avec clic)",
     "tiroir": "Tribu, réglages",
     "livre": "Livre : recettes et ressources",
-    "tri": "Choisir ce qu'on ramasse"
+    "tri": "Choisir ce qu'on ramasse",
+    "boire": "Boire à sa gourde"
   },
   "camera": {
     "note": "Suivi de la caméra par un ressort amorti : elle accélère et freine en douceur vers le personnage (lissage_s : temps de rattrapage en secondes, plus grand = plus souple), regarde un peu devant lui quand il marche (avance_px, en unités du monde, atteint en lissage_avance_s) et glisse vers un autre membre quand on change de sélection.",
@@ -170,7 +174,9 @@
       "deja_dirige": "Tu le diriges déjà",
       "ami_dirige": "Un ami le dirige",
       "absent": "Il n'est pas là",
-      "sauvegarde": "Aucune partie sauvée"
+      "sauvegarde": "Aucune partie sauvée",
+      "gourde_vide": "Ta gourde est vide : remplis-la au bord de l'eau",
+      "pas_soif": "Tu n'as pas soif"
     },
     "note_lieux": "Fabriquer demande parfois un lieu (« pres_de » d'une recette) : portee_px, distance permise au bord de l'objet (portee_px de la recette d'abord, sinon ici, sinon « defaut ») ; texte, ce qui se dit de trop loin (critique du 23/12 : à deux pas du feu, en pleine lumière, on ne pouvait pas cuire). Ce qui demande un bâtiment ou un feu se fait dans sa fenêtre, plus à l'atelier (demande d'Axel, 23/12) : « fenetre » dit où aller ; « atelier » : un lieu de la nature, sans fenêtre, où l'on garde l'atelier.",
     "lieux": {
@@ -178,6 +184,7 @@
       "feu_camp": {"portee_px": 72, "texte": "Rapproche-toi d'un feu", "fenetre": "Touche un feu allumé"},
       "four_fondeur": {"fenetre": "Touche le four de fondeur"},
       "bas_fourneau": {"fenetre": "Touche le bas fourneau"},
+      "metier_tisser": {"fenetre": "Touche le métier à tisser"},
       "grotte": {"texte": "Rapproche-toi d'une grotte", "atelier": true},
       "point_eau": {"texte": "Rapproche-toi de l'eau", "atelier": true}
     },

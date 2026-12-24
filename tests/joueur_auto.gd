@@ -843,6 +843,7 @@ func _nouvelle_recette() -> bool:
 ## rapporte des points.
 # ------------------------------------------------------------------ la cité
 const REGARD_CITE_S := 45.0        # un joueur jette un œil à sa cité à ce rythme
+const AideCite := preload("res://tests/aide_cite.gd")
 const TAILLES := {"maisons": Vector2(420, 290), "champs": Vector2(330, 240), "ateliers": Vector2(250, 140)}
 var _regard_cite := 0.0
 
@@ -864,8 +865,8 @@ func _gerer_cite() -> void:
 			and cite.lots().filter(func(l): return l["t"] == "ateliers").size() * 100 < cite.population():
 		quoi = "ateliers"
 	if quoi != "":
-		var place: Rect2 = cite._site(quoi, TAILLES[quoi], [150, 1800])
-		var lots: int = cite.tracer(quoi, place) if place.has_area() else 0
+		var place: Rect2 = AideCite.site(cite, quoi, TAILLES[quoi], [150, 1800])
+		var lots: int = AideCite.tracer(cite, quoi, place) if place.has_area() else 0
 		var cle := quoi if lots > 0 else quoi + " sans place"
 		M["cite"]["traces"][cle] = int(M["cite"]["traces"].get(cle, 0)) + 1
 		_attente = DUREE_ESSAI
@@ -1838,7 +1839,7 @@ func _batir(r: Dictionary) -> bool:
 	if p.camp == null or (p.feu_tribu() == null and (r.get("camp_seulement", false) or r.has("remplace"))) or not E.savoir_atteint(r):
 		return false
 	for o in p.camp.chantiers():
-		if o.chantier.get("recette", "") == r["id"]:
+		if str(o.chantier.get("recette", "")).get_slice("@", 0) == r["id"]:
 			return _aller_agir(o, 0) if p.camp.deposable(o) else _apporter(o)
 	var v: Dictionary = p.camp.verifier(r)
 	# un bâtiment de passage d'âge (four de fondeur) se pose en plan fantôme tout de suite, comme le

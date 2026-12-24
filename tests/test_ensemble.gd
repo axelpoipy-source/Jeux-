@@ -6,6 +6,7 @@ extends SceneTree
 ## apprendre, bâtir, ranger), meurt et revient, rien ne touche à la sauvegarde de l'invité, et son personnage reste dans la tribu quand il part.
 ## Usage : godot --headless --path . -s tests/test_ensemble.gd   (lance lui-même l'invité)
 
+const Aide := preload("res://tests/aide_cite.gd")
 var hote := true
 var partie: Node
 var E: Node
@@ -403,6 +404,7 @@ var _lots_traces := 0
 func _hote_batit_sa_cite() -> void:
 	var c: Node2D = partie.monde.cite
 	c.fonder()
+	Aide.tracer(c, "maisons", Aide.site(c, "maisons", Vector2(262, 190), [150, 900]))
 	verifier(c.lots().size() > 3, "l'hôte a une cité (%d parcelles)" % c.lots().size())
 	var l: Dictionary = c.lots().filter(func(x): return x["t"] == "maisons")[0]
 	l["r"] = c._mieux(l)
@@ -432,11 +434,9 @@ func _invite_dans_la_cite() -> void:
 	partie.ouvrir_vue_haute()
 	verifier(partie.vue_haute and not partie.gouverne(), "je la regarde d'en haut")
 	var avant: int = c.lots().size()
-	var q: Dictionary = c.quartier("champs")
 	var n := 0
 	for k in 60:
-		var r := Rect2(c.centre() + Vector2.from_angle(k * 2.4) * (150.0 + k * 8.0), Vector2(float(q["pas_u"][0]), float(q["pas_u"][1])))
-		n = c.tracer("champs", r)
+		n = c.tracer("champs", PackedVector2Array([(c.centre() + Vector2.from_angle(k * 2.4) * (150.0 + k * 8.0)).round()]))
 		if n > 0:
 			break
 	verifier(n == 1 and await jusqua(func(): return c.lots().size() == avant + 1, 6.0), "je trace un champ : il revient de chez l'hôte")

@@ -143,7 +143,8 @@
       "fruits",
       "champignons",
       "cereales",
-      "legumes"
+      "legumes",
+      "lait"
     ],
     "evenement": "nourriture_perdue",
     "message": "Une part des vivres s'est gâtée pendant la nuit (%s)."
@@ -238,6 +239,15 @@
       "nom": "Artisanat"
     },
     {
+      "id": "eleveur",
+      "icone": "ui/ressources/lait.png",
+      "cibles": {
+        "betail": true
+      },
+      "assez": 30,
+      "nom": "Bêtes"
+    },
+    {
       "id": "cultiver",
       "icone": "ui/ressources/cereales.png",
       "cibles": {
@@ -298,10 +308,16 @@
       "objets": ["caravane_de_passage_1", "caravane_de_passage_2"],
       "ecart_px": [70, 110],
       "message": "Une caravane de marchands s'arrête près du feu pour la journée.",
+      "message_porte": "Une caravane de marchands attend devant ta porte pour la journée.",
       "evenement": "marchands_au_camp"
     }
   ],
   "evenements": [
+    "envoye_revenu",
+    "alliance_juree",
+    "attaque_subie",
+    "attaque_repoussee",
+    "campagne_gagnee",
     "manque_logement",
     "nourriture_perdue",
     "eau_lointaine",

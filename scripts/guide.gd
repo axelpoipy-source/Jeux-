@@ -693,7 +693,7 @@ func _cible_batiment(r: Dictionary, prof: int) -> Dictionary:
 	# le plan déjà posé, même loin de lui : on cherche encore ce qui lui manque
 	var plan: Node = null
 	for o in partie.camp.chantiers():
-		if str(o.chantier.get("recette", "")) == str(r["id"]):
+		if str(o.chantier.get("recette", "")).get_slice("@", 0) == str(r["id"]):
 			plan = o
 	if plan == null:
 		# il se pose autour du feu de la tribu : de loin, la flèche ramène d'abord au camp (critique du 23/12)
@@ -1059,7 +1059,7 @@ func _placer_fleche(pause: bool) -> void:
 	if pause or _cible.is_empty() or _fleche.texture == null:
 		return
 	# on choisit où poser un plan : plus de bouton à montrer (critique du 23/12)
-	if "placement" in partie and not partie.placement.is_empty():
+	if "placement" in partie and not partie.placement.is_empty() or "hud" in partie and partie.hud != null and partie.hud.trace.actif:
 		return
 	var balance := sin(_t * 5.0) * 2.0
 	var taille := _fleche.size

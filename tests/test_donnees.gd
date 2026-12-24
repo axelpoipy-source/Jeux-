@@ -36,7 +36,7 @@ func _initialize() -> void:
 	for q in d.champs["cultures"].values():
 		for ev in [q["premier_semis"], q["recolte_faite"]]:
 			evenements[ev] = true
-	for ev in d.camp.get("evenements", []):
+	for ev in d.camp.get("evenements", []) + d.elevage["evenements"]:
 		evenements[ev] = true
 	for o in d.objets.values():
 		if o.get("camp") is Dictionary:
@@ -95,7 +95,7 @@ func _initialize() -> void:
 				erreurs.append("bâtiment %s : poste inconnu %s" % [o["id"], p["objet"]])
 			elif abs(float(p["x"])) > float(bat.get("largeur_px", 48)) / 2.0:
 				erreurs.append("bâtiment %s : poste %s hors des murs" % [o["id"], p["objet"]])
-		if o.get("plan") == "jeu" and not o.has("action"):
+		if o.get("plan") == "jeu" and not o.has("action") and not o.has("cloture"):      # une clôture barre la route, elle ne s'utilise pas
 			erreurs.append("objet %s : sur le plan de jeu sans action" % o["id"])
 	# minage : outils, minerais et procédés pointent vers des ressources et technologies connues
 	for ou in d.minage.get("outils", []):
@@ -198,7 +198,7 @@ func _sprite(decl: Dictionary, ou: String) -> void:
 	var tex: Texture2D = load(chemin)
 	for nom in decl["animations"]:
 		var a: Dictionary = decl["animations"][nom]
-		var w := int(decl["cadre"][0]) * int(a["frames"])
+		var w := int(decl["cadre"][0]) * (int(a.get("debut", 0)) + int(a["frames"]))
 		var h := int(decl["cadre"][1]) * (int(a["ligne"]) + 1)
 		if w * 2 > tex.get_width() or h * 2 > tex.get_height():   # feuilles en résolution d'art (x2)
 			erreurs.append("%s : animation %s dépasse la feuille" % [ou, nom])

@@ -8,12 +8,17 @@ var def: Dictionary = {}
 var cle := ""                 # identifiant stable dans la carte (morceau:rang), "" si posé par le joueur
 var carte: Node = null
 var sprite: AnimatedSprite2D = null
+var epoque_habit := "*"          # personne : époque de son habit ("*" : celle du joueur) ; à dire avant configurer()
+var coupe_habit := ""            # « leger » ou « chaud » ("" : selon son dessin)
+var feuille_portee := ""         # personne : feuille de son habit
 var _vue := ""                # vue d'un humain de la carte : « face », « dos » ou profil
 var usages := 0
 var blessures := 0            # coups encaissés par une bête (data/chasse.json)
 var _fuite_blessee := -1.0    # une bête touchée détale jusqu'à cet instant
 var abattue := false          # tombée : sa dépouille reste au sol, à dépecer
 var _butin: Dictionary = {}   # ce que donnera la dépouille (l'arme qui l'a tuée compte)
+var confiance := 0             # bouchées acceptées de la main du joueur (scripts/elevage.gd)
+var mache := 0.0               # elle mange ce qu'on lui a tendu, sans bouger
 var _carcasse_s := 0.0        # temps avant que les charognards ne l'emportent
 var epuise := false
 var repousse_restante := 0.0
@@ -39,6 +44,8 @@ var index := 0                # pour la géologie (scripts/minage.gd)
 var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
 var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
+var pont: Array = []            # pont fini : ses deux bouts [ax, ay, bx, by] (scripts/pont.gd)
+var _tablier: Pont = null
 var piece := -1                 # habitation : rang de sa pièce (scripts/interieurs.gd), -1 tant qu'on n'y est pas entré
 var traits: Dictionary = {}     # flèches plantées dans la bête, à reprendre en la dépeçant : {ressource: nombre}
 var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
@@ -61,7 +68,9 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 			# plusieurs feuilles possibles (entrées de grotte…) : la graine choisit
 			decl = decl.duplicate()
 			var vs: Array = decl["variantes"]
-			if decl.get("variante_selon_place", false):      # les maisons d'une même ville diffèrent
+			# les maisons d'une même ville diffèrent ; de même tout ce qui est posé sans numéro d'ordre
+			# (silex autour du départ, critique du 24/12 : tous avaient le même dessin)
+			if decl.get("variante_selon_place", false) or c == "":
 				decl["feuille"] = vs[absi(hash([Etat.graine, "variante", Vector2i(position)])) % vs.size()]
 			else:
 				decl["feuille"] = vs[_rng.randi_range(0, vs.size() - 1)]
@@ -70,7 +79,16 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		if monte:
 			decl = decl.duplicate()
 			decl["feuille"] = Donnees.chantiers[def["id"]]["dessin"]
-		sprite = FabriqueSprites.creer(decl)
+		# les gens de rencontre (nomades, voisins, marchands) portent l'habit de leur époque
+		var gens := TenuesEpoque.est_une_personne(str(decl.get("feuille", "")))
+		if gens:
+			var ep: String = TenuesEpoque.actuelle() if epoque_habit == "*" else epoque_habit
+			decl = TenuesEpoque.habiller(decl, ep, coupe_habit if coupe_habit != "" else TenuesEpoque.coupe_de(decl["feuille"]))
+			sprite = FabriqueSprites.creer(decl)
+			sprite.material = Apparence.materiau(-1, {}, ep, hash([Etat.graine, c, position]))
+			feuille_portee = decl["feuille"]
+		else:
+			sprite = FabriqueSprites.creer(decl)
 		_offset_sol = sprite.offset.y
 		_largeur = float(def["sprite"]["cadre"][0])
 		add_child(sprite)
@@ -112,6 +130,7 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		var teinte := Donnees.couleur("eau_2").lerp(Color.WHITE, 0.4)
 		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
 		sprite.modulate = teinte
+		z_index = Pont.Z - 1      # il passe sous les ponts
 	maj_saison()
 	if a_plat():
 		z_index = int(Donnees.carte["a_plat"]["z"])
@@ -143,7 +162,7 @@ func a_plat() -> bool:
 
 
 ## Objet qui n'existe pas encore à l'époque du joueur (« visible_si » : technologie, états) : les
-## caravanes de marchands d'étain ne parcourent la carte qu'une fois le bronze maîtrisé. La place est
+## caravanes de marchands ne parcourent la carte qu'une fois le bronze maîtrisé. La place est
 ## tirée de la graine dès le début ; l'objet paraît quand le savoir est là.
 func _maj_visible_si() -> void:
 	var c: Dictionary = def["visible_si"]
@@ -246,6 +265,8 @@ func pourquoi_rien() -> String:
 
 
 func portee() -> float:
+	if Elevage.nourrissable(self):
+		return float(Elevage.conf("apprivoiser")["portee_px"])
 	var p := float(def.get("portee_action_px", 0))
 	# une bête se vise de plus loin qu'on ne la frappe : le personnage s'en approche lui-même
 	return Chasse.portee_visee(self) if Chasse.a_traquer(self) else p
@@ -258,11 +279,16 @@ func offert() -> bool:
 
 ## Rectangle touchable (coordonnées du monde).
 func rect_clic() -> Rect2:
+	if not _pieces.is_empty():
+		return Rect2(position + _zone_peinte.position, _zone_peinte.size).grow(1.0)
 	if _clarte != null:
 		return Rect2(position + _clarte.zone.position, _clarte.zone.size)
 	if _plan != null:
 		var tp := _plan.texture.get_size()
 		return Rect2(position.x - tp.x / 2 - 3, position.y - tp.y - 3, tp.x + 6, tp.y + 6)
+	if _tablier != null:
+		# en chantier, son « ? » et sa bulle se tiennent à la rive d'où l'on bâtit
+		return _tablier.cadre() if chantier.is_empty() else Rect2(position - Vector2(14, 16), Vector2(28, 22))
 	if sprite == null:
 		return Rect2(position - Vector2(8, 8), Vector2(16, 16))
 	var t := FabriqueSprites.taille(def["sprite"])
@@ -271,10 +297,15 @@ func rect_clic() -> Rect2:
 	return Rect2(position.x - t.x / 2 - 3, position.y - t.y - 3, t.x + 6, t.y + 6)
 
 
+## Ce point est-il sur lui ? Un pont se touche tout du long, mais pas à côté.
+func sous(p: Vector2) -> bool:
+	return _tablier.contient(p, 3.0) if _tablier != null else rect_clic().has_point(p)
+
+
 ## Jusqu'où son dessin (debout ou couché) peut s'étendre depuis ses pieds, marges du toucher comprises.
 var _portee_dessin := -1.0
 func portee_dessin() -> float:
-	if _clarte != null or _plan != null or not def.has("sprite"):
+	if _clarte != null or _plan != null or _tablier != null or not def.has("sprite"):
 		return INF
 	if _portee_dessin < 0.0:
 		var t := FabriqueSprites.taille(def["sprite"])
@@ -295,7 +326,7 @@ func translucide() -> bool:
 func toucher_en(p: Vector2) -> int:
 	if Defrichage.souche(self):
 		return 2 if Rect2(position - Vector2(12, 16), Vector2(24, 22)).has_point(p) else 0
-	if not rect_clic().has_point(p):
+	if not sous(p):
 		return 0
 	if _plan != null or sprite == null or not sprite.visible or abattue:
 		return 2
@@ -341,6 +372,8 @@ func _verifier(meneur: bool) -> Dictionary:
 		return {"ok": restes > 0, "raison": ""}
 	if abattue:
 		return {"ok": true, "raison": ""}
+	if meneur and Elevage.nourrissable(self):
+		return Elevage.verifier(self)
 	if def.get("action", "") == "effrayer" and not Chasse.a_traquer(self, meneur):
 		return {"ok": true, "raison": ""}      # sans arme assez forte, on crie : toujours possible
 	if def.get("action", "") == "reprendre":
@@ -436,7 +469,7 @@ func _transformations_connues() -> Array:
 
 ## Un geste au poste : la première transformation possible (entrée du stock -> sortie au stock).
 ## Un poste dont on ne connaît encore aucune transformation mais qui déclare « sans_savoir »
-## (les marchands d'étain croisés avant de savoir commercer) dit son message et émet son événement.
+## (les marchands croisés avant de savoir commercer) dit son message et émet son événement.
 func _travailler(acteur_id := -1) -> void:
 	var connues := _transformations_connues()
 	var ss: Dictionary = def["camp"].get("sans_savoir", {})
@@ -549,6 +582,8 @@ func duree_usage(meneur := true) -> float:
 		return float(_si_eteint().get("duree_usage", def.get("duree_usage", 1.0)))
 	if abattue:
 		return float(Chasse.taille(def).get("depecage_s", 2.0))
+	if meneur and Elevage.nourrissable(self):
+		return float(Elevage.conf("apprivoiser")["duree_s"])
 	var f: float = Etat.effet_outils(str(def.get("action", "")))["duree"]
 	if entaillable(meneur):
 		return float(def["entaille"].get("duree_usage", 1.5)) * f
@@ -735,6 +770,9 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 	if meneur and Defrichage.vise(self):
 		Defrichage.agir(self)
 		return
+	if meneur and Elevage.nourrissable(self):
+		Elevage.nourrir(self, acteur_id)
+		return
 	if entaillable(meneur):
 		_entailler()
 		return
@@ -747,7 +785,11 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 			self.selectionne = false
 		return
 	if def.get("action", "") == "batir":
+		var p := position
+		var mur := not Enceinte.cloture_de(carte.camp.recette(str(chantier["recette"]))).is_empty()
 		carte.camp.avancer(self)
+		if mur and meneur:      # ce même pan s'il n'est pas fini (la porte demande deux gestes), sinon le suivant
+			carte.enceinte.suite.call_deferred(p)
 		return
 	if def.get("action", "") == "reprendre":
 		_reprendre_ballot()
@@ -755,6 +797,10 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 	if def.get("action", "") == "examiner":
 		Etat.dire(str(def.get("description", "")))
 		Etat.essayer("fait:examiner")
+		# le feu d'une autre tribu, quand la nôtre est devenue une cité : ce qu'on peut faire avec elle
+		if has_meta("voisins") and carte.cite != null and carte.cite.existe() and carte.heros != null \
+				and carte.heros.get("distant") != true and acteur_id == carte.heros.membre_id:
+			carte.cite.diplomatie.rencontrer(get_meta("voisins"))
 		return
 	if Chasse.est_predateur(def) and def.get("action", "") == "effrayer" and not Chasse.a_traquer(self, meneur):
 		# crier, agiter les bras : il détale
@@ -793,6 +839,8 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		Etat.ajouter(recolte)
 	Etat.essayer("fait:" + ("chasser" if abattue else str(def.get("action", ""))))
 	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
+	if str(def.get("action", "")) == "boire" and float(def.get("effet_besoins", {}).get("eau", 0)) > 0.0:
+		Etat.remplir_gourde(acteur_id)
 	if def.has("prolongation_s"):
 		vie += float(def["prolongation_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if not recolte.is_empty():
@@ -850,6 +898,8 @@ func _prendre_les_restes(recolte: Dictionary) -> void:
 func _frapper(acteur_id: int, meneur: bool) -> void:
 	var premier := blessures == 0
 	blessures += Chasse.degats(self, meneur)
+	confiance = 0
+	mache = 0.0
 	Chasse.planter_trait(self, meneur)
 	queue_redraw()
 	var h: Node2D = _acteur(acteur_id)
@@ -1173,7 +1223,7 @@ func _vivre(delta: float) -> void:
 		# à 0,5 deux ou trois couronnes l'une sur l'autre cachaient encore tout le personnage)
 		var tr: Dictionary = Donnees.carte.get("translucide", {})
 		var cache := false
-		if h.position.y < position.y - 2 and _peut_cacher():
+		if h.position.y < position.y - 2 and _peut_cacher() and def.get("cloture", {}).get("role", "") != "porte":      # une porte s'ouvre
 			# tête, corps ou pieds derrière lui : il suffit qu'un seul soit caché
 			var r := rect_clic()
 			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)))
@@ -1187,6 +1237,8 @@ func _vivre(delta: float) -> void:
 		if _devant != null:
 			a = 1.0      # un foyer bas et ouvert : effacer ses seules pierres du fond le coupait net en deux
 		sprite.modulate.a = move_toward(sprite.modulate.a, a, delta * 3.0)
+		for x in _pieces:
+			x.modulate.a = sprite.modulate.a
 		for f in _flammes:      # le feu d'un four s'efface avec lui
 			for s in [f["vive"], f["faible"]]:
 				if s != null:
@@ -1216,6 +1268,10 @@ func _bouger(delta: float) -> void:
 		return
 	if _foncer(delta):
 		return
+	if mache > 0.0:
+		mache -= delta
+		_animer("idle", Vector2.ZERO)
+		return
 	var cr: Dictionary = c.get("craintif", {})
 	var h: Node2D = carte.joueur_proche(position)
 	if _peur == "cache":
@@ -1237,7 +1293,7 @@ func _bouger(delta: float) -> void:
 	if not cr.is_empty() and h != null:
 		var d := position.distance_to(h.position)
 		# plus on approche doucement, plus on vient près (data/chasse.json « approche »)
-		var bruit := Chasse.bruit(h)
+		var bruit := Chasse.bruit(h) * Elevage.mefiance(self, h)      # de quoi manger en main, elle laisse venir
 		if d < float(cr.get("fuite_px", 40)) * bruit or _surprise > 0.0 or (_peur == "fuite" and d < float(cr.get("alerte_px", 80)) * 1.4):
 			menace = h.position
 		elif not cr.get("envol", false):
@@ -1614,7 +1670,7 @@ func _route_libre(p: Vector2, dir: Vector2, portee: float) -> float:
 	while d < portee:
 		var suivant := minf(d + 8.0, portee)
 		var q := p + dir * suivant
-		if (carte.eau_bloque(q) and not carte.sur_pont(q)) or carte.roche_bloque(q):
+		if (carte.eau_bloque(q) and not carte.sur_pont(q)) or carte.roche_bloque(q) or carte.enceinte.bloque(q, 3.0, self):
 			return d
 		d = suivant
 	return portee
@@ -1647,6 +1703,8 @@ func _pas(dir: Vector2, longueur: float) -> bool:
 	var p := position + dir * longueur
 	if biome != "" and _peur != "fuite" and carte.biome_a(p) != biome and carte.biome_a(position) == biome:
 		return false
+	if longueur > 5.0 and carte.enceinte.traverse(position, p, 3.0, self):
+		return false      # un bond n'enjambe pas la palissade
 	if carte.libre(p, 3.0, self) or ((_proie != null or _peur == "fuite") and not carte.libre(position, 3.0, self) \
 			and not carte.roche_bloque(p) and (not carte.eau_bloque(p) or carte.eau_bloque(position))):
 		# (une bête coincée contre un obstacle s'en dégage, sans entrer dans l'eau ni la paroi)
@@ -1877,14 +1935,14 @@ var _recharge := 0.0
 
 ## Prédateur, en douceur (data/carte/generation.json « predateurs ») : le jour il garde ses
 ## distances ; la nuit il traque qui passe à sa portée hors de la protection d'un feu, d'une
-## palissade ou d'une torche, grogne, charge, mord une fois puis s'éloigne. Renvoie vrai quand
+## palissade fermée ou d'une torche, grogne, charge, mord une fois puis s'éloigne. Renvoie vrai quand
 ## la chasse (ou le recul) dicte le mouvement.
 func _chasser(pr: Dictionary, delta: float) -> bool:
 	var reg: Dictionary = Donnees.carte.get("predateurs", {})
 	var v := float(pr.get("vitesse_traque_px_s", 40))
 	if taniere.x != INF and _garder_taniere(pr, reg, v, delta):
 		return true
-	# un feu, une palissade ou une torche tout près : il recule
+	# un feu ou une torche tout près : il recule
 	var rep: Vector2 = carte.repoussoir_proche(position)
 	if rep.x != INF:
 		_reculer(rep, 2.0)
@@ -2264,7 +2322,7 @@ func dans_l_eau_entier(p: Vector2) -> bool:
 ## L'outil qu'il faudrait tenir pour agir sur cet objet quand rien d'utile n'est en main, ou "" :
 ## son icône s'affiche au-dessus de l'objet visé (le plus simple des outils qui conviennent).
 func outil_manquant() -> String:
-	if Defrichage.vise(self) or epuise or abattue or not est_interactif() or Chasse.est_predateur(def):
+	if Elevage.nourrissable(self) or Defrichage.vise(self) or epuise or abattue or not est_interactif() or Chasse.est_predateur(def):
 		return ""
 	var req_t: Dictionary = def.get("requiert", {})
 	if req_t.has("technologie") and not (Technologies.etat(req_t["technologie"]) in req_t["etats"]):
@@ -2308,7 +2366,7 @@ func _set_selectionne(v: bool) -> void:
 
 ## Ombre au sol, ellipse pixelisée sous le pied ; anneau sous l'objet visé.
 func _draw() -> void:
-	if sprite == null or _clarte != null or def.has("aquatique") or (def.get("sans_ombre", false) and not selectionne and _hauteur_vol <= 0.0):
+	if sprite == null or _clarte != null or def.has("aquatique") or not _pieces.is_empty() or (def.get("sans_ombre", false) and not selectionne and _hauteur_vol <= 0.0):
 		return
 	var l := clampf(_largeur * 0.32, 4.0, 30.0)
 	if _hauteur_vol > 0.0:
@@ -2334,7 +2392,9 @@ func _draw() -> void:
 		var ang := TAU * k / 16.0
 		pts.append(Vector2(round(cos(ang) * l), round(sin(ang) * hh - 1)))
 	draw_colored_polygon(pts, ombre)
-	if def.has("chasse") and (selectionne or blessures > 0):
+	if confiance > 0 or selectionne and Elevage.nourrissable(self):
+		_dessiner_confiance()
+	elif def.has("chasse") and (selectionne or blessures > 0):
 		_dessiner_chasse()
 	if selectionne:
 		_dessiner_outil_manquant()
@@ -2665,6 +2725,44 @@ func _s_effondrer() -> void:
 	carte.retirer_objet(self)
 
 
+var _pieces: Array = []          # clôture : ses images, posées à part (scripts/enceinte.gd)
+var _zone_peinte := Rect2()      # ce qu'elles couvrent, depuis le pied
+
+
+## Habille une clôture selon ses voisines : images = [[{"texture", "pied"}, décalage au sol]], la première
+## à la place du dessin de l'objet.
+func vetir_cloture(images: Array, plan: bool) -> void:
+	for x in _pieces:
+		x.queue_free()
+	_pieces = []
+	if sprite:
+		sprite.visible = false
+	y_sort_enabled = true
+	_zone_peinte = Rect2()
+	for im in images:
+		var t: Texture2D = im[0]["texture"]
+		var s := Sprite2D.new()
+		s.centered = false
+		s.texture = t
+		s.offset = -im[0]["pied"]
+		s.position = im[1]
+		s.use_parent_material = not plan
+		add_child(s)
+		_pieces.append(s)
+		var r := Rect2(s.position + s.offset, t.get_size())
+		_zone_peinte = r if _zone_peinte.size == Vector2.ZERO else _zone_peinte.merge(r)
+	_largeur = maxf(_zone_peinte.size.x, 30.0)
+	if plan:
+		_plan = _pieces[0]
+		if has_meta("assise"):      # un plan de clôture n'a ni terre battue ni sentier
+			for n in get_children():
+				if n is Sprite2D and not (n in _pieces):
+					n.queue_free()
+			remove_meta("assise")
+			carte._sentiers_a_refaire()
+	queue_redraw()
+
+
 func _montrer_plan(t: Texture2D) -> void:
 	if t == null:
 		return
@@ -2680,7 +2778,15 @@ func maj_plan() -> void:
 	if chantier.is_empty() or carte == null or carte.camp == null:
 		return
 	var r: Dictionary = carte.camp.recette(str(chantier.get("recette", "")))
+	if not Enceinte.cloture_de(r).is_empty():
+		carte.enceinte.a_refaire()      # il se dessine avec ses voisines
+		return
 	var d: Dictionary = carte.camp.depose(self)
+	if chantier.has("pont"):
+		var premier := _tablier == null
+		maj_pont()
+		_tablier.montrer(r, carte.camp.montage(r, d), premier)
+		return
 	var neuf := _plan == null
 	if neuf:
 		_plan = Sprite2D.new()
@@ -2712,6 +2818,21 @@ func maj_plan() -> void:
 	queue_redraw()
 
 
+## Le pont que porte cet objet, tendu d'une rive à l'autre ; le dessin du menu ne se voit pas ici.
+func maj_pont() -> void:
+	var l := Pont.du(self)
+	if l.is_empty():
+		return
+	if _tablier == null:
+		_tablier = Pont.new()
+		add_child(_tablier)
+	if sprite:
+		sprite.visible = false
+	_tablier.tendre(l[0], l[1], position)
+	if not pont.is_empty():
+		carte.maj_ponts()
+
+
 ## L'objet a-t-il changé depuis sa naissance ? Sinon son état n'a pas à être gardé (carte.noter_etat).
 func a_change() -> bool:
 	return epuise or abattue or usages > 0 or entaille_a >= 0.0 or repousse_restante > 0.0 or vie > 0.0 or restes > 0 or not chantier.is_empty()
@@ -2737,6 +2858,8 @@ func vers_dict() -> Dictionary:
 		d["contenu"] = contenu.duplicate()
 	if piece >= 0:
 		d["piece"] = piece
+	if not pont.is_empty():
+		d["pont"] = pont.duplicate()
 	if _brule > 0.0 and carte.places.has(self):
 		d["brule"] = {"feu": Donnees.flammes.find_key(_incendie), "s": _brule}
 	return d
@@ -2754,6 +2877,9 @@ func depuis_dict(d: Dictionary) -> void:
 		_maj_eteint()
 	chantier = d.get("chantier", {}).duplicate(true)
 	piece = int(d.get("piece", -1))
+	pont = d.get("pont", []).duplicate()
+	if not pont.is_empty():
+		maj_pont()
 	contenu.clear()
 	for id in d.get("contenu", {}):
 		contenu[str(id)] = int(d["contenu"][id])
@@ -2788,7 +2914,7 @@ static var _hauts: Dictionary = {}
 
 func _haut_dessin() -> float:
 	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
-	var cle_h := str(def.get("id", "")) + "/" + str(sprite.animation)
+	var cle_h := str(def["sprite"].get("feuille", def.get("id", ""))) + "/" + str(sprite.animation)
 	if _hauts.has(cle_h):
 		return _hauts[cle_h]
 	var h: float = -FabriqueSprites.taille(def["sprite"]).y
@@ -2827,6 +2953,17 @@ func _dessiner_chasse() -> void:
 	for i in n:
 		draw_texture_rect(tex, Rect2(-n * 5.0 + i * 10.0, y - 14.0, 10, 12), false,
 			Color.WHITE if i < la else Color(1, 1, 1, 0.35))
+
+
+## Bête qu'on apprivoise : un cœur par bouchée, plein une fois mangée.
+func _dessiner_confiance() -> void:
+	if epuise or abattue:
+		return
+	var n := int(Elevage.espece(def)["repas"])
+	var coeur: Texture2D = Donnees.texture("ui/coeur.png")
+	var y := roundf(_haut_dessin() - 11.0)
+	for i in n:
+		draw_texture_rect(coeur, Rect2(roundf((i - n / 2.0) * 9.0), y, 10, 10), false, Color.WHITE if i < confiance else Color(0.3, 0.24, 0.24))
 
 
 ## Icône de l'outil requis, sur une pastille de peau, au-dessus de l'objet visé.

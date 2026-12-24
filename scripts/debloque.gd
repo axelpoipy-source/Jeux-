@@ -44,6 +44,10 @@ static func pour(id: String) -> Array:
 					deja = deja or (autre != t and autre.get("sortie", {}).has(r))
 				var nom := Donnees.nom_ressource(r)
 				_noter(res, vus, str(conf.get("davantage", "%s")) % nom if deja else nom, {"icone": Donnees.icone_ressource(r), "ressource": r})
+		# ce que donnent les bêtes de l'enclos : le lait
+		if o.get("elevage") is Dictionary and "traire" in cles:
+			for r in o["elevage"].get("lait", {}):
+				_noter(res, vus, Donnees.nom_ressource(r), {"icone": Donnees.icone_ressource(r), "ressource": r})
 	for c in Champs.ouvre(id):
 		_noter(res, vus, str(Champs.culture(c)["nom"]), {"icone": Donnees.icone_ressource(Champs.culture(c)["recolte"]), "ressource": Champs.culture(c)["recolte"]})
 	if Champs.ameliore(id):
@@ -55,6 +59,9 @@ static func pour(id: String) -> Array:
 		if not c.is_empty():
 			_noter(res, vus, str(c["texte"]), {"icone": c["icone"]})
 	_cite(res, vus, id)
+	for a in Donnees.diplomatie.get("actions", []):            # ce qu'on pourra proposer aux voisins
+		if str(a.get("technologie", "")) == id:
+			_noter(res, vus, str(a["nom"]), {"icone": a["icone"]})
 	return res
 
 

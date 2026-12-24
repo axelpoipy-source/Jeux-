@@ -303,23 +303,23 @@
       "description": "Un puits creusé jusqu'à l'eau claire."
     },
     {
-      "id": "voisin_palissade",
-      "comme": "palissade",
+      "id": "voisin_pieux",
+      "comme": "pieux",
       "nom": "palissade des voisins",
       "sans": [
         "camp",
-        "tache",
-        "effet_besoins",
-        "evenement",
-        "cout",
-        "requiert",
-        "batiment",
-        "duree_vie_s",
-        "fin_de_vie"
+        "role"
       ],
-      "action": "examiner",
-      "libelle_action": "Regarder",
-      "duree_usage": 1.0,
+      "description": "Des pieux plantés serrés : le village se protège."
+    },
+    {
+      "id": "voisin_porte_pieux",
+      "comme": "porte_pieux",
+      "nom": "porte des voisins",
+      "sans": [
+        "camp",
+        "role"
+      ],
       "description": "Des pieux plantés serrés : le village se protège."
     },
     {
@@ -477,6 +477,26 @@
       "libelle_action": "Regarder",
       "duree_usage": 1.0,
       "description": "Une place dallée où l'on discute, où l'on vote, où l'on vend."
+    },
+    {
+      "id": "voisin_caserne",
+      "comme": "caserne",
+      "nom": "caserne des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Des soldats s'exercent dans la cour. Mieux vaut les compter parmi ses amis."
     },
     {
       "id": "voisin_cadran",
@@ -944,7 +964,7 @@
     {
       "id": "voisin_marchand",
       "comme": "marchand_convoi",
-      "nom": "marchand en route",
+      "nom": "marchand",
       "sans": [
         "visible_si"
       ],

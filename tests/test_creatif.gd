@@ -41,6 +41,16 @@ func _attendre(secondes: float, quand := Callable()) -> void:
 
 func _poser(objets: Array, d: Vector2) -> Node:
 	p.commencer_placement(C.a_poser(objets))
+	if p.hud.trace.actif:            # une clôture se trace, section par section
+		var fin: Node = p.monde.places[-1]
+		var tr: Control = p.hud.trace
+		tr.neuf = {}
+		tr._trait = []
+		tr._ajouter(load("res://scripts/enceinte.gd").case_de(p.humain.position + d))
+		tr._changer()
+		tr.valider()
+		tr.arreter()
+		return p.monde.places[-1] if p.monde.places[-1] != fin else null
 	p.placement["pos"] = (p.humain.position + d).round()
 	var v: Dictionary = C.place_valide(p, p.placement["recette"], p.placement["pos"])
 	_refus = "%s %s" % [v["raison"], v["gene"].def["id"] if v.get("gene") else ""]
@@ -118,7 +128,7 @@ func _catalogue() -> void:
 	for c in C.chapitres(C.conf()["onglets"][1]):
 		for x in c["contenu"]:
 			batis.append_array(x["objets"])
-	verifier(D.recettes.all(func(r): return not r.get("camp", false) or not r.has("place_objet") or r["place_objet"] in batis), "tous les bâtiments sont au catalogue (%d)" % batis.size())
+	verifier(D.recettes.all(func(r): return not r.get("camp", false) or r.get("hors_menu", false) or not r.has("place_objet") or r["place_objet"] in batis), "tous les bâtiments sont au catalogue (%d)" % batis.size())
 	verifier(D.recettes.all(func(r): return not r.get("interieur", false) or r["place_objet"] in batis), "tous les meubles aussi")
 
 
@@ -141,7 +151,8 @@ func _poser_et_effacer() -> void:
 		for c in C.chapitres(o):
 			for x in c["contenu"]:
 				for id in x["objets"]:
-					if D.objets[id].has("aquatique") or C._recette_de(id).has("pres_d_eau"):
+					if D.objets[id].has("aquatique") or C._recette_de(id).has("pres_d_eau") \
+							or D.objets[id].has("cloture"):      # elle se trace (tests/test_palissade.gd)
 						continue
 					var n := _poser([id], Vector2(0, 40))
 					if n == null:

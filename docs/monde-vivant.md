@@ -22,6 +22,8 @@ débloque la hache en bronze, les autres villes ont des ouvriers avec des haches
   importants (`importance_min`).
 - **Stades** : campement, hameau, village, ville (selon le nombre de bâtiments) ; le joueur est
   averti quand il en découvre un ou le revoit grandi.
+- **Enceinte** : un palier entoure le village d'une palissade fermée, avec une porte là où passe chaque
+  route (`scripts/enceinte.gd`, le même système que celle du joueur).
 - **Jamais sous les yeux** : un établissement se refait seulement hors de vue ; les convois
   naissent hors de vue.
 - **Ouvriers** : un adulte sur deux abat les arbres proches avec l'outil du dernier palier (biface,
@@ -31,6 +33,8 @@ débloque la hache en bronze, les autres villes ont des ouvriers avec des haches
   pavée avec la voie pavée. Avec le commerce de l'étain, un convoi (marchand + chevaux de bât) va et
   vient sur chaque route, deux avec la monnaie ; on l'aborde pour échanger. Les grands villages ont
   un comptoir.
+- **Relations** : cadeaux, commerce, alliances et guerre avec eux, une fois la cité née : `docs/diplomatie.md`.
+  Les plus grands dressent une caserne.
 
 Sauvegarde : seuls l'instant de l'éveil, les dates de maîtrise des savoirs et les stades déjà
 annoncés sont gardés ; tout le reste se recalcule (`scripts/monde_vivant.gd`).

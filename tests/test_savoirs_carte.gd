@@ -124,6 +124,17 @@ func _process(_delta: float) -> bool:
 			h._marcher(Vector2.RIGHT, 0.05)
 			verifier(h.sprite.animation == "ramer", "sur le radeau, il avance à genoux en ramant (anim %s)" % h.sprite.animation)
 			verifier(h._nom_repos() == "ramer_repos", "arrêté sur l'eau, il reste à genoux la pagaie en main")
+			# la coque est en deux couches : l'une derrière lui, le bord proche devant ses jambes (24/12)
+			verifier(d._coque.type == "radeau" and d._bord.type == "radeau" and d._coque.z_index < 0 and d._bord.z_index > 0, "il est assis dans l'embarcation, pas posé dessus")
+			h.position += Vector2(4, 0)
+			d._process(0.05)
+			verifier(not d._sillage.is_empty(), "l'embarcation laisse un sillage")
+			etat.ajouter({"voile": 1})
+			d._process(0.05)
+			h._marcher(Vector2.RIGHT, 0.05)
+			verifier(d._coque.voile and h.sprite.animation == "ramer_repos", "la voile hissée, il tient la barre au lieu de ramer (anim %s)" % h.sprite.animation)
+			etat.retirer({"voile": 1})
+			d._process(0.05)
 			# une recrue qui suit le meneur rame elle aussi, à genoux (18/12)
 			var id_r: int = etat.ajouter_membre(-1, 1)
 			var r: Node2D = _partie.humains.get(id_r)
@@ -147,14 +158,15 @@ func _process(_delta: float) -> bool:
 		for r in range(1, 40):
 			for a in 32:
 				var q := fleuve + Vector2.RIGHT.rotated(TAU * a / 32.0) * r * 4.0
-				if k.eau_a(q) == 0 and not k.traversee_a_ponter(q).is_empty():
+				if k.eau_a(q) == 0 and load("res://scripts/pont.gd").franchir(k, q).has("a"):
 					berge = q
 					break
 			if berge.x != INF:
 				break
 		verifier(berge.x != INF, "une berge d'où jeter un pont")
 		if berge.x != INF:
-			var t: Array = k.traversee_a_ponter(berge)
+			var tr: Dictionary = load("res://scripts/pont.gd").franchir(k, berge)
+			var t: Array = [tr["a"], tr["b"]]
 			var milieu: Vector2 = (t[0] + t[1]) * 0.5
 			verifier(k.eau_bloque(milieu) and not k.libre(milieu, 4.0, h), "sans pont, le fleuve arrête la marche")
 			k.poser_pont(t[0], t[1])

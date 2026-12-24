@@ -3,11 +3,12 @@ extends Node2D
 ## rues, travaille un moment dans un champ ou sur un chantier, puis repart. Il n'a ni besoins ni nom :
 ## ses gestes montrent ce que font les habitants comptés. Réglages : data/cite.json « passants ».
 
-static var _corps: Dictionary = {}      # "silhouette:tenue" -> images partagées par tous les passants
+static var _corps: Dictionary = {}      # feuille portée -> images partagées par tous les passants
 
 var cite: Node2D = null
 var sprite: AnimatedSprite2D = null
 var enfant := false
+var _epoque := ""                       # époque de son habit : il en change en repartant
 var _rng := RandomNumberGenerator.new()
 var _chemin := PackedVector2Array()
 var _geste := ""                        # ce qu'il fait une fois arrivé ("" : il souffle)
@@ -15,6 +16,7 @@ var _pause := 0.0
 var _vitesse := 15.0
 var _vue := "face"
 var _cadence := 34.5                    # unités par seconde où ses pieds ne glissent pas
+var _ecart := Vector2.ZERO              # son côté de la rue : on ne marche pas en file
 var _lot := -1                          # d'où il part
 
 
@@ -24,6 +26,7 @@ func configurer(c: Node2D, rang: int) -> void:
 	var conf: Dictionary = cite.conf()["passants"]
 	enfant = rang % int(conf["enfants_un_sur"]) == int(conf["enfants_un_sur"]) - 1
 	_habiller()
+	_ecart = Vector2(_rng.randf_range(-4.0, 4.0), _rng.randf_range(-3.0, 3.0))
 	_vitesse = _rng.randf_range(float(conf["vitesse_u_s"][0]), float(conf["vitesse_u_s"][1]))
 	var l := _au_hasard(func(a): return cite.bati(a) and a["t"] != "champs")
 	if l.is_empty():
@@ -55,22 +58,12 @@ func sortir_de(maisons: Array) -> void:
 func _habiller() -> void:
 	var p := Apparence.au_hasard(_rng)
 	var v := int(Apparence.silhouette(p["silhouette"])["variante"])
-	var decl: Dictionary
-	var cle := ""
-	if enfant:
-		var h: Dictionary = Donnees.monde_vivant["habitants"]
-		var biome: String = cite.carte.biome_a(cite.centre())
-		var climat := "tempere"
-		for k in h["climats"]:
-			if biome in h["climats"][k]:
-				climat = k
-		cle = str(h["modeles"][climat][-1])
-		decl = Donnees.objets[cle]["sprite"]
-	else:
-		var tenues: Dictionary = Donnees.population["variantes"][v]["tenues"]
-		var tenue: String = "vetement_chaud" if Etat.saison().get("id", "") == "hiver" else ("vetement_leger" if _rng.randf() < 0.7 else "")
-		cle = "%d:%s" % [v, tenue]
-		decl = tenues.get(tenue, tenues[""])
+	_epoque = TenuesEpoque.actuelle()
+	var tenue: String = "vetement_chaud" if Etat.saison().get("id", "") == "hiver" else ("vetement_leger" if _rng.randf() < 0.7 else "")
+	var pop: Dictionary = Donnees.population
+	var tenues: Dictionary = (pop["variante_enfant"] if enfant else pop["variantes"][v])["tenues"]
+	var decl := TenuesEpoque.choisir(tenues, tenue, _epoque)
+	var cle := str(decl["feuille"])
 	if _corps.has(cle):
 		sprite = AnimatedSprite2D.new()
 		sprite.sprite_frames = _corps[cle]
@@ -79,8 +72,7 @@ func _habiller() -> void:
 	else:
 		sprite = FabriqueSprites.creer(decl)
 		_corps[cle] = sprite.sprite_frames
-	if not enfant:
-		sprite.material = Apparence.materiau(v, p)
+	sprite.material = Apparence.materiau(v, p, _epoque) if not enfant else Apparence.materiau(-1, {"vetement": p["vetement"]} if _epoque != "" else {}, _epoque)
 	var m: Dictionary = decl["animations"].get("marche", {})
 	_cadence = float(m.get("pas_px", 20)) * float(m.get("fps", 10)) / maxf(1.0, float(m.get("frames", 8)))
 	add_child(sprite)
@@ -104,7 +96,7 @@ func _process(delta: float) -> void:
 		_arriver()
 		return
 	var d := _chemin[0] - position
-	var pas := _vitesse * delta
+	var pas: float = _vitesse * cite.routes.vitesse(position) * delta
 	if d.length() <= pas:
 		position = _chemin[0]
 		_chemin.remove_at(0)
@@ -127,6 +119,9 @@ func _arriver() -> void:
 
 ## Où aller maintenant : un chantier, un champ, ou une porte de son quartier.
 func _repartir() -> void:
+	if _epoque != TenuesEpoque.actuelle():
+		sprite.queue_free()
+		_habiller()
 	_geste = ""
 	_chemin = PackedVector2Array()
 	var ici := _lot_de(_lot)
@@ -142,6 +137,10 @@ func _repartir() -> void:
 	elif not enfant and tirage < 0.65:
 		but = _au_hasard(func(l): return l["t"] == "champs" and cite.bati(l))
 		_geste = "cueillir"
+	elif tirage > 0.85 and not ici.is_empty() and _flaner(ici):
+		return
+	elif tirage > 0.65 and tirage < 0.8 and not ici.is_empty() and _prendre_la_route(ici):
+		return
 	if but.is_empty():
 		_geste = ""
 		but = _au_hasard(func(l): return l["t"] != "champs" and cite.bati(l) and (ici.is_empty() or int(l["q"]) == int(ici["q"]) or _rng.randf() < 0.15))
@@ -155,8 +154,45 @@ func _repartir() -> void:
 	if not _au_sec(route):
 		_pause = 2.0
 		return
-	_chemin = route
+	_chemin = _a_son_cote(route)
 	_lot = int(but["k"])
+
+
+## Un tour sur la place de son quartier, devant les étals.
+func _flaner(ici: Dictionary) -> bool:
+	var rue: Node2D = cite.rue_de(int(ici["q"]))
+	if rue == null or not rue.place.has_area():
+		return false
+	var z: Rect2 = rue.place
+	var route: PackedVector2Array = rue.trajet(position, Vector2(_rng.randf_range(z.position.x + 8.0, z.end.x - 8.0), z.end.y - _rng.randf_range(0.0, 8.0)))
+	if not _au_sec(route):
+		return false
+	for i in 9:                           # rien entre la rue et la place
+		if cite.bloque(route[-2].lerp(route[-1], i / 8.0), 2.0):
+			return false
+	_chemin = _a_son_cote(route)
+	return true
+
+
+## Un aller et retour sur la route pavée qui part de sa rue.
+func _prendre_la_route(ici: Dictionary) -> bool:
+	var rue: Node2D = cite.rue_de(int(ici["q"]))
+	var c: Dictionary = cite.conf()["passants"]
+	var tour: PackedVector2Array = cite.routes.promenade(rue, _rng.randi_range(int(c["route_points"][0]), int(c["route_points"][1]))) if rue != null else PackedVector2Array()
+	if tour.is_empty():
+		return false
+	var route: PackedVector2Array = rue.trajet(position, tour[0])
+	route.append_array(tour)
+	if not _au_sec(route):
+		return false
+	_chemin = _a_son_cote(route)
+	return true
+
+
+func _a_son_cote(route: PackedVector2Array) -> PackedVector2Array:
+	for i in route.size() - 1:           # sauf la porte où il va
+		route[i] += _ecart
+	return route
 
 
 ## Par les rues de son quartier jusqu'au bord, puis par celles de l'autre.
@@ -187,7 +223,10 @@ func _au_sec(route: PackedVector2Array) -> bool:
 	return true
 
 
+## Devant sa porte ; une maison qui tourne le dos à la rue ou la borde de côté : au bord de la rue.
 func _porte(l: Dictionary) -> Vector2:
+	if l.has("s") and float(l["s"][1]) < float(l["y"]) + 2.0:
+		return Vector2(float(l["s"][0]), float(l["s"][1])) + _ecart
 	return Vector2(float(l["x"]) + _rng.randf_range(-10.0, 10.0), float(l["y"]) + 4.0)
 
 

@@ -37,7 +37,7 @@ func remplir(boite: Control) -> void:
 		_petit(hud._ligne(boite, bas, "sable_3", LARGEUR))
 	for g in perils.gestes():
 		_geste(boite, g)
-	if a["id"] in ["crue", "incendie"]:
+	if a["id"] in ["crue", "incendie", "attaque"]:
 		var pied := HBoxContainer.new()
 		pied.alignment = BoxContainer.ALIGNMENT_CENTER
 		boite.add_child(pied)
@@ -98,6 +98,12 @@ func _ce_qui_joue(a: Dictionary) -> String:
 			for x in perils.aggravations():
 				res += " " + str(v["aggrave_" + x])
 			return res
+		"attaque":
+			var d: Node = perils.cite.diplomatie
+			if a["issue"] != "":
+				return ""
+			var r: float = d.rapport_de_defense(a)
+			return str(v["attaque_forces"]) % [int(a["n"]), d.defenseurs(a)] + " " + str(v["attaque_forte" if r > 1.12 else "attaque_egale" if r > 0.88 else "attaque_faible"])
 	return ""
 
 

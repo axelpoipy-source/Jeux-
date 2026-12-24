@@ -91,13 +91,16 @@ static func de_membre(m: Dictionary) -> Dictionary:
 	return completer(p)
 
 
-## Couleurs à remplacer pour ces traits : [de, vers], vides si le dessin garde ses teintes.
-static func couleurs(variante: int, traits: Dictionary) -> Array:
+## Couleurs à remplacer pour ces traits : [de, vers], vides si le dessin garde ses teintes. Un habit
+## d'époque (epoque) prend la teinture du vêtement choisi, ou celle de la personne « qui ».
+static func couleurs(variante: int, traits: Dictionary, epoque := "", qui := 0) -> Array:
 	var de := PackedVector3Array()
 	var vers := PackedVector3Array()
 	var sources: Dictionary = donnees()["sources"]
 	var s := silhouette_de_variante(variante)
 	for t in sources:
+		if t == "vetement" and epoque != "":
+			continue
 		var c := choix(t, str(traits.get(t, "")))
 		if c.is_empty() or c.get("origine", false) or (t == "cheveux" and s.get("cheveux_origine", "") == c["id"]):
 			continue
@@ -110,14 +113,23 @@ static func couleurs(variante: int, traits: Dictionary) -> Array:
 					d.b8 += 1      # teinte réservée aux cheveux (outils/pixellab/cles_apparence.py)
 				de.append(Vector3(d.r, d.g, d.b))
 				vers.append(Vector3(v.r, v.g, v.b))
+	if epoque != "":
+		var cles: Dictionary = TenuesEpoque.conf()["cles"]
+		var teinture := TenuesEpoque.teinture(str(traits.get("vetement", "")), qui)
+		for k in cles:
+			for i in cles[k].size():
+				var d := Color(str(cles[k][i]))
+				var v := Color(str(teinture[k][i]))
+				de.append(Vector3(d.r, d.g, d.b))
+				vers.append(Vector3(v.r, v.g, v.b))
 	return [de, vers]
 
 
 ## Matériau du personnage, ou null s'il garde les couleurs de son dessin.
-static func materiau(variante: int, traits: Dictionary) -> ShaderMaterial:
-	if traits.is_empty():
+static func materiau(variante: int, traits: Dictionary, epoque := "", qui := 0) -> ShaderMaterial:
+	if traits.is_empty() and epoque == "":
 		return null
-	var c := couleurs(variante, traits)
+	var c := couleurs(variante, traits, epoque, qui)
 	if c[0].is_empty():
 		return null
 	var m := ShaderMaterial.new()
@@ -140,7 +152,19 @@ static func sprite(p: Dictionary) -> AnimatedSprite2D:
 static func sprite_membre(m: Dictionary, tenue: String, adulte: bool) -> AnimatedSprite2D:
 	var pop: Dictionary = Donnees.population
 	var v: Dictionary = pop["variantes"][int(m["variante"]) % pop["variantes"].size()] if adulte else pop["variante_enfant"]
-	var sp := FabriqueSprites.creer(v["tenues"].get(tenue, v["tenues"][""]))
-	if adulte:
-		sp.material = materiau(int(m["variante"]), m.get("apparence", {}))
+	var epoque := TenuesEpoque.de_l_habit(tenue, TenuesEpoque.actuelle())
+	var decl := TenuesEpoque.choisir(v["tenues"], tenue, epoque)
+	var sp := FabriqueSprites.creer(decl)
+	sp.material = materiau_membre(m, adulte, epoque, tenue)
+	Coiffe.poser(sp, decl, Etat.coiffe_portee(m))
 	return sp
+
+
+## Le matériau du membre m : ses teintes, et la teinture de son habit d'époque.
+static func materiau_membre(m: Dictionary, adulte: bool, epoque: String, tenue := "") -> ShaderMaterial:
+	return materiau(int(m["variante"]) if adulte else -1, habiller_traits(m.get("apparence", {}) if adulte else {}, tenue), epoque, int(m.get("id", 0)))
+
+
+## Les mêmes traits, avec la couleur de l'habit porté s'il a la sienne (data/tenues_epoque.json « habits »).
+static func habiller_traits(traits: Dictionary, tenue: String) -> Dictionary:
+	return traits.merged({"vetement": tenue}, true) if TenuesEpoque.conf().get("habits", {}).has(tenue) else traits

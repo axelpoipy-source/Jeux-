@@ -1,9 +1,9 @@
 {
-  "note": "Objets de l'Antiquité (docs/antiquite.md) : caravanes de marchands d'étain, bâtiments du camp (charrette, canal, comptoir, bas fourneau), trace du passage d'âge, filon de fer. Dessins PixelLab : outils/assets_antiquite.py.",
+  "note": "Objets de l'Antiquité (docs/antiquite.md) : caravanes de marchands, bâtiments du camp (charrette, canal, comptoir, bas fourneau), trace du passage d'âge, filon de fer. Dessins PixelLab : outils/assets_antiquite.py.",
   "objets": [
     {
       "id": "caravane_marchande_1",
-      "nom": "marchands d'étain",
+      "nom": "marchand",
       "plan": "jeu",
       "categorie": "caravane",
       "sprite": {
@@ -29,7 +29,7 @@
       "portee_action_px": 8,
       "action": "echanger",
       "priorite_action": 6,
-      "libelle_action": "Échanger avec les marchands",
+      "libelle_action": "Échanger avec le marchand",
       "duree_usage": 3.0,
       "camp": {
         "sans_savoir": {
@@ -41,11 +41,11 @@
         "choix": true,
         "etal": "caravane"
       },
-      "note": "Caravane de marchands d'étain (PixelLab), rare et loin du départ (data/carte/generation.json « caravanes »). Elle n'existe sur la carte qu'une fois le bronze maîtrisé (visible_si)."
+      "note": "Caravane de marchands (PixelLab), rare et loin du départ (data/carte/generation.json « caravanes »). Elle n'existe sur la carte qu'une fois le bronze maîtrisé (visible_si)."
     },
     {
       "id": "caravane_marchande_2",
-      "nom": "marchands d'étain",
+      "nom": "marchand",
       "plan": "jeu",
       "categorie": "caravane",
       "sprite": {
@@ -71,7 +71,7 @@
       "portee_action_px": 8,
       "action": "echanger",
       "priorite_action": 6,
-      "libelle_action": "Échanger avec les marchands",
+      "libelle_action": "Échanger avec le marchand",
       "duree_usage": 3.0,
       "camp": {
         "sans_savoir": {
@@ -83,11 +83,11 @@
         "choix": true,
         "etal": "caravane"
       },
-      "note": "Caravane de marchands d'étain (PixelLab), rare et loin du départ (data/carte/generation.json « caravanes »). Elle n'existe sur la carte qu'une fois le bronze maîtrisé (visible_si)."
+      "note": "Caravane de marchands (PixelLab), rare et loin du départ (data/carte/generation.json « caravanes »). Elle n'existe sur la carte qu'une fois le bronze maîtrisé (visible_si)."
     },
     {
       "id": "caravane_marchande_3",
-      "nom": "marchands d'étain",
+      "nom": "marchand",
       "plan": "jeu",
       "categorie": "caravane",
       "sprite": {
@@ -113,7 +113,7 @@
       "portee_action_px": 8,
       "action": "echanger",
       "priorite_action": 6,
-      "libelle_action": "Échanger avec les marchands",
+      "libelle_action": "Échanger avec le marchand",
       "duree_usage": 3.0,
       "camp": {
         "sans_savoir": {
@@ -125,11 +125,11 @@
         "choix": true,
         "etal": "caravane"
       },
-      "note": "Caravane de marchands d'étain (PixelLab), rare et loin du départ (data/carte/generation.json « caravanes »). Elle n'existe sur la carte qu'une fois le bronze maîtrisé (visible_si)."
+      "note": "Caravane de marchands (PixelLab), rare et loin du départ (data/carte/generation.json « caravanes »). Elle n'existe sur la carte qu'une fois le bronze maîtrisé (visible_si)."
     },
     {
       "id": "caravane_de_passage_2",
-      "nom": "marchands d'étain",
+      "nom": "marchand",
       "plan": "jeu",
       "categorie": "caravane",
       "sprite": {
@@ -149,7 +149,7 @@
       "portee_action_px": 8,
       "action": "echanger",
       "priorite_action": 6,
-      "libelle_action": "Échanger avec les marchands",
+      "libelle_action": "Échanger avec le marchand",
       "duree_usage": 3.0,
       "camp": {
         "note": "Les marchands échangent l'étain et le cuivre contre des peaux, du cuir, des pots et de la viande séchée. Le joueur choisit son offre dans une fenêtre (« choix », Hud.ouvrir_echange) ; un villageois prend la première possible. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir).",
@@ -161,7 +161,7 @@
     },
     {
       "id": "caravane_de_passage_1",
-      "nom": "marchands d'étain",
+      "nom": "marchand",
       "plan": "jeu",
       "categorie": "caravane",
       "sprite": {
@@ -181,7 +181,7 @@
       "portee_action_px": 8,
       "action": "echanger",
       "priorite_action": 6,
-      "libelle_action": "Échanger avec les marchands",
+      "libelle_action": "Échanger avec le marchand",
       "duree_usage": 3.0,
       "camp": {
         "note": "Les marchands échangent l'étain et le cuivre contre des peaux, du cuir, des pots et de la viande séchée. Le joueur choisit son offre dans une fenêtre (« choix », Hud.ouvrir_echange) ; un villageois prend la première possible. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir).",
@@ -193,7 +193,7 @@
     },
     {
       "id": "marchand_convoi",
-      "nom": "marchand en route",
+      "nom": "marchand",
       "plan": "jeu",
       "categorie": "caravane",
       "sprite": {
@@ -445,7 +445,7 @@
         "choix": true,
         "etal": "caravane"
       },
-      "note": "Marchand d'étain qui voyage avec ses chevaux de bât (data/carte/generation.json « convois ») : il erre lentement d'un pays à l'autre et s'arrête quand on approche. Mêmes échanges que les caravanes posées."
+      "note": "Marchand qui voyage avec ses chevaux de bât (data/carte/generation.json « convois ») : il erre lentement d'un pays à l'autre et s'arrête quand on approche. Mêmes échanges que les caravanes posées."
     },
     {
       "id": "cheval_bate",
@@ -1209,9 +1209,41 @@
       "description": "Un portique de colonnes, des bancs de pierre : on y discute de tout, des récoltes aux étoiles, et l'on décide ensemble."
     },
     {
+      "id": "caserne",
+      "nom": "caserne",
+      "role": "Trente soldats s'y entraînent pour défendre la cité ou partir en campagne.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/caserne.png",
+        "cadre": [
+          144,
+          100
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "cite_postes": {
+          "soldat": 30
+        },
+        "note": "Une cour, des râteliers de lances, un logis : la cité y forme ses soldats, qui la défendent et partent en campagne."
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder l'exercice",
+      "duree_usage": 1.5,
+      "description": "Des lances dressées, des boucliers au mur. Dans la cour, on apprend à marcher ensemble et à tenir son rang."
+    },
+    {
       "id": "voie_pavee",
       "nom": "voie pavée",
-      "role": "Des dalles autour du camp : on y marche bien plus vite.",
+      "role": "Tire-la d'un point à un autre : on y marche plus vite et les marchands y passent.",
       "plan": "sol",
       "categorie": "camp",
       "sprite": {
@@ -1294,14 +1326,14 @@
       "sprite": {
         "feuille": "sprites/antiquite/moulin_eau.png",
         "cadre": [
-          56,
-          48
+          104,
+          96
         ],
         "animations": {
           "tourne": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 4
+            "frames": 8,
+            "fps": 8
           }
         }
       },
@@ -1334,14 +1366,14 @@
       "sprite": {
         "feuille": "sprites/antiquite/moulin_vent.png",
         "cadre": [
-          56,
-          64
+          102,
+          110
         ],
         "animations": {
           "tourne": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 6
           }
         }
       },

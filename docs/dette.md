@@ -33,7 +33,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | 2026-12-17 | Poissons | Dessins provisoires (seront redessinés en 960×540) ; pas de saut hors de l'eau ; on pêche depuis la rive sans viser un poisson précis. | Sauts, bancs de sardines, pêche à la ligne. |
 | 2026-12-17 | Lointain | La bande lointaine est calculée au lancement pour la largeur d'écran du moment : après un redimensionnement, les biomes lointains sont un peu décalés. | La recalculer au changement de taille. |
 | 2026-12-17 | Monde sans fin | Les continents explorés restent tous en mémoire (rien n'est déchargé) ; la bande lointaine déborde d'un écran aux bouts du monde chargé et se superpose à celle du continent suivant quand il naît. | Décharger les continents lointains (en gardant l'état de leurs objets) si la mémoire devient un problème sur mobile. |
-| 2026-12-17 | Eau | Les embarcations ne s'usent pas, ne se perdent pas et servent à tous les membres à la fois ; pas d'animation de pagaie ; pas de tempête en mer. Le pont n'a pas de sprite : il est dessiné en code (couleurs en données). | Embarcation portée par un membre, usure, tempêtes ; sprite de pont. |
+| 2026-12-17 | Eau | Les embarcations ne s'usent pas, ne se perdent pas et servent à tous les membres à la fois ; pas d'animation de pagaie ; pas de tempête en mer. | Embarcation portée par un membre, usure, tempêtes. |
 | 2026-12-17 | Montagne | Pas de cols ni de passages impraticables : la pente reste franchissable partout. Les cascades et sources chaudes ne laissent pas de trace dans le sol. | Cols et escalade quand le minage et les outils seront en place. |
 | 2026-12-17 | Résolution 960×540 | Arbres, buissons, rochers, fonds, oiseaux, poissons, petits animaux et icônes ne sont pas redessinés à la main : ils sont affinés automatiquement (Scale2x, contour fin, modelé, grain). Seuls le personnage et les 14 grands animaux sont dessinés en pixels fins. Bois, cornes et crinières des animaux restent des calques agrandis. Parallax2D (Godot 4.4) ignore le zoom de la caméra : `monde.gd` lui donne le coin de la vue à la main. | Redessiner en natif le feuillage (bibliothèque) et les fonds par biome ; bois et cornes fins ; vérifier Parallax2D aux versions suivantes de Godot. |
 | 2026-12-17 | Minage | Les outils de mineur ne s'usent pas et ne se voient pas dans la main du personnage ; le meilleur outil en stock sert d'office (pas de choix). Pas encore de cuivre ni d'abattage au feu. Le flanc rocheux a un pied plat posé sur une pente. Sprites dessinés à l'échelle logique (480×270). | Usure et casse des outils ; outil visible au geste ; malachite après la poterie (pont) ; redessin en 960×540 avec `outils/generer_minage.py`. |
@@ -71,7 +71,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Traces persistantes sur la carte (18/12) : le même système générique `traces.gd` pose ses traces à plat (souches, cendres, éboulis, front de taille, foyer, éclats, tessons, corps, pas, flaques ; dessins vus de dessus par `outils/assets_traces_carte.py`, déclarés dans data/traces/ « sprite_carte », « variantes_carte »). Toutes les traces vivent dans un seul calque, même loin du personnage (pas de déchargement par morceau) : les traces de pas et les flaques sont plafonnées (« max »), les autres sont rares. La souche est la même quelle que soit l'essence et la taille de l'arbre (4 dessins) ; la peinture rupestre n'a pas de trace vue de dessus (la paroi de la grotte ne se voit pas) ; le passage d'âge ne déclare pas encore de trace. Les bêtes ne laissent pas d'empreintes ; les pas sont tournés d'un quart de tour au plus près du sens de la marche (pas de diagonale, pour garder les pixels sur la grille).
 - Sol (18/12) : la texture de chaque terrain se répète tous les 8 x 8 cases (128 unités), cassée par les nappes (bruit lent) et les détails (hachage) ; les nappes n'ont pas de tranche ni d'arête en 3/4, et les détails ne se posent que sur les cases entièrement couvertes par un terrain. Les nappes et détails ne changent pas avec les saisons (hors teinte du sol).
 - Météo de la carte : pluie, neige, brouillard et orage visibles (`scripts/meteo_carte.gd`), flaques sous la pluie forte (data/carte/generation.json « flaques ») qui sèchent en quelques minutes, pas dans la neige tombée, le sable et la boue (« traces_pas »). Le vent ne courbe pas les plantes : le décor est figé à la demande d'Axel (performances). Les flaques ne servent pas à boire et ne se forment pas dans le désert.
-- Eau (18/12) : pont de rondins jeté au plus court sur un grand fleuve (dessiné en code, sans sprite), radeau sur les lacs, pirogue sur les lacs et la mer, dès qu'on en a une au sac avec une pagaie (pas de mise à l'eau ni d'usure). Le héros et les membres de la tribu rament à genoux (ligne « ramer » des feuilles : outils/anim_pagaie.py pour le héros, outils/anim_pagaie_tribu.py pour la tribu PixelLab, corps repris de « boire ») ; chaque membre a sa propre embarcation sous lui. Les nomades errants n'ont pas l'occasion de ramer. La pagaie n'est exigée que sur la carte, pas dans l'ancienne vue de côté. Rameur vu de profil, même en allant vers le haut ou le bas. Les bêtes ne prennent pas les ponts. Le départ peut tomber sur une terre bordée de fleuves (on ne vérifie pas qu'elle est assez grande).
+- Eau (18/12) : pont de rondins (voir « Pont » du 24/12), radeau sur les lacs, pirogue sur les lacs et la mer, dès qu'on en a une au sac avec une pagaie (pas de mise à l'eau ni d'usure). Le héros et les membres de la tribu rament à genoux (ligne « ramer » des feuilles : outils/anim_pagaie.py pour le héros, outils/anim_pagaie_tribu.py pour la tribu PixelLab, corps repris de « boire ») ; chaque membre a sa propre embarcation sous lui. Les nomades errants n'ont pas l'occasion de ramer. La pagaie n'est exigée que sur la carte, pas dans l'ancienne vue de côté. Rameur vu de profil, même en allant vers le haut ou le bas. Les bêtes ne prennent pas les ponts. Le départ peut tomber sur une terre bordée de fleuves (on ne vérifie pas qu'elle est assez grande).
 - Poissons : silhouettes de profil vues à travers l'eau (pas de feuille vue de dessus) ; ils nagent sans fuir vraiment. Grottes : une butte rocheuse percée d'une bouche, trois dispositions (l'intérieur : voir « Intérieur des grottes »).
 - Minage sur la carte (18/12) : les rochers du décor se cassent avec le modèle de data/carte/generation.json « rochers_minables » ; leur image ne montre pas les veines (pas de lignes de minerai). Le geste au percuteur reprend la ligne « tailler » (accroupi), les pics sont la pioche PixelLab recolorée (outils/anim_minage.py) : la forme de la tête reste celle d'une pioche.
 - Carcasses : trois espèces seulement, dessinées en code, sans charognards ni décomposition.
@@ -88,7 +88,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les gestes des villageois reprennent l'animation de leur feuille de profil (pas de geste dédié au bâtir, au tannage, au tissage).
 - Vivres périssables : un quart se perd chaque nuit, seulement une fois le feu de la tribu allumé. La viande cuite et le poisson grillé ne se gâtent pas encore.
 - Bâtiments dessinés par procédé (`outils/assets_camp.py`), une seule image chacun (le foyer de pierres a 3 images de flammes) ; pas d'intérieur où entrer, pas de version décorative désaturée.
-- L'enclos ne montre pas de bêtes qui bougent.
 - Le sanctuaire (âge du bronze) attend que l'Antiquité soit ouverte ; le four de fondeur donne du cuivre mais rien ne s'en sert encore.
 - Le placement refuse tout chevauchement de dessins avec un bâtiment, un arbre ou un rocher : en forêt dense, il faut chercher une clairière (pas encore d'abattage automatique pour faire place).
 - Assises des bâtiments (sol tassé, touffes au pied des murs, ombre large, sentiers vers le feu, `generation.json` « assises ») : dessins par procédé (`outils/assets_assises_carte.py`), pas PixelLab. L'assise suit le terrain de la case au centre du bâtiment (pas de plaque à cheval sur deux terrains) ; elle disparaît avec le bâtiment au lieu de laisser une aire abandonnée ; les sentiers relient chaque bâtiment au feu le plus proche en courbe douce, sans contourner les autres bâtiments ni les arbres (ils passent dessous, au ras du sol).
@@ -365,10 +364,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La troisième étape (gouverner sans personnage, titres, héritiers, expéditions) n'est pas faite.
 - À plusieurs, un invité voit la cité de l'hôte et peut y tracer, retirer et régler les métiers ; mais ses passants ne sont pas les mêmes que chez l'hôte, et seul l'hôte gouverne (décrets, expéditions, succession) : l'invité garde son personnage.
 - Les saisons ne changent pas la récolte des champs de la cité (moyenne sur l'année), sauf pendant un hiver dur.
+- Les cours, étals et devantures de la cité sont un décor : on ne les touche pas. Les quartiers tracés avant le 24/12 restent en rangées droites tant qu'on ne les retrace pas.
 - Les artisans de la cité ne font que des briques ; l'atelier dessiné (four, métier à tisser, aire de taille) ne change rien à ce qu'ils produisent.
 - Les matières de la cité sont à part de la réserve de la tribu : le joueur ne peut pas y puiser à pied.
 - Les maisons de la cité n'abritent pas le personnage du froid et n'ouvrent aucune fenêtre ; les bêtes traversent encore les champs.
 - Les passants suivent leurs rues ; pour changer de quartier ils passent tout droit et peuvent frôler une maison ou un arbre.
+- Une route ne passe pas l'eau profonde : pas encore de pont. Un gué se franchit, sans dalles dessinées dans l'eau.
+- Une maison au sud de sa rue lui tourne le dos (un seul côté dessiné) : ses habitants sortent au bord de la rue.
+- Seuls les marchands de la route s'arrêtent pour échanger ; relier un village ne change pas encore ses prix.
 - Rythme (croissance, récoltes, coûts, règne) mesuré par le joueur automatique (8 parties, 24/12, `docs/gestion-cite.md`), pas encore par une personne. Le bas fourneau, exigé par l'alphabet, demande du cuir, donc de la chasse : qui ne chasse pas laisse sa cité à 800 habitants.
 - Gouverner (troisième étape) : les expéditions ne se voient pas partir ni rentrer, une phrase le dit ; leur butin est tiré de la graine, pas des filons de la carte.
 - Gouverner : les matières de la cité et celles de la tribu restent séparées, l'atelier ne se sert que des secondes.
@@ -460,3 +463,61 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un grain sème trois cases et une case donne deux grains au moins : réglé par calcul (`data/champs.json`), pas par une longue partie.
 - Les champs de la cité restent des parcelles tracées d'en haut (`data/cite.json`), avec leur dessin d'avant.
 - Les villageois moissonnent et ressèment, ils ne bêchent pas de terre neuve : la forme du champ appartient au joueur.
+
+- Pont (24/12) : ses pièces d'un mètre, dans seize sens, sont dessinées par `outils/assets_pont.py` (crédit PixelLab épuisé), à refaire avec PixelLab quand il revient. On le bâtit depuis notre rive seulement. Seuls le personnage et la tribu font le détour pour le prendre ; bêtes, passants et convois le passent s'il est sur leur route mais ne le cherchent pas. Un seul pont par trajet : personne n'en enchaîne deux de lui-même. La flèche du guide l'ignore. Une palissade fermée par un fleuve le reste même si un pont l'enjambe. Toujours en rondins, même aux âges suivants (pas encore de pont de pierre).
+
+## Voisins et guerre (24/12)
+
+- Caserne, blasons et icônes dessinés par code (`outils/assets_guerre.py`) : à refaire avec PixelLab quand le crédit revient.
+- Rapports de force réglés par le calcul et les tests, pas encore par une vraie partie longue.
+- Les soldats portent les habits de la tribu ; seuls la lance et le bouclier les distinguent (pas de casque ni de cuirasse).
+- La bataille montre dix soldats par camp au plus, et le chef ne s'y bat pas lui-même : l'issue se calcule.
+- Une campagne se voit partir et revenir ; le combat chez le voisin et ses dégâts ne se voient pas sur la carte.
+- Aucun son propre (cor, choc des lances) : chaque son attend l'accord d'Axel.
+## Bêtes, os, silex, embarcations et moulins redessinés (24/12)
+
+- Faits sans PixelLab (crédit à zéro). Aurochs et biche : dessins PixelLab retouchés au pixel (`outils/betes_retouche.py`). Carcasses, silex, moulins et embarcations : modelés en volume (`outils/relief.py`).
+- Le lion des cavernes garde sa crinière (choix d'Axel, 24/12) : à redessiner sans crinière avec PixelLab quand le crédit revient. L'essai en volume, plus lisse, reste dans `outils/betes_relief.py`, non posé.
+- `outils/pixellab/integrer_faune.py` réécrit toutes les bêtes : après lui, relancer `outils/betes_retouche.py`, sinon le gaur et les bois de la biche reviennent.
+- L'embarcation est toujours vue de profil, même quand on monte ou descend ; seul le sillage suit la vraie direction. La voile se gonfle toujours vers l'avant, sans tenir compte du vent.
+- Le barreur garde l'image de repos du rameur, la pagaie en main : pas de geste propre à la barre.
+- Un morceau de carte sur trois porte des ossements, un tas au plus (`data/carte/generation.json` « rares ») : ils sont plus rares aussi dans les parties déjà commencées.
+
+## Élevage (24/12)
+
+- La confiance d'une bête sauvage à demi apprivoisée s'oublie quand son morceau de carte se décharge.
+- Ni moutons, ni poules, ni chevaux : aucun dessin sauvage de départ, et le crédit de dessin est épuisé.
+- Les petits sont tirés des adultes (réduits, sans cornes, robe claire), pas dessinés à part.
+- L'enclos des tribus voisines reste l'ancien bloc tout fait (objet « enclos »), que le joueur ne peut plus bâtir.
+- L'herbe d'un enclos se compte à sa surface : ni usure du pré, ni différence entre herbe et sable.
+
+## Palissade (24/12)
+
+- Les passants de la cité ne tiennent pas compte des murs : si une rue n'arrive pas à une porte, ils traversent les pieux.
+- Les marchands attendent devant la porte d'une palissade fermée (`enceinte.devant_les_portes`), et la route y mène. Une caravane déjà installée au camp quand le tour se ferme finit sa journée dedans.
+- La bête affamée ne se montre que chez l'hôte ; un invité ne la voit pas, il lit seulement ce qu'elle a pris. Les bêtes qui volent (loup, hyène) reprennent les dessins existants et n'ont pas de son à elles.
+- Rien ne se plante dans l'eau, gué compris (Axel, 24/12) : une rivière qu'on passe à pied et qui traverse le camp empêche de fermer le tour. L'eau profonde, elle, ferme l'enceinte.
+- Une palissade ne s'use pas, ne brûle pas et ne s'escalade pas ; un tour fermé renforce la défense contre une attaque (`diplomatie.palissade`), mais les assaillants ne l'abîment pas.
+- Chaque section est un objet de la carte : un tour compte 30 à 60 sections, plusieurs milliers ralentiraient le jeu.
+- Le tour proposé suit les bâtiments du camp ; quand la cité grandit au-delà, le joueur retrace lui-même un tour plus large.
+- Une ancienne palissade d'avant le 24/12 devient trois sections raccordées, à la même place.
+## Atelier après la préhistoire (24/12)
+
+- Sols, surfaces de travail, cadres et écuelles sont peints par code (`outils/atelier_ages.py`), en attendant le crédit PixelLab.
+- Après l'imprimerie, l'atelier reste celui du Moyen Âge (même habillage) ; les âges suivants n'en ont pas encore.
+- `ui/<époque>/atelier_lin*.png` et `ui/medieval/atelier_parchemin.png` ne servent plus ; leurs générateurs (`assets_bronze.py`, `assets_antiquite.py`) les écrivent encore.
+## Une tenue par époque (24/12)
+
+- Habits redessinés par code sur les personnages existants (`outils/assets_tenues_epoque.py`), faute de crédit PixelLab : visages, coiffures et silhouettes ne changent pas. Sur quelques images de course ou à genoux, une main ou une épaule prend une teinte voisine.
+- Deux coupes par époque : légère (rien sur le dos ou tunique légère) et chaude (cape ou fourrure cousue). La cape et la fourrure ne se distinguent donc plus sur le corps après la préhistoire.
+- L'habit d'époque ne se fabrique pas et ne protège de rien : il suit les savoirs. Le livre et le sac montrent toujours les vêtements de la préhistoire.
+- Quatre tenues (bronze, fer, Antiquité classique, Moyen Âge) ; celle du Moyen Âge sert aussi après l'imprimerie.
+- Les gens peints dans une image fixe (caravanes de marchands) gardent leur dessin.
+
+## De vraies choses à porter (24/12)
+
+- Un seul habit se voit à la fois sur le personnage (celui qui couvre le mieux le climat), plus le couvre-chef. La gourde, le collier et la hotte ne se voient que dans la fenêtre du sac.
+- Au Moyen Âge, le bonnet peint sur les personnages dépasse un peu sous les lunettes.
+- La laine n'est pas une ressource : les étoffes se tissent avec des peaux ou des fibres, en attendant l'élevage.
+- Les villageois ne boivent pas à une gourde ; ils portent ce que le joueur leur laisse.
+- Objets et couvre-chefs dessinés par code (`outils/assets_vetements.py`), faute de crédit PixelLab.
