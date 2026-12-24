@@ -66,6 +66,12 @@
       "desert": "hyene"
     }
   },
+  "marchands": {
+    "note": "Les marchands n'entrent pas derrière une palissade fermée qui a une porte : ils attendent devant (Axel, 24/12). recul_u : à quelle distance de la porte ; cote_u : à côté du passage ; attente_s : combien de temps un convoi y reste.",
+    "recul_u": 46,
+    "cote_u": 24,
+    "attente_s": [45, 75]
+  },
   "textes": {
     "tour": "Faire le tour",
     "gomme": "Effacer",
@@ -77,6 +83,7 @@
     "sans_porte": "Il faut une porte",
     "porte_droite": "La porte va sur un bout bien droit",
     "trop_loin": "Trop loin du feu de la tribu.",
+    "eau": "Rien ne tient debout dans l'eau",
     "rien": "Trace d'abord ta palissade",
     "close": "La palissade fait tout le tour : on dort tranquille !",
     "rode": "Une bête rôde autour du camp...",

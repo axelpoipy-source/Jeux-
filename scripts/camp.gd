@@ -306,6 +306,13 @@ func _visites() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([Etat.graine, "visite", v.get("id", ""), Etat.jour])
 		var id: String = v["objets"][rng.randi_range(0, v["objets"].size() - 1)]
+		var place := _devant_la_porte(f.position)
+		if not is_nan(place.x):
+			partie.monde.placer_objet(id, place.round())
+			Etat.dire(str(v.get("message_porte", v.get("message", ""))))
+			if v.has("evenement"):
+				Etat.signaler(v["evenement"])
+			continue
 		var ec: Array = v.get("ecart_px", [70, 110])
 		for i in 24:
 			var q: Vector2 = f.position + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(float(ec[0]), float(ec[1]))
@@ -315,6 +322,22 @@ func _visites() -> void:
 				if v.has("evenement"):
 					Etat.signaler(v["evenement"])
 				break
+
+
+## Où des marchands attendent quand une palissade ferme le camp : devant une porte, à côté du passage
+## (Axel, 24/12). NAN s'il n'y a pas de porte.
+func _devant_la_porte(centre: Vector2) -> Vector2:
+	var cote := float(Donnees.clotures["marchands"]["cote_u"])
+	for e in partie.monde.enceinte.devant_les_portes(centre):
+		var travers: Vector2 = e["dehors"].orthogonal()
+		# de l'autre côté que les convois de la route, s'il en vient
+		var pris: float = partie.monde.vivant.cote_des_convois(e["devant"], travers) if partie.monde.vivant != null else 0.0
+		for c in ([1.0, -1.0] if pris <= 0.0 else [-1.0, 1.0]):
+			for plus in [0.0, 14.0, 28.0, 44.0]:
+				var q: Vector2 = e["devant"] + e["dehors"] * plus * 0.5 + travers * c * (cote + 8.0 + plus)
+				if partie.monde.libre(q, 14.0) and not partie.monde.enceinte.traverse(q, e["devant"], 2.0):
+					return q
+	return Vector2(NAN, NAN)
 
 
 # ------------------------------------------------------------------ construction

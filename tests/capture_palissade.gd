@@ -109,4 +109,32 @@ func _jouer() -> void:
 	Input.warp_mouse(Vector2(4, 400))
 	await _attendre(5)
 	await _photo("4_porte")
+	# une caravane de passage et un convoi attendent devant la porte
+	var mv: Node = carte.vivant
+	mv.set_process(false)
+	var droit := PackedVector2Array()
+	for i in 61:
+		droit.append((ici + Vector2(480, -40)).lerp(ici, i / 60.0 * 0.82))
+	var pts: Array = mv._jusqu_a_la_porte("photo", [droit, []])
+	var place: Vector2 = _p.camp._devant_la_porte(ici)
+	print("{caravane ", place - porte, " convois ", mv.cote_des_convois(carte.enceinte.devant_les_portes(ici)[0]["devant"], Vector2(1, 0)), "}")
+	carte.placer_objet("caravane_de_passage_1", place.round())
+	for o in carte.autour(porte + Vector2(0, 60), 90.0):
+		if o.def.get("action", "") in ["abattre", "cueillir"]:
+			carte.retirer_objet(o)
+	var trajet: Array = mv._trajet({"cle": "photo", "points": pts})
+	var l := 0.0
+	for i in trajet[0].size() - 1:
+		l += trajet[0][i].distance_to(trajet[0][i + 1])
+	mv._creer_convoi("photo#0", trajet[0], l, l - 4.0, 1.0, root.get_node("Donnees").monde_vivant["routes"]["marchands"])
+	mv._changer_de_route(mv._convois["photo#0"], trajet[0], l, trajet)
+	var marques := []
+	for m in pts[1]:
+		marques.append([root.get_node("Donnees").texture("props/carte/routes/pave_%d.png" % (1 + m[2] % 4)), m[0], m[2] & 16 == 16])
+	mv._routes_dessin.marques = marques
+	mv._routes_dessin.queue_redraw()
+	_p.humain.position = porte + Vector2(0, -46)
+	_p._zoom_cible = 1.5
+	await _attendre(150)
+	await _photo("5_marchands")
 	quit()
