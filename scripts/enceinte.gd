@@ -617,7 +617,9 @@ func _case_libre(p: Vector2) -> Vector2i:
 ## Peut-on planter une section de cette famille en k ? {"ok", "raison"}. libre : le mode créatif, partout.
 func posable(k: Vector2i, partout := false, f := "") -> Dictionary:
 	var p := centre_de(k)
-	if carte.eau_bloque(p) or carte.roche_bloque(p) or carte.sous_terre(p):
+	if carte.eau_a(p) != 0:      # jamais dans l'eau, gué compris (Axel, 24/12)
+		return {"ok": false, "raison": str(conf()["textes"]["eau"])}
+	if carte.roche_bloque(p) or carte.sous_terre(p):
 		return {"ok": false, "raison": ""}
 	if not partout:
 		var z := zone(f)

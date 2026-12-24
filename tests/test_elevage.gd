@@ -183,6 +183,13 @@ func _jouer() -> void:
 	tr._donner_une_porte()
 	tr._changer()
 	_v(tr._etat == "fermee" and tr.neuf.values().has("porte") and tr.neuf.values().count("section") > 10, "le tour bouclé, il reçoit son portillon (%s, %d)" % [tr._etat, tr.neuf.size()])
+	var mouille := Vector2i.MAX
+	for r in range(2, 60):
+		for a in 24:
+			var k: Vector2i = E.case_de(h.position + Vector2.from_angle(a * TAU / 24.0) * r * 20.0)
+			if mouille == Vector2i.MAX and _c.eau_a(E.centre_de(k)) != 0:
+				mouille = k
+	_v(mouille != Vector2i.MAX and not _c.enceinte.posable(mouille, true, "barriere")["ok"], "aucune barrière ne tient dans l'eau, même en créatif")
 	var n_trace: int = tr.neuf.size()
 	tr.valider()
 	await _attendre(0.3)
