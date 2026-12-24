@@ -214,10 +214,13 @@
     "sprites/interieurs/pendus/lance_bronze.png",
     "sprites/interieurs/pendus/pic_bronze.png",
     "sprites/interieurs/pendus/pic_fer.png",
+    "sprites/outils_main/epee_bronze.png",
+    "sprites/outils_main/epee_fer.png",
     "sprites/outils_main/faucille_bronze.png",
     "sprites/outils_main/hache_bronze.png",
     "sprites/outils_main/hache_fer.png",
     "sprites/outils_main/lance_bronze.png",
+    "sprites/outils_main/lance_fer.png",
     "sprites/outils_main/pic_bronze.png",
     "sprites/outils_main/pic_fer.png",
     "sprites/roches/flanc_argent.png",
@@ -565,9 +568,6 @@
     "ui/voisins/tribut_petit.png",
     "ui/voisins/troc.png",
     "ui/voisins/troc_petit.png",
-    "ui/voisins/voisins.png",
-    "sprites/outils_main/epee_bronze.png",
-    "sprites/outils_main/epee_fer.png",
-    "sprites/outils_main/lance_fer.png"
+    "ui/voisins/voisins.png"
   ]
 }

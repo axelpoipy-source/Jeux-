@@ -161,22 +161,24 @@ class Porte(Icone):
 def _casque(t, vue, rampe, cimier=False):
     x, y = PRISE
     m = x - 0.5 if vue == "" else x
+    # au plus juste sur les cheveux : plus large, il ferait une marmite
+    large = lambda pts: t.poly([(m + (px - m) * 0.87, py) for px, py in pts])
     if vue == "_dos":
-        t.poser(t.poly([(m - 10, y + 6), (m + 10, y + 6), (m + 8.6, y + 14), (m - 8.6, y + 14)]), rampe, 4, -0.08)
+        t.poser(large([(m - 10, y + 6), (m + 10, y + 6), (m + 8.6, y + 14), (m - 8.6, y + 14)]), rampe, 4, -0.08)
     elif vue == "":           # la joue et la nuque, le visage reste libre
-        t.poser(t.poly([(m - 10.4, y + 5), (m - 3, y + 5), (m - 3.6, y + 11), (m - 10.8, y + 12.6)]), rampe, 3, -0.08)
-        t.poser(t.poly([(m, y + 5), (m + 5, y + 5), (m + 4, y + 13), (m + 1.4, y + 11)]), rampe, 2, 0.0)
+        t.poser(large([(m - 10.4, y + 5), (m - 3, y + 5), (m - 3.6, y + 11), (m - 10.8, y + 12.6)]), rampe, 3, -0.08)
+        t.poser(large([(m, y + 5), (m + 5, y + 5), (m + 4, y + 13), (m + 1.4, y + 11)]), rampe, 2, 0.0)
     else:
         for s in (-1, 1):
-            t.poser(t.poly([(m + s * 11, y + 5), (m + s * 6.6, y + 5), (m + s * 6.4, y + 11), (m + s * 8.6, y + 14.4)]), rampe, 2, 0.0)
+            t.poser(large([(m + s * 11, y + 5), (m + s * 6.6, y + 5), (m + s * 6.4, y + 11), (m + s * 8.6, y + 14.4)]), rampe, 2, 0.0)
     haut = 6 if not cimier else 3.4
-    t.poser(t.poly([(m - 11.4, y + 6.6), (m - 10.8, y + 1), (m - 7, y - haut * 0.6), (m, y - haut), (m + 7, y - haut * 0.6), (m + 10.8, y + 1), (m + 11.4, y + 6.6), (m, y + (8 if vue else 7))]), rampe, 9, 0.08)
-    t.poser(t.poly([(m - 11.8, y + 3.6), (m, y + 5), (m + 11.8, y + 3.6), (m + 11.8, y + 6.8), (m, y + 8.2), (m - 11.8, y + 6.8)]), "bronze", 1.8, 0.1, trait=0.9)
+    t.poser(large([(m - 11.4, y + 6.6), (m - 10.8, y + 1), (m - 7, y - haut * 0.6), (m, y - haut), (m + 7, y - haut * 0.6), (m + 10.8, y + 1), (m + 11.4, y + 6.6), (m, y + (8 if vue else 7))]), rampe, 9, 0.08)
+    t.poser(large([(m - 11.8, y + 3.6), (m, y + 5), (m + 11.8, y + 3.6), (m + 11.8, y + 6.8), (m, y + 8.2), (m - 11.8, y + 6.8)]), "bronze", 1.8, 0.1, trait=0.9)
     if cimier:                # le panache : de profil il court d'avant en arrière
         if vue == "":
-            t.poser(t.poly([(m + 7, y - 2.6), (m + 5, y - 7.4), (m - 3, y - 9), (m - 10.6, y - 5.6), (m - 14, y + 2.4), (m - 10.4, y + 0.6), (m - 6, y - 3), (m, y - 4.2)]), "garance", 3, 0.1)
+            t.poser(large([(m + 7, y - 2.6), (m + 5, y - 7.4), (m - 3, y - 9), (m - 10.6, y - 5.6), (m - 14, y + 2.4), (m - 10.4, y + 0.6), (m - 6, y - 3), (m, y - 4.2)]), "garance", 3, 0.1)
         else:
-            t.poser(t.poly([(m - 2.4, y + 1), (m - 2.8, y - 6.6), (m, y - 9), (m + 2.8, y - 6.6), (m + 2.4, y + 1)]), "garance", 2, 0.1)
+            t.poser(large([(m - 2.4, y + 1), (m - 2.8, y - 6.6), (m, y - 9), (m + 2.8, y - 6.6), (m + 2.4, y + 1)]), "garance", 2, 0.1)
     else:
         t.poser(t.disque(m, y - haut - 0.6, 2), rampe, 2, 0.14)
 

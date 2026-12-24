@@ -134,7 +134,7 @@ func _jouer() -> void:
 	for r in range(80, 1000, 40):
 		for k in 16:
 			var q: Vector2 = (cite.centre() + Vector2.from_angle(k * TAU / 16.0) * r).round()
-			if q.distance_to(h.position) < 260.0 or cite.occupe(Rect2(q - Vector2(75, 90), Vector2(150, 110))):
+			if q.distance_to(h.position) < 260.0 or q.distance_to(cite.centre()) > cite.rayon() - 30.0 or cite.occupe(Rect2(q - Vector2(75, 90), Vector2(150, 110))):
 				continue
 			var sec := true
 			for x in range(-90, 91, 30):
@@ -150,6 +150,7 @@ func _jouer() -> void:
 		if o.def.get("camp") == null:
 			cite.carte.retirer_objet(o)
 	_partie.monde.placer_objet("caserne", place)
+	_partie.camp._maj_rayon_cite()
 	cite._memo.clear()
 	cite.fixer("soldat", 24 - int(cite.metiers()["soldat"]))
 	d.etat()["soldats"] = 24.0
@@ -209,6 +210,9 @@ func _armee(hud: Node, cite: Node, d: Node) -> void:
 	var ar: RefCounted = d.armee
 	var noms := {6: "un_par_un", 24: "escouades", 180: "bataillons"}
 	for n in noms:
+		var casernes := []
+		for i in (n - 1) / 30:                 # autant de casernes qu'il en faut pour les loger
+			casernes.append(_partie.monde.placer_objet("caserne", cite.centre() + Vector2(20 * i, 20)))
 		d.etat()["unites"] = []
 		d.etat()["soldats"] = float(n)
 		_stock(n)
@@ -228,6 +232,8 @@ func _armee(hud: Node, cite: Node, d: Node) -> void:
 			hud._ouvrir("voisins", {"page": "armee", "k": ar.unites()[1]["k"], "place": "arme" if n == 6 else "bouclier"})
 			await images(24)
 			await prendre("a_%s_choix" % noms[n])
+		for o in casernes:
+			_partie.monde.retirer_objet(o)
 	hud.fermer_panneau()
 	d.etat()["soldats"] = 24.0
 	ar.accorder()
@@ -249,6 +255,10 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	d.etat()["demande"] = {}
 	d.voisin(rival)["treve"] = 0.0
 	d.voisin(rival)["perdus"] = 0.0
+	_stock(24)                             # chacun ce qu'il y a dans l'entrepôt : lances, épées, arcs, boucliers
+	d.armee.accorder()
+	d.armee.equiper(d.armee.unites()[-1]["k"], "arme", "arc")
+	d.armee.equiper(0, "tout", "mieux")
 	if not perils.possible("attaque"):
 		print("pas d'attaque possible")
 		return

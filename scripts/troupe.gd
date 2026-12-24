@@ -244,9 +244,6 @@ class Soldat extends Node2D:
 		var m: Dictionary = _decl["animations"].get("marche", {})
 		_cadence = float(m.get("pas_px", 20)) * float(m.get("fps", 10)) / maxf(1.0, float(m.get("frames", 8)))
 		add_child(sprite)
-		# Une hampe brune se perd sur la terre battue : on l'éclaircit un peu
-		var teinte: Array = Donnees.diplomatie["troupe"]["hampe_teinte"]
-		_main.self_modulate = Color(teinte[0], teinte[1], teinte[2])
 		add_child(_main)
 		_equiper(v)
 		modulate.a = 0.0
@@ -268,6 +265,9 @@ class Soldat extends Node2D:
 		if feuille != "":
 			at.atlas = Donnees.texture(feuille)
 		_main.texture = at if feuille != "" else null
+		# Une hampe brune se perd sur la terre battue : on l'éclaircit un peu ; une lame brille d'elle-même
+		var teinte: Array = Donnees.diplomatie["troupe"]["hampe_teinte"]
+		_main.self_modulate = Color.WHITE if Armee.piece(_outil).get("lame", false) else Color(teinte[0], teinte[1], teinte[2])
 		if _fils:
 			_fils.queue_free()
 			_fils = null
