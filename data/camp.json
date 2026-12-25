@@ -43,6 +43,38 @@
     "saisons": {"icone": "ui/temps.png", "texte": "Aucune récolte : %s"},
     "tache": {"texte": "Un villageois peut s'en charger : %s"},
     "cite_places": {"icone": "ui/mises_a_jour/village.png", "texte": "Dans la cité : %d habitants par maison"},
+    "cite_bucheron": {
+      "icone": "ui/ressources/bois.png",
+      "texte": "Les bûcherons de la cité : +%d %%"
+    },
+    "cite_caravane": {
+      "icone": "ui/branche_voyage.png",
+      "texte": "Tes caravanes portent +%d %%"
+    },
+    "cite_greniers": {
+      "icone": "ui/vivres.png",
+      "texte": "La cité garde +%d %% de vivres"
+    },
+    "cite_recolte": {
+      "icone": "ui/branche_agriculture.png",
+      "texte": "Vivres de la cité : +%d %%"
+    },
+    "cite_arrivees": {
+      "icone": "ui/icone_logement.png",
+      "texte": "Familles qui rejoignent la cité : +%d %%"
+    },
+    "cite_chantier": {
+      "icone": "ui/branche_outils.png",
+      "texte": "Chantiers de la cité : +%d %%"
+    },
+    "cite_matieres": {
+      "icone": "ui/ressources/pierre.png",
+      "texte": "Matières rapportées à la cité : +%d %%"
+    },
+    "cite_fabrique": {
+      "icone": "ui/mises_a_jour/village.png",
+      "texte": "Dans la cité, un atelier en fait par jour"
+    },
     "cite_postes": {"icone": "ui/mises_a_jour/village.png", "texte": "Dans la cité, il fait travailler : %s"},
     "navires": {"icone": "ui/marine/ancre.png", "texte": "Touche-le pour lancer des navires"},
     "cache": {"icone": "ui/plan_question.png", "texte": "D'autres savoirs le rendront plus utile"}

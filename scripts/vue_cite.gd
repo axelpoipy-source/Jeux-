@@ -574,9 +574,8 @@ func _maj() -> void:
 	var j: float = cite.jours_de_vivres()
 	_compte("ui/vivres.png", "%s j" % JaugePoids.nombre(floorf(j * 10.0) / 10.0), "Jours de vivres", "ciel_4" if j >= 1.5 else "fruit_2")
 	var matieres := {}
-	for d in cite.metiers_connus():
-		for id in d.get("produit", {}):
-			matieres[id] = cite.stock(id)
+	for id in cite.matieres_suivies():
+		matieres[id] = cite.stock(id)
 	var rangee: HBoxContainer = hud._rangee_ressources(_etat, matieres, "ciel_4")
 	for l in rangee.find_children("*", "Label", true, false):
 		l.add_theme_font_size_override("font_size", 8)

@@ -250,7 +250,7 @@ func rect_clic() -> Rect2:
 ## Ce que rapporte le geste : la ressource de l'objet, multipliée par le rendement des outils
 ## équipés (arrondi au-dessus), plus leurs bonus (une lance rapporte plus de viande).
 func _recolte() -> Dictionary:
-	var ef: Dictionary = Etat.effet_outils(str(def.get("action", "")))
+	var ef: Dictionary = Etat.effet_outils(str(def.get("action", "")), def.get("gros", false))
 	var r := {}
 	for id in def.get("ressource", {}):
 		r[id] = int(ceil(int(def["ressource"][id]) * float(ef["rendement"]) - 0.001))

@@ -94,7 +94,8 @@ func _process(_delta: float) -> bool:
 	k.suivre(lac, true)
 	var rive := _chercher(lac, func(q): return k.eau_a(q) == 0 and k.libre(q, 4.0, h), 4.0, 60)
 	h.position = rive
-	h._marcher((lac - rive).normalized(), 0.5)
+	for n in 10:      # la rive peut être de biais : il insiste
+		h._marcher((lac - h.position).normalized(), 0.1)
 	verifier(_vus.has("bord_lac") or _vus.has("bord_mer"), "buter sur le lac ou la mer éclaire les bateaux")
 	# --- navigation : avec un radeau, on avance sur le lac
 	if k.eau_a(lac) == 1:
@@ -103,7 +104,8 @@ func _process(_delta: float) -> bool:
 		verifier(not k.libre(lac, 4.0, h), "un radeau sans pagaie ne quitte pas la rive")
 		k._bords_signales.clear()
 		h.position = rive
-		h._marcher((lac - rive).normalized(), 0.5)
+		for n in 10:
+			h._marcher((lac - h.position).normalized(), 0.1)
 		verifier(_vus.has("sans_pagaie"), "buter sur l'eau avec un radeau sans pagaie le fait remarquer")
 		var rec := {}
 		for r in donnees.recettes:

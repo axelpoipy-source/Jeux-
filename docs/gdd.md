@@ -328,7 +328,7 @@ Contenu : `data/tutoriel.json` (« guide » : étapes, rappels, conditions) ; co
 - On entre en touchant le bâtiment (ou en marchant dedans) : la façade s'efface et laisse voir l'intérieur. Les postes (couche, foyer, établi, plus tard machines) sont des objets interactifs ordinaires qu'on ne peut utiliser que de l'intérieur ; on ne peut plus toucher le bâtiment lui-même tant qu'on y est. On sort en marchant vers l'extérieur.
 - Un bâtiment est un abri (`abri`) : moins de froid, ni pluie ni neige à l'intérieur.
 - Évolution de l'habitat, dans l'ordre réel (branche « Habitat ») : abri de branches (~400 000 ans, Terra Amata) → hutte en peaux sur armature (~18 000 ans, Mezhyrich ; elle se construit à la place de l'abri) → maison en torchis (~7 500 ans, maisons longues ; à la place de la hutte, demande de l'argile ramassée sur les berges).
-- Postes : couche de feuilles puis de fourrures (repos, santé), foyer intérieur (sert de feu pour cuire et tanner), établi de taille dans la maison (2 éclats par silex).
+- Postes : couche de feuilles puis de fourrures (repos, santé), foyer intérieur (sert de feu pour cuire et tanner), établi de taille dans la maison (3 éclats par silex, comme l'aire de taille).
 
 ## Boire (17/12, demande d'Axel)
 
@@ -394,6 +394,14 @@ Axel a validé 20 nouvelles recettes, chacune avec une utilité, même décorati
 - La lance (savoir Emmanchement, 300 000 ans) débloque la chasse du gros gibier (`chasse_distance`).
 
 Dessins : icônes dans `outils/icones_ressources.py`, aspects sur la peau dans `outils/atelier_art.py`, objets du monde dans `outils/assets_artisanat.py`. Test : `tests/test_artisanat.gd`.
+
+## Garder la tribu en forme, et rien d'inutile (24/12, remarques cochées par Axel après la longue partie)
+
+- **L'état s'use chaque jour**, davantage quand la tribu est nombreuse, à proportion de son niveau (`data/population.json` « usure ») : comblée mais sans confort, elle se tient vers 85 % seule, 60 % à quatre, 40 % à dix. L'usure seule ne tue personne ; elle réduit la marge quand un vrai manque arrive. Un jour où il manque quelque chose, seul le manque compte.
+- **Ce qui la soigne chaque jour** : repas variés, monuments (paroi, tumulus, menhir, stèle, agora, cadran, horloge ; chaque sorte compte une fois), palissade fermée, bains, parures, et **maison meublée** : chaque sorte de meuble déclare son « confort », neuf points au plus pour toutes les maisons.
+- **Des bâtiments qui se suivent** : une recette « ameliore » un bâtiment, sur place, quand il y en a un : trou d'eau en puits (on y boit pendant les travaux), séchoir en fumoir. Le foyer de pierres n'est plus proposé (`hors_menu`), la nasse non plus dès le bronze (`cachee_des`) ; ce qui est bâti reste.
+- **Chaque outil a son emploi** : racloir pour tanner, hameçon pour les gros poissons (« gros »), filet pour les petits, lance de près et propulseur de loin, balance pour de meilleurs prix chez le marchand et les voisins. Le livre imprimé se vend cher ; le disque du ciel et le plan se posent chez soi.
+- Pour la cité (ateliers, moulins, araire…) : `docs/gestion-cite.md`.
 
 ## Marche en tribu et feu de la tribu (17/12, demande d'Axel)
 

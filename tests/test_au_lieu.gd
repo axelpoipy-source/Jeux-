@@ -136,7 +136,7 @@ func _cadre() -> void:
 	T.maitriser("travail_peaux")
 	p.hud.fermer_panneau()
 	E.inventaire.clear()
-	E.ajouter({"peau": 1})
+	E.ajouter({"peau": 1, "racloir": 1})
 	p.monde.placer_objet("feu_tribu", p.humain.position + Vector2(-30, 0))
 	verifier(p.combiner({"peau": 1}, true)["resultat"] == "rate" and E.quantite("cuir") == 0, "près du feu, une peau ne devient plus du cuir")
 	var cadre: Node = p.monde.placer_objet("cadre_tanner", p.humain.position + Vector2(24, 4))

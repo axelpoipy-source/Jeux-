@@ -143,7 +143,8 @@
             "sortie": {
               "cuir": 1
             },
-            "evenement": "cuir_prepare"
+            "evenement": "cuir_prepare",
+            "requiert": {"outil": "racloir", "message_outil": "Il faut un racloir pour gratter la peau."}
           }
         ]
       },
@@ -154,7 +155,7 @@
     {
       "id": "aire_taille",
       "nom": "aire de taille",
-      "role": "On y débite le silex en éclats tranchants, pour les outils.",
+      "role": "On y tire trois éclats de chaque silex, au lieu d'un seul à la main.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -180,7 +181,7 @@
               "silex": 1
             },
             "sortie": {
-              "eclat": 1
+              "eclat": 3
             },
             "evenement": "eclat_taille"
           }
@@ -575,7 +576,7 @@
     {
       "id": "grenier",
       "nom": "grenier",
-      "role": "Une grande réserve, à l'abri des souris : grains et fruits s'y gardent.",
+      "role": "À l'abri des souris : tes grains s'y gardent, et la cité garde moitié plus de vivres.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -594,6 +595,7 @@
       },
       "portee_action_px": 6,
       "camp": {
+        "cite_effets": {"greniers": 1.5},
         "conserve": {"cereales": 0.2, "legumineuses": 0.2, "noix": 0.2, "farine": 0.3, "fruits": 0.5, "baies": 0.6, "viande_sechee": 0.3, "poisson_fume": 0.3, "galette": 0.6, "pain": 0.7},
         "stockage": 300
       },

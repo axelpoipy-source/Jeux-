@@ -92,6 +92,7 @@
       "climat": "Le camp est mal protégé du froid ou du chaud",
       "toit_bientot": "Bâtis vite un abri : sans toit, elle baissera",
       "toit": "Il manque un toit pour dormir",
+      "usure": "Elle s'use : repas variés, monuments et maison meublée l'aident",
       "comblee": "Remonte à l'aube : manger, boire, un toit"
     },
     "alerte_chute": {"points": 3, "repit_s": 3},

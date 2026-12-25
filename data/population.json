@@ -3744,6 +3744,12 @@
     "distance_eau_max_px": 1440,
     "etat_depart": 70,
     "gain_jour_comble": 12,
+    "usure": {
+      "note": "Même comblée, la tribu s'use un peu chaque jour (Axel, 24/12 : la survie s'éteignait après 12 minutes, l'état restait à 100 %) : base + par_membre x membres (membres_max au plus), à proportion de l'état. Sans confort, il se tient vers 85 % seul, 60 % à quatre, 40 % à dix ; repas variés, monuments, palissade fermée et maison meublée le gardent haut. L'usure seule ne tue personne : elle ne fait que réduire la marge.",
+      "base": 12,
+      "par_membre": 2,
+      "membres_max": 10
+    },
     "perte_manque_total": 40,
     "perte_manque_jour": {
       "eau": 60,

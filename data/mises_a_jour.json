@@ -2,6 +2,46 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-24zb",
+      "date": "24 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/coeur.png",
+          "texte": "Ta tribu a besoin de soins : meubles, monuments et repas variés lui rendent des forces."
+        },
+        {
+          "icone": "ui/ressources/tissu.png",
+          "texte": "Chaque atelier de la cité fabrique ce qu'il montre : briques, pots, étoffe, outils, cuir."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Moulins, agora, horloge et charrette aident vraiment ta cité."
+        },
+        {
+          "icone": "ui/ressources/soufflet.png",
+          "texte": "Un seul soufflet suffit pour le bas fourneau."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24za",
+      "date": "24 décembre, soir (3)",
+      "notes": [
+        {
+          "icone": "ui/mises_a_jour/fleuve.png",
+          "texte": "Les rivières se rejoignent, grossissent et finissent toutes dans la mer (nouvelle partie)."
+        },
+        {
+          "icone": "ui/icone_route.png",
+          "texte": "Les plus grosses deviennent des fleuves : il faut un pont pour les passer."
+        },
+        {
+          "icone": "ui/marine/ancre.png",
+          "texte": "Chaque monde offre une rive où bâtir ton port."
+        }
+      ]
+    },
+    {
       "id": "2026-12-24z",
       "date": "24 décembre, soir (2)",
       "notes": [

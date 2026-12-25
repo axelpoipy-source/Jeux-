@@ -28,10 +28,11 @@ func _initialize() -> void:
 	E._journee()
 	verifier(not E.gestion_tribu, "à 3 membres sans feu de la tribu : pas encore de gestion par jour")
 	E.signaler(t["evenement_camp"])
+	E.etat_tribu = 40.0      # au-dessus de son palier, l'usure du jour (data/population.json) l'emporte
 	E.temps_jeu = duree
 	E._journee()
 	verifier(E.gestion_tribu, "gestion de la tribu activée par le feu de la tribu (%d membres)" % E.membres.size())
-	verifier(E.etat_tribu > float(t["etat_depart"]), "jour comblé : l'état monte (%.0f)" % E.etat_tribu)
+	verifier(E.etat_tribu > 40.0, "jour comblé : l'état monte (%.0f)" % E.etat_tribu)
 	verifier(E.quantite("baies") < 100, "la ration du jour est prise sur le stock")
 	E.inventaire.clear()
 	var avant: float = E.etat_tribu

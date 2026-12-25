@@ -34,6 +34,7 @@
       "role": "Une natte douce sous les pieds. On peut tout poser dessus.",
       "plan": "jeu",
       "categorie": "camp_plat",
+      "confort": 1,
       "meuble": {
         "plat": true,
         "dessous": true
@@ -63,6 +64,7 @@
       "role": "Un bout de tronc pour s'asseoir.",
       "plan": "jeu",
       "categorie": "meuble",
+      "confort": 1,
       "meuble": {
         "profondeur": 7
       },
@@ -91,6 +93,7 @@
       "role": "Une planche fendue sur deux billots.",
       "plan": "jeu",
       "categorie": "meuble",
+      "confort": 1,
       "meuble": {
         "profondeur": 10
       },
@@ -219,6 +222,7 @@
       "role": "Une petite flamme qui éclaire la pièce la nuit.",
       "plan": "jeu",
       "categorie": "lampe",
+      "confort": 1,
       "meuble": {
         "profondeur": 6
       },
@@ -253,6 +257,42 @@
           "y": -6
         }
       ]
+    },
+    {
+      "id": "disque_pose",
+      "nom": "disque du ciel",
+      "role": "Le ciel d'or et de bronze veille sur la maison : toute la tribu en est fière.",
+      "plan": "jeu",
+      "categorie": "meuble",
+      "confort": 2,
+      "meuble": {"profondeur": 6},
+      "sprite": {
+        "feuille": "sprites/interieurs/disque.png",
+        "cadre": [16, 16],
+        "animations": {"statique": {"ligne": 0, "frames": 1, "fps": 1}}
+      },
+      "action": "amenager",
+      "libelle_action": "Déplacer",
+      "duree_usage": 0.0,
+      "priorite_action": -3
+    },
+    {
+      "id": "plan_pose",
+      "nom": "plan de géomètre",
+      "role": "Champs et murs bien mesurés, exposés chez soi.",
+      "plan": "jeu",
+      "categorie": "meuble",
+      "confort": 1,
+      "meuble": {"profondeur": 6},
+      "sprite": {
+        "feuille": "sprites/interieurs/plan.png",
+        "cadre": [16, 12],
+        "animations": {"statique": {"ligne": 0, "frames": 1, "fps": 1}}
+      },
+      "action": "amenager",
+      "libelle_action": "Déplacer",
+      "duree_usage": 0.0,
+      "priorite_action": -3
     }
   ]
 }
