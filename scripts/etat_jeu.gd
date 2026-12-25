@@ -24,7 +24,7 @@ const VERSION_SAUVEGARDE := 2
 
 ## Règles de génération de la carte : à augmenter quand une règle déplace les biomes. Une partie
 ## sauvegardée garde la sienne (generation.json « depuis_version »), son monde ne bouge pas sous elle.
-const VERSION_MONDE := 4
+const VERSION_MONDE := 5
 var graine: int = 0
 var version_monde := VERSION_MONDE  # règles de génération avec lesquelles ce monde est né
 var temps_jeu: float = 0.0
@@ -970,8 +970,10 @@ func _bilan_journalier() -> void:
 			cause = "toit_bientot" if grace else "toit"
 	aubes_au_camp += 1
 	sat = max(0.0, sat)
+	var bien_etre := bien_etre_du_camp() + bonus_varie
+	var usure := usure_du_jour() if sat >= 1.0 else 0.0      # un manque coûte déjà bien plus
 	if sat >= 1.0:
-		etat_tribu = min(100.0, etat_tribu + float(t["gain_jour_comble"]))
+		etat_tribu += float(t["gain_jour_comble"]) - usure
 	else:
 		# moins ce que les réserves vides ont déjà coûté dans la journée
 		etat_tribu = max(0.0, etat_tribu - maxf(0.0, float(t["perte_manque_total"]) * (1.0 - sat) - perte_du_jour))
@@ -980,7 +982,9 @@ func _bilan_journalier() -> void:
 	# (critique du 22/12 : jauges vides depuis des jours, et personne ne mourait)
 	var famine := sat < 1.0 and etat_tribu <= 0.0
 	if not famine:
-		etat_tribu = clampf(etat_tribu + float(camp_effets.get("bonus_etat_jour", 0)) + parure_portee() + bonus_varie, 0.0, 100.0)
+		etat_tribu = clampf(etat_tribu + bien_etre, 0.0, 100.0)
+	if cause == "" and usure > float(t["gain_jour_comble"]) + bien_etre:
+		cause = "usure"
 	if bonus_varie > 0.0:
 		signaler(str(Donnees.alimentation.get("variete", {}).get("evenement", "repas_varie")))
 	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_ok, "etat": etat_tribu,
@@ -997,6 +1001,20 @@ func _bilan_journalier() -> void:
 		var manque := "nourriture" if sat_n < sat_e else "eau"
 		_mourir(faible, manque, str(Donnees.besoin(manque).get("mort", "est mort{e}")))
 	besoins_change.emit()
+
+
+## Ce que la vie du camp use en un jour, à proportion de l'état : davantage quand la tribu est nombreuse
+## (data/population.json « usure »). Rien en créatif.
+func usure_du_jour() -> float:
+	var u: Dictionary = _tribu().get("usure", {})
+	if creatif or u.is_empty():
+		return 0.0
+	return (float(u["base"]) + float(u["par_membre"]) * mini(membres.size(), int(u["membres_max"]))) * etat_tribu / 100.0
+
+
+## Ce qui la compense chaque jour : monuments, maison meublée, palissade fermée, parures du meneur.
+func bien_etre_du_camp() -> float:
+	return float(camp_effets.get("bonus_etat_jour", 0)) + float(camp_effets.get("confort", 0)) + parure_portee()
 
 
 ## Ce qui fait baisser ou remonter la vie de la tribu (data/besoins.json « vie »).
@@ -1169,6 +1187,12 @@ func signaler(id: String) -> void:
 func savoir_atteint(r: Dictionary) -> bool:
 	var req: Dictionary = r.get("requiert", {})
 	return not req.has("technologie") or Technologies.etat(req["technologie"]) in req["etats"]
+
+
+## Recette qu'on ne propose plus : retirée du jeu (« hors_menu »), ou dépassée depuis un savoir
+## (« cachee_des » : la nasse, une fois la cité née ; Axel, 24/12). Ce qui est déjà bâti reste.
+func recette_cachee(r: Dictionary) -> bool:
+	return r.get("hors_menu", false) or r.has("cachee_des") and Technologies.etat(str(r["cachee_des"])) == Technologies.MAITRISEE
 
 
 ## Outil qu'une recette demande sans le consommer (« requiert.outil », ex. le kit d'allumage pour
@@ -2098,7 +2122,8 @@ func ou_est_outil(action: String, id := "") -> String:
 ## durée (facteur, le meilleur outil l'emporte), rendement (facteur sur la récolte, idem) et bonus
 ## (ressources en plus, cumulées). Compte l'outil EN MAIN, plus ceux qui servent portés au dos (le
 ## panier) ; jamais un outil de travail resté dans la barre ou au sac (règle d'Axel du 20/12).
-func effet_outils(action: String) -> Dictionary:
+## gros : une grosse prise (« gros » de l'objet), l'affaire de l'hameçon, trop lourde pour le filet.
+func effet_outils(action: String, gros := false) -> Dictionary:
 	var r := {"duree": 1.0, "rendement": 1.0, "bonus": {}}
 	var main := en_main()
 	for id in inventaire:
@@ -2108,7 +2133,7 @@ func effet_outils(action: String) -> Dictionary:
 		if ef.is_empty():
 			continue
 		r["duree"] = minf(r["duree"], float(ef.get("duree", 1.0)))
-		r["rendement"] = maxf(r["rendement"], float(ef.get("rendement", 1.0)))
+		r["rendement"] = maxf(r["rendement"], float(ef.get("rendement_gros" if gros and ef.has("rendement_gros") else "rendement", 1.0)))
 		for b in ef.get("bonus", {}):
 			r["bonus"][b] = int(r["bonus"].get(b, 0)) + int(ef["bonus"][b])
 	return r

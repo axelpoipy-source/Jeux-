@@ -578,3 +578,19 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les plantes et les bêtes propres à un seul pays (dattes, renne, canneberge, riz sauvage…) sont donc plus loin du départ. Ce qui fait avancer reste proche : eau, silex, argile, résine, ocre, cuivre, étain, fer.
 - La forêt a pris au marais sa moitié la moins humide : elle restait une bande étroite.
 - Une tanière d'ours peut être à 250 cases du départ (150 avant).
+
+## Équilibrage après la longue partie (24/12)
+
+- L'usure de la tribu est réglée par calcul et par le joueur automatique, qui meuble peu et varie peu ses repas : à revoir avec le ressenti d'Axel.
+- Le tanneur de la cité prend des vivres et de l'écorce (du bois) au lieu de vraies bêtes : la cité ne compte pas de troupeau.
+- Une araire, un soc ou un collier vaut pour tous les champs de la cité : c'est un modèle que l'on copie, pas un par paysan.
+- L'étoffe et les outils de la cité sont tirés de dessins existants (`outils/assets_biens.py`) ; on ne peut pas les fabriquer soi-même.
+- Deux peaux ne donnent plus qu'un bronze chez le marchand (choix d'Axel) : c'est six fois moins que leur poids en argent, exprès, pour que la fonte serve.
+
+## Réseau des rivières (24/12)
+
+- Mondes de version 5 et plus : toute rivière descend jusqu'à la mer et se joint aux autres. Un monde commencé avant garde les siennes.
+- Un petit creux d'eau salée (moins de 12 points du réseau) ne compte pas comme une mer : la rivière le traverse et continue.
+- Une rivière peut franchir une légère bosse du relief ; rien ne le montre, la carte n'ayant pas de pentes.
+- Un pays très loin de toute mer n'a que des lacs.
+- Pas de courant : l'eau ne montre pas encore dans quel sens elle coule.

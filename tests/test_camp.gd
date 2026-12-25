@@ -205,6 +205,7 @@ func _process(_delta: float) -> bool:
 			camp._maj_effets()
 			verifier(camp.taches_possibles().any(func(t): return t["id"] == "artisan"), "le cadre à tanner ouvre la tâche Artisan")
 			_bois0 = int(etat.quantite("cuir"))
+			etat.ajouter({"racloir": 1})      # sans lui, on ne tanne pas (Axel, 24/12)
 			_v.confier("artisan")
 			_t = _n
 			_etape = 5

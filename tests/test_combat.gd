@@ -89,7 +89,7 @@ func _sante() -> float:
 func _jouer() -> void:
 	for i in 3:
 		await process_frame
-	_p.nouvelle_partie(7)
+	_p.nouvelle_partie(3)
 	await _attendre(func(): return false, 1.0)
 	_n = 1
 	_p.hud.fermer_panneau()

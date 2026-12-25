@@ -534,7 +534,7 @@
     {
       "id": "charrette",
       "nom": "charrette",
-      "role": "Elle ramène du bois de la forêt toute seule.",
+      "role": "Elle ramène du bois, aide les bûcherons de la cité et charge plus les caravanes.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -557,6 +557,7 @@
       },
       "portee_action_px": 6,
       "camp": {
+        "cite_effets": {"bucheron": 1.25, "caravane": 1.25},
         "cycle_jour": {
           "produit": {
             "bois": 2
@@ -759,7 +760,7 @@
     {
       "id": "four_pain",
       "nom": "four à pain",
-      "role": "On y cuit la farine en pain, bien plus nourrissant que le grain.",
+      "role": "On y cuit la farine en pain : il nourrit mieux que le grain, la cité aussi en profite.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -778,6 +779,7 @@
       },
       "portee_action_px": 6,
       "camp": {
+        "cite_effets": {"recolte": 1.08},
         "tache": "cuisine",
         "transformations": [
           {
@@ -1115,7 +1117,7 @@
     {
       "id": "cadran_solaire",
       "nom": "cadran solaire",
-      "role": "Il donne l'heure et la saison : la tribu s'organise et va mieux.",
+      "role": "On sème au bon moment : la tribu va mieux et les récoltes de la cité grossissent.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1138,6 +1140,7 @@
       },
       "portee_action_px": 6,
       "camp": {
+        "cite_effets": {"recolte": 1.08},
         "bonus_etat_jour": 1,
         "note": "On sait l'heure et le jour de l'année : semailles et récoltes tombent juste."
       },
@@ -1250,7 +1253,7 @@
     {
       "id": "agora",
       "nom": "agora",
-      "role": "On s'y retrouve pour débattre et décider : la tribu va mieux.",
+      "role": "On s'y retrouve et l'on décide : la tribu va mieux et plus de familles viennent.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1269,6 +1272,7 @@
       },
       "portee_action_px": 8,
       "camp": {
+        "cite_effets": {"arrivees": 1.15},
         "bonus_etat_jour": 1,
         "note": "On s'y retrouve pour débattre, juger et décider ensemble : la tribu se sent mieux."
       },
@@ -1424,7 +1428,7 @@
     {
       "id": "moulin_eau",
       "nom": "moulin à eau",
-      "role": "La rivière tourne la meule : beaucoup de grain moulu d'un coup.",
+      "role": "La rivière tourne la meule : beaucoup de farine, et la cité tire plus de ses grains.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1446,6 +1450,7 @@
       "libelle_action": "Moudre au moulin",
       "duree_usage": 3.0,
       "camp": {
+        "cite_effets": {"recolte": 1.1},
         "tache": "artisan",
         "transformations": [
           {
@@ -1464,7 +1469,7 @@
     {
       "id": "moulin_vent",
       "nom": "moulin à vent",
-      "role": "Le vent tourne la meule : encore plus de farine, même loin de l'eau.",
+      "role": "Le vent tourne la meule, même loin de l'eau : farine pour toi, vivres pour la cité.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1486,6 +1491,7 @@
       "libelle_action": "Moudre au moulin à vent",
       "duree_usage": 3.0,
       "camp": {
+        "cite_effets": {"recolte": 1.1},
         "tache": "artisan",
         "transformations": [
           {
@@ -1504,7 +1510,7 @@
     {
       "id": "horloge",
       "nom": "tour d'horloge",
-      "role": "La cloche sonne les heures : la tribu s'organise et va mieux.",
+      "role": "La cloche sonne les heures : la tribu va mieux et toute la cité travaille plus vite.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1527,6 +1533,7 @@
       },
       "portee_action_px": 8,
       "camp": {
+        "cite_effets": {"chantier": 1.1, "matieres": 1.1},
         "bonus_etat_jour": 1,
         "note": "La cloche sonne les heures : travail, repas et repos s'accordent pour toute la tribu."
       },
@@ -1538,7 +1545,7 @@
     {
       "id": "haut_fourneau",
       "nom": "haut fourneau",
-      "role": "On y coule le fer liquide : deux fois plus de métal pour moins de bois.",
+      "role": "Le fer y coule liquide : deux fois plus de métal, et des outils pour toute la cité.",
       "tient_lieu_de": [
         "bas_fourneau"
       ],
@@ -1573,6 +1580,7 @@
       "libelle_action": "Couler la fonte",
       "duree_usage": 5.0,
       "camp": {
+        "cite_effets": {"matieres": 1.1, "chantier": 1.1},
         "tache": "artisan",
         "transformations": [
           {

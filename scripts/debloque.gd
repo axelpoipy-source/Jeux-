@@ -13,7 +13,7 @@ static func pour(id: String) -> Array:
 	var vus := {}
 	var conf: Dictionary = Donnees.mots_debloque
 	for r in Donnees.recettes:
-		if str(r.get("requiert", {}).get("technologie", "")) != id:
+		if str(r.get("requiert", {}).get("technologie", "")) != id or r.get("hors_menu", false):
 			continue
 		var nom := ""
 		if not r.get("produit", {}).is_empty():

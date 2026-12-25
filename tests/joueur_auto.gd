@@ -151,7 +151,7 @@ func _donner_acquis() -> void:
 	var feu: String = D.population["tribu"]["camp_objet"]
 	p.monde.placer_objet(feu, p.humain.position + Vector2(40, 40))
 	E.fixer_tribu()
-	for id in ["batir_puits", "batir_foyer_pierres", "batir_four_potier", "batir_four_fondeur", "construire_maison_torchis", "construire_maison_torchis"]:
+	for id in ["batir_puits", "batir_four_potier", "batir_four_fondeur", "construire_maison_torchis", "construire_maison_torchis"]:
 		for r in D.recettes:
 			if r["id"] == id:
 				var pos: Vector2 = p.camp.proposer_place(r)
@@ -1215,6 +1215,11 @@ func _obtenir(res: String, q: int, prof: int) -> bool:
 		# dans la fenêtre du poste, le joueur choisit ce qu'il veut faire (des briques, pas un pot)
 		for tr in po.offres():
 			if not tr.get("sortie", {}).has(res):
+				continue
+			var outil := str(tr.get("requiert", {}).get("outil", ""))      # le racloir du tanneur
+			if outil != "" and not E.possede({outil: 1}):
+				if _obtenir(outil, 1, prof + 1):
+					return true
 				continue
 			if E.possede(tr.get("entree", {})):
 				if po.position.distance_to(h.position) < 60.0:

@@ -1594,7 +1594,7 @@ func commencer_placement(r: Dictionary) -> void:
 	if not v["ok"]:
 		Etat.dire(v["raison"])
 		return
-	if r.has("remplace"):
+	if camp.sur_place(r):
 		camp.poser_chantier(r, Vector2.ZERO)
 		return
 	annuler_placement()

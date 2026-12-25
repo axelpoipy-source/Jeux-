@@ -1,5 +1,7 @@
 {
   "note": "Intérieur des habitations (demande d'Axel du 23/12 : « je veux pouvoir rentrer à l'intérieur et construire comme si c'était ma maison, la place est exiguë forcément »). Chaque bâtiment listé ici s'ouvre sur sa propre pièce, que l'on parcourt et que l'on meuble. Les pièces vivent dans la même grille que le monde, plus au sud que les grottes (rang_morceau), une tous les pas_morceaux : objets, sauvegarde et collisions marchent comme dehors. Scripts : scripts/piece.gd, scripts/interieurs.gd ; dessins : outils/assets_interieurs.py, à relancer si une taille change.",
+  "confort_max": 9,
+  "note_confort": "Chaque sorte de meuble déclare son « confort » (points d'état de la tribu par jour, compté une seule fois quel que soit le nombre) ; toutes les maisons ensemble n'en donnent pas plus que confort_max.",
   "rang_morceau": 1400,
   "pas_morceaux": 4,
   "biome": "interieur",
@@ -46,10 +48,10 @@
   "messages": {"pas_outil": "Seuls les outils y pendent", "crochets_pris": "Tous les crochets sont pris", "place_prise": "La place est prise.", "hors": "Contre le mur, ça ne tient pas.", "porte": "Il faut laisser la porte libre.", "enferme": "On ne pourrait plus passer.", "dehors": "Ça se pose à l'intérieur d'un abri.", "pas_ici": "Pas à l'intérieur.", "quelqu_un": "Quelqu'un se tient là."},
   "fenetre": {
     "note": "Fenêtre Bâtiments quand on est chez soi : ce qu'on peut poser (dans l'ordre), puis ce qui est déjà là, à déplacer ou à reprendre.",
-    "titre": "Chez soi", "poser": "À poser", "deja": "Déjà là", "deplacer": "Déplacer", "reprendre": "Reprendre", "vide": "Rien n'est encore posé ici.",
+    "titre": "Chez soi", "poser": "À poser", "deja": "Déjà là", "deplacer": "Déplacer", "reprendre": "Reprendre", "vide": "Rien n'est encore posé ici.", "confort": "Bien meublée, la maison redonne +%d de vie par jour à la tribu (%d au plus)", "confort_icone": "ui/besoin_sante.png",
     "ratelier": {"titre": "Râtelier à outils", "sac": "Tes outils", "pendus": "Au râtelier", "case": 34, "colonnes_sac": 4, "colonnes": 3, "rangs_visibles": 3, "vide": "Aucun outil libre dans ton sac"},
     "colonnes": 4, "case": [92, 82], "image_px": 44, "colonnes_la": 3, "case_la": [92, 46], "image_la_px": 26,
-    "noms": {"lit_feuilles": "Lit de feuilles", "litiere_herbes": "Litière", "couche_peaux": "Fourrures", "foyer_hutte": "Foyer", "lampe_posee": "Lampe", "natte": "Natte", "siege_rondin": "Siège", "table_basse": "Table", "ratelier_outils": "Râtelier", "etabli_taille": "Établi", "panier_provisions": "Panier", "jarre_provisions": "Jarre"},
-    "recettes": ["etendre_lit_feuilles", "etendre_litiere", "etendre_fourrures", "poser_foyer", "poser_lampe", "poser_natte", "poser_rondin", "poser_table", "poser_ratelier", "poser_etabli", "poser_panier", "poser_jarre"]
+    "noms": {"lit_feuilles": "Lit de feuilles", "litiere_herbes": "Litière", "couche_peaux": "Fourrures", "foyer_hutte": "Foyer", "lampe_posee": "Lampe", "natte": "Natte", "siege_rondin": "Siège", "table_basse": "Table", "ratelier_outils": "Râtelier", "etabli_taille": "Établi", "panier_provisions": "Panier", "jarre_provisions": "Jarre", "statuette": "Statuette", "flute_os": "Flûte", "disque_pose": "Disque du ciel", "plan_pose": "Plan"},
+    "recettes": ["etendre_lit_feuilles", "etendre_litiere", "etendre_fourrures", "poser_foyer", "poser_lampe", "poser_natte", "poser_rondin", "poser_table", "poser_ratelier", "poser_etabli", "poser_panier", "poser_jarre", "sculpter_statuette", "tailler_flute", "poser_disque", "poser_plan"]
   }
 }
