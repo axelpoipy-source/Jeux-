@@ -752,6 +752,151 @@
       "dessin": "ui/objets/hotte.png",
       "dessin_sac": "ui/objets/sac/hotte.png",
       "icone": "ui/ressources/hotte.png"
+    },
+    "epee_bronze": {
+      "nom": "épée de bronze",
+      "description": "Lame en feuille coulée d'une pièce, rivetée à sa poignée : la première arme faite seulement pour combattre un homme.",
+      "outil": {
+        "gestes": [
+          "chasser"
+        ],
+        "rang": 2,
+        "effets": {
+          "chasser": {
+            "duree": 0.4,
+            "bonus": {
+              "viande_crue": 2
+            }
+          }
+        },
+        "chasse": {
+          "puissance": 4,
+          "degats": 5,
+          "allonge_px": 13
+        }
+      },
+      "au_sol": [
+        "props/atelier/epee_bronze_0.png",
+        "props/atelier/epee_bronze_1.png"
+      ],
+      "dessin": "ui/objets/epee_bronze.png",
+      "dessin_sac": "ui/objets/sac/epee_bronze.png",
+      "icone": "ui/ressources/epee_bronze.png"
+    },
+    "epee_fer": {
+      "nom": "épée de fer",
+      "description": "Lame droite forgée et trempée. Plus longue que celle de bronze, elle se redresse au lieu de casser.",
+      "outil": {
+        "gestes": [
+          "chasser"
+        ],
+        "rang": 3,
+        "effets": {
+          "chasser": {
+            "duree": 0.4,
+            "bonus": {
+              "viande_crue": 2
+            }
+          }
+        },
+        "chasse": {
+          "puissance": 4,
+          "degats": 6,
+          "allonge_px": 14
+        }
+      },
+      "au_sol": [
+        "props/atelier/epee_fer_0.png",
+        "props/atelier/epee_fer_1.png"
+      ],
+      "dessin": "ui/objets/epee_fer.png",
+      "dessin_sac": "ui/objets/sac/epee_fer.png",
+      "icone": "ui/ressources/epee_fer.png"
+    },
+    "lance_fer": {
+      "nom": "lance de fer",
+      "description": "Pointe forgée, emmanchée par une douille : l'arme de tous les fantassins, du soldat assyrien au légionnaire.",
+      "outil": {
+        "gestes": [
+          "chasser"
+        ],
+        "rang": 3,
+        "effets": {
+          "chasser": {
+            "duree": 0.4,
+            "bonus": {
+              "viande_crue": 3
+            }
+          }
+        },
+        "chasse": {
+          "puissance": 4,
+          "degats": 6,
+          "allonge_px": 21
+        }
+      },
+      "au_sol": [
+        "props/atelier/lance_fer_0.png",
+        "props/atelier/lance_fer_1.png"
+      ],
+      "dessin": "ui/objets/lance_fer.png",
+      "dessin_sac": "ui/objets/sac/lance_fer.png",
+      "icone": "ui/ressources/lance_fer.png"
+    },
+    "bouclier": {
+      "nom": "bouclier",
+      "description": "Planches cintrées, peau tendue et cousue au bord, une bosse de bronze qui dévie les coups. Il s'équipe à la caserne.",
+      "au_sol": [
+        "props/atelier/bouclier_0.png",
+        "props/atelier/bouclier_1.png"
+      ],
+      "dessin": "ui/objets/bouclier.png",
+      "dessin_sac": "ui/objets/sac/bouclier.png",
+      "icone": "ui/ressources/bouclier.png"
+    },
+    "casque_bronze": {
+      "nom": "casque de bronze",
+      "description": "Coque martelée et couvre-joues, doublés de cuir. Il s'équipe à la caserne.",
+      "au_sol": [
+        "props/atelier/casque_bronze_0.png",
+        "props/atelier/casque_bronze_1.png"
+      ],
+      "dessin": "ui/objets/casque_bronze.png",
+      "dessin_sac": "ui/objets/sac/casque_bronze.png",
+      "icone": "ui/ressources/casque_bronze.png"
+    },
+    "casque_fer": {
+      "nom": "casque de fer",
+      "description": "Calotte de fer, couvre-nuque et crinière teinte : on reconnaît les siens dans la mêlée. Il s'équipe à la caserne.",
+      "au_sol": [
+        "props/atelier/casque_fer_0.png",
+        "props/atelier/casque_fer_1.png"
+      ],
+      "dessin": "ui/objets/casque_fer.png",
+      "dessin_sac": "ui/objets/sac/casque_fer.png",
+      "icone": "ui/ressources/casque_fer.png"
+    },
+    "cuirasse_cuir": {
+      "nom": "cuirasse de cuir",
+      "description": "Cuir épais doublé et cousu, à lanières sur les cuisses : elle arrête un coup de biais. Elle s'équipe à la caserne.",
+      "au_sol": [
+        "props/atelier/cuirasse_cuir_0.png",
+        "props/atelier/cuirasse_cuir_1.png"
+      ],
+      "dessin": "ui/objets/cuirasse_cuir.png",
+      "dessin_sac": "ui/objets/sac/cuirasse_cuir.png",
+      "icone": "ui/ressources/cuirasse_cuir.png"
+    },
+    "cuirasse_bronze": {
+      "nom": "cuirasse de bronze",
+      "description": "Deux coques de bronze ajustées au torse, comme celle trouvée à Dendra, en Grèce. Lourde, mais presque impossible à percer. Elle s'équipe à la caserne.",
+      "au_sol": [
+        "props/atelier/cuirasse_bronze_0.png",
+        "props/atelier/cuirasse_bronze_1.png"
+      ],
+      "dessin": "ui/objets/cuirasse_bronze.png",
+      "dessin_sac": "ui/objets/sac/cuirasse_bronze.png",
+      "icone": "ui/ressources/cuirasse_bronze.png"
     }
   }
 }

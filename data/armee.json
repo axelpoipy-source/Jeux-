@@ -1,0 +1,69 @@
+{
+  "note": "Les soldats et leur équipement (Axel, 24/12 : « que chaque combattant ait son propre inventaire avec les armes qui ont été faites dans l'entrepôt… au début c'est individuel et puis ça devient en bataillon complet »). Rien n'est donné : chaque pièce est prise dans la réserve du camp et y revient. Logique : scripts/armee.gd ; fenêtre : scripts/fenetre_armee.gd.",
+  "paliers": [
+    {"jusqu_a": 8, "taille": 1, "nom": "%s"},
+    {"jusqu_a": 80, "taille": 10, "nom": "Escouade %d"},
+    {"taille": 50, "nom": "Bataillon %d"}
+  ],
+  "_doc_paliers": "Jusqu'à tant de soldats, on les équipe un par un ; au-delà, par groupes de « taille ». redescend : on ne revient au palier d'avant que sous cette part de « jusqu_a », pour que les groupes ne changent pas à chaque mort.",
+  "redescend": 0.7,
+  "mains_nues": 0.45,
+  "_doc_pieces": "force : ce que vaut un homme avec cette arme (mains_nues sans rien), ou ce qu'ajoute une protection. deux_mains : pas de bouclier. avec : ce que l'homme emporte en plus. a_la_main : un outil du camp, jamais pris tout seul par « Au mieux ».",
+  "places": [
+    {"id": "arme", "nom": "Arme", "vide": "ui/armee/vide_arme.png"},
+    {"id": "bouclier", "nom": "Bouclier", "vide": "ui/armee/vide_bouclier.png"},
+    {"id": "tete", "nom": "Casque", "vide": "ui/armee/vide_tete.png"},
+    {"id": "corps", "nom": "Cuirasse", "vide": "ui/armee/vide_corps.png"}
+  ],
+  "pieces": {
+    "epieu": {"place": "arme", "force": 0.75},
+    "lance": {"place": "arme", "force": 1.0},
+    "arc": {"place": "arme", "force": 1.05, "deux_mains": true, "avec": {"fleche": 6}},
+    "hache_bronze": {"place": "arme", "force": 1.15, "a_la_main": true},
+    "lance_bronze": {"place": "arme", "force": 1.3},
+    "epee_bronze": {"place": "arme", "lame": true, "force": 1.4},
+    "hache_fer": {"place": "arme", "force": 1.45, "a_la_main": true},
+    "lance_fer": {"place": "arme", "force": 1.6},
+    "epee_fer": {"place": "arme", "lame": true, "force": 1.7},
+    "bouclier": {"place": "bouclier", "force": 0.15},
+    "casque_bronze": {"place": "tete", "force": 0.1},
+    "casque_fer": {"place": "tete", "force": 0.15},
+    "cuirasse_cuir": {"place": "corps", "force": 0.12},
+    "cuirasse_bronze": {"place": "corps", "force": 0.22}
+  },
+  "commandes": {
+    "note": "Les artisans de la cité fabriquent ce qu'on leur commande, avec les matières de la réserve et de la cité, si le bâtiment de la recette existe. par_artisan_jour : pièces par artisan et par jour ; ils le font en plus de leurs briques. sans_atelier : autant que tant d'artisans quand la cité n'en a pas encore.",
+    "par_artisan_jour": 0.8,
+    "sans_atelier": 2,
+    "max": 200
+  },
+  "tableau": {"image": "cinematique/pl_cite_jour.png", "coin": [60, 90]},
+  "textes": {
+    "titre": "Armée",
+    "compte": "%d soldats sur %d places",
+    "force": "Force : %d",
+    "formation": "%d de plus par jour",
+    "dehors": "%d en campagne ou sur la route",
+    "vide": "Pas encore de soldats",
+    "mieux": "Équiper tout le monde",
+    "aide_mieux": "Chacun prend le meilleur équipement de l'entrepôt",
+    "homme": "Soldat",
+    "groupe": "%d soldats",
+    "sur": "%d / %d",
+    "entrepot": "Dans l'entrepôt : %d",
+    "rien": "Aucun dans l'entrepôt",
+    "commande": "%d commandés",
+    "commander": "Faire fabriquer : %d",
+    "annuler": "Annuler",
+    "attend": "Les artisans attendent : %s",
+    "attend_lieu": "Il faut un bâtiment : %s",
+    "rendre": "Rendre",
+    "equiper": "Équiper",
+    "choisir": "%s : %s",
+    "tous": "Toute l'armée",
+    "deux_mains": "Un archer a les deux mains prises : pas de bouclier",
+    "apprendre": "Il faut le savoir « %s »",
+    "premier": "Un soldat est prêt, mais il n'a pas d'arme : équipe-le depuis la caserne.",
+    "livre": "Les artisans ont livré : %s × %d"
+  }
+}

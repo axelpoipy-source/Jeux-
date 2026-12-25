@@ -4817,6 +4817,11 @@ func ouvrir_bete(bete: Node) -> void:
 	_ouvrir("bete", bete)
 
 
+## Les soldats et leur équipement : la fenêtre de la caserne.
+func ouvrir_armee() -> void:
+	_ouvrir("voisins", {"page": "armee"})
+
+
 func ouvrir_poste(poste: Node) -> void:
 	_ouvrir("poste", poste)
 

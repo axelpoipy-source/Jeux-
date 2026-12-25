@@ -141,7 +141,7 @@ def figure(t, nom, r):
 
 
 BLASONS = [("garance", "soleil", "grain"), ("guede", "croissant", "lin"), ("vert", "chevron", "grain"), ("lin", "taureau", "bois"),
-           ("patine", "vague", "lin"), ("sable", "barres", "garance"), ("rouge", "etoile", "lin"), ("bois_clair", "arbre", "vert"),
+           ("patine", "vague", "lin"), ("sable", "barres", "garance"), ("nuit", "etoile", "lin"), ("bois_clair", "arbre", "vert"),
            ("guede", "losange", "grain"), ("gris", "lance", "nuit")]
 
 
