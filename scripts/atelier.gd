@@ -20,6 +20,8 @@ const PIECE := Vector2(80, 80)            # une pièce dessinée sur la peau (16
 var hud: Node
 var partie: Node
 var pieces: Array             # pièces posées sur la peau {id, pos (0..1 dans la peau), aspect, n (pile)} ; partagé avec le HUD
+var _case := CASE              # côtés des cases du stock et de celles des choix
+var _cote_choix := 30.0
 var _stock: Defile              # emplacement du stock (grille du sac à dos), qui défile quand il déborde
 var _zone: Control              # la peau : on y dépose
 var _piles: Control
@@ -31,7 +33,7 @@ var _choix_cle := ""          # choix montrés (pour ne relancer l'animation qu'
 var choix: Array = []         # [{recette, fois, exacte}] de Partie.choix_possibles(), dans l'ordre des cases
 const CHOIX_MAX := 4
 const COLONNES := 4
-const RANG := 22.0             # une case du stock (20) et son écart
+const CASE := 20.0             # une case du stock, à la souris (au doigt : hud.au_doigt)
 const PILE_MIN := 5            # à partir de ce nombre, un lot fabriqué se pose en une seule pile
 var _peau: TextureRect        # la peau de bête
 var _betes_calque: Control    # petites bêtes : sous les pièces (elles s'y cachent), sur la peau et l'herbe
@@ -62,7 +64,11 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	_stock = Defile.new()
 	_stock.name = "Stock"
 	_stock.position = Vector2(14, 22)
-	_stock.size = Vector2(COLONNES * RANG - 2 + 10, floorf((taille.y - 58) / RANG) * RANG - 2)
+	_case = hud.au_doigt(CASE)
+	_cote_choix = hud.au_doigt(30)
+	var bouton := Vector2(hud.au_doigt(30), hud.au_doigt(22))
+	var rang := _case + 2
+	_stock.size = Vector2(COLONNES * rang - 2 + 10, floorf((taille.y - 36 - bouton.y) / rang) * rang - 2)
 	_stock.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
 	add_child(_stock)
 
@@ -70,9 +76,10 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	_peau = TextureRect.new()
 	_peau.texture = Donnees.texture(decor.get("peau", "ui/atelier_peau_bete.png"))
 	_peau.size = _peau.texture.get_size()
-	var libre := Rect2(Vector2(112, 2), Vector2(taille.x - 112 - 4, taille.y - 2 - 36))
+	var gauche := _stock.position.x + _stock.size.x + 2
+	var libre := Rect2(Vector2(gauche, 2), Vector2(taille.x - gauche - 4, taille.y - 2 - bouton.y - 14))
 	_peau.position = (libre.get_center() - _peau.size / 2).floor()
-	_peau.position.x = maxf(_peau.position.x, 106)
+	_peau.position.x = maxf(_peau.position.x, gauche - 6)
 	_peau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_peau)
 	# l'ombre de la peau, et l'herbe, le sable ou la neige qui repasse sur son bord
@@ -115,12 +122,12 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	_retour_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_retour_texte)
 	_construire_apercu(Rect2(_peau.position + Vector2(0, 6), _peau.size - Vector2(24, 0)))
-	_lacher_betes(decor, Rect2(Vector2(108, 0), taille - Vector2(108, 0)), pays)
+	_lacher_betes(decor, Rect2(Vector2(gauche - 4, 0), taille - Vector2(gauche - 4, 0)), pays)
 
 	# actions sous la peau : combiner, tout reprendre, livre de recettes (la croix rouge, en haut à droite, ferme)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 4)
-	actions.position = Vector2(floor(centre.x - 48), taille.y - 32)
+	actions.position = Vector2(floor(centre.x - bouton.x * 1.5 - 3), taille.y - 10 - bouton.y)
 	add_child(actions)
 	_bouton_icone(actions, "ui/atelier/bouton_fabriquer.png", "Combiner", combiner).name = "Combiner"
 	_bouton_icone(actions, "ui/atelier/bouton_rendre.png", "Tout reprendre", vider)
@@ -159,8 +166,8 @@ func _construire_apercu(peau_r: Rect2) -> void:
 	_choix = VBoxContainer.new()
 	_choix.name = "Choix"
 	_choix.add_theme_constant_override("separation", 4)
-	_choix.position = Vector2(peau_r.end.x - 30 - 10, peau_r.position.y + 10)
-	_choix.size = Vector2(30, 30)
+	_choix.position = Vector2(peau_r.end.x - _cote_choix - 10, peau_r.position.y + 10)
+	_choix.size = Vector2.ONE * _cote_choix
 	add_child(_choix)
 
 
@@ -169,8 +176,8 @@ func _case_choix(i: int, c: Dictionary) -> Button:
 	var b := Button.new()
 	b.name = "Choix%d" % i
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(30, 30)
-	b.pivot_offset = Vector2(15, 15)
+	b.custom_minimum_size = Vector2.ONE * _cote_choix
+	b.pivot_offset = b.custom_minimum_size / 2
 	var case: StyleBox = _ecuelle("atelier_case_choix")
 	if case == null:
 		case = hud._style_case(c["exacte"])
@@ -184,7 +191,7 @@ func _case_choix(i: int, c: Dictionary) -> Button:
 		var ic := TextureRect.new()
 		ic.name = "Icone"
 		ic.texture = tex
-		ic.size = Vector2(30, 30)
+		ic.size = b.custom_minimum_size
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(ic)
@@ -192,7 +199,7 @@ func _case_choix(i: int, c: Dictionary) -> Button:
 		var q := Label.new()
 		q.name = "Inconnu"
 		q.text = "?"
-		q.size = Vector2(30, 30)
+		q.size = b.custom_minimum_size
 		q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		q.add_theme_font_size_override("font_size", 20)
@@ -209,8 +216,8 @@ func _case_choix(i: int, c: Dictionary) -> Button:
 		x.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
 		x.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
 		x.add_theme_constant_override("outline_size", 3)
-		x.size = Vector2(30, 12)
-		x.position = Vector2(-1, 19)
+		x.size = Vector2(_cote_choix, 12)
+		x.position = Vector2(-1, _cote_choix - 11)
 		x.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(x)
@@ -218,7 +225,7 @@ func _case_choix(i: int, c: Dictionary) -> Button:
 		var ou := TextureRect.new()
 		ou.name = "Lieu"
 		ou.texture = hud.icone_lieu_texture(r)
-		ou.position = Vector2(16, 16)
+		ou.position = Vector2.ONE * (_cote_choix - 14)
 		ou.size = Vector2(12, 12)
 		ou.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		ou.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -255,6 +262,21 @@ func _dresser(grille: GridContainer) -> void:
 		var tenue := Etat.est_en_main(b.get_meta("ressource"))
 		for st in ["normal", "hover", "pressed", "focus", "disabled"]:
 			b.add_theme_stylebox_override(st, vif if tenue or st in ["hover", "pressed"] else plat)
+
+
+## Au doigt, la chose grossit avec sa case.
+func _grossir(grille: GridContainer) -> void:
+	if _case <= CASE:
+		return
+	for b in grille.get_children():
+		for ic in b.get_children():
+			if ic is TextureRect:
+				var t: Vector2 = ic.texture.get_size() * _case / CASE
+				ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				ic.stretch_mode = TextureRect.STRETCH_SCALE
+				ic.set_anchors_preset(Control.PRESET_TOP_LEFT)
+				ic.size = t
+				ic.position = ((Vector2(_case, _case) - t) / 2).round()
 
 
 ## Nombre d'objets que donne une fois la recette (2 pour une recette qui en fait deux).
@@ -301,7 +323,7 @@ func _bouton_icone(parent: Control, chemin: String, nom: String, action: Callabl
 	var b := Button.new()
 	b.icon = Donnees.texture(chemin)
 	b.tooltip_text = nom
-	b.custom_minimum_size = Vector2(30, 22)
+	b.custom_minimum_size = Vector2(hud.au_doigt(30), hud.au_doigt(22))
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(action)
@@ -635,7 +657,8 @@ func maj() -> void:
 	for c in _piles.get_children():
 		c.queue_free()
 	# même grille que le sac à dos ; on y voit ce qui reste hors de la peau
-	var grille: GridContainer = hud.grille_inventaire(_stock, _toucher_stock, reste, COLONNES)
+	var grille: GridContainer = hud.grille_inventaire(_stock, _toucher_stock, reste, COLONNES, null, _case)
+	_grossir(grille)
 	_dresser(grille)
 	grille.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
 	for b in grille.get_children():
