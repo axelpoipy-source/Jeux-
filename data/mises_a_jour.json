@@ -16,6 +16,10 @@
         {
           "icone": "ui/voisins/caravane.png",
           "texte": "Une victoire rapporte vivres, métal, bêtes et savoir."
+        },
+        {
+          "icone": "ui/voisins/soldat.png",
+          "texte": "Les combats s'entendent : le cor, la charge, les boucliers, les épées et le cri de victoire."
         }
       ]
     },
