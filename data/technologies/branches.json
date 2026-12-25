@@ -271,12 +271,12 @@
     },
     {
       "id": "ages_intermediaires",
-      "nom": "Âges intermédiaires",
-      "court": "Médiév.",
+      "nom": "Moyen Âge",
+      "court": "Moyen Âge",
       "entree": "Imprimerie à caractères mobiles",
       "entree_id": "imprimerie",
       "celebration": {
-        "titre": "Les âges intermédiaires",
+        "titre": "La fin du Moyen Âge",
         "texte": "La presse grince et les feuilles s'empilent : le savoir ne tient plus dans un seul manuscrit.",
         "icone": "ui/ressources/livre.png",
         "tableau": {"image": "cinematique/pl_champs.png", "zone": [150, 128, 520, 124]},
@@ -309,6 +309,8 @@
           "bord": "ui/arbre_medieval/bord.png",
           "marge": 64
         },
+        "arbre_champ_note": "Fond uni posé au milieu de la tapisserie : les savoirs s'y lisent sans fleurs derrière (Axel, 24/12). bandes : largeur de tapisserie qui reste à gauche et à droite, puis en haut et en bas, en unités d'interface.",
+        "arbre_champ": {"image": "ui/arbre_medieval/champ.png", "marge": 32, "bandes": [62, 18]},
         "arbre_cadre": "ui/arbre_medieval/cadre.png",
         "atelier_case": "ui/medieval/atelier_ecuelle.png",
         "atelier_case_choix": "ui/medieval/atelier_ecuelle_choix.png",
@@ -332,8 +334,8 @@
           {
             "image": "ui/arbre_medieval/lapin.png",
             "coin": [
-              0.17,
-              1
+              0.01,
+              0.6
             ]
           },
           {

@@ -873,7 +873,7 @@ static func sources() -> Dictionary:
 		var entree := {"houe": 1}
 		if c["graines"][0] != c["recolte"] or c["graines"].size() > 1:
 			entree[c["graines"][mini(1, c["graines"].size() - 1)]] = 1
-		res[c["recolte"]] = {"objet": "culture_mure", "nom": "champ de " + str(c["nom"]).to_lower(), "action": "transformer",
+		res[c["recolte"]] = {"objet": "culture_mure", "nom": Donnees.phrase("champ de %s", str(c["nom"]).to_lower()), "action": "transformer",
 			"lieux": ["camp"], "entree": entree, "savoir": str(c.get("savoir", conf()["savoir"]))}
 	return res
 

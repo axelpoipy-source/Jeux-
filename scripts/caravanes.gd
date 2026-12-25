@@ -52,7 +52,7 @@ func etat() -> Dictionary:
 
 func _dire(cle: String, valeurs = null, par := "route") -> void:
 	var texte := mot(conf()["messages"], cle, par)
-	cite.prevenir(texte if valeurs == null else texte % valeurs)
+	cite.prevenir(texte if valeurs == null else Donnees.phrase(texte, valeurs))
 
 
 ## Le mot de ce moyen (« depart_mer »), ou celui de la route.

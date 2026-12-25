@@ -76,7 +76,7 @@ func _maitrisee(id: String) -> bool:
 
 
 func _dire(cle: String, valeurs) -> void:
-	cite.prevenir(str(conf()["messages"][cle]) % valeurs)
+	cite.prevenir(Donnees.phrase(str(conf()["messages"][cle]), valeurs))
 
 
 # ------------------------------------------------------------------ le temps

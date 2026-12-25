@@ -255,18 +255,20 @@ func _sur_evenement(id: String) -> void:
 ## qu'il est occupé (data/sons.json « gestes »).
 ## premier, intervalle : instants des coups d'un geste d'outil (sinon le son part tout de suite et suit
 ## data/sons.json).
-func geste(n: Node2D, anim: String, premier := -1.0, intervalle := 0.0) -> void:
+## outil : celui qu'il tient ; l'arc a son propre son (« par_outil »).
+func geste(n: Node2D, anim: String, premier := -1.0, intervalle := 0.0, outil := "") -> void:
 	var g: Dictionary = donnees.get("gestes", {}).get(anim, {})
 	if g.is_empty():
 		_gestes.erase(n.get_instance_id())
 		return
+	var son := str(g.get("par_outil", {}).get(outil, g["son"]))
 	if premier >= 0.0:
-		_gestes[n.get_instance_id()] = {"noeud": n, "son": str(g["son"]), "intervalle": intervalle, "attente": premier}
+		_gestes[n.get_instance_id()] = {"noeud": n, "son": son, "intervalle": intervalle, "attente": premier}
 		return
-	jouer(str(g["son"]), n.global_position)
+	jouer(son, n.global_position)
 	var iv := float(g.get("intervalle_s", 0.0))
 	if iv > 0.0:
-		_gestes[n.get_instance_id()] = {"noeud": n, "son": str(g["son"]), "intervalle": iv, "attente": iv}
+		_gestes[n.get_instance_id()] = {"noeud": n, "son": son, "intervalle": iv, "attente": iv}
 	else:
 		_gestes.erase(n.get_instance_id())
 
@@ -414,7 +416,7 @@ func _mesurer(en_jeu: bool) -> void:
 		_mesures[a["id"]] = clampf(v, 0.0, 1.0)
 
 
-## Ce qui se passe dans la cité, vu d'où l'on regarde : la crue, l'eau contre les murs.
+## Ce qui se passe dans la cité, vu d'où l'on regarde : la crue, l'eau contre les murs, la mêlée, une troupe en marche.
 func _scene(quoi: String, portee: float) -> float:
 	var cite = _carte().get("cite") if _carte() != null else null
 	if cite == null or not cite.existe() or not _carte().au_grand_air(_heros().global_position):
@@ -425,6 +427,10 @@ func _scene(quoi: String, portee: float) -> float:
 			return cite.perils.crue.grondement(ici, portee)
 		"remous":
 			return cite.perils.crue.remous(ici, portee)
+		"bataille":
+			return cite.diplomatie.troupe.rumeur(ici, portee)
+		"marche":
+			return maxf(cite.diplomatie.troupe.pas_de_troupe(ici, portee), cite.diplomatie.caravanes.convois.pas_de_troupe(ici, portee))
 	return 0.0
 
 
