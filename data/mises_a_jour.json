@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-25b",
+      "date": "25 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/voisins/soldat.png",
+          "texte": "La bataille se lit : deux lignes face à face, une couleur et un étendard par camp."
+        },
+        {
+          "icone": "ui/voisins/attaque.png",
+          "texte": "Équipe tes soldats : épées, lances, boucliers, casques et cuirasses sortent de l'entrepôt."
+        },
+        {
+          "icone": "ui/voisins/caravane.png",
+          "texte": "Une victoire rapporte vivres, métal, bêtes et savoir."
+        },
+        {
+          "icone": "ui/voisins/soldat.png",
+          "texte": "Les combats s'entendent : le cor, la charge, les boucliers, les épées et le cri de victoire."
+        }
+      ]
+    },
+    {
       "id": "2026-12-25a",
       "date": "25 décembre, nuit",
       "notes": [
