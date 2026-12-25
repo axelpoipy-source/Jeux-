@@ -515,6 +515,8 @@ func _au_loin(hud: Node, perils: Node, d: Node, rival: String) -> void:
 	hud.commandement.ouvrir()
 	var champ: Node = d.troupe.bataille
 	while champ.combat == null:
+		if film and not petite:
+			v["guerriers_max"] = 14                  # de quoi voir la place tomber en un court film
 		d.compter(PAS)
 		await process_frame
 	await _loin_s(d, 8)
@@ -611,10 +613,10 @@ func _film_loin(hud: Node, perils: Node, d: Node, x: Dictionary, petite: bool) -
 	cam._remplir(champ)
 	await _vivre(perils, 30, true)
 	cam._geste("charger")
-	for i in 60:
+	for i in 140:
 		var nous: Array = c.camp(0).filter(func(h): return not h["fuit"])
 		_vers = _lieu(nous) + ici.direction_to(Vector2(s["vx"], s["vy"])) * 30.0
-		_allure = 2 if i < 12 or i > 24 else 1
+		_allure = 1 if s["bat"]["murs"].is_empty() and i > 12 or int(c.b["tombes"][1]) > 2 else 3
 		await _vivre(perils, 15, true)
 		if s["issue"] != "":
 			break
