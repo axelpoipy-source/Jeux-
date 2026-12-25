@@ -105,6 +105,10 @@ func _carte() -> void:
 	# la grotte juste derrière la carte
 	var centre: Vector2 = c.get_global_transform_with_canvas() * (c.size / 2.0)
 	var au_monde: Vector2 = p.get_viewport().get_canvas_transform().affine_inverse() * centre
+	# le décor de ce monde peut avoir un arbre juste devant : il recevrait le clic à sa place
+	for o in p.monde.autour(au_monde, 280.0, true):
+		if is_instance_valid(o) and not o.is_queued_for_deletion() and o.toucher_en(au_monde) > 0:
+			p.monde.retirer_objet(o)
 	var grotte = p.monde.placer_objet("grotte", au_monde + Vector2(0, 20))
 	await _images()
 	verifier(p.monde.objet_sous(au_monde) == grotte, "une grotte est cachée derrière la carte")
