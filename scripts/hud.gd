@@ -2271,7 +2271,7 @@ func basculer(nom: String) -> void:
 	# mode créatif : le sac s'ouvre sur tout ce qui existe, les bâtiments en sont une partie
 	if Etat.creatif and nom == "sac":
 		nom = "creatif"
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "perils", "voisins", "port", "tri", "creatif"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "perils", "bataille", "voisins", "port", "tri", "creatif"]):
 		return
 	# la cité née, le bouton Bâtiments montre la ville d'en haut ; de là, il ouvre les grands bâtiments
 	if nom == "camp" and _panneau_nom != "camp" and not _vue_haute() and not _chez_soi() and partie.monde.get("cite") != null and partie.monde.cite.existe():
@@ -2494,6 +2494,8 @@ func _remplir(arg) -> void:
 			FenetreRegne.new(self).remplir(boite, _panneau_nom)
 		"perils":
 			FenetrePerils.new(self).remplir(boite)
+		"bataille":
+			FenetreBataille.new(self).remplir(boite, _panneau_arg)
 		"voisins":
 			FenetreVoisins.new(self).remplir(boite, _panneau_arg)
 		"port":

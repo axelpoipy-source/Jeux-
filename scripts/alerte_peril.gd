@@ -15,7 +15,7 @@ func configurer(h: CanvasLayer) -> void:
 	hud = h
 	visible = false
 	focus_mode = Control.FOCUS_NONE
-	pressed.connect(func(): hud.basculer("perils"))
+	pressed.connect(func(): hud.basculer("bataille" if _bataille() else "perils"))
 	_rangee = HBoxContainer.new()
 	_rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rangee.add_theme_constant_override("separation", 4)
@@ -50,9 +50,14 @@ func _perils() -> Node:
 	return hud.partie.monde.cite.perils
 
 
+## Une bataille où l'on peut donner des ordres tout de suite : une campagne, ou la cité quand on s'y bat.
+func _bataille() -> bool:
+	return _perils().cite.diplomatie.batailles().any(func(q): return q["cle"] == "campagne" or float(q["avant"]) <= 0.0)
+
+
 func _process(delta: float) -> void:
 	var p := _perils()
-	var montre: bool = p != null and not p.actif().is_empty() and hud._panneau == null and not hud._bandeau_lu()
+	var montre: bool = p != null and (not p.actif().is_empty() or not p.cite.diplomatie.batailles().is_empty()) and hud._panneau == null and not hud._bandeau_lu()
 	if montre != visible:
 		visible = montre
 		_attente = 0.0
@@ -64,9 +69,16 @@ func _process(delta: float) -> void:
 	if _attente > 0.0:
 		return
 	_attente = 0.5
-	_signe.texture = Donnees.texture(str(p.decl(p.actif()["id"])["icone"]))
-	_nom.text = p.nom()
-	_compte.text = p.compte()
+	if p.actif().is_empty():                 # notre armée, devant chez l'ennemi
+		var q: Dictionary = p.cite.diplomatie.batailles()[0]
+		var t: Dictionary = Bataille.conf()["textes"]
+		_signe.texture = Donnees.texture("ui/voisins/attaque.png")
+		_nom.text = str(t["titre"])
+		_compte.text = str(t["court_avant"]) % ceili(q["avant"]) if float(q["avant"]) > 0.0 else str(t["court"])
+	else:
+		_signe.texture = Donnees.texture(str(p.decl(p.actif()["id"])["icone"]))
+		_nom.text = p.nom()
+		_compte.text = p.compte()
 	_rangee.reset_size()
 	size = _rangee.size + Vector2(10, 6)
 	custom_minimum_size = size

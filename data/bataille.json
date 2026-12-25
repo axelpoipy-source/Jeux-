@@ -1,10 +1,11 @@
 {
   "note": "La bataille et la gestion de l'armée (Axel, 25/12 : « je veux que ce soit plus stratégique et qu'il y ait de la gestion de l'armée », « un système bien plus complexe et stratégique »). Une armée se range en trois places de front (aile du haut, centre, aile du bas) et un arrière ; chaque corps de troupe s'y place et reçoit un ordre. Logique : scripts/bataille.gd ; fenêtre : scripts/fenetre_bataille.gd ; ce qu'on en voit devant la cité : scripts/troupe.gd. Durées en secondes de jeu.",
   "types": {
-    "_doc": "Ce que vaut chaque sorte de troupe contre les autres (contre). Les lances tiennent les épées à distance, les épées taillent les archers, les flèches éclaircissent les rangs de lances. tir : part de force d'une volée, par seconde ; fleches_s : le temps que dure un carquois ; vite : pour courir ou contourner.",
-    "lance": {"nom": "Lanciers", "icone": "ui/bataille/lance.png", "aide": "Solides de face, surtout contre les épées", "contre": {"epee": 1.3, "arc": 1.0, "peuple": 1.0}, "vite": 1.0},
+    "_doc": "Ce que vaut chaque sorte de troupe contre les autres (contre). Les lances tiennent les épées à distance, les épées taillent les archers, les flèches éclaircissent les rangs de lances. hampe : la charge s'y brise. tir : part de force d'une volée, par seconde ; fleches_s : le temps que dure un carquois ; vite : pour courir ou contourner.",
+    "lance": {"nom": "Lanciers", "icone": "ui/bataille/lance.png", "icone_eux": "ui/bataille/lance_eux.png", "aide": "Solides de face, surtout contre les épées", "contre": {"epee": 1.3, "arc": 1.0, "peuple": 1.0}, "hampe": true, "vite": 1.0},
     "epee": {"nom": "Épées et haches", "icone": "ui/bataille/epee.png", "aide": "Rapides : elles contournent et taillent les archers", "contre": {"lance": 0.85, "arc": 1.6, "peuple": 1.25}, "vite": 1.5},
     "arc": {"nom": "Archers", "icone": "ui/bataille/arc.png", "aide": "À placer derrière : ils craignent le corps à corps", "contre": {}, "melee": 0.4, "tir": 0.85, "fleches_s": 60, "vite": 1.2},
+    "allie": {"nom": "Alliés", "icone": "ui/bataille/allie.png", "aide": "Leurs lances sont avec toi", "contre": {"epee": 1.3}, "hampe": true, "vite": 1.0},
     "peuple": {"nom": "Peuple levé", "icone": "ui/bataille/peuple.png", "aide": "Vite effrayé : garde-le en réserve", "contre": {}, "vite": 1.0, "moral": -18}
   },
   "types_des_armes": {"epieu": "lance", "lance": "lance", "lance_bronze": "lance", "lance_fer": "lance", "arc": "arc", "hache_bronze": "epee", "epee_bronze": "epee", "hache_fer": "epee", "epee_fer": "epee", "": "peuple"},
@@ -17,6 +18,11 @@
     {"id": "charger", "nom": "Charger", "icone": "ui/bataille/charger.png", "aide": "Un choc terrible au début, mais on se découvre", "attaque": 1.12, "defense": 0.85},
     {"id": "contourner", "nom": "Contourner", "icone": "ui/bataille/contourner.png", "aide": "Depuis une aile : frapper dans le dos. L'aile reste vide", "attaque": 1.0, "defense": 0.9},
     {"id": "replier", "nom": "Se replier", "icone": "ui/bataille/replier.png", "aide": "En arrière, pour reprendre courage", "attaque": 0.0, "defense": 1.0}
+  ],
+  "ordres_tous": [
+    {"id": "tenir", "nom": "Tous tiennent", "icone": "ui/bataille/tenir.png", "aide": "Toute la ligne serre les rangs"},
+    {"id": "charger", "nom": "Tous chargent", "icone": "ui/bataille/charger.png", "aide": "Toute la ligne se jette sur l'ennemi"},
+    {"id": "retraite", "nom": "Battre en retraite", "icone": "ui/bataille/replier.png", "aide": "La bataille est perdue, mais l'armée est sauve", "campagne": true}
   ],
   "formations": [
     {"id": "ligne", "nom": "Ligne", "icone": "ui/bataille/f_ligne.png", "aide": "Équilibrée, sans défaut", "attaque": 1.0, "defense": 1.0, "fleches": 1.0, "flanc": 1.0},
@@ -57,8 +63,8 @@
     }
   },
   "armee": {
-    "note": "Tenir une armée. moral : de 0 à 100, il revient vers « repos » de retour_jour par jour ; victoire, defaite : ce qu'il y gagne ou y perd ; faim_jour : par jour, greniers vides ; nus : ce que perd le repos si personne n'est armé. rations : ce que mange un soldat en plus d'un habitant. metier : l'expérience, de 0 à max ; une bataille en donne, les exercices aussi (jusqu'à exercices_max, en mangeant davantage). blesses : part de ceux qui tombent et guérissent, si l'on garde le terrain ou non ; guerison_jours. festin : rations par soldat, moral gagné, attente.",
-    "moral": 60, "repos": 62, "retour_jour": 6.0, "victoire": 16, "defaite": -22, "faim_jour": 30, "nus": 20,
+    "note": "Tenir une armée. moral : de 0 à 100, il revient vers « repos » de retour_jour par jour ; victoire, defaite : ce qu'il y gagne ou y perd (retraite : si l'on a renoncé à temps) ; faim_jour : par jour, greniers vides ; nus : ce que perd le repos si personne n'est armé. rations : ce que mange un soldat en plus d'un habitant. metier : l'expérience, de 0 à max ; une bataille en donne, les exercices aussi (jusqu'à exercices_max, en mangeant davantage). blesses : part de ceux qui tombent et guérissent, si l'on garde le terrain ou non ; guerison_jours. festin : rations par soldat, moral gagné, attente.",
+    "moral": 60, "repos": 62, "retour_jour": 6.0, "victoire": 16, "defaite": -22, "retraite": -10, "faim_jour": 30, "nus": 20,
     "rations": 0.5,
     "metier_max": 3.0, "bataille": 0.5, "exercices_jour": 0.35, "exercices_max": 1.5, "exercices_rations": 0.5,
     "blesses": [0.55, 0.25], "guerison_jours": 1.5,
@@ -66,17 +72,17 @@
     "moraux": [{"min": 0, "nom": "Prêts à fuir"}, {"min": 30, "nom": "Inquiets"}, {"min": 50, "nom": "Confiants"}, {"min": 75, "nom": "Ardents"}],
     "metiers": [{"min": 0.0, "nom": "Recrues"}, {"min": 0.7, "nom": "Exercés"}, {"min": 1.5, "nom": "Aguerris"}, {"min": 2.3, "nom": "Vétérans"}]
   },
-  "campagne": {"note": "Arrivée chez l'ennemi, l'armée se range pendant prepare_s : le temps de donner ses ordres.", "prepare_s": 45},
+  "campagne": {"note": "Arrivée chez l'ennemi, l'armée se range pendant prepare_s : le temps de donner ses ordres. nettete : à quel point le rapport des forces décide, dans l'estimation donnée avant de partir.", "prepare_s": 45, "nettete": 6},
   "tableau": {"image": "cinematique/pl_cite.png", "coin": [470, 230]},
   "textes": {
-    "titre": "Bataille", "contre": "Bataille contre %s", "preparer": "Ils arrivent dans %d s : place tes troupes", "prepare_campagne": "La bataille commence dans %d s : place tes troupes",
-    "commencer": "Attaquer", "en_cours": "Bataille : %d s", "gagnee": "Ils s'enfuient !", "perdue": "Tes troupes s'enfuient",
+    "titre": "Bataille", "court_avant": "Dans %d s : place tes troupes", "court": "On se bat : donne tes ordres", "contre": "Bataille contre %s", "preparer": "Ils arrivent dans %d s : place tes troupes", "prepare_campagne": "La bataille commence dans %d s : place tes troupes",
+    "commencer": "Attaquer", "en_cours": "Bataille : %d s", "gagnee": "Ils s'enfuient !", "perdue": "Tes troupes s'enfuient", "retraite": "Tes troupes se retirent en bon ordre",
     "toucher": "Touche une troupe, puis une place ou un ordre", "choisi": "%s : %d hommes", "arriere": "Réserve", "voir": "Voir la bataille", "plus_tard": "Fermer",
     "ouvrir": "Diriger la bataille", "arrives": "Tes soldats sont devant %s : à toi de diriger la bataille !",
     "aile_eau": "L'eau protège cette aile", "mur_nous": "Ta palissade te protège", "mur_eux": "Leur palissade les protège", "pluie": "La pluie détend les arcs",
     "sans_boucliers": "Il faut un bouclier pour un homme sur deux", "detour_centre": "On ne contourne que depuis une aile", "detour_eau": "L'eau empêche de passer par là", "fuite": "Cette troupe s'est enfuie",
     "ev_nous_fuit": "%s : ils lâchent pied !", "ev_eux_fuit": "Ennemi en fuite : %s", "ev_nous_dos": "Vous les prenez à revers !", "ev_eux_dos": "Ils vous prennent à revers !", "ev_fleches": "Tes archers n'ont plus de flèches",
-    "moral": "Moral", "metier": "Expérience", "blesses": "%d blessés", "mange": "%s rations par jour", "festin": "Festin", "aide_festin": "%d rations : le moral remonte", "exercices": "Exercices", "aide_exercices": "Ils apprennent leur métier, et mangent davantage",
+    "moral": "Moral", "metier": "Expérience", "blesses": "%d blessés", "par_jour": "%d par jour", "festin": "Festin", "aide_festin": "%d rations : le moral remonte", "exercices": "Exercices", "aide_exercices": "Ils apprennent leur métier, et mangent davantage",
     "gueris": "%d soldats sont guéris et reprennent les armes."
   }
 }

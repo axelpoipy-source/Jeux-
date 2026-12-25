@@ -77,8 +77,8 @@ static func ranger(camp: Dictionary, gens: Dictionary, moral: float) -> void:
 			var x := {"id": id, "type": t, "n": float(hommes), "n0": hommes, "f": float(gens[t]["f"]) / n, "b": float(gens[t]["b"]) / n,
 				"moral": clampf(moral + float(type(t).get("moral", 0.0)), 5.0, 100.0), "ou": ARRIERE if t in ["arc", "peuple"] else -1, "ordre": "tenir",
 				"marche": 0.0, "tour": 0.0, "choc": 0.0, "fleches": float(type(t).get("fleches_s", 0.0)), "fuit": false, "mien": false}
-			if avant.has(id) and int(avant[id]["ou"]) >= 0:
-				for cle in ["ou", "ordre", "mien"]:
+			if avant.has(id) and avant[id]["mien"]:
+				for cle in ["ou", "ordre", "choc", "mien"]:
 					x[cle] = avant[id][cle]
 			res.append(x)
 	# ceux qui n'ont pas de place : le centre, puis les ailes, là où il y a le moins de monde
@@ -156,12 +156,31 @@ static func commander(b: Dictionary, x: Dictionary, id: String) -> bool:
 	if b["issue"] != "" or refus(b, x, id) != "":
 		return false
 	x["mien"] = true
+	if id == "charger" and x["ordre"] == "charger":
+		return true
 	if id == "replier":
 		return placer(b, x, ARRIERE)
 	x["ordre"] = id
 	x["tour"] = 0.0
 	x["choc"] = float(conf()["combat"]["choc_s"]) if id == "charger" else 0.0
 	return true
+
+
+## Un ordre à toute la ligne ; « retraite », loin de chez nous seulement : perdue, mais sans déroute.
+static func commander_tous(b: Dictionary, id: String, retraite: bool) -> bool:
+	if b["issue"] != "":
+		return false
+	if id == "retraite":
+		if not retraite or float(b["t"]) <= 0.0:
+			return false
+		b["issue"] = "perdu"
+		b["retraite"] = true
+		return true
+	var fait := false
+	for x in debout(b["camps"][0]):
+		if int(x["ou"]) != ARRIERE and not en_detour(x) and id in ["tenir", "charger"]:
+			fait = commander(b, x, id) or fait
+	return fait
 
 
 static func placer(b: Dictionary, x: Dictionary, ou: int) -> bool:
@@ -192,10 +211,9 @@ static func peut_former(camp: Dictionary, id: String) -> bool:
 
 
 # ------------------------------------------------------------------ le combat
-static func avancer(b: Dictionary, s: float) -> void:
-	b["reste"] = float(b.get("reste", 0.0)) + s
-	while float(b["reste"]) >= 1.0 and b["issue"] == "":
-		b["reste"] = float(b["reste"]) - 1.0
+## Joue la bataille jusqu'à sa t-ième seconde (INF : jusqu'au bout).
+static func jouer(b: Dictionary, t := INF) -> void:
+	while b["issue"] == "" and float(b["t"]) + 1.0 <= t:
 		_seconde(b)
 
 
@@ -307,6 +325,7 @@ static func _seconde(b: Dictionary) -> void:
 		for x in debout(b["camps"][camp]):
 			if float(x["moral"]) <= float(c["rompt"]) or float(x["n"]) < float(x["n0"]) * float(c["reste"]) or float(x["n"]) < 0.6:
 				x["fuit"] = true
+				x["fuit_t"] = b["t"]
 				_dire(b, "nous_fuit" if camp == 0 else "eux_fuit", x)
 				for y in debout(b["camps"][camp]):
 					y["moral"] = float(y["moral"]) - float(c["moral_fuite"]) * (1.0 + float(x["n0"]) / maxf(1.0, _somme(b["camps"][camp]["corps"])))
@@ -349,7 +368,7 @@ static func _frapper(b: Dictionary, camp: int, x: Dictionary, q: Dictionary, cou
 			d *= float(fe["defense"]) if q["par"] == "face" else 1.0
 			d *= 1.0 / float(t["contre"].get(y["type"], 1.0))
 			if float(x["choc"]) > 0.0:                    # le choc, qui se brise sur des lances qui tiennent
-				d /= float(c["brise"]) if q["par"] == "face" and y["type"] == "lance" and y["ordre"] == "tenir" else float(c["choc"])
+				d /= float(c["brise"]) if q["par"] == "face" and type(y["type"]).get("hampe", false) and y["ordre"] == "tenir" else float(c["choc"])
 			if int(b["mur"]) == 1 - camp:
 				d *= float(Donnees.diplomatie["armee"]["palissade"])
 			if lieu.has("haut") and camp == int(b.get("monte", 1)):
@@ -398,6 +417,12 @@ static func _dire(b: Dictionary, cle: String, x: Dictionary) -> void:
 		b["dits"].pop_front()
 
 
+## Ce qu'il reste d'un camp encore debout, de 0 à 1.
+static func reste(camp: Dictionary) -> float:
+	var avant: float = camp["corps"].reduce(func(s, x): return s + float(x["n0"]) * float(x["f"]), 0.0)
+	return debout(camp).reduce(func(s, x): return s + float(x["n"]) * float(x["f"]), 0.0) / maxf(0.1, avant)
+
+
 ## Combien d'hommes de ces sortes sont tombés dans ce camp.
 static func tombes(camp: Dictionary, types := ["lance", "epee", "arc"]) -> int:
-	return roundi(camp["corps"].reduce(func(s, x): return s + (float(x["n0"]) - float(x["n"]) if x["type"] in types and not x.get("allie", false) else 0.0), 0.0))
+	return roundi(camp["corps"].reduce(func(s, x): return s + (float(x["n0"]) - float(x["n"]) if x["type"] in types else 0.0), 0.0))

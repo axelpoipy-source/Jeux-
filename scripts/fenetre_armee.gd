@@ -49,6 +49,7 @@ func _tous(boite: Control, arg: Dictionary) -> void:
 			pourquoi = str(v["sans_caserne"])
 		hud._ligne(boite, pourquoi, "ciel_3", LARGEUR).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	else:
+		_tenir(boite)
 		var defile := Defile.new()
 		defile.name = "Unites"
 		var liste := VBoxContainer.new()
@@ -59,7 +60,7 @@ func _tous(boite: Control, arg: Dictionary) -> void:
 			_unite(liste, {"k": 0, "n": Armee.hommes(unites)}, unites)
 		for u in unites:
 			_unite(liste, u, [u])
-		var haut: float = hud._taille_ecran().y - 150.0
+		var haut: float = hud._taille_ecran().y - 184.0
 		defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(liste.get_child_count() * (HAUT + 3.0), haut))
 		defile.suivre(int(arg.get("y", 0)), func(y): arg["y"] = y)
 	var pied := HBoxContainer.new()
@@ -73,6 +74,60 @@ func _tous(boite: Control, arg: Dictionary) -> void:
 				Sons.interface("ouvrir"))
 		b.name = "Mieux"
 		b.tooltip_text = str(t["aide_mieux"])
+
+
+## Tenir une armée (data/bataille.json, « armee ») : son moral, son expérience, ce qu'elle mange, ses blessés, et
+## les deux gestes qui y changent quelque chose.
+func _tenir(boite: Control) -> void:
+	var m: Dictionary = Bataille.conf()["textes"]
+	var l := _rangee(boite)
+	l.name = "Tenir"
+	l.add_theme_constant_override("separation", 4)
+	for x in [["moral", armee.moral() / 100.0, Armee.rang("moraux", armee.moral())],
+			["metier", armee.metier() / float(Armee.tenue()["metier_max"]), Armee.rang("metiers", armee.metier())]]:
+		_image(l, "ui/bataille/%s.png" % x[0], 24.0, str(m[x[0]]))
+		var col := VBoxContainer.new()
+		col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		col.add_theme_constant_override("separation", 0)
+		l.add_child(col)
+		_petit(_mot(col, str(x[2]))).custom_minimum_size.x = 50
+		col.add_child(Niveau.new(float(x[1])))
+	var vit := VBoxContainer.new()
+	vit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	vit.add_theme_constant_override("separation", 0)
+	l.add_child(vit)
+	for x in [["ui/vivres.png", str(m["par_jour"]) % ceili(armee.rations())], ["ui/bataille/blesses_petit.png", str(m["blesses"]) % armee.blesses() if armee.blesses() > 0 else ""]]:
+		if x[1] != "":
+			var r := HBoxContainer.new()
+			r.add_theme_constant_override("separation", 2)
+			vit.add_child(r)
+			_image(r, x[0], 12.0)
+			_petit(_mot(r, x[1], "sable_3"))
+	_soin(l, "exercices", armee.en_exercice(), "", str(m["aide_exercices"]))
+	_soin(l, "festin", false, armee.refus_du_festin(), str(m["aide_festin"]) % armee.cout_du_festin())
+
+
+func _soin(l: Control, id: String, la: bool, non: String, aide: String) -> void:
+	var b := Button.new()
+	b.name = id.capitalize()
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(36, 32)
+	b.tooltip_text = str(Bataille.conf()["textes"][id]) + ". " + aide
+	for e in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(e, _plaque(la or e == "hover"))
+	l.add_child(b)
+	var im := _image(b, "ui/bataille/%s.png" % id, 24.0)
+	im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	im.position = Vector2(6, 4)
+	im.size = Vector2(24, 24)
+	im.modulate.a = 1.0 if non == "" else 0.45
+	b.pressed.connect(func():
+		if non != "":
+			hud._dire_phrase(str(Donnees.diplomatie["refus"][non]))
+		elif armee.gerer(id):
+			Sons.interface("ouvrir")
+			hud._dire_phrase(b.tooltip_text))
 
 
 ## Une unité (ou toute l'armée, k = 0) : on la voit, on lit sa force, et ses quatre places se touchent.
@@ -283,6 +338,20 @@ class Puissance extends Control:
 			draw_rect(Rect2(i * PAS, 1, PAS - 1.5, 3), Donnees.couleur("nuit_1"))
 			if plein > 0.0:
 				draw_rect(Rect2(i * PAS + 0.5, 1.5, (PAS - 2.5) * plein, 2), Donnees.couleur("bronze_5"))
+
+
+## Une jauge pleine de 0 à 1 : verte, dorée, puis rouge.
+class Niveau extends Control:
+	var _u := 0.0
+
+	func _init(u: float) -> void:
+		_u = clampf(u, 0.0, 1.0)
+		custom_minimum_size = Vector2(46, 5)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		draw_rect(Rect2(0, 1, 46, 4), Donnees.couleur("nuit_1"))
+		draw_rect(Rect2(0.5, 1.5, 45.0 * _u, 3), Donnees.couleur("vegetation_4" if _u > 0.5 else "bronze_5" if _u > 0.28 else "fruit_2"))
 
 
 # ------------------------------------------------------------------ les soldats, tels qu'on les verra se battre

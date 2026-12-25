@@ -138,7 +138,7 @@ func compter(dj: float) -> void:
 	var m := metiers()
 	var pop := float(c["population"])
 	var recolte := rations_par_jour(m)
-	c["vivres"] = clampf(float(c["vivres"]) + (recolte - pop * regne.effet("rations") * perils.effet("rations")) * dj, 0.0, vivres_max())
+	c["vivres"] = clampf(float(c["vivres"]) + (recolte - pop * regne.effet("rations") * perils.effet("rations") - diplomatie.armee.rations()) * dj, 0.0, vivres_max())
 	_produire(m, dj)
 	if Etat.creatif:                      # rien ne manque jamais : les chantiers n'attendent que les bras
 		c["vivres"] = vivres_max()

@@ -66,10 +66,6 @@ func casernes() -> Array:
 	return diplo.partie.camp.batiments().filter(func(o): return o.def["camp"].get("cite_postes", {}).has("soldat"))
 
 
-func _combien(n: int) -> int:
-	return clampi(ceili(n / float(conf()["un_sur"])), mini(n, 2), int(conf()["max"]))
-
-
 ## Ce qu'un des nôtres montre de son équipement (scripts/armee.gd).
 static func habits(h: Dictionary) -> Dictionary:
 	return {"outil": h["arme"], "bouclier": h["bouclier"] != "", "casque": h["tete"], "cuirasse": h["corps"]}
@@ -87,10 +83,14 @@ func _gardes(res: Dictionary) -> void:
 				"blason": 0, "geste": "", "vers": Vector2.DOWN}.merged(habits(tenues.pop_front()))
 
 
-## Deux lignes face à face au bord de la cité, de profil : elles se font front, le premier rang se bat, celui
-## de derrière prend la place de qui tombe, et les vaincus s'enfuient ensemble.
+## Deux armées face à face au bord de la cité, de profil, telles que scripts/bataille.gd les range : trois places
+## l'une au-dessus de l'autre, l'arrière derrière elles. Le premier rang se bat, celui de derrière prend la place
+## de qui tombe ; une troupe qui contourne passe par le bord du champ, une troupe brisée s'enfuit ensemble.
 func _combat(res: Dictionary, a: Dictionary) -> void:
+	if not a.has("bat"):
+		return
 	var c := Melee.conf()
+	var b: Dictionary = a["bat"]
 	var d := Vector2(float(a["dx"]), float(a["dy"]))
 	var axe := Vector2(1.0 if d.x >= 0.0 else -1.0, 0.0)          # de nous vers eux
 	champ(a)
@@ -98,73 +98,156 @@ func _combat(res: Dictionary, a: Dictionary) -> void:
 	var p: Dictionary = diplo.cite.perils.decl("attaque")
 	var loin := float(a["l"])
 	var approche: bool = phase == "arrive" and float(p["annonce_s"]) - float(a["t"]) > loin / float(conf()["vitesse_u_s"]) + 5.0
+	var en_route: bool = approche and a.get("pts", []).size() > 2      # encore sur la route : scripts/convois.gd les montre
 	var issue := str(a["issue"])
-	var perdu := issue == "perdu"
 	var fin := float(a["t"]) - float(a.get("fin", 0.0)) if phase == "fuite" else 0.0
-	# pendant le combat, chaque camp perd un peu de monde ; le plus faible davantage, et sa ligne recule
-	var u := clampf((float(a["t"]) - float(p["annonce_s"])) / float(p["combat_s"]), 0.0, 1.0)
-	var r: float = diplo.rapport_de_defense(a)
-	var milieu := _champ + axe * clampf(r - 1.0, -1.0, 1.0) * float(c["pousse_u"]) * u
-	var recul := float(c["lignes_u"] if phase == "arrive" else c["garde_u"])
-
-	var nous := []
-	var archers := []
-	if issue != "paye":
-		nous = _les_notres(a)
-		archers = nous.filter(func(x): return Armee.piece(x["outil"]).get("deux_mains", false))
-		if archers.size() < nous.size():           # les archers tirent de derrière la ligne
-			nous = nous.filter(func(x): return not x in archers)
-		else:
-			archers = []
-	var eux := _combien(int(a["n"]))
-	var files := clampi(mini(eux, nous.size()) if not nous.is_empty() else eux, 1, int(c["files_max"]))
-	var places_eux := Melee.rangs(hash([int(a["k"]), 1]), eux, files, roundi(eux * u * clampf(0.35 * r, 0.1, 0.6)) if issue != "paye" else 0)
-	var places_nous := Melee.rangs(hash([int(a["k"]), 0]), nous.size(), files, roundi(nous.size() * u * clampf(0.3 / maxf(0.3, r), 0.08, 0.6)))
-	var front := [{}, {}]                          # file -> celui du premier rang
-
-	var blason := int(diplo.voisin(a["v"]).get("blason", 1))
-	if not (approche and a.get("pts", []).size() > 2):      # encore sur la route : scripts/convois.gd les montre
-		for i in places_eux:
-			var place := milieu + axe * recul + _place(places_eux[i], files, axe)
-			var x := {"p": place, "de": place + d * loin, "blason": blason, "outil": str(conf()["outil_voisin"]), "geste": "", "vers": -axe,
-				"couleur": _couleur(blason), "vite": 1.0 if phase == "arrive" else float(c["pas"])}
-			if approche:
+	var fronts := [{}, {}]                          # « place:file » -> celui du premier rang
+	for camp in 2:
+		if camp == 1 and en_route or camp == 0 and issue == "paye":
+			continue
+		var battu: bool = issue == ("perdu" if camp == 0 else "gagne") or issue == "paye"
+		for x in _rangs(a, b, camp, axe, fronts[camp], phase == "arrive"):
+			var place: Vector2 = x["p"]
+			x["de"] = place + d * (loin if camp == 1 else -90.0)
+			if phase == "arrive" and camp == 1:
+				x["vite"] = 1.0
+			if approche and camp == 1:
 				x["p"] = x["de"]
-			elif phase == "fuite" and perdu and fin < float(c["joie_s"]) + 3.0:
-				x["joie"] = fin > float(c["joie_s"])
+			elif battu:
+				x["p"] = place + d * (loin if camp == 1 else -90.0)
+				x["vite"] = 1.0 if issue == "paye" else float(c["course"])
+				x["geste"] = ""
 			elif phase == "fuite":
-				x["p"] = place + d * loin
-				x["vite"] = 1.0 if perdu or issue == "paye" else float(c["course"])
+				x["geste"] = ""
+				x["joie"] = fin > float(c["joie_s"]) and (camp == 0 or fin < float(c["joie_s"]) + 3.0)
+				if camp == 1 and not x["joie"] and fin > 1.0 + float(c["joie_s"]):
+					x["p"] = place + d * loin
 			if diplo.cite.carte.eau_a(x["p"]) == 0:
-				res["eux:%d:%d" % [int(a["k"]), i]] = x
-				if places_eux[i][1] == 0:
-					front[1][places_eux[i][0]] = x
-	for i in places_nous:
-		var x: Dictionary = nous[i]
-		x["p"] = milieu - axe * recul + _place(places_nous[i], files, -axe)
-		if places_nous[i][1] == 0:
-			front[0][places_nous[i][0]] = x
-	for i in archers.size():
-		archers[i]["p"] = milieu - axe * float(conf()["archers_u"]) + Vector2(0, (i - (archers.size() - 1) / 2.0) * float(c["file_u"]))
-		archers[i]["geste"] = "lancer" if phase == "combat" else ""
-	for x in places_nous.keys().map(func(i): return nous[i]) + archers:
-		x["de"] = x["p"] - d * 90.0
-		x["vers"] = axe
-		x["couleur"] = _couleur(0)
-		x["vite"] = float(c["pas"])
-		if perdu:
-			x["p"] = x["de"]
-			x["vite"] = float(c["course"])
-		elif phase == "fuite":
-			x["joie"] = fin > float(c["joie_s"])
-		if diplo.cite.carte.eau_a(x["p"]) == 0:
-			res["nous:%d:%s" % [int(a["k"]), x["cle"]]] = x
+				res["%s:%d:%s" % ["nous" if camp == 0 else "eux", int(a["k"]), x["cle"]]] = x
 	if phase == "combat":
-		for f in front[0]:
-			if front[1].has(f):
+		for f in fronts[0]:
+			if fronts[1].has(f):
 				for camp in 2:
-					front[camp][f]["geste"] = "lancer"
-					front[camp][f]["duel"] = {"graine": absi(hash([int(a["k"]), "duel", f])), "cote": camp}
+					fronts[camp][f]["geste"] = "lancer"
+					fronts[camp][f]["duel"] = {"graine": absi(hash([int(a["k"]), "duel", f])), "cote": camp}
+
+
+## Les soldats montrés d'un camp, chacun à sa place : {"p", "vers", "geste", "outil", …, "cle"}. « devant » reçoit
+## ceux du premier rang.
+func _rangs(a: Dictionary, b: Dictionary, camp: int, axe: Vector2, devant: Dictionary, avant_le_choc: bool) -> Array:
+	var c := Melee.conf()
+	var moi: Dictionary = b["camps"][camp]
+	var eux: Dictionary = b["camps"][1 - camp]
+	var vers := axe if camp == 0 else -axe           # vers l'ennemi
+	var haut := float(c["file_u"])
+	var files := int(c["files_place"])
+	var blason := int(diplo.voisin(a["v"]).get("blason", 1)) if camp == 1 else 0
+	var total: float = moi["corps"].reduce(func(s, x): return s + float(x["n0"]), 0.0)
+	var montres := clampi(ceili(total / float(conf()["un_sur"])), mini(int(total), 3), int(c["montres"]))
+	var res := []
+	var gens := {}                                   # place -> [[corps, numéro]]
+	for x in moi["corps"]:
+		var n := clampi(roundi(montres * float(x["n0"]) / maxf(1.0, total)), 1, int(x["n0"]))
+		var reste := ceili(n * float(x["n"]) / float(x["n0"]) - 0.35)
+		if x["fuit"] and float(b["t"]) - float(x.get("fuit_t", 0.0)) > float(c["fuite_s"]):
+			reste = 0
+		var tenues := _tenues_de(str(x["type"]), camp, n, blason)
+		for i in n:
+			var s: Dictionary = tenues[i]
+			s.merge({"cle": "%s:%d" % [x["id"], i], "geste": "", "vers": vers, "vite": float(c["pas"]), "couleur": _couleur(blason), "corps": x, "i": i, "la": i >= n - reste})
+			if Bataille.en_detour(x) and float(b["t"]) > 0.0 or x["fuit"]:
+				if s["la"]:
+					_a_part(s, x, b, camp, axe, i)
+					res.append(s)
+			else:
+				gens.get_or_add(int(x["ou"]), []).append(s)
+	for ou in gens:
+		var liste: Array = gens[ou]
+		if ou == Bataille.ARRIERE:
+			liste = liste.filter(func(s): return s["la"])
+			var tirent := {}
+			for i in liste.size():
+				var s: Dictionary = liste[i]
+				var x: Dictionary = s["corps"]
+				if not tirent.has(x["id"]):
+					tirent[x["id"]] = Bataille.cible(b, camp, x)["par"] if float(b["t"]) > 0.0 else ""
+				var par_rang := files * 3
+				var rang := i / par_rang
+				var dans := mini(par_rang, liste.size() - rang * par_rang)
+				s["p"] = _champ - vers * (float(conf()["archers_u"]) + rang * float(c["rang_u"])) + Vector2(0, (i % par_rang - (dans - 1) / 2.0) * haut)
+				s["geste"] = "lancer" if tirent[x["id"]] != "" else ""
+				res.append(s)
+			continue
+		var milieu := _champ + Vector2(0, (int(ou) - 1) * files * haut)
+		if not avant_le_choc:                        # le plus décidé fait reculer l'autre
+			milieu += axe * clampf((_ardeur(b["camps"][0], ou) - _ardeur(b["camps"][1], ou)) / 60.0, -1.0, 1.0) * float(c["pousse_u"])
+		var seuls: bool = Bataille.en_place(eux, ou).is_empty()
+		var tombes := liste.filter(func(s): return not s["la"]).size()
+		var places := Melee.rangs(hash([int(a["k"]), camp, ou]), liste.size(), files, tombes)
+		for i in places:
+			var s: Dictionary = liste[i]
+			var q: Array = places[i]
+			s["p"] = milieu - vers * float(c["lignes_u"] if avant_le_choc else c["garde_u"]) + _place(q, files, -vers)
+			if q[1] == 0:
+				devant["%d:%d" % [ou, q[0]]] = s
+				if not avant_le_choc and seuls:
+					var par: String = Bataille.cible(b, camp, s["corps"])["par"]
+					if par in ["flanc", "face", "passage"]:           # l'aile est libre : on se rabat sur le voisin
+						var la := 1 if ou != 1 else (0 if not Bataille.en_place(eux, 0).is_empty() else 2)
+						s["p"] += vers * (float(c["garde_u"]) * 2.0 + 6.0) + Vector2(0, signf(la - ou) * haut * 0.8)
+						s["vers"] = Vector2(vers.x * 0.4, signf(la - ou)).normalized()
+						s["geste"] = "lancer"
+			res.append(s)
+	return res
+
+
+## Une troupe hors des rangs : elle fait le tour par le bord du champ, ou elle s'enfuit.
+func _a_part(s: Dictionary, x: Dictionary, b: Dictionary, camp: int, axe: Vector2, i: int) -> void:
+	var c := Melee.conf()
+	var vers := axe if camp == 0 else -axe
+	var haut := float(c["file_u"])
+	var ou := int(x["ou"])
+	var cote := -1.0 if ou == 0 else 1.0
+	var place := Vector2(-float(i / 2) * float(c["rang_u"]), (i % 2 - 0.5) * haut)
+	if x["fuit"]:
+		s["p"] = _champ - vers * 260.0 + Vector2(0, (0.0 if ou == Bataille.ARRIERE else (ou - 1) * haut * 2.0) + place.y)
+		s["vite"] = float(c["course"])
+		return
+	var u := clampf(float(x["tour"]) / Bataille.duree_du_detour(b, x), 0.0, 1.0)
+	var bord := cote * (haut * float(c["files_place"]) * 1.5 + 26.0)
+	var debut := _champ - vers * float(c["garde_u"]) + Vector2(0, bord)
+	var bout := _champ + vers * (float(conf()["archers_u"]) + 10.0) + Vector2(0, bord)
+	s["vite"] = float(c["course"])
+	if u < 0.8:
+		s["p"] = debut.lerp(bout, u / 0.8) + vers * place.x + Vector2(0, place.y * 0.6)
+		s["vers"] = vers
+	else:
+		s["p"] = _champ + vers * (float(conf()["archers_u"]) + float(c["rang_u"]) + 8.0 + (i / 2) * float(c["rang_u"])) + Vector2(0, cote * haut * 0.8 + place.y)
+		s["vers"] = -vers
+		s["geste"] = "lancer" if u >= 1.0 and i < 2 else ""
+
+
+func _ardeur(camp: Dictionary, ou: int) -> float:
+	var la := Bataille.en_place(camp, ou)
+	return 0.0 if la.is_empty() else la.reduce(func(s, x): return s + float(x["moral"]), 0.0) / la.size()
+
+
+## Ce que portent n hommes de cette sorte : les nôtres ce que l'entrepôt leur a donné, les autres selon leur métal.
+func _tenues_de(type: String, camp: int, n: int, blason: int) -> Array:
+	var res := []
+	if camp == 0 and type in ["lance", "epee", "arc"]:
+		var types: Dictionary = Bataille.conf()["types_des_armes"]
+		res = diplo.armee.tenues(mini(60, diplo.au_camp())).filter(func(h): return types.get(h["arme"], "") == type).map(func(h): return {"blason": 0}.merged(habits(h)))
+	var outils: Dictionary = conf()["outils_types"]
+	var i := 0
+	while res.size() < n:
+		var liste: Array = outils.get(type, outils["lance"])
+		var ecu := blason
+		if type == "allie":
+			ecu = int(diplo.voisin(diplo.allies()[0])["blason"]) if not diplo.allies().is_empty() else 1
+		res.append({"blason": ecu, "outil": str(liste[i % liste.size()]), "bouclier": not type in ["arc", "peuple"]})
+		i += 1
+	return res.slice(0, n)
 
 
 ## Où l'on se bat : le terrain est cherché à l'alerte, puis une dernière fois avant que les lignes se forment,
@@ -177,24 +260,6 @@ func champ(a: Dictionary) -> Vector2:
 		_champ_proche = proche
 		_champ = Melee.champ(diplo.cite, Vector2(float(a["x"]), float(a["y"])), Vector2(float(a["dx"]), float(a["dy"])))
 	return _champ
-
-
-## Tous ceux qui défendent la cité : soldats, alliés, puis le peuple. Tous portent nos couleurs.
-func _les_notres(a: Dictionary) -> Array:
-	var res := []
-	for h in diplo.armee.tenues(_combien(diplo.au_camp())):
-		res.append({"blason": 0}.merged(habits(h)))
-	if a["allies"]:
-		for cle in diplo.allies():
-			for i in 2:
-				res.append({"blason": int(diplo.voisin(cle)["blason"]), "outil": str(conf()["outil_voisin"])})
-	if a["milice"]:
-		for i in 4:
-			res.append({"blason": 0, "outil": str(conf()["peuple"][i % conf()["peuple"].size()]), "bouclier": false})
-	res = res.slice(0, int(conf()["max"]) + 4)
-	for i in res.size():
-		res[i].merge({"cle": str(i), "geste": ""})
-	return res
 
 
 func _couleur(blason: int) -> String:

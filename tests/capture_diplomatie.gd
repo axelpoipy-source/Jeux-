@@ -1,6 +1,6 @@
 extends SceneTree
 ## Images des voisins, des casernes et de la guerre (data/diplomatie.json) : caserne et gardes, fenêtres, bataille.
-## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_diplomatie.gd -- dossier [tactile] [guerre] [armee] [film]
+## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_diplomatie.gd -- dossier [tactile] [guerre] [armee] [ordres] [film]
 ## « armee » : la fenêtre d'équipement et les gardes équipés.
 ## « film » (avec « guerre » et --fixed-fps 30) : la bataille entière, une image par vue, à monter avec ffmpeg.
 ## « guerre » : seulement l'attaque (le reste sinon) ; les deux peuvent tourner en même temps.
@@ -274,6 +274,9 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	await prendre("6_alerte")
 	hud.fermer_panneau()
 	perils.ordonner("milice")
+	if "ordres" in OS.get_cmdline_user_args():
+		await _ordonner(hud, perils, d)
+		return
 	if "film" in OS.get_cmdline_user_args():
 		await _filmer(hud, perils, d)
 		return
@@ -292,6 +295,37 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	hud._phrase.visible = false
 	await images(8)
 	await prendre("7_bataille")
+
+
+## La fenêtre de bataille : on se range, on place une troupe, on ordonne, on se bat.
+func _ordonner(hud: Node, perils: Node, d: Node) -> void:
+	d.voisin(perils.actif()["v"])["mur"] = false
+	perils.actif()["n"] = 26
+	perils.compter(PAS)
+	hud._ouvrir("bataille", {"cle": "cite"})
+	await images(40)
+	await prendre("8_ranger")
+	var b: Dictionary = perils.actif()["bat"]
+	print(b["camps"][0]["corps"].map(func(x): return [x["id"], x["n"], x["ou"]]), b["plan"], b["lieu"], b["eau"])
+	var id: String = b["camps"][0]["corps"].filter(func(x): return x["type"] in ["epee", "lance"])[-1]["id"]
+	d.diriger("cite", id, "p0")
+	d.diriger("cite", id, "contourner")
+	await images(60)
+	for x in hud._panneau.find_children("*", "Control", true, false):
+		if x.name == "Plateau":
+			x.fen.choisir(id)
+	await images(20)
+	await prendre("8_ordres")
+	while d.phase(perils.actif()) != "combat":
+		perils.compter(PAS)
+	for i in 34:
+		perils.compter(PAS)
+		await images(4)
+		if i in [8, 20]:
+			await prendre("8_combat_%d" % i)
+	hud._ouvrir("voisins", {"page": "armee"})
+	await images(20)
+	await prendre("8_armee")
 
 
 func _filmer(hud: Node, perils: Node, d: Node) -> void:

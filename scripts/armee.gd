@@ -301,6 +301,142 @@ func _choisir(n: int) -> Array:
 	return res
 
 
+## Ces unités par sorte de troupe, pour la bataille : {type: {"n", "f" force totale, "b" boucliers}}.
+static func gens(liste: Array) -> Dictionary:
+	var res := {}
+	for u in liste:
+		var n := int(u["n"])
+		var armes: Dictionary = u["eq"].get("arme", {})
+		var nus: int = n - armes.values().reduce(func(s, x): return s + int(x), 0)
+		var bou: int = u["eq"].get("bouclier", {}).values().reduce(func(s, x): return s + int(x), 0)
+		var libres := maxi(1, capacite(u, "bouclier"))
+		var plus := 0.0                       # casques et cuirasses, partagés entre tous
+		for place in ["tete", "corps"]:
+			for id in u["eq"].get(place, {}):
+				plus += force_piece(id) * int(u["eq"][place][id]) / maxi(1, n)
+		for id in armes.keys() + ([""] if nus > 0 else []):
+			var m := nus if id == "" else int(armes[id])
+			var g: Dictionary = res.get_or_add(str(Bataille.conf()["types_des_armes"].get(id, "lance")), {"n": 0, "f": 0.0, "b": 0.0})
+			var part := 0.0 if piece(id).get("deux_mains", false) else minf(1.0, float(bou) / libres)
+			g["n"] = int(g["n"]) + m
+			g["b"] = float(g["b"]) + m * part
+			g["f"] = float(g["f"]) + m * ((float(conf()["mains_nues"]) if id == "" else force_piece(id)) + plus + part * force_piece("bouclier"))
+	return res
+
+
+# ------------------------------------------------------------------ tenir une armée : moral, métier, blessés
+static func tenue() -> Dictionary:
+	return Donnees.bataille["armee"]
+
+
+func moral() -> float:
+	return float(diplo.etat().get("moral", tenue()["moral"]))
+
+
+func metier() -> float:
+	return float(diplo.etat().get("metier", 0.0))
+
+
+## Le nom qui convient à cette valeur dans « moraux » ou « metiers ».
+static func rang(liste: String, x: float) -> String:
+	var res := ""
+	for r in tenue()[liste]:
+		if x >= float(r["min"]):
+			res = str(r["nom"])
+	return res
+
+
+func blesses() -> int:
+	return diplo.etat().get("blesses", []).reduce(func(s, x): return s + int(x["n"]), 0)
+
+
+func en_exercice() -> bool:
+	return diplo.etat().get("exercices", false)
+
+
+## Ce que l'armée mange chaque jour, en plus de ce que mange tout habitant.
+func rations() -> float:
+	var t := tenue()
+	return 0.0 if diplo.etat().is_empty() else diplo.soldats() * (float(t["rations"]) + (float(t["exercices_rations"]) if en_exercice() else 0.0))
+
+
+## Les recrues n'ont encore rien appris : l'expérience se partage.
+func accueillir(avant: int, apres: int) -> void:
+	if apres > avant:
+		diplo.etat()["metier"] = metier() * avant / float(apres)
+
+
+func apres_bataille(gagne: bool, retraite := false) -> void:
+	var t := tenue()
+	_moral(float(t["victoire" if gagne else "retraite" if retraite else "defaite"]))
+	diplo.etat()["metier"] = minf(float(t["metier_max"]), metier() + float(t["bataille"]))
+
+
+func _moral(d: float) -> void:
+	diplo.etat()["moral"] = clampf(moral() + d, 0.0, 100.0)
+
+
+## Des n tombés, ceux qui guériront ; ils reviennent d'eux-mêmes. Rend combien.
+func soigner(n: int, terrain_tenu: bool) -> int:
+	var t := tenue()
+	var b := floori(n * float(t["blesses"][0 if terrain_tenu else 1]))
+	if b > 0:
+		diplo.etat().get_or_add("blesses", []).append({"n": b, "jour": diplo.jour() + float(t["guerison_jours"])})
+	return b
+
+
+func cout_du_festin() -> int:
+	return ceili(diplo.au_camp() * float(tenue()["festin"]["rations"]))
+
+
+## Pourquoi pas de festin (une clé de « refus »), ou "".
+func refus_du_festin() -> String:
+	if diplo.jour() < float(diplo.etat().get("festin", -9.0)) + float(tenue()["festin"]["attente_jours"]):
+		return "deja"
+	return "" if Etat.creatif or float(Etat.cite["vivres"]) >= cout_du_festin() else "vivres"
+
+
+## « festin » ou « exercices » (un oui, un non). Un invité le demande à l'hôte.
+func gerer(quoi: String) -> bool:
+	if diplo.soldats() <= 0 or quoi == "festin" and refus_du_festin() != "" or not quoi in ["festin", "exercices"]:
+		return false
+	if Etat.invite:
+		Etat.pour_hote.emit("armee", [0, "gerer", quoi], false)
+		return true
+	var e: Dictionary = diplo.etat()
+	if quoi == "exercices":
+		e["exercices"] = not en_exercice()
+	else:
+		if not Etat.creatif:
+			diplo._engranger(-cout_du_festin())
+		e["festin"] = diplo.jour()
+		_moral(float(tenue()["festin"]["moral"]))
+	diplo.change.emit()
+	return true
+
+
+## Une part de journée : le moral revient vers son naturel, la faim le ronge, les exercices forment, on guérit.
+func _tenir(dj: float) -> void:
+	var t := tenue()
+	var e: Dictionary = diplo.etat()
+	var b: Array = e.get("blesses", [])
+	for x in b.duplicate():
+		if diplo.jour() >= float(x["jour"]):
+			b.erase(x)
+			var avant: int = diplo.soldats()
+			e["soldats"] = float(e["soldats"]) + int(x["n"])
+			diplo.cite.prevenir(str(Bataille.conf()["textes"]["gueris"]) % (diplo.soldats() - avant))
+	if diplo.soldats() <= 0:
+		return
+	if float(Etat.cite["vivres"]) <= 0.0 and not Etat.creatif:
+		_moral(-float(t["faim_jour"]) * dj)
+		return
+	var repos := float(t["repos"]) - (float(t["nus"]) * clampf(1.0 - diplo.force_au_camp() / maxf(1.0, float(diplo.au_camp())), 0.0, 1.0) if diplo.au_camp() > 0 else 0.0)
+	diplo.etat()["moral"] = move_toward(moral(), repos, float(t["retour_jour"]) * dj)
+	if en_exercice() and metier() < float(t["exercices_max"]):
+		e["metier"] = minf(float(t["exercices_max"]), metier() + float(t["exercices_jour"]) * dj)
+
+
 # ------------------------------------------------------------------ partir, tomber, rentrer
 ## Les n meilleurs partent avec leurs armes.
 func partir(n: int) -> Array:
@@ -523,6 +659,7 @@ func _fabriquer(dj: float) -> void:
 # ------------------------------------------------------------------ au fil du temps
 func compter(dj: float) -> void:
 	var avant := hommes(unites())
+	_tenir(dj)
 	accorder()
 	_fabriquer(dj)
 	for p in places():

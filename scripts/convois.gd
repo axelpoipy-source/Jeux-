@@ -59,7 +59,7 @@ func _couler(liste: Array, delta: float) -> void:
 
 
 static func arrete(x: Dictionary) -> bool:
-	return x.get("attend", false) or float(x.get("halte", 0.0)) > 0.0
+	return x.get("attend", false) or x.has("bat") and not x.has("fait") or float(x.get("halte", 0.0)) > 0.0
 
 
 ## Où en est cet envoi : l'instant montré.
