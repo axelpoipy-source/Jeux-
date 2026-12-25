@@ -601,6 +601,151 @@
         1.07
       ],
       "bus": "Bruits"
+    },
+    "cor": {
+      "fichiers": [
+        "dangers/cor.wav"
+      ],
+      "volume_db": -3,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "cri_charge": {
+      "fichiers": [
+        "dangers/cri_charge.wav"
+      ],
+      "volume_db": -1,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits",
+      "portee_px": 700
+    },
+    "bouclier": {
+      "fichiers": [
+        "dangers/bouclier_1.wav",
+        "dangers/bouclier_2.wav",
+        "dangers/bouclier_3.wav"
+      ],
+      "volume_db": -3,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "metal": {
+      "fichiers": [
+        "dangers/metal_1.wav",
+        "dangers/metal_2.wav",
+        "dangers/metal_3.wav"
+      ],
+      "volume_db": -5,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "touche": {
+      "fichiers": [
+        "dangers/touche_1.wav",
+        "dangers/touche_2.wav",
+        "dangers/touche_3.wav"
+      ],
+      "volume_db": -3,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "arme_air": {
+      "fichiers": [
+        "dangers/arme_air_1.wav",
+        "dangers/arme_air_2.wav",
+        "dangers/arme_air_3.wav"
+      ],
+      "volume_db": -5,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "effort": {
+      "fichiers": [
+        "dangers/effort_1.wav",
+        "dangers/effort_2.wav",
+        "dangers/effort_3.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "chute_corps": {
+      "fichiers": [
+        "dangers/chute_corps.wav"
+      ],
+      "volume_db": -2,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "fuite": {
+      "fichiers": [
+        "dangers/fuite.ogg"
+      ],
+      "volume_db": -3,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits",
+      "portee_px": 500
+    },
+    "victoire": {
+      "fichiers": [
+        "dangers/victoire.ogg"
+      ],
+      "volume_db": -1,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits",
+      "portee_px": 700
+    },
+    "arc": {
+      "fichiers": [
+        "dangers/arc.wav"
+      ],
+      "volume_db": -4,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "fleche_plantee": {
+      "fichiers": [
+        "dangers/fleche_plantee.wav"
+      ],
+      "volume_db": -5,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
     }
   },
   "interface": {
@@ -650,11 +795,17 @@
     },
     "lancer": {
       "son": "lancer",
-      "intervalle_s": 0.0
+      "intervalle_s": 0.0,
+      "par_outil": {
+        "arc": "arc"
+      }
     },
     "chasser": {
       "son": "lancer",
-      "intervalle_s": 0.0
+      "intervalle_s": 0.0,
+      "par_outil": {
+        "arc": "arc"
+      }
     },
     "pecher": {
       "son": "plouf",
@@ -851,6 +1002,30 @@
         "orage"
       ],
       "fichier": "dangers/pluie_forte.ogg"
+    },
+    {
+      "id": "marche_troupe",
+      "volume_db": -3,
+      "regle": "scene",
+      "scene": "marche",
+      "portee_px": 420,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fichier": "dangers/marche_troupe.ogg"
+    },
+    {
+      "id": "bataille_loin",
+      "volume_db": -5,
+      "regle": "scene",
+      "scene": "bataille",
+      "portee_px": 900,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fichier": "dangers/bataille_loin.ogg"
     }
   ],
   "fondu_s": 1.5,
@@ -1000,6 +1175,101 @@
         "allumer"
       ],
       "ecart_s": 1.0
+    },
+    "attaque_annoncee": {
+      "sons": [
+        "cor"
+      ],
+      "partout": true
+    },
+    "charge": {
+      "sons": [
+        "cri_charge"
+      ]
+    },
+    "elan": {
+      "sons": [
+        "effort"
+      ],
+      "chance": 0.35,
+      "ecart_s": 0.6
+    },
+    "coup_pare": {
+      "sons": [
+        "bouclier"
+      ],
+      "par_outil": {
+        "lance_bronze": [
+          "bouclier",
+          "bouclier",
+          "metal"
+        ],
+        "lance_fer": [
+          "bouclier",
+          "bouclier",
+          "metal"
+        ],
+        "hache_bronze": [
+          "bouclier",
+          "bouclier",
+          "metal"
+        ],
+        "hache_fer": [
+          "bouclier",
+          "bouclier",
+          "metal"
+        ],
+        "epee_bronze": [
+          "bouclier",
+          "metal"
+        ],
+        "epee_fer": [
+          "bouclier",
+          "metal"
+        ]
+      },
+      "ecart_s": 0.12
+    },
+    "coup_porte": {
+      "sons": [
+        "touche"
+      ],
+      "ecart_s": 0.12
+    },
+    "coup_vide": {
+      "sons": [
+        "arme_air"
+      ],
+      "ecart_s": 0.12
+    },
+    "guerrier_tombe": {
+      "sons": [
+        "chute_corps"
+      ],
+      "ecart_s": 0.3
+    },
+    "fuite": {
+      "sons": [
+        "fuite"
+      ]
+    },
+    "victoire": {
+      "sons": [
+        "victoire"
+      ],
+      "ecart_s": 8.0
+    },
+    "tir": {
+      "sons": [
+        "arc"
+      ],
+      "ecart_s": 0.15
+    },
+    "trait_plante": {
+      "sons": [
+        "fleche_plantee"
+      ],
+      "ecart_s": 0.1
     }
   }
 }

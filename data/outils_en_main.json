@@ -1845,7 +1845,7 @@
     "note": "Ce qui part de la main : flèche et sagaie (scripts/humain.gd, classe Lance ; longueur en unités du monde, vitesse en unités par seconde) ; filet (« feuille » étalée sur l'eau, temps de vol, de pose et de retour).",
     "fleche": {
       "longueur": 13,
-      "vitesse": 330,
+      "vitesse": 330, "moment": "trait_plante",
       "fleche_max": 4,
       "plantee_s": 0.5,
       "effacement_s": 0.3,

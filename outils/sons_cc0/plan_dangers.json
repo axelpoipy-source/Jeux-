@@ -44,12 +44,13 @@
    "attaque_annoncee": {"sons": ["cor"], "partout": true},
    "charge": {"sons": ["cri_charge"]},
    "elan": {"sons": ["effort"], "chance": 0.35, "ecart_s": 0.6},
-   "coup_pare": {"sons": ["bouclier"], "par_outil": {"lance_bronze": ["bouclier", "bouclier", "metal"]}, "ecart_s": 0.12},
+   "coup_pare": {"sons": ["bouclier"], "par_outil": {"lance_bronze": ["bouclier", "bouclier", "metal"], "lance_fer": ["bouclier", "bouclier", "metal"], "hache_bronze": ["bouclier", "bouclier", "metal"], "hache_fer": ["bouclier", "bouclier", "metal"], "epee_bronze": ["bouclier", "metal"], "epee_fer": ["bouclier", "metal"]}, "ecart_s": 0.12},
    "coup_porte": {"sons": ["touche"], "ecart_s": 0.12},
    "coup_vide": {"sons": ["arme_air"], "ecart_s": 0.12},
    "guerrier_tombe": {"sons": ["chute_corps"], "ecart_s": 0.3},
    "fuite": {"sons": ["fuite"]},
    "victoire": {"sons": ["victoire"], "ecart_s": 8.0},
+   "tir": {"sons": ["arc"], "ecart_s": 0.15},
    "trait_plante": {"sons": ["fleche_plantee"], "ecart_s": 0.1}
   },
   "ambiances": [
