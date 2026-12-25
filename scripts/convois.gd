@@ -114,6 +114,11 @@ func _troupe_ennemie(a: Dictionary) -> Dictionary:
 	return x
 
 
+## Le pas d'une colonne en route, plus ou moins près (scripts/sons.gd).
+func pas_de_troupe(p: Vector2, portee: float) -> float:
+	return Troupe.troupe_en_marche(_gens, p, portee)
+
+
 # ------------------------------------------------------------------ qui marche, et où
 func _placer(x: Dictionary, voulus: Dictionary) -> void:
 	var tr := trait_de(x)
@@ -143,7 +148,8 @@ func _placer(x: Dictionary, voulus: Dictionary) -> void:
 		v["de"] = v["p"]
 		var cle := "%s:%s" % [str(x["k"]), str(m["cle"])]
 		if m.has("outil"):
-			v.merge({"blason": m["blason"], "outil": m["outil"], "geste": "lancer" if x.has("assaut") else ""})
+			v.merge(m)
+			v["geste"] = "lancer" if x.has("assaut") else ""
 		voulus[cle] = v
 		if m.has("tire"):
 			_atteler(cle, m, v, tr, tt, voulus)
@@ -169,8 +175,8 @@ func _rang(x: Dictionary) -> Array:
 	if x.has("n"):
 		var ennemi: bool = x.get("ennemi", false)
 		var blason := int(diplo.voisin(x["v"]).get("blason", 1)) if ennemi else 0
-		var arme: String = str(Donnees.diplomatie["troupe"]["outil_voisin"]) if ennemi else diplo.outil()
 		var n := clampi(ceili(int(x["n"]) / float(c["un_sur"])), mini(int(x["n"]), 2), int(c["soldats_max"]))
+		var habits := _habits(n, x, ennemi)
 		var machines := {}
 		for g in at["guerre"]:
 			if diplo._maitrisee(g["technologie"]):
@@ -179,7 +185,7 @@ func _rang(x: Dictionary) -> Array:
 		if not machines.is_empty() and str(machines["chars"][0]) == "char_guerre":
 			res.append({"cle": "char0", "char": machines["chars"][0], "tire": machines["tire"][0], "avant": 0.0, "apres": ch * 0.55})
 		for i in n:
-			res.append({"cle": "s%d" % i, "outil": arme, "blason": blason, "avant": e if i % 2 == 0 else 0.0, "apres": 0.0, "cote": 6.5 if i % 2 == 0 else -6.5})
+			res.append({"cle": "s%d" % i, "blason": blason, "avant": e if i % 2 == 0 else 0.0, "apres": 0.0, "cote": 6.5 if i % 2 == 0 else -6.5}.merged(habits[i]))
 		for i in range(1, machines.get("chars", []).size()):
 			res.append({"cle": "char%d" % i, "char": machines["chars"][i], "tire": machines["tire"][i], "avant": ch, "apres": ch * 0.4})
 		if not ennemi:
@@ -190,16 +196,24 @@ func _rang(x: Dictionary) -> Array:
 	var blason := int(diplo.voisin(x["v"]).get("blason", 1)) if chez_eux else 0
 	var soldats := int(x.get("escorte", 0))
 	var montres := clampi(ceili(soldats / 2.0), mini(soldats, 2), 6)
-	var arme: String = str(Donnees.diplomatie["troupe"]["outil_voisin"]) if chez_eux else diplo.outil()
+	var habits := _habits(montres, x, chez_eux)
 	for i in montres / 2:
-		res.append({"cle": "s%d" % i, "outil": arme, "blason": blason, "avant": 0.0 if i == 0 else e, "apres": 0.0, "cote": 6.0 if i % 2 == 0 else -6.0})
+		res.append({"cle": "s%d" % i, "blason": blason, "avant": 0.0 if i == 0 else e, "apres": 0.0, "cote": 6.0 if i % 2 == 0 else -6.0}.merged(habits[i]))
 	res.append({"cle": "marchand", "bete": at["marchand"], "avant": e, "apres": 0.0})
 	res.append({"cle": "bat", "bete": at["bat"], "avant": e * 1.7, "apres": 0.0})
 	var a: Dictionary = at["commerce"][clampi(int(x.get("attelage", 0)), 0, at["commerce"].size() - 1)]
 	for i in int(x.get("chars", 1)):
 		res.append({"cle": "char%d" % i, "char": a["char"], "tire": a["tire"], "avant": ch + (4.0 if i > 0 else 0.0), "apres": e * 0.6})
 	for i in range(montres / 2, montres):
-		res.append({"cle": "s%d" % i, "outil": arme, "blason": blason, "avant": e, "apres": 0.0, "cote": 6.0 if i % 2 == 0 else -6.0})
+		res.append({"cle": "s%d" % i, "blason": blason, "avant": e, "apres": 0.0, "cote": 6.0 if i % 2 == 0 else -6.0}.merged(habits[i]))
+	return res
+
+
+## Les armes de ceux qui marchent : les nôtres portent leur équipement, les autres celui de leur peuple.
+func _habits(n: int, x: Dictionary, chez_eux: bool) -> Array:
+	var res: Array = [] if chez_eux else caravanes.diplo.armee.tenues(n, x).map(Troupe.habits)
+	while res.size() < n:
+		res.append({"outil": str(Donnees.diplomatie["troupe"]["outil_voisin"]) if chez_eux else ""})
 	return res
 
 

@@ -74,7 +74,8 @@ func _donnees() -> void:
 		if D.regne["titres"].any(func(t): return t.get("coiffe", "") == id):      # la couronne ne se fabrique pas
 			verifier(D.texture(str(D.coiffes["coiffes"][id])) != null, "%s se voit sur la tête du souverain" % id)
 			continue
-		verifier(str(D.ressources[id].get("se_porte", "")) == "tete" and D.texture(str(D.coiffes["coiffes"][id])) != null, "%s se voit sur la tête" % id)
+		var tete: bool = str(D.ressources[id].get("se_porte", "")) == "tete" or D.armee["pieces"].get(id, {}).get("place", "") in ["tete", "corps"]
+		verifier(tete and D.texture(str(D.coiffes["coiffes"][id])) != null, "%s se voit sur la tête" % id)
 
 
 func _gourde() -> void:
@@ -118,6 +119,8 @@ func _coiffes() -> void:
 	for id in D.coiffes["coiffes"]:
 		if not D.ressources.has(id):         # la couronne : tests/test_regne.gd
 			continue
+		if not D.ressources[id].has("se_porte"):
+			continue                     # le casque et la cuirasse des soldats (data/armee.json)
 		_nu()
 		E.ajouter({id: 1})
 		E.porter(id)

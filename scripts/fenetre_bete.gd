@@ -73,19 +73,22 @@ func etats() -> Array:
 
 
 func _portrait(fond: TextureRect) -> void:
-	var sp: Dictionary = bete.def["sprite"]
-	var at := AtlasTexture.new()
-	at.atlas = Donnees.texture(sp["feuille"])
-	# seulement la bête, sans le vide de sa case : elle remplit la vignette
-	var img: Image = Donnees.image_art(sp["feuille"]).get_region(Rect2i(0, 0, int(sp["cadre"][0]) * Donnees.ECHELLE_ART, int(sp["cadre"][1]) * Donnees.ECHELLE_ART))
-	at.region = Rect2(Rect2(img.get_used_rect()).position / Donnees.ECHELLE_ART, Rect2(img.get_used_rect()).size / Donnees.ECHELLE_ART)
 	var t := TextureRect.new()
-	t.texture = at
+	t.texture = image_de(bete.def["sprite"])
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)
 	fond.add_child(t)
+
+
+## Une bête de profil, sans le vide de sa case : elle remplit la vignette.
+static func image_de(sp: Dictionary) -> AtlasTexture:
+	var at := AtlasTexture.new()
+	at.atlas = Donnees.texture(sp["feuille"])
+	var img: Image = Donnees.image_art(sp["feuille"]).get_region(Rect2i(0, 0, int(sp["cadre"][0]) * Donnees.ECHELLE_ART, int(sp["cadre"][1]) * Donnees.ECHELLE_ART))
+	at.region = Rect2(Rect2(img.get_used_rect()).position / Donnees.ECHELLE_ART, Rect2(img.get_used_rect()).size / Donnees.ECHELLE_ART)
+	return at
 
 
 func _etat(parent: Control, icone: String, mots: String, encre: String) -> void:

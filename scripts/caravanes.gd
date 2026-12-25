@@ -52,7 +52,7 @@ func etat() -> Dictionary:
 
 func _dire(cle: String, valeurs = null, par := "route") -> void:
 	var texte := mot(conf()["messages"], cle, par)
-	cite.prevenir(texte if valeurs == null else texte % valeurs)
+	cite.prevenir(texte if valeurs == null else Donnees.phrase(texte, valeurs))
 
 
 ## Le mot de ce moyen (« depart_mer »), ou celui de la route.
@@ -489,7 +489,7 @@ func suivre(x: Dictionary, dt: float) -> bool:
 
 func _fin_de_l_assaut(x: Dictionary) -> void:
 	var b: Dictionary = x["brigands"]
-	var gagne: bool = int(x["escorte"]) * diplo.arme() + porteurs[x["par"]].force(x) >= int(b["n"])
+	var gagne: bool = diplo.armee.force(x.get("unites", [])) + porteurs[x["par"]].force(x) >= int(b["n"])
 	if porteurs[x["par"]].has_method("apres_l_assaut"):
 		porteurs[x["par"]].apres_l_assaut(x, gagne)
 	x.erase("assaut")

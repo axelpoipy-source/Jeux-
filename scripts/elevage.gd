@@ -95,6 +95,38 @@ static func enclos(carte: Node, p: Vector2) -> Dictionary:
 	return r if r.get("ferme", false) else {}
 
 
+## Le plus petit enclos fermé où n bêtes de plus auraient la place, {} s'il n'y en a pas. Le tour de la cité, où
+## brûle le feu de la tribu, n'en est pas un.
+static func enclos_libre(carte: Node, n: int) -> Dictionary:
+	var l := betes(carte)
+	var mur = carte.get("enceinte")
+	if mur != null:
+		mur.a_jour()
+	if mur == null or l.size() + n > int(conf("jour")["betes_max"]):
+		return {}
+	var feu: Node = carte.camp.feu() if carte.get("camp") != null else null
+	var vues := {}
+	var res := {}
+	for k in mur.murs:                 # on y entre par une porte : c'est d'elles qu'on part
+		if not mur.murs[k]["porte"]:
+			continue
+		for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var c: Vector2i = k + d
+			if vues.has(c) or mur.murs.has(c):
+				continue
+			var e := enclos(carte, Vector2(c) * float(Donnees.clotures["pas_u"]))
+			vues[c] = true
+			if e.is_empty():
+				continue
+			vues.merge(e["cases"])
+			if feu != null and e["cases"].has(case_de(feu.position)):
+				continue
+			var dedans := l.filter(func(b): return e["cases"].has(case_de(b.position))).size()
+			if assez_de_place(e, dedans + n) and (res.is_empty() or e["cases"].size() < res["cases"].size()):
+				res = e
+	return res
+
+
 static func memes_barrieres(e: Dictionary, p: Vector2) -> bool:
 	return not e.is_empty() and case_de(p) in e["cases"]
 

@@ -43,6 +43,7 @@ var camera: Dictionary = {}            # suivi de la caméra (data/controles.jso
 var toucher: Dictionary = {}   # réglages du pointeur (double appui pour courir)
 var joystick: Dictionary = {}  # manette virtuelle des écrans tactiles (carte vue de dessus)
 var barre: Dictionary = {}        # icônes du haut à droite : zone de toucher (pc, tactile)
+var doigt: Dictionary = {}        # taille minimale de ce qui se touche au doigt
 var bouton_agir: Dictionary = {}  # taille du bouton d'action, agrandi sur écran tactile
 var molette: Dictionary = {}       # molette : choix de la case de la barre d'inventaire
 var ramassage_continu: Dictionary = {}  # action maintenue : enchaîner les gestes autour de soi
@@ -70,6 +71,7 @@ var camp: Dictionary = {}           # data/camp.json : campement (tâches, logem
 var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
 var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages et routes qui grandissent avec le joueur
 var regne: Dictionary = {}          # data/regne.json : gouverner la cité (titres, héritiers, décrets, expéditions)
+var armee: Dictionary = {}          # data/armee.json : les soldats et ce qu'ils portent
 var diplomatie: Dictionary = {}     # data/diplomatie.json : voisins, traités, soldats et guerre
 var marine: Dictionary = {}         # data/marine.json : port, navires, pêche et canons
 var marine_naufrages: Dictionary = {} # data/marine_naufrages.json : leurs façons de couler (outils/assets_naufrages.py)
@@ -216,6 +218,7 @@ func charger() -> void:
 	marine = _lire(RACINE + "marine.json")
 	marine_planches = _lire(RACINE + "marine_planches.json")
 	marine_naufrages = _lire(RACINE + "marine_naufrages.json")
+	armee = _lire(RACINE + "armee.json")
 	caravanes = _lire(RACINE + "caravanes.json")
 	elevage = _lire(RACINE + "elevage.json")
 	clotures = _lire(RACINE + "clotures.json")
@@ -234,6 +237,7 @@ func charger() -> void:
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})
 	joystick = c.get("joystick", {})
+	doigt = c.get("doigt", {})
 	bouton_agir = c.get("bouton_agir", {})
 	barre = c.get("barre", {})
 	ramassage_continu = c.get("ramassage_continu", {})
@@ -479,6 +483,29 @@ func etapes_atteintes(age: Dictionary) -> Array:
 					e["interface"] = a.get("interface", {})
 		res.append(e)
 	return res
+
+
+## Phrase à trous (%s, %d) remplie ; « de » et « que » s'élident devant une voyelle : « une caravane de %s »
+## donne « une caravane d'Arune ».
+func phrase(modele: String, valeurs = []) -> String:
+	var liste: Array = valeurs if valeurs is Array else [valeurs]
+	var trous := RegEx.create_from_string("%%|\\b([Dd]|[Qq]u)e %s|%[^a-zA-Z%]*[a-z]")
+	var voyelle := RegEx.create_from_string("(?i)^[aeiouyàâäéèêëîïôöùûüœæ]")
+	var res := ""
+	var ici := 0
+	var k := 0
+	for t in trous.search_all(modele):
+		res += modele.substr(ici, t.get_start() - ici)
+		ici = t.get_end()
+		var trou := t.get_string()
+		if trou == "%%":
+			res += "%"
+			continue
+		if k < liste.size() and t.get_string(1) != "" and voyelle.search(str(liste[k])) != null:
+			trou = t.get_string(1) + "'%s"
+		res += trou % [liste[k]] if k < liste.size() else trou
+		k += 1
+	return res + modele.substr(ici)
 
 
 ## Vrai sur téléphone ou tablette (ou PC à écran tactile) : manette et grand bouton d'action.
