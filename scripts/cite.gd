@@ -26,6 +26,7 @@ var perils: Node = null            # crues, incendies, maladies, hivers durs (sc
 var _attente := 0.0
 var _tour := 0
 var _credit := 0.0                 # travail des bâtisseurs pas encore posé
+var _refonte := 1.0                # maisons d'un autre âge que l'on peut refaire maintenant
 var _image := ""                   # ce que montrent les nœuds, pour ne redessiner que s'il le faut
 var _textures: Dictionary = {}     # "recette:pièces posées" -> dessin partagé par toutes les maisons
 var _recettes: Dictionary = {}
@@ -144,6 +145,7 @@ func compter(dj: float) -> void:
 		c["vivres"] = vivres_max()
 		for id in c["stock"]:
 			c["stock"][id] = maxf(float(c["stock"][id]), float(stock_max()))
+	_refonte = minf(1.0, _refonte + dj * maxf(1.0, lots().filter(func(l): return l["t"] == "maisons").size() / float(conf()["chantiers"]["refonte"]["jours"])))
 	_batir(float(m.get("batisseur", 0)) * float(metier("batisseur")["gestes"]) * regne.effet("chantier") * perils.effet("chantier") * apport("chantier") * dj)
 	_etudier(m, dj)
 	_grandir(recolte, dj)
@@ -721,11 +723,12 @@ func _commencer_un_lot() -> Dictionary:
 			if _maitrisee(str(metier("artisan")["technologie"])) else 0.95 + postes("artisan") / maxf(1.0, pop)}
 	var choix: Dictionary = {}
 	var note := INF
+	var sans_hate: Array = conf()["chantiers"]["refonte"]["de"]
 	for l in lots():
 		if en_chantier(l) or bati(l) and note < 100.0:
 			continue
 		var mieux := _mieux(l)
-		if mieux == "" or bati(l) and l["r"] == mieux:
+		if mieux == "" or bati(l) and (l["r"] == mieux or _refonte < 1.0 and l["r"] in sans_hate):
 			continue
 		var n: float = float(urgences.get(l["t"], 1.0)) + (100.0 if bati(l) else 0.0) + _pos(l).distance_to(centre()) * 0.00005
 		if n < note and _sans_personne(l):
@@ -734,6 +737,8 @@ func _commencer_un_lot() -> Dictionary:
 	if choix.is_empty():
 		return {}
 	var neuf := not bati(choix)
+	if choix["r"] in sans_hate:
+		_refonte -= 1.0
 	choix["v"] = _mieux(choix)
 	choix["n"] = 0
 	if neuf:

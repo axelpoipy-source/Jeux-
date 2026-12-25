@@ -545,6 +545,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les villageois ne boivent pas à une gourde ; ils portent ce que le joueur leur laisse.
 - Objets et couvre-chefs dessinés par code (`outils/assets_vetements.py`), faute de crédit PixelLab.
 
+## Ville du Moyen Âge (24/12)
+
+- Maisons à colombages et couronne dessinées par code (`outils/assets_maisons_medievales.py`, `outils/assets_vetements.py`), faute de crédit PixelLab.
+- Seules les maisons changent : huttes de la tribu, champs et ateliers de la cité gardent leur allure antique.
+- Les coiffes des habitants se voient mais ne protègent de rien et ne se prennent pas ; les enfants restent tête nue, les gens des villages voisins aussi.
+- Une maison où quelqu'un de la tribu se tient attend qu'il s'en aille pour être refaite.
+- La promenade du souverain n'est pas gardée : une partie rechargée reprend vue d'en haut.
+
 ## Caravanes (24/12)
 
 - Les marchands du monde vivant (ânes qui vont d'un village à l'autre) passent encore les gués à pied : la règle du pont vaut pour les caravanes envoyées ou reçues par la cité.

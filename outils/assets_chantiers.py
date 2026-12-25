@@ -427,6 +427,17 @@ PLANS["maison_briques"] = {
               et("bois", None, 2, caches=[[perche(74, 24, 74, 46, w=3), perche(50, 12, 50, 34, w=3)], [perche(100, 12, 100, 36, w=3), perche(46, 26, 76, 42, w=3)]]),
               et("herbes", "natte", 2, rangs=1)]}
 
+PLANS["maison_colombages"] = {
+    "zones": [("socle", TOUT), ("etage_g", P(24, 84, 66, 60, 108, 124, 108, 158, 24, 118)), ("etage_d", P(106, 126, 174, 92, 174, 124, 106, 158)),
+              ("toit", P(20, 96, 62, 64, 140, 24, 184, 98, 106, 140, 64, 76, 24, 100)), ("porte", P(66, 128, 90, 140, 90, 186, 66, 176)),
+              ("tonneau", R(49, 168, 67, 192))],
+    "ordre": [et("pierre", "socle", 5, rangs=3),
+              et("bois", ["porte", "tonneau", None, None, None, None, None, None],
+                 caches=[[], [], [perche(30, 116, 30, 86, w=5), perche(68, 134, 68, 66, w=5)], [perche(106, 154, 106, 128, w=5), perche(170, 122, 170, 94, w=5)],
+                         [perche(30, 86, 106, 126, w=5)], [perche(106, 126, 170, 93, w=5), perche(138, 138, 138, 110, w=5)],
+                         [perche(68, 66, 104, 126, w=5), perche(68, 66, 32, 86, w=5)], [perche(68, 66, 138, 32, w=5), perche(138, 32, 172, 92, w=5)]]),
+              et("argile", "etage_g", 2, rangs=1), et("argile", "etage_d", 2, rangs=1), et("brique", "toit", 4, rangs=2)]}
+
 PLANS["four_pain"] = {
     "zones": [("socle", TOUT), ("dome", P(19, 12, 34, 8, 52, 8, 72, 24, 72, 42, 60, 48, 36, 46, 19, 42)), ("pain", P(18, 43, 26, 42, 50, 53, 48, 60, 40, 59, 18, 50)),
               ("pain", R(66, 44, 84, 63)), ("buche", P(0, 54, 28, 60, 28, 73, 0, 64))],

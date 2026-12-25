@@ -85,7 +85,7 @@ func construire(h: Node, p: Node) -> void:
 	for t in prix:
 		liste.add_child(_rangee(t, choisie))
 	var haut := prix.size() * (RANGEE + 3) - 3
-	var place := maxf(RANGEE * 2, hud._taille_ecran().y - 105.0)
+	var place := maxf(RANGEE * 2, hud.place_fenetre().y - 105.0)
 	var defile := Defile.new()
 	defile.custom_minimum_size = Vector2(LARGEUR + (10 if haut > place else 0), minf(haut, place))
 	defile.add_child(liste)
@@ -144,7 +144,7 @@ func _rangee(t: Dictionary, choisie: String) -> Control:
 	b.text = "Échanger"
 	b.add_theme_font_size_override("font_size", 10)
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(LARGEUR_BOUTON, 24)
+	b.custom_minimum_size = Vector2(LARGEUR_BOUTON, hud.pour_agrandir(24))
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.disabled = not ok
 	var manque := func() -> String: return "Il manque : " + Etat.manquants(t["entree"])

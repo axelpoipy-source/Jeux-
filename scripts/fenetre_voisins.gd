@@ -310,7 +310,7 @@ func _liste(boite: Control) -> void:
 		boite.add_child(defile)
 		for cle in cles:
 			_carte(liste, cle)
-		defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(cles.size() * 45.0, hud._taille_ecran().y - 128.0))
+		defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(cles.size() * 45.0, hud.place_fenetre().y - 128.0))
 	if hud.partie.gouverne():
 		var pied := HBoxContainer.new()
 		pied.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -385,7 +385,7 @@ func _un_voisin(boite: Control, cle: String) -> void:
 		var gestes: Array = diplo.actions(x)
 		for a in gestes:
 			_geste(grille, cle, a)
-		var haut_max: float = hud._taille_ecran().y - 172.0 - 20.0 * route.size()
+		var haut_max: float = hud.place_fenetre().y - 172.0 - 20.0 * route.size()
 		defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(ceilf(gestes.size() / 2.0) * 41.0, haut_max))
 	var pied := HBoxContainer.new()
 	pied.alignment = BoxContainer.ALIGNMENT_CENTER

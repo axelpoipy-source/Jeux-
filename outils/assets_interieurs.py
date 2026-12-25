@@ -93,6 +93,8 @@ class Piece:
         teindre(self.img, self.sol, np.clip(d, 0, 0.99), TERRE)
         if c["sol"] == "dalles":
             self._dalles(d)
+        elif c["sol"] == "planches":
+            self._planches(d)
         self._cailloux(int(self.lw * self.lh / 420))
         if c["sol"] in ("feuilles", "paille"):
             self._litiere(c["sol"], int(self.lw * self.lh / 46))
@@ -106,6 +108,21 @@ class Piece:
         ton = (ton - np.floor(ton)) * 0.12 - 0.06
         teindre(self.img, self.sol, np.clip(d + ton, 0.05, 0.99), ["peau_1", "terre_1", "terre_2", "peau_3", "roux_4", "peau_4"])
         teindre(self.img, self.sol & joint, np.clip(d, 0.1, 0.99), ["brun_2", "terre_1", "terre_1"])
+
+    def _planches(self, d):
+        """Larges planches de chêne posées en long, cirées par les pas, clouées aux bouts."""
+        rang = (self.yy - self.y0) // 13
+        x = self.x + 600 + (rang % 3) * 37
+        col = x // 112
+        ton = np.sin(rang * 12.9898 + col * 78.233) * 43758.5453
+        ton = (ton - np.floor(ton)) * 0.16 - 0.08
+        fil = 0.05 * np.sin(self.yy * 1.9 + 2.0 * np.sin(x / 19 + rang * 3))
+        rampe = ["brun_2", "terre_1", "terre_1", "terre_2", "terre_3", "terre_4"]
+        teindre(self.img, self.sol, np.clip(d + ton + fil + 0.04, 0.05, 0.99), rampe)
+        joint = ((self.yy - self.y0) % 13 == 0) | (x % 112 < 1)
+        teindre(self.img, self.sol & joint, np.clip(d - 0.2, 0.05, 0.99), ["brun_2", "terre_1", "terre_1"])
+        clou = ((self.yy - self.y0) % 13 == 6) & ((np.abs(x % 112 - 4) < 1) | (np.abs(x % 112 - 108) < 1))
+        teindre(self.img, self.sol & clou, np.zeros((self.h, self.w)), ["nuit_1"])
 
     def _points_du_sol(self, n, marge=4):
         ys, xs = np.nonzero(self.sol & (self.yy > self.fond + marge) & (self.yy < self.devant - 3))
@@ -282,10 +299,46 @@ class Piece:
             m = self.paroi & (np.abs(self.x - cote * self.lw / 2) < 4)
             teindre(self.img, m, np.clip(self.jour * 0.4, 0, 0.99), ["nuit_1", "peau_1", "peau_2"])
 
+    def _mur_colombages(self):
+        """Torchis chaulé entre des poteaux de chêne, croix de Saint-André, deux petites croisées, poutres au plafond."""
+        r = self.rng
+        clair = ["nuit_1", "terre_1", "terre_3", "terre_4", "sable_2", "sable_3"]
+        d = self.jour * 0.95 + 0.24 + 0.05 * bruit(self.h, self.w, r, 14) + 0.03 * (r.random((self.h, self.w)) - 0.5)
+        teindre(self.img, self.paroi, np.clip(d, 0.02, 0.99), clair)
+        z = self.v * self.mur
+        pas = self.lw / 8
+        k = np.floor((self.x + self.lw / 2) / pas)
+        u = (self.x + self.lw / 2) % pas
+        bas, haut = 0.10 * self.mur, 0.46 * self.mur
+
+        def bois(m, clarte=0.16):
+            grain = 0.10 * np.sin(self.x * 0.9 + self.yy * 0.35 + 3 * np.sin(self.yy / 11))
+            ombre = np.roll(m, 1, 1) & self.paroi & ~m
+            teindre(self.img, ombre, np.zeros((self.h, self.w)), ["terre_1"])
+            teindre(self.img, m & self.paroi, np.clip(self.jour * 0.8 + clarte + grain, 0.05, 0.99), BOIS)
+        croix = ((k == 1) | (k == 6) | (k == 3) | (k == 4)) & (z > bas) & (z < haut)
+        t = (z - bas) / (haut - bas) * pas
+        bois(croix & (np.abs(u - t) < 3.4))
+        bois(croix & (np.abs(pas - u - t) < 3.4))
+        bois((np.minimum(u, pas - u) < 3.2) & (z < 0.86 * self.mur))
+        for h, e in ((0.05, 4.5), (0.46, 3.4), (0.84, 4.5)):
+            bois(np.abs(z - h * self.mur) < e, 0.22)
+        for cx in (-0.313, 0.313):                       # croisées à petits carreaux
+            dx = self.x - cx * self.lw
+            m = self.paroi & (np.abs(dx) < 12) & (z > 0.52 * self.mur) & (z < 0.78 * self.mur)
+            verre = np.clip(0.55 + 0.012 * (z - 0.52 * self.mur) - 0.01 * dx, 0, 0.99)
+            teindre(self.img, m, verre, ["nuit_2", "ciel_1", "ciel_2", "ciel_3", "ciel_4"])
+            plomb = (np.abs(dx) % 6 < 1) | (np.floor(z) % 7 == 0) | (np.abs(dx) > 10.5)
+            teindre(self.img, m & plomb, np.zeros((self.h, self.w)), ["brun_2"])
+        solive = (np.abs((self.x + 400) % 34 - 17) < 4) & (self.v > 0.88)
+        bois(solive, 0.30)
+        for cote in (-1, 1):
+            bois(np.abs(self.x - cote * self.lw / 2) < 6, 0.05)
+
     # -------------------------------------------------------------- devant et côtés
     def peindre_bord(self):
         """Le mur coupé : son épaisseur vue de dessus, sur les côtés et devant, ouverte à la porte."""
-        rampe = {"branches": BOIS, "peaux": PEAU, "chaume": PAILLE, "os": PEAU, "torchis": TORCHIS, "briques": BRIQUE}[self.c["style"]]
+        rampe = {"branches": BOIS, "peaux": PEAU, "chaume": PAILLE, "os": PEAU, "torchis": TORCHIS, "briques": BRIQUE, "colombages": BOIS}[self.c["style"]]
         ep = CONF["dessin"]["bord"] * E
         r = self.rng
         n = float(self.c.get("exposant", 0))

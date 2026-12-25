@@ -2,6 +2,38 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-25d",
+      "date": "25 décembre, matin",
+      "notes": [
+        {
+          "icone": "ui/mises_a_jour/telephone.png",
+          "texte": "Au téléphone, les boutons du règne, des expéditions, de l'armée et du port ont grandi."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-25c",
+      "date": "25 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/mises_a_jour/village.png",
+          "texte": "Dès la charrue lourde, des maisons à colombages remplacent peu à peu celles de briques."
+        },
+        {
+          "icone": "ui/ressources/manteau_fourrure.png",
+          "texte": "Ton souverain porte cotte, manteau et chaperon, puis la couronne une fois roi."
+        },
+        {
+          "icone": "ui/mises_a_jour/route.png",
+          "texte": "Dans « Gouverner », le bouton « Se promener » te laisse marcher dans ta ville."
+        },
+        {
+          "icone": "ui/ressources/chaperon.png",
+          "texte": "Les habitants se coiffent à la mode de leur temps, et les villages voisins rebâtissent aussi."
+        }
+      ]
+    },
+    {
       "id": "2026-12-25b",
       "date": "25 décembre, nuit",
       "notes": [

@@ -400,6 +400,28 @@
       "evenement": "maison_briques_construite"
     },
     {
+      "id": "batir_maison_colombages",
+      "nom": "Bâtir une maison à colombages",
+      "cout": {
+        "pierre": 5,
+        "bois": 8,
+        "argile": 4,
+        "brique": 4
+      },
+      "place_objet": "maison_colombages",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "charrue_lourde",
+        "etats": [
+          "maitrisee"
+        ]
+      }
+    },
+    {
       "id": "dresser_stele",
       "nom": "Dresser la stèle des lois",
       "cout": {
