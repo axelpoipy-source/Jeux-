@@ -140,6 +140,9 @@ func choisir(id: String) -> void:
 
 
 func regarder_l_ennemi(x: Dictionary) -> void:
+	if plateau.cache(1):
+		_lire(str(t["caches"]))
+		return
 	_lire((str(t["choisi"]) % [Bataille.type(x["type"])["nom"], ceili(float(x["n"]))]) + ". " + str(Bataille.ordre(x["ordre"])["nom"]))
 
 
@@ -297,6 +300,9 @@ class Plateau extends Control:
 		if not pris.is_empty() and pris["camp"] == 1:
 			fen.regarder_l_ennemi(pris["x"])
 
+	func cache(camp: int) -> bool:
+		return camp == 1 and not b.get("vu", true) and float(b["t"]) <= 0.0
+
 	func _socle(choisi: bool) -> StyleBox:
 		if not _socles.has(choisi):
 			_socles[choisi] = fen._plaque(choisi)
@@ -342,6 +348,9 @@ class Plateau extends Control:
 		draw_style_box(_socle(choisi), r)
 		var bande := Donnees.couleur("garance_2" if camp == 0 else "guede_2")      # à qui elle est
 		draw_rect(Rect2(r.position.x + 2.0, r.position.y + 2.0, r.size.x - 4.0, 2.5), bande)
+		if cache(camp):                              # sans éclaireurs, on ne sait pas qui se tient là
+			draw_texture_rect(Donnees.texture("ui/plan_question.png"), Rect2(r.position + Vector2(12, 8), Vector2(17, 17)), false)
+			return
 		var im := Donnees.texture(str(Bataille.type(x["type"]).get("icone_eux" if camp == 1 else "icone", Bataille.type(x["type"])["icone"])))
 		draw_texture_rect(im, Rect2(r.position + Vector2(2, 5), Vector2(21, 21)), false)
 		var police := get_theme_font("font", "Label")

@@ -370,7 +370,7 @@ static func _frapper(b: Dictionary, camp: int, x: Dictionary, q: Dictionary, cou
 			if float(x["choc"]) > 0.0:                    # le choc, qui se brise sur des lances qui tiennent
 				d /= float(c["brise"]) if q["par"] == "face" and type(y["type"]).get("hampe", false) and y["ordre"] == "tenir" else float(c["choc"])
 			if int(b["mur"]) == 1 - camp:
-				d *= float(Donnees.diplomatie["armee"]["palissade"])
+				d *= lerpf(1.0, float(Donnees.diplomatie["armee"]["palissade"]), float(b.get("rempart", 1.0)))      # un siège l'a pu entamer
 			if lieu.has("haut") and camp == int(b.get("monte", 1)):
 				d *= float(lieu["haut"])
 		var perte := float(c["mordant"]) * a * part / (d * sqrt(maxf(0.2, float(y["f"]))))

@@ -71,6 +71,7 @@ var camp: Dictionary = {}           # data/camp.json : campement (tâches, logem
 var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
 var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages et routes qui grandissent avec le joueur
 var regne: Dictionary = {}          # data/regne.json : gouverner la cité (titres, héritiers, décrets, expéditions)
+var campagne: Dictionary = {}       # data/campagne.json : éclaireurs, marches, sièges, termes de paix
 var bataille: Dictionary = {}       # data/bataille.json : corps, ordres, formations, moral de l'armée
 var armee: Dictionary = {}          # data/armee.json : les soldats et ce qu'ils portent
 var diplomatie: Dictionary = {}     # data/diplomatie.json : voisins, traités, soldats et guerre
@@ -221,6 +222,7 @@ func charger() -> void:
 	marine_naufrages = _lire(RACINE + "marine_naufrages.json")
 	armee = _lire(RACINE + "armee.json")
 	bataille = _lire(RACINE + "bataille.json")
+	campagne = _lire(RACINE + "campagne.json")
 	caravanes = _lire(RACINE + "caravanes.json")
 	elevage = _lire(RACINE + "elevage.json")
 	clotures = _lire(RACINE + "clotures.json")

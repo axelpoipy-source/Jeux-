@@ -359,10 +359,10 @@ func en_exercice() -> bool:
 	return diplo.etat().get("exercices", false)
 
 
-## Ce que l'armée mange chaque jour, en plus de ce que mange tout habitant.
+## Ce que l'armée mange chaque jour, en plus de ce que mange tout habitant ; en campagne, elle vit sur son sac.
 func rations() -> float:
 	var t := tenue()
-	return 0.0 if diplo.etat().is_empty() else diplo.soldats() * (float(t["rations"]) + (float(t["exercices_rations"]) if en_exercice() else 0.0))
+	return 0.0 if diplo.etat().is_empty() else (diplo.soldats() - int(diplo.campagne().get("n", 0))) * (float(t["rations"]) + (float(t["exercices_rations"]) if en_exercice() else 0.0))
 
 
 ## Les recrues n'ont encore rien appris : l'expérience se partage.

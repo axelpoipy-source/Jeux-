@@ -77,7 +77,7 @@
   "textes": {
     "titre": "Bataille", "court_avant": "Dans %d s : place tes troupes", "court": "On se bat : donne tes ordres", "contre": "Bataille contre %s", "preparer": "Ils arrivent dans %d s : place tes troupes", "prepare_campagne": "La bataille commence dans %d s : place tes troupes",
     "commencer": "Attaquer", "en_cours": "Bataille : %d s", "gagnee": "Ils s'enfuient !", "perdue": "Tes troupes s'enfuient", "retraite": "Tes troupes se retirent en bon ordre",
-    "toucher": "Touche une troupe, puis une place ou un ordre", "choisi": "%s : %d hommes", "arriere": "Réserve", "voir": "Voir la bataille", "plus_tard": "Fermer",
+    "toucher": "Touche une troupe, puis une place ou un ordre", "choisi": "%s : %d hommes", "arriere": "Réserve", "voir": "Voir la bataille", "plus_tard": "Fermer", "caches": "Sans éclaireurs, on ne sait pas qui se tient là",
     "ouvrir": "Diriger la bataille", "arrives": "Tes soldats sont devant %s : à toi de diriger la bataille !",
     "aile_eau": "L'eau protège cette aile", "mur_nous": "Ta palissade te protège", "mur_eux": "Leur palissade les protège", "pluie": "La pluie détend les arcs",
     "sans_boucliers": "Il faut un bouclier pour un homme sur deux", "detour_centre": "On ne contourne que depuis une aile", "detour_eau": "L'eau empêche de passer par là", "fuite": "Cette troupe s'est enfuie",

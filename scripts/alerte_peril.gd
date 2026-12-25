@@ -15,7 +15,7 @@ func configurer(h: CanvasLayer) -> void:
 	hud = h
 	visible = false
 	focus_mode = Control.FOCUS_NONE
-	pressed.connect(func(): hud.basculer("bataille" if _bataille() else "perils"))
+	pressed.connect(func(): _toucher())
 	_rangee = HBoxContainer.new()
 	_rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rangee.add_theme_constant_override("separation", 4)
@@ -50,6 +50,16 @@ func _perils() -> Node:
 	return hud.partie.monde.cite.perils
 
 
+func _toucher() -> void:
+	var d: Node = _perils().cite.diplomatie
+	if _bataille() or _perils().actif().is_empty() and d.guerre.siege().is_empty():
+		hud.basculer("bataille")
+	elif _perils().actif().is_empty():
+		hud._ouvrir("voisins", {"v": d.guerre.siege()["v"], "page": "siege"})
+	else:
+		hud.basculer("perils")
+
+
 ## Une bataille où l'on peut donner des ordres tout de suite : une campagne, ou la cité quand on s'y bat.
 func _bataille() -> bool:
 	return _perils().cite.diplomatie.batailles().any(func(q): return q["cle"] == "campagne" or float(q["avant"]) <= 0.0)
@@ -57,7 +67,7 @@ func _bataille() -> bool:
 
 func _process(delta: float) -> void:
 	var p := _perils()
-	var montre: bool = p != null and (not p.actif().is_empty() or not p.cite.diplomatie.batailles().is_empty()) and hud._panneau == null and not hud._bandeau_lu()
+	var montre: bool = p != null and (not p.actif().is_empty() or not p.cite.diplomatie.batailles().is_empty() or not p.cite.diplomatie.guerre.siege().is_empty()) and hud._panneau == null and not hud._bandeau_lu()
 	if montre != visible:
 		visible = montre
 		_attente = 0.0
@@ -70,11 +80,17 @@ func _process(delta: float) -> void:
 		return
 	_attente = 0.5
 	if p.actif().is_empty():                 # notre armée, devant chez l'ennemi
-		var q: Dictionary = p.cite.diplomatie.batailles()[0]
-		var t: Dictionary = Bataille.conf()["textes"]
-		_signe.texture = Donnees.texture("ui/voisins/attaque.png")
-		_nom.text = str(t["titre"])
-		_compte.text = str(t["court_avant"]) % ceili(q["avant"]) if float(q["avant"]) > 0.0 else str(t["court"])
+		var devant: Dictionary = p.cite.diplomatie.guerre.siege()
+		var q: Dictionary = p.cite.diplomatie.batailles()[0] if devant.is_empty() else {}
+		var t: Dictionary = (Bataille if devant.is_empty() else Campagne).conf()["textes"]
+		_signe.texture = Donnees.texture("ui/voisins/attaque.png" if devant.is_empty() else "ui/campagne/siege.png")
+		if not devant.is_empty():
+			var s: Dictionary = devant["siege"]
+			_nom.text = str(t["titre_siege"]) % p.cite.diplomatie.voisin(devant["v"])["nom"]
+			_compte.text = str(t["court_attend"]) % ceili(float(s["attente"])) if s["ordre"] == "" else str(t["court_siege"])
+		else:
+			_nom.text = str(t["titre"])
+			_compte.text = str(t["court_avant"]) % ceili(q["avant"]) if float(q["avant"]) > 0.0 else str(t["court"])
 	else:
 		_signe.texture = Donnees.texture(str(p.decl(p.actif()["id"])["icone"]))
 		_nom.text = p.nom()

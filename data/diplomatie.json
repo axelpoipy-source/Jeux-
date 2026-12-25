@@ -50,7 +50,8 @@
     {"id": "caravane", "nom": "Envoyer une caravane", "aide": "Tes matières contre leurs richesses, par la route.", "icone": "ui/voisins/caravane.png", "technologie": "commerce_etain", "relation_min": -35, "page": true},
     {"id": "alliance", "nom": "Jurer une alliance", "aide": "Leurs guerriers viennent te défendre.", "icone": "ui/voisins/alliance.png", "technologie": "traites", "relation_min": 45, "gain": 10},
     {"id": "tribut", "nom": "Exiger un tribut", "aide": "Des vivres, s'ils te craignent. L'entente souffre.", "icone": "ui/voisins/tribut.png", "soldats": true, "relation": -25, "rapport_min": 1.4},
-    {"id": "paix", "nom": "Proposer la paix", "aide": "Des présents pour déposer les armes.", "icone": "ui/voisins/paix.png", "cout": {"bois": 15, "argile": 15}, "guerre": true},
+    {"id": "paix", "nom": "Négocier la paix", "aide": "Une trêve, la paix, ou des conditions.", "icone": "ui/voisins/paix.png", "cout": {"bois": 15, "argile": 15}, "guerre": true},
+    {"id": "eclaireurs", "nom": "Envoyer des éclaireurs", "aide": "Combien sont-ils ? Où en sont leurs murs ?", "icone": "ui/campagne/eclaireurs.png", "technologie": "armee"},
     {"id": "piller", "nom": "Piller", "aide": "Leurs greniers, puis on rentre.", "icone": "ui/voisins/piller.png", "soldats": true, "campagne": true, "difficulte": 1.0},
     {"id": "soumettre", "nom": "Soumettre", "aide": "Vaincus, ils paient chaque jour. Plus difficile.", "icone": "ui/voisins/soumettre.png", "soldats": true, "campagne": true, "difficulte": 1.45}
   ],
@@ -95,6 +96,7 @@
       {"id": "commerce", "poids": 4, "relation_min": 5, "technologie": "commerce_etain", "demande": true, "oui": 8, "non": -3, "icone": "ui/voisins/commerce.png", "texte": "%s propose un accord de commerce.", "question": "Nos marchands pourraient aller et venir. Chaque jour, une part de ce que nous faisons de mieux serait pour vous."},
       {"id": "alliance", "poids": 3, "relation_min": 45, "technologie": "traites", "demande": true, "oui": 10, "non": -8, "icone": "ui/voisins/alliance.png", "texte": "%s propose une alliance.", "question": "Jurons devant nos dieux : si l'un est attaqué, l'autre prendra les armes."},
       {"id": "aide", "poids": 3, "relation_min": -10, "demande": true, "oui": 18, "non": -6, "vivres_par_habitant": 0.5, "icone": "ui/vivres.png", "texte": "%s manque de vivres et demande ton aide.", "question": "La récolte est mauvaise. Pourriez-vous partager %d rations ? Nous ne l'oublierions pas."},
+      {"id": "paix", "poids": 6, "guerre": true, "perdus_min": 0.3, "demande": true, "oui": 10, "non": -4, "icone": "ui/voisins/paix.png", "texte": "%s demande la paix.", "question": "Assez de morts. Rentrez chez vous, nous resterons chez nous. Faisons la paix."},
       {"id": "menace", "poids": 5, "relation_max": 0, "agressif_min": 1.0, "demande": true, "oui": 12, "non": -18, "vivres_par_habitant": 0.8, "treve_jours": 4, "icone": "ui/voisins/tribut.png", "texte": "%s exige un tribut.", "question": "Vos greniers sont pleins et nos lances nombreuses. Donnez %d rations, et nous resterons chez nous."}
     ]
   },
