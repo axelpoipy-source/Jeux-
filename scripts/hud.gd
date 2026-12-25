@@ -2400,7 +2400,7 @@ func _poser_croix() -> void:
 	c.texture_hover = c.texture_normal
 	c.ignore_texture_size = true
 	c.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
-	c.custom_minimum_size = Vector2(26, 26)
+	c.custom_minimum_size = Vector2.ONE * au_doigt(26)
 	c.size = c.custom_minimum_size
 	c.focus_mode = Control.FOCUS_NONE
 	c.tooltip_text = "Fermer"
@@ -2450,7 +2450,11 @@ func _remplir(arg) -> void:
 	if _panneau == null:       # fermée avant que son contenu, demandé en différé, ne soit refait
 		return
 	_survoler_savoir("")
+	# la fenêtre des métiers se refait à chaque « + » : sa liste reste où elle en était
+	var garde := 0
 	for c in _panneau.get_children():
+		if _panneau_nom == "metiers" and c is Defile:
+			garde = c.scroll_vertical
 		c.queue_free()
 	var boite := VBoxContainer.new()
 	boite.add_theme_constant_override("separation", 3)
@@ -2535,15 +2539,24 @@ func _remplir(arg) -> void:
 	# trop large : la fenêtre entière est réduite pour tenir en largeur (rien de coupé à droite),
 	# la hauteur qui dépasse encore défile
 	_panneau.scale = Vector2.ONE
+	if _panneau_nom == "livre":
+		_panneau.scale *= grossissement(_panneau.size)
+		if _panneau.scale.x > 1.0:
+			_panneau.theme = _theme_net(_panneau.scale.x)
+		vp /= _panneau.scale
+		marge = Vector2.ZERO if _barre_tactile else marge
 	if not _plein_ecran() and _panneau_nom != "sac" and _panneau.size.x > vp.x - marge.x:
 		var k := (vp.x - marge.x) / _panneau.size.x
 		_panneau.scale = Vector2(k, k)
 		vp = vp / k
 		marge = marge / k
 	if not _plein_ecran() and (_panneau.size.x > vp.x - marge.x or _panneau.size.y > vp.y - marge.y):
-		var cadre := _panneau.size - boite.size
+		# mesuré sur les besoins : la taille du contenu date encore d'avant la remise en place
+		var contenu := boite.get_combined_minimum_size()
+		var cadre := _panneau.get_combined_minimum_size() - contenu
+		contenu = contenu.max(_panneau.size - cadre)
 		var defile := Defile.new()
-		defile.custom_minimum_size = Vector2(minf(boite.size.x, vp.x - marge.x - cadre.x), minf(boite.size.y, vp.y - marge.y - cadre.y))
+		defile.custom_minimum_size = Vector2(minf(contenu.x, vp.x - marge.x - cadre.x), minf(contenu.y, vp.y - marge.y - cadre.y))
 		_panneau.remove_child(boite)
 		defile.add_child(boite)
 		_panneau.add_child(defile)
@@ -2552,6 +2565,8 @@ func _remplir(arg) -> void:
 		if not is_instance_valid(_panneau):
 			return
 		_panneau.reset_size()
+		if garde > 0 and is_instance_valid(defile):
+			defile.scroll_vertical = garde
 	if _plein_ecran():
 		_panneau.position = Vector2.ZERO     # plein écran, collé au coin : rien ne dépasse ni ne manque
 	else:
@@ -2635,7 +2650,8 @@ func _remplir_arbre(boite: Control) -> void:
 	fond.size = taille
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(fond)
-	var peau_r := Rect2(Vector2(14, 30), taille - Vector2(28, 42))
+	var onglet := au_doigt(16)                 # hauteur de la rangée du haut
+	var peau_r := Rect2(Vector2(14, onglet + 14), taille - Vector2(28, onglet + 26))
 	var m: int = int(h.get("arbre_peau_marge", 20))
 	var peau: TextureRect
 	if h.has("arbre_paroi"):
@@ -2644,6 +2660,16 @@ func _remplir_arbre(boite: Control) -> void:
 		peau = cadre_cuit(h["arbre_peau"], m * Donnees.ECHELLE_ART, peau_r.size)
 	peau.position = peau_r.position
 	page.add_child(peau)
+	# un fond uni au milieu de l'étoffe, pour lire les savoirs ; l'ornement reste autour
+	var zone := Rect2(peau_r.position + Vector2(m, m) * 0.9, peau_r.size - Vector2(m, m) * 1.8)
+	if h.has("arbre_champ"):
+		var ch: Dictionary = h["arbre_champ"]
+		var bande := Vector2(minf(ch["bandes"][0], peau_r.size.x * 0.11), ch["bandes"][1])
+		var champ := cadre_cuit(ch["image"], int(ch["marge"]), (peau_r.size - bande * 2).floor())
+		champ.name = "Champ"
+		champ.position = (peau_r.position + bande).floor()
+		page.add_child(champ)
+		zone = Rect2(champ.position, champ.size).grow(-5)
 	# motifs peints sur la peau, discrets, derrière l'arbre (main négative, animal…)
 	for mo in h.get("arbre_motifs", []):
 		var img := TextureRect.new()
@@ -2694,15 +2720,14 @@ func _remplir_arbre(boite: Control) -> void:
 	au_toucher(pts, func(): _ouvrir("points"))
 
 	# sur la peau : l'arbre, tout en longueur
-	var zone := Rect2(peau_r.position + Vector2(m, m) * 0.9, peau_r.size - Vector2(m, m) * 1.8)
 	_poser_arbre(page, h, zone.size).position = zone.position
 	# zoom et recentrage : en haut à droite, avant la croix, ou sur la peau quand l'écran est étroit
 	var boutons := HBoxContainer.new()
 	boutons.add_theme_constant_override("separation", 3)
-	_boutons_vue(boutons, _arbre, "Revenir où j'en suis", Vector2(18, 18))
+	_boutons_vue(boutons, _arbre, "Revenir où j'en suis", Vector2.ONE * au_doigt(18))
 	page.add_child(boutons)
 	var place := boutons.get_combined_minimum_size()
-	boutons.position = Vector2(taille.x - 36 - place.x, 8)
+	boutons.position = Vector2(taille.x - maxf(36, au_doigt(26) + 6) - place.x, 8)
 	if boutons.position.x < haut.position.x + haut.get_combined_minimum_size().x + 6:
 		boutons.position = zone.end - place
 
@@ -2714,6 +2739,7 @@ func _poser_arbre(parent: Control, h: Dictionary, taille: Vector2) -> Control:
 	_arbre.habillage = h
 	_arbre.dessins = _dessins_debloque
 	_arbre.custom_minimum_size = taille
+	_arbre.agrandi = au_doigt(28) / 28.0
 	_arbre.size = taille
 	_arbre.construire()
 	parent.add_child(_arbre)
@@ -2878,7 +2904,7 @@ func _onglets_ages(parent: Control) -> void:
 		var ouvert := Technologies.age_ouvert(a["id"])
 		b.text = a.get("court", a["nom"])
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(0, 16)
+		b.custom_minimum_size = Vector2(au_doigt(0), au_doigt(16))
 		b.add_theme_font_size_override("font_size", 9)
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = a["nom"]
@@ -3020,10 +3046,20 @@ func _remplir_livre(boite: Control) -> void:
 		l.ouvrir(self, _partie_livre, ids, _page_livre[_partie_livre], neuves)
 	l.name = "Livre"
 	_maj_livre_neuf()
-	var bas := HBoxContainer.new()
+	# au doigt, le livre remplit la hauteur de l'écran : ses signets passent sur le côté
+	var bas := BoxContainer.new()
+	bas.vertical = _barre_tactile
 	bas.name = "Signets"
 	bas.alignment = BoxContainer.ALIGNMENT_CENTER
-	boite.add_child(bas)
+	if _barre_tactile:
+		boite.remove_child(l)
+		var cote := HBoxContainer.new()
+		cote.add_theme_constant_override("separation", 2)
+		boite.add_child(cote)
+		cote.add_child(bas)
+		cote.add_child(l)
+	else:
+		boite.add_child(bas)
 	_signet(bas, "ui/livre_sommaire.png", "Sommaire", func(): l.aller_au_chapitre("")).name = "Sommaire"
 	for s in [["recettes", "ui/icone_livre.png", "Recettes"], ["ressources", "ui/icone_sac.png", "Ressources : comment les obtenir"],
 			["batiments", "ui/icone_camp.png", "Bâtiments : à quoi ils servent"]]:
@@ -3277,9 +3313,10 @@ func _case_sac(icone: Texture2D, nombre: int, choisie: bool, taille: float, acti
 	if nombre > 1:
 		var l := Label.new()
 		l.text = str(nombre)
-		var grand := taille >= 28.0      # case agrandie pour le doigt : le nombre aussi
-		l.add_theme_font_size_override("font_size", 10 if grand else 8)
-		l.position = Vector2(taille - 2 - (6 if grand else 5) * str(nombre).length(), taille - (13 if grand else 10))
+		# case agrandie pour le doigt : le nombre aussi
+		var corps := 12 if taille >= 38.0 else 10 if taille >= 28.0 else 8
+		l.add_theme_font_size_override("font_size", corps)
+		l.position = Vector2(taille - 2 - (corps / 2 + 1) * str(nombre).length(), taille - (corps * 1.5 - 2))
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(l)
 	if action.is_valid():
@@ -3509,6 +3546,51 @@ func _temps_restant(c: Button, lieu: String, id: String) -> void:
 func pour_le_doigt(conf: Dictionary, cle: String, defaut: float) -> float:
 	var v := float(conf.get(cle, defaut))
 	return float(conf.get("tactile", {}).get(cle, v)) if _barre_tactile else v
+
+
+## Côté d'une chose à toucher, en unités d'interface : la taille donnée à la souris, au moins 7 mm au doigt
+## (data/controles.json « doigt »).
+func au_doigt(taille: float) -> float:
+	if not _barre_tactile:
+		return taille
+	var c: Dictionary = Donnees.doigt
+	return maxf(taille, clampf(ceilf(_taille_ecran().y * float(c.get("part", 0.11))), float(c.get("min", 28)), float(c.get("max", 40))))
+
+
+## Grossissement d'une fenêtre pour remplir l'écran du téléphone, par pas qui gardent des pixels nets
+## (sauf si l'écran est trop petit pour le premier pas) ; 1 à la souris.
+func grossissement(taille: Vector2) -> float:
+	if not _barre_tactile:
+		return 1.0
+	var place := _taille_ecran() - Vector2(4, 4)
+	var k := clampf(minf(place.x / taille.x, place.y / taille.y), 1.0, float(Donnees.doigt.get("livre_max", 2.0)))
+	var racine := get_tree().root
+	var f := roundf(float(racine.size.y) / maxf(1.0, racine.content_scale_size.y))
+	var net := floorf(k * maxf(1.0, f)) / maxf(1.0, f)
+	return net if net >= 1.25 else floorf(k * 20.0) / 20.0
+
+
+## Le thème, lettres dessinées k fois plus fines : une fenêtre grossie k fois garde un texte net.
+var _polices_nettes: Dictionary = {}
+
+
+func _theme_net(k: float) -> Theme:
+	var racine := get_tree().root
+	var finesse := k * float(racine.size.y) / maxf(1.0, racine.content_scale_size.y)
+	if not _polices_nettes.has(finesse):
+		var police: FontVariation = _theme.default_font.duplicate()
+		var base: Font = police.base_font
+		while base is FontVariation:
+			base = base.base_font
+		if base is FontFile:
+			base = base.duplicate()
+			base.oversampling = finesse
+			police.base_font = base
+		var t := Theme.new()
+		t.default_font = police
+		t.default_font_size = _theme.default_font_size
+		_polices_nettes[finesse] = t
+	return _polices_nettes[finesse]
 
 
 ## Le sac et la tenue du personnage : scripts/fenetre_sac.gd.
@@ -4451,11 +4533,12 @@ func _remplir_tribu(boite: Control) -> void:
 	liste.add_theme_constant_override("separation", 2)
 	boite.add_child(liste)
 	var dirige: int = partie.humain.membre_id if partie and partie.humain else -1
+	var k := au_doigt(28) / 28.0      # sur un petit écran, les mots grandissent avec leur ligne
 	for m in Etat.membres:
 		var id := int(m["id"])
 		var rangee := Button.new()
 		rangee.focus_mode = Control.FOCUS_NONE
-		rangee.custom_minimum_size = Vector2(190, 18 if Etat.gestion_tribu else 25)      # avant le feu, ses jauges et leurs chiffres
+		rangee.custom_minimum_size = Vector2(roundf(190 * k), au_doigt(18 if Etat.gestion_tribu else 25))      # avant le feu, ses jauges et leurs chiffres
 		rangee.tooltip_text = "Tu le diriges" if id == dirige else "Diriger"
 		var h: Node2D = partie.humains.get(id) if partie and "humains" in partie else null
 		rangee.disabled = partie.gouverne() or id == dirige or h == null or not is_instance_valid(h) or h.get("distant") == true
@@ -4475,14 +4558,16 @@ func _remplir_tribu(boite: Control) -> void:
 		rangee.add_child(r)
 		var nom := Label.new()
 		nom.text = str(m.get("nom", "?"))
-		nom.custom_minimum_size.x = 62
+		nom.custom_minimum_size.x = roundf(62 * k)
+		nom.add_theme_font_size_override("font_size", roundi(10 * k))
 		nom.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		nom.add_theme_color_override("font_color", _encre("sable_3" if id == dirige else "ciel_4"))
 		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		r.add_child(nom)
 		var age := Label.new()
 		age.text = Etat.age_en_clair(m)
-		age.custom_minimum_size.x = 38
+		age.custom_minimum_size.x = roundf(38 * k)
+		age.add_theme_font_size_override("font_size", roundi(10 * k))
 		age.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		age.add_theme_color_override("font_color", _encre("ciel_3"))
 		age.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -4493,6 +4578,7 @@ func _remplir_tribu(boite: Control) -> void:
 			continue
 		var res := Control.new()
 		res.custom_minimum_size = Vector2(PAS_RESERVOIR * Donnees.besoins.size(), 21)
+		res.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		res.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var besoins: Dictionary = m.get("besoins", {})
 		res.draw.connect(func():

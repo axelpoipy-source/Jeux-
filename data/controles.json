@@ -201,6 +201,13 @@
       "taille_tactile": 9
     }
   },
+  "doigt": {
+    "note": "Au doigt (téléphone, tablette), tout ce qui se touche fait au moins 7 mm (rapport du 24/12, remarque 4). part : 7 mm en part de la hauteur d'un téléphone tenu en largeur (environ 65 mm) ; min et max : bornes en unités d'interface. livre_max : grossissement le plus fort du livre.",
+    "part": 0.11,
+    "min": 28,
+    "max": 40,
+    "livre_max": 2.0
+  },
   "joystick": {
     "note": "Manette virtuelle des écrans tactiles (carte vue de dessus), en bas à gauche. Tailles en part de la hauteur de l'écran : rayon du socle, centre [x, y] ; zone : rayon (en socles) où un doigt posé prend la manette ; zone_morte : poussée minimale ; course_au_dela : au-delà de cette poussée, le personnage court ; toujours : l'afficher aussi sans écran tactile.",
     "rayon": 0.11,

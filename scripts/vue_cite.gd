@@ -635,6 +635,7 @@ func remplir_metiers(boite: Control) -> void:
 		var mots := VBoxContainer.new()
 		mots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mots.add_theme_constant_override("separation", -2)
+		mots.alignment = BoxContainer.ALIGNMENT_CENTER
 		l.add_child(mots)
 		hud._ligne(mots, d["nom"], "ciel_4", 170).autowrap_mode = TextServer.AUTOWRAP_OFF
 		var aide: Label = hud._ligne(mots, d["aide"], "ciel_3", 190)
@@ -651,10 +652,12 @@ func remplir_metiers(boite: Control) -> void:
 			var b: Button = hud._bouton(l, "−" if s < 0 else "+", func(): cite.fixer(id, s * pas); hud._remplir(null),
 				int(m.get(id, 0)) > 0 or s > 0)
 			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			b.custom_minimum_size = Vector2(24, 24)
+			b.custom_minimum_size = Vector2.ONE * hud.au_doigt(24)
+			if hud.au_doigt(24) > 24.0:
+				b.add_theme_font_size_override("font_size", 16)
 			b.focus_mode = Control.FOCUS_NONE
 		var auto: Button = hud._bouton(l, t["auto"], func(): cite.rendre_auto(id); hud._remplir(null), fixes.has(id))
-		auto.custom_minimum_size = Vector2(34, 24)
+		auto.custom_minimum_size = Vector2(hud.au_doigt(34), hud.au_doigt(24))
 		auto.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		auto.focus_mode = Control.FOCUS_NONE
 		auto.tooltip_text = t["aide_auto"]
