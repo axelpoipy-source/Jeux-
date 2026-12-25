@@ -30,13 +30,17 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   plusieurs troupes. La barre choisit toute une sorte, fait tenir, attaquer ou se replier, et donne la formation (ligne,
   mur de boucliers, ordre ouvert, coin). Frapper de dos ou de flanc blesse plus, une charge aussi, sauf sur une hampe
   qui attend ; les archers tirent de derrière. L'ennemi a un gros, une aile d'épées qui contourne et des pillards qui
-  font le grand tour pour brûler champs et maisons. Une palissade l'arrête jusqu'à ce qu'il l'enfonce. Qui n'a plus de
+  font le grand tour pour brûler champs et maisons. Une palissade fermée arrête tout : marche, coups, la plupart des
+  flèches. Il faut abattre un mur ou une porte, qui ont leurs points de vie ; nos gens les relèvent après. Qui n'a plus de
   moral s'enfuit, puis revient. Sans aucun ordre, les nôtres défendent seuls. Réglages : `data/combat.json`.
 - **Faire la guerre chez l'ennemi** (Axel, 25/12 : campement, sièges, escarmouches) : l'armée arrivée, on touche le
   cartouche pour la rejoindre et la commander devant leur vrai village. On pose son campement où l'on veut : ses hommes
-  s'y reposent et y reprennent courage, et lui seul permet le siège. On enfonce leur palissade, on les affame, on les
-  somme de se rendre. Si l'on ne la rejoint pas, la bataille se joue seule, ou depuis sa fenêtre (`data/bataille.json`).
-- **Escarmouches** : 3 à 12 hommes vont brûler leurs champs, qui sont hors des murs, et filent avant la patrouille. Un
+  s'y reposent et y reprennent courage, et lui seul permet le siège. On les affame, on les somme de se rendre, ou on
+  abat leur porte : tout a des points de vie (« ouvrages » de `data/combat.json`), on touche ce qu'on veut attaquer, et le
+  campement charpente des béliers. La porte se fend, puis s'écroule (`scripts/ouvrages.gd`, `belier.gd`). Si l'on ne la rejoint pas, la bataille se joue seule, ou depuis sa fenêtre (`data/bataille.json`).
+- **Escarmouches** : 3 à 12 hommes vont brûler leurs champs, qui sont hors des murs, et filent avant la patrouille. Des
+  guetteurs font leur ronde, leur regard se lit au sol ; « À pas de loup » et les arbres cachent, la jauge monte quand on
+  est vu. « Mettre le feu » sort les torches, et le feu gagne peu à peu (« discretion » de `data/combat.json`). Un
   pays qui a faim tient moins longtemps un siège et perd des guerriers.
 - **Espions** : le nôtre vit chez un voisin, déguisé en marchand. Il compte leurs guerriers, prévient 45 secondes plus tôt
   d'une attaque, brûle un grenier ou gagne une porte, au risque d'être pris.

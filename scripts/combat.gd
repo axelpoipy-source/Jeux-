@@ -12,6 +12,8 @@ extends RefCounted
 signal coup(qui: int, sur: int, issue: String)   # "touche", "pare" ou "vide"
 signal tir(qui: int, sur: int, porte: bool)
 signal tombe(h: Dictionary)
+signal ouvrage_touche(cle: String, p: Vector2, reste: float, lourd: bool)   # un mur, une porte, un toit prend un coup
+signal ouvrage_tombe(cle: String, p: Vector2)
 signal dit(quoi: String, p: Vector2)             # "raid", "feu", "mur", "choc", "camp", "camp_brule", "patrouille"
 
 const DT := 0.1
@@ -20,6 +22,7 @@ var b: Dictionary
 var sol: SolCombat
 var cibles: Callable = func(): return []         # ce qu'on peut brûler : [{"k", "champ", "p"}]
 var bruler: Callable = func(_k): pass
+var detruire: Callable = func(_k): pass          # un bâtiment est à terre
 var _vif: Dictionary = {}
 var _par_id: Dictionary = {}
 var _cases: Dictionary = {}
@@ -28,6 +31,9 @@ var _vises: Dictionary = {}                      # numéro -> combien le visent
 var _rng := RandomNumberGenerator.new()
 var _volent: Array = []                          # flèches en l'air : [instant, sur, dégât, de dos]
 var _reste := 0.0
+var _ouvrent: Dictionary = {}                    # ce qu'on abat -> combien s'y emploient
+var _brulables: Array = []                       # cibles, relevées une fois par seconde
+var _t_brulables := -9.0
 var _chemins := 0                                # chemins cherchés à ce pas : on n'en cherche pas trop d'un coup
 
 
@@ -42,27 +48,30 @@ static func type(id: String) -> Dictionary:
 static func nouveau(k: int) -> Dictionary:
 	return {"k": k, "t": 0.0, "issue": "", "hommes": [], "suivant": 1, "groupes": [], "n0": [0.0, 0.0], "tombes": [0.0, 0.0], "soldats": 0.0,
 		"venus": false, "commande": false, "forme": "ligne", "bois": false, "pluie": false, "feux": [], "brules": [0, 0], "murs": {}, "choc": -1.0, "debut": -1.0,
-		"chez": 0, "mode": "defense", "mur": 1.0, "sape": 1.0, "camp": {}, "allume": {}, "sortie": false}
+		"chez": 0, "mode": "defense", "mur": 1.0, "sape": 1.0, "camp": {}, "allume": {}, "sortie": false,
+		"toits": {}, "abattus": [], "chantier": {}, "a_relever": [], "discret": false, "repere": 0.0, "vu": false}
 
 
 func _init(etat: Dictionary, s: SolCombat) -> void:
 	b = etat
+	b.merge(nouveau(int(b["k"])))                    # une partie d'avant n'a pas tout
 	sol = s
 	_rng.seed = hash([int(b["k"]), "combat", int(float(b["t"]) * 10.0)])
 	for h in b["hommes"]:
+		h.merge({"o": ""})
 		_inscrire(h)
 
 
 func _inscrire(h: Dictionary) -> void:
 	_par_id[int(h["i"])] = h
 	_vif[int(h["i"])] = {"ch": PackedVector2Array(), "ci": 0, "but": Vector2.INF, "cible": 0, "pense": _rng.randf() * 0.4, "coup": -1.0, "sur": 0,
-		"pret": 0.0, "touche": -99.0, "vers": Vector2(float(h["vx"]), float(h["vy"])), "allure": 0.0, "avant": lieu(h), "couru": 0.0, "bloque": 0.0, "arc": false, "porte": false}
+		"pret": 0.0, "touche": -99.0, "vers": Vector2(float(h["vx"]), float(h["vy"])), "allure": 0.0, "avant": lieu(h), "couru": 0.0, "bloque": 0.0, "arc": false, "porte": false, "o": "", "cogne": "", "torche": false, "bois": 1.0, "tetu": 0.0}
 
 
 ## Fait entrer un homme : g = {"ty", "f", "b" (bouclier), "h" (ce qu'il porte), "p" (combien il en représente)}.
 func entrer(camp: int, g: Dictionary, p: Vector2, moral: float, groupe := "") -> Dictionary:
 	var h := {"i": int(b["suivant"]), "c": camp, "ty": g["ty"], "x": p.x, "y": p.y, "v": 1.0, "m": clampf(moral, 20.0, 100.0), "f": float(g["f"]), "b": g["b"],
-		"p": float(g.get("p", 1.0)), "h": g.get("h", {}), "q": "", "ox": p.x, "oy": p.y, "e": 0, "vx": 0.0, "vy": 1.0, "mien": false, "g": groupe, "fo": "ligne",
+		"p": float(g.get("p", 1.0)), "h": g.get("h", {}), "q": "", "ox": p.x, "oy": p.y, "e": 0, "o": "", "vx": 0.0, "vy": 1.0, "mien": false, "g": groupe, "fo": "ligne",
 		"fl": int(type(g["ty"]).get("fleches", 0)), "fuit": false}
 	b["suivant"] = int(b["suivant"]) + 1
 	b["hommes"].append(h)
@@ -116,8 +125,8 @@ func au_contact() -> bool:
 
 # ------------------------------------------------------------------ les ordres
 ## quoi : "aller" (à p, en formation), "attaquer" (l'homme « sur »), "charger" (le plus proche), "tenir", "repli"
-## (vers p), "bruler" (ce qui a le numéro « sur », en p). du_joueur : ils ne reprennent plus d'initiative.
-func ordonner(ids: Array, quoi: String, p := Vector2.INF, sur := 0, du_joueur := true) -> bool:
+## (vers p), "bruler" (ce qui a le numéro « sur », en p), "abattre" (le mur, la porte ou le toit « ouvrage_ »). du_joueur : ils ne reprennent plus d'initiative.
+func ordonner(ids: Array, quoi: String, p := Vector2.INF, sur := 0, du_joueur := true, ouvrage_ := "") -> bool:
 	var liste := []
 	for i in ids:
 		var h := homme(int(i))
@@ -128,11 +137,14 @@ func ordonner(ids: Array, quoi: String, p := Vector2.INF, sur := 0, du_joueur :=
 	if du_joueur:
 		b["commande"] = true
 	match quoi:
-		"aller", "repli", "bruler":
+		"bruler":
+			_entourer(liste, p)
+		"aller", "repli":
 			_ranger(liste, p, str(b["forme"]) if du_joueur else str(liste[0]["fo"]))
 	for h in liste:
 		h["q"] = quoi
 		h["e"] = sur if quoi in ["attaquer", "bruler"] else 0
+		h["o"] = ouvrage_
 		h["mien"] = du_joueur
 		if du_joueur:
 			h["fo"] = b["forme"]
@@ -141,6 +153,9 @@ func ordonner(ids: Array, quoi: String, p := Vector2.INF, sur := 0, du_joueur :=
 			h["oy"] = h["y"]
 		var w: Dictionary = _vif[int(h["i"])]
 		w["cible"] = sur if quoi == "attaquer" else 0
+		w["o"] = ouvrage_
+		w["torche"] = false
+		w["tetu"] = 0.0
 		w["pense"] = 0.0
 		w["but"] = Vector2.INF
 		if quoi in ["aller", "repli", "bruler"] and float(w["coup"]) < 0.0:
@@ -159,6 +174,18 @@ func former(ids: Array, forme: String) -> void:
 	if liste.all(func(h): return _vif[int(h["i"])]["cible"] == 0 and h["q"] in ["", "aller", "tenir"]):
 		var c: Vector2 = liste.reduce(func(s, h): return s + Vector2(float(h["ox"]), float(h["oy"])), Vector2.ZERO) / liste.size()
 		ordonner(ids, "aller", c)
+
+
+## Autour d'un champ, chacun face à lui, la torche à la main.
+func _entourer(liste: Array, p: Vector2) -> void:
+	var r: Array = conf()["discretion"]["autour_u"]
+	liste.sort_custom(func(x, y): return p.angle_to_point(lieu(x)) < p.angle_to_point(lieu(y)))
+	var de := p.angle_to_point(lieu(liste[0]))
+	for i in liste.size():
+		var v := Vector2.from_angle(de + TAU * i / liste.size())
+		var q := sol.pres(p + v * Vector2(float(r[0]), float(r[1])), int(liste[i]["c"]))
+		var vers := q.direction_to(p)
+		liste[i].merge({"ox": q.x, "oy": q.y, "vx": vers.x, "vy": vers.y}, true)
 
 
 ## Donne à chacun sa place autour de p, face à l'ennemi, sans que les files se croisent.
@@ -221,7 +248,11 @@ func _pas() -> void:
 	_chemins = 0
 	_cases.clear()
 	_vises.clear()
+	_ouvrent.clear()
 	for h in b["hommes"]:
+		var o_ := str(_vif[int(h["i"])]["o"])
+		if o_ != "":
+			_ouvrent[o_] = int(_ouvrent.get(o_, 0)) + 1
 		var vise := int(_vif[int(h["i"])]["cible"])
 		_vises[vise] = int(_vises.get(vise, 0)) + 1
 		_cases.get_or_add(Vector2i((lieu(h) / 28.0).floor()), []).append(h)
@@ -237,6 +268,7 @@ func _pas() -> void:
 		if _par_id.has(int(h["i"])):
 			_agir(h, _vif[int(h["i"])], t)
 	_suivre_les_feux(t)
+	_guetter()
 	_conclure(t)
 
 
@@ -262,14 +294,19 @@ func _agir(h: Dictionary, w: Dictionary, t: float) -> void:
 		var d := ici.distance_to(lieu(e))
 		var tire: bool = c.has("portee") and int(h["fl"]) > 0 and d > float(c["allonge"]) + 4.0
 		var portee := float(c["portee"]) if tire else float(c["allonge"])
-		# un rempart entre eux : du haut du mur on frappe, d'en bas on l'enfonce
-		var dessous: bool = not tire and d <= portee + 4.0 and chez() == 1 and int(h["c"]) == 0 and not sol.droit(ici, lieu(e), 0)
-		if dessous and _forcer(h, w, ici):
+		if not tire and d <= portee + 4.0 and sol.mur_entre(ici, lieu(e)):      # rien ne se frappe à travers un rempart
+			if not sol.separes(ici, lieu(e)):         # la brèche est faite : il passe par là
+				_marcher(h, w, ici, lieu(e), float(c["vite"]) * 1.12)
+				return
+			w["cible"] = 0
+			w["pense"] = t + 0.8
+			if int(h["c"]) != chez():
+				w["o"] = _a_abattre(h, ici)
 			return
 		if d <= portee + (4.0 if not tire else 0.0):
 			w["vers"] = ici.direction_to(lieu(e))
 			if t >= float(w["pret"]):
-				w.merge({"coup": t, "sur": int(e["i"]), "arc": tire, "porte": false}, true)
+				w.merge({"coup": t, "sur": int(e["i"]), "arc": tire, "porte": false, "cogne": ""}, true)
 				w["pret"] = t + float(c["tir_s"] if tire else c["coup_s"]) * _rng.randf_range(0.88, 1.15)
 			_ecarter(h, w, ici, 0.35)
 			return
@@ -277,15 +314,27 @@ func _agir(h: Dictionary, w: Dictionary, t: float) -> void:
 			var but := lieu(e) + _biais(h, e) * (float(c["allonge"]) * 0.8)
 			_marcher(h, w, ici, but if not tire else lieu(e), float(c["vite"]) * 1.12)
 			return
+	elif w["o"] != "":
+		if _abattre(h, w, ici, t):
+			return
+		w["o"] = ""
 	var place := Vector2(float(h["ox"]), float(h["oy"]))
+	w["torche"] = h["q"] == "bruler" and ici.distance_to(place) < 14.0
 	if ici.distance_to(place) > 5.0 and h["q"] != "charger":
-		_marcher(h, w, ici, place, float(c["vite"]) * (1.15 if h["q"] == "repli" else 1.0))
+		_marcher(h, w, ici, place, float(c["vite"]) * _allure(h))
 	else:
 		if h["q"] in ["aller", "repli"]:
 			h["q"] = ""
 		w["couru"] = 0.0
 		w["vers"] = Vector2(float(h["vx"]), float(h["vy"]))
 		_ecarter(h, w, ici, 0.5)
+
+
+## Il court pour se replier ; à pas de loup, ou en faisant sa ronde, il va lentement.
+func _allure(h: Dictionary) -> float:
+	if a_couvert() and (h["g"] == "guet" or int(h["c"]) == 0 and b["discret"]):
+		return float(conf()["discretion"]["ronde" if h["g"] == "guet" else "pas"])
+	return 1.15 if h["q"] == "repli" else 1.0
 
 
 ## De quel côté arriver sur l'ennemi pour ne pas se marcher dessus : chacun le sien.
@@ -298,9 +347,29 @@ func _biais(h: Dictionary, e: Dictionary) -> Vector2:
 func _choisir(h: Dictionary, w: Dictionary, ici: Vector2) -> void:
 	var vu: Dictionary = conf()["vue"]
 	var c: Dictionary = type(h["ty"])
+	var garde_o := str(w["o"])
+	if garde_o != "" and float(w["tetu"]) > float(b["t"]) and not h["q"] in ["repli", "tenir"] and not ouvrage(garde_o).is_empty():
+		return
+	w["o"] = ""
+	if h["ty"] == "belier" or h["q"] == "abattre":        # d'abord ce qu'on lui a désigné
+		if h["q"] == "abattre" and not ouvrage(str(h["o"])).is_empty():
+			w["o"] = h["o"]
+		elif h["q"] == "abattre":
+			h["q"] = "charger"
+		if h["ty"] == "belier":
+			w["cible"] = 0
+			if w["o"] == "" and h["q"] in ["charger", "attaquer"] and sol.separes(ici, abri(1 - int(h["c"]))):
+				w["o"] = _a_abattre(h, ici)
+			return
+	if a_couvert() and (h["g"] in ["guet", "patrouille"] or int(h["c"]) == 0 and not h["q"] in ["attaquer", "charger"]):
+		w["cible"] = 0                            # personne ne sait encore que l'autre est là
+		return
 	if h["q"] == "attaquer":
 		if _par_id.has(int(h["e"])) and not homme(int(h["e"]))["fuit"]:
 			w["cible"] = int(h["e"])
+			if int(h["c"]) != chez() and int(h["fl"]) <= 0 and sol.separes(ici, lieu(homme(int(h["e"])))):
+				w["cible"] = 0
+				w["o"] = _a_abattre(h, ici)
 			# un autre me frappe déjà : je lui réponds, sauf avec un arc
 			return
 		h["q"] = "charger"
@@ -312,7 +381,7 @@ func _choisir(h: Dictionary, w: Dictionary, ici: Vector2) -> void:
 		loin = float(vu["marche"])
 	elif h["q"] == "charger":
 		loin = float(vu["chasse"])
-	elif h["q"] == "tenir":
+	elif h["q"] in ["tenir", "abattre"]:
 		loin = float(c["allonge"]) + 14.0
 	elif not h["mien"] and int(h["c"]) == 0 and not b["commande"]:
 		loin = float(vu["seul"])
@@ -322,24 +391,35 @@ func _choisir(h: Dictionary, w: Dictionary, ici: Vector2) -> void:
 	var mieux := 0
 	var note := INF
 	var garde := int(w["cible"])
-	var murs: bool = chez() == 1 and sol.ferme
-	var ici_dedans: bool = murs and sol.dedans(ici)
+	var melee: bool = not (c.has("portee") and int(h["fl"]) > 0)
+	var sort: bool = int(h["c"]) == chez() and (h["q"] == "charger" or b["sortie"])      # sa porte à lui s'ouvre
 	for e in _autour(ici, loin):
 		if int(e["c"]) == int(h["c"]) or e["fuit"] and mieux != 0:
 			continue
 		var n := ici.distance_to(lieu(e))
 		if n > loin:
 			continue
-		n = n + 24.0 * (int(_vises.get(int(e["i"]), 0)) - (1 if int(e["i"]) == garde else 0)) - 26.0 * (float(contre.get(e["ty"], 1.0)) - 1.0) + (240.0 if e["fuit"] and murs else 90.0 if e["fuit"] else 0.0) - (14.0 if int(e["i"]) == garde else 0.0)
+		var mur: bool = sol.separes(ici, lieu(e))
+		if mur and melee and not sort:
+			continue
+		n = n + 24.0 * (int(_vises.get(int(e["i"]), 0)) - (1 if int(e["i"]) == garde else 0)) - 26.0 * (float(contre.get(e["ty"], 1.0)) - 1.0) + (240.0 if e["fuit"] and chez() == 1 else 90.0 if e["fuit"] else 0.0) - (14.0 if int(e["i"]) == garde else 0.0)
 		if h["g"] == "aile" and e["ty"] == "arc":
 			n -= 90.0
-		if murs and sol.dedans(lieu(e)) != ici_dedans:       # celui qu'un rempart protège attendra : d'abord ceux du dehors
+		if mur:                                      # celui qu'un rempart protège attendra : d'abord ceux du dehors
 			n += float(conf()["loin"]["du_dehors_u"])
 		if n < note:
 			note = n
 			mieux = int(e["i"])
 	if mieux == 0 and h["q"] == "charger" and chez() != int(h["c"]):      # à l'assaut : jusqu'à eux, où qu'ils soient
-		mieux = int(_le_plus_proche(ici, 1 - int(h["c"]), 4000.0).get("i", 0))
+		var la := _le_plus_proche(ici, 1 - int(h["c"]), 4000.0)
+		if not la.is_empty() and melee and sol.separes(ici, lieu(la)):
+			w["o"] = _a_abattre(h, ici, garde_o)          # un rempart d'abord
+		else:
+			mieux = int(la.get("i", 0))
+	if mieux != 0:
+		w["o"] = ""
+	elif w["o"] == "" and garde_o != "" and h["q"] == "aller" and sol.separes(ici, Vector2(float(h["ox"]), float(h["oy"]))):
+		w["o"] = garde_o
 	w["cible"] = mieux
 
 
@@ -385,8 +465,10 @@ func _marcher(h: Dictionary, w: Dictionary, ici: Vector2, but: Vector2, vite: fl
 	if i >= ch.size() and not sol.droit(ici, but, c0):       # au bout du chemin, et ce n'est pas là : un mur
 		w["bloque"] = float(w["bloque"]) + DT
 		w["vers"] = ici.direction_to(but)
-		if c0 != chez():
-			_forcer(h, w, ici)
+		if c0 != chez() and w["o"] == "":
+			w["o"] = _a_abattre(h, ici)
+			w["cible"] = 0
+			w["tetu"] = float(b["t"]) + 10.0          # aucun chemin : il s'y tient jusqu'à ce que ça cède
 		if float(w["bloque"]) > 2.5:
 			w["bloque"] = 0.0
 			w["but"] = Vector2.INF
@@ -457,28 +539,265 @@ func _oter(h: Dictionary) -> void:
 	_vif.erase(int(h["i"]))
 
 
-## Au pied d'un mur, l'assaillant l'abat.
-func _forcer(h: Dictionary, w: Dictionary, ici: Vector2) -> bool:
-	var m := sol.mur_pres_de(ici, 46.0)
-	if m.is_empty():
+# ------------------------------------------------------------------ murs, portes et toits
+## Ce qu'on peut abattre. « m:(x, y) » : une section ou une porte ; « t:n » : un bâtiment. {"a", "z" (ses deux bouts),
+## "p" (son milieu), "max" (ses points de vie), "nom"}, ou {} s'il n'est plus là.
+func ouvrage(cle: String) -> Dictionary:
+	var c: Dictionary = conf()["ouvrages"]
+	if cle.begins_with("m:"):
+		var k: Vector2i = str_to_var("Vector2i" + cle.substr(2))
+		var e: Dictionary = sol.carte.enceinte.murs.get(k, {})
+		if e.is_empty():
+			return {}
+		var m: Vector2 = sol.carte.enceinte.centre_de(k)
+		var d := Vector2(16, 0) if e["axe"] == "face" else Vector2(0, 16)
+		if not e["porte"]:
+			var l: Array = e["liens"]
+			var v: Vector2 = Vector2(l[0] - l[-1]) if l.size() > 1 else Vector2(l[0]) if l.size() == 1 else Vector2(1, 0)
+			d = (v if v != Vector2.ZERO else Vector2(1, 0)).normalized() * 10.0
+		var genre := "porte" if e["porte"] else "section"
+		return {"a": m - d, "z": m + d, "p": m, "max": float(c[genre]["pv"]), "nom": c[genre]["nom"]}
+	if cle.begins_with("t:") and not abattu(int(cle.substr(2))):
+		for q in brulables():
+			if int(q["k"]) == int(cle.substr(2)) and not q["champ"]:
+				var l := Vector2(float(c["toit"]["demi_u"]), 0)
+				return {"a": q["p"] - l, "z": q["p"] + l, "p": q["p"], "max": float(c["toit"]["pv"]), "nom": c["toit"]["nom"]}
+	return {}
+
+
+func abattu(n: int) -> bool:
+	return b["abattus"].any(func(x): return int(x) == n)
+
+
+## Champs et toits d'ici, relevés une fois par seconde.
+func brulables() -> Array:
+	if float(b["t"]) - _t_brulables >= 1.0 or _brulables.is_empty():
+		_t_brulables = float(b["t"])
+		_brulables = cibles.call()
+	return _brulables
+
+
+## Ce qu'il en reste, de 0 à 1.
+func pv(cle: String) -> float:
+	if cle.begins_with("m:"):
+		var vaut := float(b.get("mur", 1.0))           # la sape d'un siège les a tous entamés
+		return minf(vaut, float(b["murs"].get(cle.substr(2), vaut)))
+	return float(b.get("toits", {}).get(cle.substr(2), 1.0))
+
+
+## Par où entrer : la porte si elle n'est pas loin, une section déjà entamée, et pas tous au même endroit.
+func _a_abattre(h: Dictionary, ici: Vector2, garde := "") -> String:
+	var c: Dictionary = conf()["ouvrages"]
+	var murs: Dictionary = sol.carte.enceinte.murs
+	var mieux := ""
+	var note := float(c["cherche_u"])
+	var place := 1 if h["ty"] == "belier" else int(c["place"])
+	for k in murs:
+		var e: Dictionary = murs[k]
+		var d: float = sol.carte.enceinte.centre_de(k).distance_to(ici)
+		if d > note + float(c["porte"]["attire_u"]) + 80.0 or d > 60.0 and not Enceinte.famille(e["famille"]).get("defense", false):
+			continue
+		var cle := "m:" + str(k)
+		var n := d + float(c["foule_u"]) * maxi(0, int(_ouvrent.get(cle, 0)) - (1 if cle == garde else 0) - place + 1) - 80.0 * (1.0 - pv(cle))
+		if e["porte"]:
+			n -= float(c["porte"]["attire_u"])
+		if cle == garde:
+			n -= 40.0
+		if n < note:
+			note = n
+			mieux = cle
+	return mieux
+
+
+## Il s'approche de l'ouvrage, du côté où il est, et cogne dessus. Faux si l'ouvrage n'est plus là.
+func _abattre(h: Dictionary, w: Dictionary, ici: Vector2, t: float) -> bool:
+	var q := ouvrage(str(w["o"]))
+	if q.is_empty():
 		return false
-	w["vers"] = ici.direction_to(sol.carte.enceinte.centre_de(m["k"]))
-	var cle := str(m["k"])
-	if not b["murs"].has(cle):
-		dit.emit("mur", ici)
-	var vaut := float(b.get("mur", 1.0))                 # la sape d'un siège l'a déjà entamé
-	b["murs"][cle] = minf(vaut, float(b["murs"].get(cle, vaut))) - float(conf()["ennemi" if c0_chez_nous() else "loin"]["mur"]) * float(b.get("sape", 1.0)) * DT * float(h["p"])
-	if float(b["t"]) >= float(w["pret"]):
-		w.merge({"coup": float(b["t"]), "sur": 0, "arc": false, "porte": false, "pret": float(b["t"]) + 1.6}, true)
-	if float(b["murs"][cle]) <= 0.0:
-		b["murs"].erase(cle)
-		sol.percer(m)
-		w["but"] = Vector2.INF
+	var c := type(h["ty"])
+	var allonge := float(c["allonge"]) if h["ty"] != "arc" else 20.0
+	var la := Geometry2D.get_closest_point_to_segment(ici, q["a"], q["z"])
+	var long: Vector2 = q["z"] - q["a"]
+	var n := long.orthogonal().normalized()
+	if str(w["o"]).begins_with("m:"):
+		if sol.dedans(q["p"] + n * 22.0) != sol.dedans(ici):
+			n = -n
+	elif n.dot(ici - q["p"]) < 0.0:
+		n = -n
+	var part := ((int(h["i"]) * 3) % 5 - 2) * 0.22
+	var pret := ici.distance_to(la) <= allonge + 5.0
+	var ou: Vector2 = sol.pres(q["p"] + long * part + n * allonge * 0.8, int(h["c"]))
+	if h["ty"] == "belier":                       # lui, bien en face, le tronc vers l'ouvrage
+		ou = sol.pres(q["p"] + n * (allonge if absf(n.x) > absf(n.y) else float(c["de_face_u"])), int(h["c"]))
+		pret = pret and ici.distance_to(ou) < 7.0
+		la = ici - n
+	if pret:
+		w["vers"] = ici.direction_to(la)
+		w["bloque"] = 0.0
+		if t >= float(w["pret"]):
+			w.merge({"coup": t, "sur": 0, "arc": false, "porte": false, "cogne": w["o"], "pret": t + float(c["coup_s"]) * _rng.randf_range(0.9, 1.2)}, true)
+		if h["ty"] != "belier":
+			_ecarter(h, w, ici, 0.35)
+		return true
+	_marcher(h, w, ici, ou, float(c["vite"]))
 	return true
 
 
-func c0_chez_nous() -> bool:
-	return chez() == 0
+## Un coup porte sur un mur, une porte, un toit.
+func _cogner(h: Dictionary, cle: String, ici: Vector2) -> void:
+	var q := ouvrage(cle)
+	if q.is_empty():
+		return
+	var lourd: bool = h["ty"] == "belier"
+	var f := float(type(h["ty"])["batir"]) * maxf(1.0, float(h["p"])) * (1.0 if lourd else float(b.get("sape", 1.0))) * _rng.randf_range(0.85, 1.15)
+	var reste := pv(cle) - f / float(q["max"])
+	var n := cle.substr(2)
+	if cle.begins_with("m:"):
+		if b["murs"].is_empty():
+			dit.emit("mur", ici)
+		b["murs"][n] = reste
+	else:
+		b["toits"][n] = reste
+	ouvrage_touche.emit(cle, Geometry2D.get_closest_point_to_segment(ici, q["a"], q["z"]), maxf(0.0, reste), lourd)
+	if reste > 0.0:
+		return
+	ouvrage_tombe.emit(cle, q["p"])
+	if cle.begins_with("m:"):
+		var k: Vector2i = str_to_var("Vector2i" + n)
+		b["murs"].erase(n)
+		b["a_relever"].append([k.x, k.y, sol.carte.enceinte.murs[k]["porte"], sol.carte.enceinte.murs[k]["famille"]])
+		sol.percer({"k": k, "e": sol.carte.enceinte.murs[k]})
+	else:
+		b["toits"].erase(n)
+		b["abattus"].append(int(n))
+		detruire.call(int(n))
+	for x in _vif.values():
+		x["but"] = Vector2.INF
+		if x["o"] == cle:
+			x["o"] = ""
+
+
+## On charpente un bélier au campement. Faux si l'on ne peut pas.
+func charpenter() -> bool:
+	var c: Dictionary = conf()["belier"]
+	if not campe() or not b["chantier"].is_empty() or b["issue"] != "" or beliers() >= int(c["max"]):
+		return false
+	b["chantier"] = {"u": 0.0}
+	var p := Vector2(float(b["camp"]["x"]), float(b["camp"]["y"]))
+	var libres := camp(0).filter(func(h): return h["ty"] != "belier" and int(_vif[int(h["i"])]["cible"]) == 0 and h["q"] in ["", "aller", "tenir"])
+	libres.sort_custom(func(x, y): return lieu(x).distance_to(p) < lieu(y).distance_to(p))
+	libres = libres.slice(0, int(c["ouvriers"])).filter(func(h): return lieu(h).distance_to(p) > float(conf()["campement"]["repos_u"]) * 0.8)
+	if not libres.is_empty():                      # les plus proches viennent y travailler
+		ordonner(libres.map(func(h): return h["i"]), "aller", sol.pres(p + Vector2(0, 34), 0), 0, false)
+	dit.emit("chantier", Vector2(float(b["camp"]["x"]), float(b["camp"]["y"])))
+	return true
+
+
+func beliers() -> int:
+	return b["hommes"].filter(func(h): return h["ty"] == "belier").size()
+
+
+func _batir_le_belier(bras: int, p: Vector2) -> void:
+	if b["chantier"].is_empty():
+		return
+	var c: Dictionary = conf()["belier"]
+	b["chantier"]["u"] = float(b["chantier"]["u"]) + minf(float(c["ouvriers"]), bras) / float(c["ouvriers"]) / float(c["pose_s"])
+	if float(b["chantier"]["u"]) < 1.0:
+		return
+	b["chantier"] = {}
+	var h := entrer(0, {"ty": "belier", "f": 1.0, "b": false, "p": 0.0}, sol.pres(p + Vector2(0, 74), 0), 100.0)
+	h["vx"] = 1.0
+	h["vy"] = 0.0
+	dit.emit("belier", lieu(h))
+
+
+# ------------------------------------------------------------------ une escarmouche : voir sans être vu
+## Personne n'a encore donné l'alarme.
+func a_couvert() -> bool:
+	return b["mode"] == "escarmouche" and not b.get("vu", true)
+
+
+## Jusqu'où ce guetteur voit dans la direction de p : loin devant lui, à peine dans son dos.
+func vue_du_guetteur(g: Dictionary, p: Vector2) -> float:
+	var c: Dictionary = conf()["discretion"]
+	return float(c["vue_u"]) * (1.0 if lieu(g).direction_to(p).dot(_vif[int(g["i"])]["vers"]) > cos(deg_to_rad(float(c["angle"]) / 2.0)) else float(c["dos"]))
+
+
+## Ce qui le cache : son pas, les arbres, la nuit ; une torche se voit de loin.
+func se_voit(h: Dictionary) -> float:
+	var c: Dictionary = conf()["discretion"]
+	var w: Dictionary = _vif[int(h["i"])]
+	return (float(c["accroupi"]) if b["discret"] else 1.0) * float(w["bois"]) * (float(c["nuit"]) if b.get("nuit", false) else 1.0) * (float(c["torche"]) if w["torche"] else 1.0)
+
+
+func guetteurs() -> Array:
+	return b["hommes"].filter(func(h): return h["g"] == "guet")
+
+
+func _guetter() -> void:
+	if not a_couvert() or b["issue"] != "":
+		return
+	var c: Dictionary = conf()["discretion"]
+	var vus := 0.0
+	var nous := camp(0)
+	if fmod(float(b["t"]), 1.0) < DT:
+		for h in nous:
+			_vif[int(h["i"])]["bois"] = float(c["bois"]) if sol.sous_bois(lieu(h)) else 1.0
+	for g in guetteurs():
+		for h in nous:
+			var r := vue_du_guetteur(g, lieu(h)) * se_voit(h)
+			var d := lieu(g).distance_to(lieu(h))
+			if d < r and not sol.mur_entre(lieu(g), lieu(h)):
+				vus = maxf(vus, 1.2 - d / r)
+	b["repere"] = clampf(float(b["repere"]) + (vus / float(c["alerte_s"]) if vus > 0.0 else -1.0 / float(c["oubli_s"])) * DT, 0.0, 1.0)
+	if float(b["repere"]) >= 1.0:
+		donner_l_alarme("patrouille")
+	elif b["feux"].any(func(f): return float(b["t"]) - float(f["t"]) > float(c["fumee_s"])):
+		donner_l_alarme("fumee")
+
+
+func donner_l_alarme(pourquoi: String) -> void:
+	if not a_couvert():
+		return
+	b["vu"] = true
+	b["repere"] = 1.0
+	for g in b["groupes"]:
+		if g["id"] in ["guet", "patrouille"]:
+			g["fait"] = true
+	var g := guetteurs()
+	dit.emit(pourquoi, lieu(g[0]) if not g.is_empty() else abri(1))
+
+
+## Chacun sa ronde, autour des champs et le long du mur ; il s'arrête un instant et regarde.
+func _rondes(gens: Array) -> void:
+	for h in gens:
+		if lieu(h).distance_to(Vector2(float(h["ox"]), float(h["oy"]))) > 9.0:
+			h["halte"] = 0.0
+			continue
+		h["halte"] = float(h.get("halte", 0.0)) + 1.0
+		if float(h["halte"]) < float(conf()["discretion"]["halte_s"]) or h.get("ronde", []).is_empty():
+			continue
+		h["halte"] = 0.0
+		h["ri"] = (int(h.get("ri", 0)) + 1) % h["ronde"].size()
+		var q: Array = h["ronde"][int(h["ri"])]
+		var vers := lieu(h).direction_to(Vector2(float(q[0]), float(q[1])))
+		h.merge({"ox": q[0], "oy": q[1], "vx": vers.x, "vy": vers.y, "q": ""}, true)
+
+
+## Le champ ou le toit le plus proche de ces hommes, s'ils peuvent y mettre le feu : {} sinon.
+func a_portee_de_torche(ids: Array) -> Dictionary:
+	var gens := ids.map(func(i): return homme(int(i))).filter(func(h): return not h.is_empty() and not h["fuit"] and h["ty"] != "belier")
+	if gens.is_empty() or chez() == 0:
+		return {}
+	var ici: Vector2 = gens.reduce(func(s, h): return s + lieu(h), Vector2.ZERO) / gens.size()
+	var mieux := {}
+	var r := float(conf()["discretion"]["feu_u"])
+	for q in brulables():
+		var d := ici.distance_to(q["p"])
+		if d < r and not sol.separes(ici, q["p"]) and not b["feux"].any(func(f): return int(f["k"]) == int(q["k"])) and not abattu(int(q["k"])):
+			r = d
+			mieux = q
+	return mieux
 
 
 # ------------------------------------------------------------------ frapper
@@ -492,7 +811,9 @@ func _finir_le_coup(h: Dictionary, w: Dictionary, ici: Vector2, t: float) -> voi
 		w["vers"] = ici.direction_to(lieu(e))
 	if u >= float(c["impact"]) and not w["porte"]:
 		w["porte"] = true
-		if not e.is_empty():
+		if w["cogne"] != "" and int(w["sur"]) == 0:
+			_cogner(h, str(w["cogne"]), ici)
+		elif not e.is_empty():
 			if w["arc"]:
 				_tirer(h, e, ici, t)
 			else:
@@ -522,7 +843,7 @@ static func c_coup() -> Dictionary:
 func _frapper(h: Dictionary, w: Dictionary, e: Dictionary, ici: Vector2) -> void:
 	var c := c_coup()
 	var ty := type(h["ty"])
-	if ici.distance_to(lieu(e)) > float(ty["allonge"]) + 9.0:
+	if ici.distance_to(lieu(e)) > float(ty["allonge"]) + 9.0 or sol.mur_entre(ici, lieu(e)):
 		coup.emit(int(h["i"]), int(e["i"]), "vide")
 		return
 	var we: Dictionary = _vif[int(e["i"])]
@@ -538,8 +859,11 @@ func _frapper(h: Dictionary, w: Dictionary, e: Dictionary, ici: Vector2) -> void
 		var attend: bool = type(e["ty"]).get("hampe", false) and angle > 0.5 and float(we["couru"]) < 10.0
 		f *= float(c["brise"] if attend else c["elan"])
 	w["couru"] = 0.0
-	if chez() == 1 and int(h["c"]) == 1 and not sol.droit(ici, lieu(e), 1):
-		f *= float(conf()["loin"]["du_mur"])
+	if e["g"] == "guet" and a_couvert():           # un guetteur surpris n'a pas le temps de crier
+		if angle < float(conf()["discretion"]["surprend"]):
+			f = 99.0
+		else:
+			donner_l_alarme("patrouille")
 	if b["choc"] < 0.0:
 		b["choc"] = b["t"]
 		dit.emit("choc", ici)
@@ -553,6 +877,8 @@ func _tirer(h: Dictionary, e: Dictionary, ici: Vector2, t: float) -> void:
 	h["fl"] = int(h["fl"]) - 1
 	var porte := float(c["touche"]) * (float(c["bois"]) if b["bois"] else 1.0) * (float(c["pluie"]) if b["pluie"] else 1.0) \
 		* float(Bataille.formation(str(e["fo"]))["fleches"]) * (0.8 if e["b"] else 1.0)
+	if int(h["c"]) != chez() and sol.mur_entre(ici, lieu(e)):      # d'en bas, le rempart arrête presque tout
+		porte *= float(conf()["ouvrages"]["fleches"])
 	var touche: bool = _rng.randf() < porte
 	tir.emit(int(h["i"]), int(e["i"]), touche)
 	if touche:
@@ -564,7 +890,7 @@ func _blesser(e: Dictionary, par: Dictionary, f: float, dos: bool, pare: bool) -
 	var m: Dictionary = conf()["moral"]
 	var w: Dictionary = _vif[int(e["i"])]
 	w["touche"] = b["t"]
-	e["v"] = float(e["v"]) - f
+	e["v"] = float(e["v"]) - f * float(conf()["pv_type"]) / float(type(e["ty"])["pv"]) * (float(type(e["ty"]).get("fleches_u", 1.0)) if not par.is_empty() and par["ty"] == "arc" else 1.0)
 	if not pare:
 		_moral(e, float(m["dos"] if dos else m["touche"]))
 	if not par.is_empty() and int(w["cible"]) == 0 and not e["q"] in ["repli", "aller"] and not e["fuit"]:
@@ -582,12 +908,16 @@ func _blesser(e: Dictionary, par: Dictionary, f: float, dos: bool, pare: bool) -
 
 
 func _moral(h: Dictionary, d: float) -> void:
+	if h["ty"] == "belier":
+		return
 	h["m"] = clampf(float(h["m"]) + d, 0.0, 100.0)
 	if not h["fuit"] and float(h["m"]) < float(conf()["moral"]["fuit"]):
 		_debander(h)
 
 
 func _debander(h: Dictionary) -> void:
+	if h["ty"] == "belier":                       # il reste là où on l'a laissé
+		return
 	h["fuit"] = true
 	var ou := abri(int(h["c"]))
 	h["ox"] = ou.x + (int(h["i"]) % 7 - 3) * 12.0
@@ -624,7 +954,10 @@ func _mener(g: Dictionary, gens: Array) -> void:
 	var pres := _le_plus_proche(ici, 0, 4000.0)
 	var loin := INF if pres.is_empty() else lieu(pres).distance_to(ici)
 	match str(g["id"]):
-		"garde", "patrouille":
+		"guet" when a_couvert():
+			_rondes(gens)
+			return
+		"garde", "patrouille", "guet":
 			_garder(g, gens, ids, ici, pres, loin)
 			return
 		"raid":
@@ -729,7 +1062,7 @@ func _garder(g: Dictionary, gens: Array, ids: Array, ici: Vector2, pres: Diction
 	var coeur := abri(1)
 	if pres.is_empty():
 		return
-	if b.get("sortie", false) or g["id"] == "patrouille" and g["fait"]:
+	if b.get("sortie", false) or g["id"] in ["patrouille", "guet"] and g["fait"]:
 		if loin < float(conf()["ennemi"]["engage_u"]):
 			_vers(g, gens, ids, "charger", Vector2.INF)
 		else:
@@ -742,9 +1075,8 @@ func _garder(g: Dictionary, gens: Array, ids: Array, ici: Vector2, pres: Diction
 			_vers(g, gens, ids, "charger", Vector2.INF)
 			return
 	if g["id"] == "patrouille":                       # elle dort tant que rien ne brûle et que personne n'approche
-		if not b["feux"].is_empty() or loin < float(c["alerte_u"]) or float(b["t"]) - float(b["entree"]) > float(c["ronde_s"]):
-			g["fait"] = true
-			dit.emit("patrouille", ici)
+		if float(b["t"]) - float(b["entree"]) > float(c["ronde_s"]):
+			donner_l_alarme("patrouille")
 		return
 	var ou := Vector2(float(g["hx"]), float(g["hy"]))
 	if not b["murs"].is_empty():                      # derrière la section qu'on attaque
@@ -753,7 +1085,20 @@ func _garder(g: Dictionary, gens: Array, ids: Array, ici: Vector2, pres: Diction
 			p += sol.carte.enceinte.centre_de(str_to_var("Vector2i" + str(cle)))
 		p /= b["murs"].size()
 		ou = p + p.direction_to(coeur) * float(c["derriere_u"])
-	_vers(g, gens, ids, "aller", sol.pres(ou, 1))
+	var archers := gens.filter(func(h): return h["ty"] == "arc" and int(h["fl"]) > 0)
+	_vers(g, gens.filter(func(h): return not h in archers), ids.filter(func(i): return not archers.any(func(h): return int(h["i"]) == i)), "aller", sol.pres(ou, 1))
+	if archers.is_empty() or loin > float(c["archers_u"]):
+		return
+	# eux tirent par-dessus le rempart, au plus près de l'assaillant
+	var m := sol.mur_pres_de(lieu(pres), 600.0)
+	if m.is_empty():
+		return
+	var pied: Vector2 = sol.carte.enceinte.centre_de(m["k"])
+	pied = sol.pres(pied + pied.direction_to(coeur) * 24.0, 1)
+	if lieu(archers[0]).distance_to(pied) > 60.0 and archers.all(func(h): return Vector2(float(h["ox"]), float(h["oy"])).distance_to(pied) > 50.0):
+		ordonner(archers.map(func(h): return int(h["i"])), "aller", pied, 0, false)
+
+
 
 
 ## Un ordre au groupe, seulement s'il change quelque chose.
@@ -771,19 +1116,22 @@ func _vers(g: Dictionary, gens: Array, ids: Array, quoi: String, p: Vector2) -> 
 func _allumer() -> void:
 	var la := {}
 	for h in b["hommes"]:
-		if int(h["c"]) == 0 and h["q"] == "bruler" and not h["fuit"] and lieu(h).distance_to(Vector2(float(h["ox"]), float(h["oy"]))) < 30.0:
+		if int(h["c"]) == 0 and h["q"] == "bruler" and not h["fuit"] and _vif[int(h["i"])]["torche"]:
 			la[int(h["e"])] = int(la.get(int(h["e"]), 0)) + 1
 	for k in la:
 		b["allume"][str(k)] = float(b["allume"].get(str(k), 0.0)) + minf(3.0, la[k]) / 3.0
-		if float(b["allume"][str(k)]) < float(conf()["ennemi"]["feu_s"]):
+		if float(b["allume"][str(k)]) < float(conf()["discretion"]["feu_s"]):
 			continue
 		for x in cibles.call():
 			if int(x["k"]) == k and not b["feux"].any(func(f): return int(f["k"]) == k):
-				b["feux"].append({"k": k, "x": x["p"].x, "y": x["p"].y, "t": b["t"], "champ": x["champ"], "fait": false})
+				b["feux"].append({"k": k, "x": x["p"].x, "y": x["p"].y, "t": b["t"], "champ": x["champ"], "fait": false,
+					"pts": b["hommes"].filter(func(h): return h["q"] == "bruler" and int(h["e"]) == k and _vif[int(h["i"])]["torche"]).map(func(h): return [h["x"], h["y"]])})
 				b["brules"][0 if x["champ"] else 1] += 1
+				dit.emit("feu_pris", x["p"])
 		for h in b["hommes"]:
 			if h["q"] == "bruler" and int(h["e"]) == k:
 				h["q"] = ""
+				_vif[int(h["i"])]["torche"] = false
 
 
 ## Dresser le campement en p : les plus proches s'y mettent.
@@ -822,6 +1170,7 @@ func _camper() -> void:
 			b["abris"][0] = [p.x, p.y + 30.0]
 			dit.emit("camp", p)
 		return
+	_batir_le_belier(au_calme.size(), p)
 	for h in au_calme:
 		h["m"] = minf(100.0, maxf(float(h["m"]), minf(float(c["moral_max"]), float(h["m"]) + float(c["moral_s"]))))
 		h["v"] = minf(1.0, float(h["v"]) + float(c["vie_s"]))
@@ -837,7 +1186,7 @@ func _camper() -> void:
 
 func _suivre_les_feux(t: float) -> void:
 	for f in b["feux"]:
-		if not f["fait"] and t - float(f["t"]) > float(conf()["ennemi"]["brule_s"]):
+		if not f["fait"] and t - float(f["t"]) > float(conf()["loin" if chez() == 1 else "ennemi"]["brule_s"]):
 			f["fait"] = true
 			bruler.call(int(f["k"]))
 			sol.revoir(Vector2(float(f["x"]), float(f["y"])), 60.0)

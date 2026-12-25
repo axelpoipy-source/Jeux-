@@ -66,7 +66,7 @@
     "devant": "Tes soldats sont devant le rempart de %s : assaut ou siège ?",
     "devant_ouvert": "Tes soldats sont devant %s, qui n'a pas de rempart : rejoins-les !",
     "petite": "Tes hommes sont en vue des champs de %s : rejoins-les !",
-    "brule": "Escarmouche chez %s : %d brasiers. Ils auront faim.", "brule_rien": "Tes hommes rentrent de chez %s sans avoir rien brûlé.", "pertes": " Morts : %d, blessés : %d.",
+    "brule": "Escarmouche chez %s. Feux allumés : %d. Ils auront faim.", "brule_rien": "Tes hommes rentrent de chez %s sans avoir rien brûlé.", "pertes": " Morts : %d, blessés : %d.",
     "sortie": "%s tente une sortie : dirige la bataille !",
     "refuse": "%s refuse de se rendre.", "rendu": "%s ouvre ses portes et se rend, sans combat !",
     "sac_vide": "Tes soldats n'ont plus de vivres devant %s.", "leve": "Tes soldats lèvent le camp et rentrent.",

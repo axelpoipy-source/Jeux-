@@ -91,6 +91,7 @@ func _jouer() -> void:
 	await _ordres(hud, d, a, perils)
 	await _bataille(d, a, perils)
 	_abri_et_feux(cite)
+	await _palissade(d, perils)
 	quit(0 if _ok else 1)
 
 
@@ -247,3 +248,65 @@ func _abri_et_feux(cite: Node) -> void:
 
 func Donnees_combat() -> Dictionary:
 	return root.get_node("Donnees").combat
+
+
+## Notre palissade arrête l'assaut (Axel, 25/12 : « que les palissades bloquent les attaques, les personnages, tout ») :
+## l'ennemi doit l'abattre, personne n'est frappé à travers ; après la bataille, nos gens la relèvent.
+func _palissade(d: Node, perils: Node) -> void:
+	var carte: Node = _partie.monde
+	var en: Node = carte.enceinte
+	for o in d.troupe.casernes():                      # la première est de l'autre côté de la rivière
+		carte.retirer_objet(o)
+	carte.placer_objet("caserne", (d.cite.centre() + Vector2(-150, -40)).round())
+	var c: Vector2i = en.case_de(d.cite.centre())
+	var r := Vector2i(26, 18)
+	var n := 0
+	for y in range(-r.y, r.y + 1):
+		for x in range(-r.x, r.x + 1):
+			if absi(x) != r.x and absi(y) != r.y:
+				continue
+			var p: Vector2 = en.centre_de(c + Vector2i(x, y))
+			if carte.eau_bloque(p):
+				continue
+			carte.placer_objet("porte_pieux" if x == 0 else "pieux", p)
+			n += 1
+	en.a_jour()
+	for x in d.voisins():
+		d.voisin(x).merge({"guerre": true, "relation": -60.0, "treve": 0.0, "perdus": 0.0, "guerriers_max": 60}, true)
+	d.etat()["soldats"] = 24.0
+	verifier(not d.hostiles().is_empty(), "ils reviennent")
+	perils.commencer("attaque")
+	var a: Dictionary = perils.actif()
+	a["n"] = 24
+	while a.get("bat", {}).get("hommes", []).filter(func(h): return h["c"] == 1).is_empty() and float(a["t"]) < 300.0:
+		perils.compter(PAS)
+		await process_frame
+	var champ: Node = d.troupe.bataille
+	var combat: RefCounted = champ.combat
+	verifier(not combat.sol._dedans.is_empty(), "le tour est fermé (%d sections)" % n)
+	var perdu := {"traverse": 0, "coup": 0}
+	combat.coup.connect(func(qui, sur, issue):
+		var h: Dictionary = combat.homme(qui)
+		var e: Dictionary = combat.homme(sur)
+		if issue != "vide" and not h.is_empty() and not e.is_empty() and h["ty"] != "arc" and combat.sol.mur_entre(Vector2(h["x"], h["y"]), Vector2(e["x"], e["y"])):
+			perdu["coup"] += 1)
+	var cogne := false
+	for i in 400:
+		if a["issue"] != "":
+			break
+		perils.compter(PAS)
+		if i % 10 == 0:
+			await process_frame
+		cogne = cogne or not combat.b["murs"].is_empty() or not combat.b["a_relever"].is_empty()
+		if not combat.sol.perce and combat.camp(1).any(func(h): return combat.sol.dedans(Vector2(h["x"], h["y"]))):
+			perdu["traverse"] += 1
+	verifier(cogne, "l'ennemi s'en prend à la palissade")
+	verifier(perdu["traverse"] == 0, "tant qu'elle tient, personne n'entre (%d)" % perdu["traverse"])
+	verifier(perdu["coup"] == 0, "aucun coup ne la traverse (%d)" % perdu["coup"])
+	verifier(a["issue"] != "", "la bataille finit (%s, %d sections abattues)" % [a["issue"], combat.b["a_relever"].size()])
+	perils._finir("")
+	for i in 40:
+		perils.compter(PAS)
+		await process_frame
+	en.a_jour()
+	verifier(champ.combat == null and en.murs.size() == n and en.murs.values().all(func(m): return float(m.get("pv", 1.0)) >= 1.0), "après, tout est relevé (%d sur %d)" % [en.murs.size(), n])

@@ -583,46 +583,131 @@ func _film_loin(hud: Node, perils: Node, d: Node, x: Dictionary, petite: bool) -
 	var ici := Vector2(s["x"], s["y"])
 	var vers := Vector2(s["dx"], s["dy"])
 	champ.choisis.clear()
-	await _vivre(perils, 45, true)
+	await _vivre(perils, 30, true)
 	if petite:
 		var champs: Array = d.guerre.theatre.a_bruler().filter(func(q): return q["champ"] and not c.sol.dedans(q["p"]))
 		champs.sort_custom(func(p, q): return p["p"].distance_to(ici) < q["p"].distance_to(ici))
-		for h in c.camp(0):
-			champ.choisis[int(h["i"])] = true
-		_vers = ici.lerp(champs[0]["p"], 0.75)
-		await _vivre(perils, 110, true)
-		await _envoyer(hud, perils, champs[0]["p"], true)
-		_vers = champs[0]["p"]
+		var but: Vector2 = champs[0]["p"]
+		_vers = ici.lerp(but, 0.6)
+		await _presser(cam, perils, "discret")
+		await _vivre(perils, 60, true)
+		for i in 120:                                # on attend qu'ils regardent ailleurs
+			if c.guetteurs().all(func(g): return Vector2(g["x"], g["y"]).distance_to(but.lerp(ici, 0.3)) > c.vue_du_guetteur(g, but.lerp(ici, 0.3)) * 0.6):
+				break
+			await _vivre(perils, 4, true)
+		await _envoyer(hud, perils, c.sol.pres(but + but.direction_to(ici) * 60.0, 0), true)
+		for i in 60:                                 # à pas de loup jusqu'au champ
+			if not c.a_portee_de_torche(c.camp(0).map(func(h): return h["i"])).is_empty() or not c.a_couvert():
+				break
+			_allure = 2 if i > 4 else 1
+			await _vivre(perils, 15, true)
+		_allure = 1
+		await _vivre(perils, 20, true)
+		_vers = but
+		await _presser(cam, perils, "feu")
 		for i in 40:
 			if int(c.b["brules"][0]) > 0:
 				break
-			await _vivre(perils, 20, true)
-		await _vivre(perils, 150, true)
+			await _vivre(perils, 15, true)
+		for i in 40:
+			if c.b["vu"]:
+				break
+			await _vivre(perils, 8, true)
+		await _vivre(perils, 50, true)
 		cam._geste("repli")
-		await _vivre(perils, 150, true)
+		await _vivre(perils, 25, true)
+		_vers = _porte(c, but)["p"] + Vector2(0, 30)                 # leur patrouille sort par la porte
+		_glisse = 0.06
+		await _vivre(perils, 130, true)
+		_vers = but.lerp(ici, 0.5)
+		await _vivre(perils, 200, true)
+		print("issue vu ", c.b["vu"], " ", c.b["tombes"], " ", c.b["brules"])
 		return
-	cam._geste_loin("camp")
-	await _vivre(perils, 20, true)
+	# --- camper, et charpenter un bélier
+	await _presser(cam, perils, "camp")
 	await _envoyer(hud, perils, ici - vers * 10.0, true)
-	_allure = 3
-	await _vivre(perils, 230, true)
+	_allure = 4
+	while not c.campe():
+		await _vivre(perils, 5, true)
 	_allure = 1
-	await _vivre(perils, 60, true)
-	for h in c.camp(0):
-		champ.choisis[int(h["i"])] = true
-	cam._remplir(champ)
+	await _vivre(perils, 20, true)
+	await _presser(cam, perils, "belier")
 	await _vivre(perils, 30, true)
+	_allure = 4
+	while c.beliers() == 0:
+		await _vivre(perils, 5, true)
+	_allure = 1
+	await _vivre(perils, 40, true)
+	# --- le bélier à la porte, les hommes derrière lui
+	var porte: String = _porte(c, ici)["cle"]
+	var pied: Vector2 = c.ouvrage(porte)["p"]
+	var dehors: Vector2 = pied + Vector2(s["vx"], s["vy"]).direction_to(pied) * 85.0
+	var belier: Dictionary = c.b["hommes"].filter(func(h): return h["ty"] == "belier")[0]
+	champ.choisis.clear()
+	champ.choisis[int(belier["i"])] = true
+	_vers = Vector2(belier["x"], belier["y"]).lerp(pied, 0.6)
+	await _vivre(perils, 60, true)
+	await _envoyer(hud, perils, pied + Vector2(0, -16), true)
+	_allure = 3
+	for i in 200:
+		_vers = Vector2(belier["x"], belier["y"]).lerp(pied, 0.6)
+		await _vivre(perils, 5, true)
+		if c.pv(porte) < 0.99:
+			break
+	_allure = 1
+	_vers = pied + Vector2(20, 45)
+	champ.choisis.clear()
+	for h in c.camp(0):
+		if h["ty"] != "belier":
+			champ.choisis[int(h["i"])] = true
+	d.diriger("cite", ",".join(champ.choisis.keys().map(func(i): return str(i))), "aller:%f:%f" % [dehors.x, dehors.y])
+	await _vivre(perils, 150, true)
+	for i in 80:
+		if c.ouvrage(porte).is_empty():
+			break
+		_allure = 2 if c.pv(porte) > 0.25 else 1
+		await _vivre(perils, 15, true)
+	_allure = 1
+	await _vivre(perils, 45, true)
+	# --- par la brèche
 	cam._geste("charger")
 	for i in 140:
-		var nous: Array = c.camp(0).filter(func(h): return not h["fuit"])
-		_vers = _lieu(nous) + ici.direction_to(Vector2(s["vx"], s["vy"])) * 30.0
-		_allure = 1 if s["bat"]["murs"].is_empty() and i > 12 or int(c.b["tombes"][1]) > 2 else 3
+		var nous: Array = c.camp(0).filter(func(h): return not h["fuit"] and h["ty"] != "belier")
+		_vers = pied + Vector2(20, 35) if i < 14 else _lieu(nous)
+		_allure = 1 if i < 34 else 3
 		await _vivre(perils, 15, true)
 		if s["issue"] != "":
 			break
 	_allure = 1
 	await _vivre(perils, 60, true)
 	print("issue ", s["issue"], " ", c.b["tombes"], " ", s["texte"])
+
+
+## Leur porte la plus proche de p.
+func _porte(c: RefCounted, p: Vector2) -> Dictionary:
+	var murs: Dictionary = _partie.monde.enceinte.murs
+	var res := {}
+	for k in murs:
+		if murs[k]["porte"]:
+			var q: Vector2 = c.ouvrage("m:" + str(k))["p"]
+			if res.is_empty() or q.distance_to(p) < res["p"].distance_to(p):
+				res = {"cle": "m:" + str(k), "p": q}
+	return res
+
+
+var _glisse := 0.02
+
+## La main appuie sur un bouton de la barre du siège.
+func _presser(cam: Control, perils: Node, id: String) -> void:
+	await _vivre(perils, 3, true)
+	var q: Control = cam._boutons_loin[id]
+	var p: Vector2 = q.get_global_transform_with_canvas() * (q.size / 2.0)
+	await _mener_la_main(perils, p, true)
+	_pointer(p, true)
+	await _vivre(perils, 5, true)
+	cam._geste_loin(id)
+	await _vivre(perils, 6, true)
+	_pointer(p, false)
 
 
 func _loin_s(d: Node, n: int) -> void:
@@ -692,7 +777,7 @@ func _vivre(perils: Node, n: int, film: bool) -> void:
 			for k in _allure:
 				perils.cite.diplomatie.compter(PAS / 30.0)
 		if _vers != Vector2.INF:
-			_partie.deplacer_regard((_vers - _partie.monde.regard) * 0.02, true)
+			_partie.deplacer_regard((_vers - _partie.monde.regard) * _glisse, true)
 		if not film:
 			await process_frame
 			continue

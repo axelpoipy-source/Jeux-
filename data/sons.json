@@ -1236,6 +1236,8 @@
       ],
       "ecart_s": 0.12
     },
+    "coup_bois": {"sons": ["abattre"], "ecart_s": 0.25},
+    "belier": {"sons": ["debris"], "ecart_s": 0.8},
     "coup_vide": {
       "sons": [
         "arme_air"

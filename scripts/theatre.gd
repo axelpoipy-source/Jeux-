@@ -96,7 +96,7 @@ func _arrivee(x: Dictionary, c: Vector2) -> Array:
 		var r: float = diplo.cite.carte.vivant.etendue(str(x["v"]), d)
 		var loin := r + float(conf()["ecart_u"])
 		var m := c + d * loin
-		while loin < r + 400.0 and champs.any(func(o): return o.position.distance_to(m) < float(conf()["champ_u"])):
+		while loin < r + 400.0 and champs.any(func(o): return o.position.distance_to(m) < float(conf()["champ_raid_u" if petite(x) else "champ_u"])):
 			loin += 30.0                             # pas les pieds dans leur blé : on arrive derrière
 			m = c + d * loin
 		var n: float = -absf(vers.angle_to(d)) / PI - 3.0 * diplo._encombre(m)
@@ -121,6 +121,7 @@ func ranger(s: Dictionary, sol: SolCombat) -> void:
 	var canons: float = diplo.caravanes.porteurs[x.get("par", "route")].force(x)
 	s["bat"].merge({"chez": 1, "mode": "escarmouche" if petite(x) else "campagne", "pluie": diplo.il_pleut(), "bois": diplo.voisin(s["v"]).get("pays", "") == "foret",
 		"abris": [[venue.x, venue.y], [s["vx"], s["vy"]]], "venue": [venue.x, venue.y], "entree": 0.0, "venus": true, "rayon": 260.0, "brules_max": [99, 99],
+		"vu": not petite(x), "nuit": Etat.est_nuit(),
 		"mur": float(siege["mur"]), "sape": (float(conf()["belier"]) if diplo.guerre.belier() else 1.0) * (1.0 + canons / 12.0)}, true)
 
 
@@ -154,8 +155,31 @@ func faire_entrer(s: Dictionary, combat: Combat) -> void:
 	for i in gens.size():
 		var h: Dictionary = diplo._entrer_un(combat, 1, gens[i][0], ici, base + 8.0 * rng.randf(), i, "patrouille" if i >= gens.size() - ronde else "garde")
 		h["fo"] = gens[i][1]
-	for id in ["garde", "patrouille"]:
+	if petite(x):
+		_poster(gens.slice(0, mini(int(Donnees.combat["discretion"]["guetteurs"]), gens.size() - 1)), combat, c, d)
+	for id in ["garde", "patrouille", "guet"]:
 		combat.b["groupes"].append({"id": id, "fait": false, "x": ici.x, "y": ici.y, "hx": ici.x, "hy": ici.y, "t": 0.0})
+
+
+## Les guetteurs, dehors, chacun sa ronde : d'un champ à l'autre et le long du mur. liste : ce qu'ils portent.
+func _poster(liste: Array, combat: Combat, c: Vector2, d: Vector2) -> void:
+	var champs: Array = a_bruler().filter(func(q): return q["champ"] and not combat.sol.dedans(q["p"])).map(func(q): return q["p"])
+	champs.sort_custom(func(p, q): return p.distance_to(c + d * 300.0) < q.distance_to(c + d * 300.0))
+	for i in liste.size():
+		var pts := []
+		for j in 2:
+			var p: Vector2 = champs[(i + j) % champs.size()] if not champs.is_empty() else c + d.rotated((i * 2 + j) * 0.5 - 0.7) * 220.0
+			var cote := c.direction_to(p).orthogonal() * (58.0 if (i + j) % 2 == 0 else -58.0)
+			for q in [p + cote, p + c.direction_to(p) * 44.0, p - cote * 0.8]:
+				var ou := combat.sol.pres(q, 0)          # la grille des nôtres : jamais derrière le mur
+				if not combat.sol.dedans(ou):
+					pts.append([ou.x, ou.y])
+		if pts.is_empty():
+			continue
+		var h: Dictionary = combat.entrer(1, liste[i][0], Vector2(pts[0][0], pts[0][1]), 80.0, "guet")
+		h["fo"] = "ouverte"
+		h["ronde"] = pts
+		h["ri"] = 0
 
 
 ## Ce qui brûle, chez eux : les champs, et les toits.
@@ -173,7 +197,30 @@ func a_bruler() -> Array:
 func bruler(k: int) -> void:
 	var liste: Array = diplo.cite.carte.vivant.batiments(str(scene().get("v", "")))
 	if k < liste.size() and is_instance_valid(liste[k]):
+		if not str(liste[k].def["id"]) in conf()["champs"]:
+			detruire(k, "brulee")
+			return
 		liste[k].create_tween().tween_property(liste[k], "modulate", Donnees.couleur("brun_2").lerp(Color.WHITE, 0.15), 2.5)
+
+
+## Un bâtiment s'écroule : il en reste une ruine, jusqu'à ce qu'ils rebâtissent.
+func detruire(k: int, comment := "boue") -> void:
+	var liste: Array = diplo.cite.carte.vivant.batiments(str(scene().get("v", "")))
+	if k >= liste.size() or not is_instance_valid(liste[k]) or liste[k].has_meta("ruine"):
+		return
+	var o: Node2D = liste[k]
+	var s := Sprite2D.new()
+	s.texture = Donnees.texture("sprites/perils/ruine_%s_%d.png" % [comment, int(conf()["ruines"].get(str(o.def["id"]), 1))])
+	s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+	s.position = o.position
+	s.modulate.a = 0.0
+	o.set_meta("ruine", s)
+	o.get_parent().add_child(s)
+	o.tree_exiting.connect(s.queue_free)
+	var t := o.create_tween()
+	t.tween_property(o, "scale:y", 0.35, 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.parallel().tween_property(o, "modulate:a", 0.0, 0.7)
+	t.parallel().tween_property(s, "modulate:a", 1.0, 0.6)
 
 
 # ------------------------------------------------------------------ le temps

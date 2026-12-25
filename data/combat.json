@@ -1,13 +1,26 @@
 {
   "note": "La bataille en temps réel sur la carte (Axel, 25/12 : « le même style de jeu pour mes batailles que Age of Empires »). Chaque homme marche, vise et frappe ; le joueur choisit ses hommes et les envoie. Règles : scripts/combat.gd ; terrain : scripts/sol_combat.gd ; ce qu'on voit : scripts/champ_de_bataille.gd ; les ordres : scripts/commandement.gd. Unités du monde et secondes de jeu. Ce que chaque sorte vaut contre les autres reste dans data/bataille.json « types » « contre ».",
   "montres": 40,
+  "pv_type": 60,
+  "ouvrages": {
+    "note": "Tout a des points de vie (Axel, 25/12). Chacun va vers la porte (elle l'attire de attire_u) ou la section la plus proche, à cherche_u au plus ; au-delà de place hommes au même endroit, les suivants vont à côté (foule_u). fleches : la part des flèches d'en bas qui passent au-dessus du rempart. toit : les bâtiments d'un village ; demi_u : leur demi-largeur.",
+    "section": {"pv": 700, "nom": "Rempart"}, "porte": {"pv": 460, "nom": "Porte", "attire_u": 130}, "toit": {"pv": 320, "nom": "Bâtiment", "demi_u": 24},
+    "cherche_u": 1100, "place": 7, "foule_u": 24, "fleches": 0.25
+  },
+  "belier": {"note": "Charpenté au campement par ouvriers hommes en pose_s secondes, max à la fois. images : la feuille a une ligne par vue (profil, face, dos) et quatre images (repos, tiré, lancé, roues tournées).", "ouvriers": 6, "pose_s": 24, "max": 2, "feuille": "sprites/guerre/belier.png", "cadre": [152, 100], "pied": [76, 80]},
+  "discretion": {
+    "note": "Une escarmouche (Axel, 25/12 : « l'escarmouche, elle est pas discrète du tout »). Les guetteurs font leur ronde (allure ronde, halte_s à chaque point) et voient à vue_u dans un angle de « angle » degrés, à peine dans leur dos (dos). accroupi, bois, nuit, torche : ce que cela change à la distance où l'on se voit ; pas : l'allure à pas de loup. L'alarme monte en alerte_s, s'oublie en oubli_s ; la fumée la donne au bout de fumee_s. surprend : un guetteur frappé hors de son regard tombe sans crier. feu_u : d'où l'on peut lancer l'ordre du feu ; feu_s : le temps de l'allumer ; autour_u : où l'on se met autour du champ ; gagne_u_s : à quelle vitesse il s'étend.",
+    "guetteurs": 2, "vue_u": 150, "angle": 100, "dos": 0.3, "accroupi": 0.55, "bois": 0.7, "nuit": 0.7, "torche": 1.35, "pas": 0.62, "ronde": 0.5, "halte_s": 3, "alerte_s": 1.8, "oubli_s": 6, "fumee_s": 9, "surprend": 0.35,
+    "feu_u": 130, "feu_s": 4, "autour_u": [52, 30], "gagne_u_s": 4.5, "lueur": {"couleur": "feu_2", "rayon_px": 26, "energie": 0.5}
+  },
   "types": {
-    "_doc": "allonge : à quelle distance on frappe ; coup_s : entre deux coups ; degat : part de vie ôtée à force égale ; portee : l'arc ; fleches : son carquois ; premier : 0 devant, 1 derrière, dans une formation.",
-    "lance": {"allonge": 25, "coup_s": 1.55, "degat": 0.062, "vite": 34, "premier": 0, "hampe": true},
-    "allie": {"allonge": 25, "coup_s": 1.55, "degat": 0.062, "vite": 34, "premier": 0, "hampe": true},
-    "epee": {"allonge": 20, "coup_s": 1.2, "degat": 0.062, "vite": 43, "premier": 0},
-    "arc": {"allonge": 20, "coup_s": 1.6, "degat": 0.035, "vite": 38, "premier": 1, "portee": 135, "tir_s": 2.7, "tir": 0.085, "fleches": 26},
-    "peuple": {"allonge": 21, "coup_s": 1.6, "degat": 0.05, "vite": 35, "premier": 1}
+    "_doc": "allonge : à quelle distance on frappe ; coup_s : entre deux coups ; degat : part de vie ôtée à force égale ; portee : l'arc ; fleches : son carquois ; premier : 0 devant, 1 derrière, dans une formation ; pv : points de vie (degat est une part de pv_type) ; batir : ce qu'un coup ôte à un mur, une porte ou un toit ; fleches_u : la part des flèches qui passent.",
+    "lance": {"pv": 60, "batir": 1.6, "allonge": 25, "coup_s": 1.55, "degat": 0.062, "vite": 34, "premier": 0, "hampe": true},
+    "allie": {"pv": 60, "batir": 1.6, "allonge": 25, "coup_s": 1.55, "degat": 0.062, "vite": 34, "premier": 0, "hampe": true},
+    "epee": {"pv": 70, "batir": 2.0, "allonge": 20, "coup_s": 1.2, "degat": 0.062, "vite": 43, "premier": 0},
+    "arc": {"pv": 45, "batir": 0.9, "allonge": 20, "coup_s": 1.6, "degat": 0.035, "vite": 38, "premier": 1, "portee": 135, "tir_s": 2.7, "tir": 0.085, "fleches": 26},
+    "belier": {"pv": 420, "batir": 42, "allonge": 34, "de_face_u": 25, "coup_s": 2.9, "degat": 0, "vite": 21, "premier": 1, "fleches_u": 0.12, "nom": "Bélier", "aide": "Lent, mais il enfonce portes et remparts. Les flèches ne lui font presque rien", "icone": "ui/bataille/belier.png"},
+    "peuple": {"pv": 45, "batir": 1.4, "allonge": 21, "coup_s": 1.6, "degat": 0.05, "vite": 35, "premier": 1}
   },
   "coup": {
     "note": "chez_soi : la force en plus de qui défend sa cité. Le hasard d'un coup ; un bouclier pare de face (pare) ; dos, flanc : frapper quelqu'un qui se bat ailleurs ; elan : le premier coup après elan_u de course, brisé par une hampe qui attend (brise) ; touche : la part des flèches qui portent, moins dans les bois et sous la pluie ; vol_u_s : la flèche.",
@@ -31,12 +44,12 @@
   "ennemi": {
     "note": "Comment manœuvre l'assaillant : le gros avance sur les nôtres, l'aile (les épées) fait le tour vers nos archers, un parti va brûler champs et maisons. raid : part des hommes, à partir de raid_n. detour_u : au large de nos lignes ; large_u : le grand tour des pillards. feu_s : le temps de mettre le feu. duree_s : au-delà, ils renoncent.",
     "raid": 0.2, "raid_n": 10, "detour_u": 190, "large_u": 330, "engage_u": 215, "feu_u": 95, "feu_s": 6, "brule_s": 9, "duree_s": 240, "champs_max": 2,
-    "maisons_part": 0.1, "maisons_max": 3, "mur": 0.02
+    "maisons_part": 0.1, "maisons_max": 3
   },
   "loin": {
-    "note": "Chez l'ennemi (scripts/theatre.gd). ecart_u : où l'on arrive, au large de leurs murs. champ_u : et à cette distance de leurs champs. du_dehors_u : de combien on préfère un ennemi sorti à un autre derrière le mur. mur : ce qu'un homme entame d'une section par seconde ; belier : combien de fois plus vite avec lui. alerte_u, ronde_s : ce qui réveille leur patrouille pendant une escarmouche ; patrouille : la part des guerriers qui sort. derriere_u : où ils attendent derrière un mur qu'on enfonce. camp_seul_s : sans ordre, l'armée campe d'elle-même. leve_s : le temps qu'on court avant de rompre. faim_force : la force ôtée par la faim. du_mur : ce que vaut un coup donné par-dessus le rempart. champs, toits : ce qui brûle.",
-    "ecart_u": 210, "champ_u": 125, "du_dehors_u": 150, "mur": 0.006, "belier": 2.5, "patrouille": 0.35, "alerte_u": 120, "ronde_s": 150, "derriere_u": 46, "camp_seul_s": 40, "leve_s": 22, "duree_s": 240, "fin_s": 7, "faim_force": 0.3, "du_mur": 0.55, "regard_u": 520,
-    "champs": ["voisin_champ"], "toits": ["voisin_maison", "voisin_hutte", "voisin_tente", "voisin_abri", "voisin_grenier"]
+    "note": "Chez l'ennemi (scripts/theatre.gd). ecart_u : où l'on arrive, au large de leurs murs. champ_u : et à cette distance de leurs champs (champ_raid_u : une escarmouche, hors de vue des guetteurs). du_dehors_u : de combien on préfère un ennemi sorti à un autre derrière le mur. archers_u : d'où leurs archers montent au rempart ; brule_s : le temps qu'un champ met à brûler ; belier : ce que vaut en plus un coup de hache quand on connaît le fer. ronde_s : au bout de ce temps, la relève vous trouve ; patrouille : la part des guerriers qui sort. derriere_u : où ils attendent derrière un mur qu'on enfonce. camp_seul_s : sans ordre, l'armée campe d'elle-même. leve_s : le temps qu'on court avant de rompre. faim_force : la force ôtée par la faim. champs, toits : ce qui brûle.",
+    "ecart_u": 210, "champ_u": 125, "champ_raid_u": 250, "du_dehors_u": 150, "archers_u": 330, "brule_s": 15, "belier": 2.5, "patrouille": 0.35, "ronde_s": 150, "derriere_u": 46, "camp_seul_s": 40, "leve_s": 22, "duree_s": 240, "fin_s": 7, "faim_force": 0.3, "regard_u": 520,
+    "ruines": {"voisin_maison": 1, "voisin_maison_briques": 2, "voisin_maison_colombages": 4}, "champs": ["voisin_champ"], "toits": ["voisin_maison", "voisin_hutte", "voisin_tente", "voisin_abri", "voisin_grenier"]
   },
   "campement": {
     "note": "On le pose où l'on veut : toujours au sec (place_u : la moitié de sa place) ; ouvriers hommes le montent en pose_s. À moins de repos_u, on reprend du moral (moral_s par seconde, jusqu'à moral_max) et de la vie (vie_s) quand personne ne menace ; ceux qui fuient s'y rallient. Sans personne pour le garder, un ennemi à brule_u le brûle en brule_s : la moitié des vivres est perdue.",
@@ -56,7 +69,10 @@
       {"id": "repli", "nom": "Se replier", "icone": "ui/bataille/replier.png", "aide": "Retour à l'abri, sans se battre"}
     ],
     "loin": [
-      {"id": "camp", "nom": "Camper", "icone": "ui/campagne/campement.png", "aide": "Choisis où dresser le campement"},
+      {"id": "camp", "nom": "Camper", "icone": "ui/campagne/campement.png", "aide": "Choisis où dresser le campement", "siege": true},
+      {"id": "belier", "nom": "Bélier", "icone": "ui/bataille/belier.png", "aide": "Le charpenter au campement : il enfonce portes et remparts", "siege": true},
+      {"id": "discret", "nom": "À pas de loup", "icone": "ui/bataille/discret.png", "aide": "Lentement et courbés : les guetteurs voient bien moins loin", "raid": true},
+      {"id": "feu", "nom": "Mettre le feu", "icone": "ui/bataille/torche.png", "aide": "Tes hommes sortent leurs torches et allument le champ ou le toit le plus proche"},
       {"id": "sommer", "nom": "Sommer", "icone": "ui/campagne/sommer.png", "aide": "Affamés ou dominés, ils peuvent ouvrir leurs portes", "siege": true},
       {"id": "lever", "nom": "Rentrer", "icone": "ui/campagne/lever.png", "aide": "Tout le monde se retire, la campagne s'arrête là"}
     ]
@@ -71,7 +87,9 @@
     "camp": "Le campement est dressé : on s'y repose, et le siège commence", "camp_brule": "Ils ont brûlé le campement et la moitié des vivres !", "breche": "Le rempart cède : la brèche est ouverte !",
     "patrouille": "On vous a vus : leur patrouille arrive !", "sortie": "Ils tentent une sortie !",
     "aide_camp": "Où dresser le campement ?", "aide_sans_camp": "Pose d'abord ton campement : sans lui, pas de siège", "aide_siege": "Le siège tient. Affame-les, somme-les, ou donne l'assaut",
-    "aide_petite": "Envoie tes hommes sur un champ : ils y mettent le feu", "aide_leve": "On se retire !", "vers_eux": "Rejoindre", "eux_flou": "≈ %d",
+    "aide_petite": "Glisse-toi près d'un champ, hors du regard des guetteurs, puis mets le feu", "aide_vus": "L'alarme est donnée ! Brûle ce que tu peux, puis rentre", "aide_feu": "Assez près : mets le feu !", "aide_belier": "Charpente un bélier, puis touche leur porte pour l'enfoncer",
+    "trop_loin_feu": "Approche tes hommes d'un champ ou d'un toit", "chantier": "On charpente le bélier au campement...", "belier": "Le bélier est prêt : touche-le, puis touche la porte", "pas_de_camp": "Il faut d'abord dresser le campement", "assez_de_beliers": "Tu as déjà tes béliers",
+    "relevee": "Tes gens relèvent la palissade.", "porte_tombe": "La porte est enfoncée !", "section_tombe": "Un pan de rempart s'écroule !", "toit_tombe": "Un bâtiment s'effondre", "fumee": "La fumée vous trahit : leur patrouille arrive !", "feu_pris": "Le feu prend !", "pv": "%s : %d / %d", "repere": "Leur méfiance", "aide_leve": "On se retire !", "vers_eux": "Rejoindre", "eux_flou": "≈ %d",
     "faim": "Leurs vivres", "rempart": "Leur rempart", "sac": "Nos vivres", "moral": "Notre moral"
   }
 }

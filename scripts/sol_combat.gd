@@ -13,7 +13,9 @@ var _g: Array[AStarGrid2D] = []
 var _i := 0                                   # la prochaine case à relever
 var chez := 0                                 # le camp qui est chez lui : les portes ne s'ouvrent qu'à lui
 var ferme := true                             # ses portes sont closes à l'autre
-var _dedans: Dictionary = {}                  # chez l'ennemi : les cases que ses murs entourent
+var _dedans: Dictionary = {}                  # les cases qu'entourent les murs de qui est chez lui
+var perce := false                            # une brèche mène de dehors au cœur de la place
+var _coeur := Vector2.INF
 var releve := false                           # tout a été vu au moins une fois
 
 
@@ -154,20 +156,28 @@ func percer(m: Dictionary) -> void:
 	carte.retirer_objet(m["e"]["o"])
 	carte.enceinte.a_jour()
 	revoir(la, 40.0)
+	perce = perce or _entame(la)
 
 
 ## Ce que les murs entourent autour de c, tels qu'ils sont maintenant : une brèche n'y change rien ensuite.
 func entourer(c: Vector2) -> void:
 	_dedans.clear()
+	_coeur = c
+	perce = false
+	if not ferme:
+		return
+	var sur: bool = carte.enceinte.enclos_de(c, true).get("ferme", false)      # il se ferme peut-être hors de cette grille
 	var file := [case_de(c)]
 	_dedans[file[0]] = true
 	while not file.is_empty():
 		var k: Vector2i = file.pop_back()
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var q: Vector2i = k + d
-			if _dedans.has(q) or carte.enceinte.bloque(centre(q), 4.0, null, true):
+			if _dedans.has(q) or carte.enceinte.bloque(centre(q), 4.0, null, true) or carte.eau_bloque(centre(q)) or carte.roche_bloque(centre(q)):
 				continue
 			if not Rect2i(Vector2i.ZERO, taille).has_point(q):
+				if sur:
+					continue
 				_dedans.clear()                       # le mur est ouvert : il n'entoure rien
 				return
 			_dedans[q] = true
@@ -176,6 +186,47 @@ func entourer(c: Vector2) -> void:
 
 func dedans(p: Vector2) -> bool:
 	return _dedans.has(case_de(p))
+
+
+## Le trou en p joint-il le dedans au dehors ? (abattre un mur mitoyen n'ouvre rien)
+func _entame(p: Vector2) -> bool:
+	if _dedans.is_empty():
+		return false
+	var vus := {case_de(pres(p, 1 - chez)): true}
+	var file: Array = vus.keys()
+	var ici := false
+	var dehors := false
+	while not file.is_empty() and vus.size() < 500 and not (ici and dehors):
+		var k: Vector2i = file.pop_front()
+		if _dedans.has(k):
+			ici = true
+		elif not carte.enceinte.bloque(centre(k), 14.0, null, true):
+			dehors = true
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = k + d
+			if not vus.has(q) and Rect2i(Vector2i.ZERO, taille).has_point(q) and not _g[1 - chez].is_point_solid(q):
+				vus[q] = true
+				file.append(q)
+	return ici and dehors
+
+
+## Un rempart encore debout les sépare : l'un ne peut pas rejoindre l'autre.
+func separes(a: Vector2, z: Vector2) -> bool:
+	return not perce and not _dedans.is_empty() and dedans(a) != dedans(z)
+
+
+## Une clôture passe entre ces deux points, porte comprise : aucun coup ne la traverse.
+func mur_entre(a: Vector2, z: Vector2) -> bool:
+	var n := maxi(1, ceili(a.distance_to(z) / 5.0))
+	for i in range(1, n):
+		if carte.enceinte.bloque(a.lerp(z, float(i) / n), 0.5, null, true):
+			return true
+	return false
+
+
+## Des arbres ou des buissons tout près : on s'y cache.
+func sous_bois(p: Vector2) -> bool:
+	return carte.autour(p, 30.0).any(func(o): return str(o.def.get("categorie", "")) in ["arbre", "fruitier", "buisson", "baies"])
 
 
 ## Quelque chose vient de changer là : on revoit ces cases tout de suite.

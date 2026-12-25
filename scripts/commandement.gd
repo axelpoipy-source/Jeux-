@@ -206,7 +206,7 @@ func _remplir(champ: Node2D) -> void:
 		if h["fuit"]:
 			continue
 		if int(h["c"]) == 0:
-			nous[h["ty"]] = float(nous.get(h["ty"], 0.0)) + float(h["p"])
+			nous[h["ty"]] = float(nous.get(h["ty"], 0.0)) + (1.0 if h["ty"] == "belier" else float(h["p"]))
 			tous += float(h["p"])
 		else:
 			eux += float(h["p"])
@@ -234,9 +234,12 @@ func _remplir(champ: Node2D) -> void:
 	_aide.add_theme_color_override("font_color", Donnees.couleur("peau_5" if nouvelle else "sable_3"))
 	_aide.text = _annonce if nouvelle else str(a["texte"]) if a.get("texte", "") != "" else str(t["avant"]) % ceili(reste) if choisis == 0 and not champ.au_contact() and reste > 0.0 \
 			else str(t["aide_doigt" if hud._barre_tactile else "aide_souris"]) if choisis == 0 or not champ.combat.b["commande"] else str(t["choisis"]) % choisis
+	var q: Dictionary = champ.combat.ouvrage(champ.ouvrages.vise) if champ.ouvrages.vise != "" else {}
+	if not q.is_empty() and not nouvelle:                 # la vie de ce qu'on attaque, en chiffres
+		_aide.text = str(t["pv"]) % [q["nom"], ceili(champ.combat.pv(champ.ouvrages.vise) * float(q["max"])), int(q["max"])]
 	if loin:
 		_remplir_loin(champ, a)
-		if not nouvelle and a.get("texte", "") == "" and (choisis == 0 or _poser):
+		if not nouvelle and a.get("texte", "") == "" and (choisis == 0 or _poser or Theatre.petite(_diplo().campagne())):
 			_aide.text = str(t[_conseil(champ, a)])
 	_tete.find_child("Ecu0", true, false).texture = Donnees.texture("ui/voisins/blason_0.png")
 	_tete.find_child("Ecu1", true, false).texture = Donnees.texture("ui/voisins/blason_%d.png" % int(_diplo().voisin(a["v"]).get("blason", 1)))
@@ -255,9 +258,9 @@ func _batir(sortes: Array) -> void:
 	s.set_content_margin_all(float(Donnees.cite["vue"]["marge_barre"]))
 	_barre.set_meta("style_source", s)
 	hud._cuire_panneau(_barre)
-	for ty in ["lance", "epee", "arc", "allie", "peuple"]:
+	for ty in ["belier", "lance", "epee", "arc", "allie", "peuple"]:
 		if ty in sortes:
-			var d: Dictionary = Bataille.type(ty)
+			var d: Dictionary = Bataille.type(ty) if ty != "belier" else Combat.type(ty)
 			_sortes[ty] = _bouton(str(d["icone"]), "", "%s. %s" % [d["nom"], d["aide"]], func(): choisir_sorte(ty), true)
 	_espace()
 	for x in conf()["actions"]:
@@ -295,7 +298,11 @@ func _batir_loin() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 3)
 	_loin.add_child(col)
-	if not petite:
+	if petite:
+		var l := _jauge("repere", "ui/campagne/guet_petit.png", col)
+		l.alignment = BoxContainer.ALIGNMENT_CENTER
+		_jauges["repere"].custom_minimum_size.x = 80
+	else:
 		var jauges := GridContainer.new()          # à gauche les nôtres, à droite les leurs
 		jauges.columns = 2
 		jauges.add_theme_constant_override("h_separation", 5)
@@ -304,38 +311,53 @@ func _batir_loin() -> void:
 		for g in [["sac", "ui/campagne/sac_petit.png"], ["faim", "ui/campagne/faim_petit.png"], ["moral", "ui/bataille/moral_petit.png"], ["rempart", "ui/bataille/t_mur_petit.png"]]:
 			if g[0] == "rempart" and not _diplo().voisin(a["v"]).get("mur", false):
 				continue
-			var l := HBoxContainer.new()
-			l.add_theme_constant_override("separation", 3)
-			l.tooltip_text = str(Donnees.combat["textes"][g[0]])
-			jauges.add_child(l)
-			var i := TextureRect.new()
-			i.texture = Donnees.texture(g[1])
-			i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			i.custom_minimum_size = Vector2(16, 16)
-			i.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			l.add_child(i)
-			_jauges[g[0]] = FenetreCampagne.Mesure.new()
-			_jauges[g[0]].custom_minimum_size.x = 34
-			l.add_child(_jauges[g[0]])
+			_jauge(g[0], g[1], jauges)
 	var garde := _rangee
 	_rangee = HBoxContainer.new()
 	_rangee.alignment = BoxContainer.ALIGNMENT_CENTER
 	_rangee.add_theme_constant_override("separation", 2)
 	col.add_child(_rangee)
 	for x in conf()["loin"]:
-		if petite and x["id"] != "lever":
+		if x.get("siege" if petite else "raid", false):
 			continue
-		_boutons_loin[x["id"]] = _bouton(str(x["icone"]), str(x["nom"]), str(x["aide"]), func(): _geste_loin(str(x["id"])), x["id"] == "camp")
+		_boutons_loin[x["id"]] = _bouton(str(x["icone"]), str(x["nom"]), str(x["aide"]), func(): _geste_loin(str(x["id"])), x["id"] in ["camp", "discret"])
 		_boutons_loin[x["id"]].name = "Loin_" + str(x["id"])
 	_rangee = garde
 	_loin.reset_size()
+
+
+func _jauge(id: String, icone: String, parent: Control) -> HBoxContainer:
+	var l := HBoxContainer.new()
+	l.add_theme_constant_override("separation", 3)
+	l.tooltip_text = str(Donnees.combat["textes"][id])
+	parent.add_child(l)
+	var i := TextureRect.new()
+	i.texture = Donnees.texture(icone)
+	i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	i.custom_minimum_size = Vector2(16, 16)
+	i.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_child(i)
+	_jauges[id] = FenetreCampagne.Mesure.new()
+	_jauges[id].custom_minimum_size.x = 34
+	l.add_child(_jauges[id])
+	return l
 
 
 func _remplir_loin(champ: Node2D, a: Dictionary) -> void:
 	var x: Dictionary = _diplo().campagne()
 	if _boutons_loin.has("camp"):
 		_boutons_loin["camp"].set_pressed_no_signal(_poser)
-	if _jauges.is_empty() or not x.has("siege"):
+	if _boutons_loin.has("discret"):
+		_boutons_loin["discret"].set_pressed_no_signal(champ.combat.b["discret"])
+		_boutons_loin["discret"].disabled = not champ.combat.a_couvert()
+		_jauges["repere"].u = float(champ.combat.b["repere"])
+	if _boutons_loin.has("belier"):
+		var k: Dictionary = champ.combat.b["chantier"]
+		_boutons_loin["belier"].disabled = not champ.combat.campe() or not k.is_empty() or champ.combat.beliers() >= int(Donnees.combat["belier"]["max"])
+		_boutons_loin["belier"].text = "%d %%" % int(float(k["u"]) * 100.0) if not k.is_empty() else str(conf()["loin"].filter(func(q): return q["id"] == "belier")[0]["nom"])
+	if _boutons_loin.has("feu"):
+		_boutons_loin["feu"].disabled = champ.combat.a_portee_de_torche(_ids(champ)).is_empty()
+	if not _jauges.has("sac") or not x.has("siege"):
 		return
 	_jauges["sac"].u = clampf(float(x["sac"]) / maxf(1.0, float(x["n"])) / 2.0, 0.0, 1.0)
 	var m := 0.0
@@ -355,13 +377,22 @@ func _conseil(champ: Node2D, a: Dictionary) -> String:
 	if champ.combat.b.get("leve", false):
 		return "aide_leve"
 	if Theatre.petite(_diplo().campagne()):
-		return "aide_petite"
-	return "aide_siege" if champ.combat.campe() else "aide_sans_camp" if champ.combat.b["camp"].is_empty() else "aide_doigt" if hud._barre_tactile else "aide_souris"
+		return "aide_vus" if not champ.combat.a_couvert() else "aide_feu" if not champ.combat.a_portee_de_torche(_ids(champ)).is_empty() else "aide_petite"
+	return "aide_belier" if champ.combat.campe() and champ.combat.beliers() == 0 and champ.combat.b["chantier"].is_empty() else "aide_siege" if champ.combat.campe() else "aide_sans_camp" if champ.combat.b["camp"].is_empty() else "aide_doigt" if hud._barre_tactile else "aide_souris"
 
 
 func _geste_loin(id: String) -> void:
 	if id == "camp":
 		_poser = not _poser
+		return
+	var champ := _champ()
+	if id in ["discret", "feu", "belier"]:
+		if champ == null or champ.combat == null:
+			return
+		if id == "feu" and champ.combat.a_portee_de_torche(_ids(champ)).is_empty():
+			annoncer(str(Donnees.combat["textes"]["trop_loin_feu"]), partie.monde.regard)
+		elif _diplo().diriger("cite", ",".join(_ids(champ).map(func(i): return str(i))), id):
+			Sons.interface("ouvrir")
 		return
 	if id == "sommer" and _diplo().guerre.refus("sommer") != "":
 		annoncer(_diplo().guerre.refus("sommer"), partie.monde.regard)
@@ -386,6 +417,11 @@ func _placer() -> void:
 
 
 # ------------------------------------------------------------------ choisir
+## Ceux à qui l'on parle : les hommes choisis, sinon tous.
+func _ids(champ: Node2D) -> Array:
+	return champ.choisis.keys() if not champ.choisis.is_empty() else _miens(champ).map(func(h): return int(h["i"]))
+
+
 func _miens(champ: Node2D) -> Array:
 	return champ.combat.b["hommes"].filter(func(h): return int(h["c"]) == 0 and not h["fuit"])
 
@@ -489,13 +525,18 @@ func envoyer(p: Vector2) -> void:
 			champ.marquer(p, false)
 		return
 	if champ.choisis.is_empty():
-		return
+		if not Theatre.petite(_diplo().campagne()):
+			return
+		for i in _ids(champ):                      # une poignée d'hommes : ils vont ensemble
+			champ.choisis[i] = true
 	var e := _homme_sous(champ, p, 1)
-	var feu: Dictionary = champ.a_bruler_sous(p) if e.is_empty() else {}
-	if not feu.is_empty():
-		if _donner("bruler:%d" % int(feu["k"])):
-			champ.marquer(feu["p"], true)
+	var quoi: String = champ.ouvrage_sous(p, _doigt) if e.is_empty() or champ.sol.separes(Combat.lieu(e), champ.combat.abri(0)) else ""
+	if quoi != "" and not champ.combat.a_couvert():
+		if _donner("abattre:" + quoi):
+			champ.ouvrages.vise = quoi
+			champ.marquer(champ.combat.ouvrage(quoi)["p"], true)
 		return
+	champ.ouvrages.vise = ""
 	if _donner("attaquer:%d" % int(e["i"]) if not e.is_empty() else "aller:%.1f:%.1f" % [p.x, p.y]):
 		champ.marquer(Combat.lieu(e) if not e.is_empty() else p, not e.is_empty())
 

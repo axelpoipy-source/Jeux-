@@ -924,6 +924,8 @@ func _front(vers: Vector2) -> Array:
 		if is_instance_valid(o) and o.def.get("camp") is Dictionary and o.position.distance_to(c) < cite.rayon() + 200.0:
 			ville.append(o.position)
 	var a: Dictionary = conf()["attaque"]
+	var murs := palissade()
+	var enclos: Dictionary = partie.monde.enceinte.enclos_de(c, true) if murs else {}
 	var mieux := [c + vers * 200.0, vers, 60.0]
 	var note := -INF
 	for i in 24:
@@ -934,6 +936,11 @@ func _front(vers: Vector2) -> Array:
 			if absf(q.cross(d)) < 130.0:
 				bord = maxf(bord, q.dot(d))
 		var m := c + d * (bord + float(a["a_l_ecart_u"]))
+		if murs:                                       # juste devant la palissade, de ce côté
+			var loin := 0.0
+			while enclos["cases"].has(Enceinte.case_de(c + d * (loin + 16.0))):
+				loin += 16.0
+			m = c + d * (loin + 60.0)
 		var sec := 0.0
 		while sec < marche and cite.carte.eau_a(m + d * (sec + 20.0)) == 0 and cite.carte.eau_a(m - d * 30.0) == 0:
 			sec += 20.0
@@ -944,6 +951,8 @@ func _front(vers: Vector2) -> Array:
 		if n > note:
 			note = n
 			mieux = [m.round(), d, sec]
+	if murs:                                           # les nôtres tiennent derrière leurs pieux, eux paraissent devant
+		mieux = [(mieux[0] - mieux[1] * 120.0).round(), mieux[1], mieux[2] + 120.0]
 	return mieux
 
 
@@ -1226,6 +1235,16 @@ func _commander(hommes: String, quoi: String) -> bool:
 			for q in champ.combat.cibles.call():
 				if int(q["k"]) == int(mots[1]) and champ.combat.chez() == 1:
 					return champ.combat.ordonner(ids, "bruler", champ.sol.pres(q["p"], 0), int(q["k"]))
+		"abattre":
+			return champ.combat.ordonner(ids, "abattre", Vector2.INF, 0, true, quoi.substr(8))
+		"feu":
+			var q: Dictionary = champ.combat.a_portee_de_torche(ids)
+			return not q.is_empty() and champ.combat.ordonner(ids, "bruler", q["p"], int(q["k"]))
+		"discret":
+			champ.combat.b["discret"] = not champ.combat.b["discret"]
+			return true
+		"belier":
+			return champ.combat.charpenter()
 		"tenir", "charger":
 			return champ.combat.ordonner(ids, mots[0])
 	return false

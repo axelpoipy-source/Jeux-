@@ -151,7 +151,7 @@ func _fuir_le_danger(delta: float) -> bool:
 	for i in 12:
 		var v := Vector2.from_angle(TAU * i / 12.0)
 		var note: float = minf(_recul(position + v * 32.0), 999.0) + v.dot(_vers) * 6.0      # sans zigzag
-		if cite.bloque(position + v * 8.0, 2.0) or cite.carte.eau_a(position + v * 8.0) != 0:
+		if cite.bloque(position + v * 8.0, 2.0) or cite.carte.enceinte.bloque(position + v * 8.0, 3.0) or cite.carte.eau_a(position + v * 8.0) != 0:
 			note -= 200.0
 		if note > mieux:
 			mieux = note
@@ -250,7 +250,7 @@ func _prendre_la_route(ici: Dictionary) -> bool:
 func _a_son_cote(route: PackedVector2Array) -> PackedVector2Array:
 	for i in route.size() - 1:           # sauf la porte où il va
 		route[i] += _ecart
-	return route
+	return cite.carte.enceinte.detour(position, route)      # par les portes, jamais à travers les pieux
 
 
 ## Par les rues de son quartier jusqu'au bord, puis par celles de l'autre.

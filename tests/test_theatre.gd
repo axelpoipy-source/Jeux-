@@ -141,7 +141,7 @@ func _siege(d: Node, cle: String) -> void:
 	var champs: Array = d.guerre.theatre.a_bruler().filter(func(q): return q["champ"])
 	verifier(champs.size() >= 2 and champs.any(func(q): return not c.sol.dedans(q["p"])), "leurs champs sont dehors (%d)" % champs.size())
 	await images(8)
-	verifier(hud.commandement._loin.visible and hud.commandement._boutons_loin.size() == 3 and hud.commandement._aide.text != "", "la barre du siège : " + hud.commandement._aide.text)
+	verifier(hud.commandement._loin.visible and hud.commandement._boutons_loin.size() == 5 and hud.commandement._aide.text != "", "la barre du siège : " + hud.commandement._aide.text)
 	# --- le campement
 	await vivre(d, 10.0)
 	verifier(float(x["siege"]["faim"]) == 0.0, "sans campement, pas de siège")
@@ -163,7 +163,15 @@ func _siege(d: Node, cle: String) -> void:
 		champ.choisis[int(i["i"])] = true
 	var q: Dictionary = champs.filter(func(y): return not c.sol.dedans(y["p"]))[0]
 	hud.commandement.envoyer(q["p"])
-	verifier(c.camp(0).any(func(y): return y["q"] == "bruler"), "toucher un champ y envoie le feu")
+	verifier(c.camp(0).all(func(y): return y["q"] != "bruler"), "toucher un champ y mène, sans l'allumer")
+	for i in 40:
+		if not c.a_portee_de_torche(champ.choisis.keys()).is_empty():
+			break
+		await vivre(d, 1.0)
+	await images(3)
+	verifier(not hud.commandement._boutons_loin["feu"].disabled, "près du champ, « Mettre le feu » s'allume")
+	hud.commandement._geste_loin("feu")
+	verifier(c.camp(0).any(func(y): return y["q"] == "bruler"), "ils prennent leurs torches")
 	await vivre(d, 40.0)
 	verifier(int(c.b["brules"][0]) == 1, "il brûle")
 	# --- une partie rouverte en plein siège
@@ -176,6 +184,7 @@ func _siege(d: Node, cle: String) -> void:
 	verifier(champ.combat != null and champ.combat.camp(0).size() >= 18 and champ.combat.campe(), "une partie rouverte reprend le siège (%d)" % (champ.combat.camp(0).size() if champ.combat != null else -1))
 	print(x.keys(), x["scene"]["bat"]["tombes"], x["scene"]["issue"])
 	c = champ.combat
+	await _le_belier(d, x)
 	# --- la brèche
 	x["siege"]["mur"] = 0.04
 	x["siege"]["pense"] = 1.0e6
@@ -194,6 +203,53 @@ func _siege(d: Node, cle: String) -> void:
 	verifier(x.has("fait") and not hud.commandement.actif and _partie.monde.regard.distance_to(_partie.monde.cite.centre()) < 900.0, "tout est dit : la vue revient à la cité")
 	verifier(is_nan(_partie.monde.theatre.x), "le village retourne à sa vie")
 	await finir(d)
+
+
+## Le rempart arrête tout ; un bélier abat la porte, qui se fend d'abord ; un toit a aussi ses points de vie.
+func _le_belier(d: Node, x: Dictionary) -> void:
+	var champ: Node2D = d.troupe.bataille
+	var c: RefCounted = champ.combat
+	var en: Node = _partie.monde.enceinte
+	var coeur := Vector2(x["scene"]["vx"], x["scene"]["vy"])
+	x["siege"]["pense"] = 1.0e6
+	x["siege"]["sortie"] = -1.0
+	var porte := ""
+	for k in en.murs:
+		if en.murs[k]["porte"] and k_centre(k).distance_to(coeur) < 420.0:
+			porte = "m:" + str(k)
+	verifier(porte != "" and c.ouvrage(porte)["max"] == Donnees_("combat")["ouvrages"]["porte"]["pv"], "leur porte a ses points de vie")
+	var p: Vector2 = c.ouvrage(porte)["p"]
+	verifier(c.sol.mur_entre(p + Vector2(0, 14), p - Vector2(0, 14)) or c.sol.mur_entre(p + Vector2(14, 0), p - Vector2(14, 0)), "on ne frappe pas à travers")
+	verifier(d.diriger("cite", str(int(c.camp(0)[0]["i"])), "belier") and not c.b["chantier"].is_empty(), "on charpente un bélier")
+	for i in 80:
+		if c.beliers() > 0:
+			break
+		await vivre(d, 1.0)
+	await images(3)
+	var h: Dictionary = c.b["hommes"].filter(func(y): return y["ty"] == "belier")[0] if c.beliers() > 0 else {}
+	verifier(not h.is_empty() and champ.gens.has(int(h["i"])), "il sort du campement")
+	verifier(champ.ouvrage_sous(p + Vector2(0, -16), true) == porte, "la porte se touche du doigt")
+	champ.choisis.clear()
+	champ.choisis[int(h["i"])] = true
+	_partie.hud.commandement.envoyer(p + Vector2(0, -16))
+	verifier(h["q"] == "abattre" and h["o"] == porte, "le bélier va à la porte")
+	var fendue := false
+	var t := 0
+	while not c.ouvrage(porte).is_empty() and t < 160:
+		await vivre(d, 1.0)
+		t += 1
+		var e: Dictionary = en.murs.get(str_to_var("Vector2i" + porte.substr(2)), {})
+		fendue = fendue or float(e.get("pv", 1.0)) < 0.6 and c.pv(porte) > 0.0
+		if t == 20:
+			verifier(c.sol.separes(C.lieu(h), coeur), "tant qu'elle tient, personne n'entre")
+	verifier(fendue, "elle se fend sous les coups")
+	verifier(c.ouvrage(porte).is_empty(), "puis elle tombe (%d s)" % t)
+	verifier(not champ.ouvrages._debris.is_empty(), "il en reste les débris")
+	verifier(not c.sol.separes(Vector2(x["scene"]["x"], x["scene"]["y"]), coeur), "et le passage est ouvert")
+
+
+func k_centre(k: Vector2i) -> Vector2:
+	return load("res://scripts/enceinte.gd").centre_de(k)
 
 
 func finir(d: Node) -> void:
@@ -229,6 +285,22 @@ func _escarmouche(d: Node, cle: String) -> void:
 	var c: RefCounted = champ.combat
 	verifier(c.b["mode"] == "escarmouche" and x["pris"] == null if x.has("pris") else true, "huit hommes devant leurs champs")
 	var s: Dictionary = x["scene"]
+	await images(4)
+	verifier(c.a_couvert() and not c.guetteurs().is_empty() and _partie.hud.commandement._boutons_loin.has("discret"), "leurs guetteurs font leur ronde (%d)" % c.guetteurs().size())
+	_partie.hud.commandement._geste_loin("discret")
+	verifier(c.b["discret"], "à pas de loup")
+	var g: Dictionary = c.guetteurs()[0]
+	var moi: Dictionary = c.camp(0)[0]
+	var garde := [moi["x"], moi["y"]]
+	var devant: Vector2 = C.lieu(g) + c.vif(int(g["i"]))["vers"] * 40.0
+	verifier(c.vue_du_guetteur(g, devant) > 2.0 * c.vue_du_guetteur(g, C.lieu(g) - c.vif(int(g["i"]))["vers"] * 40.0), "un guetteur voit mal dans son dos")
+	verifier(c.se_voit(moi) < 0.8, "accroupi, on se voit moins")
+	moi["x"] = devant.x
+	moi["y"] = devant.y
+	await vivre(d, 1.0)
+	verifier(c.b["repere"] > 0.0, "devant lui, il se méfie (%.2f)" % float(c.b["repere"]))
+	moi["x"] = garde[0]
+	moi["y"] = garde[1]
 	for q in d.guerre.theatre.a_bruler().filter(func(y): return y["champ"] and not c.sol.dedans(y["p"])).slice(0, 2):
 		d.diriger("cite", ",".join(c.camp(0).map(func(h): return str(int(h["i"])))), "bruler:%d" % int(q["k"]))
 		var deja: int = c.b["brules"][0]
