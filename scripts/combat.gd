@@ -789,7 +789,7 @@ func poser_le_camp(p: Vector2, ids := []) -> bool:
 	b["camp"] = {"x": p.x, "y": p.y, "u": 0.0, "feu": 0.0}
 	var gens: Array = camp(0).filter(func(h): return ids.is_empty() or int(h["i"]) in ids)
 	gens.sort_custom(func(x, y): return lieu(x).distance_to(p) < lieu(y).distance_to(p))
-	return ordonner(gens.slice(0, int(conf()["campement"]["ouvriers"])).map(func(h): return int(h["i"])), "aller", sol.pres(p + Vector2(0, 26), 0), 0, b["commande"])
+	return ordonner(gens.slice(0, int(conf()["campement"]["ouvriers"])).map(func(h): return int(h["i"])), "aller", sol.pres(p + Vector2(0, 66), 0), 0, b["commande"])
 
 
 func campe() -> bool:

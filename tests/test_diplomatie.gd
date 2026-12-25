@@ -260,6 +260,8 @@ func _jouer() -> void:
 		_partie.monde.retirer_objet(o)
 	_partie.monde.enceinte.a_refaire()
 
+	d.etat()["prochain_intrus"] = 1.0e6                  # un espion volerait des vivres (tests/test_espions.gd)
+	d.etat()["intrus"] = {}
 	var vivres := float(_etat.cite["vivres"])
 	secondes(d, 180)
 	verifier(float(_etat.cite["vivres"]) > vivres, "et paie tribut")

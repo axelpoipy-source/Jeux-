@@ -115,6 +115,10 @@ def main():
         # centré sur son pied, le bas de l'image au ras du dessin : scripts/campement.gd le pose là
         demi = max(pied[0] - cadre[0], cadre[2] - pied[0])
         im = im.crop((pied[0] - demi, cadre[1], pied[0] + demi, cadre[3] + cadre[3] % 2))
+        large, haut = im.width + -im.width % 4, im.height + -im.height % 4      # la grille de 4 pixels, pied inchangé
+        toile = Image.new("RGBA", (large, haut))
+        toile.paste(im, ((large - im.width) // 2, haut - im.height))
+        im = toile
         rel = "props/campement/%s.png" % nom
         im.save(os.path.join(ASSETS, rel))
         faits.append((rel, im))
@@ -124,6 +128,7 @@ def main():
         d["assets"] = sorted(set(d["assets"]) | {rel for rel, _ in faits})
         with open(chemin, "w", encoding="utf-8") as f:
             f.write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    R.pp.declarer([rel for rel, _ in faits])
     if len(sys.argv) > 1:
         o = Image.new("RGB", (1240, 320), (120, 140, 84))
         x = 4

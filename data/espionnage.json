@@ -7,7 +7,7 @@
     "relation": -14, "avance_s": 45,
     "gestes": [
       {"id": "grenier", "nom": "Brûler leur grenier", "aide": "Ils auront faim : un siège sera plus court", "icone": "ui/campagne/saboter.png", "prepare_jours": 0.4, "chance": 0.7, "faim": 0.3, "perdus": 0.05},
-      {"id": "porte", "nom": "Ouvrir leur porte", "aide": "La prochaine armée entrera sans enfoncer le rempart", "icone": "ui/campagne/porte.png", "prepare_jours": 0.5, "chance": 0.6, "dure_jours": 3.0, "mur": true},
+      {"id": "porte", "nom": "Ouvrir leur porte", "aide": "Ton armée entrera sans combattre le rempart", "icone": "ui/campagne/porte.png", "prepare_jours": 0.5, "chance": 0.6, "dure_jours": 3.0, "mur": true},
       {"id": "rappel", "nom": "Le faire rentrer", "aide": "Il revient sain et sauf", "icone": "ui/campagne/lever.png"}
     ],
     "chance_selon": {"marchand": 1.15, "prudent": 0.95, "fier": 1.0, "guerrier": 0.85}
@@ -17,7 +17,7 @@
     "ecart_jours": [2.5, 4.5], "relation_max": -8, "habitants_min": 60, "technologie": "armee",
     "rumeur_jours": 0.12, "agit_jours": [0.8, 1.3], "vol": 0.08, "compte": 0.25,
     "relation": -5, "toucher_u": 20,
-    "vitesse_u_s": 17, "coiffe": "chaperon", "habit": "gris", "attente_s": [2.0, 5.0]
+    "vitesse_u_s": 17, "coiffe": "capuchon", "habit": "gris", "attente_s": [2.0, 5.0]
   },
   "guet": {
     "note": "Des hommes qui veillent la nuit : chacun mange rations_jour de plus, et peut trouver l'espion (trouve_jour : chance par jour et par homme).",
@@ -34,7 +34,7 @@
   },
   "textes": {
     "titre": "Ton espion chez %s", "le_mien": "Ton espion", "le_mien_aide": "Ce qu'il voit, et ce qu'il peut faire pour toi", "voit": "Il compte %d guerriers", "mur": "Un rempart, et ses portes sont gardées", "sans_mur": "Pas de rempart", "prepare_attaque": "Ils se préparent à marcher sur toi !", "calme": "Ils ne préparent rien contre toi", "affames": "Leurs greniers sont presque vides",
-    "risque": "Risque d'être pris : %d %% par jour", "chance": "%s · %d %%", "en_cours": "%s : encore %d s", "sans_rempart": "Ils n'ont pas de rempart", "deja_ouverte": "La porte est déjà gagnée", "occupe": "Il a déjà une tâche", "deja_brule": "Leurs greniers sont déjà vides",
+    "risque": "Risque d'être pris : %d %% par jour", "chance": "%s · %d %%", "en_cours": "Encore %d s", "sans_rempart": "Ils n'ont pas de rempart", "deja_ouverte": "La porte est déjà gagnée", "occupe": "Il a déjà une tâche", "deja_brule": "Leurs greniers sont déjà vides",
     "double": "Agent double : ils lui font confiance",
     "guet": "Le guet", "aide_guet": "Tes veilleurs cherchent les espions. Chacun mange %d rations de plus par jour.", "guet_dit": "%d veilleurs : %d %% de chances par jour de trouver un espion", "guet_vide": "Sans veilleurs, ouvre l'œil toi-même",
     "ville_calme": "Aucun inconnu en ville", "ville_rode": "Un inconnu rôde : trouve l'homme au capuchon et touche-le", "montrer": "Aller voir",

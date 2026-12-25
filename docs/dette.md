@@ -478,9 +478,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Équipement des soldats (24/12) : casques et cuirasses sont dessinés par code et suivent la tête, à refaire avec PixelLab en janvier. Le bouclier porté montre le blason de la cité, pas la pièce de bois du sac. Les armes ne s'usent pas. Un homme choisi à la main redevient « un parmi son escouade » quand l'armée grandit. Le héros ne porte pas encore ces pièces.
 - Butin de guerre (24/12) : chiffres réglés par calcul (`data/diplomatie.json` « butin », « formation_jour »), pas sur une vraie longue partie ; les bêtes prises paraissent dans l'enclos, on ne les voit pas marcher avec la troupe.
 - Bataille sur la carte (25/12, `data/combat.json`) : 40 hommes montrés par camp au plus, un homme en représente plusieurs au-delà. Équilibre réglé par simulation (24 soldats et le peuple : victoire sans ordre contre 26, défaite contre 34, une sur deux contre 34 bien commandés), pas en vraie longue partie. Un invité voit les hommes glisser d'une position reçue à l'autre, et ses ordres passent par l'hôte. Ni cavalerie ni chars.
-- Une bataille de campagne (25/12) se dirige encore dans une fenêtre et ne se voit pas sur la carte.
-- Campagnes (25/12) : chances, faim, sape et paix réglées par calcul, pas en vraie longue partie. Le siège se lit dans sa fenêtre : ni camp dressé devant le rempart, ni bélier, ni brèche sur la carte. On choisit l'allure, pas le tracé de la route. La cité n'est elle-même jamais assiégée, seulement attaquée.
-- Une campagne se voit partir et revenir ; le combat chez le voisin et ses dégâts ne se voient pas sur la carte.
+- Campagnes (25/12) : chances, faim, sape et paix réglées par calcul, pas en vraie longue partie. On choisit l'allure, pas le tracé de la route. La cité n'est elle-même jamais assiégée, seulement attaquée.
+- Guerre chez l'ennemi (25/12) : une seule bataille à la fois, une attaque de la cité met l'autre en pause ; un invité ne peut pas rejoindre l'armée sur la carte ; un village brûlé se relève à la fin de la guerre ; pas de bélier dessiné. Équilibre réglé par simulation.
+- Espions (25/12) : notre espion ne se voit pas chez l'ennemi, l'inconnu en ville ne se voit pas chez un invité ; risques et durées réglés par calcul, pas en longue partie. L'attaque ennemie ne vise jamais seulement nos champs.
 - Aucun son propre (cor, choc des lances) : chaque son attend l'accord d'Axel.
 ## Bêtes, os, silex, embarcations et moulins redessinés (24/12)
 

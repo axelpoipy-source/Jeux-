@@ -32,8 +32,17 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   qui attend ; les archers tirent de derrière. L'ennemi a un gros, une aile d'épées qui contourne et des pillards qui
   font le grand tour pour brûler champs et maisons. Une palissade l'arrête jusqu'à ce qu'il l'enfonce. Qui n'a plus de
   moral s'enfuit, puis revient. Sans aucun ordre, les nôtres défendent seuls. Réglages : `data/combat.json`.
-- **Diriger une campagne au loin** : la bataille se joue encore dans une fenêtre, vue d'en haut (ailes, centre, réserve,
-  formations, ordres, retraite) ; elle passera sur la carte à son tour. Réglages : `data/bataille.json`.
+- **Faire la guerre chez l'ennemi** (Axel, 25/12 : campement, sièges, escarmouches) : l'armée arrivée, on touche le
+  cartouche pour la rejoindre et la commander devant leur vrai village. On pose son campement où l'on veut : ses hommes
+  s'y reposent et y reprennent courage, et lui seul permet le siège. On enfonce leur palissade, on les affame, on les
+  somme de se rendre. Si l'on ne la rejoint pas, la bataille se joue seule, ou depuis sa fenêtre (`data/bataille.json`).
+- **Escarmouches** : 3 à 12 hommes vont brûler leurs champs, qui sont hors des murs, et filent avant la patrouille. Un
+  pays qui a faim tient moins longtemps un siège et perd des guerriers.
+- **Espions** : le nôtre vit chez un voisin, déguisé en marchand. Il compte leurs guerriers, prévient 45 secondes plus tôt
+  d'une attaque, brûle un grenier ou gagne une porte, au risque d'être pris.
+- **Contre-espions** : un inconnu au capuchon rôde parfois en ville. On le touche pour l'arrêter, ou le guet le trouve ;
+  laissé libre, il vole des vivres ou renseigne les siens. Pris, on le renvoie, on le rend contre rançon, ou on tente
+  d'en faire un agent double, qui sert d'espion chez les siens et affaiblit leur prochaine attaque.
 - **Campagnes** : piller (on rapporte des vivres et leur spécialité) ou soumettre (plus difficile ; ils paient chaque
   jour, et peuvent se révolter). La fenêtre dit les forces et les chances avant de partir. Les autres voisins jugent.
 - **Mener une campagne** (Axel, 25/12 : « un système bien plus complexe et stratégique ») : avant de partir, des éclaireurs
@@ -72,6 +81,8 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 - `scripts/troupe.gd` : les soldats qu'on voit ; `scripts/combat.gd`, `sol_combat.gd`, `champ_de_bataille.gd` et `commandement.gd` : la bataille devant la cité, réglée par `data/combat.json` ; `scripts/fenetre_voisins.gd` : les fenêtres.
 - `data/bataille.json`, `scripts/bataille.gd` (les règles, sans dessin, sur un simple dictionnaire), `scripts/fenetre_bataille.gd`, dessins `outils/assets_bataille.py` : la bataille qu'on dirige ; `troupe.gd` la montre aux mêmes places, `diplomatie.gd` la lance (`batailles`, `diriger`).
 - `data/campagne.json`, `scripts/campagne.gd` (`diplomatie.guerre`), `scripts/fenetre_campagne.gd`, dessins `outils/assets_campagne.py` : éclaireurs, marches, vivres, siège, paix.
+- `scripts/theatre.gd`, `campement.gd`, dessins `outils/assets_campement.py` : la guerre chez l'ennemi, sur la carte ; réglages `data/combat.json`.
+- `data/espionnage.json`, `scripts/espions.gd`, `intrus.gd`, `fenetre_espions.gd` : espions, guet, prisonnier.
 - `outils/assets_guerre.py` : caserne et boucliers portés.
 - `outils/assets_voisins.py` (atelier `outils/icones_fines.py`) : tout l'intérieur des fenêtres des voisins et des caravanes, blasons, visages, icônes, socles, jauge. Le décor peint en tête de page vient de la cinématique (`data/diplomatie.json` « tableaux »).
-- Vérifier : `tests/test_diplomatie.gd`, `tests/test_bataille.gd`, `tests/test_campagne.gd`, `tests/capture_diplomatie.gd`.
+- Vérifier : `tests/test_diplomatie.gd`, `tests/test_bataille.gd`, `tests/test_campagne.gd`, `tests/test_theatre.gd`, `tests/test_espions.gd`, `tests/capture_diplomatie.gd`.

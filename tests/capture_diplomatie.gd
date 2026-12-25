@@ -4,6 +4,7 @@ extends SceneTree
 ## « armee » : la fenêtre d'équipement et les gardes équipés.
 ## « film » (avec « guerre » et --fixed-fps 30) : la bataille entière, une image par vue, à monter avec ffmpeg.
 ## « campagne » : le départ, le siège, la paix, et la ligne ennemie qu'on ne connaît pas.
+## « guerre espions » : le nôtre chez eux, l'inconnu en ville, le guet, le prisonnier.
 ## « guerre » : seulement l'attaque (le reste sinon) ; les deux peuvent tourner en même temps.
 
 const PAS := 1.0 / 360.0
@@ -304,6 +305,9 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	d.armee.accorder()
 	d.armee.equiper(d.armee.unites()[-1]["k"], "arme", "arc")
 	d.armee.equiper(0, "tout", "mieux")
+	if "espions" in OS.get_cmdline_user_args():
+		await _espions(hud, d, rival)
+		return
 	if "loin" in OS.get_cmdline_user_args():
 		await _au_loin(hud, perils, d, rival)
 		return
@@ -420,6 +424,50 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 	if not film:
 		await prendre("8_fin")
 	print("issue ", a["issue"], " ", a.get("bat", {}).get("tombes"), " ", a.get("texte", ""))
+
+
+func _espions(hud: Node, d: Node, rival: String) -> void:
+	var e: RefCounted = d.guerre.espions
+	var v: Dictionary = d.voisin(rival)
+	_partie.monde.vivant.maitrises["palissade"] = 0.0
+	d._rafraichir(rival)
+	v["guerre"] = true
+	hud._ouvrir("voisins", {"v": rival})
+	await images(24)
+	await prendre("10_voisin")
+	e.installer(rival)
+	d.agir(rival, "espion:grenier")
+	hud._ouvrir("voisins", {"v": rival, "page": "espion"})
+	await images(24)
+	await prendre("10_espion")
+	hud.fermer_panneau()
+	v["relation"] = -60.0
+	for autre in d.voisins():
+		if autre != rival:
+			d.voisin(autre)["relation"] = 40.0
+	d.etat()["prochain_intrus"] = 0.0
+	d.compter(PAS)
+	await images(40)
+	e.intrus()["t"] = 0.12
+	d.compter(PAS)
+	hud._couper_alerte()
+	hud._alertes.clear()
+	e.aller_voir()
+	await images(60)
+	await prendre("10_inconnu")
+	d.agir("", "guet", 3)
+	hud._ouvrir("voisins", {"page": "guet"})
+	await images(24)
+	await prendre("10_guet")
+	hud.fermer_panneau()
+	d.agir(rival, "espion:arreter")
+	hud._ouvrir("voisins", {"v": rival, "page": "prisonnier"})
+	await images(24)
+	await prendre("10_prisonnier")
+	hud.fermer_panneau()
+	hud._ouvrir("voisins", null)
+	await images(24)
+	await prendre("10_liste")
 
 
 var _loin := false
