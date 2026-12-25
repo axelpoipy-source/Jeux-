@@ -100,7 +100,7 @@ static func champ(cite: Node2D, ici: Vector2, d: Vector2) -> Vector2:
 		for k in 21:
 			var p := q + Vector2((k % 7 - 3) / 3.0, k / 7 - 1) * demi
 			if cite.carte.eau_a(p) != 0 or cite.bloque(p, 4.0):
-				n += 100.0
+				n += 600.0                           # personne ne se bat les pieds dans une mare
 			if n >= note:
 				break
 		if n < note:

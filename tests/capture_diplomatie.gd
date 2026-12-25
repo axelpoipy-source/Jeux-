@@ -365,6 +365,12 @@ func _filmer(hud: Node, perils: Node, d: Node) -> void:
 			d.diriger("cite", geste[g[0]], quoi)
 			await _tourner(24)
 	print("ligne ", corps.map(func(x): return [x["id"], x["n"], x["ou"], x["ordre"]]), " eux ", a["n"], " rapport ", d.rapport_de_defense(a))
+	if "trace" in OS.get_cmdline_user_args():
+		while perils.actif().get("issue", "x") == "":
+			perils.compter(PAS)
+			var b: Dictionary = a["bat"]
+			print(b["t"], " ", b["camps"].map(func(c): return " ".join(c["corps"].map(func(x): return "%s@%d %s%.0f m%.0f" % [x["id"], x["ou"], "FUIT " if x["fuit"] else "", x["n"], x["moral"]]))))
+		return
 	hud.fermer_panneau()
 	hud.visible = false
 	await images(10)

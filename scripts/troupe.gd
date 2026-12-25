@@ -58,6 +58,14 @@ func rumeur(p: Vector2, portee: float) -> float:
 	return clampf(1.0 - p.distance_to(_champ) / portee, 0.0, 1.0)
 
 
+## À quelle distance du champ se trouve ce point, dès que les lignes se forment : les habitants s'en écartent.
+func ecart(p: Vector2) -> float:
+	var a: Dictionary = diplo.cite.perils.actif()
+	if not a.has("dx") or _champ_de != int(a["k"]) or not _champ_proche or diplo.phase(a) == "fuite":
+		return INF
+	return maxf(0.0, ((p - _champ) / Vector2(1.0, 0.8)).length() - float(Melee.conf()["ecart_u"]))
+
+
 ## La troupe qui approche et se range, plus ou moins près ; pendant le combat, on entend la mêlée.
 func pas_de_troupe(p: Vector2, portee: float) -> float:
 	var a: Dictionary = diplo.cite.perils.actif()
@@ -187,12 +195,13 @@ func _rangs(a: Dictionary, b: Dictionary, camp: int, axe: Vector2, devant: Dicti
 	var haut := float(c["file_u"])
 	var files := int(c["files_place"])
 	var blason := int(diplo.voisin(a["v"]).get("blason", 1)) if camp == 1 else 0
-	var total: float = moi["corps"].reduce(func(s, x): return s + float(x["n0"]), 0.0)
+	var poids := func(x): return float(x["n0"]) * (0.5 if x["type"] == "peuple" else 1.0)      # les soldats se voient d'abord
+	var total: float = moi["corps"].reduce(func(s, x): return s + poids.call(x), 0.0)
 	var montres := clampi(ceili(total / float(conf()["un_sur"])), mini(int(total), 3), int(c["montres"]))
 	var res := []
 	var gens := {}                                   # place -> [[corps, numéro]]
 	for x in moi["corps"]:
-		var n := clampi(roundi(montres * float(x["n0"]) / maxf(1.0, total)), 1, int(x["n0"]))
+		var n := clampi(roundi(montres * poids.call(x) / maxf(1.0, total)), mini(2, int(x["n0"])), int(x["n0"]))
 		var reste := ceili(n * float(x["n"]) / float(x["n0"]) - 0.35)
 		if x["fuit"] and float(b["t"]) - float(x.get("fuit_t", 0.0)) > float(c["fuite_s"]):
 			reste = 0
