@@ -260,6 +260,33 @@ func _jouer() -> void:
 	quit(0 if _ok else 1)
 
 
+## Le Moyen Âge venu, les pans de bois et les toits pentus remplacent les maisons antiques une à une, sans
+## jamais loger moins de monde (critique du 24/12, remarque 6).
+func _verifier_moyen_age(cite: Node) -> void:
+	var tech: Node = root.get_node("Technologies")
+	var avant: String = tech.etats["charrue_lourde"]["etat"]
+	var l: Dictionary = {"t": "maisons", "r": "batir_maison_briques", "k": 0, "v": "", "n": 0}
+	cite._memo.clear()
+	for id in ["pierre", "bois", "argile", "brique"]:
+		_etat.cite["stock"][id] = maxf(20.0, float(_etat.cite["stock"].get(id, 0)))
+	var antique: String = cite._mieux(l)
+	tech.etats["charrue_lourde"]["etat"] = "maitrisee"
+	cite._memo.clear()
+	verifier(antique != "batir_maison_colombages" and cite._mieux(l) == "batir_maison_colombages", "au Moyen Âge, une maison de briques se rebâtit à colombages (%s avant)" % antique)
+	l["r"] = "batir_maison_colombages"
+	verifier(cite._mieux(l) == "batir_maison_colombages", "et elle le reste")
+	var vues := {}
+	for k in 40:
+		l["k"] = k
+		vues[cite._texture_finie(l)] = true
+	verifier(vues.size() == 7, "%d allures de maisons à colombages" % vues.size())
+	var b: Array = cite.quartier("maisons")["batiments"].filter(func(x): return x["recette"] in ["batir_maison_colombages", "batir_maison_briques"])
+	var o: Dictionary = root.get_node("Donnees").objets
+	verifier(b[0]["places_selon_savoirs"] == b[1]["places_selon_savoirs"] and o["maison_colombages"]["camp"]["places"] >= o["maison_briques"]["camp"]["places"], "on n'y loge jamais moins de monde")
+	tech.etats["charrue_lourde"]["etat"] = avant
+	cite._memo.clear()
+
+
 ## Deux parcelles ne se touchent jamais, et aucune n'est dans l'eau.
 ## Une rue ne répète pas la même maison, et les habitants se montrent près de ce qu'on regarde.
 func _verifier_allure(cite: Node) -> void:
@@ -292,6 +319,7 @@ func _verifier_allure(cite: Node) -> void:
 	verifier(not cite._passants.is_empty() and cite._passants.all(func(a): return a.position.distance_to(vu) <= r),
 		"les %d passants sortent des maisons proches de ce qu'on regarde" % cite._passants.size())
 	_partie.monde.regard = avant
+	_verifier_moyen_age(cite)
 
 
 ## Une rue prend la forme que le joueur lui donne : droite, montante, en S ou en boucle. Les maisons la

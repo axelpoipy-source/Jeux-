@@ -19,7 +19,7 @@
       "fin": "L'eau se retire. Son limon rend les champs plus fertiles.",
       "fin_sans_champ": "L'eau se retire.",
       "fin_tenue": "La digue a tenu : l'eau n'a pas atteint les maisons.",
-      "aide": "L'eau couvre ce qui est bâti au bord de la rivière. Elle gâte des vivres et peut emporter le torchis ; la brique tient bon.",
+      "aide": "L'eau couvre ce qui est bâti au bord de la rivière. Elle gâte des vivres et peut emporter le torchis ; la brique et la pierre tiennent bon.",
       "note": "eaux : codes de carte.eau_a (3 rivière, 4 grand fleuve). portee_u : au-delà, un bâtiment ne craint rien. etendue_u : jusqu'où l'eau s'étend, tirée à chaque crue. lots_min : pas de crue pour moins de bâtiments menacés.",
       "eaux": [3, 4],
       "portee_u": 140,
@@ -32,7 +32,7 @@
       "decrue_s": 60,
       "chantier": 0.6,
       "vivres_perdus": 0.3,
-      "emporte": {"chance": 0.3, "max": 3, "tient": ["batir_maison_briques"]},
+      "emporte": {"chance": 0.3, "max": 3, "tient": ["batir_maison_briques", "batir_maison_colombages"]},
       "limon": {"jours": 3.0, "recolte": 1.5},
       "etendue_selon_savoirs": {"irrigation": 0.85},
       "digue": {
@@ -73,7 +73,8 @@
       "note": "brule_s : temps pour qu'un bâtiment soit perdu, par recette. eteint_s : temps pour l'éteindre, sans eau proche, avec un puits ou une rivière à portee_eau_u, avec un canal. chaine : facteur de la chaîne de seaux quand chacun a le sien ; un villageois accourt pour habitants_par_seau habitants, entre les deux nombres de seaux. abattre : la maison la plus prise est perdue avec son contenu, sans gagner ses voisines. gagne_s : temps moyen pour qu'un feu passe au voisin. perdus_max : au-delà, le feu ne gagne plus et s'éteint seul.",
       "quartiers": ["maisons", "ateliers"],
       "batis_min": 4,
-      "brule_s": {"batir_hutte_herbes": 90, "construire_maison_torchis": 130, "batir_maison_briques": 240, "autre": 130},
+      "ruines": {"batir_maison_briques": 2, "batir_maison_colombages": 4},
+      "brule_s": {"batir_hutte_herbes": 90, "construire_maison_torchis": 130, "batir_maison_briques": 240, "batir_maison_colombages": 240, "autre": 130},
       "eteint_s": {"loin": 260, "eau": 150, "canal": 110},
       "portee_eau_u": 300,
       "chaine": {"nom": "Former une chaîne de seaux", "icone": "ui/perils/chaine.png", "aide": "Un seau par villageois, pris dans la réserve et rendu après.", "facteur": 2.6, "chantier": 0.3, "seau": "seau", "habitants_par_seau": 15, "seaux": [4, 16]},
@@ -129,8 +130,8 @@
       "recolte": 0.55,
       "bois_par_habitant_jour": 0.09,
       "mortalite_jour": 0.02,
-      "brique": 0.7,
-      "note": "brique : le bois brûlé et les morts de froid sont multipliés par ce nombre dans une maison de briques, mieux fermée. Le bois de la réserve de la tribu sert aussi.",
+      "brique": 0.7, "fermees": ["batir_maison_briques", "batir_maison_colombages"],
+      "note": "brique : le bois brûlé et les morts de froid sont multipliés par ce nombre dans une maison bien fermée (fermees : briques, colombages). Le bois de la réserve de la tribu sert aussi.",
       "rations": {"nom": "Rationner les vivres", "icone": "ui/perils/rations.png", "aide": "On mange un tiers de moins ; plus personne ne s'installe tant que ça dure.", "rations": 0.66}
     },
     {

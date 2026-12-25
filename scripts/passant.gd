@@ -81,6 +81,8 @@ func _habiller() -> void:
 	var m: Dictionary = decl["animations"].get("marche", {})
 	_cadence = float(m.get("pas_px", 20)) * float(m.get("fps", 10)) / maxf(1.0, float(m.get("frames", 8)))
 	add_child(sprite)
+	if not enfant:
+		Coiffe.poser(sprite, decl, TenuesEpoque.coiffe(_epoque, _rng.randi()))
 	_jouer("idle", Vector2.DOWN)
 
 

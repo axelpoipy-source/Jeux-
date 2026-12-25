@@ -1482,6 +1482,7 @@ func ouvrir_vue_haute() -> void:
 	if monde.sous_terre(humain.position):
 		Etat.refuser(str(Donnees.cite["vue"]["textes"]["grotte"]))
 		return
+	monde.cite.regne.promenade = false
 	annuler_placement()
 	humain.annuler()
 	if monde.dedans(humain.position):        # la cité se regarde du pas de sa porte
@@ -1500,7 +1501,7 @@ func ouvrir_vue_haute() -> void:
 	Etat.essayer("signal:cite_vue")
 
 
-## La troisième étape (scripts/regne.gd) : on gouverne la cité, plus personne ne se dirige à la main.
+## La troisième étape (scripts/regne.gd) : on gouverne la cité ; seul le souverain peut encore marcher, le temps d'une promenade.
 func gouverne() -> bool:
 	return not Etat.invite and monde != null and monde.cite != null and monde.cite.regne.en_place()
 
@@ -1544,7 +1545,7 @@ const LOIN_DU_REGARD := 900.0     # au-delà, la caméra y saute au lieu de trav
 
 
 func fermer_vue_haute() -> void:
-	if not vue_haute or gouverne():
+	if not vue_haute or gouverne() and not monde.cite.regne.promenade:
 		return
 	annuler_placement()
 	vue_haute = false

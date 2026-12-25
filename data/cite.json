@@ -72,6 +72,8 @@
        "ecart_hasard_u": 1, "couleur": "ciel_4",
       "_doc_batiments": "Le premier dont le savoir est maîtrisé est bâti ; quand un meilleur est appris, les maisons sont refaites une à une. cout : remplace celui de la recette quand la cité ne peut pas fournir une ressource. places : sinon celles du bâtiment (bloc « camp »). dessins : les allures d'une maison finie, tirées de la graine (outils/assets_age_bronze.py, maison_cite), pour qu'une rue ne répète pas la même. pas_avant_u : l'écart des quartiers tracés avant le 24/12, dont les ruelles restent à leur place.",
       "batiments": [
+        {"recette": "batir_maison_colombages", "technologie": "charrue_lourde", "places_selon_savoirs": {"geometrie": 16, "beton": 30},
+          "dessins": ["sprites/medieval/maison_colombages.png", "sprites/medieval/maison_medievale_1.png", "sprites/medieval/maison_medievale_2.png", "sprites/medieval/maison_medievale_3.png", "sprites/medieval/maison_medievale_4.png", "sprites/medieval/maison_medievale_5.png", "sprites/medieval/maison_medievale_6.png"]},
         {"recette": "batir_maison_briques", "technologie": "briques", "places_selon_savoirs": {"geometrie": 16, "beton": 30},
           "dessins": ["sprites/antiquite/maison_briques.png", "sprites/antiquite/maison_cite_1.png", "sprites/antiquite/maison_cite_2.png", "sprites/antiquite/maison_cite_3.png", "sprites/antiquite/maison_cite_4.png", "sprites/antiquite/maison_cite_5.png"]},
         {"recette": "construire_maison_torchis", "technologie": "maison_torchis",
@@ -116,7 +118,8 @@
     "max": 12,
     "part_grands": 0.7,
     "abattis_u": 12,
-    "abattis_devant_u": 48
+    "abattis_devant_u": 48,
+    "refonte": {"de": ["batir_maison_briques"], "jours": 5, "note": "Une maison de cette liste loge déjà aussi bien que la suivante : on la refait sans hâte, pour que la ville change sous les yeux du joueur. jours : durée pour refaire toute la ville, en journées de jeu (5 = environ une demi-heure). Critique du 24/12, remarque 6."}
   },
   "lots_max": 420,
   "obstacles": {"note": "Ce que les habitants ne rasent pas pour bâtir : les grottes, les flancs de montagne et leurs filons. Arbres, buissons et pierres, eux, laissent la place.", "categories": ["grotte", "flanc_mine", "flanc_cuivre", "flanc_etain", "habitat"]},

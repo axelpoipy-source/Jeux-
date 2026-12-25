@@ -70,12 +70,17 @@ func _bouton(boite: Control, texte: String, large: float, action: Callable) -> B
 	return b
 
 
-func _portrait(m: Dictionary) -> Texture2D:
-	var h = hud.partie.humains.get(int(m["id"]))
-	if h == null or not is_instance_valid(h) or h.sprite == null or h.sprite.sprite_frames == null:
-		return Donnees.texture("ui/barre/tribu.png")
-	var f: SpriteFrames = h.sprite.sprite_frames
-	return f.get_frame_texture("idle" if f.has_animation("idle") else h.sprite.animation, 0)
+## Quelqu'un tel qu'on le voit dans la ville, de face : son habit, ses teintes et ce qu'il a sur la tête.
+func _portrait(boite: Control, m: Dictionary) -> void:
+	var cadre := Control.new()
+	cadre.custom_minimum_size = Vector2(32, 40)
+	cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boite.add_child(cadre)
+	var sp := Apparence.sprite_membre(m, Etat.vetement_porte(m), Etat.est_adulte(m))
+	sp.position = Vector2(16, 39)
+	sp.play(FabriqueSprites.nom(sp, "idle", "face"))
+	cadre.add_child(sp)
 
 
 func _sous_titre(boite: Control, texte: String) -> void:
@@ -94,7 +99,7 @@ func _souverain(boite: Control) -> void:
 	var titre: Dictionary = regne.titre()
 	hud._titre(boite, "%s %s" % [regne.au_genre(titre, m), m["nom"]])
 	var l := _rangee(boite)
-	_image(l, _portrait(m), Vector2(40, 40))
+	_portrait(l, m)
 	var car: Dictionary = regne.trait_de(m)
 	var ans := int(regne.annees_de_regne())
 	var age := str(int(Etat.age(m)))
@@ -105,7 +110,13 @@ func _souverain(boite: Control) -> void:
 	if suite != "":
 		_sous_titre(boite, suite)
 	var actifs: Array = regne.etat()["decrets"]
-	hud._ligne(boite, str(t["decrets"]) % [actifs.size(), int(titre["decrets"])], "ciel_4", LARGEUR)
+	var pied := _rangee(boite)
+	hud._ligne(pied, str(t["decrets"]) % [actifs.size(), int(titre["decrets"])], "ciel_4", LARGEUR - 96.0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var marche := _bouton(pied, str(t["promener"]), 90, func():
+		hud.fermer_panneau()
+		regne.se_promener())
+	marche.name = "Promener"
+	marche.tooltip_text = str(t["aide_promener"])
 	var grille := GridContainer.new()
 	grille.columns = 2
 	grille.add_theme_constant_override("h_separation", 4)
@@ -193,7 +204,7 @@ func _succession(boite: Control) -> void:
 		if m.is_empty():
 			continue
 		var l := _rangee(boite)
-		_image(l, _portrait(m), Vector2(32, 32))
+		_portrait(l, m)
 		var car: Dictionary = regne.trait_de(m)
 		_mots(l, "%s, %d ans" % [m["nom"], int(Etat.age(m))], "%s : %s" % [regne.au_genre(car, m), str(car["aide"]).to_lower()], LARGEUR - 130.0)
 		_image(l, Donnees.texture(car["icone"]), Vector2(20, 20))

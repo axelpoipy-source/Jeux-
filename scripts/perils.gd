@@ -614,8 +614,8 @@ func _voisin(a: Dictionary, l: Dictionary, r: float) -> Dictionary:
 ## Le bâtiment est perdu : ses murs laissent une ruine que les bâtisseurs relèveront.
 func _perdre(l: Dictionary, sorte: String) -> void:
 	Sons.moment("maison_brisee", cite._pos(l))
-	# 1 : torchis et huttes, 2 : briques, 3 : ateliers (outils/assets_perils.py)
-	var forme := 3 if l["t"] == "ateliers" else 2 if l["r"] == "batir_maison_briques" else 1
+	# 1 : torchis et huttes, 2 : briques, 3 : ateliers, 4 : colombages (outils/assets_perils.py)
+	var forme := 3 if l["t"] == "ateliers" else int(decl("incendie")["ruines"].get(l["r"], 1))
 	etat()["ruines"].append([int(l["k"]), "%s_%d" % [sorte, forme]])
 	cite.perdre(l)
 
@@ -681,8 +681,8 @@ func bois_par_jour() -> float:
 
 func _isolation() -> float:
 	var maisons: Array = cite.lots().filter(func(l): return l["t"] == "maisons" and cite.bati(l))
-	var briques := maisons.filter(func(l): return l["r"] == "batir_maison_briques").size()
-	return lerpf(1.0, float(decl("hiver")["brique"]), float(briques) / maxf(1.0, maisons.size()))
+	var fermees := maisons.filter(func(l): return l["r"] in decl("hiver")["fermees"]).size()
+	return lerpf(1.0, float(decl("hiver")["brique"]), float(fermees) / maxf(1.0, maisons.size()))
 
 
 func bois() -> int:

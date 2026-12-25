@@ -31,6 +31,27 @@ static func de_l_habit(tenue: String, epoque: String) -> String:
 	return str(conf().get("habits", {}).get(tenue, {}).get("epoque", epoque))
 
 
+## Ce qu'une personne de cette époque a sur la tête sans qu'on le lui fabrique ("" : rien), toujours pareil
+## pour la même personne (critique du 24/12, remarque 13).
+static func coiffe(epoque: String, qui: int) -> String:
+	for e in conf()["epoques"]:
+		if e["id"] != epoque:
+			continue
+		var choix: Array = e.get("coiffes", []).filter(func(c): return not c.has("savoir") \
+			or Technologies.etat(str(c["savoir"])) == Technologies.MAITRISEE)
+		var total := 0
+		for c in choix:
+			total += int(c["poids"])
+		if total == 0:
+			return ""
+		var n := absi(hash(["coiffe", qui])) % total
+		for c in choix:
+			n -= int(c["poids"])
+			if n < 0:
+				return str(c["id"])
+	return ""
+
+
 ## Le dessin d'une personne (« tenues » d'une variante de data/population.json) portant « tenue ».
 static func choisir(tenues: Dictionary, tenue: String, epoque: String) -> Dictionary:
 	epoque = de_l_habit(tenue, epoque)
