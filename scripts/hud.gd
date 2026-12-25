@@ -3959,6 +3959,8 @@ func _remplir_maison(boite: Control) -> void:
 	_avis_camp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_avis_camp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_avis_camp.visible = false
+	if Etat.gestion_tribu:
+		_centrer(_ligne(boite, str(mots["confort"]) % [roundi(it.confort()), int(Donnees.interieurs["confort_max"])], "ciel_3", 300))
 	var grille := GridContainer.new()
 	grille.name = "APoser"
 	grille.columns = int(mots["colonnes"])
@@ -4058,7 +4060,28 @@ func _carte_meuble(r: Dictionary, refus: String, risque := false) -> Button:
 		feu.position = Vector2(4, 4)
 		feu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		carte.add_child(feu)
-	_nom_meuble(col, str(r["place_objet"]))
+	var coeur := HBoxContainer.new()
+	coeur.alignment = BoxContainer.ALIGNMENT_CENTER
+	coeur.add_theme_constant_override("separation", 1)
+	coeur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(coeur)
+	_nom_meuble(coeur, str(r["place_objet"]))
+	var confort := int(Donnees.objets[r["place_objet"]].get("confort", 0))
+	if confort > 0:      # après son nom, ce qu'il rend chaque jour à la tribu
+		var ic := TextureRect.new()
+		ic.texture = Donnees.texture(str(mots["confort_icone"]))
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.custom_minimum_size = Vector2(9, 9)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		coeur.add_child(ic)
+		var plus := Label.new()
+		plus.name = "Confort"
+		plus.text = "+%d" % confort
+		plus.add_theme_font_size_override("font_size", 9)
+		plus.add_theme_color_override("font_color", _encre("ciel_4"))
+		plus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		coeur.add_child(plus)
 	var cout := _rangee_ressources(col, prix, "ciel_4" if Etat.possede(prix) else "sable_2")
 	cout.alignment = BoxContainer.ALIGNMENT_CENTER
 	cout.add_theme_constant_override("separation", 2)
@@ -4236,9 +4259,9 @@ func _carte_batiment(r: Dictionary) -> Button:
 			par.add_theme_color_override("font_color", _encre(teinte))
 			col.get_child(-1).add_child(par)
 		carte.custom_minimum_size.y += 13.0 * maxf(0.0, ceilf(ids.size() / 3.0) - 1.0)
-		if r.has("remplace"):
+		if partie.camp.sur_place(r):
 			var fl := TextureRect.new()
-			fl.texture = _icone_objet(r["remplace"], 10)
+			fl.texture = _icone_objet(str(r.get("remplace", r.get("ameliore", ""))), 10)
 			fl.position = Vector2(6, 6)
 			fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			carte.add_child(fl)

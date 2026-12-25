@@ -43,7 +43,7 @@ func _images(n := 3) -> void:
 
 func _tout() -> void:
 	await _images()
-	await p.nouvelle_partie(7)
+	await p.nouvelle_partie(1)
 	p.hud.fermer_panneau()
 	g = p.hud.guide
 	await _pas()
@@ -105,6 +105,10 @@ func _carte() -> void:
 	# la grotte juste derrière la carte
 	var centre: Vector2 = c.get_global_transform_with_canvas() * (c.size / 2.0)
 	var au_monde: Vector2 = p.get_viewport().get_canvas_transform().affine_inverse() * centre
+	# le décor de ce monde peut avoir un arbre juste devant : il recevrait le clic à sa place
+	for o in p.monde.autour(au_monde, 280.0, true):
+		if is_instance_valid(o) and not o.is_queued_for_deletion() and o.toucher_en(au_monde) > 0:
+			p.monde.retirer_objet(o)
 	var grotte = p.monde.placer_objet("grotte", au_monde + Vector2(0, 20))
 	await _images()
 	verifier(p.monde.objet_sous(au_monde) == grotte, "une grotte est cachée derrière la carte")
@@ -267,7 +271,7 @@ func _passages() -> void:
 
 
 func _au_loin() -> void:
-	await p.nouvelle_partie(7)
+	await p.nouvelle_partie(1)
 	p.hud.fermer_panneau()
 	var m: Node = p.monde
 	# tout ce qui est chargé autour a déjà été ramassé
@@ -293,7 +297,7 @@ func _au_loin() -> void:
 
 ## La mer ou un lac entre deux : suivre la flèche mène au but sans jamais entrer dans l'eau.
 func _detour() -> void:
-	await p.nouvelle_partie(3)
+	await p.nouvelle_partie(2)
 	p.hud.fermer_panneau()
 	var gen = p.monde.gen
 	# un but à pied sec, de l'autre côté d'une grande eau
@@ -336,7 +340,7 @@ func _detour() -> void:
 
 ## L'étal du comptoir laisse voir le personnage qui passe derrière, sans disparaître (critique du 24/12).
 func _etal_devant() -> void:
-	await p.nouvelle_partie(7)
+	await p.nouvelle_partie(1)
 	p.hud.fermer_panneau()
 	var ou: Vector2 = p.humain.position
 	var etal = p.monde.placer_objet("comptoir", ou + Vector2(0, 14))
@@ -351,7 +355,7 @@ func _etal_devant() -> void:
 
 ## Un grand arbre devant ce que montre la flèche devient translucide ; plus loin, il reste plein.
 func _arbre_devant() -> void:
-	await p.nouvelle_partie(7)
+	await p.nouvelle_partie(1)
 	p.hud.fermer_panneau()
 	var m: Node = p.monde
 	var ou: Vector2 = p.humain.position + Vector2(170, 60)
@@ -402,7 +406,7 @@ func _au_pas(id: String) -> void:
 ## Les cordes apprises en avance ne font pas sauter l'abri ; une fois le savoir pris, Bâtiments.
 func _abri() -> void:
 	var T: Node = root.get_node("Technologies")
-	await p.nouvelle_partie(7)
+	await p.nouvelle_partie(1)
 	p.hud.fermer_panneau()
 	T.points = 60
 	E.ajouter_membre(20.0)
@@ -433,7 +437,7 @@ func _abri() -> void:
 
 ## Un rondin de décor devant la branche montrée s'efface.
 func _rondin() -> void:
-	await p.nouvelle_partie(7)
+	await p.nouvelle_partie(1)
 	p.hud.fermer_panneau()
 	var ou: Vector2 = p.humain.position + Vector2(90, 40)
 	var branche = p.monde.placer_objet("branches_sol", ou)
@@ -466,7 +470,7 @@ func _appui(enfonce: bool) -> void:
 
 ## Devant une grotte : la touche tenue ramasse sans entrer, un appui bref entre.
 func _touche_tenue() -> void:
-	await p.nouvelle_partie(7)
+	await p.nouvelle_partie(1)
 	p.hud.fermer_panneau()
 	var m: Node = p.monde
 	var h: Node2D = p.humain
@@ -519,7 +523,7 @@ func _doigt(pos: Vector2, pose: bool) -> void:
 ## Au téléphone, un vrai toucher sur la main : tenue, elle ramasse tout et n'entre jamais, même quand il
 ## ne reste que la grotte à portée ; un toucher bref entre.
 func _main_au_doigt() -> void:
-	await p.nouvelle_partie(7)
+	await p.nouvelle_partie(1)
 	p.hud.fermer_panneau()
 	p.hud._taille_bouton_agir(true)
 	var m: Node = p.monde
@@ -562,7 +566,7 @@ func _main_au_doigt() -> void:
 
 ## Plan de l'abri posé, des feuilles au sac mais pas de bois : au bois d'abord, puis retour au plan.
 func _chantier() -> void:
-	await p.nouvelle_partie(7)
+	await p.nouvelle_partie(1)
 	p.hud.fermer_panneau()
 	var h: Node2D = p.humain
 	p.monde.placer_objet("feu_tribu", h.position + Vector2(40, 0))
@@ -589,7 +593,7 @@ func _chantier() -> void:
 
 
 func _toit() -> void:
-	E.nouvelle_partie(7)
+	E.nouvelle_partie(1)
 	E.ajouter_membre(20.0)
 	E.fixer_tribu()
 	E.eau_accessible = true
@@ -609,7 +613,7 @@ func _toit() -> void:
 
 
 func _retour_au_camp() -> void:
-	await p.nouvelle_partie(7)
+	await p.nouvelle_partie(1)
 	p.hud.fermer_panneau()
 	var h: Node2D = p.humain
 	var feu = p.monde.placer_objet("feu_tribu", h.position + Vector2(40, 0))

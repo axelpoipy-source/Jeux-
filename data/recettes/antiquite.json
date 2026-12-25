@@ -669,7 +669,7 @@
       "cout": {
         "pierre": 6,
         "argile": 8,
-        "soufflet": 2
+        "soufflet": 1
       },
       "place_objet": "bas_fourneau",
       "camp": true,

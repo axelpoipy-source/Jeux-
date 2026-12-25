@@ -336,10 +336,10 @@ PLANS["comptoir"] = {
               et("argile", "compt", 6, rangs=2), et("fibres", ["ban_g", "ban_d"]), et("pot", ["potg", "potd"]), et("tablette_argile", ["etal"])]}
 
 PLANS["bas_fourneau"] = {
-    "zones": [("corps", TOUT), ("sou_g", P(0, 50, 14, 50, 27, 68, 27, 72, 0, 66)), ("sou_d", P(56, 54, 76, 44, 76, 64, 50, 66)),
+    "zones": [("corps", TOUT), ("sou", P(0, 50, 14, 50, 27, 68, 27, 72, 0, 66)), ("sou", P(56, 54, 76, 44, 76, 64, 50, 66)),
               ("tas_n", P(34, 64, 56, 64, 56, 80, 34, 80)), ("tas_r", P(57, 64, 74, 64, 74, 80, 57, 80))],
     "ordre": [et("pierre", None, 4, caches=[noyau("pierre", P(21, 46, 53, 46, 55, 59, 19, 59), 4, rangs=2)]),
-              et("argile", "corps", 8, rangs=4), et("soufflet", ["sou_g", "sou_d"]), et("pierre", ["tas_n", "tas_r"])]}
+              et("argile", "corps", 8, rangs=4), et("soufflet", ["sou"]), et("pierre", ["tas_n", "tas_r"])]}
 
 PLANS["four_a_chaux"] = {
     "zones": [("cail", TOUT), ("tour", P(18, 2, 64, 2, 69, 60, 66, 70, 48, 74, 40, 74, 14, 69, 14, 54)), ("gueule", P(28, 56, 40, 54, 42, 68, 40, 84, 6, 84, 6, 74, 26, 72)), ("cuve", E(41, 16, 17, 6))],

@@ -155,7 +155,7 @@
     "racloir": {
       "nom": "racloir",
       "icone": "ui/ressources/racloir.png",
-      "description": "Éclat à bord retouché : on gratte la peau sans la percer.",
+      "description": "Éclat à bord retouché : on gratte la peau sans la percer. Il en faut un pour tanner le cuir.",
       "outil": {
         "gestes": [
           "chasser"
@@ -248,7 +248,7 @@
     "lance": {
       "nom": "lance à pointe de silex",
       "icone": "ui/ressources/lance.png",
-      "description": "Pointe de silex collée et ligaturée sur une hampe : elle perce plus loin.",
+      "description": "Pointe de silex collée et ligaturée sur une hampe : l'arme de près, elle tient la bête à distance.",
       "outil": {
         "gestes": [
           "chasser"
@@ -264,7 +264,7 @@
         },
         "chasse": {
           "puissance": 4,
-          "degats": 3,
+          "degats": 4,
           "allonge_px": 18
         }
       },
@@ -422,7 +422,7 @@
     "filet": {
       "nom": "filet de pêche",
       "icone": "ui/ressources/filet.png",
-      "description": "Mailles de cordelette nouées : plusieurs poissons d'un coup.",
+      "description": "Mailles de cordelette nouées : plusieurs petits poissons d'un coup. Les gros passent au travers.",
       "outil": {
         "gestes": [
           "pecher"
@@ -430,7 +430,8 @@
         "rang": 1,
         "effets": {
           "pecher": {
-            "rendement": 3
+            "rendement": 3,
+            "rendement_gros": 1
           }
         }
       },
@@ -444,7 +445,7 @@
     "hamecon": {
       "nom": "hameçon en os",
       "icone": "ui/ressources/hamecon.png",
-      "description": "Crochet d'os poli au bout d'une ligne : on pêche plus vite.",
+      "description": "Crochet d'os poli au bout d'une ligne : lui seul remonte les gros poissons sans les perdre, trois fois plus de chair.",
       "outil": {
         "gestes": [
           "pecher"
@@ -453,7 +454,8 @@
         "effets": {
           "pecher": {
             "duree": 0.7,
-            "rendement": 2
+            "rendement": 1,
+            "rendement_gros": 3
           }
         }
       },

@@ -18,6 +18,8 @@ var _ceinture: Dictionary = {}     # generation.json « ceinture_froide »
 var _marquees: Array = []          # generation.json « climat_des_plantes »
 var depart := Vector2.ZERO         # point de départ de la partie (aucun prédateur tout près)
 var niveau := -1.0                 # du dernier sommet_brut : l'eau au-dessus de la rive, voir _rivage
+var _cours := Vector2(-9, 0)       # du dernier sommet_brut : la rivière lue dans le réseau (Rivieres.lire)
+var reseau: Rivieres               # les rivières des mondes nés depuis « rivieres.depuis_version », sinon null
 var fond := 0.0                    # et la profondeur de cette eau, 0 au bord, 1 au plus creux
 const CODES_EAU := {"": 0, "douce": 1, "mer": 2, "riviere": 3, "fleuve": 4}
 
@@ -60,6 +62,8 @@ func _init(g: int) -> void:
 		n.fractal_type = FastNoiseLite.FRACTAL_FBM
 		n.fractal_octaves = int(rb.get("octaves", 2))
 		_bruits[nom] = n
+	if int(conf.get("rivieres", {}).get("depuis_version", 1 << 30)) <= Etat.version_monde:
+		reseau = Rivieres.new(self)
 
 
 # ------------------------------------------------------------------ intérieur des grottes
@@ -383,7 +387,12 @@ func sommet_brut(i: int, j: int) -> Array:
 	if a < float(alt["mer"]):
 		return [index_terrain["eau"], "mer", "mer"]
 	var r: Dictionary = bconf["riviere"]
-	if a < float(r["altitude_max"]):
+	if reseau:
+		if _cours.x > 0.0:
+			if _cours.y >= float(conf["rivieres"]["fleuve_au_dela"]):
+				return [index_terrain["eau_profonde" if _cours.x > _cours.y * 0.55 else "eau"], "fleuve", "fleuve"]
+			return [index_terrain["eau"], "riviere", "riviere"]
+	elif a < float(r["altitude_max"]):
 		# la rivière s'élargit en descendant vers la mer, et selon son débit (bruit lent) : en
 		# plaine basse, elle devient un grand fleuve qu'on ne passe pas à pied
 		var bas := clampf((float(r["altitude_max"]) - a) / (float(r["altitude_max"]) - float(alt["mer"])), 0.0, 1.0)
@@ -423,7 +432,11 @@ func _rivage(x: float, y: float, a: float) -> void:
 	var r: Dictionary = conf["bruits"]["riviere"]
 	var haut := float(r["altitude_max"])
 	var large := mer - 2.0 * float(c["pente_mer"])       # au-delà, la mer est pleine : inutile de chercher une embouchure
-	if a > large and a < haut + 0.1:
+	if reseau:
+		_cours = reseau.lire(x, y) if a > large else Vector2(-9.0, 0.0)
+		niveau = maxf(niveau, _cours.x)
+		fond = maxf(fond, clampf(_cours.x / float(conf["rivieres"]["largeur"][1]), 0.0, 1.0))
+	elif a > large and a < haut + 0.1:
 		var bas := clampf((haut - a) / (haut - mer), 0.0, 1.0)
 		var debit := clampf(_b("debit", x, y) * 1.6 * 0.5 + 0.5, 0.0, 1.0)
 		var largeur := lerpf(float(r["largeur"]), float(r.get("largeur_max", r["largeur"])), bas * debit)
@@ -584,6 +597,8 @@ func morceau_etale(cx: int, cy: int) -> Dictionary:
 	fonds.resize(cote * cote)
 	var biomes: Array = []
 	biomes.resize(cote * cote)
+	if reseau:
+		await reseau.preparer(Rect2(i0 * case_u, j0 * case_u, cote * case_u, cote * case_u))
 	for dj in cote:
 		if Souffle.trop():
 			await Souffle.pause()
@@ -1555,10 +1570,11 @@ func _eau_sur_la_ligne(a: Vector2, b: Vector2) -> float:
 
 ## Altitude d'un sommet, comme sommet_brut la calcule (bruit étiré, mélangé).
 func altitude(i: int, j: int) -> float:
-	var x := i * case_u
-	var y := j * case_u
-	var m := _b("melange", x, y) * _amplitude
-	return _b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)) + m * 0.5
+	return relief(i * case_u, j * case_u)
+
+
+func relief(x: float, y: float) -> float:
+	return _b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)) + _b("melange", x, y) * _amplitude * 0.5
 
 
 ## Une case de berge d'une petite rivière (pas d'un lac, d'un fleuve ni de la mer), en terre d'un

@@ -60,7 +60,7 @@ func _jusqu_au_bout(perils: Node, geste := Callable()) -> int:
 
 
 ## Une rive d'un de ces types, où tiennent quelques parcelles.
-func _rive(cite: Node, codes: Array) -> Rect2:
+func _rive(cite: Node, codes: Array, sans_courant := false) -> Rect2:
 	var c: Vector2 = cite.centre()
 	for anneau in range(6, 130):
 		for i in 24:
@@ -69,6 +69,8 @@ func _rive(cite: Node, codes: Array) -> Rect2:
 				for d in [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0)]:
 					for recul in [90.0, 120.0]:
 						var r := Rect2(p + d * recul - Vector2(120, 92), Vector2(240, 184))
+						if sans_courant and _coule_pres(cite, r.get_center(), 340.0):
+							continue
 						if Aide.places(cite, "maisons", r, cite.obstacles(r)) >= 3:
 							return r
 	return Rect2()
@@ -268,14 +270,14 @@ func _hiver(cite: Node, perils: Node) -> void:
 
 func _crue(cite: Node, perils: Node) -> void:
 	_peupler(cite, 300)
-	var lac := _rive(cite, [1, 2])
+	# loin de toute rivière : la crue se mesure depuis les murs, un cours d'eau voisin suffirait
+	var lac := _rive(cite, [1, 2], true)
+	verifier(lac.has_area(), "un rivage de lac ou de mer sans rivière")
 	if lac.has_area():
 		var n: int = cite.lots().size()
 		Aide.tracer(cite, "maisons", lac)
 		var au_lac: Array = cite.lots().slice(n)
-		# sauf si une rivière passe aussi tout près de ce rivage
-		var loin: Array = au_lac.filter(func(l): return not _coule_pres(cite, cite._pos(l), 150.0))
-		verifier(loin.all(func(l): return perils.cote(l) == INF), "au bord d'un lac ou de la mer, rien à craindre (%d maisons)" % loin.size())
+		verifier(not au_lac.is_empty() and au_lac.all(func(l): return perils.cote(l) == INF), "au bord d'un lac ou de la mer, rien à craindre (%d maisons)" % au_lac.size())
 		for l in au_lac:
 			cite.retirer(l)
 	var rive := _rive(cite, [3, 4])
@@ -343,8 +345,9 @@ func _crue(cite: Node, perils: Node) -> void:
 
 
 func _coule_pres(cite: Node, p: Vector2, r: float) -> bool:
-	for j in range(-10, 11):
-		for i in range(-10, 11):
+	var n := ceili(r / 16.0)
+	for j in range(-n, n + 1):
+		for i in range(-n, n + 1):
 			var d := Vector2(i, j) * 16.0
 			if d.length() < r and int(cite.carte.eau_a(p + d)) in [3, 4]:
 				return true

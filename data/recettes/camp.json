@@ -42,7 +42,9 @@
         ]
       },
       "evenement": "foyer_pierres_construit",
-      "unique": true
+      "unique": true,
+      "hors_menu": true,
+      "note": "Retiré du jeu (Axel, 24/12) : même cuisson que le feu de la tribu. L'objet reste pour les parties d'avant."
     },
     {
       "id": "batir_cadre_tanner",
@@ -289,7 +291,8 @@
         ]
       },
       "evenement": "nasse_construite",
-      "pres_d_eau": true
+      "pres_d_eau": true,
+      "cachee_des": "bronze"
     },
     {
       "id": "batir_fumoir",
@@ -299,6 +302,7 @@
         "ecorce_bouleau": 4
       },
       "place_objet": "fumoir",
+      "ameliore": "sechoir",
       "camp": true,
       "camp_seulement": true,
       "chantier": {
@@ -410,6 +414,7 @@
         "bois": 4
       },
       "place_objet": "puits",
+      "ameliore": "trou_eau",
       "camp": true,
       "camp_seulement": true,
       "chantier": {

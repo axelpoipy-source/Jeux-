@@ -448,14 +448,24 @@ func _verifier_poste(meneur := true) -> Dictionary:
 	if not connues.is_empty() and def["camp"].get("choix", false):
 		return {"ok": true, "raison": ""}      # marchands : la fenêtre d'échange montre ce qui manque
 	var manque := {}
+	var outil := ""
 	for t in connues:
-		if Etat.possede(t.get("entree", {})):
+		if _peut_faire(t):
 			return {"ok": true, "raison": ""}
+		if outil == "":
+			outil = Etat.outil_recette_manquant(t)
 		if manque.is_empty():
 			manque = t.get("entree", {})
 	if meneur and _recettes_ici().any(func(t): return Etat.possede(t["entree"])):
 		return {"ok": true, "raison": ""}      # une hache à couler au four, choisie dans la fenêtre
-	return {"ok": false, "raison": "Il manque : " + Etat.manquants(manque)}
+	return {"ok": false, "raison": outil if outil != "" else "Il manque : " + Etat.manquants(manque)}
+
+
+## A-t-on de quoi faire cette transformation : ce qui entre, et l'outil qu'elle demande (« requiert.outil » :
+## le racloir du tanneur) ? Un villageois à son poste se sert aussi de celui que le meneur a au sac.
+func _peut_faire(t: Dictionary) -> bool:
+	return Etat.possede(t.get("entree", {})) and (Etat.outil_recette_manquant(t) == ""
+		or not def["camp"].get("choix", false) and Etat.tout_le_stock().has(str(t["requiert"]["outil"])))
 
 
 ## Transformations du poste que la tribu sait faire : une transformation qui porte « requiert »
@@ -471,6 +481,8 @@ func _transformations_connues() -> Array:
 		var req: Dictionary = t.get("requiert", {})
 		if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req.get("etats", ["maitrisee"])):
 			continue
+		if def["camp"].get("choix", false) and Etat.outil_recette_manquant(t) != "":
+			continue      # le prix juste d'un marchand ne se propose qu'à qui a sa balance
 		res.append(t)
 	return res
 
@@ -493,7 +505,7 @@ func _travailler(acteur_id := -1) -> void:
 		return
 	# un villageois ne dépense pas l'or de la tribu chez les marchands
 	var gardes: Array = Donnees.commerce.get("reserves_au_joueur", []) if def["camp"].get("choix", false) else []
-	var possibles := connues.filter(func(t): return Etat.possede(t.get("entree", {})) \
+	var possibles := connues.filter(func(t): return _peut_faire(t) \
 			and not t.get("entree", {}).keys().any(func(r): return r in gardes))
 	for t in possibles:
 		if not _en_a_assez(t):
@@ -539,7 +551,7 @@ func geste_propre() -> bool:
 func transformer(t: Dictionary) -> bool:
 	if t.has("recette"):
 		return carte.heros.partie.faire_au_lieu(self, str(t["recette"]))
-	if not (t in _transformations_connues()) or not Etat.possede(t.get("entree", {})):
+	if not (t in _transformations_connues()) or not _peut_faire(t):
 		return false
 	Etat.retirer(t.get("entree", {}))
 	Etat.ajouter(t.get("sortie", {}))
@@ -559,7 +571,7 @@ func offres() -> Array:
 
 ## Un échange choisi dans la fenêtre : l'offre t (entrée -> sortie), si le stock le permet.
 func echanger(t: Dictionary) -> bool:
-	if not (t in _transformations_connues()) or not Etat.possede(t.get("entree", {})):
+	if not (t in _transformations_connues()) or not _peut_faire(t):
 		return false
 	Etat.retirer(t.get("entree", {}))
 	Etat.ajouter(t.get("sortie", {}))
@@ -606,7 +618,7 @@ func _recolte() -> Dictionary:
 	if sans_fruits():
 		return donne().duplicate()
 	var fruits: Dictionary = def.get("ressource", def.get("chasse", {}).get("butin", {}))
-	var ef: Dictionary = Etat.effet_outils("chasser" if def.has("chasse") else str(def.get("action", "")))
+	var ef: Dictionary = Etat.effet_outils("chasser" if def.has("chasse") else str(def.get("action", "")), def.get("gros", false))
 	var r := {}
 	for id in fruits:
 		r[id] = int(ceil(int(fruits[id]) * float(ef["rendement"]) - 0.001))
