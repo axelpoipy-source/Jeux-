@@ -301,6 +301,11 @@ class Soldat extends Node2D:
 		o.a = 0.28
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
 		draw_circle(Vector2.ZERO, 5.0, o)
+		if _voulu.get("ennemi", false):              # à la bataille, on doit savoir d'un coup d'œil qui est qui
+			var r := Donnees.couleur("fruit_2")
+			draw_arc(Vector2.ZERO, 8.0, 0.0, TAU, 24, r, 2.0)
+			r.a = 0.35
+			draw_circle(Vector2.ZERO, 8.0, r)
 		if choisi:
 			draw_arc(Vector2.ZERO, 9.0, 0.0, TAU, 24, Donnees.couleur("nuit_1"), 2.6)
 			draw_arc(Vector2.ZERO, 9.0, 0.0, TAU, 24, Donnees.couleur("ciel_4"), 1.4)

@@ -198,7 +198,7 @@ func _montrer(u: float, delta: float) -> void:
 
 func _creer(h: Dictionary, p: Vector2) -> Troupe.Soldat:
 	var blason := int(h["h"].get("blason", 0))
-	var v: Dictionary = {"p": p, "de": p, "vers": Vector2.DOWN, "geste": "lancer", "allure": 0.0, "part": -1.0,
+	var v: Dictionary = {"p": p, "de": p, "vers": Vector2.DOWN, "geste": "lancer", "allure": 0.0, "part": -1.0, "ennemi": int(h["c"]) == 1,
 		"couleur": diplo.troupe.couleur(blason)}.merged(h["h"])
 	var s := Troupe.Soldat.new()
 	diplo.cite.carte.objets.add_child(s)
