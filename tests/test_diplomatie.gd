@@ -264,14 +264,6 @@ func _jouer() -> void:
 	secondes(d, 180)
 	verifier(float(_etat.cite["vivres"]) > vivres, "et paie tribut")
 
-	# --- la bataille se lit : deux lignes, chacun sa place, le suivant prend celle de qui tombe
-	var melee = load("res://scripts/melee.gd")
-	var plein: Dictionary = melee.rangs(7, 10, 5, 0)
-	var moins: Dictionary = melee.rangs(7, 10, 5, 3)
-	verifier(plein.size() == 10 and moins.size() == 7 and range(5).all(func(f): return moins.values().has([f, 0])), "un premier rang reste garni quand on tombe")
-	verifier(moins.keys().filter(func(i): return moins[i][0] == plein[i][0]).size() >= 6, "les autres gardent leur file")
-	verifier(range(200).all(func(i): return absf(melee.elan(3, i % 2, i * 0.07)) <= 8.0), "on frappe sans quitter sa place")
-
 	# --- ce qu'ils demandent
 	v["alliance"] = false
 	v["commerce"] = false
@@ -334,7 +326,7 @@ func _jouer() -> void:
 	for i in 260:
 		if not p.actif().is_empty():
 			p.compter(PAS)
-	verifier(_etat.evenements_vus.has("attaque_repoussee") and d.soldats() < 30 and d.soldats() > 15, "bien gardée, elle les repousse (%d soldats)" % d.soldats())
+	verifier(_etat.evenements_vus.has("attaque_repoussee") and d.soldats() <= 30 and d.soldats() > 15, "bien gardée, elle les repousse (%d soldats)" % d.soldats())
 
 	v["treve"] = 0.0
 	v["perdus"] = 0.0

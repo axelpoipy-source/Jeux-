@@ -21,6 +21,7 @@ var bruler: Callable = func(_k): pass
 var _vif: Dictionary = {}
 var _par_id: Dictionary = {}
 var _cases: Dictionary = {}
+var _mene: Dictionary = {}                       # ce qui peut brûler -> le plus près que les pillards y arrivent
 var _vises: Dictionary = {}                      # numéro -> combien le visent
 var _rng := RandomNumberGenerator.new()
 var _volent: Array = []                          # flèches en l'air : [instant, sur, dégât, de dos]
@@ -38,7 +39,7 @@ static func type(id: String) -> Dictionary:
 
 static func nouveau(k: int) -> Dictionary:
 	return {"k": k, "t": 0.0, "issue": "", "hommes": [], "suivant": 1, "groupes": [], "n0": [0.0, 0.0], "tombes": [0.0, 0.0], "soldats": 0.0,
-		"venus": false, "commande": false, "forme": "ligne", "bois": false, "pluie": false, "feux": [], "brules": [0, 0], "murs": {}, "choc": -1.0}
+		"venus": false, "commande": false, "forme": "ligne", "bois": false, "pluie": false, "feux": [], "brules": [0, 0], "murs": {}, "choc": -1.0, "debut": -1.0}
 
 
 func _init(etat: Dictionary, s: SolCombat) -> void:
@@ -300,7 +301,7 @@ func _choisir(h: Dictionary, w: Dictionary, ici: Vector2) -> void:
 	elif h["q"] == "charger":
 		loin = float(vu["chasse"])
 	elif h["q"] == "tenir":
-		loin = float(c["allonge"]) + 8.0
+		loin = float(c["allonge"]) + 14.0
 	elif not h["mien"] and int(h["c"]) == 0 and not b["commande"]:
 		loin = float(vu["seul"])
 	if c.has("portee") and int(h["fl"]) > 0:
@@ -315,7 +316,7 @@ func _choisir(h: Dictionary, w: Dictionary, ici: Vector2) -> void:
 		var n := ici.distance_to(lieu(e))
 		if n > loin:
 			continue
-		n = n + 16.0 * (int(_vises.get(int(e["i"]), 0)) - (1 if int(e["i"]) == garde else 0)) - 26.0 * (float(contre.get(e["ty"], 1.0)) - 1.0) + (90.0 if e["fuit"] else 0.0) - (14.0 if int(e["i"]) == garde else 0.0)
+		n = n + 24.0 * (int(_vises.get(int(e["i"]), 0)) - (1 if int(e["i"]) == garde else 0)) - 26.0 * (float(contre.get(e["ty"], 1.0)) - 1.0) + (90.0 if e["fuit"] else 0.0) - (14.0 if int(e["i"]) == garde else 0.0)
 		if h["g"] == "aile" and e["ty"] == "arc":
 			n -= 90.0
 		if n < note:
@@ -352,7 +353,7 @@ func _marcher(h: Dictionary, w: Dictionary, ici: Vector2, but: Vector2, vite: fl
 		if _chemins < 14 or w["but"] == Vector2.INF:
 			w["but"] = but
 			w["ci"] = 0
-			if sol.droit(ici, but, c0):
+			if sol.droit(ici, but, c0, true):
 				w["ch"] = PackedVector2Array([but])
 			else:
 				w["ch"] = sol.chemin(ici, but, c0)
@@ -376,8 +377,13 @@ func _marcher(h: Dictionary, w: Dictionary, ici: Vector2, but: Vector2, vite: fl
 	var p := ici + d * minf(vite * DT, ici.distance_to(vers))
 	p += _poussee(h, p, 1.0)
 	if not sol.passe(p, c0) and sol.passe(ici, c0):
-		p = ici + d * minf(vite * DT, ici.distance_to(vers))
-		if not sol.passe(p, c0):
+		var trouve := false
+		for tour in [0.0, 0.7, -0.7, 1.4, -1.4]:         # un coin d'obstacle : on le longe
+			p = ici + d.rotated(tour) * minf(vite * DT, ici.distance_to(vers))
+			if sol.passe(p, c0):
+				trouve = true
+				break
+		if not trouve:
 			w["but"] = Vector2.INF                  # le terrain a changé : autre chemin
 			return
 	h["x"] = p.x
@@ -456,6 +462,8 @@ func _forcer(h: Dictionary, w: Dictionary, ici: Vector2) -> void:
 
 # ------------------------------------------------------------------ frapper
 func _finir_le_coup(h: Dictionary, w: Dictionary, ici: Vector2, t: float) -> void:
+	if float(b["debut"]) < 0.0 and int(w["sur"]) != 0:
+		b["debut"] = t
 	var c: Dictionary = conf()["coup"]
 	var u := (t - float(w["coup"])) / float(c["geste_s"])
 	var e := homme(int(w["sur"]))
@@ -477,6 +485,8 @@ func _force(h: Dictionary, e: Dictionary) -> float:
 	var fe := Bataille.formation(str(e["fo"]))
 	var f := pow(float(h["f"]) / maxf(0.1, float(e["f"])), 0.6) * float(Bataille.type(h["ty"]).get("contre", {}).get(e["ty"], 1.0))
 	f *= _rng.randf_range(float(c_coup()["hasard"][0]), float(c_coup()["hasard"][1])) * float(fo["attaque"]) / float(fe["defense"])
+	if int(h["c"]) == 0:
+		f *= float(c_coup()["chez_soi"])
 	if e["q"] == "tenir":
 		f /= float(Bataille.ordre("tenir")["defense"])
 	return f * (0.75 + 0.5 * float(h["m"]) / 100.0)
@@ -588,6 +598,21 @@ func _mener(g: Dictionary, gens: Array) -> void:
 	var loin := INF if pres.is_empty() else lieu(pres).distance_to(ici)
 	match str(g["id"]):
 		"raid":
+			if not g["fait"]:                         # d'abord au large, du côté de ce qu'ils veulent brûler
+				var large := Vector2(float(g["x"]), float(g["y"]))
+				if gens_arretes(ids) and float(b["t"]) - float(b["entree"]) < 2.0:
+					var axe := Vector2(float(g["ax"]), float(g["ay"]))
+					var pres_d_ici := cibles.call() as Array
+					pres_d_ici.sort_custom(func(x, y): return ici.distance_to(x["p"]) < ici.distance_to(y["p"]))
+					if not pres_d_ici.is_empty():
+						g["cote"] = 1.0 if (pres_d_ici[0]["p"] - ici).dot(axe.orthogonal()) > 0.0 else -1.0
+					large = sol.pres(ici + axe.orthogonal() * float(g["cote"]) * float(c["large_u"]) - axe * float(c["large_u"]) * 0.6, 1)
+					g.merge({"x": large.x, "y": large.y}, true)
+					ordonner(ids, "aller", large, 0, false)
+				if ici.distance_to(large) < 60.0 or loin < 70.0 or float(b["t"]) - float(b["entree"]) > 25.0:
+					g["fait"] = true
+				else:
+					return
 			if _incendier(g, ids, ici, loin):
 				return
 		"aile":
@@ -631,17 +656,24 @@ func _incendier(g: Dictionary, ids: Array, ici: Vector2, loin: float) -> bool:
 			continue
 		var garde := _le_plus_proche(x["p"], 0, 160.0)
 		var n: float = ici.distance_to(x["p"]) + (0.0 if garde.is_empty() else 260.0) - (60.0 if x["champ"] else 0.0)
-		if n < note:
+		if n >= note:
+			continue
+		if not _mene.has(int(x["k"])):
+			_mene[int(x["k"])] = sol.bout(ici, x["p"], 1)
+		if _mene[int(x["k"])].distance_to(x["p"]) < float(c["feu_u"]):
 			note = n
 			mieux = x
 	if mieux.is_empty():
 		return false
-	var p := sol.pres(mieux["p"], 1)
+	var p: Vector2 = _mene[int(mieux["k"])]
 	if int(g.get("vise", -1)) != int(mieux["k"]) and note + 120.0 < float(g.get("note", INF)) or not g.has("vise"):
 		g.merge({"vise": int(mieux["k"]), "note": note, "feu": 0.0, "x": p.x, "y": p.y}, true)
 		ordonner(ids, "aller", p, 0, false)
 		return true
-	if ici.distance_to(Vector2(float(g["x"]), float(g["y"]))) < 55.0:
+	var but := Vector2(float(g["x"]), float(g["y"]))
+	if ici.distance_to(but) >= 55.0 and gens_arretes(ids):       # une escarmouche les a détournés : ils repartent
+		ordonner(ids, "aller", but, 0, false)
+	if ici.distance_to(but) < 55.0:
 		g["feu"] = float(g["feu"]) + 1.0
 		if float(g["feu"]) >= float(c["feu_s"]):
 			for x in cibles.call():
@@ -652,6 +684,11 @@ func _incendier(g: Dictionary, ids: Array, ici: Vector2, loin: float) -> bool:
 			g.erase("vise")
 			g.erase("note")
 	return true
+
+
+## Plus personne de ces hommes n'est en chemin.
+func gens_arretes(ids: Array) -> bool:
+	return not b["hommes"].any(func(h): return int(h["i"]) in ids and h["q"] == "aller")
 
 
 func _suivre_les_feux(t: float) -> void:

@@ -3,40 +3,40 @@
   "montres": 40,
   "types": {
     "_doc": "allonge : à quelle distance on frappe ; coup_s : entre deux coups ; degat : part de vie ôtée à force égale ; portee : l'arc ; fleches : son carquois ; premier : 0 devant, 1 derrière, dans une formation.",
-    "lance": {"allonge": 17, "coup_s": 1.55, "degat": 0.062, "vite": 34, "premier": 0, "hampe": true},
-    "allie": {"allonge": 17, "coup_s": 1.55, "degat": 0.062, "vite": 34, "premier": 0, "hampe": true},
-    "epee": {"allonge": 12, "coup_s": 1.2, "degat": 0.062, "vite": 43, "premier": 0},
-    "arc": {"allonge": 12, "coup_s": 1.6, "degat": 0.035, "vite": 38, "premier": 1, "portee": 135, "tir_s": 2.7, "tir": 0.085, "fleches": 26},
-    "peuple": {"allonge": 13, "coup_s": 1.6, "degat": 0.05, "vite": 35, "premier": 1}
+    "lance": {"allonge": 25, "coup_s": 1.55, "degat": 0.062, "vite": 34, "premier": 0, "hampe": true},
+    "allie": {"allonge": 25, "coup_s": 1.55, "degat": 0.062, "vite": 34, "premier": 0, "hampe": true},
+    "epee": {"allonge": 20, "coup_s": 1.2, "degat": 0.062, "vite": 43, "premier": 0},
+    "arc": {"allonge": 20, "coup_s": 1.6, "degat": 0.035, "vite": 38, "premier": 1, "portee": 135, "tir_s": 2.7, "tir": 0.085, "fleches": 26},
+    "peuple": {"allonge": 21, "coup_s": 1.6, "degat": 0.05, "vite": 35, "premier": 1}
   },
   "coup": {
-    "note": "Le hasard d'un coup ; un bouclier pare de face (pare) ; dos, flanc : frapper quelqu'un qui se bat ailleurs ; elan : le premier coup après elan_u de course, brisé par une hampe qui attend (brise) ; touche : la part des flèches qui portent, moins dans les bois et sous la pluie ; vol_u_s : la flèche.",
-    "hasard": [0.7, 1.3], "pare": 0.34, "pare_reste": 0.2, "dos": 1.7, "flanc": 1.3, "elan": 1.8, "elan_u": 45, "brise": 0.8, "touche": 0.72, "bois": 0.65, "pluie": 0.7, "vol_u_s": 190, "geste_s": 0.85, "impact": 0.45
+    "note": "chez_soi : la force en plus de qui défend sa cité. Le hasard d'un coup ; un bouclier pare de face (pare) ; dos, flanc : frapper quelqu'un qui se bat ailleurs ; elan : le premier coup après elan_u de course, brisé par une hampe qui attend (brise) ; touche : la part des flèches qui portent, moins dans les bois et sous la pluie ; vol_u_s : la flèche.",
+    "hasard": [0.7, 1.3], "chez_soi": 1.0, "pare": 0.34, "pare_reste": 0.2, "dos": 1.7, "flanc": 1.3, "elan": 1.8, "elan_u": 45, "brise": 0.8, "touche": 0.72, "bois": 0.65, "pluie": 0.7, "vol_u_s": 190, "geste_s": 0.85, "impact": 0.45
   },
   "moral": {
     "note": "Sous fuit, un homme court se mettre à l'abri ; il revient au-dessus de revient, loin de l'ennemi. mort : un ami tombe à moins de pres_u ; abat : un ennemi tombe ; seconde : ce qu'on reprend quand personne ne menace.",
     "pres_u": 70, "mort": -7, "abat": 3, "touche": -3, "dos": -7, "seconde": 1.6, "fuit": 14, "revient": 34, "rompt": 0.74
   },
   "vue": {"note": "À quelle distance un homme sans ordre va au-devant de l'ennemi ; en marche ; et quand personne ne commande.", "repos": 105, "marche": 34, "seul": 230, "chasse": 420},
-  "place_u": 9.5,
+  "place_u": 19,
   "cases_u": 12,
   "region_u": 620,
   "formations": {
     "note": "Le reste de ce qu'elles valent est dans data/bataille.json « formations ». pas : écart entre deux hommes, entre deux rangs ; large : files pour n hommes = large x racine de n.",
-    "ligne": {"pas": [15, 13], "large": 1.9},
-    "mur": {"pas": [11, 11], "large": 1.7},
+    "ligne": {"pas": [20, 18], "large": 1.9},
+    "mur": {"pas": [19, 17], "large": 1.7},
     "ouverte": {"pas": [24, 19], "large": 1.8},
-    "coin": {"pas": [14, 13], "large": 0}
+    "coin": {"pas": [20, 18], "large": 0}
   },
   "ennemi": {
-    "note": "Comment manœuvre l'assaillant : le gros avance sur les nôtres, l'aile (les épées) fait le tour vers nos archers, un parti va brûler champs et maisons. raid : part des hommes, à partir de raid_n. detour_u : au large de nos lignes. feu_s : le temps de mettre le feu. duree_s : au-delà, ils renoncent.",
-    "raid": 0.2, "raid_n": 10, "detour_u": 190, "engage_u": 215, "feu_s": 6, "brule_s": 9, "duree_s": 240, "champs_max": 2,
+    "note": "Comment manœuvre l'assaillant : le gros avance sur les nôtres, l'aile (les épées) fait le tour vers nos archers, un parti va brûler champs et maisons. raid : part des hommes, à partir de raid_n. detour_u : au large de nos lignes ; large_u : le grand tour des pillards. feu_s : le temps de mettre le feu. duree_s : au-delà, ils renoncent.",
+    "raid": 0.2, "raid_n": 10, "detour_u": 190, "large_u": 330, "engage_u": 215, "feu_u": 95, "feu_s": 6, "brule_s": 9, "duree_s": 240, "champs_max": 2,
     "maisons_part": 0.1, "maisons_max": 3, "mur": 0.02
   },
   "ralliement_u": 60,
   "commande": {
     "note": "La barre et les gestes. toucher_px : au-delà, le doigt glisse. prise_u : rayon où l'on touche un homme. double_ms : deux touchers prennent toute la sorte.",
-    "toucher_px": 9, "prise_u": 14, "prise_doigt_u": 22, "double_ms": 380, "zoom": 1.5,
+    "toucher_px": 9, "prise_u": 14, "prise_doigt_u": 22, "double_ms": 380, "annonce_s": 6, "zoom": 1.5,
     "actions": [
       {"id": "cadre", "nom": "Encadrer", "icone": "ui/bataille/cadre.png", "aide": "Entoure tes hommes du doigt pour les choisir", "tactile": true},
       {"id": "tenir", "nom": "Tenir", "icone": "ui/bataille/tenir.png", "aide": "Ils gardent leur place, boucliers levés"},

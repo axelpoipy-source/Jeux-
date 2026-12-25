@@ -26,6 +26,8 @@ var _glisse := false
 var _dernier_ms := -9999
 var _dernier_type := ""
 var _signature := ""
+var _annonce := ""
+var _annonce_fin := -1.0
 
 
 func configurer(h: CanvasLayer) -> void:
@@ -103,13 +105,23 @@ func ouvrir() -> void:
 		return
 	hud.vue_cite.choisir("")
 	actif = true
+	_annonce_fin = -1.0
 	_signature = ""
 	var a: Dictionary = champ.attaque()
 	if a.is_empty():
 		return
 	var la := Vector2(float(a["x"]), float(a["y"]))
 	partie.deplacer_regard(la - partie.monde.regard, true)
-	partie.zoom_libre(float(conf()["zoom"]) * (1.15 if hud._barre_tactile else 1.0))
+	partie.zoom_libre(float(conf()["zoom"]) * (1.4 if hud._barre_tactile else 1.0))
+
+
+## Ce qui se passe et qu'il faut savoir : dans l'en-tête si l'on commande, sinon à l'endroit même.
+func annoncer(texte: String, p: Vector2) -> void:
+	if not actif:
+		hud.phrase_au_point(texte, p)
+		return
+	_annonce = texte
+	_annonce_fin = float(_champ().combat.b["t"]) + float(conf()["annonce_s"])
 
 
 func quitter() -> void:
@@ -188,7 +200,9 @@ func _remplir(champ: Node2D) -> void:
 	_compte.text = "%d  /  %s" % [roundi(tous), str(roundi(eux if venus else float(a["n"])))]
 	var choisis: int = champ.choisis.size()
 	var reste := float(_diplo().cite.perils.decl("attaque")["annonce_s"]) - float(a["t"])
-	_aide.text = str(a["texte"]) if a.get("texte", "") != "" else str(t["avant"]) % ceili(reste) if choisis == 0 and not champ.au_contact() and reste > 0.0 \
+	var nouvelle: bool = float(champ.combat.b["t"]) < _annonce_fin and a.get("texte", "") == ""
+	_aide.add_theme_color_override("font_color", Donnees.couleur("peau_5" if nouvelle else "sable_3"))
+	_aide.text = _annonce if nouvelle else str(a["texte"]) if a.get("texte", "") != "" else str(t["avant"]) % ceili(reste) if choisis == 0 and not champ.au_contact() and reste > 0.0 \
 			else str(t["aide_doigt" if hud._barre_tactile else "aide_souris"]) if choisis == 0 or not champ.combat.b["commande"] else str(t["choisis"]) % choisis
 	_tete.find_child("Ecu0", true, false).texture = Donnees.texture("ui/voisins/blason_0.png")
 	_tete.find_child("Ecu1", true, false).texture = Donnees.texture("ui/voisins/blason_%d.png" % int(_diplo().voisin(a["v"]).get("blason", 1)))

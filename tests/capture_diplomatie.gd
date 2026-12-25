@@ -359,6 +359,7 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 	var miens := func(ty): return champ.combat.camp(0).filter(func(h): return h["ty"] == ty)
 	var front := Vector2(float(a["x"]), float(a["y"]))
 	var axe := Vector2(float(a["dx"]), float(a["dy"]))
+	print("à brûler ", champ._a_bruler().map(func(x): return [x["k"], x["champ"], x["p"], champ.sol.bout(front + axe * 300.0, x["p"], 1)]))
 	print("front ", front, " axe ", axe, " l ", a["l"], " nous ", champ.combat.camp(0).size())
 	# les archers derrière, les épées sur l'aile, les lances au milieu en mur de boucliers
 	await _vivre(perils, 30, film)
@@ -377,50 +378,116 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 		await _envoyer(hud, perils, front + axe.orthogonal() * 130.0, film)
 	await _vivre(perils, 60, film)
 	var pris := 0
-	for i in 1500:
-		if perils.actif().is_empty():
+	var garde := -1                                # l'instant où les épées partent arrêter les pillards
+	for i in 2600:
+		if perils.actif().is_empty() or champ.combat == null:
 			break
 		await _vivre(perils, 1, film)
-		if champ.combat == null:
+		if perils.actif().is_empty() or champ.combat == null:
 			break
-		if i % 20 == 0:
-			var f: Vector2 = champ.foyer()
-			if f != Vector2.INF:
-				var la := f.lerp(front, 0.5)
-				_vers = la if champ.au_contact() else front + axe * 60.0
-		if i == 330 or i == 480:                       # l'aile prend leurs archers à revers
-			var arcs: Array = champ.combat.camp(1).filter(func(h): return h["ty"] == "arc")
+		var pillards: Array = champ.combat.camp(1).filter(func(h): return h["g"] == "raid")
+		var epees: Array = miens.call("epee")
+		if garde < 0 and i > 150 and not pillards.is_empty() and not epees.is_empty() and (_lieu(pillards).distance_to(_lieu(epees)) < 260.0 or i > 420):
+			garde = i
 			champ.choisis.clear()
-			for h in miens.call("epee"):
-				champ.choisis[int(h["i"])] = true
-			if not arcs.is_empty():
-				cam.envoyer(Vector2(arcs[0]["x"], arcs[0]["y"]) + Vector2(0, -12))
+			cam.choisir_sorte("epee")
+			_vers = Vector2.INF
+			await _regarder(perils, _lieu(pillards).lerp(_lieu(epees), 0.4), film)
+			if not pillards.is_empty() and champ.combat.homme(int(pillards[0]["i"])) != {}:
+				await _envoyer(hud, perils, Vector2(pillards[0]["x"], pillards[0]["y"] - 12.0), film)
+		if i % 12 == 0:
+			var f: Vector2 = champ.foyer()
+			var la: Vector2 = _lieu(pillards if epees.is_empty() else pillards + epees)
+			if garde >= 0 and i - garde < 420 and not pillards.is_empty():
+				_vers = la
+			elif f != Vector2.INF:
+				_vers = f if champ.au_contact() else front + axe * 60.0
+		if garde >= 0 and pillards.is_empty() and i % 60 == 0 and not champ.au_contact() and str(a["issue"]) == "":
+			for ty in ["lance", "epee", "arc"]:
+				champ.choisis.merge(miens.call(ty).reduce(func(s, h): return s.merged({int(h["i"]): true}), {}))
+			cam._geste("charger")
 		if not film and i in [200, 330, 420, 520, 640]:
 			await prendre("8_combat_%d" % i)
 		if str(a["issue"]) != "":
 			pris += 1
 			if pris > (150 if film else 60):
 				break
+	print("images ", _vues, " garde ", garde)
+	RenderingServer.render_loop_enabled = true
 	if not film:
 		await prendre("8_fin")
 	print("issue ", a["issue"], " ", a.get("bat", {}).get("tombes"), " ", a.get("texte", ""))
 
 
 var _vers := Vector2.INF
+var _pointeur: Node2D = null
+
+
+func _lieu(gens: Array) -> Vector2:
+	return gens.reduce(func(s, h): return s + Vector2(h["x"], h["y"]), Vector2.ZERO) / maxi(1, gens.size())
+
+
+## La vue glisse jusqu'à p.
+func _regarder(perils: Node, p: Vector2, film: bool) -> void:
+	for i in 45:
+		_partie.deplacer_regard((p - _partie.monde.regard) * 0.1, true)
+		await _vivre(perils, 1, film)
+
+
+## Ce que montre la main du joueur, pour qu'on voie d'où vient l'ordre : une flèche, ou la trace d'un doigt.
+func _pointer(p: Vector2, appui: bool) -> void:
+	if _pointeur == null:
+		var c := CanvasLayer.new()
+		c.layer = 120
+		root.add_child(c)
+		_pointeur = Node2D.new()
+		c.add_child(_pointeur)
+		_pointeur.draw.connect(func():
+			if _tactile:
+				_pointeur.draw_circle(Vector2.ZERO, 17.0, Color(1, 1, 1, 0.55 if _pointeur.get_meta("appui") else 0.22))
+				_pointeur.draw_arc(Vector2.ZERO, 17.0, 0, TAU, 40, Color(1, 1, 1, 0.8), 2.0)
+			else:
+				var f := PackedVector2Array([Vector2.ZERO, Vector2(0, 17), Vector2(4, 13), Vector2(7, 19), Vector2(10, 18), Vector2(7, 12), Vector2(12, 12)])
+				_pointeur.draw_colored_polygon(f, Color.WHITE)
+				_pointeur.draw_polyline(f + PackedVector2Array([Vector2.ZERO]), Color.BLACK, 1.5)
+				if _pointeur.get_meta("appui"):
+					_pointeur.draw_arc(Vector2.ZERO, 12.0, 0, TAU, 30, Color(1, 1, 1, 0.9), 2.0))
+	_pointeur.set_meta("appui", appui)
+	_pointeur.position = p
+	_pointeur.queue_redraw()
+
+
+## La main va jusqu'à p (de l'écran), sans sauter.
+func _mener_la_main(perils: Node, p: Vector2, film: bool) -> void:
+	if not film:
+		return
+	var de: Vector2 = _main_a
+	for i in 12:
+		_pointer(de.lerp(p, smoothstep(0.0, 1.0, (i + 1) / 12.0)), false)
+		await _vivre(perils, 1, film)
+	_main_a = p
+
+
+var _main_a := Vector2(300, 200)
 
 ## Le temps passe au rythme du jeu ; la vue suit la mêlée.
 func _vivre(perils: Node, n: int, film: bool) -> void:
 	for i in n:
 		if not perils.actif().is_empty():
-			perils.compter(PAS * (1.0 / 30.0 if film else root.get_process_delta_time()))
+			perils.compter(PAS / 30.0)
 		if _vers != Vector2.INF:
 			_partie.deplacer_regard((_vers - _partie.monde.regard) * 0.02, true)
-		if film:
+		if not film:
+			await process_frame
+			continue
+		var saut := 20 if "apercu" in OS.get_cmdline_user_args() else 1       # aperçu : une image sur vingt, le reste sans dessiner
+		RenderingServer.render_loop_enabled = _vues % saut == 0
+		if _vues % saut == 0:
 			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, _vues], 0.92)
-			_vues += 1
+			root.get_texture().get_image().save_jpg("%s/f%05d.jpg" % [_dossier, _vues], 0.92)
 		else:
 			await process_frame
+		_vues += 1
 
 
 ## Un toucher (ou un cadre à la souris) sur ces hommes, avec de vrais évènements.
@@ -436,12 +503,16 @@ func _toucher(hud: Node, perils: Node, gens: Array, film: bool) -> void:
 		hud.commandement._cadrer = true
 	var de := t * cadre.position
 	var a := t * cadre.end
+	await _mener_la_main(perils, de, film)
 	_bouton(hud, de, true)
 	for i in 16:
 		var m := InputEventMouseMotion.new()
 		m.device = InputEvent.DEVICE_ID_EMULATION if _tactile else 0
 		m.position = de.lerp(a, (i + 1) / 16.0)
 		hud._unhandled_input(m)
+		if film:
+			_pointer(m.position, true)
+			_main_a = m.position
 		await _vivre(perils, 2, film)
 		if i == 12 and not film:
 			await prendre("8_cadre")
@@ -460,8 +531,14 @@ func _bouton(hud: Node, p: Vector2, appui: bool, droit := false) -> void:
 
 func _envoyer(hud: Node, perils: Node, p: Vector2, film: bool) -> void:
 	var ecran: Vector2 = _partie.monde.get_canvas_transform() * p
+	await _mener_la_main(perils, ecran, film)
+	if film:
+		_pointer(ecran, true)
 	_bouton(hud, ecran, true, not _tactile)
 	_bouton(hud, ecran, false, not _tactile)
+	await _vivre(perils, 6, film)
+	if film:
+		_pointer(ecran, false)
 	await _vivre(perils, 26, film)
 
 

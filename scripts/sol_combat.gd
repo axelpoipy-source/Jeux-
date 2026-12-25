@@ -47,6 +47,9 @@ func relever(n: int) -> void:
 		var ferme: bool = not carte.libre(p, 4.0)
 		_g[0].set_point_solid(k, ferme)
 		_g[1].set_point_solid(k, ferme or carte.enceinte.bloque(p, 4.0, null, true))
+		var mouille := 5.0 if carte.eau_a(p) != 0 and not carte.sur_pont(p) else 1.0      # on passe à gué s'il le faut, pas par plaisir
+		_g[0].set_point_weight_scale(k, mouille)
+		_g[1].set_point_weight_scale(k, mouille)
 		_i += 1
 		if _i >= tout:
 			_i = 0
@@ -62,11 +65,12 @@ func passe(p: Vector2, camp: int) -> bool:
 	return cadre.has_point(p) and not _g[camp].is_point_solid(case_de(p))
 
 
-## Va-t-on tout droit de a à b ?
-func droit(a: Vector2, b: Vector2, camp: int) -> bool:
+## Va-t-on tout droit de a à b ? sec : sans se mouiller en chemin.
+func droit(a: Vector2, b: Vector2, camp: int, sec := false) -> bool:
 	var n := maxi(1, ceili(a.distance_to(b) / (pas * 0.7)))
 	for i in range(1, n + 1):
-		if not passe(a.lerp(b, float(i) / n), camp):
+		var p := a.lerp(b, float(i) / n)
+		if not passe(p, camp) or sec and _g[camp].get_point_weight_scale(case_de(p)) > 1.0:
 			return false
 	return true
 
@@ -100,7 +104,7 @@ func chemin(a: Vector2, b: Vector2, camp: int) -> PackedVector2Array:
 	var i := 0
 	while i < brut.size():
 		var j := mini(i + 14, brut.size() - 1)
-		while j > i and not droit(ici, brut[j], camp):
+		while j > i and not droit(ici, brut[j], camp, true):
 			j -= 1
 		ici = brut[j]
 		res.append(ici)
@@ -108,6 +112,12 @@ func chemin(a: Vector2, b: Vector2, camp: int) -> PackedVector2Array:
 	if brut[-1].distance_to(b) < pas * 1.5 and passe(b, camp):
 		res[-1] = b
 	return res
+
+
+## Le point le plus près de b où l'on arrive depuis a sans rien enfoncer.
+func bout(a: Vector2, b: Vector2, camp: int) -> Vector2:
+	var k := _g[camp].get_id_path(case_de(pres(a, camp)), case_de(pres(b, camp)), true)
+	return a if k.is_empty() else centre(k[-1])
 
 
 ## Le mur le plus proche de p : {"k", "e"} (scripts/enceinte.gd), ou rien.

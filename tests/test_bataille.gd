@@ -141,7 +141,7 @@ func _jouer() -> void:
 	cite.fixer("soldat", 24)
 	cite._memo.clear()
 	await _armee(etat, cite)
-	await _defense(etat, cite)
+	await _campagne(etat, cite)
 	print("RÉUSSI" if _ok else "ÉCHEC")
 	quit(0 if _ok else 1)
 
@@ -199,12 +199,9 @@ func _armee(etat: Node, cite: Node) -> void:
 	ar.accorder()
 
 
-## La cité attaquée : on se range pendant l'annonce, on ordonne, la fenêtre et la carte le montrent.
-func _defense(etat: Node, cite: Node) -> void:
+## Loin d'ici : l'armée arrive, se range, attend tes ordres (devant la cité : tests/test_bataille_reelle.gd).
+func _campagne(_etat: Node, cite: Node) -> void:
 	var d: Node = cite.diplomatie
-	var p: Node = cite.perils
-	var hud: Node = _partie.hud
-	root.size = Vector2i(1920, 1080)
 	var cle := ""
 	while cle == "":                       # un voisin qu'une route au sec relie
 		d.etat()["messager"] = 0.0
@@ -214,41 +211,6 @@ func _defense(etat: Node, cite: Node) -> void:
 				cle = x
 	var v: Dictionary = d.voisin(cle)
 	v.merge({"relation": -80.0, "guerre": true, "treve": 0.0, "perdus": 0.0, "guerriers_max": 60}, true)
-	p.commencer("attaque")
-	var a: Dictionary = p.actif()
-	verifier(d.batailles().is_empty(), "pas de bataille avant qu'on se range")
-	p.compter(PAS)
-	var b: Dictionary = a["bat"]
-	verifier(d.batailles().size() == 1 and b["camps"][1]["corps"].reduce(func(s, x): return s + int(x["n0"]), 0) == int(a["n"]), "l'ennemi se montre : %d hommes, plan « %s »" % [int(a["n"]), b["plan"]])
-	hud._ouvrir("bataille", {"cle": "cite"})
-	await images(5)
-	var pl: Control = hud._panneau.find_child("Plateau", true, false)
-	verifier(pl != null and hud._panneau.size.y <= hud._taille_ecran().y and hud._panneau.size.x <= hud._taille_ecran().x, "la fenêtre tient sur l'écran %s" % str(hud._panneau.size))
-	var epee: Dictionary = b["camps"][0]["corps"].filter(func(x): return x["type"] == "epee")[0]
-	_toucher(pl, pl._la["0:" + epee["id"]])
-	verifier(pl.fen._choisi == epee["id"], "toucher une troupe la choisit")
-	_toucher(pl, pl.zone(0, 2).get_center() - Vector2(30, 0))
-	verifier(int(epee["ou"]) == 2 and pl.fen._choisi == "", "toucher une place l'y envoie")
-	verifier(d.diriger("cite", "", "f:mur") and b["camps"][0]["formation"] == "mur", "on choisit la formation")
-	p.ordonner("milice")
-	p.compter(PAS)
-	verifier(int(epee["ou"]) == 2 or int(B.corps(b, epee["id"])["ou"]) == 2, "lever le peuple ne défait pas nos rangs")
-	verifier(not d.diriger("cite", "", "go") and not d.diriger("campagne", "", "go"), "on n'avance pas l'heure d'une attaque")
-	while float(b["t"]) < 3.0:
-		p.compter(PAS)
-	verifier(not d.diriger("cite", "", "f:coin"), "au combat, on ne change plus de formation")
-	verifier(d.diriger("cite", "*", "charger"), "mais on fait charger toute la ligne")
-	d.troupe.montrer(d.troupe._voulus())
-	await images(3)
-	verifier(d.troupe._voulus().keys().any(func(k): return k.begins_with("eux:")) or _partie.humain.position.distance_to(p.lieu()) > 800.0, "on voit la bataille sur la carte")
-	for i in 200:
-		if a["issue"] == "":
-			p.compter(PAS)
-			d.troupe._voulus()
-	verifier(a["issue"] in ["gagne", "perdu"] and etat.cite["population"] > 200.0, "elle finit (%s en %d s), la cité reste debout" % [a["issue"], b["t"]])
-	hud.fermer_panneau()
-	# --- en campagne
-	p._finir("")
 	v.merge({"treve": 0.0, "perdus": 0.0, "guerriers_max": 12, "mur": false}, true)
 	d.etat()["moral"] = 60.0
 	verifier(d.agir(cle, "piller", d.au_camp()), "l'armée part " + d.refus(cle, "piller"))
@@ -264,11 +226,3 @@ func _defense(etat: Node, cite: Node) -> void:
 	verifier(float(x["bat"]["t"]) >= 3.0 and d.diriger("campagne", "*", "retraite"), "et renoncer")
 	d.compter(PAS)
 	verifier(d.batailles().is_empty() and x.has("fait") and int(x["n"]) > 0 and not x.has("pris"), "les hommes rentrent, sans butin")
-
-
-func _toucher(c: Control, p: Vector2) -> void:
-	var e := InputEventMouseButton.new()
-	e.button_index = MOUSE_BUTTON_LEFT
-	e.pressed = true
-	e.position = p
-	c._gui_input(e)

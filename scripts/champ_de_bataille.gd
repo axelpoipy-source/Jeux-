@@ -92,7 +92,7 @@ func preparer(a: Dictionary, tout: bool) -> void:
 		_k = int(a["k"])
 		var front := Vector2(float(a["x"]), float(a["y"]))
 		var c: Vector2 = diplo.cite.centre()
-		sol = SolCombat.new(diplo.cite.carte, front.lerp(c, 0.35), maxf(float(conf()["region_u"]), front.distance_to(c) * 0.65 + 330.0))
+		sol = SolCombat.new(diplo.cite.carte, front.lerp(c, 0.35), maxf(float(conf()["region_u"]), front.distance_to(c) * 0.65 + 420.0))
 	if combat != null:
 		return
 	if tout:
@@ -129,7 +129,7 @@ func _fermer() -> void:
 	_ordre = {}
 	for i in gens:
 		if is_instance_valid(gens[i]):
-			gens[i].vouloir({"p": gens[i].position, "vers": Vector2.DOWN, "geste": "", "allure": 0.0, "part": -1.0})
+			gens[i].vouloir(gens[i]._voulu.merged({"p": gens[i].position, "vers": Vector2.DOWN, "geste": "", "allure": 0.0, "part": -1.0}, true))
 			gens[i].partir()
 	gens.clear()
 	for o in _voiles:
@@ -239,7 +239,7 @@ func _sur_dit(quoi: String, p: Vector2) -> void:
 		return
 	var t: Dictionary = conf()["textes"]
 	if t.has(quoi):
-		diplo.partie.hud.phrase_au_point(str(t[quoi]), p)
+		diplo.partie.hud.commandement.annoncer(str(t[quoi]), p)
 
 
 ## L'ordre qu'on vient de donner se voit au sol, un instant.

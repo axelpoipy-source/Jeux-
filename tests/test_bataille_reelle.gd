@@ -1,0 +1,249 @@
+extends SceneTree
+## La bataille en temps réel devant la cité (data/combat.json, demande d'Axel du 25/12).
+## Usage : godot --headless --path . -s tests/test_bataille_reelle.gd
+
+const PAS := 1.0 / 360.0
+const Aide := preload("res://tests/aide_cite.gd")
+
+var _partie: Node
+var _ok := true
+
+
+func _initialize() -> void:
+	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://sauvegarde_combat_reel_test.json"
+	root.get_node("Etat").effacer_sauvegarde()
+	_partie = load("res://scenes/carte.tscn").instantiate()
+	root.add_child(_partie)
+	_jouer.call_deferred()
+
+
+func verifier(cond: bool, texte: String) -> void:
+	print(("ok " if cond else "ÉCHEC ") + texte)
+	if not cond:
+		_ok = false
+
+
+func images(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _jouer() -> void:
+	await images(5)
+	var etat := root.get_node("Etat")
+	var tech := root.get_node("Technologies")
+	await _partie.nouvelle_partie(7)
+	await images(5)
+	for id in ["agriculture", "poterie", "bronze", "lance_bronze", "armee", "traites"]:
+		tech.etats[id]["etat"] = "maitrisee"
+	var cite: Node = _partie.monde.cite
+	etat.gestion_tribu = true
+	etat.temps_jeu = 360.0 * 60.0
+	_partie.monde.placer_objet("feu_tribu", (_partie.humain.position + Vector2(40, 0)).round())
+	_partie.monde.vivant._eveiller(0.0)
+	cite.set_process(false)
+	cite.fonder()
+	Aide.tracer(cite, "maisons", Aide.site(cite, "maisons", Vector2(330, 190), [100, 900]))
+	for l in cite.lots():
+		l["r"] = cite._mieux(l)
+		cite._indexer(l)
+	cite._apres_changement(-1)
+	etat.cite["population"] = 240.0
+	etat.cite["vivres"] = 1400.0
+	_partie.monde.placer_objet("caserne", (cite.centre() + Vector2(0, 150)).round())
+	cite.fixer("soldat", 24)
+	cite._memo.clear()
+	Aide.tracer(cite, "champs", Aide.site(cite, "champs", Vector2(330, 190), [100, 900]))
+	for l in cite.lots():
+		if l["r"] == "":
+			l["r"] = cite._mieux(l)
+			cite._indexer(l)
+	cite._apres_changement(-1)
+	var d: Node = cite.diplomatie
+	var e: Dictionary = d.etat()
+	e["initiative"] = 1.0e6
+	e["soldats"] = 24.0
+	etat.reserve.merge({"lance_bronze": 12, "epee_bronze": 6, "arc": 6, "bouclier": 18}, true)
+	var cle := ""
+	while cle == "":
+		e["messager"] = 0.0
+		d.compter(PAS)
+		for x in d.voisins():
+			if cle == "" and load("res://tests/aide_caravanes.gd").ouvrir_la_route(_partie, x) >= 0:
+				cle = x
+	e["messager"] = 1.0e6
+	d.voisin(cle).merge({"guerre": true, "relation": -60.0, "treve": 0.0, "perdus": 0.0, "guerriers_max": 60, "arme": 1.5, "temperament": "fier"}, true)
+	d.armee.accorder()
+	d.armee.equiper(0, "tout", "mieux")
+	root.size = Vector2i(1920, 1080)
+	await images(3)
+	var hud: Node = _partie.hud
+	var perils: Node = cite.perils
+	perils.commencer("attaque")
+	var a: Dictionary = perils.actif()
+	a["n"] = 30
+	perils.ordonner("milice")
+	while d.troupe.bataille.combat == null and float(a["t"]) < 40.0:       # le terrain se relève peu à peu
+		perils.compter(PAS)
+		await process_frame
+	hud.commandement.ouvrir()
+	await images(12)
+	await _ordres(hud, d, a, perils)
+	await _bataille(d, a, perils)
+	_abri_et_feux(cite)
+	quit(0 if _ok else 1)
+
+
+func vivre(perils: Node, s: float) -> void:
+	for i in ceili(s):
+		perils.compter(PAS)
+
+
+func clic(hud: Node, monde_p: Vector2, bouton: int, appui: bool, doigt := false) -> void:
+	var e := InputEventMouseButton.new()
+	e.device = InputEvent.DEVICE_ID_EMULATION if doigt else 0
+	e.button_index = bouton
+	e.pressed = appui
+	e.position = _partie.monde.get_canvas_transform() * monde_p
+	hud._unhandled_input(e)
+
+
+func glisser(hud: Node, monde_p: Vector2, doigt := false) -> void:
+	var m := InputEventMouseMotion.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION if doigt else 0
+	m.position = _partie.monde.get_canvas_transform() * monde_p
+	hud._unhandled_input(m)
+
+
+func milieu(gens: Array) -> Vector2:
+	return gens.reduce(func(s, h): return s + Vector2(h["x"], h["y"]), Vector2.ZERO) / gens.size()
+
+
+## Choisir et envoyer, à la souris puis au doigt, avant que l'ennemi soit là.
+func _ordres(hud: Node, d: Node, a: Dictionary, perils: Node) -> void:
+	var champ: Node = d.troupe.bataille
+	var com: Control = hud.commandement
+	verifier(com.actif and com.visible and _partie.vue_haute, "« Commander » ouvre la vue d'en haut et sa barre")
+	verifier(champ.en_cours() and champ.combat.camp(0).size() >= 24, "les nôtres se rangent dès l'annonce : %d hommes" % champ.combat.camp(0).size())
+	var ecran: Vector2 = hud._taille_ecran()
+	verifier(com._barre.size.x <= ecran.x, "la barre tient sur l'écran (%s sur %s)" % [str(com._barre.size), str(ecran)])
+	var gens: Array = champ.combat.camp(0)
+	var cadre := Rect2(milieu(gens), Vector2.ZERO)
+	for h in gens:
+		cadre = cadre.expand(Vector2(h["x"], h["y"]))
+	cadre = cadre.grow(20.0)
+	clic(hud, cadre.position, MOUSE_BUTTON_LEFT, true)
+	glisser(hud, cadre.get_center())
+	glisser(hud, cadre.end)
+	clic(hud, cadre.end, MOUSE_BUTTON_LEFT, false)
+	verifier(champ.choisis.size() == gens.size(), "encadrer choisit les hommes entourés (%d)" % champ.choisis.size())
+	champ.choisis.clear()
+	com.choisir_sorte("epee")
+	var epees: Array = gens.filter(func(h): return h["ty"] == "epee")
+	verifier(champ.choisis.size() == epees.size() and not epees.is_empty(), "la case d'une sorte la choisit toute")
+	var but: Vector2 = champ.sol.pres(milieu(epees) + Vector2(110, 0), 0)
+	clic(hud, but, MOUSE_BUTTON_RIGHT, true)
+	clic(hud, but, MOUSE_BUTTON_RIGHT, false)
+	verifier(epees.all(func(h): return h["q"] == "aller"), "un clic droit les envoie")
+	vivre(perils, 14)
+	verifier(milieu(epees).distance_to(but) < 45.0, "ils y sont, en formation (à %.0f)" % milieu(epees).distance_to(but))
+	com._former("coin")
+	verifier(epees.all(func(h): return h["fo"] == "coin"), "on change leur formation")
+	# au doigt : toucher une troupe, puis l'endroit ; glisser ne donne pas d'ordre, il promène la vue
+	champ.choisis.clear()
+	vivre(perils, 8)
+	var e: Dictionary = epees[0]
+	var la := Vector2(e["x"], e["y"] - 12.0)
+	clic(hud, la, MOUSE_BUTTON_LEFT, true, true)
+	clic(hud, la, MOUSE_BUTTON_LEFT, false, true)
+	verifier(champ.choisis.size() >= epees.size() - 2 and champ.choisis.has(int(e["i"])), "toucher un homme choisit sa troupe (%d)" % champ.choisis.size())
+	var ailleurs: Vector2 = champ.sol.pres(but + Vector2(0, 90), 0)
+	clic(hud, ailleurs, MOUSE_BUTTON_LEFT, true, true)
+	clic(hud, ailleurs, MOUSE_BUTTON_LEFT, false, true)
+	verifier(e["q"] == "aller" and Vector2(e["ox"], e["oy"]).distance_to(ailleurs) < 70.0, "toucher le sol l'y envoie")
+	var regard: Vector2 = _partie.monde.regard
+	var avant := [e["ox"], e["oy"]]
+	clic(hud, ailleurs, MOUSE_BUTTON_LEFT, true, true)
+	glisser(hud, ailleurs + Vector2(60, 0), true)
+	glisser(hud, ailleurs + Vector2(120, 0), true)
+	clic(hud, ailleurs + Vector2(120, 0), MOUSE_BUTTON_LEFT, false, true)
+	verifier(_partie.monde.regard.distance_to(regard) > 20.0 and [e["ox"], e["oy"]] == avant, "glisser le doigt promène la vue, sans ordre")
+	# la barre tient aussi au doigt, sur un téléphone
+	root.size = Vector2i(1600, 720)
+	hud._barre_tactile = true
+	com._signature = ""
+	com._remplir(champ)
+	await images(8)
+	ecran = hud._taille_ecran()
+	verifier(com._barre.size.x <= ecran.x and com._barre.position.y >= 0.0, "et sur un téléphone (%s sur %s)" % [str(com._barre.size), str(ecran)])
+
+
+## L'ennemi arrive : on s'accroche, on se débande, on se rallie, et l'issue compte.
+func _bataille(d: Node, a: Dictionary, perils: Node) -> void:
+	var champ: Node = d.troupe.bataille
+	var combat: RefCounted = champ.combat
+	while not combat.b["venus"] and float(a["t"]) < 300.0:
+		perils.compter(PAS)
+	vivre(perils, 1)
+	var eux: Array = combat.camp(1)
+	verifier(eux.size() == mini(30, int(Donnees_combat()["montres"])), "l'ennemi entre : %d hommes" % eux.size())
+	verifier(["gros", "raid"].all(func(g): return eux.any(func(h): return h["g"] == g)), "un gros et des pillards")
+	var nous: Array = combat.camp(0)
+	var ids: Array = nous.map(func(h): return int(h["i"]))
+	verifier(d.diriger("cite", ",".join(ids.map(func(i): return str(i))), "attaquer:%d" % eux[0]["i"]) and nous.all(func(h): return h["e"] == eux[0]["i"]), "on désigne l'ennemi à attaquer")
+	verifier(d.diriger("cite", ",".join(ids.map(func(i): return str(i))), "tenir") and nous.all(func(h): return h["q"] == "tenir"), "ou l'on tient sa place")
+	verifier(not d.diriger("cite", "%d" % eux[0]["i"], "tenir") or eux[0]["q"] != "tenir", "on ne commande pas les hommes d'en face")
+	# la partie se garde et se reprend en pleine bataille
+	var garde: Dictionary = JSON.parse_string(JSON.stringify(combat.b))
+	var repris: RefCounted = combat.get_script().new(garde, champ.sol)
+	repris.jusqu_a(float(garde["t"]) + 5.0)
+	verifier(repris.camp(1).size() > 0 and absf(float(repris.b["t"]) - float(combat.b["t"]) - 5.0) < 0.2, "une bataille gardée reprend où elle en était")
+	# des hommes qui n'en peuvent plus se sauvent, puis reviennent
+	var h: Dictionary = nous[0]
+	combat._moral(h, -100.0)
+	verifier(h["fuit"], "sans moral, il s'enfuit")
+	h["m"] = 90.0
+	h["x"] = h["ox"]
+	h["y"] = h["oy"]
+	combat._fuir(h, combat.vif(int(h["i"])), Vector2(h["x"], h["y"]), float(combat.b["t"]))
+	verifier(not h["fuit"], "à l'abri et calmé, il revient")
+	d.diriger("cite", ",".join(ids.map(func(i): return str(i))), "charger")
+	var fini := 0
+	while a["issue"] == "" and fini < 400:
+		perils.compter(PAS)
+		fini += 1
+	var b: Dictionary = a["bat"]
+	verifier(a["issue"] in ["gagne", "perdu"] and float(b["choc"]) >= 0.0, "elle finit : %s en %d s, tombés %s" % [a["issue"], fini, str(b["tombes"])])
+	verifier(float(b["tombes"][0]) + float(b["tombes"][1]) > 5.0 and fini > 12, "on s'est vraiment battu")
+	verifier(root.get_node("Etat").cite["population"] > 150.0, "la cité reste debout")
+	perils._finir("")
+
+
+## Ce que les pillards atteignent brûle, pas ce qu'on garde ; une palissade tient puis cède.
+func _abri_et_feux(cite: Node) -> void:
+	var Combat_: GDScript = load("res://scripts/combat.gd")
+	var Sol: GDScript = load("res://scripts/sol_combat.gd")
+	var front: Vector2 = cite.centre() + Vector2(0, 150)
+	var sol: RefCounted = Sol.new(cite.carte, front, 420.0)
+	sol.finir()
+	for garde in [false, true]:
+		var b: Dictionary = Combat_.nouveau(5)
+		b.merge({"venus": true, "entree": 0.0, "abris": [[front.x, front.y], [front.x + 300.0, front.y]], "brules_max": [2, 2]}, true)
+		var c: RefCounted = Combat_.new(b, sol)
+		var champ: Vector2 = sol.pres(front, 1)
+		var brules := []
+		c.cibles = func(): return [{"k": 77, "champ": true, "p": champ}]
+		c.bruler = func(k): brules.append(k)
+		var depart: Vector2 = sol.pres(front + Vector2(200, 40), 1)
+		b["groupes"].append({"id": "raid", "fait": true, "x": depart.x, "y": depart.y, "ax": 1.0, "ay": 0.0, "cote": 1.0, "t": 0.0})
+		for i in 4:
+			c.entrer(1, {"ty": "lance", "f": 1.0, "b": false}, depart + Vector2(i * 12.0, 0), 70.0, "raid")
+		for i in 12 if garde else 1:
+			c.entrer(0, {"ty": "lance", "f": 1.5, "b": true}, (champ if garde else sol.pres(front + Vector2(-380, 0), 0)) + Vector2(i % 4 * 14.0, i / 4 * 14.0), 80.0)
+			c.homme(int(b["suivant"]) - 1)["q"] = "tenir" if not garde else ""
+		c.jusqu_a(45.0)
+		verifier(brules.has(77) != garde, "des pillards %s" % ("arrêtés ne brûlent rien" if garde else "que personne n'arrête brûlent le champ"))
+
+
+func Donnees_combat() -> Dictionary:
+	return root.get_node("Donnees").combat

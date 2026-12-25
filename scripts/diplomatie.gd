@@ -969,7 +969,8 @@ func phase(a: Dictionary) -> String:
 	var p: Dictionary = cite.perils.decl("attaque")
 	if a["issue"] != "":
 		return "fuite"
-	return "arrive" if float(a["t"]) < float(p["annonce_s"]) else "combat"
+	var debut: float = float(a.get("bat", {}).get("debut", -1.0))        # le premier trait, le premier coup
+	return "arrive" if debut < 0.0 and float(a["t"]) < float(p["annonce_s"]) else "combat"
 
 
 func suivre_attaque(a: Dictionary) -> void:

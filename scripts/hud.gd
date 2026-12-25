@@ -4649,7 +4649,7 @@ func _suivre_etiquette() -> void:
 	# un bâtiment à poser : c'est lui qu'on regarde, et le nom de ce qui est dessous cachait la raison du
 	# refus ; seuls les boutons de la pose se nomment
 	var pose := _placement != null and _placement.visible
-	if pose and (c == null or not _placement.is_ancestor_of(c)):
+	if pose and (c == null or not _placement.is_ancestor_of(c)) or commandement != null and commandement.visible and c == null:
 		_etiquette.visible = false
 		return
 	# une fenêtre ouverte : seuls ses propres éléments (et sa croix) se nomment
