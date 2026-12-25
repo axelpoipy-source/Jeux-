@@ -199,13 +199,12 @@ func _choix(o: Dictionary, la: bool, non: String, action: Callable) -> void:
 	_bas.add_child(b)
 	var l := HBoxContainer.new()
 	l.set_anchors_preset(Control.PRESET_FULL_RECT)
-	l.offset_left = 3
-	l.offset_right = -2
-	l.add_theme_constant_override("separation", 3)
+	l.offset_left = 2
+	l.add_theme_constant_override("separation", 1)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(l)
 	_pose(l, str(o["icone"]), 24.0)
-	var nom: Label = _petit(hud._ligne(l, str(o["nom"]), "ciel_4" if non == "" else "sable_3", (LARGEUR - 9.0) / 4.0 - 34.0))
+	var nom: Label = _petit(hud._ligne(l, str(o["nom"]), "ciel_4" if non == "" else "sable_3", (LARGEUR - 9.0) / 4.0 - 28.0))
 	nom.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	nom.add_theme_constant_override("line_spacing", -4)
 	_laisser_passer(l)

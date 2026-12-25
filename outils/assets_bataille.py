@@ -274,7 +274,7 @@ def champ(terrain):
     j = np.clip(((f + 1.3) / 2.6 * 4).astype(int), 0, 3)
     im = np.where((milieu > 0)[..., None], np.array([P[n] for n in terre])[j], im)
     bord = (milieu > -.10) & (milieu <= 0)
-    im = np.where(bord[..., None], im * .5 + P["terre_2"] * .5, im)
+    im = np.where((bord & (bruit(1) > 0))[..., None], P["terre_2"], im)          # semée, jamais fondue : la palette tient
     def touffe(cx, cy, c1, c2, n=5, taille=5):
         for k in range(n):
             dx = (k - n // 2) * 1.6

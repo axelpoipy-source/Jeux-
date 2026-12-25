@@ -21,6 +21,16 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   dès qu'il arrive, et les recrues la suivent. « Faire fabriquer » passe commande aux artisans de la cité.
   L'équipement fait la force (attaque, campagne, escorte) et se voit sur les soldats ; un archer n'a pas de bouclier.
   Battu, on perd les armes des morts ; vainqueur, on les ramasse.
+- **Tenir son armée** (Axel, 25/12 : « qu'il y ait de la gestion de l'armée ») : la fenêtre Armée montre le moral, l'expérience,
+  les rations de chaque jour et les blessés. Une armée qui a faim ou qui perd se décourage ; repos, victoires et festin la
+  relèvent. Des exercices l'aguerrissent, contre plus de vivres. Les blessés guérissent en un jour et demi.
+- **Diriger la bataille** (Axel, 25/12 : « plus stratégique ») : devant la cité comme en campagne, une fenêtre montre le
+  champ vu d'en haut. On touche une troupe puis sa place : deux ailes, un centre, une réserve. La troupe de tête choisit
+  une formation (ligne, mur de boucliers, ordre ouvert, coin) et reçoit un ordre (tenir, charger, contourner, se replier) ;
+  un ordre vaut aussi pour toute la ligne, et loin de chez soi on peut sonner la retraite. Les lances arrêtent une
+  charge, les épées enfoncent, les archers tirent de derrière et craignent le corps à corps ; le bois gêne les flèches et allonge les détours,
+  la rivière ferme une aile, un détour prend l'ennemi de flanc. L'ennemi a son plan, qu'on lit de mieux en mieux
+  avec l'expérience. Une bataille se perd au moral avant de se perdre en morts. Sans aucun ordre, elle se joue seule.
 - **Campagnes** : piller (on rapporte des vivres et leur spécialité) ou soumettre (plus difficile ; ils paient chaque
   jour, et peuvent se révolter). La fenêtre dit les forces et les chances avant de partir. Les autres voisins jugent.
 - **Être attaqué** : c'est un danger de la cité comme les autres (`data/perils.json` « attaque »), jamais en même temps
@@ -50,6 +60,7 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 - `scripts/diplomatie.gd` : relations, envois, campagnes, attaques (état `Etat.cite["diplomatie"]`).
 - `data/armee.json`, `scripts/armee.gd`, `scripts/fenetre_armee.gd` : l'équipement ; dessins `outils/assets_armes.py`.
 - `scripts/troupe.gd` : les soldats qu'on voit ; `scripts/melee.gd` : la bataille devant la cité, réglée par « melee » de `data/diplomatie.json` : deux lignes de profil, une couleur et un étendard par camp, chacun garde sa place et celui de derrière prend celle de qui tombe, un terrain dégagé (le décor qui cacherait s'efface) ; `scripts/fenetre_voisins.gd` : les fenêtres.
+- `data/bataille.json`, `scripts/bataille.gd` (les règles, sans dessin, sur un simple dictionnaire), `scripts/fenetre_bataille.gd`, dessins `outils/assets_bataille.py` : la bataille qu'on dirige ; `troupe.gd` la montre aux mêmes places, `diplomatie.gd` la lance (`batailles`, `diriger`).
 - `outils/assets_guerre.py` : caserne et boucliers portés.
 - `outils/assets_voisins.py` (atelier `outils/icones_fines.py`) : tout l'intérieur des fenêtres des voisins et des caravanes, blasons, visages, icônes, socles, jauge. Le décor peint en tête de page vient de la cinématique (`data/diplomatie.json` « tableaux »).
-- Vérifier : `tests/test_diplomatie.gd`, `tests/capture_diplomatie.gd`.
+- Vérifier : `tests/test_diplomatie.gd`, `tests/test_bataille.gd`, `tests/capture_diplomatie.gd`.

@@ -477,7 +477,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Rapports de force réglés par le calcul et les tests, pas encore par une vraie partie longue.
 - Équipement des soldats (24/12) : casques et cuirasses sont dessinés par code et suivent la tête, à refaire avec PixelLab en janvier. Le bouclier porté montre le blason de la cité, pas la pièce de bois du sac. Les armes ne s'usent pas. Un homme choisi à la main redevient « un parmi son escouade » quand l'armée grandit. Le héros ne porte pas encore ces pièces.
 - Butin de guerre (24/12) : chiffres réglés par calcul (`data/diplomatie.json` « butin », « formation_jour »), pas sur une vraie longue partie ; les bêtes prises paraissent dans l'enclos, on ne les voit pas marcher avec la troupe.
-- La bataille montre dix soldats par camp au plus, et le chef ne s'y bat pas lui-même : l'issue se calcule.
+- La bataille montre un échantillon de soldats par camp, et le chef ne s'y bat pas lui-même : l'issue se calcule.
+- Batailles dirigées (25/12) : équilibre réglé par simulation (à forces égales, sans ordre 6 victoires sur 10, bien menée 9 sur 10), pas en vraie longue partie. Lances, épées, arcs et peuple seulement, ni cavalerie ni chars. Une bataille de campagne se dirige dans la fenêtre mais ne se voit pas sur la carte. Restent pour la suite : éclaireurs, choix de la route, vivres emportés, siège, termes de paix.
 - Une campagne se voit partir et revenir ; le combat chez le voisin et ses dégâts ne se voient pas sur la carte.
 - Aucun son propre (cor, choc des lances) : chaque son attend l'accord d'Axel.
 ## Bêtes, os, silex, embarcations et moulins redessinés (24/12)

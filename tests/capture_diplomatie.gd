@@ -328,10 +328,10 @@ func _ordonner(hud: Node, perils: Node, d: Node) -> void:
 	await prendre("8_armee")
 
 
+## La ligne se range dans la fenêtre, puis la même bataille se voit sur la carte.
 func _filmer(hud: Node, perils: Node, d: Node) -> void:
-	perils.ordonner("allies")
 	var debut := float(perils.decl("attaque")["annonce_s"])
-	while float(perils.actif()["t"]) < debut - 7.0:
+	while float(perils.actif()["t"]) < debut - 9.0:
 		perils.compter(PAS)
 		if float(perils.actif()["t"]) > 45.0:
 			if Engine.get_process_frames() % 30 == 0:
@@ -341,16 +341,46 @@ func _filmer(hud: Node, perils: Node, d: Node) -> void:
 	aller(d.troupe._champ - Vector2(0, 14))
 	hud._couper_alerte()
 	hud._alertes.clear()
-	hud.visible = false
 	var a: Dictionary = perils.actif()              # un adversaire à notre taille
-	a["n"] = int(int(a["n"]) * d.rapport_de_defense(a) / 1.35)
-	await images(20)
-	print("bataille en ", d.troupe._champ, " rapport ", d.rapport_de_defense(perils.actif()))
-	var n := 0
-	while not perils.actif().is_empty() and n < 1300:
-		perils.compter(PAS / 30.0)
+	a["n"] = int(a["n"] * d.rapport_de_defense(a) / 1.1)
+	a.erase("bat")
+	d.voisin(a["v"])["mur"] = false
+	perils.compter(PAS / 30.0)
+	hud._ouvrir("bataille", {"cle": "cite"})
+	await images(30)
+	await _tourner(30)
+	var corps: Array = a["bat"]["camps"][0]["corps"]
+	var geste := {}
+	for t in ["epee", "arc", "lance"]:
+		for x in corps:
+			if x["type"] == t and not t in geste:
+				geste[t] = x["id"]
+	var aile := "p2" if a["bat"]["eau"][0] else "p0"      # par où l'on peut passer
+	for g in [["lance", ["p1"]], ["epee", [aile, "contourner"]], ["arc", ["p3"]]]:
+		if not g[0] in geste:
+			continue
+		hud._panneau.find_child("Plateau", true, false).fen.choisir(geste[g[0]])
+		await _tourner(18)
+		for quoi in g[1]:
+			d.diriger("cite", geste[g[0]], quoi)
+			await _tourner(24)
+	print("ligne ", corps.map(func(x): return [x["id"], x["n"], x["ou"], x["ordre"]]), " eux ", a["n"], " rapport ", d.rapport_de_defense(a))
+	hud.fermer_panneau()
+	hud.visible = false
+	await images(10)
+	await _tourner(1700, perils)
+
+
+var _vues := 0
+
+func _tourner(n: int, perils: Node = null) -> void:
+	for i in n:
+		if perils != null:
+			if perils.actif().is_empty():
+				break
+			perils.compter(PAS / 30.0)
 		await RenderingServer.frame_post_draw
-		if n % 2 == 0:
-			root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, n / 2], 0.92)
-		n += 1
-	print("images ", n)
+		if i % 2 == 0:
+			root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, _vues], 0.92)
+			_vues += 1
+	print("images ", _vues)
