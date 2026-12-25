@@ -71,7 +71,8 @@ func _donnees() -> void:
 	for id in TISSES:
 		verifier(str(faites.get(id, {}).get("pres_de", "")) == "metier_tisser", "%s se tisse au métier" % id)
 	for id in D.coiffes["coiffes"]:
-		verifier(str(D.ressources[id].get("se_porte", "")) == "tete" and D.texture(str(D.coiffes["coiffes"][id])) != null, "%s se voit sur la tête" % id)
+		var tete: bool = str(D.ressources[id].get("se_porte", "")) == "tete" or D.armee["pieces"].get(id, {}).get("place", "") in ["tete", "corps"]
+		verifier(tete and D.texture(str(D.coiffes["coiffes"][id])) != null, "%s se voit sur la tête" % id)
 
 
 func _gourde() -> void:
@@ -113,6 +114,8 @@ func _coiffes() -> void:
 	while p.monde.heros.occupe():        # il finit sa gorgée avant de se changer
 		await process_frame
 	for id in D.coiffes["coiffes"]:
+		if not D.ressources[id].has("se_porte"):
+			continue                     # le casque et la cuirasse des soldats (data/armee.json)
 		_nu()
 		E.ajouter({id: 1})
 		E.porter(id)

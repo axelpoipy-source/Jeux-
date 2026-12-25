@@ -738,9 +738,11 @@ def ecrire():
     feuilles = [g + h + v for g in GENS for h in HABITS for v in VUES]
     with Pool() as p:
         ou = p.map(tetes, feuilles)
+    portes = json.load(open(COIFFES, encoding="utf-8"))["coiffes"]        # les casques et cuirasses d'outils/assets_armes.py restent
+    portes.update({n: "sprites/coiffes/%s.png" % n for n in COIFFES_PORTEES})
     with open(COIFFES, "w", encoding="utf-8") as s:
         s.write('{\n"note": "Coiffes portées, posées sur la tête image par image (scripts/coiffe.gd). Écrit par outils/assets_vetements.py, à relancer après avoir changé une feuille de personnage ou une coiffe. coiffes : feuille, une case par vue (profil, face, dos). case, prise : en pixels fins, la prise est le sommet du crâne. tetes : par feuille puis par ligne, le sommet du crâne de chaque image, en unités du monde depuis les pieds.",\n')
-        s.write('"case": %s, "prise": %s,\n"coiffes": %s,\n"tetes": {\n' % (list(CASE), list(PRISE), json.dumps({n: "sprites/coiffes/%s.png" % n for n in COIFFES_PORTEES})))
+        s.write('"case": %s, "prise": %s,\n"coiffes": %s,\n"tetes": {\n' % (list(CASE), list(PRISE), json.dumps(portes)))
         s.write(",\n".join('"sprites/%s.png": %s' % (f, json.dumps(t)) for f, t in zip(feuilles, ou)) + "\n}\n}\n")
     print(len(OBJETS), "objets,", len(COIFFES_PORTEES), "coiffes,", len(feuilles), "feuilles relevées")
 

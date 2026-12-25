@@ -71,7 +71,7 @@ Freesound, licence **Creative Commons 0** aussi, extraits et mis au niveau ; val
 | envol (musique, 178 à 224 s) | Inspiring Orchestral Soundtrack (Climbing Mt. Voldur) | SG80_MED1A | https://freesound.org/s/789398/ |
 | bataille (musique, 52 à 68 s) | Suspense Orchestral Soundtrack - Hurricane | MusicByMisterbates | https://freesound.org/s/608813/ |
 
-## Crue, orage et incendie (validés par Axel le 24/12)
+## Crue, orage, incendie et combats (validés par Axel le 24/12)
 
 Préparés par `outils/sons_cc0/dangers.py`, licence CC0 vérifiée sur chaque page.
 
@@ -88,6 +88,20 @@ Préparés par `outils/sons_cc0/dangers.py`, licence CC0 vérifiée sur chaque p
 | dangers/seau_remplir | tlf-water_scoops_01.wav | islandan | https://freesound.org/s/394885/ |
 | dangers/seau_jeter | Water splash, emptying a bucket 9 | wormer2 | https://freesound.org/s/418417/ |
 | dangers/feu_eteint | Water steaming on hot surface #1 | Ekrcoaster | https://freesound.org/s/666290/ |
+| dangers/cor | Horn002.wav | freefire66 | https://freesound.org/s/175946/ |
+| dangers/marche_troupe | R16-15-Army Marching.wav | craigsmith | https://freesound.org/s/480656/ |
+| dangers/cri_charge | Middle Ages War Cry 3.wav | joelcarrsound | https://freesound.org/s/521831/ |
+| dangers/bouclier | warriors fighting swords shields | mario1298 | https://freesound.org/s/177084/ |
+| dangers/metal | Sword Hits | lucabia | https://freesound.org/s/276874/ |
+| dangers/touche | Smacks And Thwacks (m).wav | BarryTheWhite | https://freesound.org/s/396345/ |
+| dangers/arme_air | Short Whoosh, 13x | Kinoton | https://freesound.org/s/427979/ |
+| dangers/effort | Male Fight Grunts | ale-batec | https://freesound.org/s/511023/ |
+| dangers/chute_corps | Body falling on the ground 1 | ihitokage | https://freesound.org/s/395331/ |
+| dangers/fuite | Group running on dirt.mp3 | dlanders | https://freesound.org/s/508410/ |
+| dangers/victoire | R19-23-Soldiers Cheer and Sing with Band.wav | craigsmith | https://freesound.org/s/482791/ |
+| dangers/bataille_loin | Vikings in battle (swords crossing, shields bashing, men yelling) | DeadVDI | https://freesound.org/s/376646/ |
+| dangers/arc | Bow Release (Bow and Arrow) 3 | Ali_6868 | https://freesound.org/s/384918/ |
+| dangers/fleche_plantee | ARROW_WOOD_IMPACT_SINGLE_ARCHERY_01 | JoeDinesSound | https://freesound.org/s/534956/ |
 
 ## Voix du conteur (cinématique d'ouverture)
 
