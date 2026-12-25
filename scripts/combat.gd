@@ -734,6 +734,7 @@ func _garder(g: Dictionary, gens: Array, ids: Array, ici: Vector2, pres: Diction
 	var dedans := _le_plus_proche(coeur, 0, float(b.get("rayon", 200.0)))
 	if not dedans.is_empty():
 		if g["id"] == "patrouille" or not sol.ferme or sol.dedans(lieu(dedans)):
+			g["fait"] = true
 			_vers(g, gens, ids, "charger", Vector2.INF)
 			return
 	if g["id"] == "patrouille":                       # elle dort tant que rien ne brûle et que personne n'approche

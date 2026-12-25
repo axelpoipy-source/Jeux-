@@ -228,7 +228,13 @@ func _escarmouche(d: Node, cle: String) -> void:
 	var s: Dictionary = x["scene"]
 	for q in d.guerre.theatre.a_bruler().filter(func(y): return y["champ"] and not c.sol.dedans(y["p"])).slice(0, 2):
 		d.diriger("cite", ",".join(c.camp(0).map(func(h): return str(int(h["i"])))), "bruler:%d" % int(q["k"]))
-		await vivre(d, 35.0)
+		var deja: int = c.b["brules"][0]
+		for i in 35:
+			if int(c.b["brules"][0]) > deja:
+				break
+			await vivre(d, 1.0)
+		if c.b["groupes"][1]["fait"]:            # leur patrouille arrive : on n'attend pas le second champ
+			break
 	verifier(int(c.b["brules"][0]) >= 1, "des champs brûlent (%d)" % int(c.b["brules"][0]))
 	verifier(c.b["groupes"][1]["fait"], "leur patrouille s'est réveillée")
 	verifier(d.diriger("siege", "", "lever"), "on se retire")

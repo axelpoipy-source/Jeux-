@@ -570,13 +570,20 @@ func disposer(s: Dictionary, e: Dictionary) -> Array:
 	var ordre: Array = e["batiments"].filter(func(x): return x in conf().get("monuments", []))
 	ordre.append_array(e["batiments"].filter(func(x): return not (x in conf().get("monuments", [])) and x != "voisin_champ"))
 	ordre.append_array(e["batiments"].filter(func(x): return x == "voisin_champ"))      # les champs autour, pas au milieu
-	var bord := 0.0                # jusqu'où vont les maisons
+	var maisons: Array = []        # tout ce qui n'est pas un champ
 	for id in ordre:
 		if not Donnees.objets.has(id):
 			continue
-		var champ: bool = id == "voisin_champ" and s["places"].any(func(p): return p.distance_to(s["centre"]) > bord + float(conf()["places"]["champs_u"]))
+		if id == "voisin_champ":
+			if maisons.is_empty():
+				maisons = rects.duplicate()
+			var p := _place_du_champ(s, maisons, rects)
+			if p != Vector2.INF:
+				rects.append(_rect(id, p))
+				poses.append([id, p])
+				continue
 		for i in s["places"].size():
-			if prises.has(i) or champ and s["places"][i].distance_to(s["centre"]) < bord + float(conf()["places"]["champs_u"]):
+			if prises.has(i):
 				continue
 			var r := _rect(id, s["places"][i])
 			var libre := true
@@ -588,10 +595,33 @@ func disposer(s: Dictionary, e: Dictionary) -> Array:
 				prises[i] = true
 				rects.append(r)
 				poses.append([id, s["places"][i]])
-				if id != "voisin_champ":
-					bord = maxf(bord, s["places"][i].distance_to(s["centre"]))
 				break
 	return poses
+
+
+## Un champ se fait juste au dehors de l'enceinte que demanderaient les maisons : la première terre libre en
+## en faisant le tour, de plus en plus loin.
+func _place_du_champ(s: Dictionary, maisons: Array, rects: Array) -> Vector2:
+	var pts := PackedVector2Array()
+	for r in maisons:
+		for m in [r.position, r.end, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y)]:
+			pts.append(m)
+	var tour := Geometry2D.convex_hull(pts)
+	var marge := float(conf()["places"]["champs_u"])
+	var a0 := float(absi(hash([Etat.graine, s["cle"], "champs"])) % 628) / 100.0
+	for k in 32:
+		var d := Vector2.from_angle(a0 + k * 0.42) * Vector2(1.0, 0.85)
+		for pas in 26:
+			var p: Vector2 = (s["centre"] + d * (100.0 + 24.0 * pas)).round()
+			var q := _rect("voisin_champ", p)
+			var large := q.grow(marge)
+			var coins := PackedVector2Array([large.position, Vector2(large.end.x, large.position.y), large.end, Vector2(large.position.x, large.end.y)])
+			if rects.any(func(x): return x.intersects(q)) or not Geometry2D.intersect_polygons(coins, tour).is_empty():
+				continue
+			if [q.position, q.end, Vector2(q.end.x, q.position.y), Vector2(q.position.x, q.end.y), q.get_center()].all(func(c): return _habitable(c)):
+				return p
+			break                  # de ce côté, l'eau ou la pente : on essaie plus loin sur le tour
+	return Vector2.INF
 
 
 ## Rectangle du dessin d'un bâtiment posé en p (pied au milieu du bas), avec une marge.

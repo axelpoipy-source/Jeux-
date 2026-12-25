@@ -296,13 +296,18 @@ func _batir_loin() -> void:
 	col.add_theme_constant_override("separation", 3)
 	_loin.add_child(col)
 	if not petite:
-		for g in [["sac", "ui/campagne/sac_petit.png"], ["moral", "ui/bataille/moral_petit.png"], ["faim", "ui/campagne/faim_petit.png"], ["rempart", "ui/bataille/t_mur_petit.png"]]:
+		var jauges := GridContainer.new()          # à gauche les nôtres, à droite les leurs
+		jauges.columns = 2
+		jauges.add_theme_constant_override("h_separation", 5)
+		jauges.add_theme_constant_override("v_separation", 0)
+		col.add_child(jauges)
+		for g in [["sac", "ui/campagne/sac_petit.png"], ["faim", "ui/campagne/faim_petit.png"], ["moral", "ui/bataille/moral_petit.png"], ["rempart", "ui/bataille/t_mur_petit.png"]]:
 			if g[0] == "rempart" and not _diplo().voisin(a["v"]).get("mur", false):
 				continue
 			var l := HBoxContainer.new()
 			l.add_theme_constant_override("separation", 3)
 			l.tooltip_text = str(Donnees.combat["textes"][g[0]])
-			col.add_child(l)
+			jauges.add_child(l)
 			var i := TextureRect.new()
 			i.texture = Donnees.texture(g[1])
 			i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -310,6 +315,7 @@ func _batir_loin() -> void:
 			i.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			l.add_child(i)
 			_jauges[g[0]] = FenetreCampagne.Mesure.new()
+			_jauges[g[0]].custom_minimum_size.x = 34
 			l.add_child(_jauges[g[0]])
 	var garde := _rangee
 	_rangee = HBoxContainer.new()

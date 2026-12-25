@@ -342,5 +342,5 @@ class Mesure extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		draw_rect(Rect2(0, 0, 62, 7), Donnees.couleur("nuit_1"))
-		draw_rect(Rect2(1, 1, 60.0 * u, 5), Donnees.couleur("vegetation_4" if u > 0.5 else "bronze_5" if u > 0.28 else "fruit_2"))
+		draw_rect(Rect2(0, 0, custom_minimum_size.x, 7), Donnees.couleur("nuit_1"))
+		draw_rect(Rect2(1, 1, (custom_minimum_size.x - 2.0) * u, 5), Donnees.couleur("vegetation_4" if u > 0.5 else "bronze_5" if u > 0.28 else "fruit_2"))

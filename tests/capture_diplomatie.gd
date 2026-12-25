@@ -304,6 +304,9 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	d.armee.accorder()
 	d.armee.equiper(d.armee.unites()[-1]["k"], "arme", "arc")
 	d.armee.equiper(0, "tout", "mieux")
+	if "loin" in OS.get_cmdline_user_args():
+		await _au_loin(hud, perils, d, rival)
+		return
 	if not perils.possible("attaque"):
 		print("pas d'attaque possible")
 		return
@@ -419,6 +422,95 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 	print("issue ", a["issue"], " ", a.get("bat", {}).get("tombes"), " ", a.get("texte", ""))
 
 
+var _loin := false
+
+
+## Chez l'ennemi (« guerre loin ») : on campe, on brûle un champ, on enfonce le rempart.
+func _au_loin(hud: Node, perils: Node, d: Node, rival: String) -> void:
+	var film := "film" in OS.get_cmdline_user_args()
+	var petite := "escarmouche" in OS.get_cmdline_user_args()
+	var v: Dictionary = d.voisin(rival)
+	v.merge({"temperament": "marchand", "vu": d.jour()}, true)
+	_loin = true
+	_partie.monde.vivant.maitrises["palissade"] = 0.0
+	print("départ ", d.agir(rival, "escarmouche" if petite else "piller", 8 if petite else 24, {"jours": 2}), " ", d.refus(rival, "piller"))
+	var x: Dictionary = d.campagne()
+	x["surpris"] = petite
+	x["piege"] = false
+	while not x.has("siege"):
+		d.compter(PAS)
+	x["siege"]["sortie"] = -1.0
+	await images(30)
+	hud._couper_alerte()
+	hud._alertes.clear()
+	hud._phrase.visible = false
+	if not film:
+		await prendre("9_alerte")
+	Input.warp_mouse(Vector2(root.size) / 2.0)
+	hud.commandement.ouvrir()
+	var champ: Node = d.troupe.bataille
+	while champ.combat == null:
+		d.compter(PAS)
+		await process_frame
+	await _loin_s(d, 8)
+	hud._phrase.visible = false
+	var s: Dictionary = x["scene"]
+	var c: RefCounted = champ.combat
+	print("scène ", s["x"], " ", s["y"], " village ", s["vx"], " ", s["vy"], " r ", s["r"], " eux ", s["n"], " champs ", d.guerre.theatre.a_bruler().filter(func(q): return q["champ"]).map(func(q): return q["p"]))
+	await prendre("9_arrivee")
+	var cam := hud.commandement as Control
+	var camp := Vector2(s["x"], s["y"]) + Vector2(s["dx"], s["dy"]) * 30.0
+	if not petite:
+		cam._geste_loin("camp")
+		await images(8)
+		await _envoyer(hud, perils, camp, film)
+		await _loin_s(d, 26)
+		await prendre("9_campement")
+	var champs: Array = d.guerre.theatre.a_bruler().filter(func(q): return q["champ"] and not c.sol.dedans(q["p"]))
+	champs.sort_custom(func(p, q): return p["p"].distance_to(camp) < q["p"].distance_to(camp))
+	if not champs.is_empty():
+		champ.choisis.clear()
+		for h in c.camp(0):
+			if petite or h["ty"] == "epee":
+				champ.choisis[int(h["i"])] = true
+		_partie.deplacer_regard(champs[0]["p"] - _partie.monde.regard, true)
+		await images(3)
+		await _envoyer(hud, perils, champs[0]["p"], film)
+		for i in 60:
+			if int(c.b["brules"][0]) > 0:
+				break
+			await _loin_s(d, 1)
+		await _loin_s(d, 5)
+		await images(25)
+		await prendre("9_champ")
+	if petite:
+		await _loin_s(d, 12)
+		await images(10)
+		await prendre("9_patrouille")
+		return
+	champ.choisis.clear()
+	for h in c.camp(0):
+		champ.choisis[int(h["i"])] = true
+	cam._geste("charger")
+	_partie.deplacer_regard(Vector2(s["vx"], s["vy"]).lerp(Vector2(s["x"], s["y"]), 0.45) - _partie.monde.regard, true)
+	for i in 12:
+		await _loin_s(d, 8)
+		if i in [1, 3, 5, 8]:
+			await images(6)
+			await prendre("9_assaut_%d" % i)
+		if s["issue"] != "":
+			break
+	await prendre("9_fin")
+	print("issue ", s["issue"], " ", c.b["tombes"], " ", s["texte"])
+
+
+func _loin_s(d: Node, n: int) -> void:
+	for i in n:
+		for k in 5:
+			d.compter(PAS / 5.0)
+			await process_frame
+
+
 var _vers := Vector2.INF
 var _pointeur: Node2D = null
 
@@ -475,6 +567,8 @@ func _vivre(perils: Node, n: int, film: bool) -> void:
 	for i in n:
 		if not perils.actif().is_empty():
 			perils.compter(PAS / 30.0)
+		elif _loin:
+			perils.cite.diplomatie.compter(PAS / 30.0)
 		if _vers != Vector2.INF:
 			_partie.deplacer_regard((_vers - _partie.monde.regard) * 0.02, true)
 		if not film:

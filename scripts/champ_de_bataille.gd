@@ -258,6 +258,8 @@ func _sur_dit(quoi: String, p: Vector2) -> void:
 	if quoi == "camp_brule":
 		diplo.guerre.theatre.perdre_le_camp()
 	var t: Dictionary = conf()["textes"]
+	if quoi == "mur" and combat.chez() == 1:
+		quoi = "mur_eux"
 	if t.has(quoi):
 		diplo.partie.hud.commandement.annoncer(str(t[quoi]), p)
 

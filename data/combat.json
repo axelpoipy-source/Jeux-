@@ -66,7 +66,7 @@
     "avant": "Ils arrivent dans %d s", "eux": "%d", "choisis": "%d hommes choisis",
     "aide_souris": "Encadre tes hommes, puis clic droit : où aller, ou qui attaquer",
     "aide_doigt": "Touche une troupe, puis l'endroit où l'envoyer ou l'ennemi à attaquer",
-    "raid": "Des pillards contournent la bataille pour brûler la cité !", "feu": "Ils ont mis le feu !", "mur": "Ils enfoncent la palissade !",
+    "raid": "Des pillards contournent la bataille pour brûler la cité !", "feu": "Ils ont mis le feu !", "mur": "Ils enfoncent la palissade !", "mur_eux": "Tes hommes enfoncent leur rempart !",
     "ouvrir": "Commander",
     "camp": "Le campement est dressé : on s'y repose, et le siège commence", "camp_brule": "Ils ont brûlé le campement et la moitié des vivres !", "breche": "Le rempart cède : la brèche est ouverte !",
     "patrouille": "On vous a vus : leur patrouille arrive !", "sortie": "Ils tentent une sortie !",
