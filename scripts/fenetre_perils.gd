@@ -38,7 +38,7 @@ func remplir(boite: Control, _arg = null) -> void:
 		pied.alignment = BoxContainer.ALIGNMENT_CENTER
 		boite.add_child(pied)
 		var b: Button = hud._bouton(pied, str(v["y_aller"]), y_aller)
-		b.custom_minimum_size = Vector2(90, 24)
+		b.custom_minimum_size = Vector2(90, hud.pour_agrandir(24))
 		b.focus_mode = Control.FOCUS_NONE
 	# le compte vit pendant qu'on lit ; quand le danger change d'état, la fenêtre se refait
 	var horloge := Timer.new()

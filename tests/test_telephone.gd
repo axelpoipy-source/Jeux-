@@ -115,6 +115,7 @@ func _jouer() -> void:
 		print("-- écran ", root.size)
 		await _livre()
 		await _fenetres()
+	await _gouvernement()
 	# le Moyen Âge : le fond uni, sans fleurs, porte tout l'arbre
 	for id in ["ecriture", "fer", "charrue_lourde", "moulin_eau"]:
 		if tech.etats.has(id):
@@ -181,3 +182,42 @@ func _fenetres() -> void:
 		listes = f.get_children().filter(func(c): return c is Defile)
 		verifier(y > 0 and listes.size() == 1 and listes[0].scroll_vertical == y, "la liste des métiers reste où elle en était (%d)" % y)
 	hud.fermer_panneau()
+
+
+## Le règne, les expéditions, les héritiers, les voisins, l'armée et un poste de travail (Axel, 25/12) :
+## faits pour la souris, ils s'agrandissent au doigt et tiennent dans l'écran.
+func _gouvernement() -> void:
+	var hud: Node = p.hud
+	var etat := root.get_node("Etat")
+	var regne: Node = p.monde.cite.regne
+	for i in 3:
+		etat.ajouter_membre(18.0 + i * 3)
+	etat.cite["population"] = maxf(etat.cite["population"], regne.conf()["habitants_min"])
+	regne.commencer()
+	await images(5)
+	if is_instance_valid(hud._bandeau_age):
+		hud._bandeau_age.free()
+	await _agrandie("regne")
+	await _agrandie("expeditions")
+	regne.etat()["fin_age"] = 0.0
+	regne.compter(0.001)
+	regne._a_annoncer = false
+	await _agrandie("succession")
+	await _agrandie("voisins", {"page": "armee"})
+	var four: Node = p.monde.placer_objet("four_potier", (p.humain.position + Vector2(-60, 0)).round())
+	await _agrandie("poste", four)
+
+
+func _agrandie(nom: String, arg = null) -> void:
+	var hud: Node = p.hud
+	hud.fermer_panneau()
+	await images(2)
+	hud._ouvrir(nom, arg)
+	await images(8)
+	var f: Control = hud._panneau
+	verifier(f != null and hud._panneau_nom == nom, "« %s » est ouverte" % nom)
+	if f == null:
+		return
+	tout_au_doigt(f.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and not b.is_queued_for_deletion()), nom)
+	verifier(Rect2(Vector2.ZERO, hud._taille_ecran()).grow(1).encloses(Rect2(f.position, f.size * f.scale)), "%s tient dans l'écran" % nom)
+	await garder(nom if arg == null else nom + "_2")

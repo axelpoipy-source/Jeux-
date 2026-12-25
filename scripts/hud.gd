@@ -2539,15 +2539,15 @@ func _remplir(arg) -> void:
 	# trop large : la fenêtre entière est réduite pour tenir en largeur (rien de coupé à droite),
 	# la hauteur qui dépasse encore défile
 	_panneau.scale = Vector2.ONE
-	if _panneau_nom == "livre":
-		_panneau.scale *= grossissement(_panneau.size)
+	if _panneau_nom == "livre" or _panneau_nom in AGRANDIES:
+		_panneau.scale *= grossissement(_panneau.size) if _panneau_nom == "livre" else agrandi_au_doigt()
 		if _panneau.scale.x > 1.0:
 			_panneau.theme = _theme_net(_panneau.scale.x)
 		vp /= _panneau.scale
 		marge = Vector2.ZERO if _barre_tactile else marge
 	if not _plein_ecran() and _panneau_nom != "sac" and _panneau.size.x > vp.x - marge.x:
 		var k := (vp.x - marge.x) / _panneau.size.x
-		_panneau.scale = Vector2(k, k)
+		_panneau.scale *= k
 		vp = vp / k
 		marge = marge / k
 	if not _plein_ecran() and (_panneau.size.x > vp.x - marge.x or _panneau.size.y > vp.y - marge.y):
@@ -3568,6 +3568,27 @@ func grossissement(taille: Vector2) -> float:
 	var f := roundf(float(racine.size.y) / maxf(1.0, racine.content_scale_size.y))
 	var net := floorf(k * maxf(1.0, f)) / maxf(1.0, f)
 	return net if net >= 1.25 else floorf(k * 20.0) / 20.0
+
+
+## Fenêtres faites pour la souris (boutons de BOUTON unités, petites lignes) : au doigt, elles s'agrandissent
+## tout entières, si bien que leurs boutons font 7 mm et que leurs mots suivent (Axel, 25/12).
+const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "poste", "bete", "echange"]
+const BOUTON := 26.0
+
+
+## Combien de fois ces fenêtres grossissent au doigt ; 1 à la souris.
+func agrandi_au_doigt() -> float:
+	return ceilf(au_doigt(BOUTON) / BOUTON * 20.0) / 20.0
+
+
+## Côté d'un bouton d'une fenêtre agrandie : la taille donnée à la souris, au moins BOUTON au doigt.
+func pour_agrandir(cote: float) -> float:
+	return maxf(cote, BOUTON) if _barre_tactile else cote
+
+
+## L'écran tel que le voit une fenêtre agrandie, pour qu'elle mesure ses listes.
+func place_fenetre() -> Vector2:
+	return _taille_ecran() / (agrandi_au_doigt() if _panneau_nom in AGRANDIES else 1.0)
 
 
 ## Le thème, lettres dessinées k fois plus fines : une fenêtre grossie k fois garde un texte net.

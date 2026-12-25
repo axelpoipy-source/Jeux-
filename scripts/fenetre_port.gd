@@ -36,7 +36,7 @@ func remplir(boite: Control, _arg) -> void:
 	types.reverse()                             # le plus récent d'abord
 	for t in types:
 		_type(liste, t)
-	defile.custom_minimum_size = Vector2(LARGEUR + 8.0, hud._taille_ecran().y - 136.0)
+	defile.custom_minimum_size = Vector2(LARGEUR + 8.0, hud.place_fenetre().y - 136.0)
 	_refaire_quand_ca_change(boite)
 
 

@@ -64,7 +64,7 @@ func _mots(boite: Control, haut: String, bas: String, largeur: float) -> void:
 
 func _bouton(boite: Control, texte: String, large: float, action: Callable) -> Button:
 	var b: Button = hud._bouton(boite, texte, action)
-	b.custom_minimum_size = Vector2(large, 22)
+	b.custom_minimum_size = Vector2(large, hud.pour_agrandir(22))
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.focus_mode = Control.FOCUS_NONE
 	return b
