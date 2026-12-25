@@ -1,0 +1,62 @@
+{
+  "note": "Espions et contre-espions (Axel, 25/12 : « des espions, des contre-espions »). Logique : scripts/espions.gd ; fenêtres : scripts/fenetre_espions.gd ; l'espion ennemi qu'on voit en ville : scripts/intrus.gd. Rien de tout cela en créatif, sauf envoyer les siens. Durées « _jours » en journées, « _s » en secondes. Tout hasard vient de la graine.",
+  "chez_eux": {
+    "note": "Notre espion vit chez un voisin tant qu'on l'y laisse : on y sait le vrai nombre de guerriers, et l'on apprend avance_s plus tôt qu'ils marchent sur nous. risque_jour : chance par jour qu'on le découvre, selon leur caractère, x mefiance pendant mefiance_jours après en avoir pris un ; retourne : ce qu'il en reste pour un agent double. relation : ce qu'il en coûte s'il est pris.",
+    "risque_jour": {"marchand": 0.04, "prudent": 0.1, "fier": 0.07, "guerrier": 0.12},
+    "pas_jours": 0.25, "mefiance": 2.0, "mefiance_jours": 4.0, "retourne": 0.3,
+    "relation": -14, "avance_s": 45,
+    "gestes": [
+      {"id": "grenier", "nom": "Brûler leur grenier", "aide": "Ils auront faim : un siège sera plus court", "icone": "ui/campagne/saboter.png", "prepare_jours": 0.4, "chance": 0.7, "faim": 0.3, "perdus": 0.05},
+      {"id": "porte", "nom": "Ouvrir leur porte", "aide": "La prochaine armée entrera sans enfoncer le rempart", "icone": "ui/campagne/porte.png", "prepare_jours": 0.5, "chance": 0.6, "dure_jours": 3.0, "mur": true},
+      {"id": "rappel", "nom": "Le faire rentrer", "aide": "Il revient sain et sauf", "icone": "ui/campagne/lever.png"}
+    ],
+    "chance_selon": {"marchand": 1.15, "prudent": 0.95, "fier": 1.0, "guerrier": 0.85}
+  },
+  "chez_nous": {
+    "note": "Un voisin en guerre ou froid envoie un espion : ecart_jours entre deux. On en parle au bout de rumeur_jours (guet : plus tôt) ; il agit au bout de agit_jours, puis s'en va. vol : part de nos vivres ; compte : leur prochaine attaque est plus forte d'autant. Jamais plus d'un à la fois.",
+    "ecart_jours": [2.5, 4.5], "relation_max": -8, "habitants_min": 60, "technologie": "armee",
+    "rumeur_jours": 0.12, "agit_jours": [0.8, 1.3], "vol": 0.08, "compte": 0.25,
+    "relation": -5, "toucher_u": 20,
+    "vitesse_u_s": 17, "coiffe": "chaperon", "habit": "gris", "attente_s": [2.0, 5.0]
+  },
+  "guet": {
+    "note": "Des hommes qui veillent la nuit : chacun mange rations_jour de plus, et peut trouver l'espion (trouve_jour : chance par jour et par homme).",
+    "max": 5, "rations_jour": 3, "trouve_jour": 0.35, "technologie": "armee"
+  },
+  "prisonnier": {
+    "note": "Un espion pris attend notre décision attente_jours, puis s'enfuit. rancon : rations par habitant de chez lui, et l'entente qu'on y perd. retourner : il nous sert désormais, chez les siens, et leur ment (leurre : leur prochaine attaque est plus faible d'autant).",
+    "attente_jours": 1.0,
+    "choix": [
+      {"id": "renvoyer", "nom": "Le renvoyer chez lui", "aide": "Sans lui faire de mal : l'entente remonte", "icone": "ui/voisins/paix.png", "relation": 14},
+      {"id": "rancon", "nom": "Demander une rançon", "aide": "%d rations, mais ils t'en voudront", "icone": "ui/voisins/tribut.png", "relation": -8, "par_habitant": 0.6, "rations_max": 120},
+      {"id": "retourner", "nom": "En faire un agent double", "aide": "%d %% de chances. Il trompera les siens pour toi", "icone": "ui/campagne/retourne.png", "chance": 0.6, "leurre": 0.3}
+    ]
+  },
+  "textes": {
+    "titre": "Ton espion chez %s", "le_mien": "Ton espion", "le_mien_aide": "Ce qu'il voit, et ce qu'il peut faire pour toi", "voit": "Il compte %d guerriers", "mur": "Un rempart, et ses portes sont gardées", "sans_mur": "Pas de rempart", "prepare_attaque": "Ils se préparent à marcher sur toi !", "calme": "Ils ne préparent rien contre toi", "affames": "Leurs greniers sont presque vides",
+    "risque": "Risque d'être pris : %d %% par jour", "chance": "%s · %d %%", "en_cours": "%s : encore %d s", "sans_rempart": "Ils n'ont pas de rempart", "deja_ouverte": "La porte est déjà gagnée", "occupe": "Il a déjà une tâche", "deja_brule": "Leurs greniers sont déjà vides",
+    "double": "Agent double : ils lui font confiance",
+    "guet": "Le guet", "aide_guet": "Tes veilleurs cherchent les espions. Chacun mange %d rations de plus par jour.", "guet_dit": "%d veilleurs : %d %% de chances par jour de trouver un espion", "guet_vide": "Sans veilleurs, ouvre l'œil toi-même",
+    "ville_calme": "Aucun inconnu en ville", "ville_rode": "Un inconnu rôde : trouve l'homme au capuchon et touche-le", "montrer": "Aller voir",
+    "titre_pris": "Un espion de %s", "pris_dit": "« Je ne suis qu'un marchand… » Personne ne le croit. Qu'en fais-tu ?",
+    "court_rode": "Un espion rôde", "court_rode_2": "Touche-le en ville", "court_pris": "Espion arrêté", "court_pris_2": "Décide de son sort"
+  },
+  "messages": {
+    "installe": "Ton espion s'est installé chez %s, en marchand.",
+    "pris_la_bas": "Ton espion a été découvert chez %s. Ils t'en veulent.",
+    "revenu": "Ton espion est rentré de chez %s.",
+    "grenier": "La nuit dernière, un grenier de %s a brûlé.",
+    "porte": "Ton espion tient la porte de %s : ton armée entrera sans combattre le rempart.",
+    "averti": "Ton espion chez %s te prévient à temps : ils arrivent !",
+    "rumeur": "Un inconnu au capuchon pose trop de questions en ville. Trouve-le et touche-le.",
+    "vol": "L'espion de %s a vidé un grenier et s'est enfui : %d rations perdues.",
+    "compte": "L'espion de %s est reparti. Ils savent où frapper : leur prochaine attaque sera plus forte.",
+    "arrete": "Un espion de %s est arrêté. Décide de son sort.",
+    "guet": "Ton guet a pris un espion de %s. Décide de son sort.",
+    "renvoyer": "L'espion rentre chez lui. %s t'en sait gré.",
+    "rancon": "%s paie %d rations pour son espion.",
+    "retourner": "L'espion de %s travaille désormais pour toi.",
+    "retourner_non": "L'espion de %s a fait semblant d'accepter, puis s'est enfui.",
+    "enfui": "Le prisonnier de %s s'est enfui."
+  }
+}

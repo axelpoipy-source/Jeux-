@@ -52,6 +52,15 @@ func _perils() -> Node:
 
 func _toucher() -> void:
 	var d: Node = _perils().cite.diplomatie
+	if _espion() == "pris":
+		hud._ouvrir("voisins", {"v": d.guerre.espions.prisonnier()["v"], "page": "prisonnier"})
+		return
+	if _espion() == "rode":
+		if hud.partie.vue_haute:
+			d.guerre.espions.aller_voir()
+		else:
+			hud._ouvrir("voisins", {"page": "guet"})
+		return
 	if d.troupe.bataille.au_contact() or _perils().actif().is_empty() and (d.guerre.theatre.possible() or not d.guerre.theatre.scene().is_empty()):
 		hud.commandement.ouvrir()
 	elif _bataille() or _perils().actif().is_empty() and d.guerre.siege().is_empty():
@@ -67,9 +76,18 @@ func _bataille() -> bool:
 	return _perils().cite.diplomatie.batailles().size() > 0
 
 
+## Un espion en ville ("rode") ou au cachot ("pris"), quand rien de plus pressant n'arrive ; sinon "".
+func _espion() -> String:
+	var p := _perils()
+	if p == null or not p.actif().is_empty() or _bataille() or not p.cite.diplomatie.guerre.siege().is_empty():
+		return ""
+	var e: Espions = p.cite.diplomatie.guerre.espions
+	return "pris" if not e.prisonnier().is_empty() else "rode" if e.intrus().get("dit", false) else ""
+
+
 func _process(delta: float) -> void:
 	var p := _perils()
-	var montre: bool = p != null and not (hud.commandement.actif and hud.commandement.visible) and (not p.actif().is_empty() or not p.cite.diplomatie.batailles().is_empty() or not p.cite.diplomatie.guerre.siege().is_empty()) and hud._panneau == null and not hud._bandeau_lu()
+	var montre: bool = p != null and not (hud.commandement.actif and hud.commandement.visible) and (not p.actif().is_empty() or not p.cite.diplomatie.batailles().is_empty() or not p.cite.diplomatie.guerre.siege().is_empty() or _espion() != "") and hud._panneau == null and not hud._bandeau_lu()
 	if montre != visible:
 		visible = montre
 		_attente = 0.0
@@ -81,7 +99,13 @@ func _process(delta: float) -> void:
 	if _attente > 0.0:
 		return
 	_attente = 0.5
-	if p.actif().is_empty():                 # notre armée, devant chez l'ennemi
+	var ici := _espion()
+	if ici != "":
+		var te: Dictionary = Espions.conf()["textes"]
+		_signe.texture = Donnees.texture("ui/campagne/contre_espion.png")
+		_nom.text = str(te["court_" + ici])
+		_compte.text = str(te["court_%s_2" % ici])
+	elif p.actif().is_empty():                 # notre armée, devant chez l'ennemi
 		var devant: Dictionary = p.cite.diplomatie.guerre.siege()
 		var q: Dictionary = p.cite.diplomatie.batailles()[0] if devant.is_empty() else {}
 		var t: Dictionary = (Bataille if devant.is_empty() else Campagne).conf()["textes"]

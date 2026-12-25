@@ -7,12 +7,14 @@ extends RefCounted
 ## "somme" et "pense" (jours)}. Et chez le voisin : « vu », le jour où nos éclaireurs l'ont compté.
 
 var diplo: Node
+var espions: Espions                          # les nôtres chez eux, les leurs chez nous
 var theatre: Theatre                          # la même guerre, quand le joueur rejoint son armée
 
 
 func _init(d: Node) -> void:
 	diplo = d
 	theatre = Theatre.new(d)
+	espions = Espions.new(d)
 
 
 static func conf() -> Dictionary:
@@ -41,7 +43,7 @@ func _de(v: Dictionary, table: Dictionary) -> float:
 
 # ------------------------------------------------------------------ savoir à qui l'on a affaire
 func connu(v: Dictionary) -> bool:
-	return Etat.creatif or v["alliance"] or v["vassal"] or diplo.jour() - float(v.get("vu", -1.0e6)) < float(conf()["eclaireurs"]["duree_jours"])
+	return Etat.creatif or v["alliance"] or v["vassal"] or v.has("espion") or diplo.jour() - float(v.get("vu", -1.0e6)) < float(conf()["eclaireurs"]["duree_jours"])
 
 
 ## Combien de guerriers ils ont, à ce qu'on en sait : [au moins, au plus].
@@ -187,7 +189,7 @@ func devant(x: Dictionary, dt: float) -> bool:
 		var sort := rng.randf() < _de(v, c["sortie"])
 		var petite := Theatre.petite(x)
 		x["siege"] = {"t": 0.0, "faim": affame(v), "mur": 1.0 if v.get("mur", false) else 0.0, "ordre": "", "attente": float(c["attente_petite_s"] if petite else c["attente_s"]),
-			"sortie": diplo._entre(c["sortie_faim"], rng.randf()) if sort else -1.0, "somme": -1.0, "pense": 0.0}
+			"sortie": diplo._entre(c["sortie_faim"], rng.randf()) if sort else -1.0, "somme": -1.0, "pense": 0.0, "trahi": espions.porte_livree(v)}
 		theatre.eveiller(x)
 		_dire("surpris" if x.get("surpris", false) else "petite" if petite else "devant" if v.get("mur", false) else "devant_ouvert", v["nom"])
 		diplo.change.emit()
@@ -313,7 +315,7 @@ func ordonner(id: String) -> bool:
 func preparer(b: Dictionary, x: Dictionary, v: Dictionary) -> void:
 	b["vu"] = connu(v) or x.has("siege")
 	var s: Dictionary = x.get("siege", {})
-	if x.get("surpris", false) or x.get("sortie", false):
+	if x.get("surpris", false) or x.get("sortie", false) or s.get("trahi", false):
 		b["mur"] = -1
 	elif not s.is_empty():
 		b["rempart"] = float(s["mur"])

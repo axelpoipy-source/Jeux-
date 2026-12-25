@@ -72,6 +72,7 @@ var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et 
 var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages et routes qui grandissent avec le joueur
 var regne: Dictionary = {}          # data/regne.json : gouverner la cité (titres, héritiers, décrets, expéditions)
 var campagne: Dictionary = {}       # data/campagne.json : éclaireurs, marches, sièges, termes de paix
+var espionnage: Dictionary = {}     # data/espionnage.json : espions chez les voisins, espions chez nous, guet
 var bataille: Dictionary = {}       # data/bataille.json : corps, ordres, formations, moral de l'armée
 var combat: Dictionary = {}         # data/combat.json : la bataille en temps réel sur la carte
 var armee: Dictionary = {}          # data/armee.json : les soldats et ce qu'ils portent
@@ -225,6 +226,7 @@ func charger() -> void:
 	bataille = _lire(RACINE + "bataille.json")
 	combat = _lire(RACINE + "combat.json")
 	campagne = _lire(RACINE + "campagne.json")
+	espionnage = _lire(RACINE + "espionnage.json")
 	caravanes = _lire(RACINE + "caravanes.json")
 	elevage = _lire(RACINE + "elevage.json")
 	clotures = _lire(RACINE + "clotures.json")

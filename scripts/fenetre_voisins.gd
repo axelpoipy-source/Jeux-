@@ -23,9 +23,15 @@ func remplir(boite: Control, arg) -> void:
 	boite.add_theme_constant_override("separation", 4)
 	if arg is Dictionary and arg.get("page", "") == "armee":
 		FenetreArmee.new(hud).montrer(boite, arg)
+	elif arg is Dictionary and arg.get("page", "") == "guet":
+		FenetreEspions.new(hud).veiller(boite)
 	elif arg is Dictionary and not diplo.voisin(str(arg.get("v", ""))).is_empty():
 		if arg.get("page", "") == "siege":
 			FenetreCampagne.new(hud).assieger(boite)
+		elif arg.get("page", "") == "espion":
+			FenetreEspions.new(hud).montrer(boite, str(arg["v"]))
+		elif arg.get("page", "") == "prisonnier":
+			FenetreEspions.new(hud).juger(boite, str(arg["v"]))
 		elif arg.get("page", "") == "paix":
 			FenetreCampagne.new(hud).negocier(boite, arg)
 		elif arg.has("page"):
@@ -287,6 +293,8 @@ func _nos_soldats(boite: Control) -> void:
 	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if diplo.soldats() > 0:                    # ce que portent les soldats (scripts/fenetre_armee.gd)
 		_bouton(l, str(Donnees.armee["textes"]["titre"]), 60, func(): _aller({"page": "armee"})).name = "Armee"
+	if diplo._maitrisee("armee") and not Etat.creatif:
+		_bouton(l, str(Espions.conf()["textes"]["guet"]), 56, func(): _aller({"page": "guet"})).name = "Guet"
 
 
 # ------------------------------------------------------------------ la liste
@@ -504,6 +512,10 @@ func _demande(boite: Control) -> void:
 
 func _geste(grille: Control, cle: String, a: Dictionary) -> void:
 	var pourquoi: String = diplo.refus(cle, a["id"])
+	var la_bas: bool = a["id"] == "espion" and diplo.voisin(cle).has("espion")      # il y est : on lui parle
+	if la_bas:
+		pourquoi = ""
+		a = a.merged({"nom": str(Espions.conf()["textes"]["le_mien"]), "aide": str(Espions.conf()["textes"]["le_mien_aide"])}, true)
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2((LARGEUR - 4.0) / 2.0, 38)
@@ -534,7 +546,9 @@ func _geste(grille: Control, cle: String, a: Dictionary) -> void:
 		l.modulate.a = 0.85
 		hud.expliquer(b, func(): return pourquoi)
 	b.pressed.connect(func():
-		if a.get("campagne", false):
+		if la_bas:
+			_aller({"v": cle, "page": "espion"})
+		elif a.get("campagne", false):
 			_aller({"v": cle, "campagne": a["id"]})
 		elif a.get("page", false) or a["id"] == "paix":
 			_aller({"v": cle, "page": a["id"]})

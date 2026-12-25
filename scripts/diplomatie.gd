@@ -95,6 +95,7 @@ func compter(dj: float) -> void:
 	for cle in cles:
 		_vivre(cle, dj)
 	_avancer_les_envois(dj * _jour_s())
+	guerre.espions.compter(dj)
 	if campagne().is_empty() or campagne().has("fait"):
 		guerre.theatre.endormir()
 	_suivre_la_demande()
@@ -407,6 +408,8 @@ func actions(v: Dictionary) -> Array:
 	return conf()["actions"].filter(func(a):
 		if a.get("guerre", false):
 			return v["guerre"]
+		if a["id"] == "espion":
+			return _maitrisee("armee") and not v["alliance"]
 		if a["id"] == "eclaireurs":
 			return _maitrisee("armee") and not guerre.connu(v)
 		if a["id"] in ["cadeau", "commerce", "alliance", "tribut", "caravane"] and v["guerre"]:
@@ -432,6 +435,8 @@ func refus(cle: String, id: String) -> String:
 			return str(t["campagne"])
 		if au_camp() < soldats_min(id):
 			return str(t["soldats"]) % soldats_min(id)
+	if id == "espion" and v.has("espion"):
+		return str(t["deja"])
 	if id == "caravane":
 		var non: String = caravanes.refus_marche(cle)
 		if non != "":
@@ -458,6 +463,11 @@ func duree_vers(v: Dictionary) -> float:
 func agir(cle: String, id: String, n := 0, o := {}) -> bool:
 	if id in ["oui", "non"]:
 		return _repondre(id == "oui")
+	if id == "guet" or id.begins_with("espion:"):       # un ordre à notre espion, au guet, ou sur un prisonnier
+		if Etat.invite:
+			Etat.pour_hote.emit("diplomatie", [cle, id, n], false)
+			return true
+		return guerre.espions.ordonner(cle, id.trim_prefix("espion:"), n)
 	if refus(cle, id) != "" or id == "paix" and guerre.refus_de_paix(voisin(cle), str(o.get("terme", ""))) != "":
 		return false
 	var a := action(id)
@@ -540,7 +550,7 @@ func _avancer_les_envois(dt: float) -> void:
 			elif x.has("n") and int(x["n"]) > 0:
 				if not _rapporter(x):
 					cite.prevenir(str(conf()["messages"]["rentres_vides"]))
-			elif not x.has("n"):
+			elif not x.has("n") and x["id"] != "espion":
 				Etat.signaler("envoye_revenu")
 			change.emit()
 
@@ -567,6 +577,9 @@ func _porter(x: Dictionary) -> void:
 				_dire("tribut_non", nom)
 		"eclaireurs":
 			guerre.observer(x, v)
+		"espion":
+			guerre.espions.installer(x["v"])
+			x["t"] = float(x["d"]) * 2.0          # il reste là-bas : personne ne rentre
 		"paix":
 			guerre.negocier(x, v)
 
@@ -898,6 +911,7 @@ func preparer_attaque(a: Dictionary) -> void:
 	var f := _front(cite.centre().direction_to(caravanes.arrivee(cle, cite.rayon(), par)))
 	a.merge({"v": cle, "n": maxi(int(c["force_min"]), roundi(n)), "milice": false, "allies": false, "issue": "",
 		"par": par, "pts": caravanes.voyage(cle, par, {"vient": true})["pts"], "x": f[0].x, "y": f[0].y, "dx": f[1].x, "dy": f[1].y, "l": f[2]})
+	guerre.espions.avertir(a)
 
 
 ## Où l'on se battra : au bord de la cité, du côté d'où ils viennent, avec un chemin au sec derrière eux.
