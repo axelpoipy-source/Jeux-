@@ -3,6 +3,7 @@ extends SceneTree
 ## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_diplomatie.gd -- dossier [tactile] [guerre] [armee] [ordres] [film]
 ## « armee » : la fenêtre d'équipement et les gardes équipés.
 ## « film » (avec « guerre » et --fixed-fps 30) : la bataille entière, une image par vue, à monter avec ffmpeg.
+## « campagne » : le départ, le siège, la paix, et la ligne ennemie qu'on ne connaît pas.
 ## « guerre » : seulement l'attaque (le reste sinon) ; les deux peuvent tourner en même temps.
 
 const PAS := 1.0 / 360.0
@@ -168,6 +169,11 @@ func _jouer() -> void:
 		etat.effacer_sauvegarde()
 		quit()
 		return
+	if "campagne" in OS.get_cmdline_user_args():
+		await _campagne(hud, cite, d, rival)
+		etat.effacer_sauvegarde()
+		quit()
+		return
 	if "armee" in OS.get_cmdline_user_args():
 		await _armee(hud, cite, d)
 		etat.effacer_sauvegarde()
@@ -251,6 +257,40 @@ func _armee(hud: Node, cite: Node, d: Node) -> void:
 	hud._phrase.visible = false
 	await images(4)
 	await prendre("a_gardes")
+
+
+func _campagne(hud: Node, cite: Node, d: Node, rival: String) -> void:
+	_stock(40)
+	d.armee.accorder()
+	d.armee.equiper(0, "tout", "mieux")
+	var v: Dictionary = d.voisin(rival)
+	v.merge({"guerriers_max": 16, "perdus": 0.0, "troupeau": "vache", "metal": "bronze"}, true)
+	print("route ", load("res://tests/aide_caravanes.gd").ouvrir_la_route(_partie, rival))
+	hud._ouvrir("voisins", {"v": rival, "campagne": "piller", "allies": true, "allure": "nuit", "dit": "De nuit. Plus lente, mais on peut les surprendre portes ouvertes"})
+	await images(24)
+	await prendre("9_depart")
+	hud._ouvrir("voisins", {"v": rival, "page": "paix", "terme": "reparations"})
+	await images(24)
+	await prendre("9_paix")
+	d.agir(rival, "piller", 20, {"allies": true, "jours": 2})
+	var x: Dictionary = d.campagne()
+	x["surpris"] = false
+	for i in 400:
+		v["mur"] = true
+		if not x.has("siege"):
+			d._avancer_les_envois(1.0)
+	d.diriger("siege", "", "siege")
+	x["siege"].merge({"faim": 0.55, "mur": 0.7, "sortie": -1.0}, true)
+	hud._ouvrir("voisins", {"v": rival, "page": "siege"})
+	await images(24)
+	await prendre("9_siege")
+	x.erase("siege")
+	v["mur"] = false
+	v.erase("vu")
+	d._avancer_les_envois(1.0)
+	hud._ouvrir("bataille", {"cle": "campagne"})
+	await images(40)
+	await prendre("9_inconnus")
 
 
 func _guerre(hud: Node, cite: Node, rival: String) -> void:

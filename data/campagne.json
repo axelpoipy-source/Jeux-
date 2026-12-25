@@ -41,7 +41,7 @@
       {"id": "reparations", "nom": "Qu'ils paient la guerre", "icone": "ui/voisins/tribut.png", "aide": "%d rations pour nous", "base": -0.25, "poids": 1.15, "exige_par_habitant": 0.9, "exigence": true},
       {"id": "soumission", "nom": "Leur soumission", "icone": "ui/voisins/soumettre.png", "aide": "Un tribut chaque jour", "base": -0.6, "poids": 1.5, "exigence": true}
     ],
-    "avis": [{"min": 0.0, "nom": "Ils refuseront", "couleur": "fruit_2"}, {"min": 0.25, "nom": "Peu probable", "couleur": "fruit_2"}, {"min": 0.45, "nom": "Peut-être", "couleur": "sable_3"}, {"min": 0.7, "nom": "Ils accepteraient", "couleur": "vegetation_5"}]
+    "avis": [{"min": 0.0, "nom": "Ils refuseront", "couleur": "peau_5"}, {"min": 0.25, "nom": "Peu probable", "couleur": "peau_5"}, {"min": 0.45, "nom": "Peut-être", "couleur": "sable_3"}, {"min": 0.7, "nom": "Ils accepteraient", "couleur": "vegetation_5"}]
   },
   "textes": {
     "guerriers_flou": "%d à %d", "inconnus": "On ne sait pas combien ils sont : envoie des éclaireurs", "connus": "Tes éclaireurs les ont vus : %d guerriers",

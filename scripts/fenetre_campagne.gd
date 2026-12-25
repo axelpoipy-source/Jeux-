@@ -166,14 +166,14 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 
 
 ## Un camp sur le décor : son blason et le nombre de ses guerriers.
-func _camp(image: Control, chemin: String, compte: String, x: float) -> void:
-	_image(image, chemin, 32.0).position = Vector2(x + 14.0, 20)
+func _camp(image: Control, chemin: String, compte: String, x: float, y := 20.0) -> void:
+	_image(image, chemin, 32.0).position = Vector2(x + 14.0, y)
 	var n := _mot(image, compte)
 	n.add_theme_font_size_override("font_size", 10)
 	n.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
 	n.add_theme_constant_override("outline_size", 4)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	n.position = Vector2(x, 54)
+	n.position = Vector2(x, y + 34.0)
 	n.custom_minimum_size.x = 60
 
 
@@ -184,9 +184,9 @@ func assieger(boite: Control) -> void:
 		_aller.call_deferred(null)
 		return
 	var cible: Dictionary = diplo.voisin(x["v"])
-	var image := _enseigne(boite, cible, str(t["titre_siege"]) % cible["nom"], 70.0)
-	_camp(image, "ui/voisins/blason_0.png", str(int(x["n"]) + int(x.get("allies", 0))), 4.0)
-	_camp(image, blason(cible), str(diplo.guerriers(cible)), LARGEUR - 6.0 - 64.0)
+	var image := _enseigne(boite, cible, str(t["titre_siege"]) % cible["nom"], 56.0)
+	_camp(image, "ui/voisins/blason_0.png", str(int(x["n"]) + int(x.get("allies", 0))), 4.0, 3.0)
+	_camp(image, blason(cible), str(diplo.guerriers(cible)), LARGEUR - 6.0 - 64.0, 3.0)
 	var jauges := _rangee(boite)
 	var niveaux := {}
 	for cote in [[["sac", "ui/campagne/sac.png"], ["moral", "ui/bataille/moral.png"]], [["faim", "ui/campagne/faim.png"], ["rempart", "ui/bataille/t_mur.png"]]]:
@@ -246,7 +246,7 @@ func _ordre(grille: Control, o: Dictionary, la: bool, non: String) -> void:
 	var b := Button.new()
 	b.name = "Ordre_" + str(o["id"])
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2((LARGEUR - 4.0) / 2.0, 38)
+	b.custom_minimum_size = Vector2((LARGEUR - 4.0) / 2.0, 34)
 	if la:
 		b.add_theme_stylebox_override("normal", hud._theme.get_stylebox("pressed", "Button"))
 	grille.add_child(b)

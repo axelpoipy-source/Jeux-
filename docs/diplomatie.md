@@ -33,6 +33,13 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   avec l'expérience. Une bataille se perd au moral avant de se perdre en morts. Sans aucun ordre, elle se joue seule.
 - **Campagnes** : piller (on rapporte des vivres et leur spécialité) ou soumettre (plus difficile ; ils paient chaque
   jour, et peuvent se révolter). La fenêtre dit les forces et les chances avant de partir. Les autres voisins jugent.
+- **Mener une campagne** (Axel, 25/12 : « un système bien plus complexe et stratégique ») : avant de partir, des éclaireurs
+  disent combien ils sont ; sans eux, le nombre reste flou, leur ligne se cache et l'armée peut tomber dans une
+  embuscade. On choisit sa marche (de jour, de nuit pour surprendre, forcée pour aller vite), ses jours de vivres et ses
+  alliés. Devant un rempart, l'armée attend un ordre : assaut, siège (la faim et la sape les usent, ils peuvent tenter une
+  sortie ou se rendre), sommation, ou lever le camp. Sans ordre, elle donne l'assaut au bout d'une minute.
+- **Négocier la paix** : trêve, paix simple, paix contre des vivres, réparations ou soumission. Plus on demande, moins ils
+  acceptent ; leurs pertes, notre force et la faim les font céder. Las de la guerre, ils peuvent la demander eux-mêmes.
 - **Être attaqué** : c'est un danger de la cité comme les autres (`data/perils.json` « attaque »), jamais en même temps
   qu'un autre, annoncé 75 secondes avant. Gestes : lever le peuple, appeler les alliés, payer. Une palissade renforce.
 
@@ -61,6 +68,7 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 - `data/armee.json`, `scripts/armee.gd`, `scripts/fenetre_armee.gd` : l'équipement ; dessins `outils/assets_armes.py`.
 - `scripts/troupe.gd` : les soldats qu'on voit ; `scripts/melee.gd` : la bataille devant la cité, réglée par « melee » de `data/diplomatie.json` : deux lignes de profil, une couleur et un étendard par camp, chacun garde sa place et celui de derrière prend celle de qui tombe, un terrain dégagé (le décor qui cacherait s'efface) ; `scripts/fenetre_voisins.gd` : les fenêtres.
 - `data/bataille.json`, `scripts/bataille.gd` (les règles, sans dessin, sur un simple dictionnaire), `scripts/fenetre_bataille.gd`, dessins `outils/assets_bataille.py` : la bataille qu'on dirige ; `troupe.gd` la montre aux mêmes places, `diplomatie.gd` la lance (`batailles`, `diriger`).
+- `data/campagne.json`, `scripts/campagne.gd` (`diplomatie.guerre`), `scripts/fenetre_campagne.gd`, dessins `outils/assets_campagne.py` : éclaireurs, marches, vivres, siège, paix.
 - `outils/assets_guerre.py` : caserne et boucliers portés.
 - `outils/assets_voisins.py` (atelier `outils/icones_fines.py`) : tout l'intérieur des fenêtres des voisins et des caravanes, blasons, visages, icônes, socles, jauge. Le décor peint en tête de page vient de la cinématique (`data/diplomatie.json` « tableaux »).
-- Vérifier : `tests/test_diplomatie.gd`, `tests/test_bataille.gd`, `tests/capture_diplomatie.gd`.
+- Vérifier : `tests/test_diplomatie.gd`, `tests/test_bataille.gd`, `tests/test_campagne.gd`, `tests/capture_diplomatie.gd`.
