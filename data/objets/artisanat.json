@@ -539,6 +539,7 @@
       "id": "litiere_herbes",
       "nom": "litière d'herbes",
       "plan": "jeu",
+      "confort": 1,
       "meuble": {"plat": true},
       "sprite": {
         "feuille": "sprites/pl/litiere_herbes_pl_1.png",
@@ -572,6 +573,7 @@
       "id": "lit_feuilles",
       "nom": "lit de feuilles",
       "plan": "jeu",
+      "confort": 1,
       "meuble": {"plat": true},
       "sprite": {
         "feuille": "sprites/sommeil/lit_feuilles_1.png",
@@ -604,6 +606,7 @@
       "id": "flute_os",
       "nom": "flûte en os",
       "plan": "jeu",
+      "confort": 1,
       "meuble": {"profondeur": 6},
       "sprite": {
         "feuille": "sprites/flute_os.png",
@@ -631,6 +634,7 @@
       "id": "statuette",
       "nom": "statuette",
       "plan": "jeu",
+      "confort": 1,
       "meuble": {"profondeur": 6},
       "sprite": {
         "feuille": "sprites/statuette.png",

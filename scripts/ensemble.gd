@@ -877,7 +877,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 		"poser_chantier":
 			var r: Dictionary = camp.recette(a[0])
 			if not r.is_empty() and Etat.savoir_atteint(r) and a[1].is_finite() \
-					and (r.has("remplace") or camp.place_valide(r, a[1])["ok"]):
+					and (camp.sur_place(r) or camp.place_valide(r, a[1])["ok"]):
 				camp.poser_chantier(r, a[1])
 		"poser_enceinte":
 			camp.poser_enceinte(a[0], a[1])

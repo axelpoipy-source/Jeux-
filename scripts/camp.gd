@@ -90,8 +90,9 @@ func _maj_effets() -> void:
 	if f == null:
 		Etat.camp_effets = {}
 		return
-	var e := {"places": 0, "protection": {}, "conserve": [], "bonus_etat_jour": 0, "eau_potable": false,
+	var e := {"places": 0, "protection": {}, "conserve": [], "bonus_etat_jour": 0, "confort": 0, "eau_potable": false,
 		"centre": f.position, "vitesse_pres_du_camp": 1.0}
+	var fierte := {}      # deux menhirs ne valent pas mieux qu'un : chaque sorte compte une fois
 	for o in batiments():
 		var c: Dictionary = o.def["camp"]
 		if partie.monde.canaux.assoiffe(o):      # pas d'eau, pas de bain ni de fontaine (scripts/canaux.gd)
@@ -103,11 +104,18 @@ func _maj_effets() -> void:
 			prot = cy["protection"]
 		for t in prot:
 			e["protection"][t] = maxi(int(e["protection"].get(t, 0)), int(prot[t]))
-		e["bonus_etat_jour"] += int(c.get("bonus_etat_jour", 0))
+		fierte[o.def["id"]] = int(c.get("bonus_etat_jour", 0))
 		if c.get("eau_potable", false):
 			e["eau_potable"] = true
 		# voies pavées : on marche plus vite autour du camp
 		e["vitesse_pres_du_camp"] = maxf(float(e["vitesse_pres_du_camp"]), float(c.get("vitesse_pres_du_camp", 1.0)))
+	for id in fierte:
+		e["bonus_etat_jour"] += fierte[id]
+	e["confort"] = partie.interieurs.confort()
+	# le trou d'eau qu'on creuse en puits donne encore à boire pendant les travaux
+	for o in chantiers():
+		if Donnees.objets.get(str(o.chantier.get("ancien", "")), {}).get("camp", {}).get("eau_potable", false):
+			e["eau_potable"] = true
 	# la réserve est commune : le meilleur endroit où l'on range vaut pour elle, jarre de la maison comprise
 	for o in depots():
 		var garde: Dictionary = o.def["camp"].get("conserve", {})
@@ -374,20 +382,27 @@ func recettes() -> Array:
 	var res := []
 	for r in Donnees.recettes:
 		if r.get("camp", false) and Etat.savoir_atteint(r):
-			if r.get("hors_menu", false) or r.has("remplace") and a_remplacer(r) == null:
+			if Etat.recette_cachee(r) or r.has("remplace") and a_remplacer(r) == null:
 				continue
 			res.append(r)
 	return res
 
 
-## Le bâtiment du camp qu'une recette « remplace » améliorerait (le plus proche du feu).
+## Cette recette se monte-t-elle à la place d'un autre bâtiment ? Toujours si elle le « remplace » ; si elle
+## l'« ameliore » (le trou d'eau devient puits, le séchoir fumoir ; Axel, 24/12), seulement quand il y en a un.
+func sur_place(r: Dictionary) -> bool:
+	return r.has("remplace") or r.has("ameliore") and a_remplacer(r) != null
+
+
+## Le bâtiment du camp qu'une recette « remplace » ou « ameliore » (le plus proche du feu).
 func a_remplacer(r: Dictionary) -> Node:
 	var f := feu()
 	if f == null:
 		return null
 	var meilleur: Node = null
+	var id := str(r.get("remplace", r.get("ameliore", "")))
 	for o in batiments():
-		if o.def["id"] == r["remplace"] and not o.en_feu() and (meilleur == null or o.position.distance_to(f.position) < meilleur.position.distance_to(f.position)):
+		if o.def["id"] == id and not o.en_feu() and (meilleur == null or o.position.distance_to(f.position) < meilleur.position.distance_to(f.position)):
 			meilleur = o
 	return meilleur
 
@@ -683,7 +698,7 @@ func poser_chantier(r: Dictionary, p: Vector2) -> Node:
 	var carte: Node = partie.monde
 	var ancien_id := ""
 	var piece := -1
-	if r.has("remplace"):
+	if sur_place(r):
 		var ancien := a_remplacer(r)
 		if ancien == null:
 			return null

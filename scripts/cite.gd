@@ -138,18 +138,44 @@ func compter(dj: float) -> void:
 	var m := metiers()
 	var pop := float(c["population"])
 	var recolte := rations_par_jour(m)
-	c["vivres"] = clampf(float(c["vivres"]) + (recolte - pop * regne.effet("rations") * perils.effet("rations")) * dj, 0.0, maxf(pop, 1.0) * float(conf()["rations"]["jours_max"]))
+	c["vivres"] = clampf(float(c["vivres"]) + (recolte - pop * regne.effet("rations") * perils.effet("rations")) * dj, 0.0, vivres_max())
 	_produire(m, dj)
 	if Etat.creatif:                      # rien ne manque jamais : les chantiers n'attendent que les bras
-		c["vivres"] = maxf(pop, 1.0) * float(conf()["rations"]["jours_max"])
+		c["vivres"] = vivres_max()
 		for id in c["stock"]:
 			c["stock"][id] = maxf(float(c["stock"][id]), float(stock_max()))
-	_batir(float(m.get("batisseur", 0)) * float(metier("batisseur")["gestes"]) * regne.effet("chantier") * perils.effet("chantier") * dj)
+	_batir(float(m.get("batisseur", 0)) * float(metier("batisseur")["gestes"]) * regne.effet("chantier") * perils.effet("chantier") * apport("chantier") * dj)
 	_etudier(m, dj)
 	_grandir(recolte, dj)
 	regne.compter(dj)
 	diplomatie.compter(dj)
 	marine.compter(dj)
+
+
+## Ce que les bâtiments du joueur, les objets de la tribu et les biens des ateliers apportent à la cité
+## (Axel, 24/12 : l'agora attire, l'horloge fait travailler, le moulin nourrit…) : le produit des
+## « cite_effets » de chaque sorte de bâtiment et d'objet, comptée une fois, et des « biens » en stock.
+func apport(cle: String) -> float:
+	if not _memo.has("apport:" + cle):
+		var f := 1.0
+		var vus := {}
+		for o in partie.camp.batiments():
+			if not vus.has(o.def["id"]) and not carte.canaux.assoiffe(o):
+				vus[o.def["id"]] = true
+				f *= float(o.def["camp"].get("cite_effets", {}).get(cle, 1.0))
+		var a_nous: Dictionary = Etat.tout_le_stock()
+		for id in a_nous:
+			f *= float(Donnees.ressources.get(id, {}).get("cite_effets", {}).get(cle, 1.0))
+		for id in conf()["biens"]["liste"]:
+			if stock(id) >= 1:
+				f *= float(conf()["biens"]["liste"][id]["effets"].get(cle, 1.0))
+		_memo["apport:" + cle] = f
+	return _memo["apport:" + cle]
+
+
+## Les vivres que la cité peut garder, en rations : davantage avec un grenier.
+func vivres_max() -> float:
+	return maxf(float(population()), 1.0) * float(conf()["rations"]["jours_max"]) * apport("greniers")
 
 
 func rations_par_jour(m: Dictionary) -> float:
@@ -160,7 +186,7 @@ func rations_par_jour(m: Dictionary) -> float:
 
 func rations_par_paysan() -> float:
 	var d := metier("paysan")
-	return float(d["rations"]) * _bonus(d.get("rations_selon_savoirs", {})) * regne.effet("recolte") \
+	return float(d["rations"]) * _bonus(d.get("rations_selon_savoirs", {})) * regne.effet("recolte") * apport("recolte") \
 		* (1.0 + part_arrosee() * float(d.get("arrose", 0.0)))
 
 
@@ -199,7 +225,7 @@ func _produire(m: Dictionary, dj: float) -> void:
 		var n := int(m.get(d["id"], 0))
 		if d.get("par_atelier", false):
 			n = mini(n, postes(d["id"]))
-		var part: float = n * dj * regne.effet("matieres")
+		var part: float = n * dj * regne.effet("matieres") * apport("matieres") * apport(str(d["id"]))
 		var utile := false            # une matière au moins a encore de la place
 		for id in d["produit"]:
 			utile = utile or float(s.get(id, 0.0)) < plafond
@@ -211,6 +237,76 @@ func _produire(m: Dictionary, dj: float) -> void:
 			s[id] = float(s[id]) - part * float(d["consomme"][id])
 		for id in d["produit"]:
 			s[id] = maxf(float(s.get(id, 0.0)), minf(plafond, float(s.get(id, 0.0)) + part * float(d["produit"][id])))
+	_fabriquer(int(m.get("artisan", 0)), dj, plafond)
+	# les habitants usent les biens des ateliers
+	for id in conf()["biens"]["liste"]:
+		if s.has(id):
+			s[id] = maxf(0.0, float(s[id]) - population() * float(conf()["biens"]["liste"][id]["par_habitant_jour"]) * dj)
+
+
+## Les postes d'artisan de chaque sorte d'atelier fini : [{"fabrique", "postes"}].
+func fabriques() -> Array:
+	if not _memo.has("fabriques"):
+		var par := {}
+		for l in lots():
+			if bati(l):
+				par[l["t"] + "|" + l["r"]] = int(par.get(l["t"] + "|" + l["r"], 0)) + 1
+		var res := []
+		for cle in par:
+			var b := _batiment(cle.get_slice("|", 0), cle.get_slice("|", 1))
+			if b.has("fabrique"):
+				res.append({"fabrique": b["fabrique"], "postes": int(b["postes"]["artisan"]) * par[cle]})
+		_memo["fabriques"] = res
+	return _memo["fabriques"]
+
+
+## Chaque atelier fait ce qu'il montre (Axel, 24/12) : le potier briques et pots, le tisserand l'étoffe, le
+## tailleur les outils, le tanneur le cuir. Les artisans se partagent entre eux selon leurs postes. Ce qui sert
+## à la tribu (« a_la_reserve ») va dans sa réserve, jusqu'à « assez » ; le reste aux matières de la cité.
+func _fabriquer(n: int, dj: float, plafond: float) -> void:
+	var c: Dictionary = Etat.cite
+	var s: Dictionary = c["stock"]
+	var en_tout := postes("artisan")
+	if n <= 0 or en_tout <= 0:
+		return
+	for f in fabriques():
+		var d: Dictionary = f["fabrique"]
+		var part: float = minf(1.0, float(n) / en_tout) * int(f["postes"]) * dj * regne.effet("matieres") * apport("matieres")
+		var pour_nous: bool = d.get("a_la_reserve", false)
+		if not d["produit"].keys().any(func(id): return Etat.tout_le_stock().get(id, 0) < int(d["assez"]) if pour_nous else float(s.get(id, 0.0)) < plafond):
+			continue
+		for id in d.get("consomme", {}):
+			part = minf(part, float(c["vivres"] if id == "vivres" else s.get(id, 0.0)) / float(d["consomme"][id]))
+		for id in d.get("consomme", {}):
+			if id == "vivres":
+				c["vivres"] = float(c["vivres"]) - part * float(d["consomme"][id])
+			else:
+				s[id] = float(s[id]) - part * float(d["consomme"][id])
+		for id in d["produit"]:
+			var fait: float = part * float(d["produit"][id])
+			if not pour_nous:
+				s[id] = maxf(float(s.get(id, 0.0)), minf(plafond, float(s.get(id, 0.0)) + fait))
+				continue
+			var du: Dictionary = c.get_or_add("a_porter", {})
+			du[id] = float(du.get(id, 0.0)) + fait
+			if float(du[id]) >= 1.0:
+				diplomatie._a_la_reserve({id: int(du[id])})
+				du[id] = fposmod(float(du[id]), 1.0)
+
+
+## Les matières que montre la barre de la cité : ce que ses métiers rapportent et ce que ses ateliers font.
+func matieres_suivies() -> Array:
+	var res := []
+	for d in metiers_connus():
+		res.append_array(d.get("produit", {}).keys())
+	for f in fabriques():
+		if not f["fabrique"].get("a_la_reserve", false):
+			res.append_array(f["fabrique"]["produit"].keys())
+	var uniques := []
+	for id in res:
+		if not id in uniques:
+			uniques.append(id)
+	return uniques
 
 
 func _etudier(m: Dictionary, dj: float) -> void:
@@ -238,7 +334,7 @@ func _grandir(recolte: float, dj: float) -> void:
 		c["famine_dite"] = false
 	if frein() != "":
 		return
-	var gain: float = (pop * float(g["croissance_jour"]) + float(g["arrivees_jour"])) * dj * regne.effet("arrivees") * perils.effet("arrivees") \
+	var gain: float = (pop * float(g["croissance_jour"]) + float(g["arrivees_jour"])) * dj * regne.effet("arrivees") * perils.effet("arrivees") * apport("arrivees") \
 		* (float(Donnees.clotures["defense"]["arrivees_cite"]) if carte.enceinte.fermee else 1.0) * clampf(Etat.etat_tribu / 100.0, 0.4, 1.0)
 	c["population"] = minf(float(plafond()), pop + gain)
 
@@ -476,11 +572,40 @@ func _mieux(l: Dictionary) -> String:
 	if connus.is_empty():
 		return ""
 	if q.get("melange", false):
-		return str(l["r"]) if bati(l) else str(connus[int(l["k"]) % connus.size()]["recette"])
+		return str(l["r"]) if bati(l) else str(l["v"]) if en_chantier(l) else _atelier_qui_manque(q, l, connus.map(func(b): return str(b["recette"])))
 	# une maison de briques attend des artisans : sans eux, on bâtit encore en torchis
 	for b in connus:
 		if b["recette"] == l["r"] or _matieres(l["t"], b["recette"]).all(_fournie):
 			return str(b["recette"])
+	return ""
+
+
+## L'atelier que deviendra cette parcelle : le premier du « tour » de ce quartier qu'on n'a pas encore, les
+## parcelles libres se servant dans l'ordre. Ainsi une vieille cité sans tanneur en bâtit un d'abord.
+func _atelier_qui_manque(q: Dictionary, parcelle: Dictionary, connus: Array) -> String:
+	var tour: Array = q["tour"].filter(func(r): return r in connus)
+	if tour.is_empty():
+		return str(connus[0])
+	var la := {}
+	var avant := 0
+	for l in lots():
+		if l["t"] != q["id"]:
+			continue
+		if bati(l) or en_chantier(l):
+			var r := str(l["r"] if bati(l) else l["v"])
+			la[r] = int(la.get(r, 0)) + 1
+		elif int(l["k"]) < int(parcelle["k"]):
+			avant += 1
+	var i := 0
+	while true:
+		var r := str(tour[i % tour.size()])
+		if int(la.get(r, 0)) > 0:
+			la[r] -= 1
+		elif avant > 0:
+			avant -= 1
+		else:
+			return r
+		i += 1
 	return ""
 
 
@@ -493,7 +618,8 @@ func _fournie(id: String) -> bool:
 
 func _se_procure(id: String) -> bool:
 	return stock(id) >= 12 or metiers_connus().any(func(d): return d.get("produit", {}).has(id) \
-		and (not d.get("par_atelier", false) or postes(d["id"]) > 0))
+		and (not d.get("par_atelier", false) or postes(d["id"]) > 0)) \
+		or fabriques().any(func(f): return f["fabrique"]["produit"].has(id))
 
 
 ## Matières du bâtiment, une par une, dans l'ordre où on les pose.

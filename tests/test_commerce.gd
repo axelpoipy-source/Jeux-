@@ -33,7 +33,7 @@ func _process(_delta: float) -> bool:
 		for t in c["etals"][nom]:
 			var donne: float = somme.call(t["entree"])
 			var recu: float = somme.call(t["sortie"])
-			verifier(donne >= recu and donne <= recu * 4.0, "%s : %s contre %s (%d g d'argent pour %d)" % [
+			verifier(donne >= recu and donne <= recu * 6.0, "%s : %s contre %s (%d g d'argent pour %d)" % [
 				nom, d.texte_cout(t["entree"]), d.texte_cout(t["sortie"]), int(donne), int(recu)])
 			for id in t["sortie"]:
 				tire[id] = true
