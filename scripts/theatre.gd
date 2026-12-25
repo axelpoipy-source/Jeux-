@@ -90,14 +90,21 @@ func _arrivee(x: Dictionary, c: Vector2) -> Array:
 		vers = c.direction_to(pts[i])
 	var mieux := [c + vers * 340.0, vers, 130.0]
 	var note := -INF
+	var champs: Array = diplo.cite.carte.vivant.batiments(str(x["v"])).filter(func(o): return str(o.def["id"]) in conf()["champs"])
 	for i in 24:
 		var d := vers.rotated((1 if i % 2 == 0 else -1) * ceilf(i / 2.0) * TAU / 24.0)
 		var r: float = diplo.cite.carte.vivant.etendue(str(x["v"]), d)
 		var loin := r + float(conf()["ecart_u"])
 		var m := c + d * loin
+		while loin < r + 400.0 and champs.any(func(o): return o.position.distance_to(m) < float(conf()["champ_u"])):
+			loin += 30.0                             # pas les pieds dans leur blé : on arrive derrière
+			m = c + d * loin
 		var n: float = -absf(vers.angle_to(d)) / PI - 3.0 * diplo._encombre(m)
 		for k in 6:                                  # de là, on marche à sec jusqu'à eux
 			n -= 0.4 if diplo.cite.carte.eau_a(c + d * (r + (loin - r) * k / 5.0)) != 0 else 0.0
+		for k in 15:                                 # et l'armée se range à pied sec
+			var p := m + d * (30.0 * (k / 5) + 10.0) + d.orthogonal() * 35.0 * (k % 5 - 2)
+			n -= 0.25 if diplo.cite.carte.eau_a(p) != 0 else 0.0
 		if n > note:
 			note = n
 			mieux = [m.round(), d, r]

@@ -432,15 +432,16 @@ func _espions(hud: Node, d: Node, rival: String) -> void:
 	_partie.monde.vivant.maitrises["palissade"] = 0.0
 	d._rafraichir(rival)
 	v["guerre"] = true
-	hud._ouvrir("voisins", {"v": rival})
-	await images(24)
-	await prendre("10_voisin")
-	e.installer(rival)
-	d.agir(rival, "espion:grenier")
-	hud._ouvrir("voisins", {"v": rival, "page": "espion"})
-	await images(24)
-	await prendre("10_espion")
-	hud.fermer_panneau()
+	if not "film" in OS.get_cmdline_user_args():
+		hud._ouvrir("voisins", {"v": rival})
+		await images(24)
+		await prendre("10_voisin")
+		e.installer(rival)
+		d.agir(rival, "espion:grenier")
+		hud._ouvrir("voisins", {"v": rival, "page": "espion"})
+		await images(24)
+		await prendre("10_espion")
+		hud.fermer_panneau()
 	v["relation"] = -60.0
 	for autre in d.voisins():
 		if autre != rival:
@@ -453,6 +454,21 @@ func _espions(hud: Node, d: Node, rival: String) -> void:
 	hud._couper_alerte()
 	hud._alertes.clear()
 	e.aller_voir()
+	if "film" in OS.get_cmdline_user_args():
+		var perils: Node = d.cite.perils
+		await _vivre(perils, 130, true)
+		var ou: Vector2 = _partie.monde.get_canvas_transform() * (e.figure.position + Vector2(0, -16))
+		await _mener_la_main(perils, ou, true)
+		ou = _partie.monde.get_canvas_transform() * (e.figure.position + Vector2(0, -16))
+		_pointer(ou, true)
+		_bouton(hud, ou, true, false)
+		_bouton(hud, ou, false, false)
+		await _vivre(perils, 60, true)
+		_pointer(ou, false)
+		hud._ouvrir("voisins", {"v": rival, "page": "prisonnier"})
+		await _vivre(perils, 90, true)
+		print("prisonnier ", e.prisonnier())
+		return
 	await images(60)
 	await prendre("10_inconnu")
 	d.agir("", "guet", 3)
@@ -471,6 +487,7 @@ func _espions(hud: Node, d: Node, rival: String) -> void:
 
 
 var _loin := false
+var _allure := 1                       # le temps accéléré d'un film
 
 
 ## Chez l'ennemi (« guerre loin ») : on campe, on brûle un champ, on enfonce le rempart.
@@ -481,7 +498,7 @@ func _au_loin(hud: Node, perils: Node, d: Node, rival: String) -> void:
 	v.merge({"temperament": "marchand", "vu": d.jour()}, true)
 	_loin = true
 	_partie.monde.vivant.maitrises["palissade"] = 0.0
-	print("départ ", d.agir(rival, "escarmouche" if petite else "piller", 8 if petite else 24, {"jours": 2}), " ", d.refus(rival, "piller"))
+	print("départ ", d.agir(rival, "escarmouche" if petite else "piller", 8 if petite else 24, {"jours": 2, "allies": film and not petite}), " ", d.refus(rival, "piller"))
 	var x: Dictionary = d.campagne()
 	x["surpris"] = petite
 	x["piege"] = false
@@ -504,6 +521,9 @@ func _au_loin(hud: Node, perils: Node, d: Node, rival: String) -> void:
 	hud._phrase.visible = false
 	var s: Dictionary = x["scene"]
 	var c: RefCounted = champ.combat
+	if film:
+		await _film_loin(hud, perils, d, x, petite)
+		return
 	print("scène ", s["x"], " ", s["y"], " village ", s["vx"], " ", s["vy"], " r ", s["r"], " eux ", s["n"], " champs ", d.guerre.theatre.a_bruler().filter(func(q): return q["champ"]).map(func(q): return q["p"]))
 	await prendre("9_arrivee")
 	var cam := hud.commandement as Control
@@ -549,6 +569,57 @@ func _au_loin(hud: Node, perils: Node, d: Node, rival: String) -> void:
 		if s["issue"] != "":
 			break
 	await prendre("9_fin")
+	print("issue ", s["issue"], " ", c.b["tombes"], " ", s["texte"])
+
+
+## Le même, filmé : quelques plans, le temps accéléré pendant qu'on monte le camp.
+func _film_loin(hud: Node, perils: Node, d: Node, x: Dictionary, petite: bool) -> void:
+	var champ: Node = d.troupe.bataille
+	var c: RefCounted = champ.combat
+	var s: Dictionary = x["scene"]
+	var cam := hud.commandement as Control
+	var ici := Vector2(s["x"], s["y"])
+	var vers := Vector2(s["dx"], s["dy"])
+	champ.choisis.clear()
+	await _vivre(perils, 45, true)
+	if petite:
+		var champs: Array = d.guerre.theatre.a_bruler().filter(func(q): return q["champ"] and not c.sol.dedans(q["p"]))
+		champs.sort_custom(func(p, q): return p["p"].distance_to(ici) < q["p"].distance_to(ici))
+		for h in c.camp(0):
+			champ.choisis[int(h["i"])] = true
+		_vers = ici.lerp(champs[0]["p"], 0.75)
+		await _vivre(perils, 110, true)
+		await _envoyer(hud, perils, champs[0]["p"], true)
+		_vers = champs[0]["p"]
+		for i in 40:
+			if int(c.b["brules"][0]) > 0:
+				break
+			await _vivre(perils, 20, true)
+		await _vivre(perils, 150, true)
+		cam._geste("repli")
+		await _vivre(perils, 150, true)
+		return
+	cam._geste_loin("camp")
+	await _vivre(perils, 20, true)
+	await _envoyer(hud, perils, ici - vers * 10.0, true)
+	_allure = 3
+	await _vivre(perils, 230, true)
+	_allure = 1
+	await _vivre(perils, 60, true)
+	for h in c.camp(0):
+		champ.choisis[int(h["i"])] = true
+	cam._remplir(champ)
+	await _vivre(perils, 30, true)
+	cam._geste("charger")
+	for i in 60:
+		var nous: Array = c.camp(0).filter(func(h): return not h["fuit"])
+		_vers = _lieu(nous) + ici.direction_to(Vector2(s["vx"], s["vy"])) * 30.0
+		_allure = 2 if i < 12 or i > 24 else 1
+		await _vivre(perils, 15, true)
+		if s["issue"] != "":
+			break
+	_allure = 1
+	await _vivre(perils, 60, true)
 	print("issue ", s["issue"], " ", c.b["tombes"], " ", s["texte"])
 
 
@@ -616,7 +687,8 @@ func _vivre(perils: Node, n: int, film: bool) -> void:
 		if not perils.actif().is_empty():
 			perils.compter(PAS / 30.0)
 		elif _loin:
-			perils.cite.diplomatie.compter(PAS / 30.0)
+			for k in _allure:
+				perils.cite.diplomatie.compter(PAS / 30.0)
 		if _vers != Vector2.INF:
 			_partie.deplacer_regard((_vers - _partie.monde.regard) * 0.02, true)
 		if not film:

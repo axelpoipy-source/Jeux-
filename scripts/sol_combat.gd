@@ -97,6 +97,19 @@ func pres(p: Vector2, camp: int) -> Vector2:
 	return p
 
 
+## Près de p, de quoi dresser un campement les pieds au sec (r : la moitié de ce qu'il occupe). Vector2.INF : nulle part.
+func au_sec(p: Vector2, r: Vector2) -> Vector2:
+	for k in 90:
+		var q := p + Vector2.from_angle(k * 2.4) * 11.0 * sqrt(float(k))      # en spirale, du plus près au plus loin
+		var sec := passe(q, 0)
+		for y in 3:
+			for x in 5:
+				sec = sec and carte.eau_a(q + r * Vector2(x / 2.0 - 1.0, y - 1.0)) == 0
+		if sec:
+			return q
+	return Vector2.INF
+
+
 ## Le chemin de a à b, adouci. S'il n'y en a pas, il mène au plus près.
 func chemin(a: Vector2, b: Vector2, camp: int) -> PackedVector2Array:
 	var brut := _g[camp].get_point_path(case_de(pres(a, camp)), case_de(pres(b, camp)), true)

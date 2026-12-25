@@ -322,15 +322,19 @@ func _choisir(h: Dictionary, w: Dictionary, ici: Vector2) -> void:
 	var mieux := 0
 	var note := INF
 	var garde := int(w["cible"])
+	var murs: bool = chez() == 1 and sol.ferme
+	var ici_dedans: bool = murs and sol.dedans(ici)
 	for e in _autour(ici, loin):
 		if int(e["c"]) == int(h["c"]) or e["fuit"] and mieux != 0:
 			continue
 		var n := ici.distance_to(lieu(e))
 		if n > loin:
 			continue
-		n = n + 24.0 * (int(_vises.get(int(e["i"]), 0)) - (1 if int(e["i"]) == garde else 0)) - 26.0 * (float(contre.get(e["ty"], 1.0)) - 1.0) + (90.0 if e["fuit"] else 0.0) - (14.0 if int(e["i"]) == garde else 0.0)
+		n = n + 24.0 * (int(_vises.get(int(e["i"]), 0)) - (1 if int(e["i"]) == garde else 0)) - 26.0 * (float(contre.get(e["ty"], 1.0)) - 1.0) + (240.0 if e["fuit"] and murs else 90.0 if e["fuit"] else 0.0) - (14.0 if int(e["i"]) == garde else 0.0)
 		if h["g"] == "aile" and e["ty"] == "arc":
 			n -= 90.0
+		if murs and sol.dedans(lieu(e)) != ici_dedans:       # celui qu'un rempart protège attendra : d'abord ceux du dehors
+			n += float(conf()["loin"]["du_dehors_u"])
 		if n < note:
 			note = n
 			mieux = int(e["i"])
@@ -785,6 +789,9 @@ func _allumer() -> void:
 ## Dresser le campement en p : les plus proches s'y mettent.
 func poser_le_camp(p: Vector2, ids := []) -> bool:
 	if b["issue"] != "" or chez() == 0:
+		return false
+	p = sol.au_sec(p, Vector2(conf()["campement"]["place_u"][0], conf()["campement"]["place_u"][1]))
+	if p == Vector2.INF:
 		return false
 	b["camp"] = {"x": p.x, "y": p.y, "u": 0.0, "feu": 0.0}
 	var gens: Array = camp(0).filter(func(h): return ids.is_empty() or int(h["i"]) in ids)

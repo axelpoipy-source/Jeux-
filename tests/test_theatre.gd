@@ -185,8 +185,11 @@ func _siege(d: Node, cle: String) -> void:
 	x["siege"]["faim"] = 1.0
 	x["siege"]["pense"] = 0.0
 	x["siege"]["t"] = 1.0
-	await vivre(d, 3.0)
-	verifier(x["scene"]["issue"] == "rendu" and x.has("pris"), "affamés, ils se rendent")
+	c.ordonner(c.camp(0).map(func(y): return y["i"]), "repli", Vector2(c.b["camp"]["x"], c.b["camp"]["y"]))
+	for i in 30:                                     # jamais au milieu d'une mêlée : on attend qu'elle retombe
+		if x["scene"]["issue"] == "":
+			await vivre(d, 3.0)
+	verifier(x["scene"]["issue"] == "rendu" and x.has("pris"), "affamés, ils se rendent (%s)" % x["scene"]["issue"])
 	await vivre(d, 10.0)
 	verifier(x.has("fait") and not hud.commandement.actif and _partie.monde.regard.distance_to(_partie.monde.cite.centre()) < 900.0, "tout est dit : la vue revient à la cité")
 	verifier(is_nan(_partie.monde.theatre.x), "le village retourne à sa vie")
