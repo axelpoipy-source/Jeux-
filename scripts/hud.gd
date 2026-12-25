@@ -339,6 +339,9 @@ func _ready() -> void:
 	vue_cite = preload("res://scripts/vue_cite.gd").new()
 	_racine.add_child(vue_cite)
 	vue_cite.configurer(self)
+	commandement = preload("res://scripts/commandement.gd").new()
+	_racine.add_child(commandement)
+	commandement.configurer(self)
 	var alerte_peril := preload("res://scripts/alerte_peril.gd").new()
 	_racine.add_child(alerte_peril)
 	alerte_peril.configurer(self)
@@ -1827,6 +1830,7 @@ func marquer_cible(o: Node) -> void:
 
 var _proche: Node = null
 var vue_cite: Control = null          # la cité vue d'en haut (scripts/vue_cite.gd)
+var commandement: Control = null      # les troupes qu'on dirige sur la carte (scripts/commandement.gd)
 
 
 ## La caméra s'élève au-dessus de la cité ou revient au personnage : ce qui sert à le diriger se range.
@@ -1955,7 +1959,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if outils.entree(event):
 		get_viewport().set_input_as_handled()
 		return
-	if _vue_haute() and vue_cite.entree(event):
+	if _vue_haute() and (commandement.entree(event) or vue_cite.entree(event)):
 		get_viewport().set_input_as_handled()
 		return
 	# clic droit : se servir de ce qu'on a en main
@@ -2225,6 +2229,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 			_pincement = true
 			_glisse_plan = false
 			vue_cite.lacher()
+			commandement._lacher()
 			trace.lacher()
 			_pince_ecart = maxf(1.0, (p[0] as Vector2).distance_to(p[1]))
 			_pince_zoom = partie.zoom_actuel()

@@ -73,6 +73,7 @@ var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages 
 var regne: Dictionary = {}          # data/regne.json : gouverner la cité (titres, héritiers, décrets, expéditions)
 var campagne: Dictionary = {}       # data/campagne.json : éclaireurs, marches, sièges, termes de paix
 var bataille: Dictionary = {}       # data/bataille.json : corps, ordres, formations, moral de l'armée
+var combat: Dictionary = {}         # data/combat.json : la bataille en temps réel sur la carte
 var armee: Dictionary = {}          # data/armee.json : les soldats et ce qu'ils portent
 var diplomatie: Dictionary = {}     # data/diplomatie.json : voisins, traités, soldats et guerre
 var marine: Dictionary = {}         # data/marine.json : port, navires, pêche et canons
@@ -222,6 +223,7 @@ func charger() -> void:
 	marine_naufrages = _lire(RACINE + "marine_naufrages.json")
 	armee = _lire(RACINE + "armee.json")
 	bataille = _lire(RACINE + "bataille.json")
+	combat = _lire(RACINE + "combat.json")
 	campagne = _lire(RACINE + "campagne.json")
 	caravanes = _lire(RACINE + "caravanes.json")
 	elevage = _lire(RACINE + "elevage.json")

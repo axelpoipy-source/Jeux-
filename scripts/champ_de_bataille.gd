@@ -1,0 +1,329 @@
+extends Node2D
+## Ce qu'on voit de la bataille devant la cité (scripts/combat.gd en tient les règles) : chaque homme sur la carte, les
+## anneaux de ceux qu'on a choisis, leur vie quand on les blesse, l'ordre qu'on vient de donner, les feux. Il fait
+## aussi avancer la bataille, image par image, entre deux battements de la cité. Réglages : data/combat.json.
+
+const Troupe := preload("res://scripts/troupe.gd")
+const ObjetCarte := preload("res://scripts/objet_carte.gd")
+
+signal change
+
+var diplo: Node = null
+var combat: Combat = null
+var sol: SolCombat = null
+var gens: Dictionary = {}                     # numéro d'homme -> Troupe.Soldat
+var choisis: Dictionary = {}                  # numéros des hommes choisis
+var _k := -1
+var _reel := 0.0
+var _dessus: Node2D = null
+var _ordre: Dictionary = {}                   # {"p", "attaque", "t"} : la marque au sol du dernier ordre
+var _voiles: Dictionary = {}                  # arbres et toits rendus transparents : quelqu'un est derrière
+var _brasiers: Dictionary = {}
+var _t := 0.0
+
+
+func configurer(d: Node) -> void:
+	diplo = d
+	_dessus = Node2D.new()
+	_dessus.z_index = 46
+	_dessus.z_as_relative = false
+	_dessus.draw.connect(_dessiner)
+	add_child(_dessus)
+
+
+static func conf() -> Dictionary:
+	return Donnees.combat
+
+
+func attaque() -> Dictionary:
+	if diplo == null or Etat.cite.is_empty():
+		return {}
+	var a: Dictionary = diplo.cite.perils.actif()
+	return a if a.has("dx") else {}
+
+
+## Une bataille se prépare ou se livre, et l'on peut donner des ordres.
+func en_cours() -> bool:
+	return combat != null and str(attaque().get("issue", "x")) == "" and combat.b["issue"] == ""
+
+
+func au_contact() -> bool:
+	return combat != null and combat.b["issue"] == "" and combat.au_contact()
+
+
+func foyer() -> Vector2:
+	return combat.foyer() if combat != null else Vector2.INF
+
+
+func ecart(p: Vector2) -> float:
+	if combat == null or not combat.b["venus"] or combat.b["issue"] != "":
+		return INF
+	var f := foyer()
+	return INF if f == Vector2.INF else maxf(0.0, ((p - f) / Vector2(1.0, 0.8)).length() - float(diplo.conf()["troupe"]["civils_u"]))
+
+
+# ------------------------------------------------------------------ la bataille avance
+func _process(delta: float) -> void:
+	_t += delta
+	var a := attaque()
+	if a.is_empty() or str(a["issue"]) == "paye":
+		_fermer()
+		return
+	preparer(a, false)
+	if combat == null:
+		return
+	if not Etat.invite and Etat.vivant:
+		if absf(_reel - float(combat.b["t"])) > 1.0:
+			_reel = float(combat.b["t"])
+		_reel = clampf(_reel + delta, float(combat.b["t"]), float(a["t"]) + 1.15)
+		combat.jusqu_a(_reel)
+		sol.relever(40)
+	_montrer(clampf((_reel - float(combat.b["t"])) / Combat.DT, 0.0, 1.0), delta)
+	if Engine.get_process_frames() % 6 == 0:
+		_voiler()
+	_suivre_les_feux()
+	_dessus.queue_redraw()
+
+
+## Relève le terrain, puis fait entrer les nôtres. tout : sans attendre.
+func preparer(a: Dictionary, tout: bool) -> void:
+	if _k != int(a["k"]):
+		_fermer()
+		_k = int(a["k"])
+		var front := Vector2(float(a["x"]), float(a["y"]))
+		var c: Vector2 = diplo.cite.centre()
+		sol = SolCombat.new(diplo.cite.carte, front.lerp(c, 0.35), maxf(float(conf()["region_u"]), front.distance_to(c) * 0.65 + 330.0))
+	if combat != null:
+		return
+	if tout:
+		sol.finir()
+	elif not sol.releve:
+		sol.relever(130)
+		return
+	if Etat.invite and not a.has("bat"):
+		return
+	if not a.has("bat"):
+		a["bat"] = Combat.nouveau(int(a["k"]))
+		diplo.ranger_la_defense(a)
+	combat = Combat.new(a["bat"], sol)
+	_reel = float(combat.b["t"])
+	combat.cibles = _a_bruler
+	combat.bruler = _brule
+	combat.coup.connect(_sur_coup)
+	combat.tir.connect(_sur_tir)
+	combat.tombe.connect(_sur_tombe)
+	combat.dit.connect(_sur_dit)
+	if not a["bat"].get("entres", false):
+		a["bat"]["entres"] = true
+		diplo.faire_entrer_les_notres(a, combat)
+	change.emit()
+
+
+func _fermer() -> void:
+	if _k < 0:
+		return
+	_k = -1
+	combat = null
+	sol = null
+	choisis.clear()
+	_ordre = {}
+	for i in gens:
+		if is_instance_valid(gens[i]):
+			gens[i].vouloir({"p": gens[i].position, "vers": Vector2.DOWN, "geste": "", "allure": 0.0, "part": -1.0})
+			gens[i].partir()
+	gens.clear()
+	for o in _voiles:
+		if is_instance_valid(o):
+			create_tween().tween_property(o, "modulate:a", 1.0, 0.8)
+	_voiles.clear()
+	for k in _brasiers:
+		if is_instance_valid(_brasiers[k]):
+			_brasiers[k].queue_free()
+	_brasiers.clear()
+	_dessus.queue_redraw()
+	change.emit()
+
+
+func _a_bruler() -> Array:
+	var cite: Node2D = diplo.cite
+	return cite.lots().filter(func(l): return l["t"] in ["champs", "maisons"] and cite.bati(l)) \
+		.map(func(l): return {"k": int(l["k"]), "champ": l["t"] == "champs", "p": cite.zone_de(l).get_center() if l["t"] == "champs" else cite._pos(l)})
+
+
+func _brule(k: int) -> void:
+	for l in diplo.cite.lots():
+		if int(l["k"]) == k and diplo.cite.bati(l):
+			if l["t"] == "champs":
+				diplo.cite.perdre(l)
+				diplo._engranger(-float(diplo.conf()["attaque"]["perdu"]["champ"]))
+			else:
+				diplo.cite.perils._perdre(l, "brulee")
+			return
+
+
+# ------------------------------------------------------------------ ce qu'on voit
+func _montrer(u: float, delta: float) -> void:
+	var b: Dictionary = combat.b
+	var geste_s := float(conf()["coup"]["geste_s"])
+	var vus := {}
+	for h in b["hommes"]:
+		var i := int(h["i"])
+		var w := combat.vif(i)
+		vus[i] = true
+		var p: Vector2 = (w["avant"] as Vector2).lerp(Combat.lieu(h), u)
+		if not gens.has(i):
+			gens[i] = _creer(h, p)
+		var s: Troupe.Soldat = gens[i]
+		if Etat.invite:                       # l'état n'arrive que de temps en temps : on glisse vers lui
+			var la := Combat.lieu(h)
+			var pas := s.position.move_toward(la, 45.0 * delta) if s.position.distance_to(la) < 120.0 else la
+			w["allure"] = s.position.distance_to(pas) / maxf(delta, 0.001)
+			if float(w["allure"]) > 5.0:
+				w["vers"] = s.position.direction_to(la)
+			p = pas
+		var part := -1.0
+		if float(w["coup"]) >= 0.0:
+			part = clampf((_reel - float(w["coup"])) / geste_s, 0.0, 0.999)
+		s.vouloir(s._voulu.merged({"p": p, "vers": w["vers"], "allure": w["allure"], "part": part, "geste": "lancer",
+			"joie": b["issue"] != "" and int(h["c"]) == (0 if b["issue"] == "gagne" else 1)}, true))
+		s.choisi = choisis.has(i)
+	for i in gens.keys():
+		if not vus.has(i):
+			if is_instance_valid(gens[i]):
+				gens[i].vouloir(gens[i]._voulu.merged({"geste": ""}, true))
+				gens[i].partir()              # il a quitté le champ
+			gens.erase(i)
+			choisis.erase(i)
+
+
+func _creer(h: Dictionary, p: Vector2) -> Troupe.Soldat:
+	var blason := int(h["h"].get("blason", 0))
+	var v: Dictionary = {"p": p, "de": p, "vers": Vector2.DOWN, "geste": "lancer", "allure": 0.0, "part": -1.0,
+		"couleur": diplo.troupe.couleur(blason)}.merged(h["h"])
+	var s := Troupe.Soldat.new()
+	diplo.cite.carte.objets.add_child(s)
+	s.configurer(hash([Etat.graine, "combat", int(combat.b["k"]), int(h["i"])]), v, 30.0)
+	return s
+
+
+func _sur_coup(qui: int, sur: int, issue: String) -> void:
+	if gens.has(sur) and is_instance_valid(gens[sur]):
+		gens[sur].encaisser(issue, str(combat.homme(qui).get("h", {}).get("outil", "")))
+	if absi(hash([qui, float(combat.b["t"])])) % 3 == 0 and gens.has(qui) and is_instance_valid(gens[qui]):
+		Sons.moment("elan", gens[qui].position)
+
+
+func _sur_tir(qui: int, sur: int, porte: bool) -> void:
+	if not gens.has(qui) or not is_instance_valid(gens[qui]):
+		return
+	var de: Vector2 = gens[qui].position
+	var la := Combat.lieu(combat.homme(sur))
+	if not porte:
+		la += Vector2(absi(hash([qui, float(combat.b["t"])])) % 44 - 22, absi(hash([sur, float(combat.b["t"])])) % 30 - 8)
+	Sons.moment("tir", de)
+	Outillage.envoyer(diplo.cite.carte.objets, "fleche", de + Vector2(0, -14), la + Vector2(0, -10 if porte else 0))
+
+
+func _sur_tombe(h: Dictionary) -> void:
+	var i := int(h["i"])
+	if gens.has(i) and is_instance_valid(gens[i]):
+		gens[i].choisi = false
+		gens[i].partir()
+	gens.erase(i)
+	choisis.erase(i)
+
+
+func _sur_dit(quoi: String, p: Vector2) -> void:
+	if quoi == "choc":
+		Sons.moment("charge", p)
+		return
+	var t: Dictionary = conf()["textes"]
+	if t.has(quoi):
+		diplo.partie.hud.phrase_au_point(str(t[quoi]), p)
+
+
+## L'ordre qu'on vient de donner se voit au sol, un instant.
+func marquer(p: Vector2, attaque_: bool) -> void:
+	_ordre = {"p": p, "attaque": attaque_, "t": _t}
+
+
+func _dessiner() -> void:
+	if combat == null:
+		return
+	var fond := Donnees.couleur("nuit_1")
+	for i in gens:
+		var h := combat.homme(i)
+		if h.is_empty() or not is_instance_valid(gens[i]):
+			continue
+		var blesse := float(combat.b["t"]) - float(combat.vif(i)["touche"]) < 3.0
+		if not blesse and not (choisis.has(i) and float(h["v"]) < 0.995):
+			continue
+		var p: Vector2 = (gens[i].position + Vector2(-7, -34)).round()
+		var v := clampf(float(h["v"]), 0.0, 1.0)
+		_dessus.draw_rect(Rect2(p, Vector2(14, 3)), fond)
+		_dessus.draw_rect(Rect2(p + Vector2(0.5, 0.5), Vector2(maxf(1.0, 13.0 * v), 2)), Donnees.couleur(("vegetation_5" if v > 0.45 else "sable_3") if int(h["c"]) == 0 else "fruit_2"))
+	if not _ordre.is_empty():
+		var age := (_t - float(_ordre["t"])) / 0.9
+		if age < 1.0:
+			var c := Donnees.couleur("fruit_2" if _ordre["attaque"] else "ciel_4")
+			c.a = 1.0 - age
+			_dessus.draw_set_transform(_ordre["p"], 0.0, Vector2(1.0, 0.5))
+			for r in [16.0 - 9.0 * age, 9.0 - 5.0 * age]:
+				_dessus.draw_arc(Vector2.ZERO, r, 0.0, TAU, 28, c, 2.0)
+			_dessus.draw_set_transform(Vector2.ZERO)
+
+
+## Un arbre ou un toit derrière lequel on se bat devient transparent.
+func _voiler() -> void:
+	var la: Array = gens.values().filter(func(s): return is_instance_valid(s)).map(func(s): return s.position)
+	var vus := {}
+	if not la.is_empty():
+		var cadre := Rect2(la[0], Vector2.ZERO)
+		for p in la:
+			cadre = cadre.expand(p)
+		for o in diplo.cite.carte.autour(cadre.get_center(), minf(cadre.size.length() / 2.0 + 60.0, 420.0)):
+			var e: Array = Donnees.emprises.get(str(o.def["id"]), [])
+			if e.size() < 4 or float(e[1]) > -16.0 or o.def.get("camp") != null:
+				continue
+			var r := Rect2(o.position.x + float(e[0]), o.position.y + float(e[1]), float(e[2]) - float(e[0]), -float(e[1]) - 4.0)
+			if la.any(func(p): return r.has_point(p + Vector2(0, -12))):
+				vus[o] = true
+	for o in vus:
+		if not _voiles.has(o):
+			_voiles[o] = true
+			create_tween().tween_property(o, "modulate:a", float(diplo.conf()["troupe"]["decor_efface"]), 0.3)
+	for o in _voiles.keys():
+		if not is_instance_valid(o):
+			_voiles.erase(o)
+		elif not vus.has(o):
+			_voiles.erase(o)
+			create_tween().tween_property(o, "modulate:a", 1.0, 0.5)
+
+
+## Les champs et les maisons où l'on a mis le feu.
+func _suivre_les_feux() -> void:
+	for f in combat.b["feux"]:
+		var k := int(f["k"])
+		if _brasiers.has(k) or f["fait"] and float(combat.b["t"]) - float(f["t"]) > 25.0:
+			continue
+		var n := Node2D.new()
+		n.position = Vector2(float(f["x"]), float(f["y"]))
+		diplo.cite.carte.objets.add_child(n)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([Etat.graine, "torche", k])
+		for i in 9 if f["champ"] else 5:
+			var s := ObjetCarte.sprite_flamme("brasier" if i % 3 == 0 else "foyer")
+			s.position = Vector2(rng.randf_range(-34, 34), rng.randf_range(-18, 20)) if f["champ"] else Vector2(rng.randf_range(-16, 16), rng.randf_range(-34, -4))
+			s.frame = rng.randi_range(0, 5)
+			s.modulate.a = 0.0
+			n.add_child(s)
+			s.play("flammes")
+			var t := s.create_tween()
+			t.tween_interval(i * 0.7)
+			t.tween_property(s, "modulate:a", 1.0, 0.6)
+			t.tween_interval(10.0 + rng.randf() * 4.0)
+			t.tween_property(s, "modulate:a", 0.0, 1.6)
+		var fin := n.create_tween()
+		fin.tween_interval(26.0)
+		fin.tween_callback(n.queue_free)
+		_brasiers[k] = n

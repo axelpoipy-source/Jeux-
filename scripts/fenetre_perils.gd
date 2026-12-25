@@ -39,7 +39,7 @@ func remplir(boite: Control, _arg = null) -> void:
 		pied.add_theme_constant_override("separation", 8)
 		boite.add_child(pied)
 		if a.has("bat") and a["issue"] == "":
-			_bouton(pied, str(Bataille.conf()["textes"]["ouvrir"]), 130, func(): hud._ouvrir("bataille", {"cle": "cite"})).name = "Bataille"
+			_bouton(pied, str(Donnees.combat["textes"]["ouvrir"]), 130, func(): hud.commandement.ouvrir()).name = "Bataille"
 		var b: Button = hud._bouton(pied, str(v["y_aller"]), y_aller)
 		b.custom_minimum_size = Vector2(90, 24)
 		b.focus_mode = Control.FOCUS_NONE

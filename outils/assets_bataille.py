@@ -110,6 +110,16 @@ def charger(t):
     ecu(t, 15, 24, 9.5, "garance", 6)
 
 
+def cadre(t):
+    """Un cadre de cordes tendu autour d'un des nôtres."""
+    for x, sx in ((5, 1), (43, -1)):
+        for y, sy in ((5, 1), (43, -1)):
+            t.poser(t.tige((x, y), (x + 11 * sx, y), r=1.7), "bronze", 1.4)
+            t.poser(t.tige((x, y), (x, y + 11 * sy), r=1.7), "bronze", 1.4)
+    lance(t, (31, 40), (36, 10))
+    ecu(t, 22, 26, 10.5, "garance")
+
+
 def contourner(t):
     ecu(t, 27, 32, 8.5, "guede", 6)
     a = np.linspace(np.pi * .82, np.pi * 2.12, 26)
@@ -250,7 +260,7 @@ def exercices(t):
     t.poser(t.tige((46, 44), (33, 27), r=1.7), "bois_clair", 1.6, .1)
 
 
-ICONES = {"lance": lanciers, "epee": epees, "arc": archers, "peuple": peuple, "allie": allies, "lance_eux": lanciers_eux, "tous": tous, "tenir": tenir, "charger": charger,
+ICONES = {"lance": lanciers, "epee": epees, "arc": archers, "peuple": peuple, "allie": allies, "lance_eux": lanciers_eux, "tous": tous, "tenir": tenir, "charger": charger, "cadre": cadre,
           "contourner": contourner, "replier": replier, "f_ligne": f_ligne, "f_mur": f_mur, "f_ouverte": f_ouverte, "f_coin": f_coin,
           "t_plaine": t_plaine, "t_bois": t_bois, "t_collines": t_collines, "t_eau": t_eau, "t_mur": t_mur, "t_pluie": t_pluie,
           "moral": moral, "metier": metier, "blesses": blesses, "festin": festin, "exercices": exercices}

@@ -52,7 +52,9 @@ func _perils() -> Node:
 
 func _toucher() -> void:
 	var d: Node = _perils().cite.diplomatie
-	if _bataille() or _perils().actif().is_empty() and d.guerre.siege().is_empty():
+	if _perils().cite.diplomatie.troupe.bataille.au_contact():
+		hud.commandement.ouvrir()
+	elif _bataille() or _perils().actif().is_empty() and d.guerre.siege().is_empty():
 		hud.basculer("bataille")
 	elif _perils().actif().is_empty():
 		hud._ouvrir("voisins", {"v": d.guerre.siege()["v"], "page": "siege"})
@@ -60,14 +62,14 @@ func _toucher() -> void:
 		hud.basculer("perils")
 
 
-## Une bataille où l'on peut donner des ordres tout de suite : une campagne, ou la cité quand on s'y bat.
+## Une bataille loin d'ici, qu'on dirige depuis sa fenêtre.
 func _bataille() -> bool:
-	return _perils().cite.diplomatie.batailles().any(func(q): return q["cle"] == "campagne" or float(q["avant"]) <= 0.0)
+	return _perils().cite.diplomatie.batailles().size() > 0
 
 
 func _process(delta: float) -> void:
 	var p := _perils()
-	var montre: bool = p != null and (not p.actif().is_empty() or not p.cite.diplomatie.batailles().is_empty() or not p.cite.diplomatie.guerre.siege().is_empty()) and hud._panneau == null and not hud._bandeau_lu()
+	var montre: bool = p != null and not (hud.commandement.actif and hud.commandement.visible) and (not p.actif().is_empty() or not p.cite.diplomatie.batailles().is_empty() or not p.cite.diplomatie.guerre.siege().is_empty()) and hud._panneau == null and not hud._bandeau_lu()
 	if montre != visible:
 		visible = montre
 		_attente = 0.0

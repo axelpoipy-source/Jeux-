@@ -300,7 +300,7 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	d.etat()["demande"] = {}
 	d.voisin(rival)["treve"] = 0.0
 	d.voisin(rival)["perdus"] = 0.0
-	_stock(24)                             # chacun ce qu'il y a dans l'entrepôt : lances, épées, arcs, boucliers
+	_stock(30)                             # chacun ce qu'il y a dans l'entrepôt : lances, épées, arcs, boucliers
 	d.armee.accorder()
 	d.armee.equiper(d.armee.unites()[-1]["k"], "arme", "arc")
 	d.armee.equiper(0, "tout", "mieux")
@@ -314,11 +314,8 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	await prendre("6_alerte")
 	hud.fermer_panneau()
 	perils.ordonner("milice")
-	if "ordres" in OS.get_cmdline_user_args():
-		await _ordonner(hud, perils, d)
-		return
-	if "film" in OS.get_cmdline_user_args():
-		await _filmer(hud, perils, d)
+	if "ordres" in OS.get_cmdline_user_args() or "film" in OS.get_cmdline_user_args():
+		await _commander(hud, perils, d)
 		return
 	while not perils.actif().is_empty() and d.phase(perils.actif()) != "combat":
 		perils.compter(PAS)
@@ -337,96 +334,136 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	await prendre("7_bataille")
 
 
-## La fenêtre de bataille : on se range, on place une troupe, on ordonne, on se bat.
-func _ordonner(hud: Node, perils: Node, d: Node) -> void:
-	d.voisin(perils.actif()["v"])["mur"] = false
-	perils.actif()["n"] = 26
-	perils.compter(PAS)
-	hud._ouvrir("bataille", {"cle": "cite"})
-	await images(40)
-	await prendre("8_ranger")
-	var b: Dictionary = perils.actif()["bat"]
-	print(b["camps"][0]["corps"].map(func(x): return [x["id"], x["n"], x["ou"]]), b["plan"], b["lieu"], b["eau"])
-	var id: String = b["camps"][0]["corps"].filter(func(x): return x["type"] in ["epee", "lance"])[-1]["id"]
-	d.diriger("cite", id, "p0")
-	d.diriger("cite", id, "contourner")
-	await images(60)
-	for x in hud._panneau.find_children("*", "Control", true, false):
-		if x.name == "Plateau":
-			x.fen.choisir(id)
-	await images(20)
-	await prendre("8_ordres")
-	while d.phase(perils.actif()) != "combat":
+## La bataille sur la carte, comme on la joue : on encadre ses hommes, on les envoie, on répond au détour et aux
+## pillards. Avec « film », chaque image est gardée.
+func _commander(hud: Node, perils: Node, d: Node) -> void:
+	var film := "film" in OS.get_cmdline_user_args()
+	var champ: Node = d.troupe.bataille
+	var a: Dictionary = perils.actif()
+	a["n"] = 30
+	d.voisin(a["v"]).merge({"arme": 1.5, "temperament": "fier"}, true)
+	var debut: float = d._entree(a) - (9.0 if film else 4.0)
+	while float(a["t"]) < debut:
 		perils.compter(PAS)
-	for i in 34:
-		perils.compter(PAS)
-		await images(4)
-		if i in [8, 20]:
-			await prendre("8_combat_%d" % i)
-	hud._ouvrir("voisins", {"page": "armee"})
-	await images(20)
-	await prendre("8_armee")
-
-
-## La ligne se range dans la fenêtre, puis la même bataille se voit sur la carte.
-func _filmer(hud: Node, perils: Node, d: Node) -> void:
-	var debut := float(perils.decl("attaque")["annonce_s"])
-	while float(perils.actif()["t"]) < debut - 9.0:
-		perils.compter(PAS)
-		if float(perils.actif()["t"]) > 45.0:
-			if Engine.get_process_frames() % 30 == 0:
-				aller(d.troupe._champ)                # la carte s'y dessine : le terrain se choisit sur ce qui y pousse
+		if int(a["t"]) % 6 == 0:
 			await process_frame
-	await images(20)
-	aller(d.troupe._champ - Vector2(0, 14))
 	hud._couper_alerte()
 	hud._alertes.clear()
-	var a: Dictionary = perils.actif()              # un adversaire à notre taille
-	a["n"] = int(a["n"] * d.rapport_de_defense(a) / 1.1)
-	a.erase("bat")
-	d.voisin(a["v"])["mur"] = false
-	perils.compter(PAS / 30.0)
-	hud._ouvrir("bataille", {"cle": "cite"})
-	await images(30)
-	await _tourner(30)
-	var corps: Array = a["bat"]["camps"][0]["corps"]
-	var geste := {}
-	for t in ["epee", "arc", "lance"]:
-		for x in corps:
-			if x["type"] == t and not t in geste:
-				geste[t] = x["id"]
-	var aile := "p2" if a["bat"]["eau"][0] else "p0"      # par où l'on peut passer
-	for g in [["lance", ["p1"]], ["epee", [aile, "contourner"]], ["arc", ["p3"]]]:
-		if not g[0] in geste:
-			continue
-		hud._panneau.find_child("Plateau", true, false).fen.choisir(geste[g[0]])
-		await _tourner(18)
-		for quoi in g[1]:
-			d.diriger("cite", geste[g[0]], quoi)
-			await _tourner(24)
-	print("ligne ", corps.map(func(x): return [x["id"], x["n"], x["ou"], x["ordre"]]), " eux ", a["n"], " rapport ", d.rapport_de_defense(a))
-	if "trace" in OS.get_cmdline_user_args():
-		while perils.actif().get("issue", "x") == "":
-			perils.compter(PAS)
-			var b: Dictionary = a["bat"]
-			print(b["t"], " ", b["camps"].map(func(c): return " ".join(c["corps"].map(func(x): return "%s@%d %s%.0f m%.0f" % [x["id"], x["ou"], "FUIT " if x["fuit"] else "", x["n"], x["moral"]]))))
+	Input.warp_mouse(Vector2(root.size) / 2.0)      # au bord de l'écran, le regard glisserait
+	hud.commandement.ouvrir()
+	await _vivre(perils, 40, false)
+	hud._phrase.visible = false
+	if not film:
+		await prendre("8_avant")
+	var cam := hud.commandement as Control
+	var miens := func(ty): return champ.combat.camp(0).filter(func(h): return h["ty"] == ty)
+	var front := Vector2(float(a["x"]), float(a["y"]))
+	var axe := Vector2(float(a["dx"]), float(a["dy"]))
+	print("front ", front, " axe ", axe, " l ", a["l"], " nous ", champ.combat.camp(0).size())
+	# les archers derrière, les épées sur l'aile, les lances au milieu en mur de boucliers
+	await _vivre(perils, 30, film)
+	await _toucher(hud, perils, miens.call("lance"), film)
+	if not film:
+		await prendre("8_choisis")
+	cam._former("mur")
+	await _envoyer(hud, perils, front + axe * 20.0, film)
+	if not miens.call("arc").is_empty():
+		cam.choisir_sorte("lance")
+		cam.choisir_sorte("arc")
+		await _envoyer(hud, perils, front - axe * 45.0, film)
+	if not miens.call("epee").is_empty():
+		champ.choisis.clear()
+		cam.choisir_sorte("epee")
+		await _envoyer(hud, perils, front + axe.orthogonal() * 130.0, film)
+	await _vivre(perils, 60, film)
+	var pris := 0
+	for i in 1500:
+		if perils.actif().is_empty():
+			break
+		await _vivre(perils, 1, film)
+		if champ.combat == null:
+			break
+		if i % 20 == 0:
+			var f: Vector2 = champ.foyer()
+			if f != Vector2.INF:
+				var la := f.lerp(front, 0.5)
+				_vers = la if champ.au_contact() else front + axe * 60.0
+		if i == 330 or i == 480:                       # l'aile prend leurs archers à revers
+			var arcs: Array = champ.combat.camp(1).filter(func(h): return h["ty"] == "arc")
+			champ.choisis.clear()
+			for h in miens.call("epee"):
+				champ.choisis[int(h["i"])] = true
+			if not arcs.is_empty():
+				cam.envoyer(Vector2(arcs[0]["x"], arcs[0]["y"]) + Vector2(0, -12))
+		if not film and i in [200, 330, 420, 520, 640]:
+			await prendre("8_combat_%d" % i)
+		if str(a["issue"]) != "":
+			pris += 1
+			if pris > (150 if film else 60):
+				break
+	if not film:
+		await prendre("8_fin")
+	print("issue ", a["issue"], " ", a.get("bat", {}).get("tombes"), " ", a.get("texte", ""))
+
+
+var _vers := Vector2.INF
+
+## Le temps passe au rythme du jeu ; la vue suit la mêlée.
+func _vivre(perils: Node, n: int, film: bool) -> void:
+	for i in n:
+		if not perils.actif().is_empty():
+			perils.compter(PAS * (1.0 / 30.0 if film else root.get_process_delta_time()))
+		if _vers != Vector2.INF:
+			_partie.deplacer_regard((_vers - _partie.monde.regard) * 0.02, true)
+		if film:
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, _vues], 0.92)
+			_vues += 1
+		else:
+			await process_frame
+
+
+## Un toucher (ou un cadre à la souris) sur ces hommes, avec de vrais évènements.
+func _toucher(hud: Node, perils: Node, gens: Array, film: bool) -> void:
+	if gens.is_empty():
 		return
-	hud.fermer_panneau()
-	hud.visible = false
-	await images(10)
-	await _tourner(1700, perils)
+	var cadre := Rect2(Vector2(gens[0]["x"], gens[0]["y"]), Vector2.ZERO)
+	for h in gens:
+		cadre = cadre.expand(Vector2(h["x"], h["y"]))
+	cadre = cadre.grow(16.0)
+	var t: Transform2D = _partie.monde.get_canvas_transform()
+	if _tactile:
+		hud.commandement._cadrer = true
+	var de := t * cadre.position
+	var a := t * cadre.end
+	_bouton(hud, de, true)
+	for i in 16:
+		var m := InputEventMouseMotion.new()
+		m.device = InputEvent.DEVICE_ID_EMULATION if _tactile else 0
+		m.position = de.lerp(a, (i + 1) / 16.0)
+		hud._unhandled_input(m)
+		await _vivre(perils, 2, film)
+		if i == 12 and not film:
+			await prendre("8_cadre")
+	_bouton(hud, a, false)
+	await _vivre(perils, 14, film)
+
+
+func _bouton(hud: Node, p: Vector2, appui: bool, droit := false) -> void:
+	var e := InputEventMouseButton.new()
+	e.device = InputEvent.DEVICE_ID_EMULATION if _tactile else 0
+	e.button_index = MOUSE_BUTTON_RIGHT if droit else MOUSE_BUTTON_LEFT
+	e.pressed = appui
+	e.position = p
+	hud._unhandled_input(e)
+
+
+func _envoyer(hud: Node, perils: Node, p: Vector2, film: bool) -> void:
+	var ecran: Vector2 = _partie.monde.get_canvas_transform() * p
+	_bouton(hud, ecran, true, not _tactile)
+	_bouton(hud, ecran, false, not _tactile)
+	await _vivre(perils, 26, film)
 
 
 var _vues := 0
 
-func _tourner(n: int, perils: Node = null) -> void:
-	for i in n:
-		if perils != null:
-			if perils.actif().is_empty():
-				break
-			perils.compter(PAS / 30.0)
-		await RenderingServer.frame_post_draw
-		if i % 2 == 0:
-			root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, _vues], 0.92)
-			_vues += 1
-	print("images ", _vues)

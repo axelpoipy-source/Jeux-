@@ -1,0 +1,460 @@
+extends Control
+## Commander ses troupes sur la carte (Axel, 25/12 : « le même style de jeu pour mes batailles que Age of Empires »).
+## Souris : encadrer ses hommes, clic droit pour les envoyer ou désigner un ennemi. Doigt : toucher une troupe, puis
+## l'endroit ou l'ennemi ; glisser promène la vue, « Encadrer » entoure des hommes. En bas : une case par sorte de
+## troupe, les gestes et les formations. Les ordres passent par diplomatie.diriger ; réglages : data/combat.json
+## « commande » et « textes ».
+
+var hud: CanvasLayer = null
+var partie: Node = null
+var actif := false                       # on commande : la barre de la cité laisse la place à celle-ci
+var _barre: PanelContainer = null
+var _rangee: HBoxContainer = null
+var _tete: PanelContainer = null
+var _compte: Label = null
+var _aide: Label = null
+var _sortes: Dictionary = {}             # sorte -> bouton
+var _formes: Dictionary = {}
+var _cadre_btn: Button = null
+var _cadrer := false                     # le prochain glissé encadre (au doigt)
+var _tenu := false
+var _doigt := false                      # le geste vient d'un doigt
+var _milieu := false                     # le bouton du milieu promène la vue
+var _de := Vector2.ZERO
+var _ici := Vector2.ZERO
+var _glisse := false
+var _dernier_ms := -9999
+var _dernier_type := ""
+var _signature := ""
+
+
+func configurer(h: CanvasLayer) -> void:
+	hud = h
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	visible = false
+	_barre = PanelContainer.new()
+	add_child(_barre)
+	_barre.resized.connect(func(): hud._cuire_panneau(_barre); _placer())
+	_rangee = HBoxContainer.new()
+	_rangee.alignment = BoxContainer.ALIGNMENT_CENTER
+	_rangee.add_theme_constant_override("separation", 2)
+	_barre.add_child(_rangee)
+	_tete = PanelContainer.new()
+	_tete.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tete.add_theme_stylebox_override("panel", hud._etiquette.get_theme_stylebox("panel"))
+	add_child(_tete)
+	var mots := VBoxContainer.new()
+	mots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mots.add_theme_constant_override("separation", -2)
+	_tete.add_child(mots)
+	var l := HBoxContainer.new()
+	l.alignment = BoxContainer.ALIGNMENT_CENTER
+	l.add_theme_constant_override("separation", 5)
+	mots.add_child(l)
+	_ecu(l, 0)
+	_compte = _mot(l, 11, "ciel_4")
+	_ecu(l, 1)
+	_aide = _mot(mots, 8, "sable_3")
+
+
+static func conf() -> Dictionary:
+	return Donnees.combat["commande"]
+
+
+func _mot(parent: Control, taille: int, couleur: String) -> Label:
+	var m := Label.new()
+	m.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	m.add_theme_font_size_override("font_size", taille)
+	m.add_theme_color_override("font_color", Donnees.couleur(couleur))
+	parent.add_child(m)
+	return m
+
+
+func _ecu(l: Control, camp: int) -> void:
+	var t := TextureRect.new()
+	t.name = "Ecu%d" % camp
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(14, 14)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_child(t)
+
+
+func _champ() -> Node2D:
+	partie = hud.partie
+	if partie == null or partie.monde == null or partie.monde.get("cite") == null or not partie.monde.cite.existe():
+		return null
+	return partie.monde.cite.diplomatie.troupe.bataille
+
+
+func _diplo() -> Node:
+	return partie.monde.cite.diplomatie
+
+
+## Prendre le commandement : la vue d'en haut, posée sur les nôtres.
+func ouvrir() -> void:
+	var champ := _champ()
+	if champ == null:
+		return
+	hud.fermer_panneau()
+	partie.ouvrir_vue_haute()
+	if not partie.vue_haute:
+		return
+	hud.vue_cite.choisir("")
+	actif = true
+	_signature = ""
+	var a: Dictionary = champ.attaque()
+	if a.is_empty():
+		return
+	var la := Vector2(float(a["x"]), float(a["y"]))
+	partie.deplacer_regard(la - partie.monde.regard, true)
+	partie.zoom_libre(float(conf()["zoom"]) * (1.15 if hud._barre_tactile else 1.0))
+
+
+func quitter() -> void:
+	actif = false
+	_lacher()
+
+
+func _process(_delta: float) -> void:
+	if not actif:
+		if visible:
+			visible = false
+		return
+	var champ := _champ()
+	if champ == null or not partie.vue_haute or champ.attaque().is_empty():
+		quitter()
+		return
+	visible = hud._panneau == null
+	if not visible:
+		return
+	if champ.combat != null and Engine.get_process_frames() % 6 == 0:
+		_remplir(champ)
+	_au_bord(_delta)
+	queue_redraw()
+
+
+# ------------------------------------------------------------------ la barre
+func _bouton(icone: String, texte: String, aide: String, action: Callable, bascule := false) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.toggle_mode = bascule
+	b.icon = Donnees.texture(icone)
+	b.text = texte
+	b.tooltip_text = aide
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_theme_font_size_override("font_size", 7)
+	var grand: bool = hud._barre_tactile
+	b.add_theme_constant_override("icon_max_width", 22 if grand else 16)
+	b.custom_minimum_size = Vector2(hud.au_doigt(33.0), hud.au_doigt(29.0))
+	for etat in ["normal", "hover", "pressed", "hover_pressed"]:
+		var f: StyleBox = hud._theme.get_stylebox("pressed" if etat == "hover_pressed" else etat, "Button").duplicate()
+		f.set_content_margin_all(2)
+		b.add_theme_stylebox_override(etat, f)
+	b.pressed.connect(action)
+	_rangee.add_child(b)
+	return b
+
+
+## Une case par sorte de troupe : combien ils sont ; la toucher les choisit tous.
+func _remplir(champ: Node2D) -> void:
+	var nous := {}
+	var tous := 0.0
+	var eux := 0.0
+	for h in champ.combat.b["hommes"]:
+		if h["fuit"]:
+			continue
+		if int(h["c"]) == 0:
+			nous[h["ty"]] = float(nous.get(h["ty"], 0.0)) + float(h["p"])
+			tous += float(h["p"])
+		else:
+			eux += float(h["p"])
+	var sig := str(nous.keys()) + str(hud._barre_tactile) + str(hud._theme.get_instance_id())
+	if sig != _signature:
+		_signature = sig
+		_batir(nous.keys())
+	for ty in _sortes:
+		_sortes[ty].text = str(roundi(nous.get(ty, 0.0)))
+		_sortes[ty].set_pressed_no_signal(_tous_choisis(champ, ty))
+	for f in _formes:
+		_formes[f].set_pressed_no_signal(str(champ.combat.b["forme"]) == f)
+	if _cadre_btn != null:
+		_cadre_btn.set_pressed_no_signal(_cadrer)
+	var a: Dictionary = champ.attaque()
+	var t: Dictionary = Donnees.combat["textes"]
+	var venus: bool = champ.combat.b["venus"]
+	_compte.text = "%d  /  %s" % [roundi(tous), str(roundi(eux if venus else float(a["n"])))]
+	var choisis: int = champ.choisis.size()
+	var reste := float(_diplo().cite.perils.decl("attaque")["annonce_s"]) - float(a["t"])
+	_aide.text = str(a["texte"]) if a.get("texte", "") != "" else str(t["avant"]) % ceili(reste) if choisis == 0 and not champ.au_contact() and reste > 0.0 \
+			else str(t["aide_doigt" if hud._barre_tactile else "aide_souris"]) if choisis == 0 or not champ.combat.b["commande"] else str(t["choisis"]) % choisis
+	_tete.find_child("Ecu0", true, false).texture = Donnees.texture("ui/voisins/blason_0.png")
+	_tete.find_child("Ecu1", true, false).texture = Donnees.texture("ui/voisins/blason_%d.png" % int(_diplo().voisin(a["v"]).get("blason", 1)))
+	_placer()
+
+
+func _batir(sortes: Array) -> void:
+	for x in _rangee.get_children():
+		_rangee.remove_child(x)
+		x.queue_free()
+	_sortes.clear()
+	_formes.clear()
+	_cadre_btn = null
+	_barre.remove_theme_stylebox_override("panel")
+	var s: StyleBox = _barre.get_theme_stylebox("panel").duplicate()
+	s.set_content_margin_all(float(Donnees.cite["vue"]["marge_barre"]))
+	_barre.set_meta("style_source", s)
+	hud._cuire_panneau(_barre)
+	for ty in ["lance", "epee", "arc", "allie", "peuple"]:
+		if ty in sortes:
+			var d: Dictionary = Bataille.type(ty)
+			_sortes[ty] = _bouton(str(d["icone"]), "", "%s. %s" % [d["nom"], d["aide"]], func(): choisir_sorte(ty), true)
+	_espace()
+	for x in conf()["actions"]:
+		if x.get("tactile", false) and not hud._barre_tactile:
+			continue
+		var b := _bouton(str(x["icone"]), str(x["nom"]), str(x["aide"]), func(): _geste(str(x["id"])), x["id"] == "cadre")
+		if x["id"] == "cadre":
+			_cadre_btn = b
+	_espace()
+	for f in Bataille.conf()["formations"]:
+		_formes[f["id"]] = _bouton(str(f["icone"]), "", "%s. %s" % [f["nom"], f["aide"]], func(): _former(str(f["id"])), true)
+	_espace()
+	_bouton(str(Donnees.cite["vue"]["icone_retour"]), str(Donnees.combat["textes"]["retour"]), str(Donnees.combat["textes"]["aide_retour"]), quitter)
+	_barre.reset_size()
+
+
+func _espace() -> void:
+	var c := Control.new()
+	c.custom_minimum_size.x = 4
+	_rangee.add_child(c)
+
+
+func _placer() -> void:
+	var e: Vector2 = hud._taille_ecran()
+	_barre.position = Vector2((e.x - _barre.size.x) / 2.0, e.y - _barre.size.y - 2.0).round()
+	_tete.reset_size()
+	var haut: Rect2 = hud.place_en_haut()
+	var x := clampf((e.x - _tete.size.x) / 2.0, haut.position.x, maxf(haut.position.x, haut.end.x - _tete.size.x))
+	_tete.position = Vector2(x, 3.0 if _tete.size.x <= haut.size.x else haut.end.y + 3.0).round()
+
+
+# ------------------------------------------------------------------ choisir
+func _miens(champ: Node2D) -> Array:
+	return champ.combat.b["hommes"].filter(func(h): return int(h["c"]) == 0 and not h["fuit"])
+
+
+func _tous_choisis(champ: Node2D, ty: String) -> bool:
+	var la := _miens(champ).filter(func(h): return h["ty"] == ty)
+	return not la.is_empty() and la.all(func(h): return champ.choisis.has(int(h["i"])))
+
+
+## Toute une sorte. Une deuxième fois : on l'enlève du choix. Deux touchers vite : elle seule.
+func choisir_sorte(ty: String) -> void:
+	var champ := _champ()
+	if champ == null or champ.combat == null:
+		return
+	var tous := _tous_choisis(champ, ty)
+	var vite := Time.get_ticks_msec() - _dernier_ms < int(conf()["double_ms"]) and _dernier_type == ty
+	_dernier_ms = Time.get_ticks_msec()
+	_dernier_type = ty
+	if vite:
+		champ.choisis.clear()
+		tous = false
+	for h in _miens(champ):
+		if h["ty"] == ty:
+			if tous:
+				champ.choisis.erase(int(h["i"]))
+			else:
+				champ.choisis[int(h["i"])] = true
+	_remplir(champ)
+
+
+## Ceux de la même sorte qui se tiennent ensemble, de proche en proche.
+func _troupe_de(champ: Node2D, h: Dictionary) -> Array:
+	var reste := _miens(champ).filter(func(x): return x["ty"] == h["ty"])
+	var res := [h]
+	reste.erase(h)
+	var i := 0
+	while i < res.size():
+		for x in reste.duplicate():
+			if Combat.lieu(x).distance_to(Combat.lieu(res[i])) < float(Donnees.combat["ralliement_u"]):
+				res.append(x)
+				reste.erase(x)
+		i += 1
+	return res
+
+
+## L'homme touché en p : le plus près, les nôtres ou les leurs.
+func _homme_sous(champ: Node2D, p: Vector2, camp: int) -> Dictionary:
+	var r := float(conf()["prise_doigt_u" if _doigt else "prise_u"])
+	var mieux := {}
+	for h in champ.combat.b["hommes"]:
+		if int(h["c"]) != camp or h["fuit"]:
+			continue
+		var d := (Combat.lieu(h) + Vector2(0, -12)).distance_to(p)
+		if d < r:
+			r = d
+			mieux = h
+	return mieux
+
+
+# ------------------------------------------------------------------ ordonner
+func _donner(quoi: String) -> bool:
+	var champ := _champ()
+	if champ == null or not champ.en_cours() or champ.choisis.is_empty():
+		return false
+	return _diplo().diriger("cite", ",".join(champ.choisis.keys().map(func(i): return str(i))), quoi)
+
+
+func _geste(id: String) -> void:
+	var champ := _champ()
+	if champ == null or champ.combat == null:
+		return
+	if id == "cadre":
+		_cadrer = not _cadrer
+		return
+	if champ.choisis.is_empty():                 # personne de choisi : tout le monde
+		for h in _miens(champ):
+			champ.choisis[int(h["i"])] = true
+	if _donner(id):
+		Sons.interface("ouvrir")
+
+
+func _former(f: String) -> void:
+	var champ := _champ()
+	if champ == null or champ.combat == null:
+		return
+	if champ.choisis.is_empty():
+		for h in _miens(champ):
+			champ.choisis[int(h["i"])] = true
+	_donner("f:" + f)
+	_remplir(champ)
+
+
+## Aller en p, ou attaquer l'ennemi qui s'y tient.
+func envoyer(p: Vector2) -> void:
+	var champ := _champ()
+	if champ == null or champ.combat == null or champ.choisis.is_empty():
+		return
+	var e := _homme_sous(champ, p, 1)
+	if _donner("attaquer:%d" % int(e["i"]) if not e.is_empty() else "aller:%.1f:%.1f" % [p.x, p.y]):
+		champ.marquer(Combat.lieu(e) if not e.is_empty() else p, not e.is_empty())
+
+
+# ------------------------------------------------------------------ souris et doigt
+## Appelée par hud._unhandled_input avant la barre de la cité ; vrai si l'évènement est pris.
+func entree(event: InputEvent) -> bool:
+	if not actif or not visible:
+		return false
+	if event is InputEventMouseButton:
+		_doigt = event.device == InputEvent.DEVICE_ID_EMULATION
+		if event.button_index == MOUSE_BUTTON_MIDDLE:
+			_milieu = event.pressed
+			_ici = event.position
+			return true
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			if event.pressed:
+				envoyer(hud._point_du_monde(event.position))
+			return true
+		if event.button_index != MOUSE_BUTTON_LEFT:
+			return false
+		if event.pressed:
+			_tenu = true
+			_glisse = false
+			_de = event.position
+			_ici = event.position
+		elif _tenu:
+			_ici = event.position
+			_relacher()
+		return true
+	if event is InputEventMouseMotion:
+		if _milieu or _tenu:
+			_bouger(event.position)
+		return true
+	if event is InputEventKey and event.pressed and not event.echo and event.is_action("menu"):
+		if _champ().choisis.is_empty():
+			quitter()
+		else:
+			_champ().choisis.clear()
+		return true
+	return false
+
+
+func _bouger(ecran: Vector2) -> void:
+	if not _milieu and not _glisse and ecran.distance_to(_de) > float(conf()["toucher_px"]) * get_global_transform_with_canvas().get_scale().y / 2.0:
+		_glisse = true
+	if _milieu or _glisse and _doigt and not _cadrer:
+		partie.deplacer_regard((_ici - ecran) / partie.monde.get_canvas_transform().get_scale(), true)
+	_ici = ecran
+
+
+func _relacher() -> void:
+	_tenu = false
+	var champ := _champ()
+	if champ == null or champ.combat == null:
+		return
+	if _glisse:
+		_glisse = false
+		if _doigt and not _cadrer:
+			return
+		_cadrer = false
+		_encadrer(champ)
+		return
+	var p: Vector2 = hud._point_du_monde(_ici)
+	var h := _homme_sous(champ, p, 0)
+	var e := _homme_sous(champ, p, 1)
+	if not h.is_empty() and (e.is_empty() or not _doigt):
+		var double: bool = Time.get_ticks_msec() - _dernier_ms < int(conf()["double_ms"]) and _dernier_type == str(h["ty"])
+		if not Input.is_key_pressed(KEY_SHIFT):
+			champ.choisis.clear()
+		for x in _miens(champ).filter(func(y): return y["ty"] == h["ty"]) if double else _troupe_de(champ, h):
+			champ.choisis[int(x["i"])] = true
+		_dernier_ms = Time.get_ticks_msec()
+		_dernier_type = str(h["ty"])
+		Sons.interface("ouvrir")
+	elif _doigt:
+		envoyer(p)
+	elif not Input.is_key_pressed(KEY_SHIFT):
+		champ.choisis.clear()
+
+
+func _encadrer(champ: Node2D) -> void:
+	var r := Rect2(hud._point_du_monde(_de), Vector2.ZERO).expand(hud._point_du_monde(_ici))
+	if not Input.is_key_pressed(KEY_SHIFT):
+		champ.choisis.clear()
+	for h in _miens(champ):
+		if r.has_point(Combat.lieu(h) + Vector2(0, -8)):
+			champ.choisis[int(h["i"])] = true
+
+
+func _lacher() -> void:
+	_tenu = false
+	_glisse = false
+	_milieu = false
+
+
+## La souris au bord de l'écran fait défiler le champ.
+func _au_bord(delta: float) -> void:
+	if _doigt or hud._barre_tactile or not hud._souris or not get_window().has_focus():
+		return
+	var m := get_viewport().get_mouse_position()
+	var e := get_viewport_rect().size
+	if not Rect2(Vector2.ZERO, e).has_point(m):
+		return
+	var d := Vector2(float(m.x > e.x - 4.0) - float(m.x < 4.0), float(m.y > e.y - 4.0) - float(m.y < 4.0))
+	if d != Vector2.ZERO:
+		partie.deplacer_regard(d * 260.0 * delta / maxf(0.01, Engine.time_scale), true)
+
+
+func _draw() -> void:
+	if not (_tenu and _glisse and (not _doigt or _cadrer)):
+		return
+	var f := get_global_transform_with_canvas().affine_inverse()
+	var r := Rect2(f * _de, Vector2.ZERO).expand(f * _ici)
+	var c := Donnees.couleur("ciel_4")
+	draw_rect(r, Color(c, 0.12))
+	draw_rect(r.grow(1.0), Donnees.couleur("nuit_1"), false, 1.0)
+	draw_rect(r, c, false, 1.0)
