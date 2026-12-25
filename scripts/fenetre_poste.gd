@@ -382,7 +382,7 @@ func _vignette(t: Dictionary, i: int) -> Button:
 	var sortie: Dictionary = t.get("sortie", {})
 	var id: String = sortie.keys()[0] if not sortie.is_empty() else ""
 	var dessin := Donnees.dessin_ressource(id)
-	var b: Button = hud._case_sac(null, 0, i == _choix, 24, func():
+	var b: Button = hud._case_sac(null, 0, i == _choix, int(hud.pour_agrandir(24)), func():
 		if _en_cours:
 			return
 		poste.set_meta("choix_fenetre", i)     # gardé pour la prochaine ouverture aussi
@@ -423,7 +423,7 @@ func _bouton_icone(parent: Control, icone: String, texte: String, action: Callab
 	b.icon = Donnees.texture(icone)
 	b.text = texte
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(30, 20)
+	b.custom_minimum_size = Vector2(hud.pour_agrandir(30), hud.pour_agrandir(20))
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b

@@ -112,7 +112,7 @@ func _aime(parent: Control) -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.icon = Donnees.texture(Donnees.icone_ressource(str(id)))
 		b.tooltip_text = Donnees.nom_ressource(str(id))
-		b.custom_minimum_size = Vector2(22, 22)
+		b.custom_minimum_size = Vector2.ONE * hud.pour_agrandir(22)
 		b.pressed.connect(func(): hud.ouvrir_ressource(str(id)))
 		r.add_child(b)
 

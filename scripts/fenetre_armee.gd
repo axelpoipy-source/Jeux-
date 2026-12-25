@@ -59,7 +59,7 @@ func _tous(boite: Control, arg: Dictionary) -> void:
 			_unite(liste, {"k": 0, "n": Armee.hommes(unites)}, unites)
 		for u in unites:
 			_unite(liste, u, [u])
-		var haut: float = hud._taille_ecran().y - 150.0
+		var haut: float = hud.place_fenetre().y - 150.0
 		defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(liste.get_child_count() * (HAUT + 3.0), haut))
 		defile.suivre(int(arg.get("y", 0)), func(y): arg["y"] = y)
 	var pied := HBoxContainer.new()
@@ -185,7 +185,7 @@ func _une_place(boite: Control, k: int, place: String) -> void:
 		_piece(liste, k, place, id, int(compte.get(id, 0)), n)
 	if liste.get_child_count() == 0:
 		hud._ligne(liste, _a_apprendre(place), "ciel_3", LARGEUR)
-	defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(liste.get_child_count() * (HAUT + 3.0), hud._taille_ecran().y - 130.0))
+	defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(liste.get_child_count() * (HAUT + 3.0), hud.place_fenetre().y - 130.0))
 	if place == "bouclier" and de.all(func(u): return Armee.capacite(u, place) == 0):
 		_petit(hud._ligne(boite, str(t["deux_mains"]), "sable_3", LARGEUR)).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var pied := HBoxContainer.new()
