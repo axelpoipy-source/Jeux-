@@ -598,7 +598,7 @@ func _ranger_au_loin(x: Dictionary) -> Dictionary:
 	b["monte"] = 0
 	b["camps"][0]["canons"] = caravanes.porteurs[x.get("par", "route")].force(x)
 	b["camps"][0]["metier"] = armee.metier()
-	Bataille.ranger(b["camps"][0], Armee.gens(x.get("unites", [])), armee.moral())
+	Bataille.ranger(b["camps"][0], Armee.gens(x.get("unites", [])), armee.ardeur())
 	_ranger_eux(b, v, roundi(guerriers(v) * float(action(x["id"])["difficulte"])), ["campagne", int(x["k"])])
 	return b
 
@@ -983,7 +983,7 @@ func _se_ranger(a: Dictionary) -> void:
 	peuple["f"] = float(peuple["f"]) + tous * f + (miliciens() * f * sqrt(arme()) if a["milice"] else 0.0)
 	if a["allies"]:
 		gens["allie"] = {"n": renforts(), "f": float(renforts()), "b": renforts() * 0.8}
-	Bataille.ranger(camp, gens, armee.moral())
+	Bataille.ranger(camp, gens, armee.ardeur())
 	if not Bataille.peut_former(camp, camp["formation"]):
 		camp["formation"] = "ligne"
 

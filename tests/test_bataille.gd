@@ -205,10 +205,13 @@ func _defense(etat: Node, cite: Node) -> void:
 	var p: Node = cite.perils
 	var hud: Node = _partie.hud
 	root.size = Vector2i(1920, 1080)
-	while d.voisins().is_empty():
+	var cle := ""
+	while cle == "":                       # un voisin qu'une route au sec relie
+		d.etat()["messager"] = 0.0
 		d.compter(PAS)
-	var cle: String = d.voisins().keys()[0]
-	load("res://tests/aide_caravanes.gd").ouvrir_la_route(_partie, cle)
+		for x in d.voisins():
+			if cle == "" and load("res://tests/aide_caravanes.gd").ouvrir_la_route(_partie, x) >= 0:
+				cle = x
 	var v: Dictionary = d.voisin(cle)
 	v.merge({"relation": -80.0, "guerre": true, "treve": 0.0, "perdus": 0.0, "guerriers_max": 60}, true)
 	p.commencer("attaque")

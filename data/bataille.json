@@ -1,17 +1,17 @@
 {
   "note": "La bataille et la gestion de l'armée (Axel, 25/12 : « je veux que ce soit plus stratégique et qu'il y ait de la gestion de l'armée », « un système bien plus complexe et stratégique »). Une armée se range en trois places de front (aile du haut, centre, aile du bas) et un arrière ; chaque corps de troupe s'y place et reçoit un ordre. Logique : scripts/bataille.gd ; fenêtre : scripts/fenetre_bataille.gd ; ce qu'on en voit devant la cité : scripts/troupe.gd. Durées en secondes de jeu.",
   "types": {
-    "_doc": "Ce que vaut chaque sorte de troupe contre les autres (contre). Les lances tiennent les épées à distance, les épées taillent les archers, les flèches éclaircissent les rangs de lances. hampe : la charge s'y brise. tir : part de force d'une volée, par seconde ; fleches_s : le temps que dure un carquois ; vite : pour courir ou contourner.",
+    "_doc": "Ce que vaut chaque sorte de troupe contre les autres (contre). Les lances tiennent les épées à distance, les épées taillent les archers, les flèches éclaircissent les rangs de lances. effroi : combien sa fuite effraie les autres. hampe : la charge s'y brise. tir : part de force d'une volée, par seconde ; fleches_s : le temps que dure un carquois ; vite : pour courir ou contourner.",
     "lance": {"nom": "Lanciers", "icone": "ui/bataille/lance.png", "icone_eux": "ui/bataille/lance_eux.png", "aide": "Solides de face, surtout contre les épées", "contre": {"epee": 1.3, "arc": 1.0, "peuple": 1.0}, "hampe": true, "vite": 1.0},
     "epee": {"nom": "Épées et haches", "icone": "ui/bataille/epee.png", "aide": "Rapides : elles contournent et taillent les archers", "contre": {"lance": 0.85, "arc": 1.6, "peuple": 1.25}, "vite": 1.5},
     "arc": {"nom": "Archers", "icone": "ui/bataille/arc.png", "aide": "À placer derrière : ils craignent le corps à corps", "contre": {}, "melee": 0.4, "tir": 0.85, "fleches_s": 60, "vite": 1.2},
     "allie": {"nom": "Alliés", "icone": "ui/bataille/allie.png", "aide": "Leurs lances sont avec toi", "contre": {"epee": 1.3}, "hampe": true, "vite": 1.0},
-    "peuple": {"nom": "Peuple levé", "icone": "ui/bataille/peuple.png", "aide": "Vite effrayé : garde-le en réserve", "contre": {}, "vite": 1.0, "moral": -18}
+    "peuple": {"nom": "Peuple levé", "icone": "ui/bataille/peuple.png", "aide": "Vite effrayé : garde-le en réserve", "contre": {}, "vite": 1.0, "moral": -18, "effroi": 0.3}
   },
   "types_des_armes": {"epieu": "lance", "lance": "lance", "lance_bronze": "lance", "lance_fer": "lance", "arc": "arc", "hache_bronze": "epee", "epee_bronze": "epee", "hache_fer": "epee", "epee_fer": "epee", "": "peuple"},
   "corps": {
-    "note": "Chaque sorte de troupe forme un corps, ou deux ou trois si elle est nombreuse : au plus max par camp, pour que tout se place au doigt.",
-    "max": 6, "min_pour_deux": 6
+    "note": "Chaque sorte de troupe forme un corps, ou deux ou trois si elle est nombreuse : au plus max par camp, pour que tout se place au doigt. moral_min : même découragée, une troupe ne fuit pas avant d'avoir combattu.",
+    "max": 6, "min_pour_deux": 6, "moral_min": 26
   },
   "ordres": [
     {"id": "tenir", "nom": "Tenir", "icone": "ui/bataille/tenir.png", "aide": "Boucliers serrés : on perd peu de monde, on en tue moins", "attaque": 0.85, "defense": 1.3},
@@ -63,8 +63,8 @@
     }
   },
   "armee": {
-    "note": "Tenir une armée. moral : de 0 à 100, il revient vers « repos » de retour_jour par jour ; victoire, defaite : ce qu'il y gagne ou y perd (retraite : si l'on a renoncé à temps) ; faim_jour : par jour, greniers vides ; nus : ce que perd le repos si personne n'est armé. rations : ce que mange un soldat en plus d'un habitant. metier : l'expérience, de 0 à max ; une bataille en donne, les exercices aussi (jusqu'à exercices_max, en mangeant davantage). blesses : part de ceux qui tombent et guérissent, si l'on garde le terrain ou non ; guerison_jours. festin : rations par soldat, moral gagné, attente.",
-    "moral": 60, "repos": 62, "retour_jour": 6.0, "victoire": 16, "defaite": -22, "retraite": -10, "faim_jour": 30, "nus": 20,
+    "note": "Tenir une armée. au_combat : moral au début d'une bataille = [0] + [1] x moral de l'armée. moral : de 0 à 100, il revient vers « repos » de retour_jour par jour ; victoire, defaite : ce qu'il y gagne ou y perd (retraite : si l'on a renoncé à temps) ; faim_jour : par jour, greniers vides ; nus : ce que perd le repos si personne n'est armé. rations : ce que mange un soldat en plus d'un habitant. metier : l'expérience, de 0 à max ; une bataille en donne, les exercices aussi (jusqu'à exercices_max, en mangeant davantage). blesses : part de ceux qui tombent et guérissent, si l'on garde le terrain ou non ; guerison_jours. festin : rations par soldat, moral gagné, attente.",
+    "au_combat": [26, 0.6], "moral": 60, "repos": 62, "retour_jour": 6.0, "victoire": 16, "defaite": -22, "retraite": -10, "faim_jour": 30, "nus": 20,
     "rations": 0.5,
     "metier_max": 3.0, "bataille": 0.5, "exercices_jour": 0.35, "exercices_max": 1.5, "exercices_rations": 0.5,
     "blesses": [0.55, 0.25], "guerison_jours": 1.5,

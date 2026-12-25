@@ -75,7 +75,7 @@ static func ranger(camp: Dictionary, gens: Dictionary, moral: float) -> void:
 			var id := "%s:%d" % [t, i]
 			var hommes := n / int(parts[t]) + (1 if i < n % int(parts[t]) else 0)
 			var x := {"id": id, "type": t, "n": float(hommes), "n0": hommes, "f": float(gens[t]["f"]) / n, "b": float(gens[t]["b"]) / n,
-				"moral": clampf(moral + float(type(t).get("moral", 0.0)), 5.0, 100.0), "ou": ARRIERE if t in ["arc", "peuple"] else -1, "ordre": "tenir",
+				"moral": clampf(moral + float(type(t).get("moral", 0.0)), float(c["moral_min"]), 100.0), "ou": ARRIERE if t in ["arc", "peuple"] else -1, "ordre": "tenir",
 				"marche": 0.0, "tour": 0.0, "choc": 0.0, "fleches": float(type(t).get("fleches_s", 0.0)), "fuit": false, "mien": false}
 			if avant.has(id) and avant[id]["mien"]:
 				for cle in ["ou", "ordre", "choc", "mien"]:
@@ -328,7 +328,7 @@ static func _seconde(b: Dictionary) -> void:
 				x["fuit_t"] = b["t"]
 				_dire(b, "nous_fuit" if camp == 0 else "eux_fuit", x)
 				for y in debout(b["camps"][camp]):
-					y["moral"] = float(y["moral"]) - float(c["moral_fuite"]) * (1.0 + float(x["n0"]) / maxf(1.0, _somme(b["camps"][camp]["corps"])))
+					y["moral"] = float(y["moral"]) - float(c["moral_fuite"]) * float(type(x["type"]).get("effroi", 1.0)) * (1.0 + float(x["n0"]) / maxf(1.0, _somme(b["camps"][camp]["corps"])))
 				for y in debout(b["camps"][1 - camp]):
 					y["moral"] = minf(100.0, float(y["moral"]) + float(c["moral_elan"]))
 	_conclure(b)

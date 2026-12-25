@@ -333,6 +333,11 @@ func moral() -> float:
 	return float(diplo.etat().get("moral", tenue()["moral"]))
 
 
+## Le moral avec lequel elle entre en bataille.
+func ardeur() -> float:
+	return float(tenue()["au_combat"][0]) + float(tenue()["au_combat"][1]) * moral()
+
+
 func metier() -> float:
 	return float(diplo.etat().get("metier", 0.0))
 
@@ -530,6 +535,8 @@ func equiper(k: int, place: String, id: String) -> bool:
 	var vises := unites().filter(func(u): return k == 0 or int(u["k"]) == k)
 	for u in vises:
 		for p in places() if place == TOUT else [place]:
+			if k == 0 and place == TOUT and id == MIEUX and p == "arme" and piece(str(u["veut"].get(p, ""))).get("deux_mains", false):
+				continue                          # on a voulu des archers : ils le restent
 			if id == "":
 				u["veut"].erase(p)
 				_reprendre(u, p, int(u["n"]))
