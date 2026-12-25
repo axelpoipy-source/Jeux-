@@ -11,6 +11,9 @@ var pas := 12.0
 var taille := Vector2i.ZERO
 var _g: Array[AStarGrid2D] = []
 var _i := 0                                   # la prochaine case à relever
+var chez := 0                                 # le camp qui est chez lui : les portes ne s'ouvrent qu'à lui
+var ferme := true                             # ses portes sont closes à l'autre
+var _dedans: Dictionary = {}                  # chez l'ennemi : les cases que ses murs entourent
 var releve := false                           # tout a été vu au moins une fois
 
 
@@ -44,9 +47,9 @@ func relever(n: int) -> void:
 	for j in n:
 		var k := Vector2i(_i % taille.x, _i / taille.x)
 		var p := centre(k)
-		var ferme: bool = not carte.libre(p, 4.0)
-		_g[0].set_point_solid(k, ferme)
-		_g[1].set_point_solid(k, ferme or carte.enceinte.bloque(p, 4.0, null, true))
+		var plein: bool = not carte.libre(p, 4.0)
+		_g[chez].set_point_solid(k, plein)
+		_g[1 - chez].set_point_solid(k, plein or ferme and carte.enceinte.bloque(p, 4.0, null, true))
 		var mouille := 5.0 if carte.eau_a(p) != 0 and not carte.sur_pont(p) else 1.0      # on passe à gué s'il le faut, pas par plaisir
 		_g[0].set_point_weight_scale(k, mouille)
 		_g[1].set_point_weight_scale(k, mouille)
@@ -130,6 +133,36 @@ func mur_pres_de(p: Vector2, r: float) -> Dictionary:
 			loin = d
 			mieux = {"k": k, "e": carte.enceinte.murs[k]}
 	return mieux
+
+
+## Une section cède : on passe.
+func percer(m: Dictionary) -> void:
+	var la: Vector2 = carte.enceinte.centre_de(m["k"])
+	carte.retirer_objet(m["e"]["o"])
+	carte.enceinte.a_jour()
+	revoir(la, 40.0)
+
+
+## Ce que les murs entourent autour de c, tels qu'ils sont maintenant : une brèche n'y change rien ensuite.
+func entourer(c: Vector2) -> void:
+	_dedans.clear()
+	var file := [case_de(c)]
+	_dedans[file[0]] = true
+	while not file.is_empty():
+		var k: Vector2i = file.pop_back()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = k + d
+			if _dedans.has(q) or carte.enceinte.bloque(centre(q), 4.0, null, true):
+				continue
+			if not Rect2i(Vector2i.ZERO, taille).has_point(q):
+				_dedans.clear()                       # le mur est ouvert : il n'entoure rien
+				return
+			_dedans[q] = true
+			file.append(q)
+
+
+func dedans(p: Vector2) -> bool:
+	return _dedans.has(case_de(p))
 
 
 ## Quelque chose vient de changer là : on revoit ces cases tout de suite.

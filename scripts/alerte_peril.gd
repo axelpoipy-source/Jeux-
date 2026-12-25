@@ -52,7 +52,7 @@ func _perils() -> Node:
 
 func _toucher() -> void:
 	var d: Node = _perils().cite.diplomatie
-	if _perils().cite.diplomatie.troupe.bataille.au_contact():
+	if d.troupe.bataille.au_contact() or _perils().actif().is_empty() and (d.guerre.theatre.possible() or not d.guerre.theatre.scene().is_empty()):
 		hud.commandement.ouvrir()
 	elif _bataille() or _perils().actif().is_empty() and d.guerre.siege().is_empty():
 		hud.basculer("bataille")
@@ -89,7 +89,7 @@ func _process(delta: float) -> void:
 		if not devant.is_empty():
 			var s: Dictionary = devant["siege"]
 			_nom.text = str(t["titre_siege"]) % p.cite.diplomatie.voisin(devant["v"])["nom"]
-			_compte.text = str(t["court_attend"]) % ceili(float(s["attente"])) if s["ordre"] == "" else str(t["court_siege"])
+			_compte.text = str(t["court_attend"]) % ceili(float(s["attente"])) if s["ordre"] == "" else str(t["court_petite" if Theatre.petite(devant) else "court_siege"])
 		else:
 			_nom.text = str(t["titre"])
 			_compte.text = str(t["court_avant"]) % ceili(q["avant"]) if float(q["avant"]) > 0.0 else str(t["court"])

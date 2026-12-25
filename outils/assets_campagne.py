@@ -134,7 +134,112 @@ def faim(t):
         t.poser(t.disque(x, y, 1.9, 1.2, 20), "grain", 1, .1, trait=.4)
 
 
-ICONES = {f.__name__: f for f in (eclaireurs, jour, nuit, forcee, assaut, siege, sommer, lever, treve, allies, sac, faim)}
+def campement(t):
+    """Deux tentes et leur feu, éteint pour garder l'orange aux vraies flammes."""
+    t.poser(t.disque(24, 41, 22, 5.4), "vert", 4, 0, matiere=grains)
+    for x, l, y, c in ((33, 13, 10, "guede"), (16, 14, 15, "garance")):
+        t.poser(t.poly([(x, y), (x + l, 40), (x - l, 40)]), "lin", 6, .02, matiere=toile)
+        t.poser(t.poly([(x, y), (x - l * .5, 40), (x - l, 40)]), c, 3, .02, matiere=toile)
+        t.poser(t.poly([(x, y + 7), (x + 4.4, 40), (x - 4.4, 40)]), "nuit", 2, creux=True, trait=.4)
+        t.poser(t.tige((x, y + 3), (x, y - 5), r=1.2), "bois", 1.2)
+    for x, y, a in ((31, 44, 20), (35, 44, -20)):
+        c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
+        t.poser(t.tige((x - 5 * c, y - 5 * s), (x + 5 * c, y + 5 * s), r=1.6), "bois", 1.6, .1)
+
+
+def _epi(t, x, y, h, pli=0.0):
+    t.poser(t.tige((x, y), (x + pli, y - h), r=1.1), "grain", 1.1)
+    for i in range(5):
+        for s in (-1, 1):
+            t.poser(t.disque(x + pli + s * 2.7, y - h + i * 3.8, 3.0, 1.7, -58 * s), "grain", 1.6, .1, trait=.4)
+
+
+def _flamme(t, x, y, k=1.0):
+    for r, c in ((1.0, "feu_1"), (.68, "feu_2"), (.36, "feu_3" if "feu_3" in B.P else "ciel_4")):
+        t.aplat(t.poly([(x - 8 * r * k, y), (x - 9 * r * k, y - 8 * r * k), (x - 4 * r * k, y - 14 * r * k), (x - 3 * r * k, y - 24 * r * k), (x + 3 * r * k, y - 16 * r * k),
+                        (x + 6 * r * k, y - 19 * r * k), (x + 9 * r * k, y - 8 * r * k), (x + 7 * r * k, y)]), c)
+
+
+def escarmouche(t):
+    """Des épis et la torche qu'on y porte : le seul feu de la planche."""
+    for x, h, p in ((7, 28, -2), (15, 34, 0), (23, 29, 2)):
+        _epi(t, x, 46, h, p)
+    t.poser(t.tige((44, 46), (35, 26), r=2.0), "bois", 1.9, .06, matiere=fibres(60))
+    t.poser(t.poly([(29.6, 27), (39.4, 22.6), (41.6, 28), (32, 32)]), "lin", 3, -.1, matiere=toile)
+    _flamme(t, 34.4, 27, .98)
+
+
+def _capuche(t, x, y, k=1.0, c="nuit"):
+    t.poser(t.poly([(x - 17 * k, y + 27 * k), (x - 15 * k, y + 10 * k), (x - 9 * k, y + 2 * k), (x + 9 * k, y + 2 * k), (x + 15 * k, y + 10 * k), (x + 17 * k, y + 27 * k)]), c, 7, .04, matiere=toile)
+    t.poser(t.poly([(x, y - 18 * k), (x + 9 * k, y - 12 * k), (x + 12 * k, y - 1 * k), (x + 8 * k, y + 8 * k), (x, y + 11 * k), (x - 8 * k, y + 8 * k), (x - 12 * k, y - 1 * k), (x - 9 * k, y - 12 * k)]), c, 7, .1, matiere=toile)
+    t.poser(t.disque(x, y - 1 * k, 7.4 * k, 8.6 * k), "nuit", 3, creux=True, trait=.4)
+    t.poser(t.disque(x, y + 1.4 * k, 5.4 * k, 6.0 * k), "peau", 3, -.12)
+    t.aplat(t.rect(x - 6 * k, y - 3.6 * k, x + 6 * k, y + .6 * k), "nuit_1")
+    for d in (-2.6, 2.6):
+        t.aplat(t.disque(x + d * k, y - .6 * k, 1.3 * k, .9 * k), "ciel_4")
+
+
+def espion(t):
+    """Un visage dans l'ombre d'un capuchon."""
+    _capuche(t, 24, 20, 1.0, "guede")
+    t.poser(t.disque(24, 34, 2.8), "bronze", 2, .14)
+
+
+def contre_espion(t):
+    """Le même, pris dans un anneau de fer que tient une main."""
+    _capuche(t, 17, 24, .8, "gris")
+    a = np.linspace(-0.4, 2 * np.pi - 0.4, 40)
+    t.poser(t.tige(*[(29 + 15.4 * np.cos(x), 21 + 15.4 * np.sin(x)) for x in a], r=2.3), "bronze", 2.2, .12)
+    t.poser(t.tige((39, 33), (46, 45), r=2.8), "bois", 2.6, .06, matiere=fibres(50))
+
+
+def saboter(t):
+    """La torche au pied d'un grenier sur pilotis."""
+    for x in (11, 27):
+        t.poser(t.tige((x, 46), (x, 33), r=1.8), "bois", 1.8)
+    t.poser(t.rect(6, 19, 32, 35), "bois_clair", 3, matiere=fibres(0))
+    t.poser(t.poly([(19, 3), (37, 20), (1, 20)]), "grain", 5, .02, matiere=chaume)
+    t.poser(t.rect(15, 24, 23, 35), "nuit", 2, creux=True, trait=.4)
+    t.poser(t.tige((46, 46), (39, 34), r=1.8), "bois", 1.7, .06)
+    _flamme(t, 38, 35, .84)
+
+
+def porte(t):
+    """La porte du rempart, poussée de l'intérieur."""
+    for x in (4.4, 43.6):
+        t.poser(t.poly([(x - 3.6, 46), (x - 3.6, 10), (x, 3), (x + 3.6, 10), (x + 3.6, 46)]), "bois", 3.4, -.04, matiere=fibres(90))
+    t.poser(t.rect(8, 9, 40, 14), "bois", 2, matiere=fibres(0))
+    t.poser(t.rect(8, 14, 40, 46), "nuit", 2, creux=True, trait=.4)
+    t.poser(t.poly([(8, 14), (18, 19), (18, 47), (8, 46)]), "bois_clair", 2.4, .02, matiere=fibres(90))
+    t.poser(t.poly([(40, 14), (30, 19), (30, 47), (40, 46)]), "bois_clair", 2.4, -.08, matiere=fibres(90))
+    for y in (25, 38):
+        t.poser(t.tige((9, y - 1), (17, y + 1), r=1.1), "bronze", 1.1, .1)
+        t.poser(t.tige((31, y + 1), (39, y - 1), r=1.1), "bronze", 1.1, .1)
+
+
+def retourne(t):
+    """Une pièce, deux visages : l'agent double."""
+    t.poser(t.disque(24, 24, 20.4), "bronze", 7, .06)
+    t.poser(t.disque(24, 24, 16.4), "bronze", 3, -.16, creux=True, trait=.4)
+    for s, c in ((-1, "guede"), (1, "garance")):
+        t.poser(t.poly([(24, 11), (24 + s * 7, 12), (24 + s * 9.4, 18), (24 + s * 13, 23), (24 + s * 9.6, 25), (24 + s * 9.4, 30), (24 + s * 5, 31.6), (24 + s * 6, 37), (24, 38)]), c, 3, .1, trait=.5)
+        t.aplat(t.disque(24 + s * 6.4, 20.4, 1.3), "ciel_4")
+
+
+def guet(t):
+    """La lanterne de ronde : le guet de la cité."""
+    a = np.linspace(np.pi, 2 * np.pi, 16)
+    t.poser(t.tige(*[(24 + 9 * np.cos(x), 12 + 8 * np.sin(x)) for x in a], r=1.4), "bronze", 1.4)
+    t.poser(t.poly([(24, 7), (36, 16), (12, 16)]), "bronze", 3, .06)
+    t.poser(t.rect(14, 16, 34, 39), "nuit", 2, creux=True, trait=.4)
+    t.aplat(t.disque(24, 29, 7.6, 8.6), "sable_3")
+    t.aplat(t.disque(24, 30.4, 3.6, 5.6), "ciel_4")
+    for x in (14, 24, 34):
+        t.poser(t.tige((x, 16), (x, 39), r=1.2), "bronze", 1.2, .08)
+    t.poser(t.rect(10.6, 38, 37.4, 43.6), "bronze", 2.4, .04)
+
+
+ICONES = {f.__name__: f for f in (eclaireurs, jour, nuit, forcee, assaut, siege, sommer, lever, treve, allies, sac, faim, campement, escarmouche, espion, contre_espion, saboter, porte, retourne, guet)}
 
 
 def main():

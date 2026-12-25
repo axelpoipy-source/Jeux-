@@ -33,6 +33,18 @@
     "raid": 0.2, "raid_n": 10, "detour_u": 190, "large_u": 330, "engage_u": 215, "feu_u": 95, "feu_s": 6, "brule_s": 9, "duree_s": 240, "champs_max": 2,
     "maisons_part": 0.1, "maisons_max": 3, "mur": 0.02
   },
+  "loin": {
+    "note": "Chez l'ennemi (scripts/theatre.gd). ecart_u : où l'on arrive, au large de leurs murs. mur : ce qu'un homme entame d'une section par seconde ; belier : combien de fois plus vite avec lui. alerte_u, ronde_s : ce qui réveille leur patrouille pendant une escarmouche ; patrouille : la part des guerriers qui sort. derriere_u : où ils attendent derrière un mur qu'on enfonce. camp_seul_s : sans ordre, l'armée campe d'elle-même. leve_s : le temps qu'on court avant de rompre. faim_force : la force ôtée par la faim. du_mur : ce que vaut un coup donné par-dessus le rempart. champs, toits : ce qui brûle.",
+    "ecart_u": 210, "mur": 0.006, "belier": 2.5, "patrouille": 0.35, "alerte_u": 120, "ronde_s": 150, "derriere_u": 46, "camp_seul_s": 40, "leve_s": 22, "duree_s": 240, "fin_s": 7, "faim_force": 0.3, "du_mur": 0.55, "regard_u": 520,
+    "champs": ["voisin_champ"], "toits": ["voisin_maison", "voisin_hutte", "voisin_tente", "voisin_abri", "voisin_grenier"]
+  },
+  "campement": {
+    "note": "On le pose où l'on veut : ouvriers hommes le montent en pose_s. À moins de repos_u, on reprend du moral (moral_s par seconde, jusqu'à moral_max) et de la vie (vie_s) quand personne ne menace ; ceux qui fuient s'y rallient. Sans personne pour le garder, un ennemi à brule_u le brûle en brule_s : la moitié des vivres est perdue.",
+    "ouvriers": 6, "pose_s": 18, "repos_u": 120, "moral_s": 1.2, "moral_max": 85, "vie_s": 0.012, "brule_u": 70, "brule_s": 8, "vivres_brules": 0.5,
+    "_pieces": "Ce qui se monte, dans l'ordre : [dessin de props/campement, x, y autour du campement, retourné]. « feu » : le foyer.",
+    "pieces": [["feu", 0, 4], ["tente_1", -52, -14], ["vivres", 28, 22], ["tente_2", 46, -20], ["ratelier", -30, 26], ["tente_2", -4, -44, true], ["pieux", -72, 40], ["pieux", 74, 38, true]],
+    "lueur": {"couleur": "feu_2", "rayon_px": 50, "energie": 0.6}
+  },
   "ralliement_u": 60,
   "commande": {
     "note": "La barre et les gestes. toucher_px : au-delà, le doigt glisse. prise_u : rayon où l'on touche un homme. double_ms : deux touchers prennent toute la sorte.",
@@ -41,7 +53,12 @@
       {"id": "cadre", "nom": "Encadrer", "icone": "ui/bataille/cadre.png", "aide": "Entoure tes hommes du doigt pour les choisir", "tactile": true},
       {"id": "tenir", "nom": "Tenir", "icone": "ui/bataille/tenir.png", "aide": "Ils gardent leur place, boucliers levés"},
       {"id": "charger", "nom": "Attaquer", "icone": "ui/bataille/charger.png", "aide": "Ils se jettent sur l'ennemi le plus proche"},
-      {"id": "repli", "nom": "Se replier", "icone": "ui/bataille/replier.png", "aide": "Retour vers la cité, sans se battre"}
+      {"id": "repli", "nom": "Se replier", "icone": "ui/bataille/replier.png", "aide": "Retour à l'abri, sans se battre"}
+    ],
+    "loin": [
+      {"id": "camp", "nom": "Camper", "icone": "ui/campagne/campement.png", "aide": "Choisis où dresser le campement"},
+      {"id": "sommer", "nom": "Sommer", "icone": "ui/campagne/sommer.png", "aide": "Affamés ou dominés, ils peuvent ouvrir leurs portes", "siege": true},
+      {"id": "lever", "nom": "Rentrer", "icone": "ui/campagne/lever.png", "aide": "Tout le monde se retire, la campagne s'arrête là"}
     ]
   },
   "textes": {
@@ -50,6 +67,11 @@
     "aide_souris": "Encadre tes hommes, puis clic droit : où aller, ou qui attaquer",
     "aide_doigt": "Touche une troupe, puis l'endroit où l'envoyer ou l'ennemi à attaquer",
     "raid": "Des pillards contournent la bataille pour brûler la cité !", "feu": "Ils ont mis le feu !", "mur": "Ils enfoncent la palissade !",
-    "ouvrir": "Commander"
+    "ouvrir": "Commander",
+    "camp": "Le campement est dressé : on s'y repose, et le siège commence", "camp_brule": "Ils ont brûlé le campement et la moitié des vivres !", "breche": "Le rempart cède : la brèche est ouverte !",
+    "patrouille": "On vous a vus : leur patrouille arrive !", "sortie": "Ils tentent une sortie !",
+    "aide_camp": "Où dresser le campement ?", "aide_sans_camp": "Pose d'abord ton campement : sans lui, pas de siège", "aide_siege": "Le siège tient. Affame-les, somme-les, ou donne l'assaut",
+    "aide_petite": "Envoie tes hommes sur un champ : ils y mettent le feu", "aide_leve": "On se retire !", "vers_eux": "Rejoindre", "eux_flou": "≈ %d",
+    "faim": "Leurs vivres", "rempart": "Leur rempart", "sac": "Nos vivres", "moral": "Notre moral"
   }
 }

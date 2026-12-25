@@ -28,6 +28,11 @@ var _dernier_type := ""
 var _signature := ""
 var _annonce := ""
 var _annonce_fin := -1.0
+var _loin: PanelContainer = null         # chez l'ennemi : le campement, le siège, la retraite
+var _boutons_loin: Dictionary = {}
+var _jauges: Dictionary = {}
+var _poser := false                      # le prochain toucher dit où camper
+var _k := 0                              # la bataille qu'on commande
 
 
 func configurer(h: CanvasLayer) -> void:
@@ -58,6 +63,9 @@ func configurer(h: CanvasLayer) -> void:
 	_compte = _mot(l, 11, "ciel_4")
 	_ecu(l, 1)
 	_aide = _mot(mots, 8, "sable_3")
+	_loin = PanelContainer.new()
+	add_child(_loin)
+	_loin.resized.connect(func(): hud._cuire_panneau(_loin); _placer())
 
 
 static func conf() -> Dictionary:
@@ -104,14 +112,22 @@ func ouvrir() -> void:
 	if not partie.vue_haute:
 		return
 	hud.vue_cite.choisir("")
-	actif = true
-	_annonce_fin = -1.0
-	_signature = ""
+	if not _diplo().cite.perils.actif().has("dx"):
+		_diplo().guerre.theatre.rejoindre()
 	var a: Dictionary = champ.attaque()
 	if a.is_empty():
 		return
+	actif = true
+	_k = int(a["k"])
+	_annonce_fin = -1.0
+	_signature = ""
+	_poser = false
 	var la := Vector2(float(a["x"]), float(a["y"]))
+	if a.get("loin", false):
+		la = la.lerp(Vector2(float(a["vx"]), float(a["vy"])), 0.3)
 	partie.deplacer_regard(la - partie.monde.regard, true)
+	if a.get("loin", false):
+		partie.monde.suivre(partie.monde.regard, true)
 	partie.zoom_libre(float(conf()["zoom"]) * (1.4 if hud._barre_tactile else 1.0))
 
 
@@ -127,6 +143,17 @@ func annoncer(texte: String, p: Vector2) -> void:
 func quitter() -> void:
 	actif = false
 	_lacher()
+	if partie != null and partie.vue_haute and _k >= Theatre.NUMERO:      # du village ennemi, on revient chez soi
+		partie.monde.regard = partie.monde.cite.milieu()
+		partie.deplacer_regard(Vector2.ZERO, true)
+		partie.monde.suivre(partie.monde.regard, true)
+	_k = 0
+
+
+## Chez l'ennemi : jusqu'où la vue peut aller, [centre, rayon], ou rien (scripts/partie_carte.gd, deplacer_regard).
+func portee() -> Array:
+	var a: Dictionary = _champ().attaque() if actif and _champ() != null else {}
+	return [Vector2(float(a["vx"]), float(a["vy"])).lerp(Vector2(float(a["x"]), float(a["y"])), 0.5), float(Donnees.combat["loin"]["regard_u"])] if a.get("loin", false) else []
 
 
 func _process(_delta: float) -> void:
@@ -135,7 +162,7 @@ func _process(_delta: float) -> void:
 			visible = false
 		return
 	var champ := _champ()
-	if champ == null or not partie.vue_haute or champ.attaque().is_empty():
+	if champ == null or not partie.vue_haute or champ.attaque().is_empty() or int(champ.attaque()["k"]) != _k:
 		quitter()
 		return
 	visible = hud._panneau == null
@@ -196,14 +223,21 @@ func _remplir(champ: Node2D) -> void:
 		_cadre_btn.set_pressed_no_signal(_cadrer)
 	var a: Dictionary = champ.attaque()
 	var t: Dictionary = Donnees.combat["textes"]
+	var loin: bool = a.get("loin", false)
 	var venus: bool = champ.combat.b["venus"]
 	_compte.text = "%d  /  %s" % [roundi(tous), str(roundi(eux if venus else float(a["n"])))]
+	if loin and not _diplo().guerre.connu(_diplo().voisin(a["v"])):       # derrière leurs murs, on ne les compte pas
+		_compte.text = "%d  /  %s" % [roundi(tous), str(t["eux_flou"]) % (maxi(1, roundi(eux / 5.0)) * 5)]
 	var choisis: int = champ.choisis.size()
-	var reste := float(_diplo().cite.perils.decl("attaque")["annonce_s"]) - float(a["t"])
+	var reste := 0.0 if loin else float(_diplo().cite.perils.decl("attaque")["annonce_s"]) - float(a["t"])
 	var nouvelle: bool = float(champ.combat.b["t"]) < _annonce_fin and a.get("texte", "") == ""
 	_aide.add_theme_color_override("font_color", Donnees.couleur("peau_5" if nouvelle else "sable_3"))
 	_aide.text = _annonce if nouvelle else str(a["texte"]) if a.get("texte", "") != "" else str(t["avant"]) % ceili(reste) if choisis == 0 and not champ.au_contact() and reste > 0.0 \
 			else str(t["aide_doigt" if hud._barre_tactile else "aide_souris"]) if choisis == 0 or not champ.combat.b["commande"] else str(t["choisis"]) % choisis
+	if loin:
+		_remplir_loin(champ, a)
+		if not nouvelle and a.get("texte", "") == "" and (choisis == 0 or _poser):
+			_aide.text = str(t[_conseil(champ, a)])
 	_tete.find_child("Ecu0", true, false).texture = Donnees.texture("ui/voisins/blason_0.png")
 	_tete.find_child("Ecu1", true, false).texture = Donnees.texture("ui/voisins/blason_%d.png" % int(_diplo().voisin(a["v"]).get("blason", 1)))
 	_placer()
@@ -238,6 +272,95 @@ func _batir(sortes: Array) -> void:
 	_espace()
 	_bouton(str(Donnees.cite["vue"]["icone_retour"]), str(Donnees.combat["textes"]["retour"]), str(Donnees.combat["textes"]["aide_retour"]), quitter)
 	_barre.reset_size()
+	_batir_loin()
+
+
+## Chez l'ennemi, à droite au-dessus de la barre : où en est le siège, et ce qui ne se donne qu'à toute l'armée.
+func _batir_loin() -> void:
+	for x in _loin.get_children():
+		_loin.remove_child(x)
+		x.queue_free()
+	_boutons_loin.clear()
+	_jauges.clear()
+	var a: Dictionary = _champ().attaque()
+	_loin.visible = a.get("loin", false)
+	if not _loin.visible:
+		return
+	_loin.remove_theme_stylebox_override("panel")
+	var s: StyleBox = _loin.get_theme_stylebox("panel").duplicate()
+	s.set_content_margin_all(float(Donnees.cite["vue"]["marge_barre"]))
+	_loin.set_meta("style_source", s)
+	hud._cuire_panneau(_loin)
+	var petite: bool = Theatre.petite(_diplo().campagne())
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 3)
+	_loin.add_child(col)
+	if not petite:
+		for g in [["sac", "ui/campagne/sac_petit.png"], ["moral", "ui/bataille/moral_petit.png"], ["faim", "ui/campagne/faim_petit.png"], ["rempart", "ui/bataille/t_mur_petit.png"]]:
+			if g[0] == "rempart" and not _diplo().voisin(a["v"]).get("mur", false):
+				continue
+			var l := HBoxContainer.new()
+			l.add_theme_constant_override("separation", 3)
+			l.tooltip_text = str(Donnees.combat["textes"][g[0]])
+			col.add_child(l)
+			var i := TextureRect.new()
+			i.texture = Donnees.texture(g[1])
+			i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			i.custom_minimum_size = Vector2(16, 16)
+			i.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			l.add_child(i)
+			_jauges[g[0]] = FenetreCampagne.Mesure.new()
+			l.add_child(_jauges[g[0]])
+	var garde := _rangee
+	_rangee = HBoxContainer.new()
+	_rangee.alignment = BoxContainer.ALIGNMENT_CENTER
+	_rangee.add_theme_constant_override("separation", 2)
+	col.add_child(_rangee)
+	for x in conf()["loin"]:
+		if petite and x["id"] != "lever":
+			continue
+		_boutons_loin[x["id"]] = _bouton(str(x["icone"]), str(x["nom"]), str(x["aide"]), func(): _geste_loin(str(x["id"])), x["id"] == "camp")
+		_boutons_loin[x["id"]].name = "Loin_" + str(x["id"])
+	_rangee = garde
+	_loin.reset_size()
+
+
+func _remplir_loin(champ: Node2D, a: Dictionary) -> void:
+	var x: Dictionary = _diplo().campagne()
+	if _boutons_loin.has("camp"):
+		_boutons_loin["camp"].set_pressed_no_signal(_poser)
+	if _jauges.is_empty() or not x.has("siege"):
+		return
+	_jauges["sac"].u = clampf(float(x["sac"]) / maxf(1.0, float(x["n"])) / 2.0, 0.0, 1.0)
+	var m := 0.0
+	var gens: Array = champ.combat.camp(0)
+	for h in gens:
+		m += float(h["m"]) / gens.size()
+	_jauges["moral"].u = m / 100.0
+	_jauges["faim"].u = 1.0 - float(x["siege"]["faim"])
+	if _jauges.has("rempart"):
+		_jauges["rempart"].u = float(x["siege"]["mur"])
+
+
+## Ce qu'il faudrait faire maintenant.
+func _conseil(champ: Node2D, a: Dictionary) -> String:
+	if _poser:
+		return "aide_camp"
+	if champ.combat.b.get("leve", false):
+		return "aide_leve"
+	if Theatre.petite(_diplo().campagne()):
+		return "aide_petite"
+	return "aide_siege" if champ.combat.campe() else "aide_sans_camp" if champ.combat.b["camp"].is_empty() else "aide_doigt" if hud._barre_tactile else "aide_souris"
+
+
+func _geste_loin(id: String) -> void:
+	if id == "camp":
+		_poser = not _poser
+		return
+	if id == "sommer" and _diplo().guerre.refus("sommer") != "":
+		annoncer(_diplo().guerre.refus("sommer"), partie.monde.regard)
+	elif _diplo().diriger("siege", "", id):
+		Sons.interface("ouvrir")
 
 
 func _espace() -> void:
@@ -249,6 +372,7 @@ func _espace() -> void:
 func _placer() -> void:
 	var e: Vector2 = hud._taille_ecran()
 	_barre.position = Vector2((e.x - _barre.size.x) / 2.0, e.y - _barre.size.y - 2.0).round()
+	_loin.position = Vector2(e.x - _loin.size.x - 4.0, _barre.position.y - _loin.size.y - 3.0).round()
 	_tete.reset_size()
 	var haut: Rect2 = hud.place_en_haut()
 	var x := clampf((e.x - _tete.size.x) / 2.0, haut.position.x, maxf(haut.position.x, haut.end.x - _tete.size.x))
@@ -351,9 +475,21 @@ func _former(f: String) -> void:
 ## Aller en p, ou attaquer l'ennemi qui s'y tient.
 func envoyer(p: Vector2) -> void:
 	var champ := _champ()
-	if champ == null or champ.combat == null or champ.choisis.is_empty():
+	if champ == null or champ.combat == null:
+		return
+	if _poser:
+		_poser = false
+		if champ.en_cours() and _diplo().diriger("cite", ",".join(_miens(champ).map(func(h): return str(int(h["i"])))) , "camp:%.1f:%.1f" % [p.x, p.y]):
+			champ.marquer(p, false)
+		return
+	if champ.choisis.is_empty():
 		return
 	var e := _homme_sous(champ, p, 1)
+	var feu: Dictionary = champ.a_bruler_sous(p) if e.is_empty() else {}
+	if not feu.is_empty():
+		if _donner("bruler:%d" % int(feu["k"])):
+			champ.marquer(feu["p"], true)
+		return
 	if _donner("attaquer:%d" % int(e["i"]) if not e.is_empty() else "aller:%.1f:%.1f" % [p.x, p.y]):
 		champ.marquer(Combat.lieu(e) if not e.is_empty() else p, not e.is_empty())
 
@@ -389,7 +525,9 @@ func entree(event: InputEvent) -> bool:
 			_bouger(event.position)
 		return true
 	if event is InputEventKey and event.pressed and not event.echo and event.is_action("menu"):
-		if _champ().choisis.is_empty():
+		if _poser:
+			_poser = false
+		elif _champ().choisis.is_empty():
 			quitter()
 		else:
 			_champ().choisis.clear()
@@ -418,6 +556,9 @@ func _relacher() -> void:
 		_encadrer(champ)
 		return
 	var p: Vector2 = hud._point_du_monde(_ici)
+	if _poser:
+		envoyer(p)
+		return
 	var h := _homme_sous(champ, p, 0)
 	var e := _homme_sous(champ, p, 1)
 	if not h.is_empty() and (e.is_empty() or not _doigt):

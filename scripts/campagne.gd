@@ -7,10 +7,12 @@ extends RefCounted
 ## "somme" et "pense" (jours)}. Et chez le voisin : « vu », le jour où nos éclaireurs l'ont compté.
 
 var diplo: Node
+var theatre: Theatre                          # la même guerre, quand le joueur rejoint son armée
 
 
 func _init(d: Node) -> void:
 	diplo = d
+	theatre = Theatre.new(d)
 
 
 static func conf() -> Dictionary:
@@ -129,6 +131,44 @@ func rentrer(x: Dictionary) -> void:
 	x["sac"] = 0.0
 
 
+# ------------------------------------------------------------------ l'escarmouche
+## Ce qu'il reste de faim à un pays dont on a brûlé les champs : il se refait en quelques jours.
+func affame(v: Dictionary) -> float:
+	var c: Dictionary = conf()["escarmouche"]
+	return clampf(float(v.get("affame", 0.0)) * (1.0 - (diplo.jour() - float(v.get("affame_j", 0.0))) / float(c["dure_jours"])), 0.0, float(c["faim_max"]))
+
+
+## Personne ne la commande : ils brûlent ce qu'ils peuvent et rentrent.
+func _brusquer(x: Dictionary, v: Dictionary) -> void:
+	var c: Dictionary = conf()["escarmouche"]
+	var rng: RandomNumberGenerator = diplo._hasard(["escarmouche", int(x["k"])])
+	var bien := float(c["seule"]) * (1.25 if x.get("surpris", false) else 1.0) * (1.0 if connu(v) else 0.8)
+	var champs := 0
+	for i in int(c["champs_seule"]):
+		champs += 1 if rng.randf() < bien else 0
+	var tombes := 0
+	for i in int(x["n"]):
+		tombes += 1 if rng.randf() < _de(v, c["pertes"]) * (0.5 if x.get("surpris", false) else 1.0) else 0
+	x["fait"] = true
+	diplo.cite.prevenir(apres_l_escarmouche(x, champs, 0, tombes, float(tombes)))
+	diplo.change.emit()
+
+
+## Ce que l'escarmouche leur a coûté, et à nous. Rend ce qu'on en dit.
+func apres_l_escarmouche(x: Dictionary, champs: int, toits: int, tombes: int, eux: float) -> String:
+	var c: Dictionary = conf()["escarmouche"]
+	var v: Dictionary = diplo.voisin(x["v"])
+	v["affame"] = minf(float(c["faim_max"]), affame(v) + champs * float(c["faim_champ"]) + toits * float(c["faim_toit"]))
+	v["affame_j"] = diplo.jour()
+	v["perdus"] = minf(float(v["guerriers_max"]) - 1.0, float(v["perdus"]) + eux + float(v["guerriers_max"]) * champs * float(c["partis"]))
+	var blesses: int = diplo._tomber(tombes, x.get("unites", []), false)
+	diplo.armee._moral(float(c["moral"]) if champs + toits > 0 else -float(c["moral"]))
+	x["n"] = int(x["n"]) - tombes
+	var m: Dictionary = conf()["messages"]
+	var texte := str(m["brule" if champs + toits > 0 else "brule_rien"]) % ([v["nom"], champs + toits] if champs + toits > 0 else v["nom"])
+	return texte + (str(m["pertes"]) % [tombes - blesses, blesses] if tombes > 0 else "")
+
+
 # ------------------------------------------------------------------ devant la ville
 ## L'armée est arrivée. Vrai quand la bataille peut commencer ; sinon on attend, on assiège, ou l'on rentre.
 func devant(x: Dictionary, dt: float) -> bool:
@@ -140,23 +180,29 @@ func devant(x: Dictionary, dt: float) -> bool:
 			x["piege"] = false
 			diplo.armee._moral(-float(conf()["eclaireurs"]["piege_moral"]))
 			_dire("piege", v["nom"])
-		if x.get("surpris", false):
-			_dire("surpris", v["nom"])
-			return true
-		if not v.get("mur", false) or int(x["n"]) <= 0:
+		if int(x["n"]) <= 0:
 			return true
 		var c: Dictionary = conf()["siege"]
 		var rng: RandomNumberGenerator = diplo._hasard(["sortie", int(x["k"])])
 		var sort := rng.randf() < _de(v, c["sortie"])
-		x["siege"] = {"t": 0.0, "faim": 0.0, "mur": 1.0, "ordre": "", "attente": float(c["attente_s"]),
+		var petite := Theatre.petite(x)
+		x["siege"] = {"t": 0.0, "faim": affame(v), "mur": 1.0 if v.get("mur", false) else 0.0, "ordre": "", "attente": float(c["attente_petite_s"] if petite else c["attente_s"]),
 			"sortie": diplo._entre(c["sortie_faim"], rng.randf()) if sort else -1.0, "somme": -1.0, "pense": 0.0}
-		_dire("devant", v["nom"])
+		theatre.eveiller(x)
+		_dire("surpris" if x.get("surpris", false) else "petite" if petite else "devant" if v.get("mur", false) else "devant_ouvert", v["nom"])
 		diplo.change.emit()
+	if x.has("scene") and x["scene"]["joint"]:
+		theatre.suivre(x, dt)
+		return false
+	theatre.eveiller(x)
 	var s: Dictionary = x["siege"]
 	if s["ordre"] == "":
 		s["attente"] = float(s["attente"]) - dt
 		if float(s["attente"]) <= 0.0:
 			s["ordre"] = "assaut"
+	if s["ordre"] == "assaut" and Theatre.petite(x):
+		_brusquer(x, v)
+		return false
 	if s["ordre"] == "assaut":
 		return true
 	if s["ordre"] == "siege":
@@ -176,6 +222,8 @@ func _assieger(x: Dictionary, v: Dictionary, dj: float) -> void:
 		x["sortie"] = true
 		_dire("sortie", v["nom"])
 		return
+	if x.get("scene", {}).get("joint", false) and diplo.troupe.bataille.au_contact():
+		return                                         # on ne se rend pas au milieu d'une mêlée
 	if float(s["t"]) - float(s["pense"]) >= float(c["pas_jours"]):
 		s["pense"] = float(s["t"])
 		# la faim venue à bout, plus personne ne tient ; avant, ils y pensent un peu plus chaque fois
@@ -207,6 +255,9 @@ func _faibles(x: Dictionary) -> float:
 
 
 func _se_rendre(x: Dictionary, v: Dictionary) -> void:
+	if x.has("scene") and x["scene"]["joint"]:
+		theatre.trancher(x, "rendu")
+		return
 	x["fait"] = true
 	_dire("rendu", v["nom"])
 	diplo.armee.apres_bataille(true, false)
@@ -233,6 +284,7 @@ func ordonner(id: String) -> bool:
 		return false
 	var s: Dictionary = x["siege"]
 	var v: Dictionary = diplo.voisin(x["v"])
+	var la: bool = x.has("scene") and x["scene"]["joint"]
 	match id:
 		"sommer":
 			s["somme"] = diplo.jour()
@@ -242,6 +294,11 @@ func ordonner(id: String) -> bool:
 				_se_rendre(x, v)
 			else:
 				_dire("refuse", v["nom"])
+		"lever" when la:
+			return theatre.lever()
+		"assaut" when la:
+			var combat: Combat = diplo.troupe.bataille.combat
+			return combat != null and combat.ordonner(combat.camp(0).map(func(h): return h["i"]), "charger")
 		"lever":
 			x["fait"] = true
 			diplo.armee._moral(float(conf()["siege"]["lever"]))

@@ -1,5 +1,5 @@
 extends Node2D
-## Ce qu'on voit de la bataille devant la cité (scripts/combat.gd en tient les règles) : chaque homme sur la carte, les
+## Ce qu'on voit de la bataille, devant la cité ou chez l'ennemi (scripts/combat.gd en tient les règles) : chaque homme sur la carte, les
 ## anneaux de ceux qu'on a choisis, leur vie quand on les blesse, l'ordre qu'on vient de donner, les feux. Il fait
 ## aussi avancer la bataille, image par image, entre deux battements de la cité. Réglages : data/combat.json.
 
@@ -20,6 +20,7 @@ var _ordre: Dictionary = {}                   # {"p", "attaque", "t"} : la marqu
 var _voiles: Dictionary = {}                  # arbres et toits rendus transparents : quelqu'un est derrière
 var _brasiers: Dictionary = {}
 var _t := 0.0
+var _camp: Campement = null
 
 
 func configurer(d: Node) -> void:
@@ -29,6 +30,7 @@ func configurer(d: Node) -> void:
 	_dessus.z_as_relative = false
 	_dessus.draw.connect(_dessiner)
 	add_child(_dessus)
+	_camp = Campement.new(d)
 
 
 static func conf() -> Dictionary:
@@ -39,7 +41,7 @@ func attaque() -> Dictionary:
 	if diplo == null or Etat.cite.is_empty():
 		return {}
 	var a: Dictionary = diplo.cite.perils.actif()
-	return a if a.has("dx") else {}
+	return a if a.has("dx") else diplo.guerre.theatre.scene()      # la cité d'abord
 
 
 ## Une bataille se prépare ou se livre, et l'on peut donner des ordres.
@@ -82,6 +84,7 @@ func _process(delta: float) -> void:
 	if Engine.get_process_frames() % 6 == 0:
 		_voiler()
 	_suivre_les_feux()
+	_camp.suivre(combat.b.get("camp", {}))
 	_dessus.queue_redraw()
 
 
@@ -91,8 +94,10 @@ func preparer(a: Dictionary, tout: bool) -> void:
 		_fermer()
 		_k = int(a["k"])
 		var front := Vector2(float(a["x"]), float(a["y"]))
-		var c: Vector2 = diplo.cite.centre()
+		var c: Vector2 = c_de(a) if a.get("loin", false) else diplo.cite.centre()
 		sol = SolCombat.new(diplo.cite.carte, front.lerp(c, 0.35), maxf(float(conf()["region_u"]), front.distance_to(c) * 0.65 + 420.0))
+		sol.chez = 1 if a.get("loin", false) else 0
+		sol.ferme = not a.get("ouvert", false)
 	if combat != null:
 		return
 	if tout:
@@ -104,19 +109,31 @@ func preparer(a: Dictionary, tout: bool) -> void:
 		return
 	if not a.has("bat"):
 		a["bat"] = Combat.nouveau(int(a["k"]))
-		diplo.ranger_la_defense(a)
+		if a.get("loin", false):
+			diplo.guerre.theatre.ranger(a, sol)
+		else:
+			diplo.ranger_la_defense(a)
+	elif a.get("loin", false):
+		sol.entourer(c_de(a))
 	combat = Combat.new(a["bat"], sol)
 	_reel = float(combat.b["t"])
-	combat.cibles = _a_bruler
-	combat.bruler = _brule
+	combat.cibles = diplo.guerre.theatre.a_bruler if a.get("loin", false) else _a_bruler
+	combat.bruler = diplo.guerre.theatre.bruler if a.get("loin", false) else _brule
 	combat.coup.connect(_sur_coup)
 	combat.tir.connect(_sur_tir)
 	combat.tombe.connect(_sur_tombe)
 	combat.dit.connect(_sur_dit)
 	if not a["bat"].get("entres", false):
 		a["bat"]["entres"] = true
-		diplo.faire_entrer_les_notres(a, combat)
+		if a.get("loin", false):
+			diplo.guerre.theatre.faire_entrer(a, combat)
+		else:
+			diplo.faire_entrer_les_notres(a, combat)
 	change.emit()
+
+
+static func c_de(a: Dictionary) -> Vector2:
+	return Vector2(float(a["vx"]), float(a["vy"]))
 
 
 func _fermer() -> void:
@@ -132,6 +149,7 @@ func _fermer() -> void:
 			gens[i].vouloir(gens[i]._voulu.merged({"p": gens[i].position, "vers": Vector2.DOWN, "geste": "", "allure": 0.0, "part": -1.0}, true))
 			gens[i].partir()
 	gens.clear()
+	_camp.suivre({})
 	for o in _voiles:
 		if is_instance_valid(o):
 			create_tween().tween_property(o, "modulate:a", 1.0, 0.8)
@@ -237,9 +255,21 @@ func _sur_dit(quoi: String, p: Vector2) -> void:
 	if quoi == "choc":
 		Sons.moment("charge", p)
 		return
+	if quoi == "camp_brule":
+		diplo.guerre.theatre.perdre_le_camp()
 	var t: Dictionary = conf()["textes"]
 	if t.has(quoi):
 		diplo.partie.hud.commandement.annoncer(str(t[quoi]), p)
+
+
+## Ce qu'on peut brûler sous le doigt, chez l'ennemi.
+func a_bruler_sous(p: Vector2) -> Dictionary:
+	if combat == null or combat.chez() == 0:
+		return {}
+	for q in combat.cibles.call():
+		if absf(p.x - q["p"].x) < 40.0 and p.y > q["p"].y - (30.0 if q["champ"] else 60.0) and p.y < q["p"].y + 26.0 and not combat.b["feux"].any(func(f): return int(f["k"]) == int(q["k"])):
+			return q
+	return {}
 
 
 ## L'ordre qu'on vient de donner se voit au sol, un instant.

@@ -16,13 +16,18 @@
   "allies": {"relation": -6},
   "siege": {
     "note": "Devant un rempart, on choisit : attente_s sans ordre, et l'armée donne l'assaut. tient_jours : le temps que durent leurs vivres, selon la taille. breche_jours : le temps d'ouvrir le rempart à la main, ou au bélier (savoir). faim_moral, faim_guerriers : ce que la faim leur ôte. sortie : chance qu'ils tentent de percer, selon leur caractère. reddition : faim, force et brèche les y poussent ; orgueil : selon le caractère ; chaque pas_jours, ils y pensent. sommer_jours : entre deux sommations. lever : moral perdu à renoncer.",
-    "attente_s": 60,
+    "attente_s": 60, "attente_petite_s": 45,
     "tient_jours": {"campement": 0.5, "hameau": 0.7, "village": 1.0, "ville": 1.4},
     "breche_jours": 2.5, "belier": {"technologie": "fer", "jours": 1.0},
     "faim_moral": 30, "faim_guerriers": 0.3,
     "sortie": {"marchand": 0.15, "prudent": 0.25, "fier": 0.55, "guerrier": 0.75}, "sortie_faim": [0.25, 0.75],
     "reddition": {"faim": 0.75, "force": 0.3, "breche": 0.15}, "orgueil": {"marchand": 1.2, "prudent": 1.05, "fier": 0.6, "guerrier": 0.7},
     "pas_jours": 0.2, "sommer_jours": 0.25, "sommer": 1.3, "lever": -5
+  },
+  "escarmouche": {
+    "note": "Un petit groupe va brûler leurs champs (Axel, 25/12). Chaque champ brûlé les affame (faim_champ, un toit faim_toit), en envoie une part chercher à manger ailleurs (partis), et la prochaine armée qui les assiège part de là ; ils s'en remettent en dure_jours. Sans personne pour la commander : seule, la chance de brûler chacun des champs_seule champs ; pertes : celle de chaque homme d'y rester, selon leur caractère.",
+    "faim_champ": 0.14, "faim_toit": 0.05, "faim_max": 0.6, "dure_jours": 5.0, "partis": 0.05, "moral": 5,
+    "seule": 0.55, "champs_seule": 3, "pertes": {"marchand": 0.08, "prudent": 0.12, "fier": 0.18, "guerrier": 0.25}
   },
   "ordres_siege": [
     {"id": "assaut", "nom": "Donner l'assaut", "icone": "ui/campagne/assaut.png", "aide": "Tout de suite, contre leur rempart"},
@@ -49,7 +54,7 @@
     "aide_allies": "%d guerriers de tes alliés viennent aussi", "sans_allies": "Aucun allié à appeler", "sans_vivres": "Tes greniers sont trop vides",
     "resume": "%d s de route", "chances": "%s de chances de vaincre, sans tes ordres", "partir": "Partir",
     "titre_siege": "Devant %s", "faim": "Leurs vivres", "rempart": "Leur rempart", "sac": "Nos vivres", "moral": "Notre moral",
-    "attend": "Assaut dans %d s sans ordre de ta part", "assiege": "Le siège tient. Ils peuvent encore tenter une sortie", "affames": "Nos sacs sont vides : le moral tombe", "court_attend": "Assaut ou siège ? %d s", "court_siege": "Siège en cours",
+    "attend": "Assaut dans %d s sans ordre de ta part", "assiege": "Le siège tient. Ils peuvent encore tenter une sortie", "affames": "Nos sacs sont vides : le moral tombe", "court_attend": "Rejoins ton armée : %d s", "court_siege": "Siège en cours", "court_petite": "Escarmouche en cours", "rejoindre": "Commander sur place",
     "sac_jours": "%s j", "deja_somme": "Ils viennent de refuser : laisse la faim agir",
     "titre_paix": "Paix avec %s", "envoyer": "Envoyer"
   },
@@ -59,6 +64,9 @@
     "piege": "Embuscade sur la route de %s ! Tes soldats passent, mais ils sont secoués.",
     "surpris": "%s dort, les portes ouvertes : tes soldats les surprennent !",
     "devant": "Tes soldats sont devant le rempart de %s : assaut ou siège ?",
+    "devant_ouvert": "Tes soldats sont devant %s, qui n'a pas de rempart : rejoins-les !",
+    "petite": "Tes hommes sont en vue des champs de %s : rejoins-les !",
+    "brule": "Escarmouche chez %s : %d brasiers. Ils auront faim.", "brule_rien": "Tes hommes rentrent de chez %s sans avoir rien brûlé.", "pertes": " Morts : %d, blessés : %d.",
     "sortie": "%s tente une sortie : dirige la bataille !",
     "refuse": "%s refuse de se rendre.", "rendu": "%s ouvre ses portes et se rend, sans combat !",
     "sac_vide": "Tes soldats n'ont plus de vivres devant %s.", "leve": "Tes soldats lèvent le camp et rentrent.",

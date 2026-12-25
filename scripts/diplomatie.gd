@@ -95,6 +95,8 @@ func compter(dj: float) -> void:
 	for cle in cles:
 		_vivre(cle, dj)
 	_avancer_les_envois(dj * _jour_s())
+	if campagne().is_empty() or campagne().has("fait"):
+		guerre.theatre.endormir()
 	_suivre_la_demande()
 	if not Etat.creatif:
 		caravanes.compter()
@@ -391,6 +393,15 @@ static func action(id: String) -> Dictionary:
 	return {}
 
 
+## Combien partent, au moins et au plus.
+static func soldats_min(id: String) -> int:
+	return int(action(id).get("soldats_min", conf()["campagne"]["soldats_min"]))
+
+
+static func soldats_max(id: String) -> int:
+	return int(action(id).get("soldats_max", 1 << 20))
+
+
 ## Les gestes qui ont un sens avec ce voisin : la paix seulement en guerre, le reste hors d'elle.
 func actions(v: Dictionary) -> Array:
 	return conf()["actions"].filter(func(a):
@@ -419,8 +430,8 @@ func refus(cle: String, id: String) -> String:
 			return str(t["attaque"])
 		if a.get("campagne", false) and not campagne().is_empty():
 			return str(t["campagne"])
-		if au_camp() < int(conf()["campagne"]["soldats_min"]):
-			return str(t["soldats"]) % int(conf()["campagne"]["soldats_min"])
+		if au_camp() < soldats_min(id):
+			return str(t["soldats"]) % soldats_min(id)
 	if id == "caravane":
 		var non: String = caravanes.refus_marche(cle)
 		if non != "":
@@ -451,7 +462,7 @@ func agir(cle: String, id: String, n := 0, o := {}) -> bool:
 		return false
 	var a := action(id)
 	var par := str(o.get("par", "route"))
-	if a.get("campagne", false) and (n < int(conf()["campagne"]["soldats_min"]) or n > au_camp() \
+	if a.get("campagne", false) and (n < soldats_min(id) or n > mini(au_camp(), soldats_max(id)) \
 			or not par in caravanes.moyens(cle) or caravanes.porteurs[par].refus(cle) != "" or n > caravanes.porteurs[par].troupe_max()):
 		return false
 	if Etat.invite:
@@ -628,24 +639,37 @@ static func il_pleut() -> bool:
 func _bataille(x: Dictionary) -> void:
 	var v := voisin(x["v"])
 	var c: Dictionary = conf()["campagne"]
-	var n := int(x["n"])
 	if not x.has("bat"):
 		x["bat"] = _ranger_au_loin(x)
 	Bataille.jouer(x["bat"])
-	var gagne: bool = x["bat"]["issue"] == "gagne"
-	var tombes := mini(n, Bataille.tombes(x["bat"]["camps"][0]))
+	var tombes := mini(int(x["n"]), Bataille.tombes(x["bat"]["camps"][0]))
+	solder(x, "gagne" if x["bat"]["issue"] == "gagne" else "leve" if x["bat"].get("retraite", false) else "perdu", tombes)
+
+
+## La campagne est jouée. issue : "gagne", "perdu", "leve" (on s'est retiré) ou "rendu" (la place s'est rendue).
+## eux : combien d'entre eux sont tombés, si on les a comptés. Rend ce qu'on en dit au joueur.
+func solder(x: Dictionary, issue: String, tombes: int, eux := -1.0) -> String:
+	var v := voisin(x["v"])
+	var c: Dictionary = conf()["campagne"]
+	var gagne := issue in ["gagne", "rendu"]
 	var blesses := _tomber(tombes, x.get("unites", []), gagne)
-	armee.apres_bataille(gagne, x["bat"].get("retraite", false))
-	x["n"] = n - tombes
-	v["perdus"] = minf(float(v["guerriers_max"]) - 1.0, float(v["perdus"]) + guerriers(v) * float(c["eux_gagne" if gagne else "eux_perdu"]))
+	if issue != "leve" or tombes > 0:
+		armee.apres_bataille(gagne, issue == "leve")
+	else:
+		armee._moral(float(Campagne.conf()["siege"]["lever"]))
+	x["n"] = int(x["n"]) - tombes
+	var perdus: float = guerriers(v) * float(c["eux_gagne" if gagne else "eux_perdu"]) if issue != "rendu" else 0.0
+	v["perdus"] = minf(float(v["guerriers_max"]) - 1.0, float(v["perdus"]) + (perdus if eux < 0.0 else maxf(eux, perdus) if gagne else eux))
 	v["treve"] = jour() + float(c["treve_jours"])
 	if x.get("par", "") == "mer":
 		cite.marine.apres_la_bataille(x, gagne)
-	if not gagne:
-		_dire("perdu", [v["nom"], tombes - blesses, blesses])
-		return
-	vainqueurs(x)
-	_dire("gagne_" + str(x["id"]), [v["nom"], tombes - blesses, blesses])
+	if gagne:
+		vainqueurs(x)
+	var m: Dictionary = Campagne.conf()["messages"]
+	var texte := str(m["leve"]) if issue == "leve" and tombes == 0 else str(m["rendu"]) % v["nom"] if issue == "rendu" \
+		else Donnees.phrase(str(conf()["messages"]["gagne_" + str(x["id"]) if gagne else "perdu"]), [v["nom"], tombes - blesses, blesses])
+	cite.prevenir(texte)
+	return texte
 
 
 ## La ville est prise, ou s'est rendue : ce qu'on en tire.
@@ -666,6 +690,8 @@ func vainqueurs(x: Dictionary) -> void:
 ## Ce que n soldats victorieux ramèneraient de chez ce voisin : {"vivres", "metal", "metal_n", "bete", "betes",
 ## "specialite", "savoir"}. Un pays qu'on vient de piller n'a pas eu le temps de se relever.
 func butin(v: Dictionary, id: String, n: int) -> Dictionary:
+	if id == "escarmouche":                  # on brûle, on ne prend rien
+		return {"vivres": 0, "metal": "", "metal_n": 0, "bete": "", "betes": 0, "specialite": 0.0, "savoir": 0}
 	var c: Dictionary = conf()["campagne"]["butin"]
 	var hab := float(v["habitants"]) * clampf((jour() - float(v.get("pille", -1.0e6))) / float(c["refait_jours"]), float(c["reste"]), 1.0)
 	var metal := str(v.get("metal", ""))
@@ -1018,16 +1044,19 @@ func faire_entrer_les_notres(a: Dictionary, combat: Combat) -> void:
 	var portes: Array = troupe.casernes().map(func(o): return o.position + Vector2(conf()["troupe"]["garde_u"][0], conf()["troupe"]["garde_u"][1]))
 	if portes.is_empty():
 		portes = [cite.centre()]
-	var types: Dictionary = Bataille.conf()["types_des_armes"]
 	var liste: Array = armee.tenues(montres)
 	for i in liste.size():
-		var h: Dictionary = liste[i]
-		_entrer_un(combat, 0, {"ty": str(types.get(h["arme"], "lance")), "f": Armee.valeur(h), "b": h["bouclier"] != "", "p": float(n) / montres,
-			"h": {"blason": 0}.merged(Troupe.habits(h))}, portes[i % portes.size()], armee.ardeur(), i)
+		_entrer_un(combat, 0, soldat_de(liste[i], float(n) / montres), portes[i % portes.size()], armee.ardeur(), i)
 	var c: Dictionary = conf()["attaque"]
 	_lever(combat, "peuple", roundi(cite.population() * float(c["habitants"]) / float(c["milice"]["force"])), float(c["milice"]["force"]))
 	var front := Vector2(float(a["x"]), float(a["y"])) - Vector2(float(a["dx"]), float(a["dy"])) * 25.0
 	combat.ordonner(combat.camp(0).map(func(h): return h["i"]), "aller", combat.sol.pres(front, 0), 0, false)
+
+
+## Un de nos soldats tel qu'il entre dans la bataille : h, ce qu'il porte (armee.tenues) ; p, combien il en représente.
+static func soldat_de(h: Dictionary, p: float) -> Dictionary:
+	return {"ty": str(Bataille.conf()["types_des_armes"].get(h["arme"], "lance")), "f": Armee.valeur(h), "b": h["bouclier"] != "", "p": p,
+		"h": {"blason": 0}.merged(Troupe.habits(h))}
 
 
 ## Le peuple levé et les alliés, dès qu'on les appelle.
@@ -1075,30 +1104,40 @@ func _faire_entrer_les_leurs(a: Dictionary, combat: Combat) -> void:
 	b["entree"] = b["t"]
 	var v := voisin(a["v"])
 	var rng := _hasard(["plan", int(a["k"])])
-	var e: Dictionary = Bataille.conf()["ennemi"]
 	var c: Dictionary = Donnees.combat["ennemi"]
-	var t: Dictionary = e["temperaments"].get(str(v.get("temperament", "")), e["temperaments"]["prudent"])
 	var n := int(a["n"])
 	var montres := mini(n, int(Donnees.combat["montres"]))
-	var f := float(v.get("arme", 1.0))
-	var arcs := roundi(montres * float(e["arcs"]) * rng.randf_range(0.6, 1.4)) if n >= 6 else 0
-	var epees := roundi(montres * float(e["epees"]) * rng.randf_range(0.7, 1.3)) if f > 1.0 and n >= 6 else 0
 	var raid := roundi(montres * float(c["raid"])) if montres >= int(c["raid_n"]) else 0
-	var forme := str(t["formations"][rng.randi() % t["formations"].size()])
 	var d := Vector2(float(a["dx"]), float(a["dy"]))
 	var la := Vector2(float(a["x"]), float(a["y"])) + d * float(a["l"])
-	var outils: Dictionary = conf()["troupe"]["outils_types"]
-	for i in montres:
-		var ty := "arc" if i < arcs else "epee" if i < arcs + epees else "lance"
+	var gens := guerriers_de(v, montres, float(n) / montres, rng)
+	var epees: int = gens.filter(func(g): return g[0]["ty"] == "epee").size()
+	for i in gens.size():
+		var ty: String = gens[i][0]["ty"]
 		var g := "aile" if ty == "epee" and epees >= 3 else "raid" if ty == "lance" and i >= montres - raid else "gros"
-		var h := _entrer_un(combat, 1, {"ty": ty, "f": f, "b": ty != "arc", "p": float(n) / montres,
-			"h": {"blason": int(v.get("blason", 1)), "outil": str(outils[ty][i % outils[ty].size()]), "bouclier": ty != "arc"}}, la, 64.0 + 14.0 * rng.randf(), i, g)
-		h["fo"] = forme
+		var h := _entrer_un(combat, 1, gens[i][0], la, 64.0 + 14.0 * rng.randf(), i, g)
+		h["fo"] = gens[i][1]
 	var cote := 1.0 if rng.randf() < 0.5 else -1.0
 	for id in ["gros", "aile", "raid"]:
 		b["groupes"].append({"id": id, "fait": false, "x": la.x, "y": la.y, "ax": d.x, "ay": d.y, "cote": cote * (-1.0 if id == "raid" else 1.0), "t": b["t"]})
 	if raid > 0:
 		troupe.bataille._sur_dit("raid", la)
+
+
+## n guerriers de ce voisin, archers d'abord, puis épées, puis lances : [[ce qu'est chacun, sa formation]].
+func guerriers_de(v: Dictionary, n: int, p: float, rng: RandomNumberGenerator) -> Array:
+	var e: Dictionary = Bataille.conf()["ennemi"]
+	var t: Dictionary = e["temperaments"].get(str(v.get("temperament", "")), e["temperaments"]["prudent"])
+	var f := float(v.get("arme", 1.0))
+	var arcs := roundi(n * float(e["arcs"]) * rng.randf_range(0.6, 1.4)) if n >= 6 else 0
+	var epees := roundi(n * float(e["epees"]) * rng.randf_range(0.7, 1.3)) if f > 1.0 and n >= 6 else 0
+	var forme := str(t["formations"][rng.randi() % t["formations"].size()])
+	var outils: Dictionary = conf()["troupe"]["outils_types"]
+	var res := []
+	for i in n:
+		var ty := "arc" if i < arcs else "epee" if i < arcs + epees else "lance"
+		res.append([{"ty": ty, "f": f, "b": ty != "arc", "p": p, "h": {"blason": int(v.get("blason", 1)), "outil": str(outils[ty][i % outils[ty].size()]), "bouclier": ty != "arc"}}, forme])
+	return res
 
 
 ## Les batailles qu'on dirige depuis une fenêtre : la campagne, loin d'ici. {"cle", "b", "v", "avant" secondes avant le
@@ -1166,7 +1205,13 @@ func _commander(hommes: String, quoi: String) -> bool:
 		"attaquer":
 			return champ.combat.ordonner(ids, "attaquer", Vector2.INF, int(mots[1]))
 		"repli":
-			return champ.combat.ordonner(ids, "repli", champ.sol.pres(cite.centre(), 0))
+			return champ.combat.ordonner(ids, "repli", champ.sol.pres(champ.combat.abri(0), 0))
+		"camp":
+			return champ.combat.poser_le_camp(champ.sol.pres(Vector2(float(mots[1]), float(mots[2])), 0), ids)
+		"bruler":
+			for q in champ.combat.cibles.call():
+				if int(q["k"]) == int(mots[1]) and champ.combat.chez() == 1:
+					return champ.combat.ordonner(ids, "bruler", champ.sol.pres(q["p"], 0), int(q["k"]))
 		"tenir", "charger":
 			return champ.combat.ordonner(ids, mots[0])
 	return false

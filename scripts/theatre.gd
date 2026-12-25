@@ -1,0 +1,273 @@
+class_name Theatre
+extends RefCounted
+## La guerre chez l'ennemi, sur la vraie carte (Axel, 25/12 : « la possibilité de faire un campement, des sièges, des
+## escarmouches pour brûler les champs ») : l'armée arrivée, on la rejoint et on la commande devant le vrai village,
+## avec ses murs, ses maisons et ses champs. Même combat que devant la cité (scripts/combat.gd), rôles inversés.
+## Tout tient dans l'envoi : x["scene"] = {"k", "v", "loin", "joint", "x", "y" (où l'on arrive), "vx", "vy" (le
+## village), "dx", "dy" (vers le dehors), "r" (jusqu'où il s'étend), "t", "issue", "texte", "bat"}. Tant qu'on ne l'a
+## pas rejointe, l'armée se débrouille seule (scripts/campagne.gd). Réglages : data/combat.json « loin », « campement ».
+
+const NUMERO := 1000000                       # les batailles d'ici et de là-bas n'ont jamais le même numéro
+
+var diplo: Node
+
+
+func _init(d: Node) -> void:
+	diplo = d
+
+
+static func conf() -> Dictionary:
+	return Donnees.combat["loin"]
+
+
+static func petite(x: Dictionary) -> bool:
+	return x.get("id", "") == "escarmouche"
+
+
+## La bataille que mène le joueur chez l'ennemi, ou {} (scripts/champ_de_bataille.gd, attaque).
+func scene() -> Dictionary:
+	var x: Dictionary = diplo.campagne()
+	return x["scene"] if x.has("scene") and x["scene"]["joint"] and not x.has("fait") and not Etat.invite else {}
+
+
+## L'armée est devant chez eux et l'on peut la rejoindre.
+func possible() -> bool:
+	return not Etat.invite and not diplo.guerre.siege().is_empty()
+
+
+## L'armée est en vue du village : la carte se charge autour, et il se bâtit.
+func eveiller(x: Dictionary) -> void:
+	var carte: Node = diplo.cite.carte
+	if carte.vivant == null or carte.vivant.theatre == str(x["v"]) or Etat.invite:
+		return
+	var v: Dictionary = diplo.voisin(x["v"])
+	carte.vivant.theatre = str(x["v"])
+	carte.theatre = Vector2(float(v["x"]), float(v["y"]))
+	if not x.has("scene"):
+		x["scene"] = {"k": NUMERO + int(x["k"]), "v": x["v"], "loin": true, "joint": false, "x": v["x"], "y": v["y"], "vx": v["x"], "vy": v["y"],
+			"dx": 0.0, "dy": 1.0, "r": 0.0, "t": 0.0, "n": 0, "issue": "", "texte": "", "ouvert": false}
+
+
+## Plus rien ne se passe là-bas.
+func endormir() -> void:
+	var carte: Node = diplo.cite.carte
+	if carte.vivant != null and carte.vivant.theatre != "":
+		carte.vivant.delaisser()
+		carte.theatre = Vector2(NAN, NAN)
+
+
+## Le joueur prend la tête de son armée. Vrai s'il y est.
+func rejoindre() -> bool:
+	if not possible():
+		return not scene().is_empty()
+	var x: Dictionary = diplo.campagne()
+	eveiller(x)
+	var s: Dictionary = x["scene"]
+	if s["joint"]:
+		return true
+	var carte: Node = diplo.cite.carte
+	carte.suivre(carte.point_vu(), true)
+	carte.vivant.batir(str(x["v"]))
+	carte.vivant.vider_les_rues(str(x["v"]))
+	var siege: Dictionary = x["siege"]
+	s["ouvert"] = x.get("surpris", false) or siege.get("trahi", false)
+	var f := _arrivee(x, Vector2(float(s["vx"]), float(s["vy"])))
+	s.merge({"joint": true, "r": f[2], "x": f[0].x, "y": f[0].y, "dx": f[1].x, "dy": f[1].y, "t": 0.0}, true)
+	siege["ordre"] = "siege"
+	siege["attente"] = 0.0
+	diplo.change.emit()
+	return true
+
+
+## Où l'armée débouche : du côté d'où elle vient, au sec et bien en vue. [lieu, direction vers le dehors, d'ici à leurs murs]
+func _arrivee(x: Dictionary, c: Vector2) -> Array:
+	var vers: Vector2 = c.direction_to(diplo.cite.centre())
+	if x.get("pts", []).size() > 1:
+		var pts: PackedVector2Array = diplo.caravanes.points(x)
+		var i := pts.size() - 1
+		while i > 0 and pts[i].distance_to(c) < 500.0:
+			i -= 1
+		vers = c.direction_to(pts[i])
+	var mieux := [c + vers * 340.0, vers, 130.0]
+	var note := -INF
+	for i in 24:
+		var d := vers.rotated((1 if i % 2 == 0 else -1) * ceilf(i / 2.0) * TAU / 24.0)
+		var r: float = diplo.cite.carte.vivant.etendue(str(x["v"]), d)
+		var loin := r + float(conf()["ecart_u"])
+		var m := c + d * loin
+		var n: float = -absf(vers.angle_to(d)) / PI - 3.0 * diplo._encombre(m)
+		for k in 6:                                  # de là, on marche à sec jusqu'à eux
+			n -= 0.4 if diplo.cite.carte.eau_a(c + d * (r + (loin - r) * k / 5.0)) != 0 else 0.0
+		if n > note:
+			note = n
+			mieux = [m.round(), d, r]
+	return mieux
+
+
+# ------------------------------------------------------------------ le champ de bataille
+## Le terrain et les règles, une fois pour toutes.
+func ranger(s: Dictionary, sol: SolCombat) -> void:
+	var x: Dictionary = diplo.campagne()
+	var siege: Dictionary = x["siege"]
+	var venue: Vector2 = sol.pres(Vector2(float(s["x"]), float(s["y"])) + Vector2(float(s["dx"]), float(s["dy"])) * 70.0, 0)
+	sol.entourer(Vector2(float(s["vx"]), float(s["vy"])))
+	var canons: float = diplo.caravanes.porteurs[x.get("par", "route")].force(x)
+	s["bat"].merge({"chez": 1, "mode": "escarmouche" if petite(x) else "campagne", "pluie": diplo.il_pleut(), "bois": diplo.voisin(s["v"]).get("pays", "") == "foret",
+		"abris": [[venue.x, venue.y], [s["vx"], s["vy"]]], "venue": [venue.x, venue.y], "entree": 0.0, "venus": true, "rayon": 260.0, "brules_max": [99, 99],
+		"mur": float(siege["mur"]), "sape": (float(conf()["belier"]) if diplo.guerre.belier() else 1.0) * (1.0 + canons / 12.0)}, true)
+
+
+func faire_entrer(s: Dictionary, combat: Combat) -> void:
+	var x: Dictionary = diplo.campagne()
+	var v: Dictionary = diplo.voisin(s["v"])
+	var max_ := int(Donnees.combat["montres"])
+	var d := Vector2(float(s["dx"]), float(s["dy"]))
+	var front := Vector2(float(s["x"]), float(s["y"]))
+	var n := int(x["n"])
+	var montres := mini(n, max_)
+	var moral: float = diplo.armee.ardeur() + float(Campagne.marche(str(x.get("allure", "jour")))["moral"])
+	var liste: Array = diplo.armee.tenues(montres, x)
+	for i in liste.size():
+		diplo._entrer_un(combat, 0, diplo.soldat_de(liste[i], float(n) / montres), front + d * 70.0, moral, i)
+	var amis := int(x.get("allies", 0))
+	for i in mini(amis, max_ / 2):
+		diplo._entrer_un(combat, 0, {"ty": "allie", "f": 1.0, "b": true, "p": float(amis) / mini(amis, max_ / 2), "h": {"blason": int(diplo.voisin(diplo.allies()[0])["blason"]) if not diplo.allies().is_empty() else 0,
+			"outil": "lance", "bouclier": true}}, front + d * 100.0, moral, i)
+	combat.ordonner(combat.camp(0).map(func(h): return h["i"]), "aller", combat.sol.pres(front, 0), 0, false)
+	# --- ceux d'en face, derrière leur mur
+	var c := Vector2(float(s["vx"]), float(s["vy"]))
+	var rng: RandomNumberGenerator = diplo._hasard(["plan", int(x["k"])])
+	n = diplo.guerre.hommes(x, roundi(diplo.guerriers(v) * float(diplo.action(x["id"]).get("difficulte", 1.0))))
+	s["n"] = n
+	montres = mini(n, max_)
+	var ronde := maxi(2, roundi(montres * float(conf()["patrouille"]))) if petite(x) else 0
+	var ici := c + d * float(s["r"]) * 0.4
+	var base := 64.0 + 12.0 * rng.randf() - (float(Campagne.conf()["surprise"]["moral"]) if x.get("surpris", false) else 0.0)
+	var gens: Array = diplo.guerriers_de(v, montres, float(n) / montres, rng)
+	for i in gens.size():
+		var h: Dictionary = diplo._entrer_un(combat, 1, gens[i][0], ici, base + 8.0 * rng.randf(), i, "patrouille" if i >= gens.size() - ronde else "garde")
+		h["fo"] = gens[i][1]
+	for id in ["garde", "patrouille"]:
+		combat.b["groupes"].append({"id": id, "fait": false, "x": ici.x, "y": ici.y, "hx": ici.x, "hy": ici.y, "t": 0.0})
+
+
+## Ce qui brûle, chez eux : les champs, et les toits.
+func a_bruler() -> Array:
+	var res := []
+	var liste: Array = diplo.cite.carte.vivant.batiments(str(scene().get("v", "")))
+	for i in liste.size():
+		var o: Node2D = liste[i]
+		var champ: bool = str(o.def["id"]) in conf()["champs"]
+		if champ or conf()["toits"].any(func(p): return str(o.def["id"]).begins_with(p)):
+			res.append({"k": i, "champ": champ, "p": o.position + (Vector2(0, -10) if champ else Vector2.ZERO)})
+	return res
+
+
+func bruler(k: int) -> void:
+	var liste: Array = diplo.cite.carte.vivant.batiments(str(scene().get("v", "")))
+	if k < liste.size() and is_instance_valid(liste[k]):
+		liste[k].create_tween().tween_property(liste[k], "modulate", Donnees.couleur("brun_2").lerp(Color.WHITE, 0.15), 2.5)
+
+
+# ------------------------------------------------------------------ le temps
+## L'armée qu'on commande : la faim, la sape, la bataille. x["fait"] quand tout est fini.
+func suivre(x: Dictionary, dt: float) -> void:
+	if diplo.cite.perils.actif().has("dx"):          # la cité est attaquée : on ne mène qu'une bataille à la fois
+		return
+	eveiller(x)
+	var s: Dictionary = x["scene"]
+	s["t"] = float(s["t"]) + dt
+	var champ: Node2D = diplo.troupe.bataille
+	champ.preparer(s, float(s["t"]) > 10.0)
+	if champ.combat == null:
+		return
+	var combat: Combat = champ.combat
+	combat.jusqu_a(float(s["t"]) - 1.0)
+	if s["issue"] != "":
+		if float(s["t"]) >= float(s["fin"]) + float(conf()["fin_s"]):
+			x["fait"] = true
+			diplo.change.emit()
+		return
+	var b: Dictionary = s["bat"]
+	if b["issue"] != "":
+		trancher(x, str(b["issue"]))
+	elif b.get("leve", false):
+		if combat.camp(0).all(func(h): return combat._le_plus_proche(Combat.lieu(h), 1, 130.0).is_empty()) or float(s["t"]) > float(s["leve_t"]) + float(conf()["leve_s"]):
+			trancher(x, "leve")
+	elif petite(x):
+		if float(s["t"]) > float(conf()["duree_s"]):
+			lever()
+	else:
+		_assieger(x, s, combat, dt)
+
+
+func _assieger(x: Dictionary, s: Dictionary, combat: Combat, dt: float) -> void:
+	var b: Dictionary = s["bat"]
+	var siege: Dictionary = x["siege"]
+	var c: Dictionary = Campagne.conf()["siege"]
+	if b["camp"].is_empty() and not b.get("sans_camp", false) and float(s["t"]) > float(conf()["camp_seul_s"]) and not combat.au_contact():
+		b["sans_camp"] = true                          # personne n'a rien dit : ils campent là où ils sont
+		combat.poser_le_camp(combat.sol.pres(Vector2(float(s["x"]), float(s["y"])) + Vector2(float(s["dx"]), float(s["dy"])) * 40.0, 0))
+	if combat.campe():                                 # sans campement, pas de siège : ils passent où ils veulent
+		diplo.guerre._assieger(x, diplo.voisin(x["v"]), dt / diplo._jour_s())
+		if s["issue"] != "":
+			return
+	if x.get("sortie", false) and not b["sortie"]:
+		b["sortie"] = true
+	b["mur"] = float(siege["mur"])
+	b["faim"] = float(siege["faim"])
+	if float(siege["mur"]) <= 0.05 and not b.get("breche", false) and diplo.voisin(x["v"]).get("mur", false):
+		b["breche"] = true
+		_ouvrir_la_breche(s, combat)
+	for h in b["hommes"]:
+		if int(h["c"]) == 1:
+			h["m"] = minf(float(h["m"]), maxf(30.0, 100.0 - float(siege["faim"]) * (float(c["faim_moral"]) + 25.0)))
+		elif float(x["sac"]) <= 0.0 and not Etat.creatif:
+			h["m"] = maxf(18.0, float(h["m"]) - float(Campagne.conf()["vivres"]["faim_jour"]) * dt / diplo._jour_s())
+
+
+func _ouvrir_la_breche(s: Dictionary, combat: Combat) -> void:
+	var b: Dictionary = s["bat"]
+	var de := Vector2(float(b["camp"].get("x", s["x"])), float(b["camp"].get("y", s["y"])))
+	for i in 2:
+		var m := combat.sol.mur_pres_de(de, 900.0)
+		if m.is_empty():
+			return
+		de = diplo.cite.carte.enceinte.centre_de(m["k"])
+		combat.sol.percer(m)
+	combat.dit.emit("breche", de)
+
+
+## Ils ont mis le feu au campement : la moitié des vivres est perdue.
+func perdre_le_camp() -> void:
+	var x: Dictionary = diplo.campagne()
+	x["sac"] = float(x.get("sac", 0.0)) * (1.0 - float(Donnees.combat["campement"]["vivres_brules"]))
+
+
+## Tout le monde se retire : on rentre dès que personne ne nous talonne.
+func lever() -> bool:
+	var s := scene()
+	if s.is_empty() or s["issue"] != "" or not s.has("bat") or s["bat"].get("leve", false) or diplo.troupe.bataille.combat == null:
+		return false
+	var combat: Combat = diplo.troupe.bataille.combat
+	s["leve_t"] = s["t"]
+	combat.ordonner(combat.camp(0).map(func(h): return h["i"]), "repli", Vector2(float(s["bat"]["venue"][0]), float(s["bat"]["venue"][1])))
+	s["bat"]["leve"] = true
+	return true
+
+
+## issue : "gagne", "perdu", "leve" (on rentre) ou "rendu" (ils ont ouvert leurs portes).
+func trancher(x: Dictionary, issue: String) -> void:
+	var s: Dictionary = x["scene"]
+	var b: Dictionary = s["bat"]
+	s["issue"] = issue
+	s["fin"] = float(s["t"])
+	if b["issue"] == "":
+		diplo.troupe.bataille.combat._finir("gagne" if issue != "perdu" else "perdu", 1 if issue != "perdu" else 0)
+	var tombes := mini(int(x["n"]), roundi(float(b["soldats"])))
+	if petite(x):
+		s["texte"] = diplo.guerre.apres_l_escarmouche(x, int(b["brules"][0]), int(b["brules"][1]), tombes, float(b["tombes"][1]))
+		diplo.cite.prevenir(s["texte"])
+	else:
+		s["texte"] = diplo.solder(x, issue, tombes, float(b["tombes"][1]))
+	diplo.change.emit()

@@ -52,6 +52,7 @@
     {"id": "tribut", "nom": "Exiger un tribut", "aide": "Des vivres, s'ils te craignent. L'entente souffre.", "icone": "ui/voisins/tribut.png", "soldats": true, "relation": -25, "rapport_min": 1.4},
     {"id": "paix", "nom": "Négocier la paix", "aide": "Une trêve, la paix, ou des conditions.", "icone": "ui/voisins/paix.png", "cout": {"bois": 15, "argile": 15}, "guerre": true},
     {"id": "eclaireurs", "nom": "Envoyer des éclaireurs", "aide": "Combien sont-ils ? Où en sont leurs murs ?", "icone": "ui/campagne/eclaireurs.png", "technologie": "armee"},
+    {"id": "escarmouche", "nom": "Escarmouche", "aide": "Quelques hommes brûlent leurs champs.", "icone": "ui/campagne/escarmouche.png", "soldats": true, "campagne": true, "difficulte": 1.0, "soldats_min": 3, "soldats_max": 12},
     {"id": "piller", "nom": "Piller", "aide": "Leurs greniers, puis on rentre.", "icone": "ui/voisins/piller.png", "soldats": true, "campagne": true, "difficulte": 1.0},
     {"id": "soumettre", "nom": "Soumettre", "aide": "Vaincus, ils paient chaque jour. Plus difficile.", "icone": "ui/voisins/soumettre.png", "soldats": true, "campagne": true, "difficulte": 1.45}
   ],

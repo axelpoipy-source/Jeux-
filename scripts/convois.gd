@@ -121,6 +121,8 @@ func pas_de_troupe(p: Vector2, portee: float) -> float:
 
 # ------------------------------------------------------------------ qui marche, et où
 func _placer(x: Dictionary, voulus: Dictionary) -> void:
+	if x.get("scene", {}).get("joint", false) and not x.has("fait"):
+		return                                 # ils sont sur le champ de bataille (scripts/champ_de_bataille.gd)
 	var tr := trait_de(x)
 	var tt := tete(x)
 	var vu: Vector2 = caravanes.cite.carte.regard if caravanes.cite.partie.vue_haute else caravanes.cite.partie.humain.position

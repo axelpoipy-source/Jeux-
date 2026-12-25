@@ -81,7 +81,8 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 	var moyens: Array = diplo.caravanes.moyens(cle)
 	var choisi := func(plus: Dictionary): _aller(arg.merged(plus, true))
 	# --- combien, avec qui, et qui sait ce qu'il y a en face
-	var mini_: int = int(Donnees.diplomatie["campagne"]["soldats_min"])
+	var mini_: int = diplo.soldats_min(id)
+	au_camp = mini(au_camp, diplo.soldats_max(id))
 	var n := clampi(int(arg.get("n", au_camp)), mini(mini_, au_camp), au_camp)
 	var pas := 1 if au_camp <= 20 else 5 if au_camp <= 100 else 10
 	var haut := _rangee(boite)
@@ -217,7 +218,9 @@ func assieger(boite: Control) -> void:
 	pied.add_theme_constant_override("separation", 8)
 	_bouton(pied, str(v["retour_liste"]), 80, func(): _aller({"v": x["v"]}))
 	if cible["guerre"]:
-		_bouton(pied, str(diplo.action("paix")["nom"]), 120, func(): _aller({"v": x["v"], "page": "paix"})).name = "Paix"
+		_bouton(pied, str(diplo.action("paix")["nom"]), 80, func(): _aller({"v": x["v"], "page": "paix"})).name = "Paix"
+	if guerre.theatre.possible():
+		_bouton(pied, str(t["rejoindre"]), 120, func(): hud.commandement.ouvrir()).name = "Rejoindre"
 	var relire := func():
 		var ici: Dictionary = guerre.siege()
 		if ici.is_empty():                              # l'assaut commence, ou ils se rendent

@@ -367,6 +367,56 @@ func _hors_de_vue(centre: Vector2, hp: Vector2) -> bool:
 	return absf(centre.x - hp.x) > 560.0 or absf(centre.y - hp.y) > 420.0
 
 
+## Le village où se joue une bataille (scripts/theatre.gd) : il est bâti même si le joueur est loin, et ne change plus.
+var theatre := ""
+
+
+## Bâtit cet établissement tout de suite, murs compris.
+func batir(cle: String) -> void:
+	if _construits.get(cle, {}).get("sig", "") == "":              # jamais bâti, ou laissé en ruine par une autre bataille
+		var xy := cle.split(":")
+		var s := site(Vector2i(int(xy[0]), int(xy[1])))
+		var e := etat_site(s, Etat.temps_jeu)
+		if e["actif"]:
+			_construire(s, e, "theatre")
+	while not _murs_dus.is_empty():
+		_planter()
+	carte.enceinte.a_jour()
+
+
+## Les habitants se cachent.
+func vider_les_rues(cle: String) -> void:
+	var b: Dictionary = _construits.get(cle, {})
+	for o in b.get("noeuds", []).duplicate():
+		if is_instance_valid(o) and o is Habitant:
+			b["noeuds"].erase(o)
+			noeuds.erase(o)
+			o.queue_free()
+
+
+func batiments(cle: String) -> Array:
+	return _construits.get(cle, {}).get("noeuds", []).filter(func(o): return is_instance_valid(o) and not (o is Habitant))
+
+
+## Jusqu'où s'étendent ses murs, ou ses maisons, dans la direction d ; les champs du dehors ne comptent pas.
+func etendue(cle: String, d: Vector2) -> float:
+	var b: Dictionary = _construits.get(cle, {})
+	var r := 80.0
+	for o in b.get("murs", []) if not b.get("murs", []).is_empty() else batiments(cle):
+		if is_instance_valid(o) and str(o.def["id"]) != "voisin_champ":
+			var v: Vector2 = o.position - b["centre"]
+			if absf(v.cross(d)) < 60.0:
+				r = maxf(r, v.dot(d) + 10.0)
+	return r
+
+
+## La guerre est finie : il se refera, hors de vue.
+func delaisser() -> void:
+	if _construits.has(theatre):
+		_construits[theatre]["sig"] = ""
+	theatre = ""
+
+
 func maj() -> void:
 	var h: Node2D = carte.heros
 	if h == null or not eveille or not carte.au_grand_air(h.position):
@@ -379,18 +429,20 @@ func maj() -> void:
 	# établissements oubliés au loin
 	for cle in _construits.keys():
 		var b: Dictionary = _construits[cle]
-		if b["centre"].distance_to(hp) > oubli:
+		if cle != theatre and b["centre"].distance_to(hp) > oubli:
 			_defaire(cle)
+	if theatre != "" and not _construits.has(theatre):
+		batir(theatre)
 	for tt in _territoires_autour(hp, actif):
 		var s := site(tt)
-		if s.is_empty() or s["centre"].distance_to(hp) > actif:
+		if s.is_empty() or s["cle"] == theatre or s["centre"].distance_to(hp) > actif:
 			continue
 		var e := etat_site(s, t)
 		if not e["actif"]:
 			continue
 		var sig := str([e["centre"], e["batiments"], e["habitants"], e["outil"], e["epoque"], e["enceinte"], _passages(s).size() if e["enceinte"] != "" and _construits.has(s["cle"]) else 0])
 		var deja: Dictionary = _construits.get(s["cle"], {})
-		if deja.get("sig", "") != sig and _hors_de_vue(s["centre"], hp):
+		if deja.get("sig", "") != sig and _hors_de_vue(s["centre"], hp) and _hors_de_vue(s["centre"], carte.point_vu()):
 			_construire(s, e, sig)
 		# le joueur découvre l'établissement (ou le voit changer de stade)
 		if _construits.has(s["cle"]) and s["centre"].distance_to(hp) < 300.0:
@@ -435,7 +487,17 @@ func _construire(s: Dictionary, e: Dictionary, sig: String) -> void:
 ## La palissade du village fait tout le tour de ses maisons ; une porte s'ouvre où passe chaque route.
 func _clore(s: Dictionary, section: String, poses: Array, b: Dictionary) -> void:
 	var en: Enceinte = carte.enceinte
-	var cases := en.tour(poses.map(func(pz): return _rect(pz[0], pz[1])), s["centre"], true)
+	# les champs restent dehors, comme partout alors ; seuls ceux que le mur couperait se retrouvent dedans
+	var dedans := poses.filter(func(pz): return pz[0] != "voisin_champ").map(func(pz): return _rect(pz[0], pz[1]))
+	var champs := poses.filter(func(pz): return pz[0] == "voisin_champ").map(func(pz): return _rect(pz[0], pz[1]))
+	var cases := []
+	for essai in champs.size() + 1:
+		cases = en.tour(dedans, s["centre"], true)
+		var coupes := champs.filter(func(r): return cases.any(func(k): return r.grow(14.0).has_point(Enceinte.centre_de(k))))
+		if coupes.is_empty():
+			break
+		dedans.append_array(coupes)
+		champs = champs.filter(func(r): return not r in coupes)
 	var ens := {}
 	for k in cases:
 		ens[k] = true
@@ -506,12 +568,15 @@ func disposer(s: Dictionary, e: Dictionary) -> Array:
 	var prises := {}
 	# les monuments (agora, thermes…) prennent d'abord les places du cœur ; le reste suit son ordre
 	var ordre: Array = e["batiments"].filter(func(x): return x in conf().get("monuments", []))
-	ordre.append_array(e["batiments"].filter(func(x): return not (x in conf().get("monuments", []))))
+	ordre.append_array(e["batiments"].filter(func(x): return not (x in conf().get("monuments", [])) and x != "voisin_champ"))
+	ordre.append_array(e["batiments"].filter(func(x): return x == "voisin_champ"))      # les champs autour, pas au milieu
+	var bord := 0.0                # jusqu'où vont les maisons
 	for id in ordre:
 		if not Donnees.objets.has(id):
 			continue
+		var champ: bool = id == "voisin_champ" and s["places"].any(func(p): return p.distance_to(s["centre"]) > bord + float(conf()["places"]["champs_u"]))
 		for i in s["places"].size():
-			if prises.has(i):
+			if prises.has(i) or champ and s["places"][i].distance_to(s["centre"]) < bord + float(conf()["places"]["champs_u"]):
 				continue
 			var r := _rect(id, s["places"][i])
 			var libre := true
@@ -523,6 +588,8 @@ func disposer(s: Dictionary, e: Dictionary) -> Array:
 				prises[i] = true
 				rects.append(r)
 				poses.append([id, s["places"][i]])
+				if id != "voisin_champ":
+					bord = maxf(bord, s["places"][i].distance_to(s["centre"]))
 				break
 	return poses
 
