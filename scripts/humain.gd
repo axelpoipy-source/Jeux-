@@ -186,6 +186,7 @@ class Lance extends Node2D:
 	var _plantee := 0.6
 	var _efface := 0.3
 	var _long := 26.0
+	var _moment := ""             # ce qu'on entend quand elle se plante (data/sons.json)
 	var _c: Dictionary = {}
 
 	func preparer(pr: Dictionary, a: Vector2, b: Vector2) -> void:
@@ -197,6 +198,7 @@ class Lance extends Node2D:
 		_plantee = float(pr.get("plantee_s", 0.6))
 		_efface = float(pr.get("effacement_s", 0.3))
 		_long = float(pr.get("longueur", 26))
+		_moment = str(pr.get("moment", ""))
 		for k in ["hampe", "contour", "pointe"]:
 			_c[k] = Donnees.couleur(pr.get("couleurs", {}).get(k, "nuit_1"))
 		z_index = 5
@@ -209,6 +211,8 @@ class Lance extends Node2D:
 		rotation = dp.angle()
 
 	func _process(delta: float) -> void:
+		if _moment != "" and _t < _duree and _t + delta >= _duree:
+			Sons.moment(_moment, _b)
 		_t += delta
 		if _t < _duree:
 			_placer(_t / _duree)
