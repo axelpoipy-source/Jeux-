@@ -505,6 +505,8 @@ func _au_loin(hud: Node, perils: Node, d: Node, rival: String) -> void:
 	while not x.has("siege"):
 		d.compter(PAS)
 	x["siege"]["sortie"] = -1.0
+	if "brouillard" in OS.get_cmdline_user_args():      # personne n'est allé voir
+		v.erase("vu")
 	await images(30)
 	hud._couper_alerte()
 	hud._alertes.clear()
@@ -584,6 +586,9 @@ func _film_loin(hud: Node, perils: Node, d: Node, x: Dictionary, petite: bool) -
 	var vers := Vector2(s["dx"], s["dy"])
 	champ.choisis.clear()
 	await _vivre(perils, 30, true)
+	if "brouillard" in OS.get_cmdline_user_args():
+		await _film_brouillard(hud, perils, c, champ, s)
+		return
 	if petite:
 		var champs: Array = d.guerre.theatre.a_bruler().filter(func(q): return q["champ"] and not c.sol.dedans(q["p"]))
 		champs.sort_custom(func(p, q): return p["p"].distance_to(ici) < q["p"].distance_to(ici))
@@ -681,6 +686,54 @@ func _film_loin(hud: Node, perils: Node, d: Node, x: Dictionary, petite: bool) -
 	_allure = 1
 	await _vivre(perils, 60, true)
 	print("issue ", s["issue"], " ", c.b["tombes"], " ", s["texte"])
+
+
+## Le brouillard de guerre (« guerre film loin brouillard ») : trois hommes partent voir, puis tous avancent.
+func _film_brouillard(hud: Node, perils: Node, c: RefCounted, champ: Node, s: Dictionary) -> void:
+	var ici := Vector2(s["x"], s["y"])
+	var coeur := Vector2(s["vx"], s["vy"])
+	var porte: Vector2 = _porte(c, ici)["p"]
+	var dehors: Vector2 = porte + coeur.direction_to(porte) * 70.0
+	_glisse = 0.035
+	_vers = ici.lerp(coeur, 0.6)                    # d'abord, on ne sait rien
+	await _vivre(perils, 70, true)
+	_vers = ici
+	await _vivre(perils, 60, true)
+	for h in c.camp(0).filter(func(h): return h["ty"] == "epee").slice(0, 3):
+		champ.choisis[int(h["i"])] = true
+	var trois: Array = champ.choisis.keys()
+	await _envoyer(hud, perils, c.sol.pres(ici.lerp(dehors, 0.35), 0), true)
+	c.ordonner(trois, "aller", c.sol.pres(dehors, 0))
+	_allure = 2
+	for i in 50:
+		var la := _lieu(trois.map(func(k): return c.homme(int(k))).filter(func(h): return not h.is_empty()))
+		_vers = la.lerp(porte, 0.25)
+		await _vivre(perils, 10, true)
+		if la.distance_to(dehors) < 40.0:
+			break
+	_allure = 1
+	_vers = porte + Vector2(0, 25)
+	await _vivre(perils, 100, true)
+	champ.choisis.clear()
+	for h in c.camp(0):
+		champ.choisis[int(h["i"])] = true
+	c.ordonner(champ.choisis.keys(), "aller", c.sol.pres(dehors + coeur.direction_to(porte) * 20.0, 0))
+	_allure = 3
+	_vers = ici.lerp(dehors, 0.5)
+	await _vivre(perils, 90, true)
+	_vers = porte + Vector2(0, 30)
+	await _vivre(perils, 100, true)
+	_allure = 1
+	hud.commandement._geste("charger")
+	await _vivre(perils, 60, true)
+	_allure = 5
+	for i in 120:                                   # la brèche ouverte, on voit enfin dedans
+		if c.sol.perce:
+			break
+		await _vivre(perils, 10, true)
+	_allure = 1
+	_vers = porte + porte.direction_to(coeur) * 40.0
+	await _vivre(perils, 260, true)
 
 
 ## Leur porte la plus proche de p.

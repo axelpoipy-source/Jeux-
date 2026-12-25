@@ -59,6 +59,11 @@
     "lueur": {"couleur": "feu_2", "rayon_px": 50, "energie": 0.6}
   },
   "ralliement_u": 60,
+  "brouillard": {
+    "note": "Le brouillard de guerre (Axel, 25/12) : on ne voit que ce que voient nos hommes, à vue_u (nuit, pluie : la part qui en reste), notre campement (camp : fois vue_u) et les feux (feu_u). La cité qu'on défend se voit à ville_u au-delà de ses maisons. Un rempart fermé arrête le regard ; mur_u : la hauteur de pieux qu'on voit du dehors. chaque_s : le temps d'un regard. tir_s : celui qui tire se trahit si longtemps. noir, pale : opacité de l'inconnu et de ce qu'on a déjà vu. Les éclaireurs et un espion font connaître les lieux d'avance.",
+    "case_u": 24, "marge_u": 240, "vue_u": 190, "nuit": 0.72, "pluie": 0.85, "camp": 1.15, "feu_u": 75, "ville_u": 20, "mur_u": 44, "chaque_s": 0.4, "tir_s": 2.5,
+    "noir": 0.9, "pale": 0.5, "teintes": {"ombre": "nuit_1", "nappe": "nuit_2"}
+  },
   "commande": {
     "note": "La barre et les gestes. toucher_px : au-delà, le doigt glisse. prise_u : rayon où l'on touche un homme. double_ms : deux touchers prennent toute la sorte.",
     "toucher_px": 9, "prise_u": 14, "prise_doigt_u": 22, "double_ms": 380, "annonce_s": 6, "zoom": 1.5,
@@ -87,7 +92,7 @@
     "camp": "Le campement est dressé : on s'y repose, et le siège commence", "camp_brule": "Ils ont brûlé le campement et la moitié des vivres !", "breche": "Le rempart cède : la brèche est ouverte !",
     "patrouille": "On vous a vus : leur patrouille arrive !", "sortie": "Ils tentent une sortie !",
     "aide_camp": "Où dresser le campement ?", "aide_sans_camp": "Pose d'abord ton campement : sans lui, pas de siège", "aide_siege": "Le siège tient. Affame-les, somme-les, ou donne l'assaut",
-    "aide_petite": "Glisse-toi près d'un champ, hors du regard des guetteurs, puis mets le feu", "aide_vus": "L'alarme est donnée ! Brûle ce que tu peux, puis rentre", "aide_feu": "Assez près : mets le feu !", "aide_belier": "Charpente un bélier, puis touche leur porte pour l'enfoncer",
+    "aide_noir": "Avance : tu ne vois que ce que voient tes hommes", "aide_petite": "Glisse-toi près d'un champ, hors du regard des guetteurs, puis mets le feu", "aide_vus": "L'alarme est donnée ! Brûle ce que tu peux, puis rentre", "aide_feu": "Assez près : mets le feu !", "aide_belier": "Charpente un bélier, puis touche leur porte pour l'enfoncer",
     "trop_loin_feu": "Approche tes hommes d'un champ ou d'un toit", "chantier": "On charpente le bélier au campement...", "belier": "Le bélier est prêt : touche-le, puis touche la porte", "pas_de_camp": "Il faut d'abord dresser le campement", "assez_de_beliers": "Tu as déjà tes béliers",
     "relevee": "Tes gens relèvent la palissade.", "porte_tombe": "La porte est enfoncée !", "section_tombe": "Un pan de rempart s'écroule !", "toit_tombe": "Un bâtiment s'effondre", "fumee": "La fumée vous trahit : leur patrouille arrive !", "feu_pris": "Le feu prend !", "pv": "%s : %d / %d", "repere": "Leur méfiance", "aide_leve": "On se retire !", "vers_eux": "Rejoindre", "eux_flou": "≈ %d",
     "faim": "Leurs vivres", "rempart": "Leur rempart", "sac": "Nos vivres", "moral": "Notre moral"

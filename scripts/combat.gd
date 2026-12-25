@@ -22,6 +22,7 @@ var b: Dictionary
 var sol: SolCombat
 var cibles: Callable = func(): return []         # ce qu'on peut brûler : [{"k", "champ", "p"}]
 var bruler: Callable = func(_k): pass
+var brume: Brouillard = null                     # ce que voient les nôtres ; rien : on voit tout
 var detruire: Callable = func(_k): pass          # un bâtiment est à terre
 var _vif: Dictionary = {}
 var _par_id: Dictionary = {}
@@ -49,7 +50,7 @@ static func nouveau(k: int) -> Dictionary:
 	return {"k": k, "t": 0.0, "issue": "", "hommes": [], "suivant": 1, "groupes": [], "n0": [0.0, 0.0], "tombes": [0.0, 0.0], "soldats": 0.0,
 		"venus": false, "commande": false, "forme": "ligne", "bois": false, "pluie": false, "feux": [], "brules": [0, 0], "murs": {}, "choc": -1.0, "debut": -1.0,
 		"chez": 0, "mode": "defense", "mur": 1.0, "sape": 1.0, "camp": {}, "allume": {}, "sortie": false,
-		"toits": {}, "abattus": [], "chantier": {}, "a_relever": [], "discret": false, "repere": 0.0, "vu": false}
+		"toits": {}, "abattus": [], "chantier": {}, "a_relever": [], "discret": false, "repere": 0.0, "vu": false, "connu": ""}
 
 
 func _init(etat: Dictionary, s: SolCombat) -> void:
@@ -65,7 +66,7 @@ func _init(etat: Dictionary, s: SolCombat) -> void:
 func _inscrire(h: Dictionary) -> void:
 	_par_id[int(h["i"])] = h
 	_vif[int(h["i"])] = {"ch": PackedVector2Array(), "ci": 0, "but": Vector2.INF, "cible": 0, "pense": _rng.randf() * 0.4, "coup": -1.0, "sur": 0,
-		"pret": 0.0, "touche": -99.0, "vers": Vector2(float(h["vx"]), float(h["vy"])), "allure": 0.0, "avant": lieu(h), "couru": 0.0, "bloque": 0.0, "arc": false, "porte": false, "o": "", "cogne": "", "torche": false, "bois": 1.0, "tetu": 0.0}
+		"pret": 0.0, "touche": -99.0, "vers": Vector2(float(h["vx"]), float(h["vy"])), "allure": 0.0, "avant": lieu(h), "couru": 0.0, "bloque": 0.0, "arc": false, "porte": false, "o": "", "cogne": "", "torche": false, "bois": 1.0, "tetu": 0.0, "trahi": -99.0}
 
 
 ## Fait entrer un homme : g = {"ty", "f", "b" (bouclier), "h" (ce qu'il porte), "p" (combien il en représente)}.
@@ -269,6 +270,8 @@ func _pas() -> void:
 			_agir(h, _vif[int(h["i"])], t)
 	_suivre_les_feux(t)
 	_guetter()
+	if brume != null:
+		brume.regarder(self)
 	_conclure(t)
 
 
@@ -394,7 +397,7 @@ func _choisir(h: Dictionary, w: Dictionary, ici: Vector2) -> void:
 	var melee: bool = not (c.has("portee") and int(h["fl"]) > 0)
 	var sort: bool = int(h["c"]) == chez() and (h["q"] == "charger" or b["sortie"])      # sa porte à lui s'ouvre
 	for e in _autour(ici, loin):
-		if int(e["c"]) == int(h["c"]) or e["fuit"] and mieux != 0:
+		if int(e["c"]) == int(h["c"]) or e["fuit"] and mieux != 0 or int(h["c"]) == 0 and not visible(e):
 			continue
 		var n := ici.distance_to(lieu(e))
 		if n > loin:
@@ -540,6 +543,11 @@ func _oter(h: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ murs, portes et toits
+## Nos hommes voient-ils celui-ci ? Les leurs connaissent leur monde : ils ne cherchent pas.
+func visible(h: Dictionary) -> bool:
+	return brume == null or int(h["c"]) == 0 or brume.voit(lieu(h)) or float(b["t"]) - float(_vif[int(h["i"])]["trahi"]) < float(Brouillard.conf()["tir_s"])
+
+
 ## Ce qu'on peut abattre. « m:(x, y) » : une section ou une porte ; « t:n » : un bâtiment. {"a", "z" (ses deux bouts),
 ## "p" (son milieu), "max" (ses points de vie), "nom"}, ou {} s'il n'est plus là.
 func ouvrage(cle: String) -> Dictionary:
@@ -794,7 +802,7 @@ func a_portee_de_torche(ids: Array) -> Dictionary:
 	var r := float(conf()["discretion"]["feu_u"])
 	for q in brulables():
 		var d := ici.distance_to(q["p"])
-		if d < r and not sol.separes(ici, q["p"]) and not b["feux"].any(func(f): return int(f["k"]) == int(q["k"])) and not abattu(int(q["k"])):
+		if d < r and (brume == null or brume.connait(q["p"])) and not sol.separes(ici, q["p"]) and not b["feux"].any(func(f): return int(f["k"]) == int(q["k"])) and not abattu(int(q["k"])):
 			r = d
 			mieux = q
 	return mieux
@@ -815,6 +823,7 @@ func _finir_le_coup(h: Dictionary, w: Dictionary, ici: Vector2, t: float) -> voi
 			_cogner(h, str(w["cogne"]), ici)
 		elif not e.is_empty():
 			if w["arc"]:
+				w["trahi"] = t
 				_tirer(h, e, ici, t)
 			else:
 				_frapper(h, w, e, ici)

@@ -234,6 +234,11 @@ func _brigands(x: Dictionary, ici: Vector2, tr: Array, tt: Array, voulus: Dictio
 				"blason": -1, "outil": "epieu", "geste": "lancer", "qui": {"outil": "epieu"}}
 
 
+## Ceux qui marchent contre nous, tels qu'on les voit sur la route (scripts/champ_de_bataille.gd les cache dans le brouillard).
+func ennemis() -> Array:
+	return _gens.keys().filter(func(cle): return str(cle).begins_with("a") and is_instance_valid(_gens[cle])).map(func(cle): return _gens[cle])
+
+
 func _montrer(voulus: Dictionary) -> void:
 	for cle in _gens.keys():
 		if not is_instance_valid(_gens[cle]):

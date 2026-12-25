@@ -5,6 +5,7 @@ extends Node2D
 
 const Troupe := preload("res://scripts/troupe.gd")
 const ObjetCarte := preload("res://scripts/objet_carte.gd")
+const Voile := preload("res://scripts/voile_de_guerre.gd")
 const Belier := preload("res://scripts/belier.gd")
 
 signal change
@@ -23,6 +24,8 @@ var _brasiers: Dictionary = {}
 var _t := 0.0
 var _camp: Campement = null
 var ouvrages: Ouvrages = null
+var _voile: Node2D = null                     # le brouillard de guerre
+var _caches: Dictionary = {}                  # la colonne ennemie, tant que personne ne la voit
 var _torches: Dictionary = {}                 # numéro d'homme -> sa flamme
 
 
@@ -33,6 +36,8 @@ func configurer(d: Node) -> void:
 	_dessus.z_as_relative = false
 	_dessus.draw.connect(_dessiner)
 	add_child(_dessus)
+	_voile = Voile.new()
+	add_child(_voile)
 	_camp = Campement.new(d)
 	ouvrages = Ouvrages.new(self)
 
@@ -72,6 +77,7 @@ func ecart(p: Vector2) -> float:
 func _process(delta: float) -> void:
 	_t += delta
 	var a := attaque()
+	_embrumer(delta)
 	if a.is_empty() or str(a["issue"]) == "paye":
 		_fermer()
 		return
@@ -120,6 +126,8 @@ func preparer(a: Dictionary, tout: bool) -> void:
 	sol.entourer(c_de(a) if a.get("loin", false) else diplo.cite.centre())
 	combat = Combat.new(a["bat"], sol)
 	ouvrages.brancher(combat)
+	combat.brume = Brouillard.new(sol, str(a["bat"]["connu"]), [] if a.get("loin", false) else [diplo.cite.centre(), diplo.cite.rayon() + float(Brouillard.conf()["ville_u"])],
+		a.get("loin", false) and diplo.guerre.connu(diplo.voisin(a["v"])))
 	_reel = float(combat.b["t"])
 	combat.cibles = diplo.guerre.theatre.a_bruler if a.get("loin", false) else _a_bruler
 	combat.bruler = diplo.guerre.theatre.bruler if a.get("loin", false) else _brule
@@ -134,6 +142,7 @@ func preparer(a: Dictionary, tout: bool) -> void:
 			diplo.guerre.theatre.faire_entrer(a, combat)
 		else:
 			diplo.faire_entrer_les_notres(a, combat)
+	combat.brume.regarder(combat, true)
 	change.emit()
 
 
@@ -216,6 +225,10 @@ func _montrer(u: float, delta: float) -> void:
 		_montrer_la_torche(i, s, bool(w["torche"]))
 		var tapi: bool = combat.a_couvert() and int(h["c"]) == 0 and b["discret"] and not w["torche"]
 		s.self_modulate = Color.WHITE
+		if int(h["c"]) == 1:                     # il sort du brouillard, ou y rentre
+			var voulu := 1.0 if not embrume() or combat.visible(h) else 0.0
+			s.modulate.a = move_toward(s.modulate.a, voulu, delta * 3.5)
+			s.visible = s.modulate.a > 0.01
 		s.modulate = s.modulate.lerp(Color(0.62, 0.7, 0.78, s.modulate.a) if tapi else Color(1, 1, 1, s.modulate.a), minf(1.0, delta * 4.0))
 	for i in gens.keys():
 		if not vus.has(i):
@@ -313,6 +326,32 @@ func _sur_dit(quoi: String, p: Vector2) -> void:
 		diplo.partie.hud.commandement.annoncer(str(t[quoi]), p)
 
 
+## Le joueur commande, et la bataille n'est pas finie : il ne voit que ce que voient ses hommes.
+func embrume() -> bool:
+	return combat != null and combat.brume != null and diplo.partie.hud.commandement.actif and combat.b["issue"] == ""
+
+
+func connu(p: Vector2) -> bool:
+	return not embrume() or combat.brume.connait(p)
+
+
+func _embrumer(delta: float) -> void:
+	if Etat.invite and combat != null and combat.brume != null:
+		combat.brume.regarder(combat)
+	_voile.suivre(combat.brume if combat != null else null, embrume(), delta)
+	for n in diplo.caravanes.convois.ennemis():
+		var cache := embrume() and not combat.brume.voit(n.position)
+		if cache or _caches.has(n):
+			n.visible = not cache
+			if cache:
+				_caches[n] = true
+			else:
+				_caches.erase(n)
+	for n in _caches.keys():
+		if not is_instance_valid(n):
+			_caches.erase(n)
+
+
 func annoncer_chute(quoi: String, p: Vector2) -> void:
 	diplo.partie.hud.commandement.annoncer(str(conf()["textes"][quoi + "_tombe"]), p)
 
@@ -326,7 +365,7 @@ func ouvrage_sous(p: Vector2, doigt: bool) -> String:
 	var note := 24.0 if doigt else 15.0
 	for k in en.murs:
 		var c := Enceinte.centre_de(k)
-		if absf(c.x - p.x) > 60.0 or absf(c.y - p.y) > 90.0:
+		if not connu(c) or absf(c.x - p.x) > 60.0 or absf(c.y - p.y) > 90.0:
 			continue
 		var demi := 20.0 if en.murs[k]["porte"] else 8.0            # du pied à la pointe
 		var d := Geometry2D.get_closest_point_to_segment(p, c + Vector2(0, -44), c).distance_to(p) - demi * (0.8 if en.murs[k]["porte"] else 0.0)
@@ -336,7 +375,7 @@ func ouvrage_sous(p: Vector2, doigt: bool) -> String:
 	if mieux != "":
 		return mieux
 	for q in combat.brulables():
-		if not q["champ"] and not combat.abattu(int(q["k"])) and absf(p.x - q["p"].x) < 38.0 and p.y > q["p"].y - 60.0 and p.y < q["p"].y + 10.0:
+		if not q["champ"] and connu(q["p"]) and not combat.abattu(int(q["k"])) and absf(p.x - q["p"].x) < 38.0 and p.y > q["p"].y - 60.0 and p.y < q["p"].y + 10.0:
 			return "t:%d" % int(q["k"])
 	return ""
 
@@ -364,7 +403,7 @@ func _dessiner() -> void:
 	var fond := Donnees.couleur("nuit_1")
 	for i in gens:
 		var h := combat.homme(i)
-		if h.is_empty() or not is_instance_valid(gens[i]):
+		if h.is_empty() or not is_instance_valid(gens[i]) or not gens[i].visible:
 			continue
 		var blesse := float(combat.b["t"]) - float(combat.vif(i)["touche"]) < 3.0
 		if not blesse and not (choisis.has(i) and float(h["v"]) < 0.995):
@@ -398,7 +437,7 @@ func _dessiner_les_regards() -> void:
 	if combat.b.get("nuit", false):
 		baisse *= float(c["nuit"])
 	for g in combat.guetteurs():
-		if not gens.has(int(g["i"])):
+		if not gens.has(int(g["i"])) or not gens[int(g["i"])].visible:
 			continue
 		var p: Vector2 = gens[int(g["i"])].position
 		var vers: Vector2 = combat.vif(int(g["i"]))["vers"]

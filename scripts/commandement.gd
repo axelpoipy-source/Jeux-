@@ -202,6 +202,7 @@ func _remplir(champ: Node2D) -> void:
 	var nous := {}
 	var tous := 0.0
 	var eux := 0.0
+	var caches := 0.0
 	for h in champ.combat.b["hommes"]:
 		if h["fuit"]:
 			continue
@@ -210,6 +211,7 @@ func _remplir(champ: Node2D) -> void:
 			tous += float(h["p"])
 		else:
 			eux += float(h["p"])
+			caches += 0.0 if champ.combat.visible(h) else float(h["p"])
 	var sig := str(nous.keys()) + str(hud._barre_tactile) + str(hud._theme.get_instance_id())
 	if sig != _signature:
 		_signature = sig
@@ -226,6 +228,8 @@ func _remplir(champ: Node2D) -> void:
 	var loin: bool = a.get("loin", false)
 	var venus: bool = champ.combat.b["venus"]
 	_compte.text = "%d  /  %s" % [roundi(tous), str(roundi(eux if venus else float(a["n"])))]
+	if venus and caches > 0.0 and champ.embrume() and not loin:            # on ne compte que ceux qu'on voit
+		_compte.text = "%d  /  %d+" % [roundi(tous), roundi(eux - caches)]
 	if loin and not _diplo().guerre.connu(_diplo().voisin(a["v"])):       # derrière leurs murs, on ne les compte pas
 		_compte.text = "%d  /  %s" % [roundi(tous), str(t["eux_flou"]) % (maxi(1, roundi(eux / 5.0)) * 5)]
 	var choisis: int = champ.choisis.size()
@@ -377,7 +381,7 @@ func _conseil(champ: Node2D, a: Dictionary) -> String:
 	if champ.combat.b.get("leve", false):
 		return "aide_leve"
 	if Theatre.petite(_diplo().campagne()):
-		return "aide_vus" if not champ.combat.a_couvert() else "aide_feu" if not champ.combat.a_portee_de_torche(_ids(champ)).is_empty() else "aide_petite"
+		return "aide_vus" if not champ.combat.a_couvert() else "aide_noir" if not champ.combat.brulables().any(func(q): return champ.connu(q["p"])) else "aide_feu" if not champ.combat.a_portee_de_torche(_ids(champ)).is_empty() else "aide_petite"
 	return "aide_belier" if champ.combat.campe() and champ.combat.beliers() == 0 and champ.combat.b["chantier"].is_empty() else "aide_siege" if champ.combat.campe() else "aide_sans_camp" if champ.combat.b["camp"].is_empty() else "aide_doigt" if hud._barre_tactile else "aide_souris"
 
 
@@ -472,7 +476,7 @@ func _homme_sous(champ: Node2D, p: Vector2, camp: int) -> Dictionary:
 	var r := float(conf()["prise_doigt_u" if _doigt else "prise_u"])
 	var mieux := {}
 	for h in champ.combat.b["hommes"]:
-		if int(h["c"]) != camp or h["fuit"]:
+		if int(h["c"]) != camp or h["fuit"] or camp == 1 and champ.embrume() and not champ.combat.visible(h):
 			continue
 		var d := (Combat.lieu(h) + Vector2(0, -12)).distance_to(p)
 		if d < r:

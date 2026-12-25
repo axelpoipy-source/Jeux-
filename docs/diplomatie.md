@@ -38,6 +38,10 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   s'y reposent et y reprennent courage, et lui seul permet le siège. On les affame, on les somme de se rendre, ou on
   abat leur porte : tout a des points de vie (« ouvrages » de `data/combat.json`), on touche ce qu'on veut attaquer, et le
   campement charpente des béliers. La porte se fend, puis s'écroule (`scripts/ouvrages.gd`, `belier.gd`). Si l'on ne la rejoint pas, la bataille se joue seule, ou depuis sa fenêtre (`data/bataille.json`).
+- **Brouillard de guerre** (Axel, 25/12) : on ne voit que ce que voient nos hommes, notre campement et nos feux, moins loin
+  la nuit et sous la pluie. Le jamais vu est noir, le déjà vu reste pâle, l'ennemi hors de vue ne se montre ni ne se vise.
+  Un rempart fermé cache le dedans jusqu'à la brèche ; qui tire se trahit. Éclaireurs, espion ou alliance font connaître
+  les lieux d'avance. Devant chez nous, la cité veille : seul le dehors est couvert.
 - **Escarmouches** : 3 à 12 hommes vont brûler leurs champs, qui sont hors des murs, et filent avant la patrouille. Des
   guetteurs font leur ronde, leur regard se lit au sol ; « À pas de loup » et les arbres cachent, la jauge monte quand on
   est vu. « Mettre le feu » sort les torches, et le feu gagne peu à peu (« discretion » de `data/combat.json`). Un
@@ -85,6 +89,7 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 - `scripts/troupe.gd` : les soldats qu'on voit ; `scripts/combat.gd`, `sol_combat.gd`, `champ_de_bataille.gd` et `commandement.gd` : la bataille devant la cité, réglée par `data/combat.json` ; `scripts/fenetre_voisins.gd` : les fenêtres.
 - `data/bataille.json`, `scripts/bataille.gd` (les règles, sans dessin, sur un simple dictionnaire), `scripts/fenetre_bataille.gd`, dessins `outils/assets_bataille.py` : la bataille qu'on dirige ; `troupe.gd` la montre aux mêmes places, `diplomatie.gd` la lance (`batailles`, `diriger`).
 - `data/campagne.json`, `scripts/campagne.gd` (`diplomatie.guerre`), `scripts/fenetre_campagne.gd`, dessins `outils/assets_campagne.py` : éclaireurs, marches, vivres, siège, paix.
+- `scripts/brouillard.gd` (qui voit quoi), `voile_de_guerre.gd` (la nappe) : réglages `data/combat.json` « brouillard ».
 - `scripts/theatre.gd`, `campement.gd`, dessins `outils/assets_campement.py` : la guerre chez l'ennemi, sur la carte ; réglages `data/combat.json`.
 - `data/espionnage.json`, `scripts/espions.gd`, `intrus.gd`, `fenetre_espions.gd` : espions, guet, prisonnier.
 - `outils/assets_guerre.py` : caserne et boucliers portés.

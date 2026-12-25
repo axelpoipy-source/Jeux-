@@ -142,6 +142,7 @@ func _siege(d: Node, cle: String) -> void:
 	verifier(champs.size() >= 2 and champs.any(func(q): return not c.sol.dedans(q["p"])), "leurs champs sont dehors (%d)" % champs.size())
 	await images(8)
 	verifier(hud.commandement._loin.visible and hud.commandement._boutons_loin.size() == 5 and hud.commandement._aide.text != "", "la barre du siège : " + hud.commandement._aide.text)
+	_brouillard(champ, c, s, coeur)
 	# --- le campement
 	await vivre(d, 10.0)
 	verifier(float(x["siege"]["faim"]) == 0.0, "sans campement, pas de siège")
@@ -276,6 +277,45 @@ func _assaut(d: Node, cle: String) -> void:
 	verifier(int(x["n"]) == 24 - roundi(float(c.b["soldats"])), "les morts sont comptés")
 	await vivre(d, 10.0)
 	await finir(d)
+
+
+## On ne voit que ce que voient nos hommes (Axel, 25/12 : « il faut un brouillard de guerre »).
+func _brouillard(champ: Node2D, c: RefCounted, s: Dictionary, coeur: Vector2) -> void:
+	var brume: RefCounted = c.brume
+	brume.regarder(c, true)
+	verifier(brume != null and champ.embrume() and champ._voile.visible, "le brouillard couvre le champ de bataille")
+	var moi: Dictionary = c.camp(0)[0]
+	verifier(brume.voit(C.lieu(moi)) and not brume.voit(coeur), "on voit autour de soi, pas derrière leur rempart")
+	var eux: Dictionary = c.camp(1)[0]
+	verifier(not c.visible(eux) and c._le_plus_proche(C.lieu(eux), 1, 30.0) != {}, "ceux de dedans sont cachés")
+	verifier(_partie.hud.commandement._homme_sous(champ, C.lieu(eux), 1).is_empty(), "on ne peut pas les viser")
+	champ._process(1.0)
+	verifier(not champ.gens[int(eux["i"])].visible, "ni les voir")
+	var ou := [eux["x"], eux["y"]]
+	eux["x"] = float(moi["x"]) + 60.0
+	eux["y"] = float(moi["y"])
+	verifier(c.visible(eux), "qui s'approche sort du brouillard")
+	eux["x"] = ou[0]
+	eux["y"] = ou[1]
+	c.vif(int(eux["i"]))["trahi"] = c.b["t"]
+	verifier(c.visible(eux), "qui tire se trahit")
+	c.vif(int(eux["i"]))["trahi"] = -99.0
+	var avant: int = brume.connus.count(1)
+	var pas := [moi["x"], moi["y"]]
+	var la := Vector2(moi["x"], moi["y"]) + Vector2(s["dx"], s["dy"]) * 150.0
+	moi["x"] = la.x
+	moi["y"] = la.y
+	brume.regarder(c, true)
+	verifier(brume.connus.count(1) > avant, "avancer découvre du terrain (%d cases, puis %d)" % [avant, brume.connus.count(1)])
+	moi["x"] = pas[0]
+	moi["y"] = pas[1]
+	c.b["t"] += 1.0
+	brume.regarder(c, true)
+	verifier(brume.connait(la) and c.b["connu"] != "", "et l'on s'en souvient")
+	var relu: RefCounted = load("res://scripts/brouillard.gd").new(c.sol, c.b["connu"], [], false)
+	verifier(relu.connus == brume.connus, "même après une sauvegarde")
+	relu = load("res://scripts/brouillard.gd").new(c.sol, "", [], true)
+	verifier(relu.connait(coeur) and not relu.voit(coeur), "des éclaireurs font connaître les lieux, pas qui s'y tient")
 
 
 func _escarmouche(d: Node, cle: String) -> void:
