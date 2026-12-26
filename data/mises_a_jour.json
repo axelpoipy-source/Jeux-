@@ -2,6 +2,32 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-26a",
+      "date": "26 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/bataille/epee.png",
+          "texte": "Les batailles se jouent sur la carte : choisis tes hommes et envoie-les où tu veux."
+        },
+        {
+          "icone": "ui/bataille/belier.png",
+          "texte": "Assiège une ville : bélier, porte qui se brise, murs et maisons qui ont des points de vie."
+        },
+        {
+          "icone": "ui/bataille/replier.png",
+          "texte": "Escarmouche : approche à pas de loup et brûle leurs champs avant la patrouille."
+        },
+        {
+          "icone": "ui/campagne/journal.png",
+          "texte": "Envoie des espions et lis ce qu'ils ont vu dans leur journal."
+        },
+        {
+          "icone": "ui/campagne/journal.png",
+          "texte": "Brouillard de guerre : derrière une muraille, tu ne vois rien sans espion."
+        }
+      ]
+    },
+    {
       "id": "2026-12-25d",
       "date": "25 décembre, matin",
       "notes": [
