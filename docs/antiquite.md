@@ -51,7 +51,7 @@ classique en 48 secondes, sans fer. Désormais :
 - la voie de l'écriture passe par les poids et mesures puis les lois : bronze → écriture → poids et mesures → lois
   écrites → alphabet ; chaque savoir garde un seul parent ;
 - l'alphabet, qui ouvre l'Antiquité classique, attend d'avoir réduit du fer : l'âge du fer ne se saute plus ;
-- le fer demande un soufflet : bronze → soufflet → fer, et le bas fourneau se bâtit avec deux soufflets ;
+- le fer demande un soufflet et un premier bronze fondu (`decouverte_aussi`, Axel, 26/12) : bronze → soufflet → fer, et le bas fourneau se bâtit avec deux soufflets ;
 - les marchands n'ont aucune offre avant le commerce (`sans_savoir.technologie`). Une offre d'argent sans condition
   cachait la rencontre : le commerce de l'étain, donc la monnaie, ne pouvaient plus se découvrir.
 

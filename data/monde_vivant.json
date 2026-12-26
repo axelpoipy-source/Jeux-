@@ -24,8 +24,8 @@
     "max": 0.9
   },
   "places": {
-    "note": "Places candidates autour du feu central : anneaux successifs (rayon_u), espacées d'au moins ecart_u, jamais dans l'eau ni hors des biomes permis. Chaque bâtiment prend la première place libre où son dessin ne touche aucun autre.",
-    "premier_rayon_u": 62,
+    "note": "Places candidates autour du feu central : anneaux successifs (rayon_u), espacées d'au moins ecart_u, jamais dans l'eau ni hors des biomes permis. Chaque bâtiment prend la première place libre où son dessin ne touche aucun autre ; les champs, eux, à champs_u au moins au-delà des dernières maisons, hors des murs (_place_du_champ).",
+    "champs_u": 92, "premier_rayon_u": 62,
     "pas_rayon_u": 34,
     "ecart_u": 40,
     "nombre": 115,

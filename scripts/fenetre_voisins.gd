@@ -1,7 +1,7 @@
 class_name FenetreVoisins
 extends RefCounted
 ## Fenêtre des voisins de la cité (data/diplomatie.json) : la liste de ceux qu'on connaît, puis pour chacun
-## son humeur, ce qui nous lie et ce qu'on peut faire ; avant une campagne, les forces en présence.
+## son humeur, ce qui nous lie et ce qu'on peut faire (la guerre : scripts/fenetre_campagne.gd).
 ## Ouverte par hud._remplir avec un argument : null (la liste), {"v": clé}, {"v": clé, "campagne": id} ou
 ## {"v": clé, "page": "caravane"} (scripts/fenetre_caravane.gd).
 ## La logique est dans scripts/diplomatie.gd.
@@ -23,11 +23,23 @@ func remplir(boite: Control, arg) -> void:
 	boite.add_theme_constant_override("separation", 4)
 	if arg is Dictionary and arg.get("page", "") == "armee":
 		FenetreArmee.new(hud).montrer(boite, arg)
+	elif arg is Dictionary and arg.get("page", "") == "guet":
+		FenetreEspions.new(hud).veiller(boite)
+	elif arg is Dictionary and arg.get("page", "") == "journal":
+		FenetreEspions.new(hud).lire(boite, str(arg.get("v", "")))
 	elif arg is Dictionary and not diplo.voisin(str(arg.get("v", ""))).is_empty():
-		if arg.has("page"):
+		if arg.get("page", "") == "siege":
+			FenetreCampagne.new(hud).assieger(boite)
+		elif arg.get("page", "") == "espion":
+			FenetreEspions.new(hud).montrer(boite, str(arg["v"]))
+		elif arg.get("page", "") == "prisonnier":
+			FenetreEspions.new(hud).juger(boite, str(arg["v"]))
+		elif arg.get("page", "") == "paix":
+			FenetreCampagne.new(hud).negocier(boite, arg)
+		elif arg.has("page"):
 			FenetreCaravane.new(hud).preparer(boite, arg)
 		elif arg.has("campagne"):
-			_campagne(boite, str(arg["v"]), str(arg["campagne"]), str(arg.get("par", "")))
+			FenetreCampagne.new(hud).preparer(boite, arg)
 		else:
 			_un_voisin(boite, str(arg["v"]))
 	else:
@@ -283,6 +295,10 @@ func _nos_soldats(boite: Control) -> void:
 	mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if diplo.soldats() > 0:                    # ce que portent les soldats (scripts/fenetre_armee.gd)
 		_bouton(l, str(Donnees.armee["textes"]["titre"]), 60, func(): _aller({"page": "armee"})).name = "Armee"
+	if diplo._maitrisee("armee") and not Etat.creatif:
+		_bouton(l, str(Espions.conf()["textes"]["guet"]), 56, func(): _aller({"page": "guet"})).name = "Guet"
+	if not diplo.guerre.espions.journal().is_empty():
+		_bouton(l, str(Espions.conf()["textes"]["journal_court"]), 56, func(): _aller({"page": "journal"})).name = "Journal"
 
 
 # ------------------------------------------------------------------ la liste
@@ -358,7 +374,7 @@ func _un_voisin(boite: Control, cle: String) -> void:
 	_petit(hud._ligne(mots, str(diplo.temperament(x)["nom"]), "ciel_3", 170))
 	var compte := _rangee(mots, 170.0)
 	compte.add_theme_constant_override("separation", 3)
-	for paire in [["ui/icone_logement.png", str(int(x["habitants"]))], ["ui/voisins/soldat.png", str(diplo.guerriers(x))],
+	for paire in [["ui/icone_logement.png", str(int(x["habitants"]))], ["ui/voisins/soldat.png", diplo.guerre.dit_guerriers(x)],
 			[Donnees.icone_ressource(str(x["specialite"])), "%d / j" % int(x["specialite_n"])]]:
 		_image(compte, paire[0], 16.0 if "soldat" in paire[0] else 12.0)
 		var mot: Label = _petit(_mot(compte, paire[1] + "  ", "ciel_4"))
@@ -417,6 +433,9 @@ func _en_route(boite: Control, e: Dictionary) -> void:
 	var reste := float(e["d"]) - float(e["t"])
 	if e["id"] == "caravane" or e.get("attend", false):
 		_petit(_mot(l, _dit_caravane(e, reste), "sable_3"))
+		return
+	if e.has("siege") and not e.has("fait") and not e.has("bat"):
+		_bouton(l, str(Campagne.conf()["textes"]["court_siege"]), 120, func(): _aller({"v": e["v"], "page": "siege"})).name = "Siege"
 		return
 	var texte := str(v["en_route"]) % [str(a["nom"]).to_lower(), ceili(reste)] if reste > 0.0 else str(v["retour" if e.has("n") else "retour_messager"]) % ceili(reste + float(e["d"]))
 	_petit(_mot(l, texte, "sable_3"))
@@ -497,6 +516,10 @@ func _demande(boite: Control) -> void:
 
 func _geste(grille: Control, cle: String, a: Dictionary) -> void:
 	var pourquoi: String = diplo.refus(cle, a["id"])
+	var la_bas: bool = a["id"] == "espion" and diplo.voisin(cle).has("espion")      # il y est : on lui parle
+	if la_bas:
+		pourquoi = ""
+		a = a.merged({"nom": str(Espions.conf()["textes"]["le_mien"]), "aide": str(Espions.conf()["textes"]["le_mien_aide"])}, true)
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2((LARGEUR - 4.0) / 2.0, 38)
@@ -527,79 +550,19 @@ func _geste(grille: Control, cle: String, a: Dictionary) -> void:
 		l.modulate.a = 0.85
 		hud.expliquer(b, func(): return pourquoi)
 	b.pressed.connect(func():
-		if a.get("campagne", false):
+		if la_bas:
+			_aller({"v": cle, "page": "espion"})
+		elif a.get("campagne", false):
 			_aller({"v": cle, "campagne": a["id"]})
-		elif a.get("page", false):
+		elif a.get("page", false) or a["id"] == "paix":
 			_aller({"v": cle, "page": a["id"]})
 		elif diplo.agir(cle, a["id"]):
 			Sons.interface("ouvrir"))
 
 
-# ------------------------------------------------------------------ avant une campagne
-func _campagne(boite: Control, cle: String, id: String, par: String) -> void:
-	var x: Dictionary = diplo.voisin(cle)
-	var a: Dictionary = diplo.action(id)
-	var image := _enseigne(boite, x, "%s : %s" % [a["nom"], x["nom"]], 76.0, 19.0)
-	var l := _rangee(image, LARGEUR - 6.0)
-	l.position = Vector2(0, -41)
-	l.alignment = BoxContainer.ALIGNMENT_CENTER
-	l.add_theme_constant_override("separation", 14)
-	for camp in [["ui/voisins/blason_0.png", str(v["nous"]), diplo.au_camp()], ["", "", 0], [blason(x), str(v["eux"]), diplo.guerriers(x)]]:
-		if camp[0] == "":
-			_image(l, "ui/voisins/guerre_grand.png", 40.0)
-			continue
-		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 1)
-		l.add_child(col)
-		_image(col, camp[0], 40.0)
-		var n: Label = hud._ligne(col, "%s : %d" % [camp[1], camp[2]], "ciel_4", 80)
-		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_butin(boite, diplo.butin(x, id, diplo.au_camp()))
-	var mal_armes: bool = diplo.au_camp() > 0 and diplo.force_au_camp() < diplo.au_camp() * 0.8
-	var bas: Label = _petit(hud._ligne(boite, str(v["mal_armes"]) if mal_armes else str(v["defense_vide"]) % diplo.formes_par_jour(), "sable_3", LARGEUR))
-	bas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	par = _chemin(boite, cle, par, {"v": cle, "campagne": id})
-	bas.visible = mal_armes or boite.get_child(-1).get_child_count() == 0      # sur un petit écran, le chemin prend sa place
-	var pourquoi: String = diplo.refus(cle, id)
-	if pourquoi == "":
-		pourquoi = diplo.caravanes.porteurs[par].refus(cle)
-	var mini_: int = int(Donnees.diplomatie["campagne"]["soldats_min"])
-	var choix := HBoxContainer.new()
-	choix.alignment = BoxContainer.ALIGNMENT_CENTER
-	choix.add_theme_constant_override("separation", 8)
-	boite.add_child(choix)
-	var porteur: Node = diplo.caravanes.porteurs[par]
-	var places: int = mini(diplo.au_camp(), porteur.troupe_max()) if pourquoi == "" else diplo.au_camp()
-	if places < diplo.au_camp():
-		bas.text += " " + str(Marine.conf()["refus"]["troupe"]) % places
-	for c in [["moitie", places / 2], ["tous", places]]:
-		var n := int(c[1])
-		var col := VBoxContainer.new()
-		choix.add_child(col)
-		var b := _bouton(col, str(v[c[0]]) % n, 120, func():
-			if diplo.agir(cle, id, n, {"par": par}):
-				Sons.interface("ouvrir")
-				_aller({"v": cle}), pourquoi == "" and n >= mini_)
-		if b.disabled:
-			var texte := pourquoi if pourquoi != "" else str(Donnees.diplomatie["refus"]["soldats"]) % mini_
-			hud.expliquer(b, func(): return texte)
-		var p: float = diplo.chance(x, id, n, porteur.force_pour(n)) if n > 0 else 0.0
-		var dit: Label = _petit(hud._ligne(col, str(v["chances"]) % roundi(p * 100.0), "vegetation_5" if p > 0.6 else "sable_3" if p > 0.4 else "fruit_2", 120))
-		dit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var pied := HBoxContainer.new()
-	pied.alignment = BoxContainer.ALIGNMENT_CENTER
-	boite.add_child(pied)
-	_bouton(pied, str(v["retour_liste"]), 80, func(): _aller({"v": cle}))
-	_se_refaire(boite)
-
-
 ## Ce qu'une victoire rapporterait, en images : vivres, métal, bêtes, savoir.
-func _butin(boite: Control, p: Dictionary) -> void:
-	var l := _rangee(boite)
+func _prises(l: Control, p: Dictionary) -> void:
 	l.name = "Butin"
-	l.alignment = BoxContainer.ALIGNMENT_CENTER
-	l.add_theme_constant_override("separation", 5)
-	_mot(l, str(v["butin"]), "sable_3").size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for g in [["ui/vivres.png", int(p["vivres"]), str(v["vivres"])],
 			[Donnees.icone_ressource(p["metal"]) if p["metal"] != "" else "", int(p["metal_n"]), Donnees.nom_ressource(p["metal"]) if p["metal"] != "" else ""],
 			["bete", int(p["betes"]), str(Donnees.objets.get(p["bete"], {}).get("nom", ""))],

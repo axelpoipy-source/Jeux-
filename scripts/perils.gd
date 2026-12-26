@@ -794,6 +794,9 @@ func ordonner(id: String) -> bool:
 
 ## Toucher une maison en feu, d'en haut ou à pied : tout le monde aux seaux. Vrai si le toucher est pris.
 func toucher(p: Vector2) -> bool:
+	if cite.diplomatie.guerre.espions.toucher(p):          # l'inconnu au capuchon : arrêté
+		Sons.interface("ouvrir")
+		return true
 	if not en_cours("incendie"):
 		return false
 	for f in actif()["feux"]:

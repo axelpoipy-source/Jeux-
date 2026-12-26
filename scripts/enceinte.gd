@@ -12,6 +12,7 @@ signal changee
 const HUIT := [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]
 const QUATRE := [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 const RAYON_CORPS := 4.0
+const VUES_SIEGE := 9            # vues de la porte par côté, dans « vues_siege »
 
 var carte: Node = null
 var au_sol := false            # ce système-ci tient-il les familles couchées au sol (scripts/canaux.gd) ?
@@ -98,12 +99,13 @@ func a_jour() -> void:
 		if c.is_empty() or bool(famille(str(c["famille"])).get("au_sol", false)) != au_sol:
 			continue
 		var k := case_de(o.position)
-		var e := {"o": o, "famille": str(c["famille"]), "porte": c["role"] == "porte", "liens": [], "axe": "face", "ouverte": false}
+		var e := {"o": o, "famille": str(c["famille"]), "porte": c["role"] == "porte", "liens": [], "axe": "face", "ouverte": false, "u": 0.0, "pv": 1.0}
 		if not o.def.has("cloture"):
 			plans[k] = e
 		else:
 			if avant.has(k) and avant[k]["o"] == o:
-				e["ouverte"] = avant[k]["ouverte"]
+				for x in ["ouverte", "u", "pv"]:
+					e[x] = avant[k][x]
 			murs[k] = e
 	_cadre = Rect2i()
 	for k in murs:
@@ -203,7 +205,8 @@ static func _pale(img: Image) -> Image:
 
 ## Une section : des brins toutes les 5 unités, du milieu de la case vers chaque voisine. pied : où tombe
 ## le milieu de la case dans l'image, en pixels fins.
-static func dessin_section(f: String, bras: Array, variante: int, pale := false) -> Dictionary:
+## etat : 0 intacte, 1 entamée, 2 près de céder, 3 abattue (des moignons).
+static func dessin_section(f: String, bras: Array, variante: int, pale := false, etat := 0) -> Dictionary:
 	var fam := famille(f)
 	var bw := int(fam["brin_px"][0])
 	var bh := int(fam["brin_px"][1])
@@ -212,7 +215,9 @@ static func dessin_section(f: String, bras: Array, variante: int, pale := false)
 	var masque := 0
 	for d in bras:
 		masque |= 1 << HUIT.find(d)
-	var cle := "%s:%d:%d:%s" % [f, masque, variante, pale]
+	if not fam.has("brins_abimes"):
+		etat = 0
+	var cle := "%s:%d:%d:%s:%d" % [f, masque, variante, pale, etat]
 	if not _textures.has(cle):
 		var src := _planche(fam["brins"])
 		var nb := src.get_width() / bw
@@ -229,42 +234,57 @@ static func dessin_section(f: String, bras: Array, variante: int, pale := false)
 		var img := Image.create(pied.x * 2, pied.y + demi + 4, false, Image.FORMAT_RGBA8)
 		for i in pieds.size():
 			var n := absi(hash([variante, pieds[i]])) % nb
-			img.blend_rect(src, Rect2i(n * bw, 0, bw, bh), pied + pieds[i] - Vector2i(bw / 2, bh - 2))
+			var de := src
+			if etat > 0:                          # d'abord quelques pieux entamés, puis la moitié brisés
+				var h := absi(hash([variante, pieds[i], "coups"])) % 100
+				var pire := 2 if etat == 3 else 1 if etat == 2 and h < 55 else 0
+				if etat > 1 or h < 65:
+					de = _planche(fam["brins_abimes"])
+					n += pire * nb
+			img.blend_rect(de, Rect2i(n * bw, 0, bw, bh), pied + pieds[i] - Vector2i(bw / 2, bh - 2))
 		_textures[cle] = _texture(_pale(img) if pale else img)
 	return {"texture": _textures[cle], "pied": Vector2(pied) / Donnees.ECHELLE_ART}
 
 
 ## Une vue de la porte (voir data/clotures.json « vues_porte »).
-static func dessin_porte(f: String, vue: int, pale := false) -> Dictionary:
+static func dessin_porte(f: String, vue: int, pale := false, feuille := "vues_porte") -> Dictionary:
 	var fam := famille(f)
 	var t := Vector2i(int(fam["vue_px"][0]), int(fam["vue_px"][1]))
-	var cle := "%s:porte:%d:%s" % [f, vue, pale]
+	var cle := "%s:%s:%d:%s" % [f, feuille, vue, pale]
 	if not _textures.has(cle):
-		var img := _planche(fam["vues_porte"]).get_region(Rect2i(vue * t.x, 0, t.x, t.y))
+		var img := _planche(fam[feuille]).get_region(Rect2i(vue * t.x, 0, t.x, t.y))
 		_textures[cle] = _texture(_pale(img) if pale else img)
 	return {"texture": _textures[cle], "pied": Vector2(t.x / 2, t.y - int(fam["seuil_px"])) / Donnees.ECHELLE_ART}
 
 
 ## Les images d'une clôture : [[dessin, décalage au sol]], la seconde (poteau de devant) à part pour que
 ## l'on passe entre les deux.
-static func images(f: String, porte: bool, bras: Array, axe: String, ouverte: bool, variante: int, pale: bool) -> Array:
+## u : de combien la porte est ouverte (0 à 1) ; etat : ce que les coups lui ont fait (0 à 2).
+static func images(f: String, porte: bool, bras: Array, axe: String, ouverte: bool, variante: int, pale: bool, etat := 0, u := -1.0) -> Array:
 	if not porte:
-		return [[dessin_section(f, bras, variante, pale), Vector2.ZERO]]
+		return [[dessin_section(f, bras, variante, pale, etat), Vector2.ZERO]]
+	var devant := [] if axe == "face" else [[dessin_porte(f, 4, pale), Vector2(0, pas())]]
+	if famille(f).has("vues_siege") and not pale:
+		var pas_ := clampi(int(u * 4.0), 0, 3) if u > 0.0 and u < 1.0 else 0
+		if etat > 0 and not ouverte or pas_ > 0:
+			return [[dessin_porte(f, (0 if axe == "face" else VUES_SIEGE) + (pas_ - 1 if pas_ > 0 else 2 + etat), false, "vues_siege"), Vector2.ZERO]] + devant
 	if axe == "face":
 		return [[dessin_porte(f, 1 if ouverte else 0, pale), Vector2.ZERO]]
-	return [[dessin_porte(f, 3 if ouverte else 2, pale), Vector2.ZERO], [dessin_porte(f, 4, pale), Vector2(0, pas())]]
+	return [[dessin_porte(f, 3 if ouverte else 2, pale), Vector2.ZERO]] + devant
 
 
 func _habiller(k: Vector2i, e: Dictionary) -> void:
 	var o: Node = e["o"]
 	var plan: bool = not o.def.has("cloture")
 	var bras := _bras(k, e["liens"])
-	var habit := [bras, e["axe"], e["ouverte"], plan]
+	var etat := etat_de(e)
+	var u := snappedf(float(e.get("u", 0.0)), 0.25)
+	var habit := [bras, e["axe"], e["ouverte"], plan, etat, u]
 	if o.has_meta("habit") and o.get_meta("habit") == habit:
 		return
 	o.set_meta("habit", habit)
 	var variante := absi(hash([Etat.graine, "pieux", k])) % 6 if not plan else 0
-	o.vetir_cloture(images(e["famille"], e["porte"], bras, e["axe"], e["ouverte"], variante, plan), plan)
+	o.vetir_cloture(images(e["famille"], e["porte"], bras, e["axe"], e["ouverte"], variante, plan, etat, u), plan)
 
 
 # ------------------------------------------------------------------ vie des portes, enceinte du feu
@@ -276,6 +296,7 @@ func _process(delta: float) -> void:
 		if fermee:
 			_oublier()
 		return
+	_battre(delta)
 	_t_portes -= delta
 	if _t_portes <= 0.0:
 		_t_portes = 0.12
@@ -304,7 +325,31 @@ func _ouvrir_portes() -> void:
 		var ouvre := gens.any(func(h): return is_instance_valid(h) and absf(h.position.x - o.position.x) < r and h.position.distance_squared_to(o.position) < r * r)
 		if ouvre != e["ouverte"]:
 			e["ouverte"] = ouvre
+			if not famille(e["famille"]).has("vues_siege"):
+				e["u"] = float(ouvre)
 			_habiller(case_de(o.position), e)
+
+
+## Les battants tournent sur leurs gonds : la porte s'ouvre et se referme en porte_s secondes.
+func _battre(delta: float) -> void:
+	for k in murs:
+		var e: Dictionary = murs[k]
+		if e["porte"] and float(e["u"]) != float(e["ouverte"]) and is_instance_valid(e["o"]):
+			e["u"] = move_toward(float(e["u"]), float(e["ouverte"]), delta / float(conf()["porte_s"]))
+			_habiller(k, e)
+
+
+## Ce que les coups ont fait à cette section : 0 intacte, 1 entamée, 2 près de céder.
+static func etat_de(e: Dictionary) -> int:
+	var pv := float(e.get("pv", 1.0))
+	return 0 if pv > 0.85 else 1 if pv > 0.42 else 2
+
+
+## Une section prend des coups (scripts/combat.gd) : pv, ce qu'il lui reste, de 0 à 1.
+func abimer(k: Vector2i, pv: float) -> void:
+	if murs.has(k):
+		murs[k]["pv"] = pv
+		_habiller(k, murs[k])
 
 
 ## Ceux devant qui les portes s'ouvrent : la tribu, les voisins qui vont et viennent, les passants de la cité.
@@ -314,6 +359,7 @@ func _passants() -> Array:
 		res.append_array(carte.vivant.noeuds.filter(func(o): return is_instance_valid(o) and o.def.has("comportement") and not bete(o)))
 	if carte.cite != null:
 		res.append_array(carte.cite._passants)
+	res.append_array(get_tree().get_nodes_in_group("passe_portes"))      # les hommes d'armes de la place
 	return res
 
 
@@ -639,6 +685,19 @@ func _fermer_portes(closes: bool) -> void:
 	for k in murs:
 		if murs[k]["porte"]:
 			_astar.set_point_solid(k, closes)
+
+
+## Le même chemin, sans jamais traverser une clôture : par la porte si un trait la coupe (gens de la ville, porteurs).
+func detour(de: Vector2, chemin: PackedVector2Array) -> PackedVector2Array:
+	if murs.is_empty():
+		return chemin
+	var res := PackedVector2Array()
+	for p in chemin:
+		if traverse(de, p, 1.0):
+			res.append_array(route(de, p))
+		res.append(p)
+		de = p
+	return res
 
 
 ## La case d'où partir (ou où arriver) : celle de p, ou la plus proche du même côté du mur ; loin des murs,

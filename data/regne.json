@@ -64,7 +64,7 @@
   "textes": {
     "presque": "À %d habitants, la cité demandera un chef", "promener": "Se promener", "aide_promener": "Marcher dans ta ville. Le bouton Bâtiments te ramène en haut.", "promenade": "Bâtiments : revenir gouverner d'en haut", "gouverner": "Gouverner", "aide_gouverner": "Le souverain, sa lignée et les décrets",
     "expeditions": "Expéditions", "aide_expeditions": "Envoyer des habitants chercher au loin",
-    "regne": "%s ans, règne depuis %d ans", "regne_debut": "%s ans, règne qui commence",
+    "regne": "%s ans, règne depuis %d ans", "regne_un": "%s ans, règne depuis 1 an", "regne_debut": "%s ans, règne qui commence",
     "declin": "Ses forces baissent : la succession approche",
     "decrets": "Décrets : %d sur %d", "trop_decrets": "Un autre décret d'abord à lever",
     "decret_plus": "Un titre plus haut en permet davantage",

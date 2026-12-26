@@ -52,7 +52,7 @@
     {"id": "marin", "nom": "Marins", "icone": "ui/marine/ancre.png", "aide": "Équipages des navires. Il leur faut un port.", "technologie": "port", "part": 0.1, "par_atelier": true}
   ],
   "stock": {
-    "note": "Ce que la cité garde de chaque matière, à part de la réserve de la tribu : base + par_habitant × habitants. Au-delà, les ouvriers cessent d'en rapporter.",
+    "note": "Ce que la cité garde de chaque matière, à part de la réserve de la tribu (où les bâtisseurs puisent quand elle n'a plus rien) : base + par_habitant × habitants. Au-delà, les ouvriers cessent d'en rapporter.",
     "base": 60,
     "par_habitant": 0.35
   },
@@ -163,7 +163,7 @@
     "eau": "Il faut de l'eau au camp : un trou d'eau ou un puits",
     "place": "Il manque des maisons : dessine une rue",
     "chantier": "Des familles attendent leur maison : elle se bâtit",
-    "materiaux": "Les bâtisseurs attendent : %s",
+    "materiaux": "Dépose au camp pour les bâtisseurs : %s",
     "plafond": "Pour grandir encore, apprends : %s",
     "plafond_geste": "Pour grandir encore : %s",
     "plafond_atteint": "La cité est au plus grand",
