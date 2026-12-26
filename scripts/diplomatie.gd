@@ -1008,6 +1008,7 @@ func rapport_de_defense(a: Dictionary) -> float:
 		f += renforts()
 	if palissade():
 		f *= float(conf()["armee"]["palissade"])
+	f *= cite.apport("defense")            # château fort, bombarde
 	if a.get("par", "") == "mer":           # nos navires de guerre les reçoivent devant le port
 		f += cite.marine.force_au_port()
 	return f / maxf(1.0, int(a["n"]) * float(voisin(a["v"]).get("arme", 1.0)))
@@ -1054,7 +1055,7 @@ func ranger_la_defense(a: Dictionary) -> void:
 	var c: Dictionary = Donnees.combat["ennemi"]
 	var maisons: int = cite.lots().filter(func(l): return l["t"] == "maisons" and cite.bati(l)).size()
 	var loin := ici + Vector2(float(a["dx"]), float(a["dy"])) * (float(a["l"]) + 40.0)
-	b.merge({"pluie": il_pleut(), "bois": cite.carte.autour(ici, 260.0).filter(func(o): return str(o.def.get("categorie", "")) == "arbre").size() >= int(Bataille.conf()["terrains"]["bois_n"]),
+	b.merge({"pluie": il_pleut(), "rempart": cite.apport("defense"), "bois": cite.carte.autour(ici, 260.0).filter(func(o): return str(o.def.get("categorie", "")) == "arbre").size() >= int(Bataille.conf()["terrains"]["bois_n"]),
 		"abris": [[cite.centre().x, cite.centre().y], [loin.x, loin.y]], "entree": 0.0, "leves": {"milice": false, "allies": false},
 		"brules_max": [int(c["champs_max"]), mini(int(c["maisons_max"]), int(maisons * float(c["maisons_part"])))]}, true)
 

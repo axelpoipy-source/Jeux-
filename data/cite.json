@@ -98,13 +98,14 @@
     {
       "id": "ateliers", "nom": "Ateliers", "icone": "ui/icone_fabriquer.png", "technologie": "briques", "aide": "Dessine une rue d'artisans : chaque atelier en fait travailler 6.",
       "pas_u": [56, 64], "allee_u": 18, "rue": true, "rue_tous": 4, "boite": {"large": 1.0, "haut": 0.85, "devant_u": 10}, "trace": {"ilot": [2, 4], "retrait_u": 8}, "ecart_hasard_u": 4, "couleur": "sable_3", "melange": true,
-      "tour": ["batir_four_potier", "batir_cadre_tanner", "batir_four_potier", "batir_metier_tisser", "batir_four_potier", "batir_aire_taille"],
+      "tour": ["batir_four_potier", "batir_cadre_tanner", "batir_four_potier", "batir_metier_tisser", "batir_four_potier", "batir_aire_taille", "batir_draperie"],
       "note_fabrique": "Chaque atelier fait ce qu'il montre (Axel, 24/12) : « fabrique », par artisan et par journée. « a_la_reserve » : pour la tribu, jusqu'à « assez » ; le reste entre aux matières de la cité, sert à ses habitants (« biens ») et se vend par caravane. Un atelier sur deux est un four : la ville est en briques.",
       "batiments": [
         {"recette": "batir_four_potier", "technologie": "poterie", "postes": {"artisan": 6}, "fabrique": {"consomme": {"argile": 9, "bois": 2.5}, "produit": {"brique": 14, "pot": 1}}},
         {"recette": "batir_cadre_tanner", "technologie": "travail_peaux", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}, "fabrique": {"consomme": {"vivres": 1, "bois": 0.5}, "produit": {"cuir": 0.5}, "a_la_reserve": true, "assez": 10}},
         {"recette": "batir_metier_tisser", "technologie": "tissage", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}, "fabrique": {"consomme": {"herbes": 2}, "produit": {"tissu": 1.5}}},
-        {"recette": "batir_aire_taille", "technologie": "taille_silex", "postes": {"artisan": 6}, "fabrique": {"consomme": {"pierre": 1, "bois": 1}, "produit": {"outillage": 1.5}}}
+        {"recette": "batir_aire_taille", "technologie": "taille_silex", "postes": {"artisan": 6}, "fabrique": {"consomme": {"pierre": 1, "bois": 1}, "produit": {"outillage": 1.5}}},
+        {"recette": "batir_draperie", "technologie": "metier_pedales", "cout": {"bois": 10, "argile": 4, "pierre": 4}, "postes": {"artisan": 6}, "dessins": ["sprites/medieval/draperie.png", "sprites/medieval/draperie_2.png"], "fabrique": {"consomme": {"herbes": 3}, "produit": {"drap": 1.5}}}
       ]
     },
     {
@@ -123,6 +124,7 @@
     "note": "Ce que font les ateliers sert aux habitants : par_habitant_jour s'use chaque journée, et tant qu'il en reste, « effets » (mêmes mots que data/regne.json) s'applique à la cité.",
     "liste": {
       "pot": {"par_habitant_jour": 0.004, "effets": {"recolte": 1.06}},
+      "drap": {"par_habitant_jour": 0.005, "effets": {"arrivees": 1.08}},
       "tissu": {"par_habitant_jour": 0.008, "effets": {"arrivees": 1.1}},
       "outillage": {"par_habitant_jour": 0.008, "effets": {"chantier": 1.1, "matieres": 1.06}}
     }

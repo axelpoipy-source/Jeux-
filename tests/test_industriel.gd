@@ -141,7 +141,7 @@ func _cite(carte: Node, h: Node2D) -> void:
 	await images(3)
 	cite._memo.clear()
 	verifier(cite.apport("mineur") > sans * 1.4, "la pompe à feu : les mineurs remontent moitié plus")
-	verifier(cite.apport("scribe") > 1.2, "l'observatoire : les scribes trouvent plus vite")
+	verifier(cite.apport("savoir") > 1.2, "l'observatoire : les scribes trouvent plus vite")
 	avancer(cite, 2.0)
 	verifier(cite.stock("houille") > 0, "la houille s'entasse (%d)" % cite.stock("houille"))
 	verifier(cite.stock("fer") > 0, "le fer coule (%d)" % cite.stock("fer"))

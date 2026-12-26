@@ -9,7 +9,7 @@ Demande d'Axel (24/12) : de grands bateaux d'époque, de guerre ou de commerce, 
 - **Mettre un navire en chantier** dans la fenêtre du port. Il se monte sur la cale, puis gagne son mouillage. Il lui faut des marins, un métier de la cité.
 - **Pêcher** : les barques sortent seules, relèvent leurs filets et rapportent des vivres.
 - **Commercer ou faire la guerre par la mer** : même fenêtre que les caravanes, « par la mer » au lieu de la route. Un navire de commerce compte pour la soute, un navire de guerre pour les soldats.
-- **Armer de canons** la caraque et le galion.
+- **Armer de canons** la caraque et le galion, avec du bronze, du bois et de la poudre noire.
 
 ## Les navires
 

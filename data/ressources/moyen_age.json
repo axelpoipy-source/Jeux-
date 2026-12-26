@@ -1,0 +1,74 @@
+{
+  "note": "Ressources du Moyen Âge (docs/moyen-age.md). Dessins : outils/assets_moyen_age.py.",
+  "ressources": {
+    "manuscrit": {
+      "nom": "manuscrit enluminé",
+      "icone": "ui/ressources/manuscrit.png",
+      "description": "Copié à la main sur peau de veau, orné d'encres de couleur. Il instruit la cité, et les marchands le paient cher.",
+      "au_sol": [
+        "props/atelier/manuscrit_0.png",
+        "props/atelier/manuscrit_1.png"
+      ],
+      "dessin": "ui/objets/manuscrit.png",
+      "dessin_sac": "ui/objets/sac/manuscrit.png",
+      "cite_effets": {
+        "savoir": 1.08
+      }
+    },
+    "drap": {
+      "nom": "drap",
+      "icone": "ui/ressources/drap.png",
+      "description": "Laine et lin tissés au métier à pédales, foulés puis teints. Le grand commerce des foires.",
+      "au_sol": [
+        "props/atelier/drap_0.png",
+        "props/atelier/drap_1.png"
+      ],
+      "dessin": "ui/objets/drap.png",
+      "dessin_sac": "ui/objets/sac/drap.png"
+    },
+    "vitrail": {
+      "nom": "vitrail",
+      "icone": "ui/ressources/vitrail.png",
+      "description": "Des verres de couleur sertis de plomb : la lumière raconte une histoire.",
+      "au_sol": [
+        "props/atelier/vitrail_0.png",
+        "props/atelier/vitrail_1.png"
+      ],
+      "dessin": "ui/objets/vitrail.png",
+      "dessin_sac": "ui/objets/sac/vitrail.png"
+    },
+    "salpetre": {
+      "nom": "salpêtre",
+      "icone": "ui/ressources/salpetre.png",
+      "description": "Cristaux blancs récoltés sur la terre des nitrières. Il nourrit le feu : c'est l'essentiel de la poudre.",
+      "au_sol": [
+        "props/atelier/salpetre_0.png",
+        "props/atelier/salpetre_1.png"
+      ],
+      "dessin": "ui/objets/salpetre.png",
+      "dessin_sac": "ui/objets/sac/salpetre.png"
+    },
+    "soufre": {
+      "nom": "soufre",
+      "icone": "ui/ressources/soufre.png",
+      "description": "Une pierre jaune des volcans de Sicile, apportée par les marchands.",
+      "au_sol": [
+        "props/atelier/soufre_0.png",
+        "props/atelier/soufre_1.png"
+      ],
+      "dessin": "ui/objets/soufre.png",
+      "dessin_sac": "ui/objets/sac/soufre.png"
+    },
+    "poudre_noire": {
+      "nom": "poudre noire",
+      "icone": "ui/ressources/poudre_noire.png",
+      "description": "Trois quarts de salpêtre, du soufre et du charbon de bois. À tenir loin du feu.",
+      "au_sol": [
+        "props/atelier/poudre_noire_0.png",
+        "props/atelier/poudre_noire_1.png"
+      ],
+      "dessin": "ui/objets/poudre_noire.png",
+      "dessin_sac": "ui/objets/sac/poudre_noire.png"
+    }
+  }
+}

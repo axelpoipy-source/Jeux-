@@ -620,6 +620,42 @@
       "importance_min": 0.75
     },
     {
+      "id": "chateau_fort",
+      "technologie": "chateau_fort",
+      "note": "Un château garde le pays.",
+      "batiments": [
+        {
+          "id": "voisin_chateau_fort",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.55
+    },
+    {
+      "id": "cathedrale",
+      "technologie": "cathedrale",
+      "note": "Une cathédrale domine les toits.",
+      "batiments": [
+        {
+          "id": "voisin_cathedrale",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.8
+    },
+    {
+      "id": "halle",
+      "technologie": "foires",
+      "note": "Une halle pour les foires.",
+      "batiments": [
+        {
+          "id": "voisin_halle",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.45
+    },
+    {
       "id": "haut_fourneau_coke",
       "technologie": "fonte_coke",
       "note": "Le fourneau au coke, plus haut que l'ancien.",
@@ -672,6 +708,7 @@
   "calculs_par_seconde": 1,
   "note_calculs": "Places d'établissements calculées par seconde de jeu au plus (le reste attend la seconde suivante) : le calcul est étalé pour que le jeu ne saccade pas, les plus proches d'abord.",
   "monuments": [
+    "voisin_cathedrale",
     "voisin_agora",
     "voisin_thermes",
     "voisin_horloge",

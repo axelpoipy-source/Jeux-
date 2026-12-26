@@ -4,7 +4,7 @@
   "titres": {"recettes": "Recettes", "ressources": "Ressources", "batiments": "Bâtiments"},
   "ressources": [
     {"id": "outils", "nom": "Outils", "icone": "ui/ressources/hache_polie.png", "champs": ["outil"], "ids": ["percuteur", "meule", "soufflet", "soc", "araire", "collier_epaule", "batee", "seau", "pot", "panier", "hotte", "outillage"]},
-    {"id": "armes", "nom": "Armes, chasse, pêche", "icone": "ui/ressources/lance.png", "ids": ["epee_bronze", "epee_fer", "lance_fer", "bouclier", "casque_bronze", "casque_fer", "cuirasse_cuir", "cuirasse_bronze", "epieu", "lance", "arc", "fleche", "propulseur", "lance_bronze", "harpon", "filet", "hamecon"]},
+    {"id": "armes", "nom": "Armes, chasse, pêche", "icone": "ui/ressources/lance.png", "ids": ["epee_bronze", "epee_fer", "lance_fer", "bouclier", "casque_bronze", "casque_fer", "cuirasse_cuir", "cuirasse_bronze", "epieu", "lance", "arc", "fleche", "propulseur", "lance_bronze", "harpon", "filet", "hamecon", "poudre_noire"]},
     {"id": "feu", "nom": "Feu et lumière", "icone": "ui/branche_feu.png", "ids": ["amadou", "allume_feu", "kit_allumage", "torche", "lampe_graisse"]},
     {"id": "viandes", "nom": "Viandes et poissons", "icone": "ui/ressources/viande_crue.png", "ids": ["viande_crue", "viande_cuite", "viande_sechee", "poisson_cru", "poisson_grille", "poisson_fume", "coquillages"]},
     {"id": "baies", "nom": "Baies", "icone": "ui/ressources/baies.png", "familles": ["baies"], "ids": ["baies"]},
@@ -12,9 +12,9 @@
     {"id": "grains", "nom": "Grains", "icone": "ui/ressources/cereales.png", "familles": ["cereales", "legumineuses"], "ids": ["cereales", "legumineuses", "farine"]},
     {"id": "legumes", "nom": "Légumes", "icone": "ui/ressources/carotte_sauvage.png", "familles": ["legumes"], "ids": ["legumes", "champignons"]},
     {"id": "plats", "nom": "Plats cuisinés", "icone": "ui/ressources/soupe.png", "champs": ["aliment"], "ids": ["tisane", "lait"]},
-    {"id": "vetements", "nom": "Peaux et vêtements", "icone": "ui/ressources/vetement_chaud.png", "champs": ["vetement"], "ids": ["peau", "cuir", "tissu", "os", "graisse", "andouiller", "collier", "bijou_or", "gourde_peau", "gourde_terre", "gourde_cuir"]},
+    {"id": "vetements", "nom": "Peaux et vêtements", "icone": "ui/ressources/vetement_chaud.png", "champs": ["vetement"], "ids": ["peau", "cuir", "tissu", "drap", "os", "graisse", "andouiller", "collier", "bijou_or", "gourde_peau", "gourde_terre", "gourde_cuir"]},
     {"id": "plantes", "nom": "Bois et plantes", "icone": "ui/ressources/bois.png", "ids": ["bois", "feuilles", "herbes", "fibres", "ecorce_bouleau", "resine", "colle", "cordelette"]},
-    {"id": "pierres", "nom": "Pierres et terres", "icone": "ui/ressources/pierre.png", "ids": ["pierre", "silex", "eclat", "argile", "sable", "ocre", "gravats_ocre", "brique", "chaux", "mortier"]},
+    {"id": "pierres", "nom": "Pierres et terres", "icone": "ui/ressources/pierre.png", "ids": ["pierre", "silex", "eclat", "argile", "sable", "ocre", "gravats_ocre", "brique", "chaux", "mortier", "salpetre", "soufre", "vitrail"]},
     {"id": "metaux", "nom": "Métaux et minerais", "icone": "ui/ressources/bronze.png", "ids": ["malachite", "cassiterite", "hematite", "houille", "galene", "cuivre", "bronze", "fer", "argent", "pepite_or"]},
     {"id": "divers", "nom": "Voyage et écrits", "icone": "ui/ressources/tablette_argile.png"}
   ],
@@ -34,9 +34,9 @@
     {"id": "cuisine", "nom": "Feu et cuisine", "icone": "ui/ressources/viande_cuite.png", "taches": ["cuisine"], "ids": ["batir_tas_bois", "batir_sechoir", "batir_fumoir", "batir_moulin_eau", "batir_moulin_vent"]},
     {"id": "champs", "nom": "Champs et bêtes", "icone": "ui/branche_agriculture.png", "taches": ["cultiver"], "ids": ["batir_barriere", "batir_nasse"]},
     {"id": "reserves", "nom": "Réserves", "icone": "ui/reserve_ouvrir.png", "champs": ["stockage"]},
-    {"id": "routes", "nom": "Routes et commerce", "icone": "ui/ressources/roue.png", "champs": ["etal", "vitesse_pres_du_camp"], "ids": ["batir_charrette", "construire_pont", "batir_port"]},
+    {"id": "routes", "nom": "Routes et commerce", "icone": "ui/ressources/roue.png", "champs": ["etal", "vitesse_pres_du_camp"], "ids": ["batir_charrette", "construire_pont", "batir_port", "batir_halle"]},
     {"id": "ateliers", "nom": "Ateliers et fours", "icone": "ui/icone_fabriquer.png", "taches": ["artisan"]},
-    {"id": "defense", "nom": "Défendre la cité", "icone": "ui/voisins/guerre_petit.png", "ids": ["batir_palissade", "batir_caserne"]},
+    {"id": "defense", "nom": "Défendre la cité", "icone": "ui/voisins/guerre_petit.png", "ids": ["batir_palissade", "batir_caserne", "batir_chateau_fort", "forger_bombarde"]},
     {"id": "divers", "nom": "Vie de la tribu", "icone": "ui/besoin_sante.png"}
   ]
 }
