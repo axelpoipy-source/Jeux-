@@ -71,6 +71,18 @@
       "icone": "ui/ressources/pierre.png",
       "texte": "Matières rapportées à la cité : +%d %%"
     },
+    "cite_savoir": {
+      "icone": "ui/point_savoir.png",
+      "texte": "Savoir des scribes : +%d %%"
+    },
+    "cite_defense": {
+      "icone": "ui/voisins/guerre_petit.png",
+      "texte": "Défense de la cité : +%d %%"
+    },
+    "cite_prix": {
+      "icone": "ui/ressources/pieces.png",
+      "texte": "Tes caravanes vendent +%d %% plus cher"
+    },
     "cite_fabrique": {
       "icone": "ui/mises_a_jour/village.png",
       "texte": "Dans la cité, un atelier en fait par jour"

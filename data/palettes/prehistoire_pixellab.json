@@ -2486,6 +2486,16 @@
   "sprites/chantiers/puits.png",
   "sprites/chantiers/metier_tisser.png",
   "sprites/chantiers/menhir.png",
-  "sprites/chantiers/four_fondeur.png"
+  "sprites/chantiers/four_fondeur.png",
+  "sprites/chantiers/monastere.png",
+  "sprites/chantiers/chateau_fort.png",
+  "sprites/chantiers/draperie.png",
+  "sprites/chantiers/hotel_de_ville.png",
+  "sprites/chantiers/universite.png",
+  "sprites/chantiers/cathedrale.png",
+  "sprites/chantiers/halle.png",
+  "sprites/chantiers/hotel_dieu.png",
+  "sprites/chantiers/nitriere.png",
+  "sprites/chantiers/bombarde.png"
  ]
 }

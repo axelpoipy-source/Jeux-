@@ -500,6 +500,84 @@ PLANS["haut_fourneau"] = {
               et("bois", "auge", 2, rangs=1), et("bois", "roue", 2, rangs=1), et("bois", ["souf", "souf_h"])]}
 
 
+# ------------------------------------------------------------------ Moyen Âge (outils/assets_moyen_age.py)
+def poutres(*lignes, w=6):
+    """Une pièce de bois cachée par poutre, que les murs et le toit recouvriront."""
+    return [[perche(*l, w=w)] for l in lignes]
+
+
+PLANS["monastere"] = {
+    "zones": [("mur", TOUT), ("cour", P(108, 164, 206, 192, 140, 236, 74, 198)),
+              ("toit_g", P(8, 120, 116, 74, 136, 118, 130, 138, 44, 190, 36, 150)), ("toit_d", P(110, 52, 264, 134, 224, 196, 126, 142, 116, 84)),
+              ("clocher", P(116, 0, 184, 0, 184, 90, 134, 76, 114, 50))],
+    "ordre": [et("mortier", None, 4, caches=[noyau("mortier", P(10, 180, 110, 160, 262, 170, 140, 236), 4, rangs=2)]),
+              et("pierre", "mur", 15, rangs=4), et("bois", None, 5, caches=poutres((14, 124, 116, 80), (40, 148, 128, 112), (120, 56, 260, 132), (124, 110, 226, 180), (120, 56, 124, 132))),
+              et("pierre", "toit_g", 3, rangs=1), et("pierre", "toit_d", 4, rangs=1), et("bois", "cour", 3, rangs=1),
+              et("bois", None, 1, caches=[[perche(148, 20, 148, 74, w=6)]]), et("bois", "clocher", 1)]}
+
+PLANS["chateau_fort"] = {
+    "zones": [("mur", TOUT), ("cour", P(170, 140, 256, 172, 200, 206, 170, 200)), ("donjon", P(92, 0, 208, 0, 208, 100, 198, 200, 100, 180, 92, 100)),
+              ("toits", P(4, 110, 48, 110, 48, 164, 4, 164)), ("toits", P(252, 110, 298, 110, 298, 164, 252, 164)), ("toits", P(128, 178, 174, 178, 174, 228, 128, 228)),
+              ("herse", R(54, 224, 90, 270))],
+    "ordre": [et("bois", None, 4, caches=poutres((26, 250, 26, 130), (274, 250, 274, 130), (106, 190, 106, 70), (192, 190, 192, 70))),
+              et("pierre", "mur", 20, rangs=6), et("bois", None, 3, caches=poutres((106, 80, 192, 80), (106, 130, 192, 130), (180, 160, 250, 170))),
+              et("pierre", "donjon", 14, rangs=7), et("bois", "cour", 3, rangs=1), et("pierre", "toits", 6, rangs=3), et("fer", "herse", 3, rangs=3)]}
+
+PLANS["draperie"] = {
+    "zones": [("sol", TOUT), ("mur", P(24, 56, 98, 56, 128, 46, 160, 66, 160, 110, 100, 128, 30, 110)), ("toit", P(26, 0, 60, 0, 130, 44, 104, 96, 24, 68)),
+              ("chem", R(110, 12, 138, 54)), ("etal", P(8, 84, 78, 72, 78, 124, 8, 118)), ("draps", P(98, 100, 176, 84, 176, 128, 114, 148, 98, 146))],
+    "ordre": [et("pierre", "sol", 3, rangs=2), et("bois", None, 6, caches=poutres((32, 112, 32, 64), (100, 126, 100, 92), (158, 108, 158, 68), (32, 64, 100, 94), (54, 6, 126, 48), (100, 94, 126, 48), w=5)),
+              et("argile", "mur", 3, rangs=2), et("argile", "toit", 2, rangs=2), et("pierre", "chem", 1), et("bois", "etal", 3, rangs=1), et("bois", "draps", 3, rangs=1)]}
+
+PLANS["hotel_de_ville"] = {
+    "zones": [("mur", TOUT), ("toit_g", P(10, 118, 40, 48, 56, 60, 56, 132, 46, 128)), ("toit_d", P(104, 84, 200, 136, 142, 176, 104, 160)),
+              ("tour", P(48, 58, 112, 58, 106, 200, 84, 208, 50, 200)), ("fleche", P(52, 18, 114, 18, 114, 78, 48, 78)), ("cloche", R(50, 78, 110, 108)), ("banniere", R(74, 0, 102, 24)), ("porte", R(54, 172, 78, 204))],
+    "ordre": [et("pierre", "mur", 12, rangs=4), et("bois", None, 5, caches=poutres((16, 116, 42, 54), (104, 90, 196, 138), (104, 156, 138, 174), (56, 180, 56, 80), (102, 180, 102, 80))),
+              et("pierre", "toit_g", 1), et("pierre", "toit_d", 3, rangs=1), et("pierre", "tour", 8, rangs=6), et("bronze", "cloche", 1),
+              et("bois", None, 4, caches=poutres((58, 72, 80, 24), (102, 72, 80, 24), (58, 72, 102, 72), (80, 24, 80, 76), w=5)), et("pierre", "fleche", 2, rangs=2), et("bronze", "banniere", 1), et("bois", ["porte"])]}
+
+PLANS["universite"] = {
+    "zones": [("mur", TOUT), ("bancs", P(74, 128, 146, 128, 146, 160, 124, 184, 74, 176)), ("toit_g", P(4, 100, 90, 36, 118, 62, 116, 106, 34, 124)), ("toit_d", P(86, 0, 116, 0, 248, 84, 206, 130, 116, 84, 100, 44)),
+              ("tour", P(100, 18, 136, 18, 136, 144, 106, 144, 102, 60))],
+    "ordre": [et("pierre", "mur", 14, rangs=4), et("bois", None, 6, caches=poutres((10, 104, 92, 44), (36, 122, 112, 90), (96, 6, 240, 86), (114, 80, 204, 126), (96, 6, 114, 80), (204, 126, 240, 86))),
+              et("pierre", "toit_g", 2, rangs=1), et("pierre", "toit_d", 4, rangs=1), et("pierre", "tour", 4, rangs=4), et("bois", "bancs", 4, rangs=1), et("manuscrit", ["livre1", "livre2"])]}
+PLANS["universite"]["zones"] += [("livre1", R(118, 130, 144, 166)), ("livre2", E(222, 124, 14, 22))]
+
+PLANS["cathedrale"] = {
+    "zones": [("mur", TOUT), ("bas", P(128, 184, 260, 130, 270, 160, 150, 230, 140, 210)), ("nef", P(120, 110, 266, 80, 272, 140, 146, 196)), ("toit", P(84, 98, 240, 24, 270, 94, 146, 152, 140, 116, 96, 100)),
+              ("tour_g", P(8, 60, 82, 60, 82, 142, 8, 142)), ("tour_d", P(76, 100, 146, 100, 146, 172, 76, 172)), ("fl_g", P(20, 44, 70, 44, 76, 94, 14, 94)), ("fl_d", P(86, 78, 132, 78, 136, 124, 82, 124)),
+              ("fleche", P(160, 0, 192, 0, 192, 76, 160, 76)), ("v1", E(61, 176, 18, 20)), ("v2", P(124, 130, 200, 100, 200, 150, 124, 190)), ("v3", P(202, 96, 262, 80, 262, 128, 202, 150)), ("v4", P(148, 200, 280, 140, 280, 200, 148, 262))],
+    "ordre": [et("mortier", None, 4, caches=[noyau("mortier", P(12, 210, 140, 170, 290, 180, 110, 276), 4, rangs=2)]),
+              et("pierre", "mur", 17, rangs=6), et("bois", None, 4, caches=poutres((150, 210, 280, 150), (150, 170, 268, 116), (110, 260, 110, 130), (40, 200, 40, 90))),
+              et("pierre", "bas", 3, rangs=1), et("mortier", None, 4, caches=[noyau("mortier", P(124, 134, 262, 90, 262, 124, 148, 190), 4, rangs=1)]), et("pierre", "nef", 5, rangs=2),
+              et("vitrail", ["v4", "v1", "v2", "v3"]), et("pierre", "tour_g", 5, rangs=3), et("pierre", "tour_d", 5, rangs=3),
+              et("bois", None, 7, caches=poutres((92, 100, 240, 32), (146, 146, 266, 92), (240, 32, 266, 92), (120, 88, 150, 144), (160, 70, 190, 126), (200, 52, 228, 110), (174, 70, 174, 6))),
+              et("pierre", "toit", 7, rangs=2), et("pierre", "fl_g", 2, rangs=2), et("pierre", "fl_d", 2, rangs=2), et("bois", "fleche", 1)]}
+
+PLANS["halle"] = {
+    "zones": [("sol", TOUT), ("poteaux", P(20, 94, 60, 96, 142, 132, 222, 92, 222, 124, 142, 156, 20, 108)), ("ton", R(114, 140, 148, 168)), ("toit", P(0, 74, 78, 12, 158, 50, 236, 98, 142, 138, 0, 82)), ("lant", R(100, 0, 138, 54))],
+    "ordre": [et("pierre", "sol", 6, rangs=2), et("bois", "poteaux", 8, rangs=1),
+              et("bois", None, 12, caches=poutres((58, 46, 110, 100), (8, 78, 142, 132), (142, 132, 230, 96), (80, 18, 156, 54), (8, 78, 80, 18), (156, 54, 142, 132), (156, 54, 230, 96), (80, 18, 142, 132), (44, 48, 148, 92), (150, 74, 190, 112), (30, 60, 120, 122), (104, 30, 100, 112))),
+              et("brique", "toit", 12, rangs=3), et("bois", ["lant", "ton"])]}
+
+PLANS["hotel_dieu"] = {
+    "zones": [("mur", TOUT), ("lits", P(80, 112, 124, 112, 124, 172, 80, 164)), ("jardin", P(108, 110, 190, 148, 160, 176, 108, 172)), ("toit_g", P(8, 84, 26, 56, 96, 24, 120, 60, 116, 110, 52, 132)), ("toit_d", P(80, 0, 100, 0, 238, 74, 208, 136, 120, 92, 96, 34)),
+              ("fleche", R(188, 18, 212, 68))],
+    "ordre": [et("pierre", "mur", 16, rangs=4), et("bois", None, 6, caches=poutres((20, 66, 96, 32), (52, 126, 112, 94), (92, 8, 230, 78), (116, 88, 206, 132), (92, 8, 114, 84), (206, 132, 230, 78))),
+              et("brique", "toit_g", 5, rangs=2), et("brique", "toit_d", 7, rangs=2), et("bois", "fleche", 1), et("pierre", None, 2, caches=[noyau("pierre", P(126, 144, 140, 134, 168, 146, 146, 160, 126, 156), 2, rangs=1)]), et("bois", "jardin", 3, rangs=1), et("drap", "lits", 2, rangs=2)]}
+
+PLANS["nitriere"] = {
+    "zones": [("sol", TOUT), ("terre", P(30, 56, 122, 70, 122, 94, 90, 100, 30, 88)), ("pots", E(38, 78, 14, 14)), ("pots", E(60, 90, 9, 9)), ("toit", P(10, 40, 56, 0, 146, 38, 146, 50, 98, 82, 10, 50)),
+              ("pg", R(22, 48, 32, 76)), ("pd", R(128, 48, 140, 90))],
+    "ordre": [et("argile", "sol", 2, rangs=1), et("bois", ["pg", "pd"]), et("bois", None, 4, caches=poutres((16, 44, 98, 78), (98, 78, 142, 46), (58, 4, 142, 44), (16, 44, 58, 4), w=5)),
+              et("argile", "terre", 1), et("herbes", "toit", 5, rangs=2), et("argile", ["pots"])]}
+
+PLANS["bombarde"] = {
+    "zones": [("sol", TOUT), ("affut", P(18, 34, 60, 0, 66, 40, 40, 54, 16, 46)), ("tube", P(4, 18, 40, 6, 48, 20, 48, 34, 20, 44, 4, 40)), ("boulets", E(67, 48, 16, 13))],
+    "ordre": [et("bois", "sol", 1), et("bois", "affut", 3, rangs=1), et("fer", "tube", 6, rangs=1), et("poudre_noire", None, 3, caches=[[perche(66, 44, 74, 44, w=3)], [perche(66, 48, 74, 48, w=3)], [perche(66, 52, 74, 52, w=3)]]),
+              et("pierre", "boulets", 3, rangs=2)]}
+
+
 # ------------------------------------------------------------------ découpe le long des traits
 def etendre(depart, dans, art):
     """Étend les germes (>= 0) à tout le masque « dans », en suivant les couleurs : deux pixels

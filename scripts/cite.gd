@@ -316,7 +316,7 @@ func _etudier(m: Dictionary, dj: float) -> void:
 	if n <= 0:
 		return
 	var c: Dictionary = Etat.cite
-	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * sqrt(float(n)) * regne.effet("savoir") * dj
+	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * sqrt(float(n)) * regne.effet("savoir") * apport("savoir") * dj
 	if float(c["savoir"]) >= 1.0:
 		c["savoir"] = float(c["savoir"]) - 1.0
 		Technologies.gagner(1, "cite:scribes")

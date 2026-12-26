@@ -889,6 +889,7 @@ func rapport_de_defense(a: Dictionary) -> float:
 		f += renforts()
 	if palissade():
 		f *= float(conf()["armee"]["palissade"])
+	f *= cite.apport("defense")            # château fort, bombarde
 	if a.get("par", "") == "mer":           # nos navires de guerre les reçoivent devant le port
 		f += cite.marine.force_au_port()
 	return f / maxf(1.0, int(a["n"]) * float(voisin(a["v"]).get("arme", 1.0)))
