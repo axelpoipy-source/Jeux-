@@ -6,6 +6,26 @@
       "date": "26 décembre, soir",
       "notes": [
         {
+          "icone": "ui/bataille/t_bois_petit.png",
+          "texte": "Cache tes soldats sous les arbres : l'ennemi tombe dans l'embuscade."
+        },
+        {
+          "icone": "ui/bataille/t_collines_petit.png",
+          "texte": "Place tes archers sur une butte : ils tirent et voient plus loin."
+        },
+        {
+          "icone": "ui/bataille/chef_petit.png",
+          "texte": "Un chef de guerre mène ton armée : son cri redonne courage."
+        },
+        {
+          "icone": "ui/campagne/greniers_petit.png",
+          "texte": "Après une victoire, choisis ton butin : vivres, guerriers ou armurier."
+        },
+        {
+          "icone": "ui/campagne/trophee_petit.png",
+          "texte": "Les boucliers des vaincus sont pendus à ta caserne."
+        },
+        {
           "icone": "ui/reglages/bruits.png",
           "texte": "Les sons se fondent dans l'ambiance : un geste interrompu s'éteint doucement, le vent monte et retombe."
         },
