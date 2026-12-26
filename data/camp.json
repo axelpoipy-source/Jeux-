@@ -47,6 +47,7 @@
       "icone": "ui/ressources/bois.png",
       "texte": "Les bûcherons de la cité : +%d %%"
     },
+    "cite_mineur": {"icone": "ui/ressources/houille.png", "texte": "Les mineurs de la cité : +%d %%"},
     "cite_caravane": {
       "icone": "ui/branche_voyage.png",
       "texte": "Tes caravanes portent +%d %%"

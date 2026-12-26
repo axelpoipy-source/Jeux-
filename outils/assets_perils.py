@@ -68,6 +68,7 @@ if __name__ == "__main__":
     os.makedirs(os.path.join(ASSETS, "sprites/perils"), exist_ok=True)
     fumee()
     for i, s in enumerate(("sprites/maison_torchis_pl.png", "sprites/antiquite/maison_briques.png",
-                           "sprites/camp/four_potier_pl.png", "sprites/medieval/maison_colombages.png"), 1):
+                           "sprites/camp/four_potier_pl.png", "sprites/medieval/maison_colombages.png",
+                           "sprites/industrie/maison_ouvriere.png", "sprites/industrie/atelier_machines.png", "sprites/industrie/filature.png"), 1):
         ruine(s, "sprites/perils/ruine_brulee_%d.png" % i, 10 + i, ["nuit_1", "brun_1", "gris_1", "gris_2", "gris_3"], 10 if i == 3 else 26)
         ruine(s, "sprites/perils/ruine_boue_%d.png" % i, 20 + i, ["terre_1", "terre_2", "terre_3", "sable_1", "sable_2"], 9 if i == 3 else 22)

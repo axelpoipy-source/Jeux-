@@ -46,6 +46,7 @@
       "butin": [
         {"id": "malachite", "n": 6}, {"id": "cassiterite", "n": 3, "evenement": "extrait_cassiterite"},
         {"id": "hematite", "n": 8, "evenement": "extrait_hematite"},
+        {"id": "houille", "n": 8, "technologie": "haut_fourneau", "evenement": "extrait_houille"},
         {"id": "galene", "n": 2, "chance": 0.3, "evenement": "extrait_galene"},
         {"id": "pepite_or", "n": 1, "chance": 0.05, "evenement": "extrait_or"}]},
     {"id": "commerce", "nom": "Caravane de marchands", "icone": "ui/mises_a_jour/route.png", "aide": "Briques contre métal, cuir", "gens": 10, "jours": 1.2, "technologie": "commerce_etain",

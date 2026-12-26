@@ -607,6 +607,16 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - L'hôtel-Dieu ne montre pas de malades alités ; son effet passe par `perils.json` « protege ».
 - Un seul monastère, château, hôtel de ville, université, cathédrale, halle et hôtel-Dieu par cité.
 
+## Époque industrielle, première tranche (26/12)
+
+- Le souverain garde la cotte et le manteau de son sacre : le joueur l'habille lui-même s'il veut la redingote.
+- La redingote portée garde le capuchon de l'habit chaud dont elle est tirée.
+- La fumée des usines ne salit rien : ni maladie, ni arbres noircis.
+- Le tableau de l'annonce est un décor de la cinématique, un peu plus tardif que 1769.
+- Les dessins sont calculés (`outils/assets_industrie.py`), sans PixelLab, dont le crédit est épuisé.
+- Les machines des usines ne se voient pas de l'intérieur : on n'y entre pas.
+=======
+
 ## Revue des sons (26/12)
 
 - Les 17 sons remplacés ou ajoutés ont été jugés par deux agents sur la page de leur auteur et l'analyse du signal, jamais à l'oreille : l'écoute d'Axel reste le dernier mot.

@@ -5,7 +5,7 @@ extends SceneTree
 ## Sans liste, capture : sac camp livre fabriquer arbre savoir fiche fiche_details menu aide commandes maj
 ## carte defaite. Écrit dossier_sortie/<fenêtre>.png. Avec « bronze » dans la liste : la partie
 ## est d'abord menée à l'âge du bronze (habillage métal et tissu) ; avec « classique », jusqu'à
-## l'alphabet (Antiquité classique : marbre et terre cuite) ; avec « medieval », jusqu'à
+## l'alphabet (Antiquité classique : marbre et terre cuite) ; avec « industriel », la machine à vapeur comprise ; avec « medieval », jusqu'à
 ## l'imprimerie (âges intermédiaires : chêne, ferrures et enluminure).
 
 const TOUTES := ["sac", "camp", "tribu", "livre", "fabriquer", "arbre", "savoir", "fiche", "fiche_details", "menu", "nouvelle", "aide",
@@ -19,6 +19,7 @@ var _i := 0
 var _bronze := false
 var _classique := false
 var _medieval := false
+var _industriel := false
 
 
 func _initialize() -> void:
@@ -30,7 +31,9 @@ func _initialize() -> void:
 	_liste.erase("bronze")
 	_classique = "classique" in _liste
 	_liste.erase("classique")
-	_medieval = "medieval" in _liste
+	_industriel = "industriel" in _liste
+	_liste.erase("industriel")
+	_medieval = _industriel or "medieval" in _liste
 	_liste.erase("medieval")
 	_classique = _classique or _medieval
 	_bronze = _bronze or _classique
@@ -99,6 +102,10 @@ func _process(_delta: float) -> bool:
 			if _medieval:
 				for x in d.technologies:
 					if int(x["il_y_a_ans"]) >= 576 and t.epoque(x["id"]) >= t.epoque("bronze"):
+						t.etats[x["id"]]["etat"] = "maitrisee"
+			if _industriel:
+				for x in d.technologies:
+					if x["age"] == "industriel":
 						t.etats[x["id"]]["etat"] = "maitrisee"
 			t.progression_changee.emit()
 			e.ajouter({"bronze": 2, "hache_bronze": 1, "cassiterite": 1})
