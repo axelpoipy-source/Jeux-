@@ -232,6 +232,14 @@ static func _indexer() -> void:
 				_sources[b["id"]] = [src]
 			if b.has("evenement") and not _par_evenement.has(b["evenement"]):
 				_par_evenement[b["evenement"]] = src
+	# et ce que rapportent les fusées (data/espace.json)
+	for m in Donnees.espace.get("missions", []):
+		var vol := {"objet": str(Donnees.espace["batiment"]), "nom": str(m["nom"]).to_lower(), "action": "mission", "lieux": [], "savoir": str(m["technologie"])}
+		for r in m.get("rapporte", {}).keys() + m.get("par_jour", {}).keys():
+			if _sources.get(r, []).is_empty():
+				_sources[r] = [vol]
+		if not _par_evenement.has(m["evenement"]):
+			_par_evenement[m["evenement"]] = vol
 	var evs: Dictionary = Donnees.pistes.get("evenements", {})
 	for ev in evs:
 		var dit: Dictionary = evs[ev] if evs[ev] is Dictionary else {"objet": evs[ev]}

@@ -795,7 +795,7 @@ const FORMES := {
 	"mettre": [TYPE_STRING], "poser_creatif": [TYPE_STRING, TYPE_VECTOR2], "gommer": [TYPE_DICTIONARY],
 	"finir_cercle": [TYPE_VECTOR2],
 	"tracer": [TYPE_STRING, TYPE_PACKED_VECTOR2_ARRAY], "retirer_lot": [TYPE_INT], "deplacer_lot": [TYPE_INT, TYPE_VECTOR2], "fixer": [TYPE_STRING, TYPE_INT], "rendre_auto": [TYPE_STRING],
-	"ordonner": [TYPE_STRING], "diplomatie": [TYPE_STRING, TYPE_STRING, TYPE_INT], "envoyer": [TYPE_STRING, TYPE_STRING, TYPE_INT, TYPE_DICTIONARY], "marine": [TYPE_STRING, TYPE_INT, TYPE_STRING], "armee": [TYPE_INT, TYPE_STRING, TYPE_STRING], "elever": [TYPE_DICTIONARY, TYPE_STRING],
+	"ordonner": [TYPE_STRING], "diplomatie": [TYPE_STRING, TYPE_STRING, TYPE_INT], "envoyer": [TYPE_STRING, TYPE_STRING, TYPE_INT, TYPE_DICTIONARY], "marine": [TYPE_STRING, TYPE_INT, TYPE_STRING], "espace": [TYPE_STRING], "armee": [TYPE_INT, TYPE_STRING, TYPE_STRING], "elever": [TYPE_DICTIONARY, TYPE_STRING],
 	"meubler": [TYPE_STRING, TYPE_VECTOR2], "deplacer_meuble": [TYPE_DICTIONARY, TYPE_VECTOR2], "reprendre_meuble": [TYPE_DICTIONARY],
 }
 
@@ -907,7 +907,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null and _chez_lui(h, o.position):
 				partie.interieurs.call(nom, o, a[1])
-		"tracer", "retirer_lot", "deplacer_lot", "fixer", "rendre_auto", "ordonner", "diplomatie", "envoyer", "marine", "armee":
+		"tracer", "retirer_lot", "deplacer_lot", "fixer", "rendre_auto", "ordonner", "diplomatie", "envoyer", "marine", "espace", "armee":
 			_dans_la_cite(nom, a)
 		"tache":
 			var v = partie.humains.get(a[0])
@@ -958,6 +958,8 @@ func _dans_la_cite(nom: String, a: Array) -> void:
 			cite.diplomatie.agir(a[0], a[1], a[2])
 		"marine":                   # un navire à construire, à armer ou à retirer (scripts/marine.gd)
 			cite.marine.ordonner(a[0], a[1], a[2])
+		"espace":                   # une fusée à lancer (scripts/espace.gd)
+			cite.espace.lancer(a[0])
 		"envoyer":                  # une caravane, ou une campagne par la mer
 			cite.diplomatie.agir(a[0], a[1], a[2], a[3])
 		"armee":                    # équiper des soldats, ou commander des armes (scripts/armee.gd)

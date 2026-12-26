@@ -534,6 +534,42 @@ PLANS["laboratoire"] = {
     "zones": [("murs", TOUT), ("bas", R(0, 128, 184, 184)), ("serre", P(40, 24, 90, 0, 140, 30, 140, 62, 90, 60, 40, 48)), ("entree", R(26, 96, 76, 160))],
     "ordre": [et("pierre", "bas", 10, rangs=4), et("brique", "murs", 10, rangs=4), et("cable", "entree", 2, rangs=1), et("acier", "serre", 2, rangs=1)]}
 
+# L'atome, l'ordinateur, l'espace et le futur (outils/assets_futur.py)
+PLANS["centrale_nucleaire"] = {
+    "zones": [("dalle", TOUT), ("tour_a", P(80, 0, 168, 0, 168, 210, 76, 210)), ("tour_b", P(160, 36, 246, 36, 270, 262, 150, 262)), ("dome", R(38, 138, 112, 246)), ("salle", P(78, 210, 120, 188, 214, 236, 214, 290, 174, 308, 78, 262)), ("vitres", P(82, 224, 172, 268, 172, 300, 82, 252))],
+    "ordre": [et("beton_arme", "dalle", 4, rangs=2), et("beton_arme", "tour_a", 7, rangs=7), et("beton_arme", "tour_b", 7, rangs=7), et("beton_arme", "dome", 6, rangs=4), et("acier", "salle", 10, rangs=4), et("cable", "vitres", 8, rangs=1)]}
+
+PLANS["usine_puces"] = {
+    "zones": [("murs", TOUT), ("toit", P(0, 40, 96, 0, 222, 60, 134, 108)), ("cuves", R(176, 78, 228, 164)), ("vitres", P(4, 58, 76, 96, 76, 122, 4, 86))],
+    "ordre": [et("beton_arme", "murs", 10, rangs=4), et("cable", "vitres", 6, rangs=1), et("aluminium", "toit", 2, rangs=1), et("aluminium", "cuves", 2, rangs=1)]}
+
+PLANS["champ_solaire"] = {
+    "zones": [("rang_1", TOUT), ("rang_4", P(76, 28, 108, 0, 232, 56, 196, 92)), ("rang_3", P(46, 46, 78, 26, 200, 80, 162, 108)), ("boite", R(134, 108, 172, 148))],
+    "ordre": [et("cable", None, 4, caches=[[perche(20 + k * 30, 74 + k * 14, 60 + k * 30, 60 + k * 14)] for k in range(4)]), et("aluminium", "rang_4", 2, rangs=1), et("aluminium", "rang_3", 2, rangs=1), et("aluminium", "rang_1", 2, rangs=1), et("puce", "boite", 4, rangs=2)]}
+
+PLANS["centre_spatial"] = {
+    "zones": [("dalle", TOUT), ("tour", R(118, 0, 182, 296)), ("salle", P(10, 288, 50, 276, 98, 306, 98, 350, 10, 322)), ("cuves", R(180, 288, 258, 364)), ("fosse", P(100, 318, 154, 290, 210, 318, 156, 352)), ("pupitre", P(14, 296, 60, 318, 60, 338, 14, 318))],
+    "ordre": [et("beton_arme", "dalle", 14, rangs=4), et("beton_arme", "salle", 6, rangs=2), et("acier", "tour", 11, rangs=11), et("acier", "cuves", 3, rangs=1),
+              et("cable", "fosse", 8, rangs=2), et("puce", "pupitre", 4, rangs=1)]}
+
+PLANS["centre_calcul"] = {
+    "zones": [("tour", TOUT), ("toit", P(0, 142, 74, 106, 188, 156, 108, 200)), ("mat", R(112, 0, 152, 170)), ("paraboles", R(46, 104, 96, 170)), ("vitres", P(4, 156, 104, 206, 104, 268, 4, 222))],
+    "ordre": [et("beton_arme", "tour", 10, rangs=5), et("puce", "vitres", 12, rangs=4),
+              et("cable", "toit", 6, rangs=3), et("acier", "mat", 3, rangs=3), et("acier", ["paraboles"])]}
+
+PLANS["centrale_fusion"] = {
+    "zones": [("dalle", TOUT), ("anneau", E(163, 86, 86, 60)), ("coupole", E(163, 34, 76, 36)), ("plasma", P(84, 72, 120, 92, 206, 92, 242, 72, 242, 90, 206, 112, 120, 112, 84, 90)), ("salle", P(0, 46, 50, 18, 100, 40, 100, 90, 50, 110, 0, 88))],
+    "ordre": [et("beton_arme", "dalle", 6, rangs=2), et("beton_arme", "anneau", 10, rangs=4), et("cable", "plasma", 12, rangs=1),
+              et("puce", "salle", 8, rangs=3), et("acier", "coupole", 12, rangs=5)]}
+
+PLANS["ferme_verticale"] = {
+    "zones": [("murs", TOUT), ("serre", P(0, 30, 74, 0, 166, 44, 92, 84)), ("verre", P(0, 40, 92, 84, 166, 46, 166, 200, 96, 236, 0, 190))],
+    "ordre": [et("beton_arme", "murs", 10, rangs=4), et("puce", None, 2, caches=[[perche(20, 180, 60, 200)], [perche(110, 210, 150, 190)]]), et("aluminium", "verre", 6, rangs=6), et("aluminium", "serre", 2, rangs=1)]}
+
+PLANS["tour_jardin"] = {
+    "zones": [("tour", TOUT), ("verre", R(0, 60, 200, 300)), ("cime", R(0, 0, 200, 62)), ("porte", R(60, 296, 112, 384))],
+    "ordre": [et("beton_arme", "tour", 14, rangs=7), et("puce", "porte", 2, rangs=2), et("aluminium", "verre", 5, rangs=5), et("aluminium", ["cime"])]}
+
 
 # ------------------------------------------------------------------ découpe le long des traits
 def etendre(depart, dans, art):
@@ -833,7 +869,7 @@ def ecrire(nom, feuille, pieces):
             if len(ys):
                 x, y = int(xs.min()), int(ys.min())
                 morceaux.append([i, couche, x, y, im[y:ys.max() + 1, x:xs.max() + 1]])
-    larg = 256
+    larg = max([256] + [-(-q[4].shape[1] // 4) * 4 for q in morceaux])
     x = y = haut = 0
     decl = [{"ressource": res} for res, _, _ in pieces]
     poses = []

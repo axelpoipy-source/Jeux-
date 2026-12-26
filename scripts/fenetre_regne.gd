@@ -173,6 +173,12 @@ func _expeditions(boite: Control) -> void:
 	hud._titre(boite, t["expeditions"])
 	var dehors: Array = regne.etat()["expeditions"]
 	_sous_titre(boite, str(t["parties"]) % [dehors.size(), int(regne.titre()["expeditions"])])
+	if regne.cite.espace.connu():
+		var mots: Dictionary = Donnees.espace["textes"]
+		var ciel := _rangee(boite)
+		_image(ciel, Donnees.texture("ui/espace/icone_fusee.png"), Vector2(20, 20))
+		_mots(ciel, mots["titre"], mots["aide_ouvrir"], LARGEUR - 96.0)
+		_bouton(ciel, mots["ouvrir"], 56, func(): hud.basculer("espace"))
 	for e in regne.expeditions_connues():
 		var l := _rangee(boite)
 		_image(l, Donnees.texture(e["icone"]), Vector2(20, 20))

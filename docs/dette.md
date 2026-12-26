@@ -602,3 +602,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Chalcopyrite et bauxite ne se trouvent pas à pied, seulement par une expédition.
 - Tracteur, biplan et radio ne bougent pas : on les voit posés, on n'en conduit aucun.
 - Les bâtiments modernes n'ont pas de son, et l'interface garde l'habillage de l'âge d'avant.
+- Espace (26/12) : on ne marche ni sur la Lune ni sur Mars, tout se joue dans la fenêtre du ciel et sur le pas de tir. Décollage muet, comme les bâtiments.
+- Les durées du futur sont comptées pour le jeu : verdir Mars prend un quart d'heure, pas mille ans (les fiches le disent). « il_y_a_ans » négatif dans `data/technologies/futur.json` : dates inventées, seul leur ordre compte.
+- Le centre spatial est unique : deux fusées parties coup sur coup ne se montrent qu'une fois.

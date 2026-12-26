@@ -547,7 +547,9 @@ func _retrait(r: Rect2) -> Rect2:
 
 ## Ce qu'un bâtiment occupe vraiment au sol : le bas de son dessin, sans le toit.
 func _assise(rect: Rect2) -> Rect2:
-	var h := rect.size.y * float(conf().get("placement", {}).get("assise", 0.6))
+	# une tour ne prend pas plus de terrain parce qu'elle est haute : pas plus profonde que sa largeur vue de biais
+	var part := float(conf().get("placement", {}).get("assise", 0.6))
+	var h := minf(rect.size.y * part, maxf(rect.size.x * part, 40.0))
 	return Rect2(rect.position.x, rect.end.y - h, rect.size.x, h)
 
 

@@ -41,16 +41,58 @@ Chalcopyrite, bauxite, câble, béton armé, aluminium, moteur.
 - Le minerai de cuivre et la bauxite viennent d'expéditions, pas de nouveaux filons : aucun monde déjà commencé n'est changé.
 - Les immeubles (60 habitants) remplacent peu à peu les vieilles maisons, comme les maisons à colombages avant eux. La cité peut monter à 20 000 habitants.
 - Les bruits de ces bâtiments sont muets pour l'instant : les sons passent par le fil qui les choisit.
-- Les fenêtres du jeu gardent l'habillage de l'âge d'avant ; un habillage moderne viendra avec la tranche 2.
+- Les fenêtres du jeu gardent l'habillage de l'âge d'avant ; l'habillage moderne vient à part.
 
 ## Tranche 2 : l'atome, l'ordinateur et la Lune
 
-Fission nucléaire (84 ans, uranium), transistor (79), panneaux solaires (72), satellite (69), alunissage (57), micro-ordinateur (55), internet (35). Habillage moderne des fenêtres, de l'arbre et de l'atelier, tenues de l'époque.
+### Savoirs, dans l'ordre de l'arbre
+
+| Savoir | Il y a | Vient de | Ce qu'il apporte |
+|---|---|---|---|
+| Énergie nucléaire | 84 ans | électricité | centrale nucléaire (16 000 habitants) |
+| Transistor | 79 ans | radio | usine de puces |
+| Panneaux solaires | 72 ans | transistor | champ solaire (1 500 habitants, rien à brûler) |
+| Satellite | 69 ans | aviation | centre spatial, modules, satellite météo (récoltes) |
+| Marcher sur la Lune | 57 ans | satellite | mission Apollo, roches lunaires |
+| Micro-ordinateur | 55 ans | transistor | centre de calcul (savoir), télescope spatial |
+| Internet et la Toile | 35 ans | béton armé | constellation de satellites (arrivées, prix, savoir) |
+
+Bâtiments : centrale nucléaire, usine de puces, champ solaire, centre spatial, centre de calcul. Objets : uranium (expédition « Roches jaunes du nord »), puce, module spatial, roche lunaire.
 
 ## Tranche 3 : le futur et la victoire
 
-Fusée réutilisable (11 ans, entrée du futur), fusion, base lunaire, serre en circuit fermé, habitat en orbite, base martienne, terraformation, vaisseau-colonie. La victoire : des colonies vivantes sur d'autres planètes. La partie continue ensuite.
+On entre dans le futur par la **fusée réutilisable**, qui attend son matériau : les **roches de la Lune**.
+
+| Savoir | Quand | Vient de | Ce qu'il apporte |
+|---|---|---|---|
+| Fusée réutilisable | il y a 11 ans | marcher sur la Lune | la fusée revient se poser ; mine sur la Lune, robot sur Mars |
+| Ferme en circuit fermé | dans 8 ans | engrais de synthèse | ferme verticale (récoltes), serres martiennes |
+| Base sur la Lune | dans 10 ans | fusée réutilisable | base lunaire (400 habitants) |
+| Tours-jardins | dans 14 ans | internet | tours-jardins (240 habitants), cité jusqu'à 60 000 |
+| Base sur Mars | dans 20 ans | base sur la Lune | base martienne |
+| Fusion nucléaire | dans 25 ans | énergie nucléaire | centrale à fusion (60 000 habitants), un soleil sur Mars |
+| Moteur à fusion | dans 60 ans | micro-ordinateur | sonde vers Proxima |
+| Terraformation | dans 120 ans | circuit fermé | verdir Mars |
+| Vaisseau-colonie | dans 150 ans | base sur Mars | l'arche des étoiles |
+
+Bâtiments : ferme verticale, centrale à fusion, tour-jardin (quatre allures, on y entre).
+
+### L'espace (`data/espace.json`, `scripts/espace.gd`, `scripts/fenetre_espace.gd`)
+
+- Le centre spatial ouvre le ciel : Terre, Lune, Mars, Proxima. On touche un astre, ses missions s'affichent avec leur prix, leur durée et ce qu'elles donnent. Le bouton « Espace » de la fenêtre des expéditions y mène aussi.
+- Treize missions, deux vols à la fois. Le point de chaque fusée avance sur sa route.
+- La fusée se tient sur son pas de tir et décolle sur la carte, flammes et nuage compris. À partir de la fusée réutilisable, la même revient se poser.
+- Les colonies grandissent seules jusqu'à ce que leurs installations peuvent loger. Mars change de visage pendant qu'on la verdit.
+- **Victoire** : 1 000 habitants sur Mars et 500 autour de Proxima. L'annonce ne vient qu'une fois et la partie continue.
+
+### Choix faits à la place d'Axel
+
+- La victoire demande deux mondes, Mars et une autre étoile, plutôt que la seule planète Mars.
+- Les fiches du futur disent toujours ce qui est vrai aujourd'hui et ce qui reste un rêve.
+- L'espace se joue depuis une fenêtre peinte : on ne marche pas sur Mars.
+- La centrale à fusion consomme des roches lunaires (hélium 3), ce qui donne une raison de garder la mine de la Lune.
+- Pas d'accident nucléaire ni d'arme atomique ; la fiche en parle.
 
 ## Vérifier
 
-`tests/test_moderne.gd`, `tests/capture_moderne.gd` (dossier en argument : jour, nuit, panne, expéditions, annonce). Dessins : `outils/assets_moderne.py`, intérieur : `outils/assets_interieurs.py`.
+`tests/test_moderne.gd`, `tests/test_espace.gd` ; `tests/capture_moderne.gd` et `tests/capture_espace.gd` (dossier en argument). Dessins : `outils/assets_moderne.py`, `outils/assets_futur.py`, puis `outils/assets_espace.py` ; intérieurs : `outils/assets_interieurs.py`.

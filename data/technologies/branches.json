@@ -408,7 +408,15 @@
       "id": "futurisme",
       "nom": "Futurisme",
       "court": "Futur",
-      "entree": "Fusée orbitale réutilisable"
+      "entree": "Fusée orbitale réutilisable",
+      "entree_id": "fusee_reutilisable",
+      "celebration": {
+        "titre": "Le futur commence",
+        "texte": "La fusée est revenue se poser debout, là d'où elle était partie. Le ciel n'est plus un voyage sans retour.",
+        "icone": "ui/espace/icone_fusee.png",
+        "tableau": {"image": "ui/espace/tableau_futur.png", "zone": [0, 0, 520, 124]},
+        "note": "Passage d'âge : la fusée réutilisable maîtrisée (docs/moderne.md)."
+      }
     }
   ],
   "vue": {
@@ -515,7 +523,7 @@
       "faim_*",
       "soif_*"
     ],
-    "prix_par_epoque": [1, 2, 3, 5, 5, 6, 11, 17, 22],
+    "prix_par_epoque": [1, 2, 3, 5, 5, 6, 11, 17, 22, 32, 40],
     "pratique": 12,
     "pratique_reserve": 2,
     "note_reserve": "23/12 : s'exercer ne rapporte plus rien quand les points en attente valent ce nombre de fois le « ? » le plus cher (mesuré : 19 savoirs appris en 1 à 10 minutes après l'alphabet, grâce aux points entassés en cherchant le fer). Doit rester au moins à 1, sinon un savoir deviendrait inaccessible. 0 : pas de limite.",
@@ -532,7 +540,7 @@
       {"id": "paleolithique_superieur", "nom": "Paléolithique supérieur", "depuis_ans": 50000},
       {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000},
       {"id": "age_du_bronze", "nom": "Âge du bronze", "depuis_ans": 5500},
-      {"id": "age_du_fer", "nom": "Âge du fer", "depuis_ans": 3200}, {"id": "antiquite_classique", "nom": "Antiquité classique", "depuis_ans": 2800}, {"id": "moyen_age", "nom": "Moyen Âge", "depuis_ans": 1500}, {"id": "renaissance", "nom": "Renaissance", "depuis_ans": 580}, {"id": "ere_moderne", "nom": "Ère moderne", "depuis_ans": 144}
+      {"id": "age_du_fer", "nom": "Âge du fer", "depuis_ans": 3200}, {"id": "antiquite_classique", "nom": "Antiquité classique", "depuis_ans": 2800}, {"id": "moyen_age", "nom": "Moyen Âge", "depuis_ans": 1500}, {"id": "renaissance", "nom": "Renaissance", "depuis_ans": 580}, {"id": "ere_moderne", "nom": "Ère moderne", "depuis_ans": 144}, {"id": "futur", "nom": "Le futur", "depuis_ans": 11}
     ],
     "note_bronze": "L'âge du bronze commence vers 3500 avant notre ère (bronze à l'arsenic au Proche-Orient, puis à l'étain vers 3300) : le bronze ne s'apprend qu'une fois la moitié des savoirs du Néolithique maîtrisés.",
     "note_fer": "L'âge du fer commence vers 1200 avant notre ère (Hittites, Levant) : le fer ne s'apprend qu'une fois la moitié des savoirs de l'âge du bronze maîtrisés (bronze, écriture, roue, irrigation, commerce de l'étain).",

@@ -24,6 +24,7 @@ var diplomatie: Node = null        # voisins, soldats et guerre (scripts/diploma
 var marine: Node2D = null          # port, navires et pêche (scripts/marine.gd)
 var perils: Node = null            # crues, incendies, maladies, hivers durs (scripts/perils.gd)
 var courant: Node2D = null       # scripts/courant.gd
+var espace: Node2D = null        # fusées, colonies et victoire (scripts/espace.gd)
 var _attente := 0.0
 var _tour := 0
 var _credit := 0.0                 # travail des bâtisseurs pas encore posé
@@ -63,6 +64,9 @@ func configurer(c: Node2D, p: Node) -> void:
 	courant = preload("res://scripts/courant.gd").new()
 	add_child(courant)
 	courant.configurer(self, partie)
+	espace = preload("res://scripts/espace.gd").new()
+	add_child(espace)
+	espace.configurer(self, partie)
 	for q in conf()["quartiers"]:
 		for b in q["batiments"]:
 			_recettes[b["recette"]] = partie.camp.recette(b["recette"])
@@ -157,6 +161,7 @@ func compter(dj: float) -> void:
 	regne.compter(dj)
 	diplomatie.compter(dj)
 	marine.compter(dj)
+	espace.compter(dj)
 
 
 ## Ce que les bâtiments du joueur, les objets de la tribu et les biens des ateliers apportent à la cité
@@ -176,7 +181,7 @@ func apport(cle: String) -> float:
 		for id in conf()["biens"]["liste"]:
 			if stock(id) >= 1:
 				f *= float(conf()["biens"]["liste"][id]["effets"].get(cle, 1.0))
-		f *= courant.effet(cle)
+		f *= courant.effet(cle) * espace.effet(cle)
 		_memo["apport:" + cle] = f
 	return _memo["apport:" + cle]
 
@@ -322,7 +327,7 @@ func _etudier(m: Dictionary, dj: float) -> void:
 	if n <= 0:
 		return
 	var c: Dictionary = Etat.cite
-	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * sqrt(float(n)) * regne.effet("savoir") * dj
+	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * sqrt(float(n)) * regne.effet("savoir") * apport("savoir") * dj
 	if float(c["savoir"]) >= 1.0:
 		c["savoir"] = float(c["savoir"]) - 1.0
 		Technologies.gagner(1, "cite:scribes")

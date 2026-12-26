@@ -55,6 +55,9 @@
       "butin": [{"id": "chalcopyrite", "n": 14, "evenement": "extrait_chalcopyrite"}]},
     {"id": "terres_rouges", "nom": "Terres rouges du sud", "icone": "ui/ressources/bauxite.png", "aide": "Bauxite, pour l'aluminium", "gens": 24, "jours": 1.4, "technologie": "electricite",
       "butin": [{"id": "bauxite", "n": 16, "evenement": "extrait_bauxite"}]},
+    {"id": "roches_jaunes", "nom": "Roches jaunes du nord", "icone": "ui/ressources/uranium.png", "aide": "Uranium, pour les centrales", "gens": 24, "jours": 1.4, "technologie": "radio", "butin": [
+      {"id": "uranium", "n": 8, "evenement": "extrait_uranium"}
+    ]},
     {"id": "decouverte", "nom": "Terres inconnues", "icone": "ui/barre/carte.png", "aide": "La carte et du savoir", "gens": 10, "jours": 1.6,
       "savoir": 1, "carte": {"pas_px": 420, "etapes": 7, "ecart_deg": 25}, "butin": []}
   ],

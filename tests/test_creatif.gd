@@ -156,7 +156,7 @@ func _poser_et_effacer() -> void:
 						continue
 					var n := _poser([id], Vector2(0, 40))
 					if n == null:
-						refus.append(id)
+						refus.append("%s : %s" % [id, _refus])
 						continue
 					poses += 1
 					if id != "feu_tribu":

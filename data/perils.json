@@ -32,7 +32,7 @@
       "decrue_s": 60,
       "chantier": 0.6,
       "vivres_perdus": 0.3,
-      "emporte": {"chance": 0.3, "max": 3, "tient": ["batir_maison_briques", "batir_maison_colombages", "batir_immeuble"]},
+      "emporte": {"chance": 0.3, "max": 3, "tient": ["batir_maison_briques", "batir_maison_colombages", "batir_immeuble", "batir_tour_jardin"]},
       "limon": {"jours": 3.0, "recolte": 1.5},
       "etendue_selon_savoirs": {"irrigation": 0.85},
       "digue": {
@@ -73,8 +73,8 @@
       "note": "brule_s : temps pour qu'un bâtiment soit perdu, par recette. eteint_s : temps pour l'éteindre, sans eau proche, avec un puits ou une rivière à portee_eau_u, avec un canal. chaine : facteur de la chaîne de seaux quand chacun a le sien ; un villageois accourt pour habitants_par_seau habitants, entre les deux nombres de seaux. abattre : la maison la plus prise est perdue avec son contenu, sans gagner ses voisines. gagne_s : temps moyen pour qu'un feu passe au voisin. perdus_max : au-delà, le feu ne gagne plus et s'éteint seul.",
       "quartiers": ["maisons", "ateliers"],
       "batis_min": 4,
-      "ruines": {"batir_maison_briques": 2, "batir_maison_colombages": 4, "batir_immeuble": 2},
-      "brule_s": {"batir_hutte_herbes": 90, "construire_maison_torchis": 130, "batir_maison_briques": 240, "batir_maison_colombages": 240, "batir_immeuble": 320, "autre": 130},
+      "ruines": {"batir_maison_briques": 2, "batir_maison_colombages": 4, "batir_immeuble": 2, "batir_tour_jardin": 2},
+      "brule_s": {"batir_hutte_herbes": 90, "construire_maison_torchis": 130, "batir_maison_briques": 240, "batir_maison_colombages": 240, "batir_immeuble": 320, "batir_tour_jardin": 400, "autre": 130},
       "eteint_s": {"loin": 260, "eau": 150, "canal": 110},
       "portee_eau_u": 300,
       "chaine": {"nom": "Former une chaîne de seaux", "icone": "ui/perils/chaine.png", "aide": "Un seau par villageois, pris dans la réserve et rendu après.", "facteur": 2.6, "chantier": 0.3, "seau": "seau", "habitants_par_seau": 15, "seaux": [4, 16]},
@@ -130,7 +130,7 @@
       "recolte": 0.55,
       "bois_par_habitant_jour": 0.09,
       "mortalite_jour": 0.02,
-      "brique": 0.7, "fermees": ["batir_maison_briques", "batir_maison_colombages", "batir_immeuble"],
+      "brique": 0.7, "fermees": ["batir_maison_briques", "batir_maison_colombages", "batir_immeuble", "batir_tour_jardin"],
       "note": "brique : le bois brûlé et les morts de froid sont multipliés par ce nombre dans une maison bien fermée (fermees : briques, colombages). Le bois de la réserve de la tribu sert aussi.",
       "rations": {"nom": "Rationner les vivres", "icone": "ui/perils/rations.png", "aide": "On mange un tiers de moins ; plus personne ne s'installe tant que ça dure.", "rations": 0.66}
     },

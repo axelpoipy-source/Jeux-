@@ -371,10 +371,23 @@ class Piece:
         for cote in (-1, 1):
             teindre(self.img, self.paroi & (np.abs(self.x - cote * self.lw / 2) < 3), np.clip(self.jour * 0.6, 0, 0.99), ["peau_1", "peau_2"])
 
+    def _mur_jardin(self):
+        """La pièce moderne d'une tour-jardin : des plantes au pied des fenêtres et le long du plafond."""
+        self._mur_moderne()
+        r = self.rng
+        z = self.v * self.mur
+        verts = ["nuit_1", "vegetation_1", "vegetation_2", "vegetation_3", "vegetation_4"]
+        touffes = [(cx * self.lw + dx, 0.31 * self.mur + r.uniform(-2, 3), r.uniform(4, 7)) for cx in (-0.30, 0.30) for dx in range(-24, 25, 6)]
+        touffes += [(x, self.mur * (0.96 - abs(np.sin(x * 0.09)) * 0.14), r.uniform(3, 5.5)) for x in np.arange(-self.lw * 0.46, self.lw * 0.46, 5)]
+        for x, y, e in touffes:
+            d = np.hypot(self.x - x, (z - y) * 1.15) + r.random((self.h, self.w)) * 2.4
+            m = self.paroi & (d < e)
+            teindre(self.img, m, np.clip(0.55 + ((z - y) - (self.x - x) * 0.4) / (e * 2.6) + (r.random((self.h, self.w)) - 0.5) * 0.3, 0.05, 0.99), verts)
+
     # -------------------------------------------------------------- devant et côtés
     def peindre_bord(self):
         """Le mur coupé : son épaisseur vue de dessus, sur les côtés et devant, ouverte à la porte."""
-        rampe = {"branches": BOIS, "peaux": PEAU, "chaume": PAILLE, "os": PEAU, "torchis": TORCHIS, "briques": BRIQUE, "colombages": BOIS, "moderne": PEAU}[self.c["style"]]
+        rampe = {"branches": BOIS, "peaux": PEAU, "chaume": PAILLE, "os": PEAU, "torchis": TORCHIS, "briques": BRIQUE, "colombages": BOIS, "moderne": PEAU, "jardin": PEAU}[self.c["style"]]
         ep = CONF["dessin"]["bord"] * E
         r = self.rng
         n = float(self.c.get("exposant", 0))

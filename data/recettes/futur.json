@@ -1,0 +1,8 @@
+{
+  "note": "Constructions du futur (docs/moderne.md).",
+  "recettes": [
+    {"id": "batir_ferme_verticale", "nom": "Bâtir une ferme verticale", "cout": {"beton_arme": 10, "aluminium": 8, "puce": 2}, "place_objet": "ferme_verticale", "camp": true, "camp_seulement": true, "chantier": {"gestes": 20}, "requiert": {"technologie": "circuit_ferme", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "ferme_verticale_construit", "unique": true},
+    {"id": "batir_centrale_fusion", "nom": "Bâtir une centrale à fusion", "cout": {"beton_arme": 16, "acier": 12, "cable": 12, "puce": 8}, "place_objet": "centrale_fusion", "camp": true, "camp_seulement": true, "chantier": {"gestes": 30}, "requiert": {"technologie": "fusion", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "centrale_fusion_construit"},
+    {"id": "batir_tour_jardin", "nom": "Bâtir une tour-jardin", "cout": {"beton_arme": 14, "aluminium": 6, "puce": 2}, "place_objet": "tour_jardin", "camp": true, "camp_seulement": true, "chantier": {"gestes": 20}, "requiert": {"technologie": "villes_jardins", "etats": ["maitrisee"]}}
+  ]
+}

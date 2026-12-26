@@ -1,0 +1,90 @@
+{
+  "note": "La conquête de l'espace (docs/moderne.md), jouée par scripts/espace.gd, montrée par scripts/fenetre_espace.gd. On lance depuis le centre spatial, courant compris. astres : la carte du ciel (x, y, en unités dans l'image « ciel »). missions, dans l'ordre : astre touché ; technologie ; apres (missions à réussir d'abord) ; cout ; jours de voyage ; gens (habitants qui partent de la cité ; ils reviennent si « retour ») ; vaisseau (dessin sur le pas de tir, sinon celui du dernier savoir) ; et ce qu'elle donne : effets (mêmes mots que data/regne.json), rapporte (une fois), par_jour (à la réserve), places (ce que la colonie peut loger), habitants (premiers colons), etape (visage de Mars), evenement (points de savoir, objectifs).",
+  "savoir": "satellite",
+  "batiment": "centre_spatial",
+  "vols_max": 2,
+  "creatif_jours": 0.03,
+  "ciel": "ui/espace/ciel.png",
+  "vaisseaux": [
+    {"dessin": "sprites/moderne/fusee_reutilisable.png", "technologie": "fusee_reutilisable", "revient": true},
+    {"dessin": "sprites/moderne/fusee_etages.png"}
+  ],
+  "astres": [
+    {"id": "terre", "nom": "Terre", "image": "ui/espace/terre.png", "x": 50, "y": 48, "aide": "Tout ce qui tourne autour de nous."},
+    {"id": "lune", "nom": "Lune", "image": "ui/espace/lune.png", "x": 122, "y": 34, "aide": "Trois jours de voyage, pas d'air, un ciel noir en plein midi."},
+    {"id": "mars", "nom": "Mars", "images": ["ui/espace/mars_0.png", "ui/espace/mars_1.png", "ui/espace/mars_2.png", "ui/espace/mars_3.png"], "x": 198, "y": 62, "aide": "Un désert rouge et froid, qui a eu des rivières."},
+    {"id": "proxima", "nom": "Proxima", "image": "ui/espace/proxima.png", "x": 262, "y": 40, "aide": "Une autre étoile, une autre Terre peut-être. Quatre années de lumière."}
+  ],
+  "missions": [
+    {"id": "satellite_meteo", "nom": "Satellite météo", "icone": "ui/espace/icone_satellite.png", "astre": "terre", "technologie": "satellite", "cout": {"module": 1, "petrole": 6}, "jours": 0.3,
+      "aide": "Il voit venir les orages : on récolte mieux.", "effets": {"recolte": 1.15}, "evenement": "satellite_lance"},
+    {"id": "telescope", "nom": "Télescope spatial", "icone": "ui/espace/icone_telescope.png", "astre": "terre", "technologie": "ordinateur", "cout": {"module": 2, "puce": 4, "petrole": 6}, "jours": 0.4,
+      "aide": "Au-dessus des nuages, il voit naître les galaxies.", "effets": {"savoir": 1.25}, "evenement": "telescope_lance"},
+    {"id": "constellation", "nom": "Constellation internet", "icone": "ui/espace/icone_constellation.png", "astre": "terre", "technologie": "internet", "cout": {"module": 4, "puce": 6, "petrole": 8}, "jours": 0.5,
+      "aide": "Le monde entier se parle : du monde arrive, les prix montent.", "effets": {"arrivees": 1.3, "prix": 1.2, "savoir": 1.15}, "evenement": "constellation_lancee"},
+    {"id": "alunissage", "nom": "Marcher sur la Lune", "icone": "ui/espace/icone_atterrisseur.png", "astre": "lune", "technologie": "alunissage", "apres": ["satellite_meteo"], "cout": {"module": 2, "petrole": 12}, "jours": 0.6, "gens": 3, "retour": true,
+      "aide": "Trois astronautes, et des roches dans leurs bagages.", "rapporte": {"roche_lunaire": 8}, "evenement": "roche_lunaire_rapportee"},
+    {"id": "mine_lune", "nom": "Mine sur la Lune", "icone": "ui/espace/icone_mine_lunaire.png", "astre": "lune", "technologie": "fusee_reutilisable", "apres": ["alunissage"], "cout": {"module": 3, "petrole": 8}, "jours": 0.5,
+      "aide": "Des robots creusent, une fusée fait la navette.", "par_jour": {"roche_lunaire": 4}, "evenement": "mine_lune_ouverte"},
+    {"id": "base_lunaire", "nom": "Base lunaire", "icone": "ui/espace/icone_base_lunaire.png", "astre": "lune", "technologie": "base_lunaire", "apres": ["mine_lune"], "cout": {"module": 6, "beton_arme": 4, "petrole": 10}, "jours": 0.6, "gens": 40,
+      "aide": "Les premiers à regarder se lever la Terre.", "habitants": 40, "places": 400, "effets": {"savoir": 1.2}, "evenement": "base_lunaire_posee"},
+    {"id": "sonde_mars", "nom": "Robot sur Mars", "icone": "ui/espace/icone_robot.png", "astre": "mars", "technologie": "fusee_reutilisable", "cout": {"module": 1, "puce": 4, "petrole": 8}, "jours": 0.7,
+      "aide": "Il roule, il fore, et il trouve de la glace.", "evenement": "sonde_mars_posee"},
+    {"id": "base_martienne", "nom": "Base martienne", "icone": "ui/espace/icone_base_martienne.png", "astre": "mars", "technologie": "base_martienne", "apres": ["sonde_mars", "base_lunaire"], "cout": {"module": 8, "beton_arme": 6, "petrole": 14}, "jours": 1.0, "gens": 100,
+      "aide": "Cent pionniers, un aller simple.", "habitants": 100, "places": 150, "evenement": "base_martienne_posee"},
+    {"id": "serre_martienne", "nom": "Serres martiennes", "icone": "ui/espace/icone_serre_martienne.png", "astre": "mars", "technologie": "circuit_ferme", "apres": ["base_martienne"], "cout": {"module": 5, "puce": 4, "petrole": 10}, "jours": 0.8,
+      "aide": "La colonie se nourrit seule : elle peut grandir.", "places": 3000, "evenement": "serre_martienne_posee"},
+    {"id": "fusion_mars", "nom": "Un soleil sur Mars", "icone": "ui/espace/icone_fusion_mars.png", "astre": "mars", "technologie": "fusion", "apres": ["serre_martienne"], "cout": {"module": 6, "roche_lunaire": 10, "cable": 10}, "jours": 0.8,
+      "aide": "Une centrale à fusion : la glace commence à fondre.", "places": 20000, "etape": 1, "evenement": "fusion_mars_allumee"},
+    {"id": "terraformation", "nom": "Verdir Mars", "icone": "ui/espace/icone_terraformation.png", "astre": "mars", "technologie": "terraformation", "apres": ["fusion_mars"], "cout": {"module": 10, "roche_lunaire": 16, "puce": 10}, "jours": 2.4,
+      "aide": "De l'air, une mer, des forêts : la planète change sous tes yeux.", "places": 200000, "etape": 3, "evenement": "mars_verdie"},
+    {"id": "sonde_stellaire", "nom": "Sonde vers Proxima", "icone": "ui/espace/icone_sonde_stellaire.png", "astre": "proxima", "technologie": "propulsion_fusion", "apres": ["sonde_mars"], "cout": {"module": 4, "roche_lunaire": 12, "puce": 8}, "jours": 1.6, "vaisseau": "sprites/moderne/vaisseau_colonie.png",
+      "aide": "Elle part éclairer la route : la terre d'en face a un air, et une mer.", "effets": {"savoir": 1.25}, "evenement": "sonde_stellaire_arrivee"},
+    {"id": "arche", "nom": "L'arche des étoiles", "icone": "ui/espace/icone_arche.png", "astre": "proxima", "technologie": "vaisseau_colonie", "apres": ["sonde_stellaire", "fusion_mars"], "cout": {"module": 16, "roche_lunaire": 24, "aluminium": 20, "puce": 12}, "jours": 3.0, "gens": 500, "vaisseau": "sprites/moderne/vaisseau_colonie.png",
+      "aide": "Cinq cents volontaires, leurs champs et leur école, vers une autre étoile.", "habitants": 500, "places": 5000, "evenement": "arche_arrivee"}
+  ],
+  "colonies": {"note": "croissance : part des habitants en plus par journée, tant qu'il reste de la place.", "croissance": 0.6},
+  "victoire": {
+    "note": "Des colonies vivantes : tant d'habitants sur chacun de ces astres (Axel : « coloniser d'autres planètes »). La partie continue après.",
+    "habitants": {"mars": 1000, "proxima": 500},
+    "celebration": {
+      "titre": "D'autres mondes",
+      "texte": "Tout a commencé par une pierre taillée au bord d'une rivière. Ce soir, des enfants s'endorment sous un autre soleil, et l'un d'eux demande à quoi ressemblait la Terre. Tu as gagné. L'aventure continue.",
+      "icone": "ui/espace/icone_arche.png",
+      "tableau": {"image": "ui/espace/tableau_victoire.png", "zone": [0, 0, 520, 124]}
+    }
+  },
+  "pas_de_tir": {
+    "note": "Décollage vu sur la carte. x, y : où la fusée se pose, en unités, depuis le pied du bâtiment. allumage_s : flammes et fumée avant qu'elle bouge ; montee_u : hauteur où on la perd de vue ; attente_s : temps avant que la suivante soit prête (ou que la même revienne se poser).",
+    "x": 7, "y": -36, "allumage_s": 2.2, "vol_s": 7.0, "montee_u": 900, "attente_s": 40, "descente_s": 8.0,
+    "flammes": "sprites/moderne/flammes_fusee.png", "images": 4, "fps": 12,
+    "fumee": {"dessin": "sprites/moderne/fumee.png", "bouffees": 26, "vie_s": 5.0, "large_u": 62}
+  },
+  "textes": {
+    "titre": "Conquête de l'espace",
+    "ouvrir": "Espace",
+    "aide_ouvrir": "Satellites, Lune, Mars et au-delà",
+    "vols": "Vols en cours : %d sur %d",
+    "habitants": "%s habitants",
+    "lancer": "Lancer",
+    "en_vol": "En vol, encore %s",
+    "faite": "Réussie",
+    "rien": "Personne ne sait encore y aller. D'autres savoirs ouvriront la route.",
+    "gagne": "L'humanité vit sur plusieurs mondes.",
+    "voyageurs": "%d partent",
+    "mission": "Mission : %s",
+    "arrivee": "%s : mission réussie !",
+    "depart": "%s : décollage !",
+    "refus": {
+      "batiment": "Il faut un centre spatial.",
+      "courant": "Le centre spatial n'a pas de courant.",
+      "savoir": "Il faut d'abord le savoir « %s ».",
+      "apres": "Il faut d'abord réussir : %s.",
+      "vols": "Les deux équipes de lancement sont déjà prises.",
+      "gens": "La cité est trop petite pour laisser partir %d habitants.",
+      "manque": "Il manque : %s.",
+      "faite": "C'est déjà fait.",
+      "en_vol": "Le voyage est en cours."
+    }
+  }
+}

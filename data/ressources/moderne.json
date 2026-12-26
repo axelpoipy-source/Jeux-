@@ -1,5 +1,5 @@
 {
-  "note": "Ressources de l'ère moderne (docs/moderne.md). Dessins : outils/assets_moderne.py.",
+  "note": "Ressources de l'ère moderne et du futur (docs/moderne.md). Dessins : outils/assets_moderne.py, outils/assets_futur.py.",
   "ressources": {
     "chalcopyrite": {
       "nom": "chalcopyrite",
@@ -66,6 +66,50 @@
       ],
       "dessin": "ui/objets/moteur.png",
       "dessin_sac": "ui/objets/sac/moteur.png"
+    },
+    "uranium": {
+      "nom": "uranium",
+      "icone": "ui/ressources/uranium.png",
+      "description": "Un minerai lourd et jaune. Il chauffe tout seul, un tout petit peu, depuis que la Terre existe.",
+      "au_sol": [
+        "props/atelier/uranium_0.png",
+        "props/atelier/uranium_1.png"
+      ],
+      "dessin": "ui/objets/uranium.png",
+      "dessin_sac": "ui/objets/sac/uranium.png"
+    },
+    "puce": {
+      "nom": "puce",
+      "icone": "ui/ressources/puce.png",
+      "description": "Un ongle de cristal gravé de milliers de chemins : elle compte plus vite que toute la ville.",
+      "au_sol": [
+        "props/atelier/puce_0.png",
+        "props/atelier/puce_1.png"
+      ],
+      "dessin": "ui/objets/puce.png",
+      "dessin_sac": "ui/objets/sac/puce.png"
+    },
+    "module": {
+      "nom": "module spatial",
+      "icone": "ui/ressources/module.png",
+      "description": "Une boîte d'aluminium qui garde l'air dedans et le froid dehors. On en fait des satellites, des bases, des vaisseaux.",
+      "au_sol": [
+        "props/atelier/module_0.png",
+        "props/atelier/module_1.png"
+      ],
+      "dessin": "ui/objets/module.png",
+      "dessin_sac": "ui/objets/sac/module.png"
+    },
+    "roche_lunaire": {
+      "nom": "roche lunaire",
+      "icone": "ui/ressources/roche_lunaire.png",
+      "description": "Grise, coupante, vieille de quatre milliards d'années. Elle garde un gaz venu du Soleil, dont on nourrit les centrales à fusion.",
+      "au_sol": [
+        "props/atelier/roche_lunaire_0.png",
+        "props/atelier/roche_lunaire_1.png"
+      ],
+      "dessin": "ui/objets/roche_lunaire.png",
+      "dessin_sac": "ui/objets/sac/roche_lunaire.png"
     }
   }
 }

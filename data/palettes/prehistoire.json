@@ -71,7 +71,7 @@
     "feu_2",
     "feu_3"
   ],
-  "assets_feu_autorises": ["ui/perils/incendie.png", "cinematique/gerbe.png", "cinematique/gerbe_pres.png", "cinematique/souffle.png", 
+  "assets_feu_autorises": ["sprites/moderne/flammes_fusee.png", "ui/espace/tableau_futur.png", "ui/perils/incendie.png", "cinematique/gerbe.png", "cinematique/gerbe_pres.png", "cinematique/souffle.png", 
     "sprites/antiquite/haut_fourneau.png",
     "sprites/antiquite/thermes.png",
     "sprites/antiquite/four_a_chaux.png",

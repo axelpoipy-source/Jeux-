@@ -182,21 +182,3 @@ func _chiffres(boite: Control, paires: Array) -> void:
 	for p in paires:
 		_image(l, p[0], 12.0 if "ressources" in p[0] else 16.0)
 		_a_l_encre(_petit(_mot(l, p[1]))).size_flags_vertical = Control.SIZE_SHRINK_CENTER
-
-
-## Le prix, deux matières par rang ; ce qui manque se voit en rouge et se touche (comment l'obtenir).
-func _cout(boite: Control, cout: Dictionary) -> void:
-	if Etat.creatif:
-		return
-	var grille := GridContainer.new()
-	grille.columns = 2
-	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	grille.add_theme_constant_override("h_separation", 6)
-	grille.add_theme_constant_override("v_separation", 0)
-	boite.add_child(grille)
-	for id in cout:
-		var manque: bool = m.cite.perils.a_de_quoi(id) < int(cout[id])
-		var r: HBoxContainer = hud._rangee_ressources(grille, {id: cout[id]}, "fruit_1" if manque else "brun_1", manque)
-		for l in r.find_children("*", "Label", true, false):
-			l.add_theme_font_size_override("font_size", 8)
-			l.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)

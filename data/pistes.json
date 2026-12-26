@@ -35,6 +35,7 @@
     "prospecter": "prospecter",
     "nourrir": "apprivoiser",
     "traire": "traire", "expedition": "envoyer une expédition",
+    "mission": "lancer une mission",
     "lancer_navire": "lancer un navire",
     "armer_navire": "armer un navire"
   },

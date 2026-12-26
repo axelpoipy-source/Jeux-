@@ -752,26 +752,26 @@ def _fini(im, rel, faits):
     return im
 
 
-def main():
+def produire(batiments, objets, images, fichiers=(FICHIER,)):
+    """Écrit bâtiments (jour et nuit), objets de l'atelier et images, et les inscrit dans leurs palettes."""
     os.makedirs(os.path.join(ASSETS, DOSSIER), exist_ok=True)
     faits, vues = [], []
-    choix = [a for a in sys.argv[1:] if a in BATIMENTS or a in OBJETS]
-    for nom, f in BATIMENTS.items():
+    choix = [a for a in sys.argv[1:] if a in batiments or a in objets]
+    for nom, f in batiments.items():
         if choix and nom not in choix:
             continue
         t = f()
-        im, lampes = _rogner(t, t.image(), t.lampes()) if not nom.startswith("immeuble") else (t.image(), t.lampes())
+        maison = nom.startswith(("immeuble", "tour_jardin"))      # même cadre pour toutes les allures d'une maison
+        im, lampes = (t.image(), t.lampes()) if maison else _rogner(t, t.image(), t.lampes())
         vues.append(_fini(im, "%s/%s.png" % (DOSSIER, nom), faits))
         _fini(lampes, "%s/%s_nuit.png" % (DOSSIER, nom), faits)
         nuit = Image.fromarray((np.asarray(im) * np.array((0.32, 0.36, 0.55, 1))).astype(np.uint8), "RGBA")
         nuit.alpha_composite(lampes)
         vues.append(nuit)
-    for dossier in ("ui/courant", "ui/moderne"):
-        os.makedirs(os.path.join(ASSETS, dossier), exist_ok=True)
-    for im, rel in ((ampoule(), "ui/courant/ampoule.png"), (ampoule(True), "ui/courant/coupe.png"), (tableau(), "ui/moderne/tableau_ville.png"),
-                    (fumee(), DOSSIER + "/fumee.png")):
-        vues.append(_fini(im, rel, faits))
-    for nom, f in OBJETS.items():
+    for rel, f in ({} if choix else images).items():
+        os.makedirs(os.path.dirname(os.path.join(ASSETS, rel)), exist_ok=True)
+        vues.append(_fini(f(), rel, faits))
+    for nom, f in objets.items():
         if choix and nom not in choix:
             continue
         im = f().image()
@@ -782,11 +782,17 @@ def main():
             p.save(os.path.join(ASSETS, rel))
             faits.append(rel)
         vues.append(p)
-    d = json.load(open(FICHIER, encoding="utf-8"))
-    d["assets"] = sorted(set(d["assets"]) | set(faits))
-    open(FICHIER, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    for fichier in fichiers:
+        d = json.load(open(fichier, encoding="utf-8"))
+        d["assets"] = sorted(set(d["assets"]) | set(faits))
+        open(fichier, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     if "--planche" in sys.argv:
         planche(vues, sys.argv[sys.argv.index("--planche") + 1])
+
+
+def main():
+    produire(BATIMENTS, OBJETS, {"ui/courant/ampoule.png": ampoule, "ui/courant/coupe.png": lambda: ampoule(True),
+                                 "ui/moderne/tableau_ville.png": tableau, DOSSIER + "/fumee.png": fumee})
 
 
 def planche(vues, sortie, large=1800):

@@ -71,6 +71,7 @@
       "icone": "ui/ressources/pierre.png",
       "texte": "Matières rapportées à la cité : +%d %%"
     },
+    "cite_savoir": {"icone": "ui/point_savoir.png", "texte": "Savoir des scribes : +%d %%"},
     "cite_expeditions": {"icone": "ui/branche_voyage.png", "texte": "Expéditions de la cité : +%d %% de vitesse"},
     "courant_produit": {"icone": "ui/courant/ampoule.png", "texte": "Le courant pour %d habitants"},
     "courant_demande": {"icone": "ui/courant/ampoule.png", "texte": "Il lui faut l'électricité"},
