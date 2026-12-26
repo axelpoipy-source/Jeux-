@@ -24,6 +24,14 @@
         {
           "icone": "ui/campagne/journal.png",
           "texte": "Brouillard de guerre : derrière une muraille, tu ne vois rien sans espion."
+        },
+        {
+          "icone": "ui/ressources/brique.png",
+          "texte": "Dépose herbes, bois ou briques au camp : les bâtisseurs s'en servent pour les maisons."
+        },
+        {
+          "icone": "ui/ressources/fer.png",
+          "texte": "Le fer demande d'abord de fondre un premier bronze."
         }
       ]
     },
