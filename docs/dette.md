@@ -608,7 +608,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Époque industrielle, première tranche (26/12)
 
-- L'interface et les tenues restent celles du Moyen Âge jusqu'à la tranche suivante.
+- Le souverain garde la cotte et le manteau de son sacre : le joueur l'habille lui-même s'il veut la redingote.
+- La redingote portée garde le capuchon de l'habit chaud dont elle est tirée.
 - La fumée des usines ne salit rien : ni maladie, ni arbres noircis.
 - Le tableau de l'annonce est un décor de la cinématique, un peu plus tardif que 1769.
 - Les dessins sont calculés (`outils/assets_industrie.py`), sans PixelLab, dont le crédit est épuisé.

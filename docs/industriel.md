@@ -9,6 +9,7 @@ Réglages, sans code : `data/technologies/temps_modernes.json` et `industriel.js
 `data/recettes/industriel.json`, `data/ressources/industriel.json`, `data/cite.json` (quartier « usines », métiers
 « mineur » et « fondeur », « refonte »), `data/fiches/`. Dessins : `outils/assets_industrie.py` (puis
 `dessins_objets.py`, `assets_chantiers.py`, `assets_perils.py`, `emprises.py`).
+Interface : `outils/assets_victorien.py` ; tenues : `outils/assets_tenues_epoque.py`, `assets_vetements.py`.
 Vérifier : `tests/test_industriel.gd`, `tests/capture_industriel.gd` (falaise, ville, fenetres).
 
 ## Savoirs, dans l'ordre de l'arbre
@@ -38,6 +39,18 @@ Vérifier : `tests/test_industriel.gd`, `tests/capture_industriel.gd` (falaise, 
 
 Les cheminées fument de jour (`flammes.json` « fumee_usine ») ; la fumée prend la lumière du moment.
 
+## Allure et vêtements (deuxième tranche)
+
+- **Fenêtres** : fonte rivetée, tuyaux de laiton, roues dentées aux coins, papier peint vert à rinceaux, manomètre
+  au fronton (`outils/assets_victorien.py`, `branches.json` « interface » de l'âge).
+- **Arbre des savoirs** : un plan d'ingénieur au trait blanc sur bleu, tendu sur un mur de brique ; machine à
+  balancier, engrenages, locomotive, régulateur, ballon.
+- **Atelier** : un tablier de cuir piqué, tendu sur le sol noirci de la fabrique ; assiettes d'émail.
+- **Tenues** dès la machine à vapeur : chemise, gilet, pantalon et casquette ; robe et tablier blanc ; caban et châle
+  l'hiver ; bretelles pour les enfants. Quelques hommes portent le haut-de-forme. Équipages des navires compris.
+- **À coudre soi-même** au métier à tisser, après le métier mécanique, avec moins de fibres qu'avant : chemise et
+  gilet (corps), redingote (épaules), haut-de-forme (tête).
+
 ## Matière
 
 La **houille** se casse dans les falaises à lits noirs des collines et des montagnes, reconnues après le haut
@@ -55,6 +68,5 @@ accolés au haut fourneau.
 
 ## Suite prévue
 
-1. L'habillage de l'interface (fer, laiton, émail) et les tenues de l'époque.
-2. Chemin de fer à tracer du doigt, acier Bessemer, pile électrique, télégraphe, vaccination, puits de pétrole, dynamo,
+1. Chemin de fer à tracer du doigt, acier Bessemer, pile électrique, télégraphe, vaccination, puits de pétrole, dynamo,
    navire à vapeur, éclairage au gaz. La dynamo mène à l'électricité, premier savoir de l'ère contemporaine.

@@ -399,6 +399,114 @@
           "image": "cinematique/pl_usines.png",
           "zone": [292, 206, 520, 124]
         }
+      },
+      "interface": {
+        "note": "Époque industrielle, dès la machine à vapeur (outils/assets_victorien.py) : fonte rivetée, tuyaux de laiton, cuir vert gaufré, manomètre au fronton ; l'arbre est un plan d'ingénieur tracé en blanc sur bleu, pendu à un mur de brique. Atelier : outils/atelier_ages.py industriel.",
+        "fenetre_panneau": "ui/industriel/fenetre_fonte.png",
+        "fenetre_marge": 28,
+        "fenetre_coin": 40,
+        "fenetre_couronne": "ui/industriel/couronne.png",
+        "fenetre_frise": "ui/industriel/frise_rouages.png",
+        "fenetre_bouton": "ui/industriel/bouton_fonte.png",
+        "fenetre_bouton_presse": "ui/industriel/bouton_fonte_presse.png",
+        "fenetre_bulle": "ui/industriel/bulle_cuir.png",
+        "fenetre_vignette": "ui/industriel/vignette_papier.png",
+        "fenetre_socle": "ui/voisins/socle_industriel.png",
+        "fenetre_socle_choisi": "ui/voisins/socle_industriel_choisi.png",
+        "titre": "bronze_5",
+        "ombre_texte": "brun_1",
+        "encres": {
+          "ciel_2": "lin_3",
+          "ciel_3": "lin_3",
+          "terre_4": "lin_2"
+        },
+        "arbre_fond": "ui/arbre_industriel/mur.png",
+        "arbre_paroi": {
+          "image": "ui/arbre_industriel/plan.png",
+          "masque": "ui/arbre_industriel/masque.png",
+          "bord": "ui/arbre_industriel/bord.png",
+          "marge": 64
+        },
+        "arbre_champ_note": "Milieu uni du plan, sans dessin : les savoirs s'y lisent.",
+        "arbre_champ": {
+          "image": "ui/arbre_industriel/champ.png",
+          "marge": 32,
+          "bandes": [
+            14,
+            18
+          ]
+        },
+        "arbre_cadre": "ui/arbre_industriel/cadre.png",
+        "atelier_case": "ui/industriel/atelier_ecuelle.png",
+        "atelier_case_choix": "ui/industriel/atelier_ecuelle_choix.png",
+        "arbre_medaillon": "ui/industriel/medaillon_dente.png",
+        "arbre_motifs_marge": 21,
+        "arbre_motifs": [
+          {
+            "image": "ui/arbre_industriel/machine.png",
+            "coin": [
+              0,
+              1
+            ]
+          },
+          {
+            "image": "ui/arbre_industriel/ballon.png",
+            "coin": [
+              1,
+              0.1
+            ]
+          },
+          {
+            "image": "ui/arbre_industriel/engrenages.png",
+            "coin": [
+              0,
+              0.12
+            ]
+          },
+          {
+            "image": "ui/arbre_industriel/locomotive.png",
+            "coin": [
+              1,
+              1
+            ]
+          },
+          {
+            "image": "ui/arbre_industriel/regulateur.png",
+            "coin": [
+              1,
+              0.58
+            ]
+          }
+        ],
+        "encre": "neige_1",
+        "encre_pale": "neige_ombre",
+        "manque": "ocre_rouge_4",
+        "trait": "neige_ombre",
+        "trait_ombre": "nuit_1",
+        "ligature": "neige_2",
+        "esquisse": "neige_ombre",
+        "creux": "guede_1",
+        "lueur": "bronze_5",
+        "progression": "bronze_4",
+        "textures": {
+          "ui/atelier_terre.png": "ui/industriel/atelier_sol.png",
+          "ui/atelier_prairie.png": "ui/industriel/atelier_sol.png",
+          "ui/atelier_peau_bete.png": "ui/industriel/atelier_table.png",
+          "ui/atelier_cadre.png": "ui/industriel/atelier_cadre.png",
+          "ui/sac_panneau.png": "ui/industriel/fenetre_fonte.png",
+          "ui/sac_case.png": "ui/industriel/case_fonte.png",
+          "ui/sac_case_choisie.png": "ui/industriel/case_laiton.png",
+          "ui/sac_frise.png": "ui/industriel/frise_rouages.png",
+          "ui/sac_cordon.png": "ui/industriel/tuyau.png",
+          "ui/tenue_niche.png": "ui/industriel/tenue_niche.png",
+          "ui/rebut.png": "ui/industriel/rebut.png",
+          "ui/cadran_saisons.png": "ui/industriel/cadran_saisons.png",
+          "ui/calendrier.png": "ui/industriel/calendrier.png",
+          "ui/calendrier_signes.png": "ui/industriel/calendrier_signes.png",
+          "ui/calendrier_signes_grand.png": "ui/industriel/calendrier_signes_grand.png",
+          "ui/calendrier_grand.png": "ui/industriel/calendrier_grand.png"
+        },
+        "encre_ombre": "nuit_1"
       }
     },
     {

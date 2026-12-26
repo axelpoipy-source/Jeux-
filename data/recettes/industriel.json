@@ -165,6 +165,65 @@
           "maitrisee"
         ]
       }
+    },
+    {
+      "id": "coudre_chemise_gilet",
+      "nom": "Coudre une chemise et un gilet",
+      "cout": {
+        "fibres": 5
+      },
+      "produit": {
+        "chemise_gilet": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "metier_mecanique",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser"
+    },
+    {
+      "id": "tailler_redingote",
+      "nom": "Tailler une redingote",
+      "cout": {
+        "fibres": 8,
+        "peau": 1
+      },
+      "produit": {
+        "redingote": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "metier_mecanique",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser"
+    },
+    {
+      "id": "monter_haut_de_forme",
+      "nom": "Monter un haut-de-forme",
+      "cout": {
+        "fibres": 2,
+        "peau": 1
+      },
+      "produit": {
+        "haut_de_forme": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "metier_mecanique",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "metier_tisser"
     }
   ]
 }

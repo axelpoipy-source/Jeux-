@@ -80,6 +80,7 @@ VIGNETTES = {
     "ui/fer/vignette_fer.png": dict(fond="lin_4", grain="lin_3", ourlet="gris_4", bord="gris_1", point="garance_2", matiere="toile"),
     "ui/classique/vignette_classique.png": dict(fond="ciel_4", grain="gris_5", ourlet="gris_5", bord="gris_2", point="terre_3", matiere="marbre"),
     "ui/medieval/vignette_parchemin.png": dict(fond="lin_4", grain="lin_3", ourlet="lin_3", bord="bronze_1", point="garance_2", ampleur=2.5),
+    "ui/industriel/vignette_papier.png": dict(fond="lin_4", grain="lin_3", ourlet="bronze_4", bord="bronze_1", point="guede_3"),
 }
 
 

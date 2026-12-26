@@ -263,7 +263,7 @@ class Toile:
 # qui : sa feuille (assets/sprites/epoques/) et sa teinture (data/tenues_epoque.json) ; l'habit suit l'époque du jeu
 EQUIPAGE = [("tribu_pl_homme", "ocre_rouge"), ("heros_pl", "cuir"), ("tribu_pl_homme", "gris"), ("heros_pl", "blanchi"),
             ("tribu_pl_femme", "ocre_rouge"), ("tribu_pl_homme", "cuir")]
-EPOQUES = ("bronze", "fer", "classique", "moyen_age")
+EPOQUES = ("bronze", "fer", "classique", "moyen_age", "industriel")
 CADRE = 80                                         # les feuilles de personnages : cases de 80 pixels
 GESTES = {"debout": (0, 0), "tient": (3, 8), "penche": (3, 4), "marche": (1, 2), "saute": (2, 4)}      # rangée, image
 _feuilles = {}
