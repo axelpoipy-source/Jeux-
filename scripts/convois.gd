@@ -119,6 +119,11 @@ func pas_de_troupe(p: Vector2, portee: float) -> float:
 	return Troupe.troupe_en_marche(_gens, p, portee)
 
 
+## Les chars (ou les bêtes) qui avancent en ce moment (scripts/sons.gd).
+func attelages(chars: bool) -> Array:
+	return _gens.values().filter(func(o): return is_instance_valid(o) and o is Marcheur and o.en_marche and o._char == chars)
+
+
 # ------------------------------------------------------------------ qui marche, et où
 func _placer(x: Dictionary, voulus: Dictionary) -> void:
 	if x.get("scene", {}).get("joint", false) and not x.has("fait"):
@@ -268,6 +273,7 @@ class Marcheur extends Node2D:
 
 	var _sprite: AnimatedSprite2D = null
 	var _char := false
+	var en_marche := false
 	var _vue := "face"
 	var _large := 6.0
 	var _cadence := 34.0
@@ -304,6 +310,7 @@ class Marcheur extends Node2D:
 		if absf(d.x) > 0.1:
 			_sprite.flip_h = d.x < 0.0
 		var marche := float(v["allure"]) > 0.0
+		en_marche = marche
 		var nom := FabriqueSprites.nom(_sprite, "marche" if marche or _char else "idle", _vue)
 		if _sprite.animation != nom:
 			var image := _sprite.frame

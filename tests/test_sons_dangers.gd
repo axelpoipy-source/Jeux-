@@ -107,6 +107,7 @@ func _jouer() -> void:
 		cite._suivre_passants()
 	await images(30)
 	noter()
+	_vus.erase("celebration")                    # la cité vient de naître : on l'acclame, ce n'est pas un danger
 	verifier(_vus.is_empty(), "rien de tout cela ne s'entend quand la cité est tranquille %s" % str(_vus))
 	if not "crue" in OS.get_cmdline_user_args():   # « -- crue » : la crue seule, pour aller vite
 		await _guerre(cite, tech)

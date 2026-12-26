@@ -328,6 +328,7 @@ func _ouvrir_portes() -> void:
 			if not famille(e["famille"]).has("vues_siege"):
 				e["u"] = float(ouvre)
 			_habiller(case_de(o.position), e)
+			Sons.moment("porte_enceinte", o.position)
 
 
 ## Les battants tournent sur leurs gonds : la porte s'ouvre et se referme en porte_s secondes.

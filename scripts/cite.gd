@@ -1605,6 +1605,19 @@ func bloque(p: Vector2, r: float) -> bool:
 
 
 # ------------------------------------------------------------------ passants
+func passants() -> Array:
+	return _passants
+
+
+## Un chantier plus ou moins près de p, de 0 à 1 (scripts/sons.gd).
+func chantier_proche(p: Vector2, portee: float) -> float:
+	var v := 0.0
+	for l in lots():
+		if en_chantier(l):
+			v = maxf(v, 1.0 - p.distance_to(_pos(l)) / portee)
+	return v
+
+
 func _suivre_passants() -> void:
 	var c: Dictionary = conf()["passants"]
 	_passants = _passants.filter(func(p): return is_instance_valid(p))
