@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cmncui4evk5d7"
-path="res://.godot/imported/allumer.wav-675e09eafc34e2d0cf6d8000bd21d7b3.sample"
+uid="uid://cwbb188bhu8f"
+path="res://.godot/imported/lancer_2.wav-7e3357e4f3fae21a838fa4a599d3242c.sample"
 
 [deps]
 
-source_file="res://assets/audio/gestes/allumer.wav"
-dest_files=["res://.godot/imported/allumer.wav-675e09eafc34e2d0cf6d8000bd21d7b3.sample"]
+source_file="res://assets/audio/gestes/lancer_2.wav"
+dest_files=["res://.godot/imported/lancer_2.wav-7e3357e4f3fae21a838fa4a599d3242c.sample"]
 
 [params]
 

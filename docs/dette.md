@@ -598,3 +598,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Une rivière peut franchir une légère bosse du relief ; rien ne le montre, la carte n'ayant pas de pentes.
 - Un pays très loin de toute mer n'a que des lacs.
 - Pas de courant : l'eau ne montre pas encore dans quel sens elle coule.
+
+## Revue des sons (26/12)
+
+- Les 17 sons remplacés ou ajoutés ont été jugés par deux agents sur la page de leur auteur et l'analyse du signal, jamais à l'oreille : l'écoute d'Axel reste le dernier mot.
+- Vent : le son en place est trop sourd, mais aucun remplaçant n'a mis les deux agents d'accord (feuilles qui ressemblent à une cascade, hurlement avec des chocs). Gardé.
+- `creuser` n'a que deux enregistrements proches, `pas_neige` deux et `debris` un seul : la hauteur tirée au sort fait la variété.
+- La toundra garde ses pas dans la neige même l'été ; le cerf brame hors de sa saison.

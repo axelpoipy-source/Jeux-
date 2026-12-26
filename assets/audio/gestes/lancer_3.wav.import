@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://k5t3lsni644t"
-path="res://.godot/imported/lancer.wav-1bc4cf807d2ccae5b1868b59be6f311b.sample"
+uid="uid://cbhrksbqf3bn0"
+path="res://.godot/imported/lancer_3.wav-bbc7a9c185446ad7340412350f491af9.sample"
 
 [deps]
 
-source_file="res://assets/audio/gestes/lancer.wav"
-dest_files=["res://.godot/imported/lancer.wav-1bc4cf807d2ccae5b1868b59be6f311b.sample"]
+source_file="res://assets/audio/gestes/lancer_3.wav"
+dest_files=["res://.godot/imported/lancer_3.wav-bbc7a9c185446ad7340412350f491af9.sample"]
 
 [params]
 
