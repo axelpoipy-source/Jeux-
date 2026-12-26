@@ -2,6 +2,32 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-26c",
+      "date": "26 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/ressources/manuscrit.png",
+          "texte": "Le Moyen Âge s'enrichit de neuf savoirs, du monastère à l'hôtel-Dieu."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Bâtis un château fort : ta cité se défend bien mieux."
+        },
+        {
+          "icone": "ui/ressources/vitrail.png",
+          "texte": "Élève une cathédrale et ses vitraux : des familles viennent s'installer."
+        },
+        {
+          "icone": "ui/ressources/drap.png",
+          "texte": "Tisse du drap et vends-le plus cher grâce à la halle."
+        },
+        {
+          "icone": "ui/ressources/poudre_noire.png",
+          "texte": "Les canons des navires demandent maintenant de la poudre noire."
+        }
+      ]
+    },
+    {
       "id": "2026-12-26b",
       "date": "26 décembre, soir",
       "notes": [
