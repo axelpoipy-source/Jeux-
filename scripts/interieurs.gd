@@ -51,6 +51,7 @@ func entrer(o: Node) -> void:
 	if rang < 0:
 		return
 	partie.annuler_placement()
+	Sons.moment("entrer", o.position, str(o.def["id"]))
 	var f: Array = conf()["fondu_s"]
 	var but: Vector2 = carte().gen.porte(rang) - Vector2(0, float(conf()["porte"]["arrivee_px"]))
 	var places := int(o.def.get("camp", {}).get("places", 1))

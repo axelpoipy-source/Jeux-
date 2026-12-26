@@ -286,6 +286,11 @@ func _epave(k: int) -> Dictionary:
 	return {}
 
 
+## Les navires qui font voile (scripts/sons.gd).
+func en_route() -> Array:
+	return _vus.values().filter(func(n): return is_instance_valid(n) and n.avance > 0.2)
+
+
 ## Un navire tire, puis un autre : devant le port, contre les pirates, ou sur la ville que l'on attaque.
 func _tirer() -> void:
 	_tour += 1

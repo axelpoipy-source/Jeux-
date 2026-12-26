@@ -43,6 +43,7 @@ func _sombrer(v: Dictionary, delta: float) -> void:
 		blason = int(v.get("blason", 0))
 		serree = true
 		_choisir()
+		Sons.moment("naufrage", v["p"])
 		naufrage = Naufrage.new()
 		add_child(naufrage)
 		naufrage.configurer(type, canons, int(v.get("graine", 1)), float(v["cap"]), v.get("eau", Callable()))
@@ -86,6 +87,7 @@ func tirer(but: Vector2) -> void:
 		return
 	_feu = canons
 	_bordee = 0.0
+	Sons.moment("bordee" if _feu else "tir", position)
 	var v := Vector2.from_angle(cap)
 	_cote = signf(v.cross(but - position))
 	if _cote == 0.0:

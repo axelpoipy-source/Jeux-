@@ -305,6 +305,7 @@ func _ouvrir_portes() -> void:
 		if ouvre != e["ouverte"]:
 			e["ouverte"] = ouvre
 			_habiller(case_de(o.position), e)
+			Sons.moment("porte_enceinte", o.position)
 
 
 ## Ceux devant qui les portes s'ouvrent : la tribu, les voisins qui vont et viennent, les passants de la cité.

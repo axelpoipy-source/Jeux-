@@ -570,6 +570,7 @@ func celebrer(c: Dictionary) -> void:
 	if _bandeau_age and is_instance_valid(_bandeau_age):
 		_bandeau_age.queue_free()
 	Etat.dire(str(c.get("texte", "")))
+	Sons.moment("celebration")
 	_habiller_theme(_theme)
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE

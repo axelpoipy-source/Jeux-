@@ -685,6 +685,7 @@ func mouillage(n: Dictionary) -> Array:
 
 func _lancer(n: Dictionary) -> void:
 	Etat.signaler("navire_lance")
+	Sons.moment("mise_a_l_eau", quai().get("b", cite.centre()))
 	Etat.signaler("navire_lance_" + str(n["t"]))
 
 

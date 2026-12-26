@@ -207,6 +207,7 @@ func _ce_qui_manque() -> String:
 
 func _commencer() -> void:
 	_en_cours = true
+	Sons.au_travail = [str(poste.def["id"])] + _transformation().get("sortie", {}).keys()
 	_progres = 0.0
 	_duree = _duree_geste()
 	Sons.interface("ouvrir")
@@ -214,6 +215,10 @@ func _commencer() -> void:
 	for e in _entrees:
 		_voler(e["case"], _batiment, Donnees.dessin_ressource(e["id"]), true)
 	_maj()
+
+
+func _exit_tree() -> void:
+	Sons.au_travail = []
 
 
 func _process(delta: float) -> void:
@@ -244,6 +249,7 @@ func _finir() -> void:
 	_fleche.queue_redraw()
 	if not poste.transformer(_transformation()):
 		_restant = 0
+		Sons.au_travail = []
 		_maj()
 		return
 	_faits += 1
@@ -255,6 +261,7 @@ func _finir() -> void:
 		_commencer()
 	else:
 		_restant = 0
+		Sons.au_travail = []
 		_maj()
 
 
