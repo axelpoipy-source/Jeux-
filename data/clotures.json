@@ -2,8 +2,8 @@
   "note": "Clôtures (demande d'Axel du 24/12 sur la palissade : « faut que ça se raccorde, faut qu'on puisse faire le tour, faut qu'il y ait une porte, faut que ça serve à quelque chose »). Des sections de pas_u unités, rangées sur une grille, que scripts/enceinte.gd raccorde dans toutes les directions, même d'une famille à l'autre ; scripts/trace_enceinte.gd les fait tracer au doigt. Un objet entre dans une famille par son bloc « cloture » : {famille, role : section ou porte}. Longueurs en unités du monde.",
   "pas_u": 20,
   "epaisseur_u": 3,
-  "porte_ouvre_u": 34,
-  "note_porte": "La porte s'ouvre d'elle-même pour les gens à moins de porte_ouvre_u, jamais pour une bête, et se referme derrière eux.",
+  "porte_ouvre_u": 34, "porte_s": 0.55,
+  "note_porte": "La porte s'ouvre d'elle-même pour les gens à moins de porte_ouvre_u, jamais pour une bête, et se referme derrière eux, en porte_s secondes. brins_abimes, vues_siege : ce que les coups en font (outils/assets_siege.py).",
   "rayon_en_plus_u": 90,
   "note_rayon": "La palissade entoure les bâtiments : elle peut aller rayon_en_plus_u plus loin qu'eux autour du feu.",
   "tour": {
@@ -28,7 +28,7 @@
         14,
         104
       ],
-      "vues_porte": "sprites/camp/porte_pieux_vues.png",
+      "vues_porte": "sprites/camp/porte_pieux_vues.png", "brins_abimes": "sprites/camp/pieux_brins_abimes.png", "vues_siege": "sprites/camp/porte_pieux_siege.png",
       "vue_px": [
         100,
         200

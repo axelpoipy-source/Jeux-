@@ -140,7 +140,7 @@ func compter(dj: float) -> void:
 	var m := metiers()
 	var pop := float(c["population"])
 	var recolte := rations_par_jour(m)
-	c["vivres"] = clampf(float(c["vivres"]) + (recolte - pop * regne.effet("rations") * perils.effet("rations")) * dj, 0.0, vivres_max())
+	c["vivres"] = clampf(float(c["vivres"]) + (recolte - pop * regne.effet("rations") * perils.effet("rations") - diplomatie.armee.rations()) * dj, 0.0, vivres_max())
 	_produire(m, dj)
 	if Etat.creatif:                      # rien ne manque jamais : les chantiers n'attendent que les bras
 		c["vivres"] = vivres_max()
@@ -679,6 +679,7 @@ func au_loin(o: Node) -> bool:
 	return Marine.est(partie.camp.recette(str(o.chantier.get("recette", ""))))
 
 
+## Une matière pour les bâtisseurs : celle de la cité, sinon celle que le joueur a déposée au camp (Axel, 26/12).
 func _puiser(id: String) -> bool:
 	var s: Dictionary = Etat.cite["stock"]
 	if float(s.get(id, 0.0)) >= 1.0:
@@ -706,10 +707,9 @@ func _poser_sur_un_lot() -> bool:
 		var liste := _matieres(l["t"], l["v"])
 		var id: String = liste[int(l["n"])] if int(l["n"]) < liste.size() else ""
 		if id != "":
-			if float(Etat.cite["stock"].get(id, 0.0)) < 1.0:
+			if not _puiser(id):
 				manque[id] = true
 				continue
-			Etat.cite["stock"][id] = float(Etat.cite["stock"][id]) - 1.0
 			l["n"] = int(l["n"]) + 1
 		if int(l["n"]) >= liste.size():
 			l["r"] = l["v"]
