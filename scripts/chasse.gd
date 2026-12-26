@@ -138,6 +138,7 @@ static func geste_d_arme() -> String:
 ## du geste ; le chasseur se fend vers la bête, puis la chasse continue d'elle-même (_suite).
 static func attaquer(o: Node, h: Node2D, meneur := true) -> void:
 	if o.abattue:
+		Sons.annoncer(h, o.def, true)
 		h.geste(o.duree_usage(meneur), func():
 			if is_instance_valid(o):
 				_faire(o, h)

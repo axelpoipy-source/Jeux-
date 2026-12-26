@@ -112,6 +112,45 @@ Choisis par deux agents d'accord (règle d'Axel du 26/12 : naturel, réaliste, f
 | dangers/arc | Longbow Release 1.wav | saturdaysoundguy | https://freesound.org/s/394178/ |
 | dangers/debris | Hit Wood Hollow | alegemaate | https://freesound.org/s/364704/ |
 | dangers/victoire | S06-14 Large group of men cheer clap and whistle; then boo; then cheer.wav | craigsmith | https://freesound.org/s/675058/ |
+| monde/enclume | By the blacksmith-001.wav | Emmaproductions | https://freesound.org/s/254371/ |
+| monde/four | Wood_Firestove.wav | uniuniversal | https://freesound.org/s/620007/ |
+| monde/marmite | SFX_BoilingWater_Loop.wav | Euphrosyyn | https://freesound.org/s/370217/ |
+| monde/viande | Frying Pan Sizzle | BenjaminNelan | https://freesound.org/s/353124/ |
+| monde/depecer | cutting slicing flesh with knife.flac | kyles | https://freesound.org/s/637470/ |
+| monde/semer | Pouring grain or seeds | lucasfuchs | https://freesound.org/s/556974/ |
+| monde/moissonner | Dry Grass Rustle.wav | TheSupremeMuffinPooter | https://freesound.org/s/525268/ |
+| monde/traire | goats milking in plastic bucket.wav | Denis%20Chapon | https://freesound.org/s/191821/ |
+| monde/pieces | Pouch of Gold Coins, Pick up.wav | The_Frisbee_of_Peace | https://freesound.org/s/575575/ |
+| monde/pieces | Pouch ofGold Coins Place Down on Wood.wav | The_Frisbee_of_Peace | https://freesound.org/s/575583/ |
+| monde/blessure_homme | male pain sound effects.wav | rockittt | https://freesound.org/s/442288/ |
+| monde/blessure_femme | Female Grunts Breaths Struggle | petebuchwald | https://freesound.org/s/724211/ |
+| monde/bebe | baby crying | eguaus | https://freesound.org/s/321712/ |
+| monde/toux | Coughing.wav | georgisound | https://freesound.org/s/369295/ |
+| monde/enfants | children distant.wav | cognito%20perceptu | https://freesound.org/s/84359/ |
+| monde/porte_maison | wood door old open close slow creak steps enter.flac | kyles | https://freesound.org/s/455852/ |
+| monde/porte_palissade | Gate door drawbridge wooden creaky opens closes hinge.wav | WavJunction.com | https://freesound.org/s/456763/ |
+| monde/cri_chevre | Single Goat Bleating 2x | Kinoton | https://freesound.org/s/581240/ |
+| monde/cri_chevre | Bleating Goat | aisselles | https://freesound.org/s/722658/ |
+| monde/cri_cochon | Big pig loud oink | gibarroule | https://freesound.org/s/365135/ |
+| monde/cri_vache | Cow mooing in south of France (Limousin) | felix.blume | https://freesound.org/s/163727/ |
+| monde/cri_vache | Cow moo #7 | spurioustransients | https://freesound.org/s/513561/ |
+| monde/grogne_lion | S01-19_Lion growls & elephant trumpets in distance.wav | craigsmith | https://freesound.org/s/675436/ |
+| monde/cri_marmotte | Hoary marmot whistles | SoundsLikeYukon | https://freesound.org/s/822939/ |
+| monde/cri_goeland | seagull call / squawk / cry | mycompasstv | https://freesound.org/s/738675/ |
+| monde/cri_chauve_souris | G12-35-Bats Chirping.wav | craigsmith | https://freesound.org/s/437967/ |
+| monde/envol | Birds taking off fly.mp3 | Hope-Sounds | https://freesound.org/s/499679/ |
+| monde/galop | 6 horses gallop.wav | bruno.auzet | https://freesound.org/s/527430/ |
+| monde/grenouilles | Frogs Toads April 10 2017.wav | Danjocross | https://freesound.org/s/387868/ |
+| monde/grotte | Quarry Tunnel Ambience 3, Echoey Wet Droplets | ecfike | https://freesound.org/s/476316/ |
+| monde/blizzard | G56-21-Winter Wind.wav | craigsmith | https://freesound.org/s/438876/ |
+| monde/fontaine | Fountain | Sandermotions | https://freesound.org/s/275593/ |
+| monde/moulin_vent | Inside a traditional Dutch windmill, 2 | pcwvdmark | https://freesound.org/s/345846/ |
+| monde/cloche | Church Clock Strikes 5.wav | JarredGibb | https://freesound.org/s/219048/ |
+| monde/charrette | R22-03-Wagon Rolls with Rattles.wav | craigsmith | https://freesound.org/s/480035/ |
+| monde/cheval_pas | G38-10-Horse Walks on Pavement.wav | craigsmith | https://freesound.org/s/437103/ |
+| monde/navire | Sailing boat, bow wave (close perspective) | Pfannkuchn | https://freesound.org/s/360631/ |
+| monde/mise_a_l_eau | Sailing boat, bow wave (close perspective) | Pfannkuchn | https://freesound.org/s/360631/ |
+| monde/acclamation | Crowd Cheering | SoundsExciting | https://freesound.org/s/365132/ |
 
 ## Voix du conteur (cinématique d'ouverture)
 

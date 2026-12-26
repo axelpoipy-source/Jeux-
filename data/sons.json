@@ -784,6 +784,275 @@
         1.07
       ],
       "bus": "Bruits"
+    },
+    "depecer": {
+      "fichiers": [
+        "monde/depecer_1.wav",
+        "monde/depecer_2.wav"
+      ],
+      "volume_db": -9,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "semer": {
+      "fichiers": [
+        "monde/semer_1.wav",
+        "monde/semer_2.wav"
+      ],
+      "volume_db": -10,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "moissonner": {
+      "fichiers": [
+        "monde/moissonner_1.wav",
+        "monde/moissonner_2.wav",
+        "monde/moissonner_3.wav"
+      ],
+      "volume_db": -9,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "traire": {
+      "fichiers": [
+        "monde/traire.ogg"
+      ],
+      "volume_db": -9,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "pieces": {
+      "fichiers": [
+        "monde/pieces_1.wav",
+        "monde/pieces_2.wav"
+      ],
+      "volume_db": -12,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "blessure_homme": {
+      "fichiers": [
+        "monde/blessure_homme_1.wav",
+        "monde/blessure_homme_2.wav",
+        "monde/blessure_homme_3.wav"
+      ],
+      "volume_db": -9,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "blessure_femme": {
+      "fichiers": [
+        "monde/blessure_femme_1.wav",
+        "monde/blessure_femme_2.wav"
+      ],
+      "volume_db": -9,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "bebe": {
+      "fichiers": [
+        "monde/bebe.ogg"
+      ],
+      "volume_db": -13,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "toux": {
+      "fichiers": [
+        "monde/toux.wav"
+      ],
+      "volume_db": -11,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits",
+      "portee_px": 300
+    },
+    "porte_maison": {
+      "fichiers": [
+        "monde/porte_maison.wav"
+      ],
+      "volume_db": -10,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "porte_palissade": {
+      "fichiers": [
+        "monde/porte_palissade_1.wav",
+        "monde/porte_palissade_2.wav"
+      ],
+      "volume_db": -10,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "cri_chevre": {
+      "fichiers": [
+        "monde/cri_chevre_1.wav",
+        "monde/cri_chevre_2.wav",
+        "monde/cri_chevre_3.wav"
+      ],
+      "volume_db": -10,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "cri_cochon": {
+      "fichiers": [
+        "monde/cri_cochon_1.wav",
+        "monde/cri_cochon_2.wav",
+        "monde/cri_cochon_3.wav"
+      ],
+      "volume_db": -10,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "cri_vache": {
+      "fichiers": [
+        "monde/cri_vache_1.wav",
+        "monde/cri_vache_2.wav"
+      ],
+      "volume_db": -10,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "grogne_lion": {
+      "fichiers": [
+        "monde/grogne_lion.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "cri_marmotte": {
+      "fichiers": [
+        "monde/cri_marmotte.wav"
+      ],
+      "volume_db": -16,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "cri_goeland": {
+      "fichiers": [
+        "monde/cri_goeland.wav"
+      ],
+      "volume_db": -13,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "cri_chauve_souris": {
+      "fichiers": [
+        "monde/cri_chauve_souris.wav"
+      ],
+      "volume_db": -15,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "envol": {
+      "fichiers": [
+        "monde/envol.wav"
+      ],
+      "volume_db": -13,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "galop": {
+      "fichiers": [
+        "monde/galop.ogg"
+      ],
+      "volume_db": -10,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "cloche": {
+      "fichiers": [
+        "monde/cloche.ogg"
+      ],
+      "volume_db": -14,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits",
+      "portee_px": 700
+    },
+    "mise_a_l_eau": {
+      "fichiers": [
+        "monde/mise_a_l_eau.ogg"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "acclamation": {
+      "fichiers": [
+        "monde/acclamation.ogg"
+      ],
+      "volume_db": -11,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
     }
   },
   "interface": {
@@ -920,7 +1189,31 @@
     "arbre_abattu": "arbre_tombe",
     "feu_allume": "allumer",
     "feu_tribu_allume": "allumer",
-    "poisson_peche": "plouf"
+    "poisson_peche": "plouf",
+    "naissance": {
+      "moment": "naissance"
+    },
+    "blessure": {
+      "moment": "blessure",
+      "par_genre": true
+    },
+    "echange_conclu": {
+      "moment": "troc"
+    },
+    "aube_levee": {
+      "moment": "cloche",
+      "pres_de": [
+        "horloge"
+      ],
+      "portee_px": 700
+    },
+    "nuit_tombee": {
+      "moment": "cloche",
+      "pres_de": [
+        "horloge"
+      ],
+      "portee_px": 700
+    }
   },
   "jingles": {
     "recette_decouverte": "musique_decouverte"
@@ -1084,6 +1377,189 @@
       ],
       "fichier": "dangers/bataille_loin.ogg",
       "fondu_s": 3
+    },
+    {
+      "id": "enclume",
+      "fichier": "monde/enclume.ogg",
+      "volume_db": -10,
+      "regle": "travail",
+      "objets": [
+        "bas_fourneau",
+        "haut_fourneau"
+      ],
+      "portee_px": 160,
+      "fondu_s": 1.5
+    },
+    {
+      "id": "four",
+      "fichier": "monde/four.ogg",
+      "volume_db": -8,
+      "regle": "travail",
+      "objets": [
+        "four_potier",
+        "four_pain",
+        "four_fondeur",
+        "four_a_chaux",
+        "fumoir"
+      ],
+      "portee_px": 160,
+      "fondu_s": 1.5
+    },
+    {
+      "id": "marmite",
+      "fichier": "monde/marmite.ogg",
+      "volume_db": -9,
+      "regle": "travail",
+      "objets": [
+        "feu_camp",
+        "feu_tribu",
+        "foyer_hutte",
+        "foyer_pierres"
+      ],
+      "portee_px": 160,
+      "fondu_s": 1.5,
+      "produits": [
+        "soupe",
+        "bouillie",
+        "colle"
+      ]
+    },
+    {
+      "id": "viande",
+      "fichier": "monde/viande.ogg",
+      "volume_db": -10,
+      "regle": "travail",
+      "objets": [
+        "feu_camp",
+        "feu_tribu",
+        "foyer_hutte",
+        "foyer_pierres"
+      ],
+      "portee_px": 160,
+      "fondu_s": 1.5,
+      "produits": [
+        "viande_cuite",
+        "poisson_grille"
+      ]
+    },
+    {
+      "id": "enfants",
+      "fichier": "monde/enfants.ogg",
+      "volume_db": -17,
+      "regle": "scene",
+      "scene": "enfants",
+      "portee_px": 220,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fondu_s": 4
+    },
+    {
+      "id": "navire",
+      "fichier": "monde/navire.ogg",
+      "volume_db": -10,
+      "regle": "scene",
+      "scene": "navire",
+      "portee_px": 260,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fondu_s": 3
+    },
+    {
+      "id": "charrette",
+      "fichier": "monde/charrette.ogg",
+      "volume_db": -10,
+      "regle": "scene",
+      "scene": "attelage",
+      "portee_px": 260,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fondu_s": 3
+    },
+    {
+      "id": "cheval_pas",
+      "fichier": "monde/cheval_pas.ogg",
+      "volume_db": -11,
+      "regle": "scene",
+      "scene": "sabots",
+      "portee_px": 260,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fondu_s": 3
+    },
+    {
+      "id": "grenouilles",
+      "fichier": "monde/grenouilles.ogg",
+      "volume_db": -13,
+      "regle": "biome",
+      "biomes": [
+        "marais"
+      ],
+      "nuit": true,
+      "fondu_s": 12,
+      "par_saison": {
+        "automne": 0.4,
+        "hiver": 0.0
+      }
+    },
+    {
+      "id": "grotte",
+      "fichier": "monde/grotte.ogg",
+      "volume_db": -9,
+      "regle": "biome",
+      "biomes": [
+        "grotte"
+      ],
+      "fondu_s": 4
+    },
+    {
+      "id": "blizzard",
+      "fichier": "monde/blizzard.ogg",
+      "volume_db": -10,
+      "regle": "precipitation",
+      "type": "neige",
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fondu_s": 6
+    },
+    {
+      "id": "fontaine",
+      "fichier": "monde/fontaine.ogg",
+      "volume_db": -11,
+      "regle": "objet",
+      "objets": [
+        "fontaine"
+      ],
+      "portee_px": 130,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fondu_s": 2.5
+    },
+    {
+      "id": "moulin_vent",
+      "fichier": "monde/moulin_vent.ogg",
+      "volume_db": -11,
+      "regle": "objet",
+      "objets": [
+        "moulin_vent"
+      ],
+      "portee_px": 130,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fondu_s": 2.5
     }
   ],
   "fondu_s": 1.5,
@@ -1100,7 +1576,15 @@
       "sanglier": "cri_sanglier",
       "corbeau": "cri_corbeau",
       "choucas": "cri_corbeau",
-      "hibou": "cri_hibou"
+      "hibou": "cri_hibou",
+      "chevre": "cri_chevre",
+      "cochon": "cri_cochon",
+      "vache": "cri_vache",
+      "marmotte": "cri_marmotte",
+      "goeland": "cri_goeland",
+      "mammouth": "mammouth",
+      "chauves_souris": "cri_chauve_souris",
+      "chauve_souris": "cri_chauve_souris"
     },
     "nuit": {
       "sauf_biomes": [
@@ -1141,7 +1625,19 @@
         10,
         28
       ]
-    }
+    },
+    "scenes": [
+      {
+        "scene": "toux",
+        "son": "toux",
+        "portee_px": 260,
+        "chance": 0.8,
+        "distance_px": [
+          60,
+          160
+        ]
+      }
+    ]
   },
   "musique": {
     "volume_db": -4,
@@ -1343,6 +1839,164 @@
         "fleche_plantee"
       ],
       "ecart_s": 0.1
+    },
+    "entrer": {
+      "sons": [
+        "porte_maison"
+      ],
+      "ecart_s": 1.0,
+      "par_outil": {
+        "abri_branches": [
+          "cueillir"
+        ],
+        "hutte_herbes": [
+          "cueillir"
+        ],
+        "hutte_mammouth": [
+          "cueillir"
+        ]
+      }
+    },
+    "porte_enceinte": {
+      "sons": [
+        "porte_palissade"
+      ],
+      "ecart_s": 2.0
+    },
+    "traire": {
+      "sons": [
+        "traire"
+      ],
+      "ecart_s": 4.0
+    },
+    "troc": {
+      "sons": [
+        "pieces"
+      ],
+      "ecart_s": 0.5
+    },
+    "naissance": {
+      "sons": [
+        "bebe"
+      ],
+      "ecart_s": 20.0
+    },
+    "blessure": {
+      "sons": [
+        "blessure_homme"
+      ],
+      "ecart_s": 1.2,
+      "par_outil": {
+        "homme": [
+          "blessure_homme"
+        ],
+        "femme": [
+          "blessure_femme"
+        ]
+      }
+    },
+    "grogne": {
+      "sons": [],
+      "ecart_s": 5.0,
+      "par_outil": {
+        "lion_cavernes": [
+          "grogne_lion"
+        ]
+      }
+    },
+    "bete_charge": {
+      "sons": [],
+      "ecart_s": 3.0,
+      "par_outil": {
+        "lion_cavernes": [
+          "grogne_lion"
+        ],
+        "sanglier": [
+          "cri_sanglier"
+        ],
+        "mammouth": [
+          "mammouth"
+        ],
+        "aurochs": [
+          "cri_aurochs"
+        ],
+        "buffle": [
+          "cri_aurochs"
+        ]
+      }
+    },
+    "bete_fuit": {
+      "sons": [],
+      "ecart_s": 6.0,
+      "par_outil": {
+        "cheval": [
+          "galop"
+        ],
+        "aurochs": [
+          "galop"
+        ],
+        "buffle": [
+          "galop"
+        ],
+        "renne": [
+          "galop"
+        ],
+        "cerf": [
+          "galop"
+        ],
+        "biche": [
+          "galop"
+        ],
+        "gazelle": [
+          "galop"
+        ]
+      }
+    },
+    "envol": {
+      "sons": [
+        "envol"
+      ],
+      "ecart_s": 2.0
+    },
+    "cloche": {
+      "sons": [
+        "cloche"
+      ],
+      "ecart_s": 30.0
+    },
+    "mise_a_l_eau": {
+      "sons": [
+        "mise_a_l_eau"
+      ],
+      "ecart_s": 2.0
+    },
+    "bordee": {
+      "sons": [
+        "canon_loin"
+      ],
+      "ecart_s": 0.4,
+      "volume_db": -14
+    },
+    "celebration": {
+      "sons": [
+        "acclamation"
+      ],
+      "ecart_s": 10.0,
+      "partout": true
+    }
+  },
+  "gestes_sur": {
+    "depouille": {
+      "son": "depecer",
+      "intervalle_s": 2.2
+    },
+    "semer": {
+      "son": "semer",
+      "intervalle_s": 1.8
+    },
+    "moissonner": {
+      "son": "moissonner",
+      "intervalle_s": 1.7
     }
   }
 }

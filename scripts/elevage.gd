@@ -279,6 +279,7 @@ static func traire(o: Node) -> void:
 		Etat.sac_plein.emit()
 		return
 	o.etat["lait"] = 0
+	Sons.moment("traire", o.position)
 	o.queue_redraw()
 	Etat.ajouter(gain)
 	Etat.signaler("bete_traite")

@@ -925,6 +925,7 @@ func _agir(o: Node) -> void:
 			_charge += 1
 		Chasse.attaquer(o, self, false)
 		return
+	Sons.annoncer(self, o.def)
 	geste(o.duree_usage(false), func():
 		var avant: int = o.usages if is_instance_valid(o) else 0
 		if is_instance_valid(o):

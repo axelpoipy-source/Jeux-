@@ -25,6 +25,9 @@ var _moments: Dictionary = {}         # moment -> temps_jeu où il a sonné la d
 var _gestes: Dictionary = {}          # id d'instance -> {"noeud", "son", "intervalle", "attente", "joueur", "flux"}
 var _pas: Dictionary = {}             # id d'instance -> distance parcourue depuis le dernier pas
 var _images: Dictionary = {}          # id d'instance -> [animation, dernière image vue] (pas calés)
+var _sur: Dictionary = {}             # id d'instance -> ce que touche le geste qui va commencer (annoncer)
+var _ouvrages: Dictionary = {}        # id d'instance -> [personnage, bâtiment où il travaille]
+var au_travail: Array = []            # fenêtre au travail : le bâtiment, puis ce qui en sort (scripts/fenetre_poste.gd)
 var _sondage := 0.0                   # prochaine mesure de l'eau et des feux autour du joueur
 var _mesures: Dictionary = {}         # id d'ambiance -> niveau voulu (0..1)
 var _exclus: Dictionary = {}          # ambiances qui n'ont pas cours ici (grotte, maison)
@@ -282,13 +285,38 @@ func _sur_noeud(n: Node) -> void:
 
 
 func _sur_evenement(id: String) -> void:
-	var son: String = donnees.get("evenements", {}).get(id, "")
+	var e = donnees.get("evenements", {}).get(id, "")
 	var h := _heros()
-	if son != "" and h:
-		jouer(son, h.global_position)
+	if h == null:
+		return
+	if e is String:
+		if e != "":
+			jouer(e, h.global_position)
+		return
+	# un moment, sur le personnage ou sur le bâtiment d'où il vient (la cloche de l'horloge)
+	var ou: Vector2 = h.global_position
+	if e.has("pres_de"):
+		var o := _objet_proche(ou, e["pres_de"], float(e.get("portee_px", 400)))
+		if o == null:
+			return
+		ou = o.global_position
+	moment(str(e["moment"]), ou, ("femme" if Apparence.est_femme(Etat.membre(h.membre_id)) else "homme") if e.get("par_genre", false) else "")
 
 
 # ------------------------------------------------------------------ gestes et pas
+## Ce que va toucher le prochain geste de n : semer, moissonner ou travailler au four ont leur son à eux, même quand
+## l'animation est commune (data/sons.json « gestes_sur » ; bâtiments : ambiances de règle « travail »).
+func annoncer(n: Node2D, def: Dictionary, abattue := false) -> void:
+	_sur[n.get_instance_id()] = ["depouille"] if abattue else [str(def.get("id", "")), str(def.get("action", ""))]
+
+
+func _ouvrage(ids: Array) -> String:
+	for a in donnees.get("ambiances", []):
+		if a.get("regle", "") == "travail" and not a.has("produits") and ids[0] in a["objets"]:
+			return ids[0]
+	return ""
+
+
 ## Un personnage commence un geste (animation anim) : son au début, puis à intervalles tant
 ## qu'il est occupé (data/sons.json « gestes »).
 ## premier, intervalle : instants des coups d'un geste d'outil (sinon le son part tout de suite et suit
@@ -296,6 +324,18 @@ func _sur_evenement(id: String) -> void:
 ## outil : celui qu'il tient ; l'arc a son propre son (« par_outil »).
 func geste(n: Node2D, anim: String, premier := -1.0, intervalle := 0.0, outil := "") -> void:
 	var g: Dictionary = donnees.get("gestes", {}).get(anim, {})
+	var sur: Array = _sur.get(n.get_instance_id(), [])
+	_sur.erase(n.get_instance_id())
+	if not sur.is_empty():
+		var ouvrage := _ouvrage(sur)
+		if ouvrage != "":                    # le bâtiment s'entend travailler, en boucle fondue
+			_ouvrages[n.get_instance_id()] = [n, ouvrage]
+			_clore_geste(n.get_instance_id())
+			return
+		for cle in sur:
+			if donnees.get("gestes_sur", {}).has(cle):
+				g = donnees["gestes_sur"][cle]
+				break
 	_clore_geste(n.get_instance_id())
 	if g.is_empty():
 		return
@@ -445,6 +485,9 @@ func _mesurer(en_jeu: bool) -> void:
 	var m: Dictionary = Etat.meteo(climat) if Etat.has_method("meteo") else {}
 	var meteo_id: String = m.get("id", "")
 	var force := float(m.get("force", 0.0))
+	for k in _ouvrages.keys():
+		if not is_instance_valid(_ouvrages[k][0]) or not _ouvrages[k][0].occupe():
+			_ouvrages.erase(k)
 	var saison := str(Etat.saison().get("id", ""))
 	for a in donnees.get("ambiances", []):
 		var v := 0.0
@@ -470,11 +513,40 @@ func _mesurer(en_jeu: bool) -> void:
 				v = _proximite_eau(pos, a.get("eaux", []), float(a.get("portee_px", 120)))
 			"scene":
 				v = _scene(str(a.get("scene", "")), float(a.get("portee_px", 200)))
+			"travail":
+				v = _travail(pos, a)
+			"biome":
+				v = 1.0 if biome in a["biomes"] and (not a.has("nuit") or Etat.est_nuit() == bool(a["nuit"])) else 0.0
 			"jour":
 				v = 0.0 if Etat.est_nuit() else 1.0
 			"nuit":
 				v = 1.0 if Etat.est_nuit() else 0.0
 		_mesures[a["id"]] = clampf(v, 0.0, 1.0) * float(a.get("par_saison", {}).get(saison, 1.0))
+
+
+## Un de ces bâtiments travaille : dans sa fenêtre ouverte, ou sous les mains d'un villageois plus ou moins loin.
+## « produits » : seulement quand il en sort une de ces choses (la soupe ne grésille pas comme la viande).
+func _travail(pos: Vector2, a: Dictionary) -> float:
+	var ids: Array = a["objets"]
+	var portee := float(a.get("portee_px", 160))
+	if not au_travail.is_empty() and au_travail[0] in ids:
+		return 1.0 if not a.has("produits") or au_travail.slice(1).any(func(p): return p in a["produits"]) else 0.0
+	var v := 0.0
+	if a.has("produits"):
+		return v
+	for k in _ouvrages:
+		if _ouvrages[k][1] in ids:
+			v = maxf(v, 1.0 - pos.distance_to(_ouvrages[k][0].global_position) / portee)
+	return v
+
+
+## Des gens ou des choses autour de p : chacun compte selon sa distance, « plein » d'entre eux font le son entier.
+static func _foule(liste: Array, p: Vector2, portee: float, plein := 1.0) -> float:
+	var v := 0.0
+	for n in liste:
+		if is_instance_valid(n) and n.visible:
+			v += maxf(0.0, 1.0 - p.distance_to(n.global_position) / portee)
+	return minf(1.0, v / plein)
 
 
 ## Ce qui se passe dans la cité, vu d'où l'on regarde : la crue, l'eau contre les murs, la mêlée, une troupe en marche.
@@ -488,11 +560,37 @@ func _scene(quoi: String, portee: float) -> float:
 			return cite.perils.crue.grondement(ici, portee)
 		"remous":
 			return cite.perils.crue.remous(ici, portee)
+		"rue":
+			return 0.0 if Etat.est_nuit() else _foule(cite.passants(), ici, portee, 6.0)
+		"enfants":
+			return 0.0 if Etat.est_nuit() else _foule(cite.passants().filter(func(p): return p.enfant), ici, portee, 2.0)
+		"toux":
+			return _foule(cite.passants(), ici, portee, 3.0) if cite.perils.actif().get("id", "") == "maladie" else 0.0
+		"chantier":
+			return 0.0 if Etat.est_nuit() else cite.chantier_proche(ici, portee)
+		"navire":
+			return _foule(cite.marine.flotte.en_route(), ici, portee)
+		"attelage":
+			return _foule(cite.diplomatie.caravanes.convois.attelages(true), ici, portee)
+		"sabots":
+			return _foule(cite.diplomatie.caravanes.convois.attelages(false), ici, portee)
 		"bataille":
 			return cite.diplomatie.troupe.rumeur(ici, portee)
 		"marche":
 			return maxf(cite.diplomatie.troupe.pas_de_troupe(ici, portee), cite.diplomatie.caravanes.convois.pas_de_troupe(ici, portee))
 	return 0.0
+
+
+func _objet_proche(pos: Vector2, ids: Array, portee: float) -> Node2D:
+	var res: Node2D = null
+	var carte := _carte()
+	if carte == null or not carte.has_method("objet_id_proche"):
+		return null
+	for id in ids:
+		var o = carte.objet_id_proche(str(id), pos, portee)
+		if o and is_instance_valid(o) and (res == null or pos.distance_to(o.global_position) < pos.distance_to(res.global_position)):
+			res = o
+	return res
 
 
 func _proximite_objet(pos: Vector2, ids: Array, portee: float) -> float:
@@ -540,6 +638,11 @@ func _cris(delta: float) -> void:
 	if _prochain_cri > 0.0:
 		return
 	_prochain_cri = _tirer(c.get("intervalle_s", [15, 40]))
+	# dans la cité, ce qu'on entend de temps en temps d'un passant (la toux d'une ville malade)
+	for r in c.get("scenes", []):
+		if _rng.randf() < float(r.get("chance", 0.5)) * _scene(str(r["scene"]), float(r.get("portee_px", 200))):
+			jouer(str(r["son"]), pos + Vector2.from_angle(_rng.randf() * TAU) * _tirer(r.get("distance_px", [60, 160])))
+			return
 	# une bête proche qui sait crier
 	var especes: Dictionary = c.get("especes", {})
 	var candidats := []

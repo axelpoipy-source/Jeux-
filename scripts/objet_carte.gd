@@ -951,6 +951,7 @@ func _frapper(acteur_id: int, meneur: bool) -> void:
 		Etat.dire(str(Donnees.chasse.get("message_touche", "")))
 	var rp := Chasse.riposte(def)
 	if h != null and not Etat.creatif and _charge.is_empty() and not rp.is_empty() and _rng.randf() < float(rp.get("chance", 0.0)):
+		Sons.moment("bete_charge", position, str(def["id"]))
 		_charge = {"attente": float(Chasse.reglages("charge").get("annonce_s", 0.9)), "sur": h, "riposte": rp, "reste": 0.0, "touches": []}
 		if meneur:
 			Etat.dire(str(rp.get("message", "")))
@@ -1353,6 +1354,7 @@ func _bouger(delta: float) -> void:
 				_dir_envol = Vector2(1.0 if _dir_envol.x >= 0.0 else -1.0, signf(_dir_envol.y) * PENTE_PROFIL).normalized()
 			_envol = 0.0
 			selectionne = false
+			Sons.moment("envol", position, str(def["id"]))
 			return
 		if _peur != "fuite" and _fuite_blessee <= Etat.temps_jeu:
 			# un instant de surprise : elle dresse la tête avant de détaler
@@ -1361,6 +1363,8 @@ func _bouger(delta: float) -> void:
 				_animer("idle", menace - position)
 				return
 		_surprise = 0.0
+		if _peur != "fuite":
+			Sons.moment("bete_fuit", position, str(def["id"]))
 		_peur = "fuite"
 		var pris := _fuir(menace, v_fuite * delta)
 		if pris == Vector2.ZERO:
@@ -2020,6 +2024,7 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 		_recharge = 0.0
 		Etat.dire(pr.get("message_approche", ""))
 		Etat.signaler("predateur_approche")
+		Sons.moment("grogne", position, str(def["id"]))
 	_attaquer(pr, reg, v, delta)
 	return true
 
