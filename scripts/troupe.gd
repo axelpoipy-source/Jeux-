@@ -6,6 +6,8 @@ var diplo: Node = null
 var _gens: Dictionary = {}            # clé -> Soldat
 var _attente := 0.0
 var _entendu := [-1, ""]              # attaque et phase déjà entendues
+var _trophee: Sprite2D = null
+var _sig_trophee := ""
 var bataille: Node2D = null            # la bataille devant la cité (scripts/champ_de_bataille.gd)
 
 
@@ -27,6 +29,7 @@ func _process(delta: float) -> void:
 		return
 	_attente = 0.25
 	montrer(_voulus())
+	_dresser_le_trophee()
 	_sonner()
 
 
@@ -101,6 +104,7 @@ func _voulus() -> Dictionary:
 	var res := {}
 	if not diplo.cite.perils.actif().has("dx"):      # en pleine attaque, ils sont dans la bataille
 		_gardes(res)
+		_chef(res)
 	var vu: Vector2 = diplo.cite.carte.regard if diplo.partie.vue_haute else diplo.partie.humain.position
 	for cle in res.keys():
 		if res[cle]["p"].distance_to(vu) > float(conf()["autour_u"]):
@@ -127,6 +131,40 @@ func _gardes(res: Dictionary) -> void:
 				return
 			res["garde:%s:%d" % [str(o.position), i]] = {"p": o.position + place + pas * i, "de": o.position + place,
 				"blason": 0, "geste": "", "vers": Vector2.DOWN}.merged(habits(tenues.pop_front()))
+
+
+## Le chef de guerre se tient devant la première caserne, son étendard levé.
+func _chef(res: Dictionary) -> void:
+	var c := casernes()
+	if diplo.chef.au_camp() and not c.is_empty():
+		var p: Vector2 = c[0].position + Vector2(conf()["chef_u"][0], conf()["chef_u"][1])
+		res["chef:%d" % int(diplo.chef.etat()["n"])] = {"p": p, "de": p, "geste": "", "vers": Vector2.DOWN}.merged(diplo.chef.habits())
+
+
+## Les boucliers des vaincus, sur leur poteau, près de la caserne (scripts/gloire.gd).
+func _dresser_le_trophee() -> void:
+	var c := casernes()
+	var liste: Array = diplo.gloire.trophees()
+	var sig := str(liste) + (str(c[0].position) if not c.is_empty() else "")
+	if sig == _sig_trophee and (_trophee == null or is_instance_valid(_trophee)):
+		return
+	_sig_trophee = sig
+	if is_instance_valid(_trophee):
+		_trophee.queue_free()
+	_trophee = null
+	if c.is_empty() or liste.is_empty():
+		return
+	var d: Dictionary = Gloire.conf()["trophee"]
+	_trophee = Sprite2D.new()
+	_trophee.texture = Donnees.texture(str(d["image"]))
+	_trophee.offset = Vector2(0, -_trophee.texture.get_height() / 2.0)
+	_trophee.position = c[0].position + Vector2(d["place_u"][0], d["place_u"][1])
+	for i in mini(liste.size(), int(d["montres"])):
+		var b := Sprite2D.new()
+		b.texture = Donnees.texture("sprites/guerre/bouclier_%d.png" % int(liste[i]["b"]))
+		b.position = Vector2(d["boucliers"][i][0], d["boucliers"][i][1])
+		_trophee.add_child(b)
+	diplo.cite.carte.objets.add_child(_trophee)
 
 
 func couleur(blason: int) -> String:
@@ -168,6 +206,21 @@ class Eclat extends Node2D:
 				draw_line(q, q - g[1].normalized() * 2.5, c, 1.0)
 
 
+## L'étendard d'un chef de guerre, planté dans son dos ; l'étoffe flotte (outils/assets_guerre.py).
+class Etendard extends Sprite2D:
+	func _init(blason: int) -> void:
+		var d: Dictionary = Donnees.combat["chef"]["etendard"]
+		texture = Donnees.texture("sprites/guerre/etendard_%d.png" % blason)
+		hframes = int(d["images"])
+		centered = false
+		show_behind_parent = true
+		offset = -Vector2(d["pied"][0], d["pied"][1]) / float(Donnees.ECHELLE_ART)
+		position = Vector2(d["place"][0], d["place"][1])
+
+	func _process(_delta: float) -> void:
+		frame = int(Soldat.horloge * float(Donnees.combat["chef"]["etendard"]["par_s"])) % hframes
+
+
 # ------------------------------------------------------------------ un soldat
 ## Un corps de la tribu, sa lance en main et son bouclier au bras. Il marche vers sa place et s'y tient.
 class Soldat extends Node2D:
@@ -195,6 +248,7 @@ class Soldat extends Node2D:
 			if x != choisi:
 				choisi = x
 				queue_redraw()
+	var _fond := 0.0                 # de combien il s'enfonce dans l'eau d'un gué
 	var _crie := false               # il a crié victoire
 	var _image := -1                 # la dernière image de son tir
 	var _fils: Outillage.Fils = null # la corde de son arc
@@ -227,6 +281,8 @@ class Soldat extends Node2D:
 		add_child(sprite)
 		add_child(_main)
 		_equiper(v)
+		if v.has("etendard"):
+			add_child(Etendard.new(int(v["etendard"])))
 		modulate.a = 0.0
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.5)
 		vouloir(v)
@@ -292,13 +348,32 @@ class Soldat extends Node2D:
 			t.parallel().tween_property(self, "position", glisse, 0.25)
 			_eclat(true, Vector2.ZERO)
 			Sons.moment("guerrier_tombe", position)
-			t.tween_interval(16.0)
+			t.tween_interval(16.0 if _fond == 0.0 else 1.5)      # le courant l'emporte
 		t.tween_property(self, "modulate:a", 0.0, 0.8)
 		t.tween_callback(queue_free)
+
+	## Dans l'eau d'un gué, il s'enfonce jusqu'aux genoux, comme tout le monde (scripts/dans_l_eau.gd).
+	func _patauger(delta: float) -> void:
+		var but: float = float(Donnees.carte["patauger"]["genoux_px"]) if _voulu.get("eau", false) else 0.0
+		if _fond == but:
+			return
+		_fond = move_toward(_fond, but, delta * float(Donnees.carte["patauger"].get("vitesse_px_s", 30)))
+		var m := sprite.material as ShaderMaterial
+		if m != null:
+			m.set_shader_parameter("eau", Donnees.couleur("eau_1"))
+			m.set_shader_parameter("coupe", -roundf(_fond) - 0.01 if _fond > 0.0 else 1000.0)
+		queue_redraw()
 
 	func _draw() -> void:
 		var o := Donnees.couleur("nuit_1")
 		o.a = 0.28
+		if _fond > 0.5:                             # l'écume autour de ses jambes
+			for c in [["eau_2", 7.0, 1.6], ["ciel_4", 5.4, 0.9]]:
+				draw_set_transform(Vector2(0, -roundf(_fond)), 0.0, Vector2(1.0, 0.4))
+				draw_arc(Vector2.ZERO, c[1], 0.0, TAU, 20, Donnees.couleur(c[0]), c[2])
+			if choisi:
+				draw_arc(Vector2.ZERO, 10.0, 0.0, TAU, 24, Donnees.couleur("ciel_4"), 1.4)
+			return
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
 		draw_circle(Vector2.ZERO, 5.0, o)
 		if _voulu.get("ennemi", false):              # à la bataille, on doit savoir d'un coup d'œil qui est qui
@@ -312,7 +387,8 @@ class Soldat extends Node2D:
 
 	func _process(delta: float) -> void:
 		if _voulu.has("allure"):          # il suit une colonne (scripts/convois.gd) : on lui dit où il est
-			position = _voulu["p"]
+			_patauger(delta)
+			position = _voulu["p"] + Vector2(0, roundf(_fond))
 			sprite.speed_scale = clampf(float(_voulu["allure"]) / _cadence, 0.6, 2.0)
 			_pare = maxf(0.0, _pare - delta * 2.5)
 			if _voulu.has("part"):        # un coup, à l'image près (scripts/champ_de_bataille.gd)

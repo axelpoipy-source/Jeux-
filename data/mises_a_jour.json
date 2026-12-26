@@ -2,6 +2,44 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-26b",
+      "date": "26 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/bataille/t_bois_petit.png",
+          "texte": "Cache tes soldats sous les arbres : l'ennemi tombe dans l'embuscade."
+        },
+        {
+          "icone": "ui/bataille/t_collines_petit.png",
+          "texte": "Place tes archers sur une butte : ils tirent et voient plus loin."
+        },
+        {
+          "icone": "ui/bataille/chef_petit.png",
+          "texte": "Un chef de guerre mène ton armée : son cri redonne courage."
+        },
+        {
+          "icone": "ui/campagne/greniers_petit.png",
+          "texte": "Après une victoire, choisis ton butin : vivres, guerriers ou armurier."
+        },
+        {
+          "icone": "ui/campagne/trophee_petit.png",
+          "texte": "Les boucliers des vaincus sont pendus à ta caserne."
+        },
+        {
+          "icone": "ui/reglages/bruits.png",
+          "texte": "Les sons se fondent dans l'ambiance : un geste interrompu s'éteint doucement, le vent monte et retombe."
+        },
+        {
+          "icone": "ui/reglages/ensemble.png",
+          "texte": "Dix-sept sons refaits : oiseaux, rivière, pas dans l'herbe, le sable, la neige et sur les ponts."
+        },
+        {
+          "icone": "ui/saison_hiver.png",
+          "texte": "Moins de grillons au printemps, plus aucun en hiver."
+        }
+      ]
+    },
+    {
       "id": "2026-12-26a",
       "date": "26 décembre, soir",
       "notes": [
