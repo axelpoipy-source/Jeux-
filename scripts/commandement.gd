@@ -270,9 +270,25 @@ func _remplir(champ: Node2D) -> void:
 		_remplir_loin(champ, a)
 		if not nouvelle and a.get("texte", "") == "" and (choisis == 0 or _poser or Theatre.petite(_diplo().campagne())):
 			_aide.text = str(t[_conseil(champ, a)])
+	_aide.text = _a_la_ligne(_aide.text)
 	_tete.find_child("Ecu0", true, false).texture = Donnees.texture("ui/voisins/blason_0.png")
 	_tete.find_child("Ecu1", true, false).texture = Donnees.texture("ui/voisins/blason_%d.png" % int(_diplo().voisin(a["v"]).get("blason", 1)))
 	_placer()
+
+
+## Un long message (l'issue d'une bataille) passe à la ligne au lieu de sortir de l'écran.
+func _a_la_ligne(texte: String) -> String:
+	var large := maxf(hud.place_en_haut().size.x - 16.0, 160.0)
+	var police := _aide.get_theme_font("font")
+	var taille := _aide.get_theme_font_size("font_size")
+	var lignes: Array[String] = [""]
+	for mot in texte.split(" "):
+		var essai := mot if lignes[-1] == "" else lignes[-1] + " " + mot
+		if lignes[-1] != "" and police.get_string_size(essai, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > large:
+			lignes.append(mot)
+		else:
+			lignes[-1] = essai
+	return "\n".join(lignes)
 
 
 func _dire_les_sols(champ: Node2D) -> void:
