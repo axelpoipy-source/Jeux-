@@ -584,42 +584,6 @@
       ]
     },
     {
-      "id": "moulin_vent",
-      "technologie": "moulin_vent",
-      "note": "Un moulin à vent.",
-      "batiments": [
-        {
-          "id": "voisin_moulin_vent",
-          "nombre": 1
-        }
-      ],
-      "importance_min": 0.35
-    },
-    {
-      "id": "horloge",
-      "technologie": "horloge",
-      "note": "Une tour d'horloge au cœur de la ville.",
-      "batiments": [
-        {
-          "id": "voisin_horloge",
-          "nombre": 1
-        }
-      ],
-      "importance_min": 0.7
-    },
-    {
-      "id": "haut_fourneau",
-      "technologie": "haut_fourneau",
-      "note": "Un haut fourneau.",
-      "batiments": [
-        {
-          "id": "voisin_haut_fourneau",
-          "nombre": 1
-        }
-      ],
-      "importance_min": 0.75
-    },
-    {
       "id": "chateau_fort",
       "technologie": "chateau_fort",
       "note": "Un château garde le pays.",
@@ -654,6 +618,42 @@
         }
       ],
       "importance_min": 0.45
+    },
+    {
+      "id": "moulin_vent",
+      "technologie": "moulin_vent",
+      "note": "Un moulin à vent.",
+      "batiments": [
+        {
+          "id": "voisin_moulin_vent",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.35
+    },
+    {
+      "id": "horloge",
+      "technologie": "horloge",
+      "note": "Une tour d'horloge au cœur de la ville.",
+      "batiments": [
+        {
+          "id": "voisin_horloge",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.7
+    },
+    {
+      "id": "haut_fourneau",
+      "technologie": "haut_fourneau",
+      "note": "Un haut fourneau.",
+      "batiments": [
+        {
+          "id": "voisin_haut_fourneau",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.75
     },
     {
       "id": "haut_fourneau_coke",
