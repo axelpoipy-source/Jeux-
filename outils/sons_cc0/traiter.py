@@ -65,10 +65,10 @@ def coups(x, longueur, ecart=0.22, combien=3, avant=0.04):
         b = min(len(x), a + int(longueur * SR), max(a + int(0.08 * SR), fin))
         res.append(x[a:b].copy())
     return res
-def boucle(x, duree=24.0, croise=2.0):
+def boucle(x, duree=24.0, croise=2.0, marge=1.0):
     """Morceau du milieu, refermé sur lui-même par un fondu enchaîné : aucune couture audible."""
     total = len(x) / SR
-    duree = min(duree, total - croise - 1)
+    duree = min(duree, total - croise - marge)
     debut = max(0.0, (total - duree - croise) / 2)
     a = int(debut * SR); n = int(duree * SR); c = int(croise * SR)
     corps = x[a:a + n].copy()

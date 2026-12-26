@@ -1053,6 +1053,30 @@
         1.05
       ],
       "bus": "Bruits"
+    },
+    "fusee_decolle": {
+      "fichiers": [
+        "monde/fusee_decolle.ogg"
+      ],
+      "volume_db": -4,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits",
+      "portee_px": 900
+    },
+    "fusee_revient": {
+      "fichiers": [
+        "monde/fusee_revient.ogg"
+      ],
+      "volume_db": -7,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits",
+      "portee_px": 900
     }
   },
   "interface": {
@@ -1190,6 +1214,9 @@
     "feu_allume": "allumer",
     "feu_tribu_allume": "allumer",
     "poisson_peche": "plouf",
+    "victoire": {
+      "moment": "victoire_finale"
+    },
     "naissance": {
       "moment": "naissance"
     },
@@ -1203,14 +1230,18 @@
     "aube_levee": {
       "moment": "cloche",
       "pres_de": [
-        "horloge"
+        "horloge",
+        "cathedrale",
+        "monastere"
       ],
       "portee_px": 700
     },
     "nuit_tombee": {
       "moment": "cloche",
       "pres_de": [
-        "horloge"
+        "horloge",
+        "cathedrale",
+        "monastere"
       ],
       "portee_px": 700
     }
@@ -1400,7 +1431,8 @@
         "four_pain",
         "four_fondeur",
         "four_a_chaux",
-        "fumoir"
+        "fumoir",
+        "haut_fourneau_coke"
       ],
       "portee_px": 160,
       "fondu_s": 1.5
@@ -1560,6 +1592,71 @@
         "interieur"
       ],
       "fondu_s": 2.5
+    },
+    {
+      "id": "machine_vapeur",
+      "fichier": "monde/machine_vapeur.ogg",
+      "volume_db": -10,
+      "regle": "objet",
+      "objets": [
+        "pompe_a_feu",
+        "filature"
+      ],
+      "portee_px": 160,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fondu_s": 2.5
+    },
+    {
+      "id": "atelier_machines",
+      "fichier": "monde/atelier_machines.ogg",
+      "volume_db": -13,
+      "nuit": false,
+      "regle": "objet",
+      "objets": [
+        "atelier_machines",
+        "fonderie_aluminium",
+        "usine_engrais"
+      ],
+      "portee_px": 170,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fondu_s": 2.5
+    },
+    {
+      "id": "centrale",
+      "fichier": "monde/centrale.ogg",
+      "volume_db": -14,
+      "regle": "objet",
+      "objets": [
+        "centrale_electrique"
+      ],
+      "portee_px": 170,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fondu_s": 3
+    },
+    {
+      "id": "tracteur",
+      "fichier": "monde/tracteur.ogg",
+      "volume_db": -17,
+      "regle": "objet",
+      "objets": [
+        "hangar_tracteurs"
+      ],
+      "portee_px": 130,
+      "nuit": false,
+      "sauf_biomes": [
+        "grotte",
+        "interieur"
+      ],
+      "fondu_s": 3
     }
   ],
   "fondu_s": 1.5,
@@ -1982,6 +2079,25 @@
         "acclamation"
       ],
       "ecart_s": 10.0,
+      "partout": true
+    },
+    "fusee_allumage": {
+      "sons": [
+        "fusee_decolle"
+      ],
+      "ecart_s": 5.0
+    },
+    "fusee_descente": {
+      "sons": [
+        "fusee_revient"
+      ],
+      "ecart_s": 5.0
+    },
+    "victoire_finale": {
+      "sons": [
+        "acclamation"
+      ],
+      "ecart_s": 30.0,
       "partout": true
     }
   },

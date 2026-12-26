@@ -1023,6 +1023,158 @@
     }
    ]
   },
+  "machine_vapeur": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     587171,
+     0.1,
+     9.25
+    ]
+   ],
+   "duree": 8.28,
+   "haut": 150,
+   "croise": 0.9,
+   "marge": 0,
+   "avis": [
+    {
+     "accord": true,
+     "raison": "Vraie machine à vapeur compound de 1885 : bouffées de vapeur à large bande toutes les 1,035 s, boucle de 8 cycles exacts, raccord invisible, bien présent au téléphone ; boucle courte mais le son est cyclique par nature."
+    },
+    {
+     "accord": true,
+     "raison": "Vraie machine à vapeur compound de 1885 prise dans sa salle ; souffles larges et réguliers toutes les 1,04 s, alternés comme le veulent deux cylindres, sans voix visible, et la boucle tombe juste sur 8 battements (1,04 s au raccord)."
+    }
+   ]
+  },
+  "atelier_machines": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     249637,
+     0.1,
+     26.5
+    ]
+   ],
+   "duree": 23.42,
+   "haut": 200,
+   "croise": 2.5,
+   "marge": 0,
+   "avis": [
+    {
+     "accord": true,
+     "raison": "Vraie usine de presses prise de dehors : coups toutes les 1,56 s, boucle de 15 cycles exacts, raccord propre ; seule réserve, un petit sifflement de 0,3 s vers 3 s (1 et 2 kHz), 12 dB sous le reste, qui ne ressort pas."
+    },
+    {
+     "accord": true,
+     "raison": "Usine à presse prise de dehors, exactement l'usage ; coups toutes les 1,56 s et raccord qui garde ce rythme ; réserve : un son tenu de 0,35 s (985 et 1975 Hz) vers 3 s, une dizaine de dB sous l'ensemble et de hauteur légèrement glissante, donc plutôt sifflement ou grincement que bip électronique."
+    }
+   ]
+  },
+  "centrale": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     189896,
+     2,
+     41
+    ]
+   ],
+   "duree": 36.0,
+   "haut": 200,
+   "avis": [
+    {
+     "accord": true,
+     "raison": "Vrai groupe électrogène diesel : raies tous les 25 Hz (1500 tr/min, régime d'un groupe 50 Hz), très régulier sur 36 s, sans autre bruit ; creux de 2 à 3 dB juste après le raccord, progressif et discret au volume prévu."
+    },
+    {
+     "accord": true,
+     "raison": "Vrai groupe électrogène diesel ; raies tous les 25 Hz et cycle de 0,08 s, soit un quatre-temps à 1500 tr/min (réseau 50 Hz) ; niveau très stable, 36 s, seul un creux de 2 dB au raccord."
+    }
+   ]
+  },
+  "tracteur": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     637514,
+     0.2,
+     18.6
+    ]
+   ],
+   "duree": 15.0,
+   "haut": 200,
+   "avis": [
+    {
+     "accord": true,
+     "raison": "Vrai gros diesel : cycle à 11,2 Hz et explosions à 67 Hz, soit un six cylindres vers 1340 tr/min, plausible pour tracteur ou moissonneuse ; niveau stable, raccord sans saut, bien présent au téléphone."
+    },
+    {
+     "accord": true,
+     "raison": "La page hésite entre camion et moissonneuse, mais les raies (67, 135, 202, 336, 404 Hz) et le cycle de 0,09 s sont ceux d'un gros diesel compatible avec un six-cylindres vers 1350 tr/min, comme un engin agricole ; régime stable, creux de 2 dB seulement au raccord."
+    }
+   ]
+  },
+  "fusee_decolle": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -4,
+   "prises": [
+    [
+     220127,
+     0.2,
+     16
+    ]
+   ],
+   "haut": 100,
+   "fondus": [
+    1.2,
+    6.0
+   ],
+   "portee_px": 900,
+   "avis": [
+    {
+     "accord": true,
+     "raison": "Montage de vraies prises NASA de navette, grondement large bande crédible sans trace visible de voix, départ et longue extinction en fondu ; les raccords du montage (vers 2,5 s et 7 s) restent de l'ordre de 5 à 7 dB, étalés sur une demi-seconde environ."
+    },
+    {
+     "accord": true,
+     "raison": "Vrais enregistrements de la NASA remontés par l'auteur, grondement large bande sans raie, montée et long fondu de fin adaptés à la scène ; les changements de timbre du montage vers 2,5 s et 7 s sont progressifs et le niveau d'ensemble reste continu."
+    }
+   ]
+  },
+  "fusee_revient": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -7,
+   "prises": [
+    [
+     220127,
+     24,
+     10
+    ]
+   ],
+   "haut": 120,
+   "fondus": [
+    6.0,
+    1.5
+   ],
+   "portee_px": 900,
+   "avis": [
+    {
+     "accord": true,
+     "raison": "Vrai grondement crépitant de navette, large bande et régulier, sans trace visible de voix ; il monte sur 6 s et s'éteint en fondu, ce qui convient à une descente moteurs allumés."
+    },
+    {
+     "accord": true,
+     "raison": "Même source réelle, grondement et crépitement propres aux moteurs-fusées, sans saturation dans ce passage, montée de plusieurs secondes puis extinction en un peu plus d'une seconde ; un peu grave pour le téléphone (tel -5,3 dB) mais dans la limite."
+    }
+   ]
+  },
   "acclamation": {
    "genre": "extrait",
    "db": -24,
@@ -1198,6 +1350,25 @@
     ],
     "ecart_s": 10.0,
     "partout": true
+   },
+   "fusee_allumage": {
+    "sons": [
+     "fusee_decolle"
+    ],
+    "ecart_s": 5.0
+   },
+   "fusee_descente": {
+    "sons": [
+     "fusee_revient"
+    ],
+    "ecart_s": 5.0
+   },
+   "victoire_finale": {
+    "sons": [
+     "acclamation"
+    ],
+    "ecart_s": 30.0,
+    "partout": true
    }
   },
   "ambiances": [
@@ -1221,7 +1392,8 @@
      "four_pain",
      "four_fondeur",
      "four_a_chaux",
-     "fumoir"
+     "fumoir",
+     "haut_fourneau_coke"
     ],
     "portee_px": 160,
     "fondu_s": 1.5
@@ -1370,6 +1542,67 @@
      "interieur"
     ],
     "fondu_s": 2.5
+   },
+   {
+    "id": "machine_vapeur",
+    "volume_db": -10,
+    "regle": "objet",
+    "objets": [
+     "pompe_a_feu",
+     "filature"
+    ],
+    "portee_px": 160,
+    "sauf_biomes": [
+     "grotte",
+     "interieur"
+    ],
+    "fondu_s": 2.5
+   },
+   {
+    "id": "atelier_machines",
+    "volume_db": -13,
+    "nuit": false,
+    "regle": "objet",
+    "objets": [
+     "atelier_machines",
+     "fonderie_aluminium",
+     "usine_engrais"
+    ],
+    "portee_px": 170,
+    "sauf_biomes": [
+     "grotte",
+     "interieur"
+    ],
+    "fondu_s": 2.5
+   },
+   {
+    "id": "centrale",
+    "volume_db": -14,
+    "regle": "objet",
+    "objets": [
+     "centrale_electrique"
+    ],
+    "portee_px": 170,
+    "sauf_biomes": [
+     "grotte",
+     "interieur"
+    ],
+    "fondu_s": 3
+   },
+   {
+    "id": "tracteur",
+    "volume_db": -17,
+    "regle": "objet",
+    "objets": [
+     "hangar_tracteurs"
+    ],
+    "portee_px": 130,
+    "nuit": false,
+    "sauf_biomes": [
+     "grotte",
+     "interieur"
+    ],
+    "fondu_s": 3
    }
   ],
   "gestes_sur": {
@@ -1387,6 +1620,9 @@
    }
   },
   "evenements": {
+   "victoire": {
+    "moment": "victoire_finale"
+   },
    "naissance": {
     "moment": "naissance"
    },
@@ -1400,14 +1636,18 @@
    "aube_levee": {
     "moment": "cloche",
     "pres_de": [
-     "horloge"
+     "horloge",
+     "cathedrale",
+     "monastere"
     ],
     "portee_px": 700
    },
    "nuit_tombee": {
     "moment": "cloche",
     "pres_de": [
-     "horloge"
+     "horloge",
+     "cathedrale",
+     "monastere"
     ],
     "portee_px": 700
    }

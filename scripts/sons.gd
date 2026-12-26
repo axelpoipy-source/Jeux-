@@ -509,6 +509,8 @@ func _mesurer(en_jeu: bool) -> void:
 				v = _proximite_objet(pos, a.get("objets", []), float(a.get("portee_px", 140)))
 				if a["id"] == "feu" and _carte() != null and _carte().get("cite") != null:      # une maison de la cité brûle
 					v = maxf(v, _carte().cite.perils.rumeur_du_feu(pos, float(a.get("portee_px", 140)) * 1.5))
+				if a.has("nuit") and Etat.est_nuit() != bool(a["nuit"]):      # l'atelier ferme le soir
+					v = 0.0
 			"eau":
 				v = _proximite_eau(pos, a.get("eaux", []), float(a.get("portee_px", 120)))
 			"scene":
@@ -600,9 +602,15 @@ func _proximite_objet(pos: Vector2, ids: Array, portee: float) -> float:
 	var meilleure := portee
 	for id in ids:
 		var o = carte.objet_id_proche(str(id), pos, portee)
-		if o and is_instance_valid(o):
+		if o and is_instance_valid(o) and not _a_l_arret(o):
 			meilleure = minf(meilleure, pos.distance_to(o.global_position))
 	return 1.0 - meilleure / portee
+
+
+## Une machine arrêtée (sans charbon, sans courant) se tait : c'est le camp qui le sait.
+func _a_l_arret(o: Node) -> bool:
+	var camp = _carte().get("camp") if _carte() != null else null
+	return camp != null and camp.has_method("arrete") and bool(camp.arrete(o))
 
 
 ## Distance à l'eau d'un des types voulus (codes de carte.eau_a), sondée sur quelques anneaux.

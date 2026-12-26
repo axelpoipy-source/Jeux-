@@ -127,6 +127,33 @@ func _partie_en_cours() -> void:
 			verifier(_s._moments.has(d["moment"]), "« %s » s'entend" % e)
 	# de près et de loin : une foule compte par sa distance
 	verifier(is_equal_approx(_s._foule([h], h.global_position, 100.0), 1.0) and _s._foule([h], h.global_position + Vector2(200, 0), 100.0) == 0.0, "la rumeur s'éteint avec la distance")
+	# une usine s'entend le jour, se tait la nuit, et une machine à l'arrêt ne fait aucun bruit
+	for a in _s.donnees["ambiances"]:
+		if a["id"] != "fontaine":
+			continue
+		var vraie: Array = a["objets"]
+		var f: Node = carte.placer_objet("puits", (h.position + Vector2(40, 0)).round())
+		if f == null:
+			continue
+		a["objets"] = ["puits"]
+		a["nuit"] = root.get_node("Etat").est_nuit()
+		_s._mesurer(true)
+		verifier(_s._mesures["fontaine"] > 0.3, "ouvert, on l'entend")
+		a["nuit"] = not root.get_node("Etat").est_nuit()
+		_s._mesurer(true)
+		verifier(_s._mesures["fontaine"] == 0.0, "fermé, il se tait")
+		a.erase("nuit")
+		var camp: Node = carte.camp
+		var arret := GDScript.new()
+		arret.source_code = "extends Node\nfunc arrete(_o): return true\n"
+		arret.reload()
+		carte.camp = arret.new()
+		_s._mesurer(true)
+		verifier(_s._mesures["fontaine"] == 0.0, "à l'arrêt, il se tait")
+		carte.camp.free()
+		carte.camp = camp
+		a["objets"] = vraie
+		carte.retirer_objet(f)
 	# une fontaine posée là s'entend, plus du tout au loin
 	for a in _s.donnees["ambiances"]:
 		if a["id"] == "fontaine":
