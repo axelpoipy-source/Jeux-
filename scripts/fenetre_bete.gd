@@ -112,6 +112,11 @@ func _aime(parent: Control) -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.icon = Donnees.texture(Donnees.icone_ressource(str(id)))
 		b.tooltip_text = Donnees.nom_ressource(str(id))
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 16)
+		for e in ["normal", "hover", "pressed", "focus"]:      # sans les marges du thème, l'image prend sa case
+			b.add_theme_stylebox_override(e, StyleBoxEmpty.new())
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.custom_minimum_size = Vector2.ONE * hud.pour_agrandir(22)
 		b.pressed.connect(func(): hud.ouvrir_ressource(str(id)))
 		r.add_child(b)

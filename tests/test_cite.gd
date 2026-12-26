@@ -435,6 +435,18 @@ func _verifier_deplacer(cite: Node) -> void:
 	verifier(not _partie.monde.libre(ou - Vector2(0, 8), 4.0) and not cite.reserve(avant - Vector2(0, 20)), "ses murs ont suivi")
 	verifier(cite.rue_de(int(l["q"])) != null, "elle a son bout de rue")
 	verifier(cite.deplacer(l, avant), "et elle peut revenir")
+	# un bâtiment encore en chantier se déplace aussi, et se montre tel qu'il sera
+	var fini: String = l["r"]
+	l["v"] = fini
+	l["r"] = ""
+	verifier(cite._sans_personne({"t": l["t"], "k": l["k"], "r": "", "v": fini, "x": ou.x, "y": ou.y}) and cite.apercu(l) != null, "un chantier se soulève et montre la maison à venir")
+	var heros: Node2D = _partie.humain
+	var place: Vector2 = heros.position
+	heros.position = ou - Vector2(0, 8)
+	verifier(cite.refus_deplacer(l, ou) == str(cite.conf()["vue"]["refus"]["personne"]), "un chantier ne se pose pas sur quelqu'un")
+	heros.position = place
+	l["r"] = fini
+	l["v"] = ""
 	_verifier_retours(cite)
 	_verifier_places(cite)
 

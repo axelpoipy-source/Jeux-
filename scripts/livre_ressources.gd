@@ -168,7 +168,7 @@ func _garde(p: VBoxContainer) -> VBoxContainer:
 		var col := _colonne(r, 100)
 		_texte(col, str(mots["changer"]) % [c["nom"], temps] if fait else str(mots["ranger"]) % [_majuscule(c["nom"]), temps], 7)
 		if c["savoir"] != "":
-			_texte(col, str(mots["a_apprendre"]) % str(Donnees.technologies_par_id[c["savoir"]]["nom"]).get_slice(" (", 0), 7, "roux_4")
+			_texte(col, str(mots["a_apprendre"]) % str(Donnees.technologies_par_id[c["savoir"]]["nom"]).get_slice(" (", 0), 7, "roux_3")
 			hud.au_toucher(r, func(): hud._ouvrir("savoir", c["savoir"]))
 		elif fait:
 			hud.au_toucher(r, hud.ouvrir_ressource.bind(c["ressource"]))
@@ -210,7 +210,7 @@ func _facon_nature(p: VBoxContainer, f: Dictionary) -> void:
 	if not f["lieux"].is_empty():
 		_texte(col, ", ".join(f["lieux"].slice(0, int(_mots("lieux_max")))), 7, "roux_3")
 	if outil != "":
-		_texte(col, str(_mots("outil")) % Donnees.nom_ressource(outil), 7, "roux_4")
+		_texte(col, str(_mots("outil")) % Donnees.nom_ressource(outil), 7, "roux_3")
 		_ressource(r, outil, 0)
 	if not f["etapes"].is_empty():
 		var suite := _colonne(p, LARGEUR)

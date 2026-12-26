@@ -336,6 +336,8 @@ func _cases(parent: Control, q: Dictionary, entree: bool) -> Array:
 	var res := []
 	var grille := GridContainer.new()
 	grille.columns = 2 if q.size() > 2 else 1
+	if q.size() > 2 and hud._barre_tactile:      # au doigt, un seul rang : les boutons du bas restent à l'écran
+		grille.columns = 3
 	grille.add_theme_constant_override("h_separation", 3)
 	grille.add_theme_constant_override("v_separation", 1)
 	parent.add_child(grille)

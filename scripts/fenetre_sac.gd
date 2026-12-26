@@ -276,16 +276,21 @@ func _fiche(parent: Control) -> void:
 		return
 	var texte := VBoxContainer.new()
 	texte.add_theme_constant_override("separation", -2)
-	texte.custom_minimum_size = Vector2(0, 32)
 	texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texte.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pied.add_child(texte)
+	# la description, dessous, sur toute la largeur : serrée à côté des boutons, elle était coupée
+	var dit := VBoxContainer.new()
+	dit.name = "Description"
+	dit.custom_minimum_size.y = 32
+	parent.add_child(dit)
 	if id != "":
 		var nom := Donnees.nom_ressource(id)
-		_ecrire(texte, "%s · %s" % [nom.left(1).to_upper() + nom.substr(1), JaugePoids.en_clair(Etat.poids(id))], 10, "sable_3", 1)
+		# un nom long passe à la ligne : jamais coupé
+		_ecrire(texte, "%s · %s" % [nom.left(1).to_upper() + nom.substr(1), JaugePoids.en_clair(Etat.poids(id))], 10, "sable_3", 1 if nom.length() < 16 else 2)
 		# ce qui se gâte dit d'abord combien de temps il lui reste
-		var garde := Conservation.phrase("sac", id)
-		_ecrire(texte, garde, 8, "sable_3", 1)
-		_ecrire(texte, str(Donnees.ressources.get(id, {}).get("description", "")), 8, "ciel_4", 2 if garde == "" else 1)
+		_ecrire(texte, Conservation.phrase("sac", id), 8, "sable_3", 1)
+		_ecrire(dit, str(Donnees.ressources.get(id, {}).get("description", "")), 8, "ciel_4", 3)
 	pied.child_entered_tree.connect(func(b): b.size_flags_vertical = Control.SIZE_SHRINK_CENTER)
 	_rebut(pied, id)
 	var partie: Node = hud.partie

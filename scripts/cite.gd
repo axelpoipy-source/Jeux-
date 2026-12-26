@@ -1328,7 +1328,7 @@ func _ce_qui_gene(l: Dictionary, p: Vector2) -> String:
 		return "rue"
 	if carte.vivant != null and carte.vivant.reserve(z.get_center()):
 		return "voisins"
-	return "" if _sans_personne({"t": l["t"], "k": k, "r": l["r"], "x": p.x, "y": p.y}) else "personne"
+	return "" if _sans_personne({"t": l["t"], "k": k, "r": l["r"], "v": l["v"], "x": p.x, "y": p.y}) else "personne"
 
 
 ## La rue qui ne dessert que ce bâtiment, ou -1.
@@ -1383,7 +1383,7 @@ func _texture(recette: String, posees: int) -> Texture2D:
 
 ## Comment se présentera un bâtiment pas encore bâti : son dessin fini, posé par son pied.
 func apercu(l: Dictionary) -> Texture2D:
-	var a := {"t": l["t"], "k": int(l["k"]), "r": str(l.get("r", ""))}
+	var a := {"t": l["t"], "k": int(l["k"]), "r": str(l.get("r", "")), "v": str(l.get("v", ""))}
 	if a["r"] == "":
 		a["r"] = _mieux(a)
 	if a["r"] == "":                     # rien n'est encore fournissable : le plus simple

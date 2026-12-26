@@ -177,7 +177,7 @@
     "crue_tenue": "La digue retient l'eau",
     "incendie_compte": "En feu : %d · perdus : %d",
     "maladie_compte": "Malades : %d · morts : %d",
-    "hiver_bois": "Du bois pour %s jours",
+    "hiver_bois": "Du bois pour %s",
     "hiver_sans_bois": "Plus de bois : on meurt de froid",
     "attaque_arrive": "Ils arrivent dans %d s",
     "attaque_combat": "On se bat aux portes",

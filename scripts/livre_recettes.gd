@@ -205,9 +205,12 @@ func _coin(pos: Vector2, texte: String, sens: int) -> void:
 	b.pressed.connect(func(): tourner(sens))
 	add_child(b)
 	_coins.append(b)
-	if hud._barre_tactile:      # le livre touche le bas de l'écran : le coin reste dedans
+	if hud._barre_tactile:
 		b.add_theme_font_size_override("font_size", 14)
-		b.position.y = TAILLE.y - b.get_combined_minimum_size().y
+	# le coin reste sur la page, quelle que soit la hauteur que l'habillage donne au bouton
+	var caler := func(): b.position.y = TAILLE.y - 10.0 - b.size.y
+	b.resized.connect(caler)
+	caler.call()
 
 
 func _remplir() -> void:

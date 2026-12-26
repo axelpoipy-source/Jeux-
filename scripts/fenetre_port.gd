@@ -177,11 +177,14 @@ func _ce_qu_il_porte(t: Dictionary, canons: bool) -> Array:
 
 func _chiffres(boite: Control, paires: Array) -> void:
 	var l := HBoxContainer.new()
-	l.add_theme_constant_override("separation", 2)
+	l.add_theme_constant_override("separation", 6)
 	boite.add_child(l)
-	for p in paires:
-		_image(l, p[0], 12.0 if "ressources" in p[0] else 16.0)
-		_a_l_encre(_petit(_mot(l, p[1]))).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for p in paires:                                       # le nombre colle à son image, pas à la suivante
+		var paire := HBoxContainer.new()
+		paire.add_theme_constant_override("separation", 1)
+		l.add_child(paire)
+		_image(paire, p[0], 12.0 if "ressources" in p[0] else 16.0)
+		_a_l_encre(_petit(_mot(paire, p[1]))).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 ## Le prix, deux matières par rang ; ce qui manque se voit en rouge et se touche (comment l'obtenir).
