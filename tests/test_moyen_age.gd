@@ -96,6 +96,18 @@ func _jouer() -> void:
 	cite._memo.clear()
 	verifier(is_equal_approx(cite.diplomatie.rapport_de_defense(a), nue * 1.5 * 1.25), "château et bombarde défendent la cité")
 
+	var Combat_: GDScript = load("res://scripts/combat.gd")
+	var forces := []
+	for rempart in [1.0, cite.apport("defense")]:      # la même bataille, sans puis avec le château
+		var b: Dictionary = Combat_.nouveau(5)
+		b["rempart"] = rempart
+		var c: RefCounted = Combat_.new(b, null)
+		var g := {"ty": "lance", "f": 1.0, "b": false}
+		var nous: Dictionary = c.entrer(0, g, Vector2.ZERO, 80.0)
+		var eux: Dictionary = c.entrer(1, g, Vector2(20, 0), 80.0)
+		forces.append([c._force(nous, eux), c._force(eux, nous)])
+	verifier(forces[1][0] > forces[0][0] * 1.3 and forces[1][1] < forces[0][1] * 0.8, "dans la bataille, les nôtres frappent plus fort et tiennent mieux %s" % [forces])
+
 	# --- les ateliers : manuscrit, drap, salpêtre dans la fenêtre de leur bâtiment
 	E.inventaire.clear()
 	for x2 in [["monastere", {"cuir": 1, "ocre": 1}, "manuscrit", 1], ["draperie", {"fibres": 4}, "drap", 1], ["nitriere", {"herbes": 2, "argile": 1, "bois": 1}, "salpetre", 2]]:
