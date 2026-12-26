@@ -403,6 +403,8 @@ func refus_du_festin() -> String:
 
 ## « festin » ou « exercices » (un oui, un non). Un invité le demande à l'hôte.
 func gerer(quoi: String) -> bool:
+	if quoi == "chef":
+		return diplo.chef.remplacer()
 	if diplo.soldats() <= 0 or quoi == "festin" and refus_du_festin() != "" or not quoi in ["festin", "exercices"]:
 		return false
 	if Etat.invite:
@@ -437,7 +439,7 @@ func _tenir(dj: float) -> void:
 		_moral(-float(t["faim_jour"]) * dj)
 		return
 	var repos := float(t["repos"]) - (float(t["nus"]) * clampf(1.0 - diplo.force_au_camp() / maxf(1.0, float(diplo.au_camp())), 0.0, 1.0) if diplo.au_camp() > 0 else 0.0)
-	diplo.etat()["moral"] = move_toward(moral(), repos, float(t["retour_jour"]) * dj)
+	diplo.etat()["moral"] = move_toward(moral(), minf(100.0, repos + diplo.gloire.fierte()), float(t["retour_jour"]) * dj)
 	if en_exercice() and metier() < float(t["exercices_max"]):
 		e["metier"] = minf(float(t["exercices_max"]), metier() + float(t["exercices_jour"]) * dj)
 
@@ -643,7 +645,7 @@ func _fabriquer(dj: float) -> void:
 	var e: Dictionary = diplo.etat()
 	var cc: Dictionary = conf()["commandes"]
 	var bras := maxi(int(cc["sans_atelier"]), mini(int(diplo.cite.metiers().get("artisan", 0)), diplo.cite.postes("artisan")))
-	e["ouvrage"] = minf(float(bras), float(e.get("ouvrage", 0.0)) + bras * float(cc["par_artisan_jour"]) * dj)
+	e["ouvrage"] = minf(float(bras), float(e.get("ouvrage", 0.0)) + bras * float(cc["par_artisan_jour"]) * diplo.gloire.forge() * dj)
 	for id in c.keys():
 		var r := recette_de(id)
 		var fait := 0

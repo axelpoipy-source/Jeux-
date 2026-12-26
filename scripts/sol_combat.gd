@@ -17,6 +17,8 @@ var _dedans: Dictionary = {}                  # les cases qu'entourent les murs 
 var perce := false                            # une brèche mène de dehors au cœur de la place
 var _coeur := Vector2.INF
 var releve := false                           # tout a été vu au moins une fois
+var tertres: Array = []                       # les buttes : [leur milieu]
+var _bois := PackedByteArray()                # combien d'arbres ombragent chaque case
 
 
 func _init(c: Node, milieu: Vector2, demi: float) -> void:
@@ -227,6 +229,48 @@ func mur_entre(a: Vector2, z: Vector2) -> bool:
 ## Des arbres ou des buissons tout près : on s'y cache.
 func sous_bois(p: Vector2) -> bool:
 	return carte.autour(p, 30.0).any(func(o): return str(o.def.get("categorie", "")) in ["arbre", "fruitier", "buisson", "baies"])
+
+
+# ------------------------------------------------------------------ ce que vaut le terrain
+## Relève les arbres, une fois en place puis de temps en temps : on en abat, il en brûle.
+func compter_les_arbres() -> void:
+	_bois.resize(taille.x * taille.y)
+	_bois.fill(0)
+	var r := float(Donnees.combat["terrain"]["bois"]["arbre_u"])
+	for o in carte.autour(cadre.get_center(), cadre.size.length() / 2.0):
+		if not str(o.def.get("categorie", "")) in ["arbre", "fruitier"] or not cadre.has_point(o.position):
+			continue
+		var a := case_de(o.position - Vector2(r, r))
+		var z := case_de(o.position + Vector2(r, r))
+		for y in range(a.y, z.y + 1):
+			for x in range(a.x, z.x + 1):
+				if centre(Vector2i(x, y)).distance_to(o.position) <= r:
+					_bois[y * taille.x + x] = mini(255, _bois[y * taille.x + x] + 1)
+
+
+## Assez d'arbres pour s'y cacher.
+func bois(p: Vector2) -> bool:
+	var k := case_de(p)
+	return not _bois.is_empty() and cadre.has_point(p) and _bois[k.y * taille.x + k.x] >= int(Donnees.combat["terrain"]["bois"]["arbres"])
+
+
+## De l'eau où l'on a pied.
+func gue(p: Vector2) -> bool:
+	return cadre.has_point(p) and _g[0].get_point_weight_scale(case_de(p)) > 1.0
+
+
+## Sur une butte : 0 en bas, 1 en haut, et la pente entre les deux.
+func hauteur(p: Vector2) -> float:
+	var r: Array = Donnees.combat["terrain"]["tertre"]["rayon"]
+	var h := 0.0
+	for c in tertres:
+		h = maxf(h, clampf((1.0 - ((p - c) / Vector2(float(r[0]), float(r[1]))).length()) * 2.6, 0.0, 1.0))
+	return h
+
+
+## « bois », « tertre », « gue » ou « » : ce que ce lieu a de particulier pour qui s'y bat.
+func lieu(p: Vector2) -> String:
+	return "gue" if gue(p) else "tertre" if hauteur(p) > 0.4 else "bois" if bois(p) else ""
 
 
 ## Quelque chose vient de changer là : on revoit ces cases tout de suite.
