@@ -28,6 +28,7 @@ et des paysans ; une transition en trois temps.
 - **Quartiers** : Maisons, Champs, Ateliers. On dessine une rue, les bâtiments s'installent le long.
   Les parcelles vertes ou claires seront bâties, les rouges non, et une phrase dit pourquoi (déjà pris, eau, bâtiment…).
   Un simple toucher pose une seule parcelle. Ce qui attend ses bâtisseurs garde son cadre et son signe, vu d'en haut.
+  Quand la cité manque d'une matière, les bâtisseurs la prennent dans la réserve de la tribu (Axel, 26/12) : la barre dit quoi déposer au camp.
   Les Ateliers viennent avec le savoir des briques. « Retirer » demande un second toucher pour ce qui est bâti. Les arbres sont abattus quand le chantier commence.
 - **Bâtiments** : la fenêtre d'avant, pour les grands bâtiments ; ils se posent dans toute la cité (le plan paraît à la première place libre près de ce qu'on regarde,
   arbres et rochers sont rasés) et les

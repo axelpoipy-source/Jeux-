@@ -225,6 +225,7 @@ func _process(_delta: float) -> bool:
 	etat.ajouter({"hematite": 8})
 	verifier(not tech.commencer("fer"), "pas de fer sans soufflet de forge")
 	_maitriser(tech, "soufflet")
+	etat.signaler("bronze_allie")      # un premier bronze fondu ouvre la voie du fer (Axel, 26/12)
 	verifier(tech.commencer("fer"), "le fer s'apprend après le soufflet")
 	var bf: Node = _poste("bas_fourneau", depart + Vector2(80, -30))
 	bf.agir(mid)

@@ -1042,6 +1042,11 @@
     },
     {
       "id": "fer",
+      "decouverte_aussi": [
+        "bronze_allie"
+      ],
+      "a_faire_aussi": "Fonds d'abord du bronze au four de fondeur",
+      "_doc_decouverte_aussi": "Remarque cochée par Axel le 26/12 : une cité apprenait le fer et la charrue lourde sans avoir jamais coulé de bronze.",
       "decouverte_requise": true,
       "a_trouver": "Trouve d'abord : pierre rouge de fer (hématite) dans un flanc de montagne",
       "a_trouver_ressource": "hematite",
