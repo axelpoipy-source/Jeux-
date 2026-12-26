@@ -282,7 +282,7 @@ func _a_la_ligne(texte: String) -> String:
 	var police := _aide.get_theme_font("font")
 	var taille := _aide.get_theme_font_size("font_size")
 	var lignes: Array[String] = [""]
-	for mot in texte.split(" "):
+	for mot in texte.replace(" × ", "\u00a0×\u00a0").split(" "):
 		var essai := mot if lignes[-1] == "" else lignes[-1] + " " + mot
 		if lignes[-1] != "" and police.get_string_size(essai, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > large:
 			lignes.append(mot)
