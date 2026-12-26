@@ -1,5 +1,5 @@
 {
-  "note": "Une tenue par époque (critique du 24/12, remarque 1) : dès qu'un savoir d'entrée est maîtrisé, toute la tribu s'habille comme les gens de ce temps (scripts/tenues_epoque.gd). « epoques » : dans l'ordre, id (nom des feuilles, sprites/epoques/) et savoir qui l'ouvre ; avant le premier, les peaux et la tunique d'origine. « coiffes » : ce que les gens de cette époque ont sur la tête sans qu'on le leur fabrique, tiré par personne selon « poids », « savoir » : seulement une fois connu (remarque 13 du 24/12). « creatif » : l'époque choisie en mode créatif, où tout est maîtrisé. « coupes » : ce que l'on porte (data/ressources) et la coupe qui se voit. « voisins » : retard d'un village voisin sur le joueur, en jours de jeu, et une personne sur combien porte l'habit chaud en pays tempéré. « cles » : teintes réservées des feuilles (outils/assets_tenues_epoque.py), de la plus sombre à la plus claire. « teintures » : par choix de vêtement du joueur (data/apparence.json), les teintes qui les remplacent ; les autres habitants en tirent une chacun. Dessins : outils/assets_tenues_epoque.py. « habits » : un vêtement qui a son époque à lui se montre tel quel, même après ; « teinture » : sa couleur, celle de son dessin.",
+  "note": "Une tenue par époque (critique du 24/12, remarque 1) : dès qu'un savoir d'entrée est maîtrisé, toute la tribu s'habille comme les gens de ce temps (scripts/tenues_epoque.gd). « epoques » : dans l'ordre, id (nom des feuilles, sprites/epoques/) et savoir qui l'ouvre ; avant le premier, les peaux et la tunique d'origine. « coiffes » : ce que les gens de cette époque ont sur la tête sans qu'on le leur fabrique, tiré par personne selon « poids », « savoir » : seulement une fois connu (remarque 13 du 24/12), « homme » : jamais sur une femme. « creatif » : l'époque choisie en mode créatif, où tout est maîtrisé. « coupes » : ce que l'on porte (data/ressources) et la coupe qui se voit. « voisins » : retard d'un village voisin sur le joueur, en jours de jeu, et une personne sur combien porte l'habit chaud en pays tempéré. « cles » : teintes réservées des feuilles (outils/assets_tenues_epoque.py), de la plus sombre à la plus claire. « teintures » : par choix de vêtement du joueur (data/apparence.json), les teintes qui les remplacent ; les autres habitants en tirent une chacun. Dessins : outils/assets_tenues_epoque.py. « habits » : un vêtement qui a son époque à lui se montre tel quel, même après ; « teinture » : sa couleur, celle de son dessin.",
   "epoques": [
     {
       "id": "bronze",
@@ -27,12 +27,24 @@
         {"id": "chapeau_tresse", "poids": 3},
         {"id": "lunettes", "poids": 1, "savoir": "lunettes"}
       ]
+    },
+    {
+      "id": "industriel",
+      "savoir": "machine_vapeur",
+      "nom": "Gilet, pantalon et casquette, robe et tablier",
+      "coiffes": [
+        {"id": "", "poids": 10},
+        {"id": "haut_de_forme", "poids": 2, "homme": true},
+        {"id": "chapeau_tresse", "poids": 1},
+        {"id": "lunettes", "poids": 1}
+      ]
     }
   ],
   "creatif": {
     "prehistoire": "",
     "antiquite": "classique",
-    "*": "moyen_age"
+    "moyen_age": "moyen_age",
+    "*": "industriel"
   },
   "coupes": {
     "": "leger",
@@ -43,9 +55,11 @@
     "tunique_carreaux": "leger",
     "chiton": "leger",
     "cotte": "leger",
+    "chemise_gilet": "leger",
     "manteau_laine": "chaud",
     "manteau_drape": "chaud",
-    "manteau_fourrure": "chaud"
+    "manteau_fourrure": "chaud",
+    "redingote": "chaud"
   },
   "origines": {
     "leger": "vetement_leger",
@@ -323,6 +337,46 @@
           "787470",
           "9c968c",
           "c0b9ac"
+        ]
+      }
+    },
+    "chemise_gilet": {
+      "epoque": "industriel",
+      "teinture": {
+        "etoffe": [
+          "1b2338",
+          "26304d",
+          "3a4870",
+          "4f6190",
+          "6f82ae",
+          "95a5c8"
+        ],
+        "seconde": [
+          "2b2624",
+          "4a433d",
+          "6b625a",
+          "8c8278",
+          "aca296"
+        ]
+      }
+    },
+    "redingote": {
+      "epoque": "industriel",
+      "teinture": {
+        "etoffe": [
+          "15181f",
+          "22262f",
+          "323844",
+          "454c5a",
+          "5c6473",
+          "7a8292"
+        ],
+        "seconde": [
+          "2b2624",
+          "4a433d",
+          "6b625a",
+          "8c8278",
+          "aca296"
         ]
       }
     }

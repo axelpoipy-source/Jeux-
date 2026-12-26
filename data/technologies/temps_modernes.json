@@ -1,0 +1,174 @@
+{
+  "_doc": "Temps modernes (XVIe au XVIIIe siècle), entre l'imprimerie et la machine à vapeur : la houille, la lunette, la méthode, les quatre champs (docs/industriel.md). Rangés dans l'onglet de l'industrie, qui commence avec eux.",
+  "technologies": [
+    {
+      "id": "houillere",
+      "decouverte_requise": true,
+      "a_trouver": "Trouve d'abord : houille, la pierre noire en lits dans une falaise de colline ou de montagne",
+      "a_trouver_ressource": "houille",
+      "nom": "Houillère",
+      "age": "industriel",
+      "branche": "mines",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "extrait_houille"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Cette pierre noire et légère tache les doigts… et elle brûle, plus longtemps et plus fort que le bois.",
+      "prerequis": [
+        "haut_fourneau"
+      ],
+      "apprentissage": {
+        "cout": {
+          "houille": 3,
+          "bois": 6
+        },
+        "temps_chercheur": 280,
+        "objectifs": [
+          {
+            "id": "houillere_construite",
+            "libelle": "Ouvrir une houillère",
+            "evenement": "houillere_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_houillere"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/houillere.md",
+      "il_y_a_ans": 430
+    },
+    {
+      "id": "lunette_astronomique",
+      "nom": "Lunette astronomique",
+      "age": "industriel",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "lunettes_taillees"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Deux verres de lunettes au bout d'un tube : le clocher lointain paraît tout proche. Et si on la pointait vers la Lune ?",
+      "prerequis": [
+        "lunettes"
+      ],
+      "apprentissage": {
+        "cout": {
+          "lunettes": 1
+        },
+        "temps_chercheur": 280,
+        "objectifs": [
+          {
+            "id": "observatoire_construit",
+            "libelle": "Bâtir un observatoire",
+            "evenement": "observatoire_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_observatoire"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/lunette_astronomique.md",
+      "il_y_a_ans": 417
+    },
+    {
+      "id": "methode_scientifique",
+      "nom": "Méthode expérimentale",
+      "age": "industriel",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "observatoire_construit",
+        "lunettes_taillees"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Observer, supposer, essayer, puis laisser un autre refaire l'essai : plus personne n'est cru sur parole.",
+      "prerequis": [
+        "lunette_astronomique"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 280,
+        "objectifs": [
+          {
+            "id": "observatoire_construit",
+            "libelle": "Bâtir un observatoire",
+            "evenement": "observatoire_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {
+          "prix_savoir": 0.85
+        },
+        "note": "Une expérience que chacun peut refaire : les savoirs suivants coûtent moins de points."
+      },
+      "fiche_savoir": "fiches/methode_scientifique.md",
+      "il_y_a_ans": 366
+    },
+    {
+      "id": "assolement_quadriennal",
+      "nom": "Assolement de quatre ans",
+      "age": "industriel",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cereales_cultivees"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Blé, navets, orge, trèfle : et si la terre ne se reposait plus jamais, sans s'épuiser ?",
+      "prerequis": [
+        "assolement_triennal"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 280,
+        "objectifs": [
+          {
+            "id": "cereales_cultivees",
+            "libelle": "Récolter des céréales",
+            "evenement": "cereales_cultivees",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {},
+        "note": "Plus de jachère : les paysans de la cité nourrissent un quart de gens en plus."
+      },
+      "fiche_savoir": "fiches/assolement_quadriennal.md",
+      "il_y_a_ans": 296
+    }
+  ]
+}

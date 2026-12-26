@@ -192,7 +192,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Joueur automatique d'équilibrage (`tests/joueur_auto.gd`, 18/12 soir) : il ne cherche pas de chemin (détours au hasard quand il bute, comme `test_debut_rapide`) ; il lit dans les données quel geste ou quelle recette fait avancer un objectif, l'équivalent de ce que l'interface montre au joueur, mais il trouve les recettes inconnues en combinant sur la peau, guidé par les ressources de la recette visée (un joueur qui lit l'objectif devine les ingrédients, pas les quantités). Il ne se bat pas, ne gère ni vêtements ni échanges des marchands, et pose ses bâtiments à l'endroit proposé par le camp. Ses chiffres mesurent l'équilibre pour un joueur appliqué, pas pour un débutant.
 - Géologie de la carte (18/12 nuit, Axel « et pour les pierres et tout le reste ») : socle par province carrée de 48 cases (`geologie_carte`), sans lien avec les filons de minerais de `data/minage.json` (encore calculés à la manière de la vue de côté). Les frontières de province sont droites (invisibles en pratique, seules les roches changent). À terme : provinces par bruit et filons rattachés au socle.
 
-- Moyen Âge : la poudre noire (vers 1250 en Europe) n'est pas encore un savoir ; à ajouter avec un usage cohérent (mines, défense) plutôt qu'en simple étape.
 - Habillage médiéval : la frise des fenêtres reste un zigzag sobre ; une frise enluminée (rinceaux d'or et de vermillon) serait plus riche.
 - Équilibrage du 19/12 (joueur automatique) : ration de la tribu ramenée à 45 par adulte et 22 par enfant (contre 90/45), rayon de travail des villageois porté à 520 unités, souche à amadouviers à 2 amadou par geste, idée qui vient seule (bloc « decouverte ») pour l'abri de branches, le vêtement léger et le pic de pierre. Les villageois vident encore les buissons proches du camp sans en replanter : la famine peut revenir avec une grande tribu tant que la cueillette ne repousse pas plus vite ou que l'agriculture n'est pas là.
 - Fenêtre des bâtiments de production (19/12, `scripts/fenetre_poste.gd`) : le monde est en pause pendant qu'elle est ouverte, et le geste y dure la durée d'usage × 0,5 bornée à 1-3 s (`data/camp.json`, `fenetre_poste`). La faim et le temps n'avancent donc pas pendant un « Tout ». Le champ (rien à apporter) n'a toujours pas de limite de récolte en dehors de la saison.
@@ -569,7 +568,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - Navires, entrepôt, tableaux de la fenêtre et icônes sont dessinés par code (`outils/assets_marine.py`), à refaire avec PixelLab quand le crédit revient.
 - Aucun son (vagues, rames, canons) : à proposer à Axel.
-- Le galion et les canons de bord arrivent dès le haut fourneau, avant la poudre noire qui n'a pas encore son savoir : la poudre est supposée.
 - Prix, vitesse, pêche et force réglés par calcul, pas par une vraie partie.
 - Un voyage se joue d'une rive à l'autre par le chemin d'eau le plus sûr : ni vent, ni tempête, ni naufrage hors d'un combat.
 - Un navire qui coule se tourne d'abord vers l'un des caps dessinés (deux par façon de couler) ; les naufrages n'ont aucun son. Les nageurs s'éloignent puis disparaissent : personne ne les recueille.
@@ -599,6 +597,25 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Une rivière peut franchir une légère bosse du relief ; rien ne le montre, la carte n'ayant pas de pentes.
 - Un pays très loin de toute mer n'a que des lacs.
 - Pas de courant : l'eau ne montre pas encore dans quel sens elle coule.
+
+## Moyen Âge complété (26/12)
+
+- Bâtiments dessinés par code (`outils/assets_moyen_age.py`) : le crédit PixelLab était épuisé. À comparer avec PixelLab en janvier.
+- Le bois tient lieu de charbon de bois dans la poudre, comme au four à fondre ; les fibres tiennent lieu de laine et de lin dans le drap.
+- Le soufre n'a pas de gisement sur la carte : marchands et expédition « Soufrières du volcan » seulement.
+- La bombarde ne tire pas dans les batailles : elle compte dans la défense de la cité (`cite_effets` « defense »).
+- L'hôtel-Dieu ne montre pas de malades alités ; son effet passe par `perils.json` « protege ».
+- Un seul monastère, château, hôtel de ville, université, cathédrale, halle et hôtel-Dieu par cité.
+
+## Époque industrielle, première tranche (26/12)
+
+- Le souverain garde la cotte et le manteau de son sacre : le joueur l'habille lui-même s'il veut la redingote.
+- La redingote portée garde le capuchon de l'habit chaud dont elle est tirée.
+- La fumée des usines ne salit rien : ni maladie, ni arbres noircis.
+- Le tableau de l'annonce est un décor de la cinématique, un peu plus tardif que 1769.
+- Les dessins sont calculés (`outils/assets_industrie.py`), sans PixelLab, dont le crédit est épuisé.
+- Les machines des usines ne se voient pas de l'intérieur : on n'y entre pas.
+=======
 
 ## Revue des sons (26/12)
 

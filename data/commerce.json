@@ -2,7 +2,7 @@
   "note": "Prix des marchands (Axel, 23/12 : « Au début la monnaie sera de l'or de l'argent et du bronze », « Les prix seront fixés en poids »). « valeurs » : ce que vaut une unité, en grammes d'argent. 10 g d'or valent 100 g d'argent, qui valent 5 kg de bronze. Un échange ne rend jamais plus qu'il ne coûte (tests/test_commerce.gd). « peses » : métaux montrés au poids dans la fenêtre d'échange, poids d'une unité dans data/inventaire.json. « etals » : les offres, reprises par tout objet dont le bloc camp déclare « etal ». Un villageois seul ne dépense ni or, ni argent, ni bronze, ni pièces (« reserves_au_joueur »). « requiert.outil » : l'offre demande la balance (au sac ou au camp) ; un prix pesé juste est meilleur (Axel, 24/12). « decouvre » : évènement en plus, pour qu'un métal troqué fasse découvrir son savoir comme un métal trouvé.",
   "reserves_au_joueur": ["pepite_or", "argent", "bronze", "bijou_or", "pieces", "pieces_argent", "pieces_bronze"],
   "peses": ["pepite_or", "argent", "bronze"],
-  "valeurs": {"pepite_or": 100, "argent": 100, "bronze": 10, "pieces": 20, "pieces_argent": 10, "pieces_bronze": 1, "bijou_or": 200, "cassiterite": 30, "cuivre": 10, "fer": 40, "galene": 33, "peau": 30, "cuir": 30, "pot": 10, "viande_sechee": 5, "livre": 130, "tissu": 12, "outillage": 10, "perles_verre": 20, "brique": 2},
+  "valeurs": {"pepite_or": 100, "argent": 100, "bronze": 10, "pieces": 20, "pieces_argent": 10, "pieces_bronze": 1, "bijou_or": 200, "cassiterite": 30, "cuivre": 10, "fer": 40, "galene": 33, "peau": 30, "cuir": 30, "pot": 10, "viande_sechee": 5, "livre": 130, "tissu": 12, "houille": 2, "outillage": 10, "perles_verre": 20, "brique": 2, "drap": 26, "manuscrit": 60, "vitrail": 45, "salpetre": 8, "soufre": 10, "poudre_noire": 14},
   "etals": {
     "caravane": [
       {"entree": {"peau": 3, "pot": 1}, "sortie": {"cassiterite": 2}, "evenement": "echange_conclu", "requiert": {"technologie": "commerce_etain", "etats": ["en_apprentissage", "maitrisee"]}},
@@ -29,7 +29,11 @@
       {"entree": {"pieces": 2}, "sortie": {"fer": 1}, "evenement": "paye_en_pieces", "requiert": {"technologie": "monnaie", "etats": ["maitrisee"]}},
       {"entree": {"peau": 1}, "sortie": {"pieces_argent": 2}, "evenement": "echange_conclu", "requiert": {"technologie": "monnaie", "etats": ["maitrisee"]}},
       {"entree": {"livre": 1}, "sortie": {"argent": 1}, "evenement": "echange_conclu", "requiert": {"technologie": "commerce_etain", "etats": ["en_apprentissage", "maitrisee"]}},
-      {"entree": {"livre": 1}, "sortie": {"pieces": 6}, "evenement": "paye_en_pieces", "requiert": {"technologie": "monnaie", "etats": ["maitrisee"]}}
+      {"entree": {"livre": 1}, "sortie": {"pieces": 6}, "evenement": "paye_en_pieces", "requiert": {"technologie": "monnaie", "etats": ["maitrisee"]}},
+      {"entree": {"drap": 2}, "sortie": {"soufre": 4}, "evenement": "echange_conclu", "requiert": {"technologie": "poudre_noire", "etats": ["en_apprentissage", "maitrisee"]}},
+      {"entree": {"pieces_argent": 4}, "sortie": {"soufre": 3}, "evenement": "paye_en_pieces", "requiert": {"technologie": "poudre_noire", "etats": ["en_apprentissage", "maitrisee"]}},
+      {"entree": {"drap": 4}, "sortie": {"argent": 1}, "evenement": "echange_conclu", "requiert": {"technologie": "commerce_etain", "etats": ["en_apprentissage", "maitrisee"]}},
+      {"entree": {"manuscrit": 2}, "sortie": {"argent": 1}, "evenement": "echange_conclu", "requiert": {"technologie": "commerce_etain", "etats": ["en_apprentissage", "maitrisee"]}}
     ],
     "comptoir": [
       {"entree": {"peau": 3, "pot": 1}, "sortie": {"cassiterite": 1}, "evenement": "echange_conclu"},
@@ -43,7 +47,9 @@
       {"entree": {"pieces_argent": 4}, "sortie": {"cassiterite": 1}, "evenement": "paye_en_pieces", "requiert": {"technologie": "monnaie", "etats": ["maitrisee"]}},
       {"entree": {"pieces_bronze": 15}, "sortie": {"cuivre": 1}, "evenement": "paye_en_pieces", "requiert": {"technologie": "monnaie", "etats": ["maitrisee"]}},
       {"entree": {"livre": 1}, "sortie": {"argent": 1}, "evenement": "echange_conclu"},
-      {"entree": {"livre": 1}, "sortie": {"pieces": 6}, "evenement": "paye_en_pieces", "requiert": {"technologie": "monnaie", "etats": ["maitrisee"]}}
+      {"entree": {"livre": 1}, "sortie": {"pieces": 6}, "evenement": "paye_en_pieces", "requiert": {"technologie": "monnaie", "etats": ["maitrisee"]}},
+      {"entree": {"drap": 2}, "sortie": {"soufre": 3}, "evenement": "echange_conclu", "requiert": {"technologie": "poudre_noire", "etats": ["en_apprentissage", "maitrisee"]}},
+      {"entree": {"drap": 5}, "sortie": {"argent": 1}, "evenement": "echange_conclu"}
     ]
   }
 }

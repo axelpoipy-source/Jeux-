@@ -55,7 +55,7 @@
       {"id": "eau", "nom": "Bord de l'eau", "objet": "roseau_plumet_1", "categories": ["plante_eau", "coquillage"], "ids": ["moules"]},
       {"id": "bois_mort", "nom": "Bois et feuilles", "objet": "tronc_couche_1", "categories": ["bois_mort"], "ids": ["branches_sol", "souche_amadouvier", "feuilles_mortes", "feuilles_chene", "feuilles_hetre", "feuilles_bouleau", "feuilles_saule", "feuilles_merisier", "feuilles_savane"]},
       {"id": "rochers", "nom": "Rochers", "objet": "rocher_moussu_1", "categories": ["rocher", "bloc_mine", "craie_mine", "concretion"], "ids": ["stalagmite_petite", "silex_sol", "argile_sol", "ocre_sol", "sable_sol", "graviers_etain", "source_chaude"]},
-      {"id": "falaises", "nom": "Falaises", "objet": "flanc_gris", "categories": ["flanc_mine"], "ids": ["flanc_cuivre", "flanc_etain", "flanc_fer", "flanc_or", "flanc_argent"]},
+      {"id": "falaises", "nom": "Falaises", "objet": "flanc_gris", "categories": ["flanc_mine"], "ids": ["flanc_cuivre", "flanc_etain", "flanc_fer", "flanc_houille", "flanc_or", "flanc_argent"]},
       {"id": "traces", "nom": "Traces de vie", "objet": "campement_abandonne_1", "categories": ["campement_abandonne", "carcasse"], "ids": ["os_blanchi", "andouiller_sol", "ossements_ours", "statuette", "flute_os"]}
     ]},
     {"id": "vivants", "nom": "Bêtes et gens", "icone": "ui/creatif/bete.png", "chapitres": [

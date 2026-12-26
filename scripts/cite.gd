@@ -5,6 +5,7 @@ extends Node2D
 ## Tout le contenu et tous les nombres viennent de data/cite.json ; l'état est gardé dans Etat.cite
 ## (sauvegardé avec la partie), ce nœud n'en fait que le compte et le dessin.
 
+const ObjetCarte := preload("res://scripts/objet_carte.gd")
 const Rues := preload("res://scripts/rues.gd")
 const Passant := preload("res://scripts/passant.gd")
 
@@ -316,7 +317,7 @@ func _etudier(m: Dictionary, dj: float) -> void:
 	if n <= 0:
 		return
 	var c: Dictionary = Etat.cite
-	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * sqrt(float(n)) * regne.effet("savoir") * dj
+	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * sqrt(float(n)) * regne.effet("savoir") * apport("savoir") * dj
 	if float(c["savoir"]) >= 1.0:
 		c["savoir"] = float(c["savoir"]) - 1.0
 		Technologies.gagner(1, "cite:scribes")
@@ -634,6 +635,14 @@ func _matieres(type: String, recette: String) -> Array:
 	return res
 
 
+## La cité peut-elle se procurer tout ce que demande ce bâtiment ? Ce qui manque est dit dans la barre d'en haut.
+func _tout_fourni(type: String, recette: String) -> bool:
+	var absents: Array = _matieres(type, recette).filter(func(id): return not _fournie(id))
+	for id in absents:
+		manque[id] = true
+	return absents.is_empty()
+
+
 func _lots_a_batir(type: String) -> bool:
 	return lots().any(func(l): return l["t"] == type and not bati(l))
 
@@ -729,6 +738,8 @@ func _commencer_un_lot() -> Dictionary:
 			continue
 		var mieux := _mieux(l)
 		if mieux == "" or bati(l) and (l["r"] == mieux or _refonte < 1.0 and l["r"] in sans_hate):
+			continue
+		if quartier(l["t"]).get("attend_matieres", false) and not _tout_fourni(l["t"], mieux):
 			continue
 		var n: float = float(urgences.get(l["t"], 1.0)) + (100.0 if bati(l) else 0.0) + _pos(l).distance_to(centre()) * 0.00005
 		if n < note and _sans_personne(l):
@@ -1430,12 +1441,30 @@ func _dessiner(l: Dictionary) -> void:
 			_meubler(s, l)
 	if s.has_node("vie"):
 		s.get_node("vie").visible = bati(l)
+	_fumer(s, l)
 	var t := _texture_finie(l) if bati(l) else _texture(recette, pieces)
 	if s.texture != t:
 		s.texture = t
 		s.offset = Vector2(-int(t.get_size().x) / 2, -t.get_size().y)
 	# un lot qui attend ses bâtisseurs ne se voit que de haut, comme un trait de plan
 	s.visible = bati(l) or en_chantier(l) or partie.vue_haute
+
+
+## Les cheminées d'usine fument (data/cite.json « fumees »).
+func _fumer(s: Sprite2D, l: Dictionary) -> void:
+	var fumees: Array = _batiment(l["t"], l["r"]).get("fumees", []) if bati(l) else []
+	if fumees.is_empty() or s.has_node("fumees"):
+		if s.has_node("fumees"):
+			s.get_node("fumees").visible = not fumees.is_empty()
+		return
+	var tout := Node2D.new()
+	tout.name = "fumees"
+	s.add_child(tout)
+	for p in fumees:
+		var f := ObjetCarte.sprite_flamme("fumee_usine")
+		f.position = Vector2(float(p[0]) * (-1.0 if l["f"] else 1.0), float(p[1]))
+		f.frame = hash([Etat.graine, "fumee", int(l["k"])]) % f.sprite_frames.get_frame_count("flammes")
+		tout.add_child(f)
 
 
 ## Le sol tassé au pied des murs (mêmes dessins que les bâtiments du camp).

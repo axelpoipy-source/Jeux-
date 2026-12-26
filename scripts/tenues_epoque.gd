@@ -33,12 +33,13 @@ static func de_l_habit(tenue: String, epoque: String) -> String:
 
 ## Ce qu'une personne de cette époque a sur la tête sans qu'on le lui fabrique ("" : rien), toujours pareil
 ## pour la même personne (critique du 24/12, remarque 13).
-static func coiffe(epoque: String, qui: int) -> String:
+## « homme » : une coiffe que les femmes de ce temps ne portent pas.
+static func coiffe(epoque: String, qui: int, femme := false) -> String:
 	for e in conf()["epoques"]:
 		if e["id"] != epoque:
 			continue
-		var choix: Array = e.get("coiffes", []).filter(func(c): return not c.has("savoir") \
-			or Technologies.etat(str(c["savoir"])) == Technologies.MAITRISEE)
+		var choix: Array = e.get("coiffes", []).filter(func(c): return not (femme and c.get("homme", false))) \
+			.filter(func(c): return not c.has("savoir") or Technologies.etat(str(c["savoir"])) == Technologies.MAITRISEE)
 		var total := 0
 		for c in choix:
 			total += int(c["poids"])

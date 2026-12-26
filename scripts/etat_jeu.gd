@@ -489,7 +489,7 @@ func _coiffe_du_temps(m: Dictionary, id: String) -> String:
 				return str(t["coiffe"])
 	if id != "" or sacs.has(int(m["id"])) or int(m["id"]) == id_meneur() or not est_adulte(m):
 		return id
-	return TenuesEpoque.coiffe(TenuesEpoque.actuelle(), int(m["id"]))
+	return TenuesEpoque.coiffe(TenuesEpoque.actuelle(), int(m["id"]), Apparence.est_femme(m))
 
 
 ## Protection contre un climat : la somme de ce que le membre porte (la cape sur la fourrure).

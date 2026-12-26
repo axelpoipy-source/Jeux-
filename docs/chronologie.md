@@ -65,7 +65,7 @@ Bronze (vers 3300 AEC), roue (vers 3500 AEC), écriture (vers 3200 AEC, Sumer), 
 
 ## Âges intermédiaires
 
-Moulin à eau, collier d'épaule, assolement triennal, boussole, poudre, imprimerie à caractères mobiles (vers 1450, Gutenberg), navigation hauturière, lunette astronomique (1609), méthode scientifique.
+Moulin à eau, collier d'épaule, assolement triennal, boussole, poudre, monastères et copistes, châteaux forts, métier à pédales, communes, universités, art gothique, foires, hôtels-Dieu, imprimerie à caractères mobiles (vers 1450, Gutenberg), navigation hauturière, lunette astronomique (1609), méthode scientifique.
 
 ## Révolution industrielle
 

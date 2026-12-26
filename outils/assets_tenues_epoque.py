@@ -31,7 +31,7 @@ PALETTE = os.path.join(RACINE, "data", "palettes", "tenues_epoque.json")
 C = 80                       # côté d'une case, en pixels fins
 GENS = ["heros_pl", "tribu_pl_homme", "tribu_pl_femme", "tribu_pl_enfant"]
 VUES = ["", "_face", "_dos"]
-EPOQUES = ["bronze", "fer", "classique", "moyen_age"]
+EPOQUES = ["bronze", "fer", "classique", "moyen_age", "industriel"]
 COUPES = {"leger": "vetement_leger", "chaud": "vetement_chaud"}
 
 # Teintes réservées, de la plus sombre à la plus claire : repris par data/tenues_epoque.json
@@ -41,6 +41,7 @@ SECONDE = ["1b2338", "26304e", "3f4f7b", "6475a4", "8d9cc0"]
 CUIR = ["1f1917", "33231b", "553423", "7a4b2f", "9c6740"]
 METAL = ["6b4a22", "9a7034", "c49a4c", "e3c77e"]
 LIN = ["7d7260", "a89c80", "cbbf9f", "e6dcc0", "f2ead6"]
+ROUGE = ["6e2420", "9c3a2e"]
 FOURRURE = ["56534f", "928a80", "b8afa2", "dbd5c8", "f2ead6"]
 
 
@@ -303,7 +304,7 @@ def rhabiller(a, gens, vue, epoque, coupe):
     tj = np.zeros((C, C), int)
     robe = None
     if chaud and femme:
-        robe = jupe(k, o, {"bronze": 9, "fer": 5, "classique": 4, "moyen_age": 2}[epoque], LIN if epoque in ("bronze", "classique") else SECONDE)
+        robe = jupe(k, o, {"bronze": 9, "fer": 5, "classique": 4, "moyen_age": 2, "industriel": 2}[epoque], LIN if epoque in ("bronze", "classique") else SECONDE)
     tj[k.jambes] = k.ton(k.jambes, s_j)
     ceinture = et & (k.lum < 128) & (k.y > k.ys[0] + 6) if not chaud else np.zeros_like(et)
     if ceinture.any():
@@ -428,7 +429,7 @@ def rhabiller(a, gens, vue, epoque, coupe):
                 ourler(k, o, SECONDE, 1)
             s = k.jambes & ((k.semelle == 0) | (k.semelle == 3)) & ~(robe[0] if robe else np.zeros_like(et))
             peindre(o, s, CUIR, np.full(s.sum(), 2))
-    else:
+    elif epoque == "moyen_age":
         # cotte de laine, chausses teintes, chaperon ; robe longue et voile de lin
         if chaud:
             peindre(o, k.bord, FOURRURE, k.ton(k.bord, [90, 120, 150, 185]))
@@ -473,6 +474,89 @@ def rhabiller(a, gens, vue, epoque, coupe):
                 v = coiffe & bord & (h < 9)
                 t = np.where(h >= 7, 1, np.round(rond - 0.12 * h)).astype(int)
                 peindre(o, v, SECONDE, np.clip(t[v], 1, 4))
+    else:
+        # chemise de lin, gilet boutonné, pantalon droit, foulard, casquette ; robe, tablier et bonnet de lin
+        if chaud:
+            # redingote ou caban : col rabattu, plastron clair et cravate de face ; châle sur la robe
+            peindre(o, k.bord, ETOFFE, np.clip(k.ton(k.bord, [90, 120, 150, 185]) - 1, 0, 3))
+            if femme:
+                chale = et & (dy + 0.35 * np.abs(dx) < 17)
+                peindre(o, chale, SECONDE, np.clip(ton[chale] + (dx[chale] + dy[chale]) % 2, 1, 4))
+                frange = et & ~chale & nd.binary_dilation(chale, np.ones((3, 1)))
+                peindre(o, frange, LIN, 1 + dx[frange] % 2)
+            else:
+                col = et & (dy < (5 if enfant else 7))
+                peindre(o, col, ETOFFE, np.clip(ton[col] - 2, 0, 2))
+                jambieres(SECONDE)
+                if vue == "_face":
+                    devant = et & (np.abs(dx) <= np.maximum(0, (7 if enfant else 10) - dy) * 0.42) & (dy >= 0)
+                    peindre(o, devant, LIN, np.full(devant.sum(), 3))
+                    noeud = devant & (np.abs(dx) <= 1) & (dy > 1)
+                    peindre(o, noeud, ROUGE, np.full(noeud.sum(), 1))
+                    boutons = et & ~devant & (np.abs(dx - 1) < 1) & (dy % 4 == 0) & (k.y < k.bas[None, :] - 4)
+                    peindre(o, boutons, METAL, np.full(boutons.sum(), 2))
+            souliers(5)
+        else:
+            manches(22 * petit, LIN)
+            if femme:
+                robe = jupe(k, o, 2, ETOFFE)
+                manches(16 * petit)
+                souliers(3)
+                tout = et | (robe[0] if robe else False)
+                if vue != "_dos":       # le tablier blanc
+                    tab = tout & (k.y > yc) & (np.abs(dx - (0 if vue == "_face" else 5)) < 5 + 0.13 * (k.y - yc))
+                    tab &= k.y < (robe[1] - 4 if robe else k.ourlet)
+                    peindre(o, tab, LIN, np.clip(np.round(3.2 + 0.9 * np.sin(dx[tab] * 1.25)), 2, 4).astype(int))
+                encoler(k, o, LIN)
+            else:
+                pantalon = et & (k.y > yc)      # taille haute : le bas de la tunique devient pantalon
+                peindre(o, pantalon, SECONDE, np.clip(ton[pantalon] - 1, 0, 3))
+                if vue:                 # l'entrejambe : le bas de la tunique ne doit plus faire jupe
+                    fente = pantalon & (dx == 0) & (k.y > yc + 3)
+                    peindre(o, fente, SECONDE, np.zeros(fente.sum(), int))
+                jambieres(SECONDE)
+                souliers(5 if not enfant else 3)
+                gilet = et & (k.y <= yc)
+                if enfant:              # en chemise, avec des bretelles
+                    peindre(o, gilet, LIN, np.clip(ton[gilet], 1, 4))
+                    br = gilet & (np.abs(np.abs(dx) - 3) < 1)
+                    peindre(o, br, CUIR, np.full(br.sum(), 2))
+                else:
+                    peindre(o, gilet, ETOFFE, np.clip(ton[gilet] - 1, 0, 5))
+                    if vue == "_face":
+                        plastron = gilet & (np.abs(dx) <= (7 - dy) * 0.5) & (dy >= 0)
+                        peindre(o, plastron, LIN, np.full(plastron.sum(), 3))
+                        boutons = gilet & ~plastron & (dx == 0) & (dy % 3 == 0)
+                        peindre(o, boutons, METAL, np.full(boutons.sum(), 3))
+                    foulard = (et & (dy < 2) & (np.abs(dx) < 6) | k.cou & k.peau & (k.y > k.col - 2) & nd.binary_dilation(et, HUIT)) & ~k.cheveux
+                    if vue == "_dos":
+                        foulard &= dy < 1
+                    peindre(o, foulard, ROUGE, np.where((dx[foulard] + k.y[foulard]) % 3 == 0, 0, 1))
+            peindre(o, ceinture, CUIR, np.full(ceinture.sum(), 1))
+            if not femme:
+                boucle(METAL)
+        ys, xs = np.where(k.cheveux.any(1))[0], np.where(k.cheveux[:C // 2].any(0))[0]
+        if len(ys) and len(xs):
+            xm, l = (xs[0] + xs[-1]) / 2.0, max(4.0, (xs[-1] - xs[0]) / 2.0)
+            h = k.y - ys[0]
+            dedans = nd.binary_erosion(k.corps, HUIT)
+            rond = 3.4 - 1.5 * np.abs((k.x - xm) / l + 0.25) ** 1.5
+            if femme:           # petit bonnet de lin sur le chignon
+                v = (k.cheveux | k.corps & (k.lum < 40)) & dedans & (h < 8)
+                peindre(o, v, LIN, np.clip(np.round(rond[v] - (h[v] == 7)), 1, 4).astype(int))
+            else:               # casquette à visière
+                haut = 6 if enfant else 8
+                v = (k.cheveux | k.corps & (k.lum < 40)) & dedans & (h < haut)
+                peindre(o, v, SECONDE, np.clip(np.round(rond[v] - 0.1 * h[v]), 0, 4).astype(int))
+                if vue != "_dos":
+                    ligne = np.where(v & (h == haut - 1))[1]
+                    if len(ligne):
+                        g, d = int(ligne.min()), int(ligne.max())
+                        yv = ys[0] + haut
+                        if vue == "":
+                            g, d = d - 5, min(C - 2, d + 3)
+                        o[yv, g:d + 1] = [*rampe(SECONDE)[0], 255]
+                        o[yv - 1, g + 1:d] = [*rampe(SECONDE)[1], 255]
     return o
 
 
@@ -508,11 +592,14 @@ def dormeur(args):
 def declarer(noms):
     """Palette propre aux tenues, et teintes déjà réservées dont leurs feuilles se servent."""
     couleurs = {}
-    for prefixe, r in (("etoffe", ETOFFE), ("seconde", SECONDE), ("cuir", CUIR), ("metal", METAL), ("lin", LIN), ("toison", FOURRURE)):
+    for prefixe, r in (("etoffe", ETOFFE), ("seconde", SECONDE), ("cuir", CUIR), ("metal", METAL), ("lin", LIN), ("toison", FOURRURE), ("foulard", ROUGE)):
         for i, h in enumerate(r):
             couleurs["%s_%d" % (prefixe, i + 1)] = h
     noir = "000000"
     couleurs["contour"] = noir
+    if os.path.exists(PALETTE):     # les équipages des navires s'y déclarent aussi (outils/assets_marine.py)
+        with open(PALETTE, encoding="utf-8") as f:
+            noms = noms + [n for n in json.load(f)["assets"] if n not in noms]
     with open(PALETTE, "w", encoding="utf-8") as f:
         json.dump({"age": "antiquite", "famille": "tenues", "note": "Teintes des tenues d'époque (outils/assets_tenues_epoque.py). « etoffe » et « seconde » sont réservées : le matériau d'apparence les remplace par la teinture de chacun (data/tenues_epoque.json). À n'employer nulle part ailleurs.", "couleurs": couleurs, "assets": noms}, f, ensure_ascii=False, indent=2)
         f.write("\n")

@@ -221,10 +221,45 @@ def _mur_medieval(t, rng):
         t.rect(0, y, L - 1, y, "brun_1")
 
 
+def _mur_industriel(t, rng):
+    """Vestiaire d'atelier : lambris vernis, papier peint à fleurettes, tuyau de laiton et sa bague."""
+    t.rect(0, 0, L - 1, SOL, "patine_1")
+    for k, x in enumerate(range(8, L, 20)):                 # semis en quinconce, jamais aligné au cordeau
+        for y in range(10 + (k % 2) * 13, SOL - 62, 26):
+            dx, dy = rng.randint(-2, 2), rng.randint(-2, 2)
+            t.px(x + dx, y + dy, "lin_3")
+            for a, b in ((-1, 0), (1, 0), (0, -1)):
+                t.px(x + dx + a, y + dy + b, "patine_2")
+            t.ligne((x + dx, y + dy + 1), (x + dx + rng.randint(-2, 2), y + dy + 5), "aiguille_2")
+    haut = SOL - 58
+    t.rect(0, haut, L - 1, SOL, "roux_2")
+    for x in range(0, L, 28):                               # panneaux du lambris
+        t.rect(x + 4, haut + 12, x + 23, SOL - 10, "roux_3")
+        t.rect(x + 6, haut + 14, x + 21, SOL - 12, "roux_2")
+        t.rect(x + 4, SOL - 10, x + 23, SOL - 10, "roux_1")
+        t.rect(x, haut + 6, x, SOL, "roux_1")
+    t.rect(0, haut, L - 1, haut + 1, "roux_4")
+    t.rect(0, haut + 2, L - 1, haut + 5, "roux_3")
+    t.rect(0, haut + 6, L - 1, haut + 6, "roux_1")
+    for dx, c in enumerate(("brun_1", "bronze_3", "bronze_5", "bronze_4", "bronze_3", "bronze_2", "brun_1")):
+        t.rect(12 + dx, 0, 12 + dx, haut - 1, c)
+    for y in (26, 104):
+        t.rect(10, y, 20, y + 6, "bronze_2")
+        t.rect(11, y + 1, 19, y + 4, "bronze_4")
+        t.rect(11, y + 1, 12, y + 4, "bronze_5")
+    for x in range(0, L, 20):                               # plancher de sapin
+        t.rect(x, SOL, x + 19, H - 1, "terre_1")
+    _sol(t, "terre_2", "terre_3", "terre_1", rng, 0)
+    for y in range(SOL + 9, H, 11):
+        t.rect(0, y, L - 1, y, "brun_2")
+
+
 CADRES = {"": ("nuit_1", "terre_3", "sable_2"), "antiquite": ("bronze_1", "bronze_3", "bronze_5"),
           "fer": ("gris_1", "gris_3", "gris_5"), "classique": ("gris_2", "gris_4", "ciel_4"),
-          "medieval": ("gris_1", "gris_3", "gris_5")}
-MURS = {"": _mur_grotte, "antiquite": _mur_bronze, "fer": _mur_fer, "classique": _mur_classique, "medieval": _mur_medieval}
+          "medieval": ("gris_1", "gris_3", "gris_5"),
+          "industriel": ("brun_1", "bronze_3", "bronze_5")}
+MURS = {"": _mur_grotte, "antiquite": _mur_bronze, "fer": _mur_fer, "classique": _mur_classique, "medieval": _mur_medieval,
+        "industriel": _mur_industriel}
 
 
 def niche(age):

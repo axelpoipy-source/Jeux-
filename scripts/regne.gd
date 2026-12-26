@@ -353,7 +353,7 @@ func _rentrer(x: Dictionary) -> void:
 	for b in e["butin"]:
 		var chance := rng.randf()
 		var part := rng.randf_range(float(c["butin"][0]), float(c["butin"][1]))
-		if chance >= float(b.get("chance", 1.0)):
+		if chance >= float(b.get("chance", 1.0)) or b.has("technologie") and Technologies.etat(b["technologie"]) != Technologies.MAITRISEE:
 			continue
 		gain[b["id"]] = maxi(1, roundi(float(b["n"]) * part * effet("butin")))
 		if b.has("evenement"):

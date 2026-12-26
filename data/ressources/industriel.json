@@ -1,0 +1,64 @@
+{
+  "note": "Ressources de la révolution industrielle (docs/industriel.md). Dessins : outils/assets_industrie.py puis outils/dessins_objets.py.",
+  "ressources": {
+    "houille": {
+      "nom": "houille",
+      "icone": "ui/ressources/houille.png",
+      "description": "Pierre noire, légère et luisante, qui tache les doigts : le charbon de terre. Elle brûle deux fois plus fort que le bois.",
+      "au_sol": [
+        "props/atelier/houille_0.png",
+        "props/atelier/houille_1.png"
+      ],
+      "dessin": "ui/objets/houille.png",
+      "dessin_sac": "ui/objets/sac/houille.png"
+    },
+    "chemise_gilet": {
+      "nom": "chemise et gilet",
+      "se_porte": "corps",
+      "vetement": {
+        "froid": 2,
+        "chaleur": 3
+      },
+      "description": "Chemise de coton filé à la machine, gilet boutonné et foulard rouge.",
+      "au_sol": [
+        "props/atelier/chemise_gilet_0.png",
+        "props/atelier/chemise_gilet_1.png"
+      ],
+      "dessin": "ui/objets/chemise_gilet.png",
+      "dessin_sac": "ui/objets/sac/chemise_gilet.png",
+      "icone": "ui/ressources/chemise_gilet.png"
+    },
+    "redingote": {
+      "nom": "redingote",
+      "se_porte": "epaules",
+      "vetement": {
+        "froid": 3,
+        "chaleur": 1
+      },
+      "description": "Long manteau de drap serré à la taille, l'habit de ville du temps des machines.",
+      "au_sol": [
+        "props/atelier/redingote_0.png",
+        "props/atelier/redingote_1.png"
+      ],
+      "dessin": "ui/objets/redingote.png",
+      "dessin_sac": "ui/objets/sac/redingote.png",
+      "icone": "ui/ressources/redingote.png"
+    },
+    "haut_de_forme": {
+      "nom": "haut-de-forme",
+      "se_porte": "tete",
+      "vetement": {
+        "froid": 1,
+        "chaleur": 2
+      },
+      "description": "Haut chapeau luisant : on voit venir de loin celui qui le porte.",
+      "au_sol": [
+        "props/atelier/haut_de_forme_0.png",
+        "props/atelier/haut_de_forme_1.png"
+      ],
+      "dessin": "ui/objets/haut_de_forme.png",
+      "dessin_sac": "ui/objets/sac/haut_de_forme.png",
+      "icone": "ui/ressources/haut_de_forme.png"
+    }
+  }
+}
