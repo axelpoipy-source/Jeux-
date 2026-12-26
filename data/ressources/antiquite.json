@@ -897,6 +897,28 @@
       "dessin": "ui/objets/cuirasse_bronze.png",
       "dessin_sac": "ui/objets/sac/cuirasse_bronze.png",
       "icone": "ui/ressources/cuirasse_bronze.png"
+    },
+    "cheval_selle": {
+      "nom": "cheval de guerre",
+      "description": "Dressé à l'écurie, un mors en bouche et un tapis sur le dos : pas encore d'étriers, on le tient des genoux. Il se donne à un soldat depuis la caserne.",
+      "au_sol": [
+        "props/atelier/cheval_selle_0.png",
+        "props/atelier/cheval_selle_1.png"
+      ],
+      "dessin": "ui/objets/cheval_selle.png",
+      "dessin_sac": "ui/objets/sac/cheval_selle.png",
+      "icone": "ui/ressources/cheval_selle.png"
+    },
+    "char_guerre": {
+      "nom": "char de guerre",
+      "description": "Une caisse légère sur deux roues à rayons, deux chevaux, un cocher et un combattant avec ses javelines. Il se donne à un soldat depuis la caserne.",
+      "au_sol": [
+        "props/atelier/char_guerre_0.png",
+        "props/atelier/char_guerre_1.png"
+      ],
+      "dessin": "ui/objets/char_guerre.png",
+      "dessin_sac": "ui/objets/sac/char_guerre.png",
+      "icone": "ui/ressources/char_guerre.png"
     }
   }
 }

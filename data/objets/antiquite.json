@@ -1314,6 +1314,36 @@
       "description": "Des lances dressées, des boucliers au mur. Dans la cour, on apprend à marcher ensemble et à tenir son rang."
     },
     {
+      "id": "ecurie",
+      "nom": "écurie",
+      "role": "On y dresse des chevaux de guerre et on y attelle des chars, pour les soldats de la caserne.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/ecurie.png",
+        "cadre": [
+          84,
+          68
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "tache": "artisan",
+        "note": "Trois stalles, une auge, du foin sec : nourris de grain, les chevaux y apprennent à ne plus craindre le bruit des armes."
+      },
+      "action": "travailler",
+      "libelle_action": "Soigner les chevaux",
+      "duree_usage": 3.0,
+      "description": "Ça sent le foin et le cuir. Une bête souffle par-dessus la porte, et cherche ta main."
+    },
+    {
       "id": "tour_guet",
       "nom": "tour de guet",
       "role": "Quand on attaque, ses archers tirent de loin. En paix, son guet cherche les espions.",

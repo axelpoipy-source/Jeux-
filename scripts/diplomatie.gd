@@ -650,7 +650,7 @@ func _ranger_au_loin(x: Dictionary) -> Dictionary:
 
 
 func _ranger_eux(b: Dictionary, v: Dictionary, n: int, graine: Array) -> void:
-	Bataille.ranger_l_ennemi(b, maxi(1, n), float(v.get("arme", 1.0)), str(v.get("temperament", "")), float(v.get("arme", 1.0)) > 1.0, _hasard(["plan"] + graine))
+	Bataille.ranger_l_ennemi(b, maxi(1, n), float(v.get("arme", 1.0)), str(v.get("temperament", "")), float(v.get("arme", 1.0)) > 1.0, _hasard(["plan"] + graine), ["char", "cavalier"].filter(func(x): return monte(v, x)))
 
 
 static func il_pleut() -> bool:
@@ -1112,7 +1112,7 @@ func faire_entrer_les_notres(a: Dictionary, combat: Combat) -> void:
 
 ## Un de nos soldats tel qu'il entre dans la bataille : h, ce qu'il porte (armee.tenues) ; p, combien il en représente.
 static func soldat_de(h: Dictionary, p: float) -> Dictionary:
-	return {"ty": str(Bataille.conf()["types_des_armes"].get(h["arme"], "lance")), "f": Armee.valeur(h), "b": h["bouclier"] != "", "p": p,
+	return {"ty": Armee.sorte(h), "f": Armee.valeur(h), "b": h["bouclier"] != "", "p": p,
 		"h": {"blason": 0}.merged(Troupe.habits(h))}
 
 
@@ -1171,7 +1171,7 @@ func _faire_entrer_les_leurs(a: Dictionary, combat: Combat) -> void:
 	var epees: int = gens.filter(func(g): return g[0]["ty"] == "epee").size()
 	for i in gens.size():
 		var ty: String = gens[i][0]["ty"]
-		var g := "aile" if ty == "epee" and epees >= 3 else "raid" if ty == "lance" and i >= montres - raid else "gros"
+		var g := "aile" if ty == "epee" and epees >= 3 or ty in ["cavalier", "char"] else "raid" if ty == "lance" and i >= montres - raid else "gros"
 		var h := _entrer_un(combat, 1, gens[i][0], la, 64.0 + 14.0 * rng.randf(), i, g)
 		h["fo"] = gens[i][1]
 	ChefDeGuerre.entrer_eux(combat, v, n, la + Vector2(0, -16), 74.0, "gros")
@@ -1182,6 +1182,12 @@ func _faire_entrer_les_leurs(a: Dictionary, combat: Combat) -> void:
 		troupe.bataille._sur_dit("raid", la)
 
 
+## Ce voisin a-t-il des chars, des cavaliers ? Il s'y met quelque temps après nous.
+func monte(v: Dictionary, sorte: String) -> bool:
+	var m: Array = conf()["armee"]["montures"][sorte]
+	return float(v.get("arme", 1.0)) > 1.0 and float(cite.carte.vivant.maitrises.get(m[0], INF)) + float(m[1]) * cite.carte.vivant.jour_s() <= Etat.temps_jeu
+
+
 ## n guerriers de ce voisin, archers d'abord, puis épées, puis lances : [[ce qu'est chacun, sa formation]].
 func guerriers_de(v: Dictionary, n: int, p: float, rng: RandomNumberGenerator) -> Array:
 	var e: Dictionary = Bataille.conf()["ennemi"]
@@ -1189,11 +1195,19 @@ func guerriers_de(v: Dictionary, n: int, p: float, rng: RandomNumberGenerator) -
 	var f := float(v.get("arme", 1.0))
 	var arcs := roundi(n * float(e["arcs"]) * rng.randf_range(0.6, 1.4)) if n >= 6 else 0
 	var epees := roundi(n * float(e["epees"]) * rng.randf_range(0.7, 1.3)) if f > 1.0 and n >= 6 else 0
+	var chars := maxi(1, roundi(n * float(e["chars"]))) if n >= 8 and monte(v, "char") else 0
+	var cavaliers := maxi(1, roundi(n * float(e["cavaliers"]))) if n >= 8 and monte(v, "cavalier") else 0
+	if cavaliers > 0:                               # le cheval remplace peu à peu le char
+		chars = chars / 2
 	var forme := str(t["formations"][rng.randi() % t["formations"].size()])
 	var outils: Dictionary = conf()["troupe"]["outils_types"]
 	var res := []
 	for i in n:
-		var ty := "arc" if i < arcs else "epee" if i < arcs + epees else "lance"
+		var ty := "arc" if i < arcs else "epee" if i < arcs + epees else "char" if i < arcs + epees + chars else "cavalier" if i < arcs + epees + chars + cavaliers else "lance"
+		if ty in ["char", "cavalier"]:
+			res.append([{"ty": ty, "f": f, "b": ty == "cavalier", "p": p, "h": {"blason": int(v.get("blason", 1)), "outil": str(outils["lance"][i % outils["lance"].size()]), "bouclier": ty == "cavalier",
+				"monture": Armee.pieces_de("monture").filter(func(id): return Armee.piece(id)["sorte"] == ty)[0]}}, forme])
+			continue
 		res.append([{"ty": ty, "f": f, "b": ty != "arc", "p": p, "h": {"blason": int(v.get("blason", 1)), "outil": str(outils[ty][i % outils[ty].size()]), "bouclier": ty != "arc"}}, forme])
 	return res
 

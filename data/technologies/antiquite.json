@@ -241,6 +241,96 @@
       "il_y_a_ans": 4300
     },
     {
+      "id": "char_guerre",
+      "decouverte_aussi": [
+        "charrette_construite"
+      ],
+      "a_faire_aussi": "Bâtis d'abord une charrette",
+      "nom": "Char de guerre",
+      "age": "antiquite",
+      "branche": "chasse",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "charrette_construite",
+        "caserne_batie",
+        "attaque_subie"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "La charrette est lente derrière ses bœufs. Mais deux roues à rayons, une caisse légère, et des chevaux devant : qui les arrêterait ?",
+      "prerequis": [
+        "armee"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 180,
+        "objectifs": [
+          {
+            "id": "ecurie_batie",
+            "libelle": "Bâtir une écurie",
+            "evenement": "ecurie_batie",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_ecurie",
+          "char_guerre"
+        ],
+        "modificateurs": {},
+        "note": "À l'écurie, les chars de guerre : leurs javelines d'abord, puis la charge."
+      },
+      "fiche_savoir": "fiches/char_guerre.md",
+      "il_y_a_ans": 4000
+    },
+    {
+      "id": "cavalerie",
+      "nom": "Cavalerie",
+      "age": "antiquite",
+      "branche": "chasse",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "char_guerre_monte",
+        "ecurie_batie"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le char casse dès que le sol est mauvais. Et si l'on se passait du char ? Une bonne assise, un mors solide, et l'homme ne fait plus qu'un avec sa bête.",
+      "prerequis": [
+        "char_guerre"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 180,
+        "objectifs": [
+          {
+            "id": "cheval_selle_dresse",
+            "libelle": "Dresser un cheval de guerre à l'écurie",
+            "evenement": "cheval_selle_dresse",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "dresser_cheval_guerre"
+        ],
+        "modificateurs": {},
+        "note": "Des cavaliers rapides, qui tombent sur les archers et les fuyards. Les lances les arrêtent."
+      },
+      "fiche_savoir": "fiches/cavalerie.md",
+      "il_y_a_ans": 2900
+    },
+    {
       "id": "tour_guet",
       "nom": "Tours de guet",
       "age": "antiquite",

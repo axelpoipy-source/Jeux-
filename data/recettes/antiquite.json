@@ -119,6 +119,75 @@
       "evenement": "caserne_batie"
     },
     {
+      "id": "batir_ecurie",
+      "nom": "Bâtir une écurie",
+      "cout": {
+        "bois": 18,
+        "pierre": 4
+      },
+      "place_objet": "ecurie",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 12
+      },
+      "requiert": {
+        "technologie": "char_guerre",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "ecurie_batie"
+    },
+    {
+      "id": "monter_char_guerre",
+      "nom": "Atteler un char de guerre",
+      "cout": {
+        "cereales": 16,
+        "bois": 8,
+        "bronze": 2,
+        "cuir": 2
+      },
+      "produit": {
+        "char_guerre": 1
+      },
+      "a_la_reserve": true,
+      "duree": 8.0,
+      "pres_de": "ecurie",
+      "requiert": {
+        "technologie": "char_guerre",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "char_guerre_monte"
+    },
+    {
+      "id": "dresser_cheval_guerre",
+      "nom": "Dresser un cheval de guerre",
+      "cout": {
+        "cereales": 12,
+        "cuir": 2,
+        "cordelette": 2
+      },
+      "produit": {
+        "cheval_selle": 1
+      },
+      "a_la_reserve": true,
+      "duree": 8.0,
+      "pres_de": "ecurie",
+      "requiert": {
+        "technologie": "cavalerie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "cheval_selle_dresse"
+    },
+    {
       "id": "batir_tour_guet",
       "nom": "Dresser une tour de guet",
       "cout": {

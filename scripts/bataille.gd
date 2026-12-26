@@ -101,13 +101,15 @@ static func _hommes_en(liste: Array, p: int) -> float:
 
 
 ## Comment se range un voisin : le plan, la formation et les ordres viennent de la graine et de son tempérament.
-static func ranger_l_ennemi(b: Dictionary, n: int, f: float, temperament: String, metal: bool, rng: RandomNumberGenerator) -> void:
+static func ranger_l_ennemi(b: Dictionary, n: int, f: float, temperament: String, metal: bool, rng: RandomNumberGenerator, montures := []) -> void:
 	var e: Dictionary = conf()["ennemi"]
 	var t: Dictionary = e["temperaments"].get(temperament, e["temperaments"]["prudent"])
 	var camp: Dictionary = b["camps"][1]
 	var arcs := roundi(n * float(e["arcs"]) * rng.randf_range(0.6, 1.4)) if n >= 6 else 0
 	var epees := roundi(n * float(e["epees"]) * rng.randf_range(0.7, 1.3)) if metal and n >= 6 else 0
-	var gens := {"lance": {"n": n - arcs - epees}, "epee": {"n": epees}, "arc": {"n": arcs}}
+	var chars := roundi(n * float(e["chars"])) if montures.has("char") and n >= 6 else 0
+	var cavaliers := roundi(n * float(e["cavaliers"])) if montures.has("cavalier") and n >= 6 else 0
+	var gens := {"lance": {"n": n - arcs - epees - chars - cavaliers}, "epee": {"n": epees}, "arc": {"n": arcs}, "char": {"n": chars}, "cavalier": {"n": cavaliers}}
 	for id in gens:
 		gens[id].merge({"f": gens[id]["n"] * f, "b": gens[id]["n"] * (0.0 if id == "arc" else 0.8)})
 	camp["formation"] = str(t["formations"][rng.randi() % t["formations"].size()])
@@ -126,7 +128,7 @@ static func ranger_l_ennemi(b: Dictionary, n: int, f: float, temperament: String
 				ou = p
 		x["ou"] = ou
 		reste[ou] -= float(x["n"])
-		if ou in [0, 2] and rng.randf() < float(t["detour"]) and x["type"] == "epee" and not b["eau"][ou / 2]:
+		if ou in [0, 2] and rng.randf() < float(t["detour"]) and x["type"] in ["epee", "cavalier"] and not b["eau"][ou / 2]:
 			x["ordre"] = "contourner"
 		elif ou != ARRIERE and rng.randf() < float(t["charge"]):
 			x["ordre"] = "charger"
@@ -424,5 +426,5 @@ static func reste(camp: Dictionary) -> float:
 
 
 ## Combien d'hommes de ces sortes sont tombés dans ce camp.
-static func tombes(camp: Dictionary, types := ["lance", "epee", "arc"]) -> int:
+static func tombes(camp: Dictionary, types := Combat.SOLDATS) -> int:
 	return roundi(camp["corps"].reduce(func(s, x): return s + (float(x["n0"]) - float(x["n"]) if x["type"] in types else 0.0), 0.0))

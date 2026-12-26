@@ -7,6 +7,7 @@ const Troupe := preload("res://scripts/troupe.gd")
 const ObjetCarte := preload("res://scripts/objet_carte.gd")
 const Voile := preload("res://scripts/voile_de_guerre.gd")
 const Belier := preload("res://scripts/belier.gd")
+const Monte := preload("res://scripts/monte.gd")
 
 signal change
 
@@ -141,6 +142,7 @@ func preparer(a: Dictionary, tout: bool) -> void:
 	combat.detruire = diplo.guerre.theatre.detruire if a.get("loin", false) else _brule
 	combat.coup.connect(_sur_coup)
 	combat.tir.connect(_sur_tir)
+	combat.charge.connect(_sur_charge)
 	combat.tir_de.connect(_sur_tir_de)
 	combat.tombe.connect(_sur_tombe)
 	combat.dit.connect(_sur_dit)
@@ -297,7 +299,7 @@ func _creer(h: Dictionary, p: Vector2) -> Node2D:
 		diplo.cite.carte.objets.add_child(r)
 		r.configurer(0, {"p": p, "vers": Vector2.RIGHT, "allure": 0.0}, 0.0)
 		return r
-	var s := Troupe.Soldat.new()
+	var s: Node2D = Monte.new() if v.get("monture", "") != "" else Troupe.Soldat.new()
 	if int(h["c"]) == combat.chez():             # la porte s'ouvre aux siens, jamais aux autres
 		s.add_to_group("passe_portes")
 	diplo.cite.carte.objets.add_child(s)
@@ -312,10 +314,21 @@ func _sur_coup(qui: int, sur: int, issue: String) -> void:
 		Sons.moment("elan", gens[qui].position)
 
 
+## Le choc d'une charge : la poussière vole.
+func _sur_charge(qui: int, _brisee: bool) -> void:
+	if gens.has(qui) and is_instance_valid(gens[qui]):
+		var e := Troupe.Eclat.new()
+		e.position = gens[qui].position + (combat.vif(qui)["vers"] as Vector2) * 16.0
+		diplo.cite.carte.objets.add_child(e)
+		e.jaillir(true, hash([qui, float(combat.b["t"])]))
+		Sons.moment("charge", gens[qui].position)
+
+
 func _sur_tir(qui: int, sur: int, porte: bool) -> void:
 	if not gens.has(qui) or not is_instance_valid(gens[qui]):
 		return
-	_fleche(gens[qui].position + Vector2(0, -14), qui, sur, porte)
+	var trait_ := str(Combat.type(combat.homme(qui)["ty"]).get("trait", "fleche"))
+	_fleche(gens[qui].position + Vector2(0, -14 if trait_ == "fleche" else -26), qui, sur, porte, trait_)
 
 
 ## Du haut d'une tour de guet.
@@ -323,12 +336,12 @@ func _sur_tir_de(de: Vector2, sur: int, porte: bool) -> void:
 	_fleche(de, int(de.x), sur, porte)
 
 
-func _fleche(de: Vector2, qui: int, sur: int, porte: bool) -> void:
+func _fleche(de: Vector2, qui: int, sur: int, porte: bool, quoi := "fleche") -> void:
 	var la := Combat.lieu(combat.homme(sur))
 	if not porte:
 		la += Vector2(absi(hash([qui, float(combat.b["t"])])) % 44 - 22, absi(hash([sur, float(combat.b["t"])])) % 30 - 8)
 	Sons.moment("tir", de)
-	Outillage.envoyer(diplo.cite.carte.objets, "fleche", de, la + Vector2(0, -10 if porte else 0))
+	Outillage.envoyer(diplo.cite.carte.objets, quoi, de, la + Vector2(0, -10 if porte else 0))
 
 
 ## Les buttes devant leurs murs, posées à plat : on marche dessus (outils/assets_gloire.py).

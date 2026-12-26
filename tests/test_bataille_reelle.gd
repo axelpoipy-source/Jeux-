@@ -93,6 +93,7 @@ func _jouer() -> void:
 	_abri_et_feux(cite)
 	_terrain_et_chef(cite)
 	_defenses(cite, d)
+	await _cavalerie(cite, d)
 	await _palissade(d, perils)
 	quit(0 if _ok else 1)
 
@@ -380,6 +381,88 @@ func _defenses(cite: Node, d: Node) -> void:
 	c.jusqu_a(20.0)
 	verifier(traits.size() >= 5 and (float(cible["v"]) < 1.0 or c.homme(int(cible["i"])).is_empty()), "ses archers tirent sur qui approche (%d flèches)" % traits.size())
 	carte.retirer_objet(tour)
+
+
+## Chars et cavaliers (idée 4, 26/12) : rapides, ils enfoncent les archers et se brisent sur des lances qui attendent.
+func _cavalerie(cite: Node, d: Node) -> void:
+	var Combat_: GDScript = load("res://scripts/combat.gd")
+	var tech := root.get_node("Technologies")
+	var etat := root.get_node("Etat")
+	var sol: RefCounted = load("res://scripts/sol_combat.gd").new(cite.carte, cite.centre() + Vector2(0, 150), 420.0)
+	sol.finir()
+	var ici: Vector2 = sol.pres(cite.centre() + Vector2(0, 150), 0)
+	for ou in 300:
+		var q: Vector2 = cite.centre() + Vector2.from_angle(ou * 2.4) * (60.0 + ou * 1.4)
+		if [-40, 0, 40].all(func(y): return sol.droit(q + Vector2(-150, y), q + Vector2(150, y), 0, true) and sol.lieu(q + Vector2(0, y)) == ""):
+			ici = q
+			break
+	var melee := func(eux: String, nous: String, ordre: String, graine: int, n := [6, 6]) -> Array:      # [combien restent chez nous, chez eux]
+		var b: Dictionary = Combat_.nouveau(graine)
+		b.merge({"venus": true, "entree": 0.0, "commande": true, "abris": [[ici.x + 380.0, ici.y], [ici.x - 380.0, ici.y]]}, true)
+		var c: RefCounted = Combat_.new(b, sol)
+		var l := [[], []]
+		for camp in 2:
+			for i in n[camp]:
+				l[camp].append(c.entrer(camp, {"ty": [nous, eux][camp], "f": 1.0, "b": false}, ici + Vector2(120 if camp == 0 else -140, (i - 2.5) * 22.0), 80.0)["i"])
+		c.ordonner(l[1], "charger", Vector2.INF, 0, false)
+		c.ordonner(l[0], ordre, ici + Vector2(120, 0), 0, false)
+		c.jusqu_a(45.0)
+		return [c.camp(0).size(), c.camp(1).size()]
+	var bilan := {}
+	for x in [["cavalier", "arc"], ["cavalier", "lance"], ["cavalier", "epee"], ["char", "arc"], ["char", "epee"], ["char", "lance", [12, 6]]]:
+		var s := [0, 0]
+		for g in 6:
+			var r: Array = melee.call(x[0], x[1], "tenir", 40 + g, x[2] if x.size() > 2 else [6, 6])
+			s = [s[0] + r[0], s[1] + r[1]]
+		bilan["%s/%s" % [x[0], x[1]]] = s
+	verifier(bilan["char/lance"][0] > bilan["char/lance"][1] * 1.3, "deux lances par char, et ils ne passent pas")
+	print("restent (nous à pied, eux montés), sur 36 : ", bilan)
+	verifier(bilan["cavalier/arc"][1] > bilan["cavalier/arc"][0] * 2, "des cavaliers balaient des archers seuls")
+	verifier(bilan["cavalier/lance"][0] > bilan["cavalier/lance"][1], "mais des lances qui les attendent les arrêtent")
+	verifier(bilan["char/arc"][1] > bilan["char/arc"][0], "des chars aussi l'emportent sur des archers")
+	verifier(bilan["cavalier/lance"][1] <= bilan["cavalier/epee"][1], "l'épée les arrête moins bien que la lance")
+	# les nôtres : une monture se prend à l'entrepôt et fait d'un soldat un cavalier
+	var A: GDScript = load("res://scripts/armee.gd")
+	for id in ["roue", "char_guerre", "cavalerie"]:
+		tech.etats[id]["etat"] = "maitrisee"
+	d.etat()["soldats"] = 24.0
+	d.armee.accorder()
+	etat.reserve.merge({"cheval_selle": 3, "char_guerre": 2}, true)
+	d.armee.equiper(0, "monture", "mieux")
+	var sortes := {}
+	for h in d.armee.tenues(24):
+		sortes[A.sorte(h)] = int(sortes.get(A.sorte(h), 0)) + 1
+	verifier(int(sortes.get("cavalier", 0)) == 3 and int(sortes.get("char", 0)) == 2, "trois chevaux et deux chars : %s" % [sortes])
+	verifier(int(A.gens(d.armee.unites()).get("cavalier", {"n": 0})["n"]) == 3, "la bataille au loin les compte aussi")
+	verifier(int(etat.reserve.get("cheval_selle", 0)) == 0, "ils ont quitté l'entrepôt")
+	d.armee.equiper(0, "monture", "")
+	verifier(int(etat.reserve.get("cheval_selle", 0)) == 3 and int(etat.reserve.get("char_guerre", 0)) == 2, "et y reviennent")
+	# les voisins s'y mettent après nous
+	var v: Dictionary = d.voisin(d.voisins().keys()[0])
+	var viv: Node = cite.carte.vivant
+	viv.maitrises["char_guerre"] = etat.temps_jeu
+	verifier(not d.monte(v, "char"), "les voisins n'ont pas tout de suite des chars")
+	viv.maitrises["char_guerre"] = etat.temps_jeu - 2.0 * viv.jour_s()
+	viv.maitrises["cavalerie"] = etat.temps_jeu - 2.0 * viv.jour_s()
+	var arme_: float = v["arme"]
+	v["arme"] = 1.5
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var leurs: Array = d.guerriers_de(v, 30, 1.0, rng)
+	verifier(leurs.size() == 30 and leurs.any(func(g): return g[0]["ty"] == "cavalier") and leurs.any(func(g): return g[0]["ty"] == "char"), "puis ils en ont")
+	# et on les voit : montés, tombés, sans erreur
+	var M: GDScript = load("res://scripts/monte.gd")
+	for m in ["cheval_selle", "char_guerre"]:
+		var s: Node2D = M.new()
+		cite.carte.objets.add_child(s)
+		s.configurer(4, {"p": ici, "vers": Vector2.RIGHT, "allure": 50.0, "outil": "lance", "bouclier": true, "blason": 0, "monture": m, "geste": "lancer", "part": -1.0}, 30.0)
+		await images(4)
+		s.encaisser("touche", "lance")
+		s.partir()
+		await images(4)
+	v["arme"] = arme_
+	viv.maitrises.erase("char_guerre")
+	viv.maitrises.erase("cavalerie")
 
 
 func Donnees_combat() -> Dictionary:

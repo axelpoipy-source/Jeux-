@@ -606,3 +606,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Vent : le son en place est trop sourd, mais aucun remplaçant n'a mis les deux agents d'accord (feuilles qui ressemblent à une cascade, hurlement avec des chocs). Gardé.
 - `creuser` n'a que deux enregistrements proches, `pas_neige` deux et `debris` un seul : la hauteur tirée au sort fait la variété.
 - La toundra garde ses pas dans la neige même l'été ; le cerf brame hors de sa saison.
+
+## Défenses et cavalerie (26/12)
+
+- Les chevaux de guerre se dressent à l'écurie contre du grain : on n'apprivoise pas encore un cheval sauvage pour cela.
+- Le cocher d'un char n'est pas compté comme un soldat, et un char vaut un homme au combat ; son cheval ne mange pas.
+- Un cheval ou un char est une chose de la réserve comme une autre : rien n'empêche de le reprendre dans son sac s'il y tient.
+- Les gardes devant la caserne sont toujours à pied, même s'ils ont une monture.
+- Les cavaliers restent dans la mêlée après leur charge ; pour charger de nouveau, le joueur doit les faire reculer.
+- Équilibre réglé par des mêlées de six contre six (`tests/test_bataille_reelle.gd`), jamais en longue partie.
+- Fossé, tour, écurie et selles sont dessinés par code sur le cheval PixelLab ; à reprendre avec PixelLab.

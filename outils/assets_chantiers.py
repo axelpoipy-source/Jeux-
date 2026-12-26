@@ -492,6 +492,13 @@ PLANS["tour_guet"] = {
     "ordre": [et("pierre", None, 4, caches=[noyau("pierre", P(8, 150, 118, 150, 118, 190, 8, 190), 4)]),
               et("bois", "pieds", 5, rangs=5), et("bois", "echelle", 1), et("bois", "poste", 4, rangs=2), et("bois", "toit", 4, rangs=2)]}
 
+# l'écurie (outils/assets_cavalerie.py) : les pierres du sol, les poteaux, les planches, les portes, puis le toit et les chevaux
+PLANS["ecurie"] = {
+    "zones": [("murs", TOUT), ("toit", P(0, 34, 18, 28, 154, 0, 168, 44, 34, 76, 30, 74)), ("portes", P(36, 104, 154, 72, 156, 104, 38, 130)),
+              ("devant", P(50, 116, 92, 112, 94, 136, 50, 136)), ("devant", R(126, 100, 168, 118))],
+    "ordre": [et("pierre", None, 4, caches=[noyau("pierre", P(34, 118, 158, 92, 158, 104, 36, 132), 4)]),
+              et("bois", "murs", 7, rangs=4), et("bois", "portes", 3, rangs=1), et("bois", "toit", 7, rangs=4), et("bois", ["devant"])]}
+
 PLANS["stele_lois"] = {
     "zones": [("socle", TOUT), ("dalle", P(22, 6, 54, 6, 54, 70, 44, 75, 22, 63)), ("signes", P(26, 32, 42, 40, 42, 69, 26, 61))],
     "ordre": [et("brique", "socle", 4, rangs=2), et("pierre", "dalle", 7, rangs=7),

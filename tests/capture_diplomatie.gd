@@ -304,6 +304,11 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	d.etat()["demande"] = {}
 	d.voisin(rival)["treve"] = 0.0
 	d.voisin(rival)["perdus"] = 0.0
+	if "cavalerie" in OS.get_cmdline_user_args():      # chars et cavaliers dans les deux camps
+		root.get_node("Etat").reserve.merge({"cheval_selle": 5, "char_guerre": 3}, true)
+		for id in ["roue", "char_guerre", "cavalerie"]:
+			root.get_node("Technologies").etats[id]["etat"] = "maitrisee"
+			cite.carte.vivant.maitrises[id] = 0.0
 	_stock(30)                             # chacun ce qu'il y a dans l'entrepôt : lances, épées, arcs, boucliers
 	d.armee.accorder()
 	d.armee.equiper(d.armee.unites()[-1]["k"], "arme", "arc")
@@ -352,6 +357,7 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 	var film := "film" in OS.get_cmdline_user_args()
 	var champ: Node = d.troupe.bataille
 	var a: Dictionary = perils.actif()
+	var rapide := "cavalier" if "cavalerie" in OS.get_cmdline_user_args() else "epee"      # qui court après les pillards
 	a["n"] = 30
 	d.voisin(a["v"]).merge({"arme": 1.5, "temperament": "fier"}, true)
 	var debut: float = d._entree(a) - (9.0 if film else 4.0)
@@ -384,9 +390,9 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 		cam.choisir_sorte("lance")
 		cam.choisir_sorte("arc")
 		await _envoyer(hud, perils, front - axe * 45.0, film)
-	if not miens.call("epee").is_empty():
+	if not miens.call(rapide).is_empty():
 		champ.choisis.clear()
-		cam.choisir_sorte("epee")
+		cam.choisir_sorte(rapide)
 		await _envoyer(hud, perils, front + axe.orthogonal() * 130.0, film)
 	await _vivre(perils, 60, film)
 	var pris := 0
@@ -398,11 +404,11 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 		if perils.actif().is_empty() or champ.combat == null:
 			break
 		var pillards: Array = champ.combat.camp(1).filter(func(h): return h["g"] == "raid")
-		var epees: Array = miens.call("epee")
+		var epees: Array = miens.call(rapide)
 		if garde < 0 and i > 150 and not pillards.is_empty() and not epees.is_empty() and (_lieu(pillards).distance_to(_lieu(epees)) < 260.0 or i > 420):
 			garde = i
 			champ.choisis.clear()
-			cam.choisir_sorte("epee")
+			cam.choisir_sorte(rapide)
 			_vers = Vector2.INF
 			await _regarder(perils, _lieu(pillards).lerp(_lieu(epees), 0.4), film)
 			if not pillards.is_empty() and champ.combat.homme(int(pillards[0]["i"])) != {}:
@@ -415,7 +421,7 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 			elif f != Vector2.INF:
 				_vers = f if champ.au_contact() else front + axe * 60.0
 		if garde >= 0 and pillards.is_empty() and i % 60 == 0 and not champ.au_contact() and str(a["issue"]) == "":
-			for ty in ["lance", "epee", "arc"]:
+			for ty in ["lance", rapide, "arc"]:
 				champ.choisis.merge(miens.call(ty).reduce(func(s, h): return s.merged({int(h["i"]): true}), {}))
 			cam._geste("charger")
 		if not film and i in [200, 330, 420, 520, 640]:
