@@ -53,8 +53,8 @@ func construire(h: Node, depart := 0) -> void:
 	_feuille.draw.connect(func(): _dessiner_parchemin(_feuille, Rect2(Vector2.ZERO, PAGE), true))
 	add_child(_feuille)
 	# coins pour tourner : en bas de chaque page
-	_coin(Vector2(_coin_page(0).x + 2, TAILLE.y - 22), "‹", -1)
-	_coin(Vector2(_coin_page(1).x + PAGE.x - 22, TAILLE.y - 22), "›", 1)
+	_coin("‹", -1)
+	_coin("›", 1)
 	_remplir()
 
 
@@ -195,10 +195,9 @@ func _coin_page(i: int) -> Vector2:
 	return Vector2(TAILLE.x / 2 - PAGE.x if i == 0 else TAILLE.x / 2, 12)
 
 
-func _coin(pos: Vector2, texte: String, sens: int) -> void:
+func _coin(texte: String, sens: int) -> void:
 	var b := Button.new()
 	b.text = texte
-	b.position = pos
 	b.size = Vector2(20, 18)
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = "Page précédente" if sens < 0 else "Page suivante"
@@ -207,8 +206,11 @@ func _coin(pos: Vector2, texte: String, sens: int) -> void:
 	_coins.append(b)
 	if hud._barre_tactile:
 		b.add_theme_font_size_override("font_size", 14)
-	# le coin reste sur la page, quelle que soit la hauteur que l'habillage donne au bouton
-	var caler := func(): b.position.y = TAILLE.y - 10.0 - b.size.y
+	# le coin tient sur la reliure, dans la marge de la page : quelle que soit la taille que l'habillage
+	# lui donne, il ne dépasse pas en bas et ne couvre aucune ligne
+	var caler := func():
+		b.position.y = TAILLE.y - 10.0 - b.size.y
+		b.position.x = _coin_page(0).x + 6.0 - b.size.x if sens < 0 else _coin_page(1).x + PAGE.x - 6.0
 	b.resized.connect(caler)
 	caler.call()
 
