@@ -99,6 +99,8 @@ func _promenade(regne: Node) -> void:
 	verifier(coiffes.size() >= 4 and coiffes.has("chaperon") and not coiffes.has("lunettes"), "les habitants sont coiffés à la mode du temps, sans lunettes avant l'heure (%s)" % [coiffes.keys()])
 	verifier(tenues.coiffe("bronze", 3) == "", "rien de tel avant le Moyen Âge")
 	await seconde()
+	var textes: Dictionary = root.get_node("Donnees").regne["textes"]
+	verifier(str(textes["regne_un"]) % "30" == "30 ans, règne depuis 1 an", "un an de règne s'écrit au singulier")
 	hud.basculer("regne")
 	await images(3)
 	var b: Button = hud._panneau.find_child("Promener", true, false)

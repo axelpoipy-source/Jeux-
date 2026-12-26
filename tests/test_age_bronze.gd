@@ -144,6 +144,8 @@ func _controler() -> void:
 	verifier(tech.commencer("soufflet"), "le soufflet suit le bronze")
 	_partie.combiner({"cuir": 2, "bois": 2, "argile": 1}, true)
 	verifier(etat.quantite("soufflet") == 1, "coudre un soufflet")
+	etat.evenements_vus.erase("bronze_allie")
+	verifier(not tech.commencer("fer") and tech.peut_apprendre("fer")["raison"].contains("bronze"), "pas de fer avant un premier bronze fondu : %s" % tech.peut_apprendre("fer")["raison"])
 	var fondeur: Node = _partie.monde.placer_objet("four_fondeur", ici + Vector2(70, -30))
 	_vider(etat, ["cuivre", "cassiterite", "malachite", "bronze"])
 	etat.ajouter({"malachite": 2})
