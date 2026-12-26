@@ -1,0 +1,26 @@
+{
+  "_note": "Revue des sons du 26/12 : remplaçants retenus par deux agents d'accord (naturel, réaliste, fondu dans la masse). genre : boucle, coups (les gestes les plus nets), extrait. « prendre » : numéros des coups gardés. Joué par outils/sons_cc0/revue.py.",
+  "sons": {
+    "ambiance/oiseaux": {"id": 341675, "genre": "boucle", "debut": 0, "duree": 40, "db": -26},
+    "ambiance/riviere": {"id": 637960, "genre": "boucle", "debut": 16, "duree": 24, "db": -26},
+    "gestes/pas_sable": {"id": 528953, "genre": "coups", "avant": 0.05, "longueur": 0.38, "ecart": 0.4, "prendre": [1, 2, 3]},
+    "gestes/pas_neige": {"id": 613849, "genre": "coups", "avant": 0.12, "longueur": 0.4, "ecart": 0.5, "prendre": [1, 2]},
+    "gestes/pas_herbe": {"id": 362249, "genre": "coups", "avant": 0.05, "longueur": 0.3, "ecart": 0.25, "prendre": [1, 2, 3]},
+    "gestes/pas_pont": {"id": 253091, "genre": "coups", "avant": 0.05, "longueur": 0.38, "ecart": 0.5, "prendre": [1, 2, 3]},
+    "gestes/miner": {"id": 268055, "genre": "coups", "avant": 0.01, "longueur": 0.4, "ecart": 0.6, "prendre": [1, 2, 3]},
+    "gestes/batir": {"id": 394891, "genre": "coups", "avant": 0.01, "longueur": 0.25, "ecart": 0.2, "prendre": [1, 2, 3]},
+    "gestes/creuser": {"id": 168810, "genre": "coups", "avant": 0.12, "longueur": 0.6, "ecart": 0.6, "prendre": [1, 2]},
+    "gestes/laver": {"id": 528067, "genre": "extrait", "debut": 4, "duree": 1.7},
+    "gestes/cueillir": {"id": 764900, "genre": "extrait", "debut": 1.9, "duree": 1.2},
+    "gestes/lancer": {"id": 427979, "genre": "coups", "avant": 0.15, "longueur": 0.3, "ecart": 0.5, "prendre": [1, 2, 3]},
+    "gestes/allumer": {"id": 637523, "genre": "extrait", "debut": 2, "duree": 3.0, "montee": 1.2},
+    "cris/oiseau": {"id": 341675, "genre": "extrait", "debut": 5.8, "duree": 4, "montee": 0.3},
+    "dangers/arc": {"id": 394178, "genre": "extrait", "debut": 0, "duree": 0.53},
+    "dangers/debris": {"id": 364704, "genre": "extrait", "debut": 0, "duree": 0.26},
+    "dangers/victoire": {"id": 675058, "genre": "extrait", "debut": 18, "duree": 5, "montee": 0.3}
+  },
+  "adoucir": {
+    "fin": {"gestes/pas_terre_3.wav": 0.08, "gestes/pas_eau_1.wav": 0.06, "ui/ouvrir.wav": 0.12, "ui/rien.wav": 0.04, "ui/clic.wav": 0.012},
+    "centrer": ["cinematique/bataille_bruit.ogg", "cinematique/champs.ogg", "cinematique/envol.ogg"]
+  }
+}

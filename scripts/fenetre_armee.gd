@@ -56,6 +56,7 @@ func _tous(boite: Control, arg: Dictionary) -> void:
 		liste.add_theme_constant_override("separation", 3)
 		defile.add_child(liste)
 		boite.add_child(defile)
+		_chef(liste)
 		if unites.size() > 1:
 			_unite(liste, {"k": 0, "n": Armee.hommes(unites)}, unites)
 		for u in unites:
@@ -106,6 +107,30 @@ func _tenir(boite: Control) -> void:
 			_petit(_mot(r, x[1], "sable_3"))
 	_soin(l, "exercices", armee.en_exercice(), "", str(m["aide_exercices"]))
 	_soin(l, "festin", false, armee.refus_du_festin(), str(m["aide_festin"]) % armee.cout_du_festin())
+
+
+## Le chef de guerre (scripts/chef_de_guerre.gd), son caractère, et les boucliers des vaincus.
+func _chef(boite: Control) -> void:
+	var c: ChefDeGuerre = diplo.chef
+	if c.etat().is_empty():
+		return
+	var l := _rangee(boite)
+	l.name = "Chef"
+	_pose(l, "ui/bataille/chef.png", 24.0)
+	var n := int(c.etat()["victoires"])
+	var ou := ChefDeGuerre.mot("parti") if c.parti() else ChefDeGuerre.mot("blesse") if not c.valide() else ChefDeGuerre.mot("aucune") if n == 0 else ChefDeGuerre.mot("une") if n == 1 else ChefDeGuerre.mot("victoires") % n
+	var trait_ := c.caractere()
+	_mots(l, "%s, %s" % [c.nom(), str(c.rang()["nom"]).to_lower()], "%s. %s" % [trait_["nom"], ou], 130.0)
+	l.tooltip_text = str(trait_["aide"])
+	var pris: Array = diplo.gloire.trophees()
+	for i in mini(4, pris.size()):
+		_image(l, "ui/voisins/blason_%d_petit.png" % int(pris[i]["b"]), 16.0, Gloire.mot("trophees"))
+	if not c.parti():
+		var b := _bouton(l, ChefDeGuerre.mot("autre"), 56, func():
+			if armee.gerer("chef"):
+				Sons.interface("ouvrir"))
+		b.name = "AutreChef"
+		b.tooltip_text = ChefDeGuerre.mot("aide_autre")
 
 
 func _soin(l: Control, id: String, la: bool, non: String, aide: String) -> void:

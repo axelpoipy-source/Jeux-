@@ -119,10 +119,37 @@ func ranger(s: Dictionary, sol: SolCombat) -> void:
 	var venue: Vector2 = sol.pres(Vector2(float(s["x"]), float(s["y"])) + Vector2(float(s["dx"]), float(s["dy"])) * 70.0, 0)
 	sol.entourer(Vector2(float(s["vx"]), float(s["vy"])))
 	var canons: float = diplo.caravanes.porteurs[x.get("par", "route")].force(x)
-	s["bat"].merge({"chez": 1, "mode": "escarmouche" if petite(x) else "campagne", "pluie": diplo.il_pleut(), "bois": diplo.voisin(s["v"]).get("pays", "") == "foret",
+	s["bat"].merge({"chez": 1, "mode": "escarmouche" if petite(x) else "campagne", "pluie": diplo.il_pleut(),
 		"abris": [[venue.x, venue.y], [s["vx"], s["vy"]]], "venue": [venue.x, venue.y], "entree": 0.0, "venus": true, "rayon": 260.0, "brules_max": [99, 99],
 		"vu": not petite(x), "nuit": Etat.est_nuit(),
-		"mur": float(siege["mur"]), "sape": (float(conf()["belier"]) if diplo.guerre.belier() else 1.0) * (1.0 + canons / 12.0)}, true)
+		"tertres": _buttes(s, sol), "mur": float(siege["mur"]), "sape": (float(conf()["belier"]) if diplo.guerre.belier() else 1.0) * (1.0 + canons / 12.0)}, true)
+
+
+## Les buttes d'où l'on domine leur rempart : à portée d'arc, au sec, quelques arbres au plus. [[x, y]].
+func _buttes(s: Dictionary, sol: SolCombat) -> Array:
+	var c: Dictionary = Donnees.combat["terrain"]["tertre"]
+	var res := []
+	var carte: Node = diplo.cite.carte
+	var coeur := Vector2(float(s["vx"]), float(s["vy"]))
+	var r := Vector2(float(c["rayon"][0]), float(c["rayon"][1]))
+	var rng: RandomNumberGenerator = diplo._hasard(["butte", str(s["v"])])
+	for i in 90:
+		if res.size() >= int(c["nombre"]) or petite(diplo.campagne()):
+			break
+		var d := Vector2(float(s["dx"]), float(s["dy"])).rotated(rng.randf_range(-1.25, 1.25))
+		var p := (coeur + d * (float(carte.vivant.etendue(str(s["v"]), d)) + rng.randf_range(float(c["au_mur_u"][0]), float(c["au_mur_u"][1])))).round()
+		var libre: bool = res.all(func(q): return Vector2(q[0], q[1]).distance_to(p) > r.x * 2.4) and carte.autour(p, r.x + 20.0).all(func(o): return not str(o.def["id"]) in conf()["champs"] and not str(o.def.get("categorie", "")) in ["roche", "filon"])
+		var gene := 0
+		for y in 5:
+			for x in 5:
+				var u := Vector2(x / 2.0 - 1.0, y / 2.0 - 1.0)
+				if u.length() < 1.2:
+					var q := p + r * u
+					gene += 0 if sol.passe(q, 0) else 1
+					libre = libre and not sol.dedans(q) and carte.eau_a(q) == 0
+		if libre and gene <= int(c["gene"]) and sol.passe(p, 0):
+			res.append([p.x, p.y])
+	return res
 
 
 func faire_entrer(s: Dictionary, combat: Combat) -> void:
@@ -141,6 +168,8 @@ func faire_entrer(s: Dictionary, combat: Combat) -> void:
 	for i in mini(amis, max_ / 2):
 		diplo._entrer_un(combat, 0, {"ty": "allie", "f": 1.0, "b": true, "p": float(amis) / mini(amis, max_ / 2), "h": {"blason": int(diplo.voisin(diplo.allies()[0])["blason"]) if not diplo.allies().is_empty() else 0,
 			"outil": "lance", "bouclier": true}}, front + d * 100.0, moral, i)
+	if x.get("chef", false):
+		diplo.chef.entrer(combat, front + d * 84.0, moral)
 	combat.ordonner(combat.camp(0).map(func(h): return h["i"]), "aller", combat.sol.pres(front, 0), 0, false)
 	# --- ceux d'en face, derrière leur mur
 	var c := Vector2(float(s["vx"]), float(s["vy"]))
@@ -155,6 +184,8 @@ func faire_entrer(s: Dictionary, combat: Combat) -> void:
 	for i in gens.size():
 		var h: Dictionary = diplo._entrer_un(combat, 1, gens[i][0], ici, base + 8.0 * rng.randf(), i, "patrouille" if i >= gens.size() - ronde else "garde")
 		h["fo"] = gens[i][1]
+	if not petite(x):
+		ChefDeGuerre.entrer_eux(combat, v, n, ici, base, "garde")
 	if petite(x):
 		_poster(gens.slice(0, mini(int(Donnees.combat["discretion"]["guetteurs"]), gens.size() - 1)), combat, c, d)
 	for id in ["garde", "patrouille", "guet"]:
