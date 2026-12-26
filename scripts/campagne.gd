@@ -263,6 +263,8 @@ func _se_rendre(x: Dictionary, v: Dictionary) -> void:
 	x["fait"] = true
 	_dire("rendu", v["nom"])
 	diplo.armee.apres_bataille(true, false)
+	if x.get("chef", false):
+		diplo.chef.apres(true, false)
 	v["treve"] = diplo.jour() + float(Donnees.diplomatie["campagne"]["treve_jours"])
 	diplo.vainqueurs(x)
 	diplo.change.emit()
