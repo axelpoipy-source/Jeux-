@@ -339,6 +339,9 @@ func _ready() -> void:
 	vue_cite = preload("res://scripts/vue_cite.gd").new()
 	_racine.add_child(vue_cite)
 	vue_cite.configurer(self)
+	commandement = preload("res://scripts/commandement.gd").new()
+	_racine.add_child(commandement)
+	commandement.configurer(self)
 	var alerte_peril := preload("res://scripts/alerte_peril.gd").new()
 	_racine.add_child(alerte_peril)
 	alerte_peril.configurer(self)
@@ -1827,6 +1830,7 @@ func marquer_cible(o: Node) -> void:
 
 var _proche: Node = null
 var vue_cite: Control = null          # la cité vue d'en haut (scripts/vue_cite.gd)
+var commandement: Control = null      # les troupes qu'on dirige sur la carte (scripts/commandement.gd)
 
 
 ## La caméra s'élève au-dessus de la cité ou revient au personnage : ce qui sert à le diriger se range.
@@ -1955,7 +1959,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if outils.entree(event):
 		get_viewport().set_input_as_handled()
 		return
-	if _vue_haute() and vue_cite.entree(event):
+	if _vue_haute() and (commandement.entree(event) or vue_cite.entree(event)):
 		get_viewport().set_input_as_handled()
 		return
 	# clic droit : se servir de ce qu'on a en main
@@ -2225,6 +2229,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 			_pincement = true
 			_glisse_plan = false
 			vue_cite.lacher()
+			commandement._lacher()
 			trace.lacher()
 			_pince_ecart = maxf(1.0, (p[0] as Vector2).distance_to(p[1]))
 			_pince_zoom = partie.zoom_actuel()
@@ -2271,7 +2276,7 @@ func basculer(nom: String) -> void:
 	# mode créatif : le sac s'ouvre sur tout ce qui existe, les bâtiments en sont une partie
 	if Etat.creatif and nom == "sac":
 		nom = "creatif"
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "perils", "voisins", "port", "tri", "creatif"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "perils", "bataille", "voisins", "port", "tri", "creatif"]):
 		return
 	# la cité née, le bouton Bâtiments montre la ville d'en haut ; de là, il ouvre les grands bâtiments
 	if nom == "camp" and _panneau_nom != "camp" and not _vue_haute() and not _chez_soi() and partie.monde.get("cite") != null and partie.monde.cite.existe():
@@ -2498,6 +2503,8 @@ func _remplir(arg) -> void:
 			FenetreRegne.new(self).remplir(boite, _panneau_nom)
 		"perils":
 			FenetrePerils.new(self).remplir(boite)
+		"bataille":
+			FenetreBataille.new(self).remplir(boite, _panneau_arg)
 		"voisins":
 			FenetreVoisins.new(self).remplir(boite, _panneau_arg)
 		"port":
@@ -4663,7 +4670,7 @@ func _suivre_etiquette() -> void:
 	# un bâtiment à poser : c'est lui qu'on regarde, et le nom de ce qui est dessous cachait la raison du
 	# refus ; seuls les boutons de la pose se nomment
 	var pose := _placement != null and _placement.visible
-	if pose and (c == null or not _placement.is_ancestor_of(c)):
+	if pose and (c == null or not _placement.is_ancestor_of(c)) or commandement != null and commandement.visible and c == null:
 		_etiquette.visible = false
 		return
 	# une fenêtre ouverte : seuls ses propres éléments (et sa croix) se nomment

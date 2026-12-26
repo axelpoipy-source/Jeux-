@@ -15,7 +15,7 @@ func configurer(h: CanvasLayer) -> void:
 	hud = h
 	visible = false
 	focus_mode = Control.FOCUS_NONE
-	pressed.connect(func(): hud.basculer("perils"))
+	pressed.connect(func(): _toucher())
 	_rangee = HBoxContainer.new()
 	_rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rangee.add_theme_constant_override("separation", 4)
@@ -50,9 +50,44 @@ func _perils() -> Node:
 	return hud.partie.monde.cite.perils
 
 
+func _toucher() -> void:
+	var d: Node = _perils().cite.diplomatie
+	if _espion() == "pris":
+		hud._ouvrir("voisins", {"v": d.guerre.espions.prisonnier()["v"], "page": "prisonnier"})
+		return
+	if _espion() == "rode":
+		if hud.partie.vue_haute:
+			d.guerre.espions.aller_voir()
+		else:
+			hud._ouvrir("voisins", {"page": "guet"})
+		return
+	if d.troupe.bataille.au_contact() or _perils().actif().is_empty() and (d.guerre.theatre.possible() or not d.guerre.theatre.scene().is_empty()):
+		hud.commandement.ouvrir()
+	elif _bataille() or _perils().actif().is_empty() and d.guerre.siege().is_empty():
+		hud.basculer("bataille")
+	elif _perils().actif().is_empty():
+		hud._ouvrir("voisins", {"v": d.guerre.siege()["v"], "page": "siege"})
+	else:
+		hud.basculer("perils")
+
+
+## Une bataille loin d'ici, qu'on dirige depuis sa fenêtre.
+func _bataille() -> bool:
+	return _perils().cite.diplomatie.batailles().size() > 0
+
+
+## Un espion en ville ("rode") ou au cachot ("pris"), quand rien de plus pressant n'arrive ; sinon "".
+func _espion() -> String:
+	var p := _perils()
+	if p == null or not p.actif().is_empty() or _bataille() or not p.cite.diplomatie.guerre.siege().is_empty():
+		return ""
+	var e: Espions = p.cite.diplomatie.guerre.espions
+	return "pris" if not e.prisonnier().is_empty() else "rode" if e.intrus().get("dit", false) else ""
+
+
 func _process(delta: float) -> void:
 	var p := _perils()
-	var montre: bool = p != null and not p.actif().is_empty() and hud._panneau == null and not hud._bandeau_lu()
+	var montre: bool = p != null and not (hud.commandement.actif and hud.commandement.visible) and (not p.actif().is_empty() or not p.cite.diplomatie.batailles().is_empty() or not p.cite.diplomatie.guerre.siege().is_empty() or _espion() != "") and hud._panneau == null and not hud._bandeau_lu()
 	if montre != visible:
 		visible = montre
 		_attente = 0.0
@@ -64,9 +99,28 @@ func _process(delta: float) -> void:
 	if _attente > 0.0:
 		return
 	_attente = 0.5
-	_signe.texture = Donnees.texture(str(p.decl(p.actif()["id"])["icone"]))
-	_nom.text = p.nom()
-	_compte.text = p.compte()
+	var ici := _espion()
+	if ici != "":
+		var te: Dictionary = Espions.conf()["textes"]
+		_signe.texture = Donnees.texture("ui/campagne/contre_espion.png")
+		_nom.text = str(te["court_" + ici])
+		_compte.text = str(te["court_%s_2" % ici])
+	elif p.actif().is_empty():                 # notre armée, devant chez l'ennemi
+		var devant: Dictionary = p.cite.diplomatie.guerre.siege()
+		var q: Dictionary = p.cite.diplomatie.batailles()[0] if devant.is_empty() else {}
+		var t: Dictionary = (Bataille if devant.is_empty() else Campagne).conf()["textes"]
+		_signe.texture = Donnees.texture("ui/voisins/attaque.png" if devant.is_empty() else "ui/campagne/siege.png")
+		if not devant.is_empty():
+			var s: Dictionary = devant["siege"]
+			_nom.text = str(t["titre_siege"]) % p.cite.diplomatie.voisin(devant["v"])["nom"]
+			_compte.text = str(t["court_attend"]) % ceili(float(s["attente"])) if s["ordre"] == "" else str(t["court_petite" if Theatre.petite(devant) else "court_siege"])
+		else:
+			_nom.text = str(t["titre"])
+			_compte.text = str(t["court_avant"]) % ceili(q["avant"]) if float(q["avant"]) > 0.0 else str(t["court"])
+	else:
+		_signe.texture = Donnees.texture(str(p.decl(p.actif()["id"])["icone"]))
+		_nom.text = p.nom()
+		_compte.text = p.compte()
 	_rangee.reset_size()
 	size = _rangee.size + Vector2(10, 6)
 	custom_minimum_size = size

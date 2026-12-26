@@ -49,6 +49,7 @@ R = {
     "bronze": "4a3216 6b4a22 9a7034 c49a4c e3c77e f6e9b8",
     "or": "5a3c14 8a6420 b98f35 dcb95a f0dc90 fbf3cc",
     "osier": "3c2817 5c4024 7f5c34 a27b48 c29c64 dcbd8a",
+    "nuit": "15181f 22262f 323844 454c5a 5c6473 7a8292",
     "corne": "3a2c22 5e4a38 88705a b09a80 d2c2a8 ece2ce",
 }
 
@@ -582,27 +583,37 @@ def porter_petase(d, v):
     d.peindre(d.forme([(m - 9.7, y + 0.4), (m - 9.4, y - 1.8), (m, y + 0.2), (m + 9.4, y - 1.8), (m + 9.7, y + 0.4), (m, y + 2.8)]), "garance", 2, trait=False)
 
 
-def porter_chaperon(d, v):
+def _capuche(d, v, teinte, ourlet, pointe=True):
     g, r, t, f = _tete(v)
     m = (g + r) / 2
     if v == "":              # le visage sort à droite, la pointe pend dans le dos
-        d.peindre(d.forme([(g - 1, t + 2), (g - 6, t + 7), (g - 8, t + 17), (g - 5.5, t + 17), (g - 2, t + 10)]), "garance", 3, 0, -0.08)
-        d.peindre(d.forme([(g - 1.5, t + 14), (g - 2, t + 5), (g + 3, t - 1.5), (m + 1, t - 2.5), (r - 1, t - 0.5), (r + 0.6, t + 5), (r - 3, t + 7), (r - 6.5, t + 11), (r - 5, t + 17), (g + 1, t + 20)]), "garance", 7, d.tissage(0.03), 0.03)
-        d.peindre(d.corde([(r + 0.4, t + 5), (r - 3.4, t + 7.2), (r - 6.6, t + 11.5), (r - 5.2, t + 16.5)], 1.7), "lin", 1.5, trait=False)
+        if pointe:
+            d.peindre(d.forme([(g - 1, t + 2), (g - 6, t + 7), (g - 8, t + 17), (g - 5.5, t + 17), (g - 2, t + 10)]), teinte, 3, 0, -0.08)
+        d.peindre(d.forme([(g - 1.5, t + 14), (g - 2, t + 5), (g + 3, t - 1.5), (m + 1, t - 2.5), (r - 1, t - 0.5), (r + 0.6, t + 5), (r - 3, t + 7), (r - 6.5, t + 11), (r - 5, t + 17), (g + 1, t + 20)]), teinte, 7, d.tissage(0.03), 0.03)
+        d.peindre(d.corde([(r + 0.4, t + 5), (r - 3.4, t + 7.2), (r - 6.6, t + 11.5), (r - 5.2, t + 16.5)], 1.7), ourlet, 1.5, trait=False)
     else:
         # la collerette couvre les épaules, le capuchon serre la tête
-        d.peindre(d.forme([(m - 9, t + 12), (m + 9, t + 12), (m + 15, t + 19), (m + 14, t + 23), (m, t + 25), (m - 14, t + 23), (m - 15, t + 19)]), "garance", 5,
+        d.peindre(d.forme([(m - 9, t + 12), (m + 9, t + 12), (m + 15, t + 19), (m + 14, t + 23), (m, t + 25), (m - 14, t + 23), (m - 15, t + 19)]), teinte, 5,
                   d.plis(d.x - m, 5.5, 0.12), 0.0)
         tout = d.forme([(m - 9.5, t + 15), (m - 12, t + 8), (m - 10, t + 1), (m - 4, t - 3), (m + 1, t - 4.5), (m + 5, t - 2.5), (m + 10, t + 1), (m + 12, t + 8), (m + 9.5, t + 15), (m, t + 18)])
         if v == "_face":
             trou = d.forme([(m - 6.5, t + 14), (m - 8.4, t + 8), (m - 6, t + 3.5), (m, t + 2), (m + 6, t + 3.5), (m + 8.4, t + 8), (m + 6.5, t + 14), (m, t + 16.5)])
             tout &= ~trou
             d.o[trou] = 0
-        d.peindre(tout, "garance", 6, d.tissage(0.03), 0.03)
-        if v == "_dos":
-            d.peindre(d.forme([(m - 3.5, t + 2), (m + 3, t + 2), (m + 1.5, t + 12), (m + 2.5, t + 22), (m - 0.5, t + 22), (m - 2.5, t + 12)]), "garance", 3, 0, -0.04)
-        else:
-            d.peindre(tout & nd.binary_dilation(trou), "lin", 1.5, trait=False, bord=1)
+        d.peindre(tout, teinte, 6, d.tissage(0.03), 0.03)
+        if v == "_dos" and pointe:
+            d.peindre(d.forme([(m - 3.5, t + 2), (m + 3, t + 2), (m + 1.5, t + 12), (m + 2.5, t + 22), (m - 0.5, t + 22), (m - 2.5, t + 12)]), teinte, 3, 0, -0.04)
+        elif v == "_face":
+            d.peindre(tout & nd.binary_dilation(trou), ourlet, 1.5, trait=False, bord=1)
+
+
+def porter_chaperon(d, v):
+    _capuche(d, v, "garance", "lin")
+
+
+def porter_capuchon(d, v):
+    """Celui de l'espion : sombre, sans rien qui dépasse."""
+    _capuche(d, v, "nuit", "poil_gris", False)
 
 
 def porter_lunettes(d, v):
