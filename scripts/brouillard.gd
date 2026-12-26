@@ -158,7 +158,7 @@ func _ouvrir_les_yeux(combat: Combat) -> void:
 		if int(h["c"]) == 0:
 			var p := Combat.lieu(h)
 			var dedans: bool = combat.sol.dedans(p)
-			la[[Vector2i(p / pas / 2.0), dedans]] = [_case(p), loin, dedans]
+			la[[Vector2i(p / pas / 2.0), dedans]] = [_case(p), loin * lerpf(1.0, float(combat.conf()["terrain"]["tertre"]["vue"]), combat.sol.hauteur(p)), dedans]
 	_yeux = la.values()
 	var k: Dictionary = combat.b.get("camp", {})
 	if not k.is_empty():

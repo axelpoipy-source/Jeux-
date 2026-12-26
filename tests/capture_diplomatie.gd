@@ -3,6 +3,7 @@ extends SceneTree
 ## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_diplomatie.gd -- dossier [tactile] [guerre] [armee] [ordres] [film]
 ## « armee » : la fenêtre d'équipement et les gardes équipés.
 ## « film » (avec « guerre » et --fixed-fps 30) : la bataille entière, une image par vue, à monter avec ffmpeg.
+## « guerre film loin gloire » : une butte, une embuscade, le chef, puis le butin, le triomphe et le trophée.
 ## « campagne » : le départ, le siège, la paix, et la ligne ennemie qu'on ne connaît pas.
 ## « guerre espions » : le nôtre chez eux, l'inconnu en ville, le guet, le prisonnier.
 ## « guerre » : seulement l'attaque (le reste sinon) ; les deux peuvent tourner en même temps.
@@ -218,6 +219,8 @@ func _stock(n: int) -> void:
 
 
 func _armee(hud: Node, cite: Node, d: Node) -> void:
+	d.chef.compter()
+	d.etat()["trophees"] = [{"v": d.voisins().keys()[0], "b": 1}, {"v": d.voisins().keys()[1], "b": 3}]
 	maitriser(["soufflet"])
 	var ar: RefCounted = d.armee
 	var noms := {6: "un_par_un", 24: "escouades", 180: "bataillons"}
@@ -497,6 +500,7 @@ func _au_loin(hud: Node, perils: Node, d: Node, rival: String) -> void:
 	var v: Dictionary = d.voisin(rival)
 	v.merge({"temperament": "marchand", "vu": d.jour()}, true)
 	_loin = true
+	d.chef.compter()
 	_partie.monde.vivant.maitrises["palissade"] = 0.0
 	print("départ ", d.agir(rival, "escarmouche" if petite else "piller", 8 if petite else 24, {"jours": 2, "allies": film and not petite}), " ", d.refus(rival, "piller"))
 	var x: Dictionary = d.campagne()
@@ -593,6 +597,9 @@ func _film_loin(hud: Node, perils: Node, d: Node, x: Dictionary, petite: bool) -
 	await _vivre(perils, 30, true)
 	if "brouillard" in OS.get_cmdline_user_args():
 		await _film_brouillard(hud, perils, c, champ, s)
+		return
+	if "gloire" in OS.get_cmdline_user_args():
+		await _film_gloire(hud, perils, d, x)
 		return
 	if petite:
 		var champs: Array = d.guerre.theatre.a_bruler().filter(func(q): return q["champ"] and not c.sol.dedans(q["p"]))
@@ -742,6 +749,127 @@ func _film_brouillard(hud: Node, perils: Node, c: RefCounted, champ: Node, s: Di
 	_allure = 1
 	_vers = porte + porte.direction_to(coeur) * 40.0
 	await _vivre(perils, 260, true)
+
+
+## Le terrain, le chef et la récompense (idées 1 à 3, Axel, 26/12).
+func _film_gloire(hud: Node, perils: Node, d: Node, x: Dictionary) -> void:
+	var champ: Node = d.troupe.bataille
+	var c: RefCounted = champ.combat
+	var s: Dictionary = x["scene"]
+	var cam := hud.commandement as Control
+	var ici := Vector2(s["x"], s["y"])
+	var coeur := Vector2(s["vx"], s["vy"])
+	var porte: Vector2 = _porte(c, ici)["p"]
+	var devant := coeur.direction_to(porte)
+	var butte := Vector2.INF
+	for q in c.sol.tertres:
+		if butte == Vector2.INF or q.distance_to(porte) < butte.distance_to(porte):
+			butte = q
+	var note := func(q): return absf(q.distance_to(porte) - 170.0) + range(16).filter(func(k): return _partie.monde.eau_a(q + Vector2.from_angle(k * TAU / 16.0) * 90.0) != 0).size() * 30.0
+	var bois := Vector2.INF                          # le bois le plus proche de leur chemin
+	for r in range(90, 420, 14):
+		for k in 24:
+			var q := porte + devant.rotated((k - 12) * 0.12) * r
+			if c.sol.bois(q) and c.sol.passe(q, 0) and c.sol.hauteur(q) == 0.0 and not c.sol.dedans(q) and [Vector2(18, 0), Vector2(-18, 0), Vector2(0, 16), Vector2(0, -16)].all(func(e): return c.sol.bois(q + e) and _partie.monde.eau_a(q + e * 3.0) == 0):
+				if bois == Vector2.INF or note.call(q) < note.call(bois):
+					bois = q
+	print("porte ", porte, " butte ", butte, " bois ", bois, " ici ", ici, " chef ", d.chef.nom())
+	_glisse = 0.05
+	# --- les archers sur la butte
+	cam.choisir_sorte("arc")
+	_vers = ici.lerp(butte, 0.5)
+	await _vivre(perils, 30, true)
+	await _envoyer(hud, perils, butte, true)
+	_allure = 4
+	for i in 60:
+		if c.camp(0).filter(func(h): return h["ty"] == "arc").all(func(h): return Vector2(h["x"], h["y"]).distance_to(butte) < 60.0):
+			break
+		_vers = _lieu(c.camp(0).filter(func(h): return h["ty"] == "arc")).lerp(butte, 0.5)
+		await _vivre(perils, 10, true)
+	_allure = 1
+	_vers = butte
+	await _vivre(perils, 70, true)
+	# --- les lances dans le bois
+	champ.choisis.clear()
+	cam.choisir_sorte("lance")
+	_vers = ici.lerp(bois, 0.6)
+	await _vivre(perils, 30, true)
+	await _envoyer(hud, perils, bois, true)
+	_allure = 4
+	for i in 70:
+		var la: Array = c.camp(0).filter(func(h): return h["ty"] == "lance")
+		if la.filter(func(h): return c.tapi(h)).size() >= la.size() * 0.3 and i > 14:
+			break
+		_vers = _lieu(la).lerp(bois, 0.4)
+		await _vivre(perils, 10, true)
+	_allure = 1
+	_vers = bois
+	await _vivre(perils, 60, true)
+	# --- le chef et les épées servent d'appât : ils sortent
+	champ.choisis.clear()
+	var appat: Vector2 = c.sol.pres(bois + devant * 95.0, 0)
+	c.ordonner(c.camp(0).filter(func(h): return h["ty"] in ["chef", "epee", "allie"]).map(func(h): return h["i"]), "aller", appat)
+	x["sortie"] = true
+	for g in c.camp(1):
+		g["m"] = 85.0
+	_vers = bois.lerp(porte, 0.4)
+	var crie := false
+	var charge := false
+	for i in 260:
+		var eux: Array = c.camp(1).filter(func(h): return c.visible(h) and not c.sol.dedans(Vector2(h["x"], h["y"])))
+		_allure = 3 if not c.au_contact() and i < 60 else 1 if i < 110 else 3
+		if not eux.is_empty():
+			_vers = bois.lerp(_lieu(eux), 0.5)
+		if c.au_contact() and not crie and i > 10:
+			crie = true
+			await _vivre(perils, 45, true)
+			await _presser_sur(cam, perils, cam._pouvoirs["cri"])
+		if crie and not charge and (c.camp(1).size() < 9 or i > 90):
+			charge = true
+			for h in c.camp(0):
+				champ.choisis[int(h["i"])] = true
+			cam._geste("charger")
+		if charge:
+			_vers = _lieu(c.camp(0).filter(func(h): return not h["ty"] == "arc"))
+		await _vivre(perils, 10, true)
+		if s["issue"] != "":
+			break
+	_allure = 1
+	print("issue ", s["issue"], " ", c.b["tombes"], " ", s["texte"], " ", x.get("pris"))
+	await _vivre(perils, 60, true)
+	_allure = 4
+	for i in 40:                                     # la vue rentre chez nous, et la question se pose
+		if not cam.actif:
+			break
+		await _vivre(perils, 5, true)
+	_allure = 1
+	_vers = Vector2.INF
+	await _vivre(perils, 70, true)
+	var b: Array = hud.find_children("Choix_artisan", "Button", true, false)
+	if not b.is_empty():
+		await _presser_sur(cam, perils, b[0])
+	await _vivre(perils, 60, true)
+	hud.fermer_panneau()
+	while not d.campagne().is_empty():
+		d.compter(PAS)
+	hud._phrase.visible = false
+	await _vivre(perils, 110, true)
+	if is_instance_valid(hud._bandeau_age):          # l'annonce lue, on la ferme
+		hud._bandeau_age.queue_free()
+	var caserne: Vector2 = d.troupe.casernes()[0].position
+	_vers = caserne + Vector2(40, 0)
+	_glisse = 0.12
+	await _vivre(perils, 120, true)
+
+
+func _presser_sur(_cam: Control, perils: Node, q: Control) -> void:
+	var p: Vector2 = q.get_global_transform_with_canvas() * (q.size / 2.0)
+	await _mener_la_main(perils, p, true)
+	_pointer(p, true)
+	await _vivre(perils, 4, true)
+	(q as Button).pressed.emit()
+	await _vivre(perils, 6, true)
+	_pointer(p, false)
 
 
 ## Leur porte la plus proche de p.

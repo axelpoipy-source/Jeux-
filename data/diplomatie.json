@@ -122,7 +122,7 @@
     "note": "Les soldats qu'on voit : un pour un_sur dans une colonne en marche ; dans une bataille, data/combat.json. civils_u : les habitants s'écartent d'autant de la mêlée. couleurs : la teinture portée par chaque camp, d'après son blason (data/tenues_epoque.json), 0 pour les nôtres. decor_efface : ce qu'il reste d'un arbre derrière lequel on se bat. outils_types : l'arme de chaque sorte de troupe, quand on ne la connaît pas homme par homme.",
     "un_sur": 2.5, "civils_u": 115, "decor_efface": 0.18,
     "couleurs": ["ocre_rouge", "gris", "blanchi", "blanchi", "blanchi", "ocre_jaune", "gris", "blanchi", "gris", "blanchi"],
-    "gardes": 2, "garde_u": [-62, 3], "garde_pas_u": [44, 5],
+    "gardes": 2, "garde_u": [-62, 3], "chef_u": [34, 16], "garde_pas_u": [44, 5],
     "hampe_teinte": [1.55, 1.65, 1.35],
     "ecart_u": 19,
     "marche_u": 300,

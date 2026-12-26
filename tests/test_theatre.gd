@@ -135,13 +135,16 @@ func _siege(d: Node, cle: String) -> void:
 	var coeur := Vector2(s["vx"], s["vy"])
 	verifier(murs > 20 and c.sol.dedans(coeur), "leur village est là, derrière son rempart (%d sections, rayon %d)" % [murs, s["r"]])
 	print(c.camp(0).size(), " ", c.camp(1).size(), " ", c.camp(1).filter(func(h): return not c.sol.dedans(C.lieu(h))).map(func(h): return C.lieu(h) - coeur), " ", s["r"])
-	verifier(c.camp(0).size() == 20 and c.camp(1).size() == int(s["n"]) and c.camp(1).all(func(h): return c.sol.dedans(C.lieu(h))), "nos 20 hommes dehors, leurs %d dedans" % int(s["n"]))
+	verifier(c.camp(0).size() == 21 and c.camp(1).size() == int(s["n"]) and c.camp(1).all(func(h): return c.sol.dedans(C.lieu(h))), "nos 20 hommes et leur chef dehors, leurs %d dedans" % int(s["n"]))
 	verifier(c.sol.bout(C.lieu(c.camp(0)[0]), coeur, 0).distance_to(coeur) > 60.0 and c.sol.bout(Vector2(s["x"], s["y"]), coeur, 1).distance_to(coeur) < 30.0, "leurs portes ne s'ouvrent qu'à eux")
 	print(d.guerre.theatre.a_bruler().map(func(q): return [q["k"], q["champ"], (q["p"] - coeur).length()]))
+	print("buttes ", c.b["tertres"])
+	verifier(c.b["tertres"].size() >= 1 and c.b["tertres"].all(func(q): return not c.sol.dedans(Vector2(q[0], q[1])) and c.sol.hauteur(Vector2(q[0], q[1])) == 1.0), "une butte domine leur rempart")
 	var champs: Array = d.guerre.theatre.a_bruler().filter(func(q): return q["champ"])
 	verifier(champs.size() >= 2 and champs.any(func(q): return not c.sol.dedans(q["p"])), "leurs champs sont dehors (%d)" % champs.size())
 	await images(8)
 	verifier(hud.commandement._loin.visible and hud.commandement._boutons_loin.size() == 6 and hud.commandement._aide.text != "", "la barre du siège : " + hud.commandement._aide.text)
+	verifier(not c.chef(0).is_empty() and d.chef.parti() and hud.commandement._pouvoirs.size() == 2, "%s mène l'armée, ses deux ordres sont là" % d.chef.nom())
 	_brouillard(champ, c, s, coeur)
 	# --- le campement
 	await vivre(d, 10.0)
@@ -276,7 +279,30 @@ func _assaut(d: Node, cle: String) -> void:
 	verifier(x["scene"]["issue"] == "gagne" and x.has("pris"), "à trois contre un, la place tombe en %d s (%s ; %s contre %s)" % [t, x["scene"]["issue"], str(c.b["tombes"]), str(c.b["n0"])])
 	verifier(int(x["n"]) == 24 - roundi(float(c.b["soldats"])), "les morts sont comptés")
 	await vivre(d, 10.0)
+	await _butin(d, x, cle)
 	await finir(d)
+
+
+## Ce que rapporte la victoire (Axel, 26/12) : les armes des vaincus, une récompense au choix, un trophée, un triomphe.
+func _butin(d: Node, x: Dictionary, cle: String) -> void:
+	var etat := root.get_node("Etat")
+	var hud: Node = _partie.hud
+	verifier(not x["pris"]["armes"].is_empty() and x["pris"]["choix"] == "", "des armes ramassées, un butin à choisir : %s" % str(x["pris"]))
+	verifier(d.gloire.trophees().any(func(q): return q["v"] == cle) and d.gloire.fierte() > 0.0, "leur bouclier est à nous")
+	verifier(d.chef.etat()["victoires"] >= 1, "son chef a gagné")
+	await images(4)
+	hud._ouvrir("voisins", {"v": cle, "page": "victoire"})
+	await images(4)
+	var b: Array = hud.find_children("Choix_*", "Button", true, false)
+	verifier(b.size() == 3, "trois récompenses, une seule à prendre")
+	b.filter(func(q): return q.name == "Choix_artisan")[0].pressed.emit()
+	verifier(x["pris"]["choix"] == "artisan" and not d.gloire.choisir(cle, "greniers"), "choisie, on ne revient pas dessus")
+	hud.fermer_panneau()
+	var id: String = x["pris"]["armes"].keys()[0]
+	var n := int(etat.reserve.get(id, 0))
+	await finir(d)
+	verifier(int(etat.reserve.get(id, 0)) > n and d.gloire.armuriers() == 1 and d.gloire.forge() > 1.0, "au retour, les armes sont à l'entrepôt et l'armurier chez nous")
+	verifier(d.etat().has("triomphe"), "et la cité fête le triomphe")
 
 
 ## On ne voit que ce que voient nos hommes (Axel, 25/12 : « il faut un brouillard de guerre »).
@@ -370,7 +396,7 @@ func _escarmouche(d: Node, cle: String) -> void:
 	var c: RefCounted = champ.combat
 	verifier(c.b["mode"] == "escarmouche" and x["pris"] == null if x.has("pris") else true, "huit hommes devant leurs champs")
 	var s: Dictionary = x["scene"]
-	await images(4)
+	await images(9)
 	verifier(c.a_couvert() and not c.guetteurs().is_empty() and _partie.hud.commandement._boutons_loin.has("discret"), "leurs guetteurs font leur ronde (%d)" % c.guetteurs().size())
 	_partie.hud.commandement._geste_loin("discret")
 	verifier(c.b["discret"], "à pas de loup")
