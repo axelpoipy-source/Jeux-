@@ -51,9 +51,18 @@ func enceinte() -> Enceinte:
 	return hud.partie.monde.clotures(famille)
 
 
-## Un canal : couché au sol, sans porte, il n'enferme rien ; ce qui compte, c'est l'eau qui y court.
+## Un canal, un fossé : couché au sol, sans porte, il n'enferme rien.
 func _au_sol() -> bool:
 	return Enceinte.famille(famille).get("au_sol", false)
+
+
+## Le tour proposé : autour du village pour une palissade, autour de la palissade pour un fossé.
+func _propose_un_tour() -> bool:
+	return not _enclos() or Enceinte.famille(famille).has("tour")
+
+
+func _canal() -> bool:
+	return famille == "canal"
 
 
 ## L'eau du tracé, comme si tout était déjà bâti : {"coule", "prises"}.
@@ -143,8 +152,8 @@ func commencer(f: String) -> void:
 	else:
 		var z := enceinte().zone(famille)
 		_zone.montrer([z[0], 0.0, z[1]], z[0])
-	boutons["tour"].visible = not _enclos()
-	if not _enclos() and enceinte().murs.is_empty() and enceinte().plans.is_empty():
+	boutons["tour"].visible = _propose_un_tour()
+	if _propose_un_tour() and enceinte().murs.is_empty() and enceinte().plans.is_empty():
 		proposer(false)
 	if not p.vue_haute:
 		_zoom_avant = p._zoom_cible
@@ -257,7 +266,7 @@ func proposer(a_la_demande: bool) -> void:
 	_refus = {}
 	_changer()
 	if neuf.is_empty() and a_la_demande:
-		_dire(textes()["rien"], _centre())
+		_dire(textes().get("sans_tour", textes()["rien"]), _centre())
 
 
 func _choisir_gomme(oui: bool) -> void:
@@ -372,8 +381,10 @@ func _changer() -> void:
 		return
 	_calque.queue_redraw()
 	_etat = ""
-	if _au_sol():
+	if _canal():
 		_suivre_l_eau()
+	elif _au_sol():
+		pass
 	elif not neuf.is_empty() or not enceinte().murs.is_empty() or not enceinte().plans.is_empty():
 		var bord := _bord()
 		_etat = "ouverte" if bord.is_empty() else "fermee" if bord.any(_porte) else "sans_porte"
@@ -542,13 +553,18 @@ func _dessiner() -> void:
 	var e: Transform2D = Transform2D.IDENTITY
 	for k in _refus:
 		_calque.draw_rect(e * Rect2(Enceinte.centre_de(k) - Vector2(9, 9), Vector2(18, 18)), Color(Donnees.couleur("ocre_rouge_4"), 0.4))
-	if _au_sol():
+	if _canal():
 		_dessiner_arrosage()
 	var liste := neuf.keys()
 	liste.sort_custom(func(a, b): return a.y < b.y or a.y == b.y and a.x < b.x)
 	for k in liste:
-		if _au_sol():
+		if _canal():
 			_dessiner_canal(k)
+			continue
+		if _au_sol():
+			var siens := func(q): return neuf.has(q) or enceinte().a(q).get("famille", "") == famille
+			for v in Fosses.vues(famille, k, enceinte().liens(k, siens)):
+				_calque.draw_texture(v[0], Enceinte.centre_de(k) + v[1], Color(1, 1, 1, 0.8))
 			continue
 		var porte: bool = neuf[k] == "porte"
 		var bras: Array = enceinte().liens(k, existe).filter(func(d): return not _porte(k + d) if existe(k + d) else true)

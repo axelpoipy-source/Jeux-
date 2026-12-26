@@ -25,11 +25,14 @@ static var _tuiles: Dictionary = {}
 func configurer(k: Node) -> void:
 	super.configurer(k)
 	name = "Canaux"
-	au_sol = true
 	_signes = Node2D.new()
 	_signes.z_index = 46
 	_signes.draw.connect(_dessiner_signes)
 	add_child(_signes)
+
+
+func tient(f: String) -> bool:
+	return f == "canal"
 
 
 static func reglages() -> Dictionary:
@@ -74,6 +77,10 @@ func liens(k: Vector2i, existe: Callable) -> Array:
 
 
 func _voisines(k: Vector2i, existe: Callable) -> Array:
+	return voisines_de(k, existe)
+
+
+static func voisines_de(k: Vector2i, existe: Callable) -> Array:
 	var res := []
 	for d in HUIT:
 		if existe.call(k + d) and not (d.x != 0 and d.y != 0 and (existe.call(k + Vector2i(d.x, 0)) or existe.call(k + Vector2i(0, d.y)))):
@@ -175,6 +182,8 @@ func facteur_duree(o: Node) -> float:
 # ------------------------------------------------------------------ poser
 func posable(k: Vector2i, partout := false, f := "") -> Dictionary:
 	var v := super.posable(k, partout, f)
+	if carte.fosses._existe(k):
+		return {"ok": false, "raison": ""}
 	if carte.eau_a(centre_de(k)) != 0:
 		v["raison"] = ""         # on s'arrête au bord : la prise d'eau fait le reste
 	return v
@@ -204,14 +213,14 @@ static func colonne(bras: Array) -> int:
 
 
 static func tuile(col: int, rangee: int) -> Texture2D:
-	return _region("dessins", col, rangee, COLONNE)
+	return region(str(reglages()["dessins"]), col, rangee, COLONNE)
 
 
-static func _region(feuille: String, col: int, rangee: int, cote: float) -> Texture2D:
+static func region(feuille: String, col: int, rangee: int, cote: float) -> Texture2D:
 	var cle := [feuille, col, rangee]
 	if not _tuiles.has(cle):
 		var t := AtlasTexture.new()
-		t.atlas = Donnees.texture(str(reglages()[feuille]))
+		t.atlas = Donnees.texture(feuille)
 		t.region = Rect2(col * cote, rangee * cote, cote, cote)
 		_tuiles[cle] = t
 	return _tuiles[cle]
@@ -222,7 +231,7 @@ static func vues(k: Vector2i, bras: Array, plein: bool, prise: Vector2i, image: 
 	var allure := absi(hash([k, "canal"])) % 2
 	var res := [[tuile(colonne(bras), 2 + allure * 3 + image if plein else allure), Vector2.ONE * -COLONNE / 2.0]]
 	if prise != Vector2i.ZERO:
-		res.append([_region("dessin_prise", HUIT.find(prise), image, PRISE), Vector2.ONE * -PRISE / 2.0])
+		res.append([region(str(reglages()["dessin_prise"]), HUIT.find(prise), image, PRISE), Vector2.ONE * -PRISE / 2.0])
 	return res
 
 

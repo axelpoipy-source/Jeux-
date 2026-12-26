@@ -119,6 +119,28 @@
       "evenement": "caserne_batie"
     },
     {
+      "id": "batir_tour_guet",
+      "nom": "Dresser une tour de guet",
+      "cout": {
+        "bois": 14,
+        "pierre": 4
+      },
+      "place_objet": "tour_guet",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "tour_guet",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "tour_guet_batie"
+    },
+    {
       "id": "batir_port",
       "nom": "Bâtir un port",
       "cout": {

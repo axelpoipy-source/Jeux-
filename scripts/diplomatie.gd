@@ -1010,6 +1010,17 @@ func palissade() -> bool:
 	return cite.perils._objet_au_camp(str(conf()["armee"]["palissade_objet"]))
 
 
+## Les tours de guet encore debout (objets à « camp.tour »).
+func tours() -> Array:
+	return partie.camp.batiments().filter(func(o): return o.def["camp"].has("tour"))
+
+
+## Ce que tours, fossés et pieux ajoutent à la force de la cité, en part.
+func defenses() -> float:
+	var c: Dictionary = Donnees.combat["tours"]
+	return minf(float(c["defense_max"]), mini(int(c["max"]), tours().size()) * float(c["defense"]) + partie.monde.fosses.murs.size() * float(c["defense_case"]))
+
+
 ## Combien se battent pour la cité, et ce qu'ils valent ensemble.
 func defenseurs(a: Dictionary) -> int:
 	return au_camp() + (miliciens() if a["milice"] else 0) + (renforts() if a["allies"] else 0)
@@ -1024,6 +1035,7 @@ func rapport_de_defense(a: Dictionary) -> float:
 		f += renforts()
 	if palissade():
 		f *= float(conf()["armee"]["palissade"])
+	f *= 1.0 + defenses()
 	if a.get("par", "") == "mer":           # nos navires de guerre les reçoivent devant le port
 		f += cite.marine.force_au_port()
 	return f / maxf(1.0, int(a["n"]) * float(voisin(a["v"]).get("arme", 1.0)))
@@ -1070,6 +1082,11 @@ func ranger_la_defense(a: Dictionary) -> void:
 	var c: Dictionary = Donnees.combat["ennemi"]
 	var maisons: int = cite.lots().filter(func(l): return l["t"] == "maisons" and cite.bati(l)).size()
 	var loin := ici + Vector2(float(a["dx"]), float(a["dy"])) * (float(a["l"]) + 40.0)
+	var pres := tours()
+	pres.sort_custom(func(p, q): return p.position.distance_squared_to(ici) < q.position.distance_squared_to(ici))
+	b["tours"] = pres.slice(0, int(Donnees.combat["tours"]["max"])).map(func(o):
+		var t: Dictionary = o.def["camp"]["tour"]
+		return {"x": o.position.x, "y": o.position.y, "portee": float(t["portee_u"]), "haut": float(t["haut_u"]), "pret": 0.0})
 	b.merge({"pluie": il_pleut(), "abris": [[cite.centre().x, cite.centre().y], [loin.x, loin.y]], "entree": 0.0, "leves": {"milice": false, "allies": false},
 		"brules_max": [int(c["champs_max"]), mini(int(c["maisons_max"]), int(maisons * float(c["maisons_part"])))]}, true)
 

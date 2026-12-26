@@ -318,6 +318,8 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 		print("pas d'attaque possible")
 		return
 	perils.commencer("attaque")
+	if "defenses" in OS.get_cmdline_user_args():
+		await _fortifier(perils.actif())
 	aller(perils.lieu())
 	hud._ouvrir("perils", null)
 	await images(24)
@@ -427,6 +429,34 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 	if not film:
 		await prendre("8_fin")
 	print("issue ", a["issue"], " ", a.get("bat", {}).get("tombes"), " ", a.get("texte", ""))
+
+
+## Une tour de chaque côté, un fossé en travers de la route avec son passage, et des pieux derrière.
+func _fortifier(a: Dictionary) -> void:
+	var En: GDScript = load("res://scripts/enceinte.gd")
+	var carte: Node = _partie.monde
+	var front := Vector2(float(a["x"]), float(a["y"]))
+	var axe := Vector2(float(a["dx"]), float(a["dy"]))
+	var cote := axe.orthogonal()
+	for e in [["fosse_defense", 115.0, 260.0, 30.0], ["pieux_croises", 78.0, 150.0, 44.0]]:
+		var vus := {}
+		var pas := 12.0 / maxf(absf(cote.x), absf(cote.y))      # une case à la fois sur le grand axe : le tracé file droit
+		for n in range(-int(e[2] / pas), int(e[2] / pas) + 1):
+			var i := n * pas
+			var k: Vector2i = En.case_de(front + axe * float(e[1]) + cote * i)
+			if absf(i) < float(e[3]) or vus.has(k) or not carte.fosses.posable(k, true, e[0])["ok"]:
+				continue
+			vus[k] = true
+			carte.placer_objet(e[0], En.centre_de(k))
+			carte.fosses.plantee(En.centre_de(k))
+	for s in [-1.0, 1.0]:
+		var p: Vector2 = (front - axe * 30.0 + cote * s * 120.0).round()
+		if carte.eau_a(p) == 0:
+			for o in carte.autour(p, 40.0):
+				if o.rayon_solide > 0.0 and not o in carte.places:
+					carte.retirer_objet(o)
+			carte.placer_objet("tour_guet", p)
+	await images(6)
 
 
 func _espions(hud: Node, d: Node, rival: String) -> void:

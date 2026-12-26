@@ -15,7 +15,6 @@ const RAYON_CORPS := 4.0
 const VUES_SIEGE := 9            # vues de la porte par côté, dans « vues_siege »
 
 var carte: Node = null
-var au_sol := false            # ce système-ci tient-il les familles couchées au sol (scripts/canaux.gd) ?
 var murs: Dictionary = {}        # case -> {"o", "famille", "porte", "liens": [case voisine], "axe": "face"/"cote", "ouverte"}
 var plans: Dictionary = {}       # case -> la même chose, pour ce qui n'est encore qu'un plan
 var fermee := false              # une enceinte défensive entoure-t-elle le feu de la tribu ?
@@ -67,6 +66,11 @@ func configurer(k: Node) -> void:
 	carte = k
 
 
+## Ce système-ci tient-il cette famille ? Couchées au sol, elles ont le leur (scripts/canaux.gd, scripts/fosses.gd).
+func tient(f: String) -> bool:
+	return not famille(f).get("au_sol", false)
+
+
 # ------------------------------------------------------------------ ce qui est bâti
 ## Un mur est posé, retiré ou avance : tout se raccorde à la prochaine image.
 func a_refaire() -> void:
@@ -96,7 +100,7 @@ func a_jour() -> void:
 		if not is_instance_valid(o) or o.is_queued_for_deletion():
 			continue
 		var c := _de(o)
-		if c.is_empty() or bool(famille(str(c["famille"])).get("au_sol", false)) != au_sol:
+		if c.is_empty() or not tient(str(c["famille"])):
 			continue
 		var k := case_de(o.position)
 		var e := {"o": o, "famille": str(c["famille"]), "porte": c["role"] == "porte", "liens": [], "axe": "face", "ouverte": false, "u": 0.0, "pv": 1.0}
@@ -733,6 +737,8 @@ func posable(k: Vector2i, partout := false, f := "") -> Dictionary:
 		var z := zone(f)
 		if z.is_empty() or p.distance_to(z[0]) > float(z[1]):
 			return {"ok": false, "raison": str(conf()["textes"]["trop_loin"])}
+	if famille(f).get("defense", false) and carte.fosses._existe(k):
+		return {"ok": false, "raison": ""}
 	var pied := Rect2(p - Vector2(8, 8), Vector2(16, 16))
 	if carte.champs.seme_dans(pied):
 		return {"ok": false, "raison": Champs.texte("batir")}
@@ -802,8 +808,8 @@ func degager(p: Vector2) -> void:
 
 
 ## Le tour : des cases qui se suivent autour de ces rectangles (bâtiments), fermé et sans détour inutile.
-func tour(rects: Array, centre: Vector2, partout := false) -> Array:
-	var t: Dictionary = conf()["tour"]
+func tour(rects: Array, centre: Vector2, partout := false, marges := {}) -> Array:
+	var t: Dictionary = conf()["tour"].merged(marges, true)
 	var pts := PackedVector2Array()
 	for i in 12:
 		pts.append(centre + Vector2.from_angle(TAU * i / 12.0) * Vector2(1.0, 0.85) * float(t["rayon_min_u"]))
@@ -811,7 +817,7 @@ func tour(rects: Array, centre: Vector2, partout := false) -> Array:
 		var g: Rect2 = r.grow_individual(float(t["cotes_u"]), float(t["derriere_u"]), float(t["cotes_u"]), float(t["devant_u"]))
 		for q in [g.position, Vector2(g.end.x, g.position.y), g.end, Vector2(g.position.x, g.end.y)]:
 			pts.append(q)
-	var z := zone()
+	var z := zone(str(marges.get("famille", "")))
 	if not partout and not z.is_empty():      # on ne clôt pas plus loin que permis
 		for i in pts.size():
 			pts[i] = z[0] + (pts[i] - z[0]).limit_length(float(z[1]) - pas())

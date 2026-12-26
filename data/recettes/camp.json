@@ -489,6 +489,42 @@
       }
     },
     {
+      "id": "creuser_fosse_defense",
+      "nom": "Creuser un fossé",
+      "cout": {
+        "bois": 1
+      },
+      "place_objet": "fosse_defense",
+      "camp": true,
+      "camp_seulement": true,
+      "requiert": {
+        "technologie": "fosse_defense",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "fosse_creuse"
+    },
+    {
+      "id": "planter_pieux_croises",
+      "nom": "Croiser des pieux pointus",
+      "cout": {
+        "bois": 2
+      },
+      "place_objet": "pieux_croises",
+      "camp": true,
+      "camp_seulement": true,
+      "requiert": {
+        "technologie": "fosse_defense",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "pieux_croises_plantes"
+    },
+    {
       "id": "batir_barriere",
       "nom": "Dresser une barrière",
       "cout": {

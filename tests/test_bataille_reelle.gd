@@ -92,6 +92,7 @@ func _jouer() -> void:
 	await _bataille(d, a, perils)
 	_abri_et_feux(cite)
 	_terrain_et_chef(cite)
+	_defenses(cite, d)
 	await _palissade(d, perils)
 	quit(0 if _ok else 1)
 
@@ -313,6 +314,74 @@ func _terrain_et_chef(cite: Node) -> void:
 	verifier(c.b["chef_tombe"][0] and float(c.camp(0)[2]["m"]) < avant and not c.user_du_pouvoir(0, "cri"), "lui tombé, les siens perdent courage")
 
 
+## Ce qu'on a creusé et dressé devant la cité (idée 5, 26/12) : le fossé ralentit l'assaillant, les pieux le blessent, les
+## tours tirent ; les nôtres n'en souffrent pas.
+func _defenses(cite: Node, d: Node) -> void:
+	var Combat_: GDScript = load("res://scripts/combat.gd")
+	var En: GDScript = load("res://scripts/enceinte.gd")
+	var carte: Node = cite.carte
+	var sol: RefCounted = load("res://scripts/sol_combat.gd").new(carte, cite.centre() + Vector2(0, 150), 420.0)
+	sol.finir()
+	var ici: Vector2 = sol.pres(cite.centre() + Vector2(0, 150), 0)
+	for ou in 200:                                  # une allée dégagée de trois cents pas
+		var q: Vector2 = cite.centre() + Vector2.from_angle(ou * 2.4) * (60.0 + ou * 1.4)
+		if sol.droit(q - Vector2(150, 0), q + Vector2(150, 0), 1, true) and sol.droit(q - Vector2(150, 0), q + Vector2(150, 0), 0, true):
+			ici = q
+			break
+	var neuf := func() -> RefCounted:
+		var b: Dictionary = Combat_.nouveau(9)
+		b.merge({"venus": true, "entree": 0.0, "commande": true, "abris": [[ici.x, ici.y + 300.0], [ici.x, ici.y - 300.0]]}, true)
+		var c: RefCounted = Combat_.new(b, sol)
+		for camp in 2:                              # personne n'est seul : la bataille n'est pas finie
+			c.ordonner([c.entrer(camp, {"ty": "lance", "f": 1.0, "b": false}, sol.pres(ici + Vector2(0, 330 if camp == 0 else -330), camp), 90.0)["i"]], "tenir", Vector2.INF, 0, false)
+		return c
+	var course := func(camp: int) -> Dictionary:    # il traverse, et l'on regarde où il en est
+		var c: RefCounted = neuf.call()
+		var h: Dictionary = c.entrer(camp, {"ty": "lance", "f": 1.0, "b": false}, ici - Vector2(140, 0), 90.0)
+		c.ordonner([h["i"]], "aller", ici + Vector2(140, 0), 0, false)
+		c.jusqu_a(6.0)
+		return h
+	var libre: Dictionary = course.call(1)
+	var case: Vector2i = En.case_de(ici - Vector2(40, 0))
+	var barrer := func(id: String) -> Array:
+		var res := []
+		for y in range(-12, 13):
+			if carte.eau_a(En.centre_de(case + Vector2i(0, y))) == 0:
+				res.append(carte.placer_objet(id, En.centre_de(case + Vector2i(0, y))))
+		carte.fosses.a_jour()
+		sol.relever(sol.taille.x * sol.taille.y)
+		return res
+	var trou: Array = barrer.call("fosse_defense")
+	verifier(carte.fosses.murs.size() == trou.size() and carte.fosses.piege(En.centre_de(case)) == "fosse", "le fossé est creusé")
+	verifier(carte.enceinte.murs.values().all(func(e): return e["famille"] != "fosse_defense") and carte.libre(En.centre_de(case), 4.0), "en temps de paix, il n'arrête personne")
+	var eux: Dictionary = course.call(1)
+	var nous: Dictionary = course.call(0)
+	verifier(float(eux["x"]) < float(libre["x"]) - 12.0, "l'assaillant y perd du temps (%d au lieu de %d)" % [int(eux["x"] - ici.x), int(libre["x"] - ici.x)])
+	verifier(absf(float(nous["x"]) - float(libre["x"])) < 4.0, "les nôtres ont leurs planches")
+	verifier(d.defenses() > 0.0, "et la cité se sait plus forte")
+	for o in trou:
+		carte.retirer_objet(o)
+	var pieux: Array = barrer.call("pieux_croises")
+	eux = course.call(1)
+	nous = course.call(0)
+	verifier(float(eux["v"]) < 0.85 and float(nous["v"]) == 1.0, "les pieux blessent l'assaillant, pas les nôtres")
+	for o in pieux:
+		carte.retirer_objet(o)
+	carte.fosses.a_jour()
+	# la tour
+	var tour: Node = carte.placer_objet("tour_guet", (cite.centre() + Vector2(90, 40)).round())
+	verifier(tour in d.tours(), "une tour se compte dans la défense")
+	var c: RefCounted = neuf.call()
+	c.b["tours"] = [{"x": ici.x, "y": ici.y, "portee": 215.0, "haut": 52.0, "pret": 0.0}]
+	var traits := []
+	c.tir_de.connect(func(_de, _sur, _porte): traits.append(1))
+	var cible: Dictionary = c.entrer(1, {"ty": "lance", "f": 1.0, "b": false}, ici + Vector2(120, 0), 90.0)
+	c.ordonner([cible["i"]], "tenir", Vector2.INF, 0, false)
+	c.jusqu_a(20.0)
+	verifier(traits.size() >= 5 and (float(cible["v"]) < 1.0 or c.homme(int(cible["i"])).is_empty()), "ses archers tirent sur qui approche (%d flèches)" % traits.size())
+	carte.retirer_objet(tour)
+
+
 func Donnees_combat() -> Dictionary:
 	return root.get_node("Donnees").combat
 
@@ -338,6 +407,9 @@ func _palissade(d: Node, perils: Node) -> void:
 			carte.placer_objet("porte_pieux" if x == 0 else "pieux", p)
 			n += 1
 	en.a_jour()
+	var autour: Array = carte.fosses.tour([], d.cite.centre(), true)
+	verifier(autour.size() > 60 and autour.all(func(k): return absi(k.x - c.x) > r.x or absi(k.y - c.y) > r.y) and not autour.any(func(k): return absi(k.x - c.x) < 2),
+		"le fossé proposé fait le tour de la palissade et laisse passer devant ses portes")
 	for x in d.voisins():
 		d.voisin(x).merge({"guerre": true, "relation": -60.0, "treve": 0.0, "perdus": 0.0, "guerriers_max": 60}, true)
 	d.etat()["soldats"] = 24.0

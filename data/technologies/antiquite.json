@@ -241,6 +241,49 @@
       "il_y_a_ans": 4300
     },
     {
+      "id": "tour_guet",
+      "nom": "Tours de guet",
+      "age": "antiquite",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "caserne_batie",
+        "attaque_subie",
+        "attaque_repoussee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Du sol, on voit l'ennemi quand il est déjà là. Quatre troncs, un plancher tout en haut : deux archers y verraient venir, et tireraient de loin.",
+      "prerequis": [
+        "armee"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 170,
+        "objectifs": [
+          {
+            "id": "tour_guet_batie",
+            "libelle": "Dresser une tour de guet",
+            "evenement": "tour_guet_batie",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_tour_guet"
+        ],
+        "modificateurs": {},
+        "note": "Ses archers tirent sur l'assaillant, et son guet trouve les espions."
+      },
+      "fiche_savoir": "fiches/tour_guet.md",
+      "il_y_a_ans": 4200
+    },
+    {
       "id": "ecriture",
       "nom": "Écriture",
       "age": "antiquite",

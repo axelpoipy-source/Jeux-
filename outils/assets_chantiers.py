@@ -485,6 +485,13 @@ PLANS["port"] = {
                                          [perche(70, 72, 104, 124)], [perche(112, 56, 146, 108)], [perche(156, 38, 190, 92)], [perche(45, 114, 217, 48)], [perche(24, 86, 200, 18)]]),
               et("bois", "toit", 9, rangs=5), et("bois", "porte", 2, rangs=1), et("bois", "grue", 2, rangs=1), et("bois", ["amphores"]), et("bois", ["ballots", "etendard"])]}
 
+# la tour de guet (outils/assets_defenses.py) : les quatre poteaux, les croix, le plancher, son garde-corps, puis le toit
+PLANS["tour_guet"] = {
+    "zones": [("pieds", TOUT), ("toit", P(0, 24, 74, 0, 122, 32, 112, 48, 44, 56, 8, 34)), ("poste", P(8, 44, 40, 50, 112, 46, 118, 92, 60, 112, 8, 92)),
+              ("echelle", P(74, 92, 90, 90, 98, 188, 82, 190))],
+    "ordre": [et("pierre", None, 4, caches=[noyau("pierre", P(8, 150, 118, 150, 118, 190, 8, 190), 4)]),
+              et("bois", "pieds", 5, rangs=5), et("bois", "echelle", 1), et("bois", "poste", 4, rangs=2), et("bois", "toit", 4, rangs=2)]}
+
 PLANS["stele_lois"] = {
     "zones": [("socle", TOUT), ("dalle", P(22, 6, 54, 6, 54, 70, 44, 75, 22, 63)), ("signes", P(26, 32, 42, 40, 42, 69, 26, 61))],
     "ordre": [et("brique", "socle", 4, rangs=2), et("pierre", "dalle", 7, rangs=7),

@@ -11,6 +11,7 @@ extends RefCounted
 
 signal coup(qui: int, sur: int, issue: String)   # "touche", "pare" ou "vide"
 signal tir(qui: int, sur: int, porte: bool)
+signal tir_de(de: Vector2, sur: int, porte: bool)     # les archers d'une tour
 signal tombe(h: Dictionary)
 signal ouvrage_touche(cle: String, p: Vector2, reste: float, lourd: bool)   # un mur, une porte, un toit prend un coup
 signal ouvrage_tombe(cle: String, p: Vector2)
@@ -54,7 +55,7 @@ static func nouveau(k: int) -> Dictionary:
 		"venus": false, "commande": false, "forme": "ligne", "pluie": false, "feux": [], "brules": [0, 0], "murs": {}, "choc": -1.0, "debut": -1.0,
 		"chez": 0, "mode": "defense", "mur": 1.0, "sape": 1.0, "camp": {}, "allume": {}, "sortie": false,
 		"toits": {}, "abattus": [], "chantier": {}, "a_relever": [], "discret": false, "repere": 0.0, "vu": false, "connu": "",
-		"tertres": [], "chefs": [{}, {}], "chef_tombe": [false, false]}
+		"tertres": [], "tours": [], "chefs": [{}, {}], "chef_tombe": [false, false]}
 
 
 func _init(etat: Dictionary, s: SolCombat) -> void:
@@ -72,7 +73,7 @@ func _inscrire(h: Dictionary) -> void:
 	_par_id[int(h["i"])] = h
 	_vif[int(h["i"])] = {"ch": PackedVector2Array(), "ci": 0, "but": Vector2.INF, "cible": 0, "pense": _rng.randf() * 0.4, "coup": -1.0, "sur": 0,
 		"pret": 0.0, "touche": -99.0, "vers": Vector2(float(h["vx"]), float(h["vy"])), "allure": 0.0, "avant": lieu(h), "couru": 0.0, "bloque": 0.0, "arc": false, "porte": false, "o": "", "cogne": "", "torche": false, "bois": 1.0, "tetu": 0.0, "trahi": -99.0,
-		"terrain": "", "haut": 0.0, "bouge": -99.0, "cache": false, "tapi": -99.0, "aura": false, "crie": -99.0}
+		"terrain": "", "haut": 0.0, "bouge": -99.0, "cache": false, "tapi": -99.0, "pique": -99.0, "aura": false, "crie": -99.0}
 
 
 ## Fait entrer un homme : g = {"ty", "f", "b" (bouclier), "h" (ce qu'il porte), "p" (combien il en représente)}.
@@ -277,6 +278,7 @@ func _pas() -> void:
 	for h in b["hommes"].duplicate():
 		if _par_id.has(int(h["i"])):
 			_agir(h, _vif[int(h["i"])], t)
+	_tirer_des_tours(t)
 	_suivre_les_feux(t)
 	_guetter()
 	if brume != null:
@@ -462,7 +464,7 @@ func _le_plus_proche(p: Vector2, c: int, r: float, vus := false) -> Dictionary:
 # ------------------------------------------------------------------ le terrain
 ## Où il est, et s'il s'y cache : dans les bois, immobile, sans avoir combattu, tant que personne n'est sur lui.
 func _se_reperer(h: Dictionary, w: Dictionary, ici: Vector2, t: float) -> void:
-	w["terrain"] = sol.lieu(ici)
+	w["terrain"] = sol.lieu(ici, int(h["c"]))
 	w["haut"] = sol.hauteur(ici)
 	var c: Dictionary = conf()["terrain"]["bois"]
 	w["cache"] = w["terrain"] == "bois" and not h["ty"] in ["belier"] and not w["torche"] and t - float(w["bouge"]) > float(c["immobile_s"]) and t - float(w["touche"]) > 4.0 and t - float(w["trahi"]) > 4.0 \
@@ -501,6 +503,43 @@ func portee_de(h: Dictionary, w: Dictionary) -> float:
 	return float(type(h["ty"])["portee"]) * lerpf(1.0, float(conf()["terrain"]["tertre"]["portee"]), float(w["haut"]))
 
 
+## Le fossé où il descend, les pieux où il s'empale : cela n'attend pas qu'il réfléchisse.
+func _au_piege(h: Dictionary, w: Dictionary, ici: Vector2) -> void:
+	var piege := sol.piege(ici, int(h["c"]))
+	if piege == "":
+		if w["terrain"] in ["fosse", "pointes"]:
+			w["terrain"] = ""
+		return
+	w["terrain"] = piege
+	var c: Dictionary = conf()["terrain"][piege]
+	if not c.has("blesse") or h["ty"] == "belier" or float(b["t"]) - float(w["pique"]) < float(c["repit_s"]):
+		return
+	w["pique"] = b["t"]
+	if float(b.get("pique", -99.0)) < 0.0:
+		b["pique"] = b["t"]
+		dit.emit("pointes", ici)
+	coup.emit(0, int(h["i"]), "touche")
+	_blesser(h, {}, float(c["blesse"]), false, false)
+
+
+## Les archers des tours de guet : chacun vise l'assaillant le plus proche à sa portée.
+func _tirer_des_tours(t: float) -> void:
+	var c: Dictionary = conf()["tours"]
+	for q in b["tours"]:
+		if t < float(q["pret"]) or b["issue"] != "":
+			continue
+		q["pret"] = t + float(c["coup_s"]) * _rng.randf_range(0.85, 1.2)
+		var p := Vector2(float(q["x"]), float(q["y"]))
+		var e := _le_plus_proche(p, 1 - chez(), float(q["portee"]), true)
+		if e.is_empty():
+			continue
+		var porte: bool = _rng.randf() < float(c_coup()["touche"]) * (float(c_coup()["pluie"]) if b["pluie"] else 1.0) * float(Bataille.formation(str(e["fo"]))["fleches"]) * (0.8 if e["b"] else 1.0)
+		var de := p - Vector2(0, float(q["haut"]))
+		tir_de.emit(de, int(e["i"]), porte)
+		if porte:
+			_volent.append([t + de.distance_to(lieu(e)) / float(c_coup()["vol_u_s"]), int(e["i"]), float(c["degat"]), false, 0])
+
+
 # ------------------------------------------------------------------ marcher
 func _marcher(h: Dictionary, w: Dictionary, ici: Vector2, but: Vector2, vite: float) -> void:
 	var c0 := int(h["c"])
@@ -521,10 +560,14 @@ func _marcher(h: Dictionary, w: Dictionary, ici: Vector2, but: Vector2, vite: fl
 	if ici.distance_to(but) > 14.0:              # se remettre à sa place ne le trahit pas
 		w["bouge"] = float(b["t"])
 		w["cache"] = false
+	if c0 != chez():
+		_au_piege(h, w, ici)
+		if not _par_id.has(int(h["i"])):
+			return
 	if w["terrain"] != "":
 		vite *= float(conf()["terrain"][w["terrain"]]["vite"])
-	if w["terrain"] == "gue":
-		w["couru"] = 0.0                          # pas d'élan dans l'eau
+	if w["terrain"] in ["gue", "fosse", "pointes"]:
+		w["couru"] = 0.0                          # pas d'élan dans l'eau ni dans un trou
 	if float(b["t"]) < float(w["crie"]):
 		vite *= float(pouvoir_de("cri")["vite"])
 	var vers := but if i >= ch.size() else ch[i]
@@ -911,8 +954,8 @@ func _force(h: Dictionary, e: Dictionary) -> float:
 	var t: Dictionary = conf()["terrain"]
 	var w: Dictionary = _vif[int(h["i"])]
 	f *= 1.0 + float(t["tertre"]["force"]) * (float(w["haut"]) - float(_vif[int(e["i"])]["haut"]))
-	if w["terrain"] == "gue":
-		f *= float(t["gue"]["force"])
+	if w["terrain"] in ["gue", "fosse", "pointes"]:
+		f *= float(t[w["terrain"]]["force"])
 	if float(b["t"]) < float(w["crie"]):
 		f *= float(pouvoir_de("cri")["force"])
 	if e["q"] == "tenir":

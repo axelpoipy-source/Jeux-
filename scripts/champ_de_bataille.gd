@@ -141,6 +141,7 @@ func preparer(a: Dictionary, tout: bool) -> void:
 	combat.detruire = diplo.guerre.theatre.detruire if a.get("loin", false) else _brule
 	combat.coup.connect(_sur_coup)
 	combat.tir.connect(_sur_tir)
+	combat.tir_de.connect(_sur_tir_de)
 	combat.tombe.connect(_sur_tombe)
 	combat.dit.connect(_sur_dit)
 	combat.pouvoir.connect(_sur_pouvoir)
@@ -314,12 +315,20 @@ func _sur_coup(qui: int, sur: int, issue: String) -> void:
 func _sur_tir(qui: int, sur: int, porte: bool) -> void:
 	if not gens.has(qui) or not is_instance_valid(gens[qui]):
 		return
-	var de: Vector2 = gens[qui].position
+	_fleche(gens[qui].position + Vector2(0, -14), qui, sur, porte)
+
+
+## Du haut d'une tour de guet.
+func _sur_tir_de(de: Vector2, sur: int, porte: bool) -> void:
+	_fleche(de, int(de.x), sur, porte)
+
+
+func _fleche(de: Vector2, qui: int, sur: int, porte: bool) -> void:
 	var la := Combat.lieu(combat.homme(sur))
 	if not porte:
 		la += Vector2(absi(hash([qui, float(combat.b["t"])])) % 44 - 22, absi(hash([sur, float(combat.b["t"])])) % 30 - 8)
 	Sons.moment("tir", de)
-	Outillage.envoyer(diplo.cite.carte.objets, "fleche", de + Vector2(0, -14), la + Vector2(0, -10 if porte else 0))
+	Outillage.envoyer(diplo.cite.carte.objets, "fleche", de, la + Vector2(0, -10 if porte else 0))
 
 
 ## Les buttes devant leurs murs, posées à plat : on marche dessus (outils/assets_gloire.py).

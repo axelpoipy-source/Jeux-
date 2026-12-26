@@ -1314,6 +1314,39 @@
       "description": "Des lances dressées, des boucliers au mur. Dans la cour, on apprend à marcher ensemble et à tenir son rang."
     },
     {
+      "id": "tour_guet",
+      "nom": "tour de guet",
+      "role": "Quand on attaque, ses archers tirent de loin. En paix, son guet cherche les espions.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/tour_guet.png",
+        "cadre": [
+          62,
+          98
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "tour": {
+          "portee_u": 215,
+          "haut_u": 52
+        },
+        "note": "Quatre troncs, un plancher, un toit de bardeaux : de là-haut, deux archers voient venir l'ennemi."
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder au loin",
+      "duree_usage": 1.5,
+      "description": "On monte par l'échelle. Là-haut, le vent, un tas de flèches, et toute la plaine à ses pieds."
+    },
+    {
       "id": "port",
       "nom": "port",
       "role": "Des barques y pêchent, de grands navires partent vers les villes d'au-delà de l'eau.",
