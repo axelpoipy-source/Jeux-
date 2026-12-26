@@ -1568,6 +1568,10 @@ func _cible_haute() -> Vector2:
 func deplacer_regard(d: Vector2, d_un_coup := false) -> void:
 	var c: Vector2 = monde.cite.centre()
 	var r: float = monde.cite.portee_du_regard() + float(Donnees.cite["vue"]["marge_u"])
+	var ailleurs: Array = hud.commandement.portee() if hud.commandement != null else []
+	if not ailleurs.is_empty():         # chez l'ennemi, avec notre armée
+		c = ailleurs[0]
+		r = ailleurs[1]
 	monde.regard = c + (monde.regard + d - c).limit_length(r)
 	if d_un_coup:                       # la terre reste sous le doigt qui la tire
 		_cam = _cible_haute()

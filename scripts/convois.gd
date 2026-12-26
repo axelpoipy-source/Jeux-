@@ -59,7 +59,7 @@ func _couler(liste: Array, delta: float) -> void:
 
 
 static func arrete(x: Dictionary) -> bool:
-	return x.get("attend", false) or float(x.get("halte", 0.0)) > 0.0
+	return x.get("attend", false) or (x.has("bat") or x.has("siege")) and not x.has("fait") or float(x.get("halte", 0.0)) > 0.0
 
 
 ## Où en est cet envoi : l'instant montré.
@@ -126,6 +126,8 @@ func attelages(chars: bool) -> Array:
 
 # ------------------------------------------------------------------ qui marche, et où
 func _placer(x: Dictionary, voulus: Dictionary) -> void:
+	if x.get("scene", {}).get("joint", false) and not x.has("fait"):
+		return                                 # ils sont sur le champ de bataille (scripts/champ_de_bataille.gd)
 	var tr := trait_de(x)
 	var tt := tete(x)
 	var vu: Vector2 = caravanes.cite.carte.regard if caravanes.cite.partie.vue_haute else caravanes.cite.partie.humain.position
@@ -235,6 +237,11 @@ func _brigands(x: Dictionary, ici: Vector2, tr: Array, tt: Array, voulus: Dictio
 		if caravanes.cite.carte.eau_a(p) == 0:
 			voulus["%s:b%d" % [str(x["k"]), i]] = {"p": p, "de": p + d.orthogonal() * cote * 60.0, "vers": -d.orthogonal() * cote,
 				"blason": -1, "outil": "epieu", "geste": "lancer", "qui": {"outil": "epieu"}}
+
+
+## Ceux qui marchent contre nous, tels qu'on les voit sur la route (scripts/champ_de_bataille.gd les cache dans le brouillard).
+func ennemis() -> Array:
+	return _gens.keys().filter(func(cle): return str(cle).begins_with("a") and is_instance_valid(_gens[cle])).map(func(cle): return _gens[cle])
 
 
 func _montrer(voulus: Dictionary) -> void:

@@ -5,25 +5,19 @@ Tous les enregistrements viennent de Freesound sous licence **Creative Commons 0
 | Son du jeu | Enregistrement | Auteur | Source |
 |---|---|---|---|
 | ui/page | page turn | MasterSuite | https://freesound.org/people/MasterSuite/sounds/667396/ |
-| gestes/pas_herbe | Hiking Boot Footsteps on Grass | Fission9 | https://freesound.org/people/Fission9/sounds/521587/ |
 | gestes/pas_terre | Footsteps - Dirt, Grass, Ground, Nature | SecureSubset | https://freesound.org/people/SecureSubset/sounds/813621/ |
-| gestes/pas_neige | snow footsteps (outside recording) | Nimlos | https://freesound.org/people/Nimlos/sounds/432285/ |
 | gestes/pas_eau | Walking in shallow water to shore.m4a | sandralaughs | https://freesound.org/people/sandralaughs/sounds/612964/ |
 | gestes/abattre | Wood Chop 8.wav | wavecal22 | https://freesound.org/people/wavecal22/sounds/537435/ |
 | gestes/arbre_tombe | timber tree falling 1 | matt_beer | https://freesound.org/people/matt_beer/sounds/515313/ |
 | gestes/piocher | Stone hit | CamoMano | https://freesound.org/people/CamoMano/sounds/431019/ |
-| gestes/cueillir | Bush Rustle.m4a | RoyalRose | https://freesound.org/people/RoyalRose/sounds/560261/ |
 | gestes/boire | Gulping Water. | Koolwhip | https://freesound.org/people/Koolwhip/sounds/328010/ |
 | gestes/ramer | Water Paddle Splashing rowing in a canoe | egeexyz | https://freesound.org/people/egeexyz/sounds/702386/ |
-| gestes/lancer | Swinging staff whoosh (strong) 04.wav | Nightflame | https://freesound.org/people/Nightflame/sounds/422513/ |
 | gestes/plouf | Splash | swordofkings128 | https://freesound.org/people/swordofkings128/sounds/398032/ |
 | cris/aurochs | COW_MOO | calebmills99 | https://freesound.org/people/calebmills99/sounds/867553/ |
 | cris/hibou | owl_hooting_000102_0145S3 002-070 000-002 068-074.wav | Gerent | https://freesound.org/people/Gerent/sounds/558396/ |
 | cris/corbeau | Hooded Crow: Cawing | Mish7913 | https://freesound.org/people/Mish7913/sounds/741366/ |
 | ambiance/feu | fire small campfire crackling short +air tone.flac | kyles | https://freesound.org/people/kyles/sounds/637523/ |
-| ambiance/riviere | Water Stream from the Creek | lsedelmeier | https://freesound.org/people/lsedelmeier/sounds/726379/ |
 | ambiance/mer | waves ocean crash on beach nearby wide big metallic sound.flac | kyles | https://freesound.org/people/kyles/sounds/450634/ |
-| ambiance/oiseaux | AMBRurl_Ambience Near Lake Forest, City Rumbling In The Background, Seagulls, Forest Birds_OlGer_(gs) | gerainsan | https://freesound.org/people/gerainsan/sounds/733773/ |
 | musique/musique_tambours | African tribal drums, beat 1 | peridactyloptrix | https://freesound.org/people/peridactyloptrix/sounds/198491/ |
 | ui/clic | Wooden Short Click! | Robo9418 | https://freesound.org/people/Robo9418/sounds/840321/ |
 | ui/ouvrir | Leather Stress 1 (Short) | Crinkem | https://freesound.org/people/Crinkem/sounds/501015/ |
@@ -33,16 +27,11 @@ Tous les enregistrements viennent de Freesound sous licence **Creative Commons 0
 | cris/cerf | Bellowing deer - Animal - Nature - Hirsch - Röhren - Tiere - Wald | IchBinChrist | https://freesound.org/people/IchBinChrist/sounds/407631/ |
 | cris/cheval | horse neigh shortened.wav | shadoWisp | https://freesound.org/people/shadoWisp/sounds/269571/ |
 | cris/sanglier | Pig.ogg | egomassive | https://freesound.org/people/egomassive/sounds/536746/ |
-| cris/oiseau | A White-eyed Vireo bird vocalizing | JPBILLINGSLEYJR | https://freesound.org/people/JPBILLINGSLEYJR/sounds/475043/ |
 | ambiance/pluie | Forest, light rain.wav | Anya_Media | https://freesound.org/people/Anya_Media/sounds/523391/ |
 | ambiance/grillons | Crickets Processed with Soft Noise Layer | GammaGool | https://freesound.org/people/GammaGool/sounds/856838/ |
-| gestes/allumer | fire-whoosh.wav | hnhnh | https://freesound.org/people/hnhnh/sounds/244926/ |
 | gestes/respirer | Man Sleeping Breathing Sound | wesleywestmusic | https://freesound.org/people/wesleywestmusic/sounds/680668/ |
 | musique/musique_flute | flute loop | wkalmar | https://freesound.org/people/wkalmar/sounds/750762/ |
 | musique/musique_chamane | detuned frame drum bass.WAV | HarpDave | https://freesound.org/people/HarpDave/sounds/518943/ |
-| gestes/pas_sable | Gravel/Sand Walking 2 | Cornwallis89 | https://freesound.org/people/Cornwallis89/sounds/244591/ |
-| gestes/miner | Stone.wav | danielpodlovics | https://freesound.org/people/danielpodlovics/sounds/530354/ |
-| gestes/batir | Hit Wood | Abacagi | https://freesound.org/people/Abacagi/sounds/494476/ |
 | cris/tonnerre | Distant Thunder 4 | Fission9 | https://freesound.org/people/Fission9/sounds/581125/ |
 | ambiance/vent | Strong Wind | decembered | https://freesound.org/people/decembered/sounds/509560/ |
 | ui/valider | Wood Block.wav | jimbo555 | https://freesound.org/people/jimbo555/sounds/630492/ |
@@ -81,7 +70,6 @@ Préparés par `outils/sons_cc0/dangers.py`, licence CC0 vérifiée sur chaque p
 | dangers/crue_monte | waterFLOSH.wav | PPWEISS | https://freesound.org/s/161717/ |
 | dangers/remous_mur | Water_Lapping_River.wav | ceich93 | https://freesound.org/s/318064/ |
 | dangers/bois_craque | Wood Crack 1 | utsuru | https://freesound.org/s/183453/ |
-| dangers/debris | Knocking wood.wav | ATG65 | https://freesound.org/s/578136/ |
 | dangers/maison_brisee | Wooden Ship Break | Kodack | https://freesound.org/s/257752/ |
 | dangers/pluie_forte | Rain heavy 2 (rural) | jmbphilmes | https://freesound.org/s/200272/ |
 | dangers/tonnerre_proche | Closeup Thunder Strike 01 | loganzsound | https://freesound.org/s/840628/ |
@@ -98,10 +86,32 @@ Préparés par `outils/sons_cc0/dangers.py`, licence CC0 vérifiée sur chaque p
 | dangers/effort | Male Fight Grunts | ale-batec | https://freesound.org/s/511023/ |
 | dangers/chute_corps | Body falling on the ground 1 | ihitokage | https://freesound.org/s/395331/ |
 | dangers/fuite | Group running on dirt.mp3 | dlanders | https://freesound.org/s/508410/ |
-| dangers/victoire | R19-23-Soldiers Cheer and Sing with Band.wav | craigsmith | https://freesound.org/s/482791/ |
 | dangers/bataille_loin | Vikings in battle (swords crossing, shields bashing, men yelling) | DeadVDI | https://freesound.org/s/376646/ |
-| dangers/arc | Bow Release (Bow and Arrow) 3 | Ali_6868 | https://freesound.org/s/384918/ |
 | dangers/fleche_plantee | ARROW_WOOD_IMPACT_SINGLE_ARCHERY_01 | JoeDinesSound | https://freesound.org/s/534956/ |
+
+## Revue du 26/12 : remplaçants
+
+Choisis par deux agents d'accord (règle d'Axel du 26/12 : naturel, réaliste, fondu dans la masse), à la place de sons sourds, muets au téléphone ou qui n'étaient pas ce qu'on voit. Jugés sur la page de l'auteur et l'analyse du signal, pas à l'oreille. Refaits par `outils/sons_cc0/revue.py`, licence CC0 vérifiée sur chaque page. Les anciens restent dans l'historique du dépôt.
+
+| Son | Enregistrement | Auteur | Page |
+|---|---|---|---|
+| ambiance/oiseaux | blackbirds at dawn.wav | squashy555 | https://freesound.org/s/341675/ |
+| ambiance/riviere | water river stream creek close soft good detail.flac | kyles | https://freesound.org/s/637960/ |
+| gestes/pas_sable | Walking on sand and gravel 2 | fthgurdy | https://freesound.org/s/528953/ |
+| gestes/pas_neige | Footsteps_Mountain_Boots_Snow_Walk_Mono.wav | Nox_Sound | https://freesound.org/s/613849/ |
+| gestes/pas_herbe | grass footsteps fast.mp3 | DSOADigital | https://freesound.org/s/362249/ |
+| gestes/pas_pont | Footsteps over Wooden Bridge.mp3 | OBXJohn | https://freesound.org/s/253091/ |
+| gestes/miner | two large cobblestone blocks | jobel0092 | https://freesound.org/s/268055/ |
+| gestes/batir | hammer pounding on wood.wav | Ryujin95 | https://freesound.org/s/394891/ |
+| gestes/creuser | dig.wav | maxthrower | https://freesound.org/s/168810/ |
+| gestes/laver | Water lapping on lake Pukaki,South Island,New Zealand.mp3 | laughatlantic | https://freesound.org/s/528067/ |
+| gestes/cueillir | VEGEMisc-Ext._Bush Rustle_JvZ_OwSFX | Joshua_van_Zyl | https://freesound.org/s/764900/ |
+| gestes/lancer | Short Whoosh, 13x | Kinoton | https://freesound.org/s/427979/ |
+| gestes/allumer | fire small campfire crackling short +air tone.flac | kyles | https://freesound.org/s/637523/ |
+| cris/oiseau | blackbirds at dawn.wav | squashy555 | https://freesound.org/s/341675/ |
+| dangers/arc | Longbow Release 1.wav | saturdaysoundguy | https://freesound.org/s/394178/ |
+| dangers/debris | Hit Wood Hollow | alegemaate | https://freesound.org/s/364704/ |
+| dangers/victoire | S06-14 Large group of men cheer clap and whistle; then boo; then cheer.wav | craigsmith | https://freesound.org/s/675058/ |
 
 ## Voix du conteur (cinématique d'ouverture)
 

@@ -1,8 +1,10 @@
 extends SceneTree
 ## Images des voisins, des casernes et de la guerre (data/diplomatie.json) : caserne et gardes, fenêtres, bataille.
-## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_diplomatie.gd -- dossier [tactile] [guerre] [armee] [film]
+## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_diplomatie.gd -- dossier [tactile] [guerre] [armee] [ordres] [film]
 ## « armee » : la fenêtre d'équipement et les gardes équipés.
 ## « film » (avec « guerre » et --fixed-fps 30) : la bataille entière, une image par vue, à monter avec ffmpeg.
+## « campagne » : le départ, le siège, la paix, et la ligne ennemie qu'on ne connaît pas.
+## « guerre espions » : le nôtre chez eux, l'inconnu en ville, le guet, le prisonnier.
 ## « guerre » : seulement l'attaque (le reste sinon) ; les deux peuvent tourner en même temps.
 
 const PAS := 1.0 / 360.0
@@ -168,6 +170,11 @@ func _jouer() -> void:
 		etat.effacer_sauvegarde()
 		quit()
 		return
+	if "campagne" in OS.get_cmdline_user_args():
+		await _campagne(hud, cite, d, rival)
+		etat.effacer_sauvegarde()
+		quit()
+		return
 	if "armee" in OS.get_cmdline_user_args():
 		await _armee(hud, cite, d)
 		etat.effacer_sauvegarde()
@@ -253,6 +260,40 @@ func _armee(hud: Node, cite: Node, d: Node) -> void:
 	await prendre("a_gardes")
 
 
+func _campagne(hud: Node, cite: Node, d: Node, rival: String) -> void:
+	_stock(40)
+	d.armee.accorder()
+	d.armee.equiper(0, "tout", "mieux")
+	var v: Dictionary = d.voisin(rival)
+	v.merge({"guerriers_max": 16, "perdus": 0.0, "troupeau": "vache", "metal": "bronze"}, true)
+	print("route ", load("res://tests/aide_caravanes.gd").ouvrir_la_route(_partie, rival))
+	hud._ouvrir("voisins", {"v": rival, "campagne": "piller", "allies": true, "allure": "nuit", "dit": "De nuit. Plus lente, mais on peut les surprendre portes ouvertes"})
+	await images(24)
+	await prendre("9_depart")
+	hud._ouvrir("voisins", {"v": rival, "page": "paix", "terme": "reparations"})
+	await images(24)
+	await prendre("9_paix")
+	d.agir(rival, "piller", 20, {"allies": true, "jours": 2})
+	var x: Dictionary = d.campagne()
+	x["surpris"] = false
+	for i in 400:
+		v["mur"] = true
+		if not x.has("siege"):
+			d._avancer_les_envois(1.0)
+	d.diriger("siege", "", "siege")
+	x["siege"].merge({"faim": 0.55, "mur": 0.7, "sortie": -1.0}, true)
+	hud._ouvrir("voisins", {"v": rival, "page": "siege"})
+	await images(24)
+	await prendre("9_siege")
+	x.erase("siege")
+	v["mur"] = false
+	v.erase("vu")
+	d._avancer_les_envois(1.0)
+	hud._ouvrir("bataille", {"cle": "campagne"})
+	await images(40)
+	await prendre("9_inconnus")
+
+
 func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	load("res://tests/aide_caravanes.gd").ouvrir_la_route(_partie, rival)      # sans pont, l'ennemi ne passe pas l'eau
 	var perils: Node = cite.perils
@@ -260,10 +301,16 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	d.etat()["demande"] = {}
 	d.voisin(rival)["treve"] = 0.0
 	d.voisin(rival)["perdus"] = 0.0
-	_stock(24)                             # chacun ce qu'il y a dans l'entrepôt : lances, épées, arcs, boucliers
+	_stock(30)                             # chacun ce qu'il y a dans l'entrepôt : lances, épées, arcs, boucliers
 	d.armee.accorder()
 	d.armee.equiper(d.armee.unites()[-1]["k"], "arme", "arc")
 	d.armee.equiper(0, "tout", "mieux")
+	if "espions" in OS.get_cmdline_user_args():
+		await _espions(hud, d, rival)
+		return
+	if "loin" in OS.get_cmdline_user_args():
+		await _au_loin(hud, perils, d, rival)
+		return
 	if not perils.possible("attaque"):
 		print("pas d'attaque possible")
 		return
@@ -274,8 +321,8 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	await prendre("6_alerte")
 	hud.fermer_panneau()
 	perils.ordonner("milice")
-	if "film" in OS.get_cmdline_user_args():
-		await _filmer(hud, perils, d)
+	if "ordres" in OS.get_cmdline_user_args() or "film" in OS.get_cmdline_user_args():
+		await _commander(hud, perils, d)
 		return
 	while not perils.actif().is_empty() and d.phase(perils.actif()) != "combat":
 		perils.compter(PAS)
@@ -294,29 +341,568 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	await prendre("7_bataille")
 
 
-func _filmer(hud: Node, perils: Node, d: Node) -> void:
-	perils.ordonner("allies")
-	var debut := float(perils.decl("attaque")["annonce_s"])
-	while float(perils.actif()["t"]) < debut - 7.0:
+## La bataille sur la carte, comme on la joue : on encadre ses hommes, on les envoie, on répond au détour et aux
+## pillards. Avec « film », chaque image est gardée.
+func _commander(hud: Node, perils: Node, d: Node) -> void:
+	var film := "film" in OS.get_cmdline_user_args()
+	var champ: Node = d.troupe.bataille
+	var a: Dictionary = perils.actif()
+	a["n"] = 30
+	d.voisin(a["v"]).merge({"arme": 1.5, "temperament": "fier"}, true)
+	var debut: float = d._entree(a) - (9.0 if film else 4.0)
+	while float(a["t"]) < debut:
 		perils.compter(PAS)
-		if float(perils.actif()["t"]) > 45.0:
-			if Engine.get_process_frames() % 30 == 0:
-				aller(d.troupe._champ)                # la carte s'y dessine : le terrain se choisit sur ce qui y pousse
+		if int(a["t"]) % 6 == 0:
 			await process_frame
-	await images(20)
-	aller(d.troupe._champ - Vector2(0, 14))
 	hud._couper_alerte()
 	hud._alertes.clear()
-	hud.visible = false
-	var a: Dictionary = perils.actif()              # un adversaire à notre taille
-	a["n"] = int(int(a["n"]) * d.rapport_de_defense(a) / 1.35)
-	await images(20)
-	print("bataille en ", d.troupe._champ, " rapport ", d.rapport_de_defense(perils.actif()))
-	var n := 0
-	while not perils.actif().is_empty() and n < 1300:
-		perils.compter(PAS / 30.0)
-		await RenderingServer.frame_post_draw
-		if n % 2 == 0:
-			root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, n / 2], 0.92)
-		n += 1
-	print("images ", n)
+	Input.warp_mouse(Vector2(root.size) / 2.0)      # au bord de l'écran, le regard glisserait
+	hud.commandement.ouvrir()
+	await _vivre(perils, 40, false)
+	hud._phrase.visible = false
+	if not film:
+		await prendre("8_avant")
+	var cam := hud.commandement as Control
+	var miens := func(ty): return champ.combat.camp(0).filter(func(h): return h["ty"] == ty)
+	var front := Vector2(float(a["x"]), float(a["y"]))
+	var axe := Vector2(float(a["dx"]), float(a["dy"]))
+	print("à brûler ", champ._a_bruler().map(func(x): return [x["k"], x["champ"], x["p"], champ.sol.bout(front + axe * 300.0, x["p"], 1)]))
+	print("front ", front, " axe ", axe, " l ", a["l"], " nous ", champ.combat.camp(0).size())
+	# les archers derrière, les épées sur l'aile, les lances au milieu en mur de boucliers
+	await _vivre(perils, 30, film)
+	await _toucher(hud, perils, miens.call("lance"), film)
+	if not film:
+		await prendre("8_choisis")
+	cam._former("mur")
+	await _envoyer(hud, perils, front + axe * 20.0, film)
+	if not miens.call("arc").is_empty():
+		cam.choisir_sorte("lance")
+		cam.choisir_sorte("arc")
+		await _envoyer(hud, perils, front - axe * 45.0, film)
+	if not miens.call("epee").is_empty():
+		champ.choisis.clear()
+		cam.choisir_sorte("epee")
+		await _envoyer(hud, perils, front + axe.orthogonal() * 130.0, film)
+	await _vivre(perils, 60, film)
+	var pris := 0
+	var garde := -1                                # l'instant où les épées partent arrêter les pillards
+	for i in 2600:
+		if perils.actif().is_empty() or champ.combat == null:
+			break
+		await _vivre(perils, 1, film)
+		if perils.actif().is_empty() or champ.combat == null:
+			break
+		var pillards: Array = champ.combat.camp(1).filter(func(h): return h["g"] == "raid")
+		var epees: Array = miens.call("epee")
+		if garde < 0 and i > 150 and not pillards.is_empty() and not epees.is_empty() and (_lieu(pillards).distance_to(_lieu(epees)) < 260.0 or i > 420):
+			garde = i
+			champ.choisis.clear()
+			cam.choisir_sorte("epee")
+			_vers = Vector2.INF
+			await _regarder(perils, _lieu(pillards).lerp(_lieu(epees), 0.4), film)
+			if not pillards.is_empty() and champ.combat.homme(int(pillards[0]["i"])) != {}:
+				await _envoyer(hud, perils, Vector2(pillards[0]["x"], pillards[0]["y"] - 12.0), film)
+		if i % 12 == 0:
+			var f: Vector2 = champ.foyer()
+			var la: Vector2 = _lieu(pillards if epees.is_empty() else pillards + epees)
+			if garde >= 0 and i - garde < 420 and not pillards.is_empty():
+				_vers = la
+			elif f != Vector2.INF:
+				_vers = f if champ.au_contact() else front + axe * 60.0
+		if garde >= 0 and pillards.is_empty() and i % 60 == 0 and not champ.au_contact() and str(a["issue"]) == "":
+			for ty in ["lance", "epee", "arc"]:
+				champ.choisis.merge(miens.call(ty).reduce(func(s, h): return s.merged({int(h["i"]): true}), {}))
+			cam._geste("charger")
+		if not film and i in [200, 330, 420, 520, 640]:
+			await prendre("8_combat_%d" % i)
+		if str(a["issue"]) != "":
+			pris += 1
+			if pris > (150 if film else 60):
+				break
+	print("images ", _vues, " garde ", garde)
+	RenderingServer.render_loop_enabled = true
+	if not film:
+		await prendre("8_fin")
+	print("issue ", a["issue"], " ", a.get("bat", {}).get("tombes"), " ", a.get("texte", ""))
+
+
+func _espions(hud: Node, d: Node, rival: String) -> void:
+	var e: RefCounted = d.guerre.espions
+	var v: Dictionary = d.voisin(rival)
+	_partie.monde.vivant.maitrises["palissade"] = 0.0
+	d._rafraichir(rival)
+	v["guerre"] = true
+	if not "film" in OS.get_cmdline_user_args():
+		hud._ouvrir("voisins", {"v": rival})
+		await images(24)
+		await prendre("10_voisin")
+		e.installer(rival)
+		d.agir(rival, "espion:grenier")
+		hud._ouvrir("voisins", {"v": rival, "page": "espion"})
+		await images(24)
+		await prendre("10_espion")
+		hud.fermer_panneau()
+	v["relation"] = -60.0
+	for autre in d.voisins():
+		if autre != rival:
+			d.voisin(autre)["relation"] = 40.0
+	d.etat()["prochain_intrus"] = 0.0
+	d.compter(PAS)
+	await images(40)
+	e.intrus()["t"] = 0.12
+	d.compter(PAS)
+	hud._couper_alerte()
+	hud._alertes.clear()
+	e.aller_voir()
+	if "film" in OS.get_cmdline_user_args():
+		var perils: Node = d.cite.perils
+		await _vivre(perils, 130, true)
+		var ou: Vector2 = _partie.monde.get_canvas_transform() * (e.figure.position + Vector2(0, -16))
+		await _mener_la_main(perils, ou, true)
+		ou = _partie.monde.get_canvas_transform() * (e.figure.position + Vector2(0, -16))
+		_pointer(ou, true)
+		_bouton(hud, ou, true, false)
+		_bouton(hud, ou, false, false)
+		await _vivre(perils, 60, true)
+		_pointer(ou, false)
+		hud._ouvrir("voisins", {"v": rival, "page": "prisonnier"})
+		await _vivre(perils, 90, true)
+		print("prisonnier ", e.prisonnier())
+		return
+	await images(60)
+	await prendre("10_inconnu")
+	d.agir("", "guet", 3)
+	hud._ouvrir("voisins", {"page": "guet"})
+	await images(24)
+	await prendre("10_guet")
+	hud.fermer_panneau()
+	d.agir(rival, "espion:arreter")
+	hud._ouvrir("voisins", {"v": rival, "page": "prisonnier"})
+	await images(24)
+	await prendre("10_prisonnier")
+	hud.fermer_panneau()
+	hud._ouvrir("voisins", null)
+	await images(24)
+	await prendre("10_liste")
+
+
+var _loin := false
+var _allure := 1                       # le temps accéléré d'un film
+
+
+## Chez l'ennemi (« guerre loin ») : on campe, on brûle un champ, on enfonce le rempart.
+func _au_loin(hud: Node, perils: Node, d: Node, rival: String) -> void:
+	var film := "film" in OS.get_cmdline_user_args()
+	var petite := "escarmouche" in OS.get_cmdline_user_args()
+	var v: Dictionary = d.voisin(rival)
+	v.merge({"temperament": "marchand", "vu": d.jour()}, true)
+	_loin = true
+	_partie.monde.vivant.maitrises["palissade"] = 0.0
+	print("départ ", d.agir(rival, "escarmouche" if petite else "piller", 8 if petite else 24, {"jours": 2, "allies": film and not petite}), " ", d.refus(rival, "piller"))
+	var x: Dictionary = d.campagne()
+	x["surpris"] = petite
+	x["piege"] = false
+	while not x.has("siege"):
+		d.compter(PAS)
+	x["siege"]["sortie"] = -1.0
+	if "brouillard" in OS.get_cmdline_user_args():      # personne n'est allé voir
+		v.erase("vu")
+		v["guerriers_max"] = 14
+		d.guerre.espions.installer(rival)               # sauf un espion, la veille
+		for note in d.guerre.espions.journal():
+			note["j"] = d.jour() - 1.2
+		v.erase("espion")
+	await images(30)
+	hud._couper_alerte()
+	hud._alertes.clear()
+	hud._phrase.visible = false
+	if not film:
+		await prendre("9_alerte")
+	Input.warp_mouse(Vector2(root.size) / 2.0)
+	hud.commandement.ouvrir()
+	var champ: Node = d.troupe.bataille
+	while champ.combat == null:
+		if film and not petite:
+			v["guerriers_max"] = 14                  # de quoi voir la place tomber en un court film
+		d.compter(PAS)
+		await process_frame
+	await _loin_s(d, 8)
+	hud._phrase.visible = false
+	var s: Dictionary = x["scene"]
+	var c: RefCounted = champ.combat
+	if film:
+		await _film_loin(hud, perils, d, x, petite)
+		return
+	print("scène ", s["x"], " ", s["y"], " village ", s["vx"], " ", s["vy"], " r ", s["r"], " eux ", s["n"], " champs ", d.guerre.theatre.a_bruler().filter(func(q): return q["champ"]).map(func(q): return q["p"]))
+	await prendre("9_arrivee")
+	var cam := hud.commandement as Control
+	var camp := Vector2(s["x"], s["y"]) + Vector2(s["dx"], s["dy"]) * 30.0
+	if not petite:
+		cam._geste_loin("camp")
+		await images(8)
+		await _envoyer(hud, perils, camp, film)
+		await _loin_s(d, 26)
+		await prendre("9_campement")
+	var champs: Array = d.guerre.theatre.a_bruler().filter(func(q): return q["champ"] and not c.sol.dedans(q["p"]))
+	champs.sort_custom(func(p, q): return p["p"].distance_to(camp) < q["p"].distance_to(camp))
+	if not champs.is_empty():
+		champ.choisis.clear()
+		for h in c.camp(0):
+			if petite or h["ty"] == "epee":
+				champ.choisis[int(h["i"])] = true
+		_partie.deplacer_regard(champs[0]["p"] - _partie.monde.regard, true)
+		await images(3)
+		await _envoyer(hud, perils, champs[0]["p"], film)
+		for i in 60:
+			if int(c.b["brules"][0]) > 0:
+				break
+			await _loin_s(d, 1)
+		await _loin_s(d, 5)
+		await images(25)
+		await prendre("9_champ")
+	if petite:
+		await _loin_s(d, 12)
+		await images(10)
+		await prendre("9_patrouille")
+		return
+	champ.choisis.clear()
+	for h in c.camp(0):
+		champ.choisis[int(h["i"])] = true
+	cam._geste("charger")
+	_partie.deplacer_regard(Vector2(s["vx"], s["vy"]).lerp(Vector2(s["x"], s["y"]), 0.45) - _partie.monde.regard, true)
+	for i in 12:
+		await _loin_s(d, 8)
+		if i in [1, 3, 5, 8]:
+			await images(6)
+			await prendre("9_assaut_%d" % i)
+		if s["issue"] != "":
+			break
+	await prendre("9_fin")
+	print("issue ", s["issue"], " ", c.b["tombes"], " ", s["texte"])
+
+
+## Le même, filmé : quelques plans, le temps accéléré pendant qu'on monte le camp.
+func _film_loin(hud: Node, perils: Node, d: Node, x: Dictionary, petite: bool) -> void:
+	var champ: Node = d.troupe.bataille
+	var c: RefCounted = champ.combat
+	var s: Dictionary = x["scene"]
+	var cam := hud.commandement as Control
+	var ici := Vector2(s["x"], s["y"])
+	var vers := Vector2(s["dx"], s["dy"])
+	champ.choisis.clear()
+	await _vivre(perils, 30, true)
+	if "brouillard" in OS.get_cmdline_user_args():
+		await _film_brouillard(hud, perils, c, champ, s)
+		return
+	if petite:
+		var champs: Array = d.guerre.theatre.a_bruler().filter(func(q): return q["champ"] and not c.sol.dedans(q["p"]))
+		champs.sort_custom(func(p, q): return p["p"].distance_to(ici) < q["p"].distance_to(ici))
+		var but: Vector2 = champs[0]["p"]
+		_vers = ici.lerp(but, 0.6)
+		await _presser(cam, perils, "discret")
+		await _vivre(perils, 60, true)
+		for i in 120:                                # on attend qu'ils regardent ailleurs
+			if c.guetteurs().all(func(g): return Vector2(g["x"], g["y"]).distance_to(but.lerp(ici, 0.3)) > c.vue_du_guetteur(g, but.lerp(ici, 0.3)) * 0.6):
+				break
+			await _vivre(perils, 4, true)
+		await _envoyer(hud, perils, c.sol.pres(but + but.direction_to(ici) * 60.0, 0), true)
+		for i in 60:                                 # à pas de loup jusqu'au champ
+			if not c.a_portee_de_torche(c.camp(0).map(func(h): return h["i"])).is_empty() or not c.a_couvert():
+				break
+			_allure = 2 if i > 4 else 1
+			await _vivre(perils, 15, true)
+		_allure = 1
+		await _vivre(perils, 20, true)
+		_vers = but
+		await _presser(cam, perils, "feu")
+		for i in 40:
+			if int(c.b["brules"][0]) > 0:
+				break
+			await _vivre(perils, 15, true)
+		for i in 40:
+			if c.b["vu"]:
+				break
+			await _vivre(perils, 8, true)
+		await _vivre(perils, 50, true)
+		cam._geste("repli")
+		await _vivre(perils, 25, true)
+		_vers = _porte(c, but)["p"] + Vector2(0, 30)                 # leur patrouille sort par la porte
+		_glisse = 0.06
+		await _vivre(perils, 130, true)
+		_vers = but.lerp(ici, 0.5)
+		await _vivre(perils, 200, true)
+		print("issue vu ", c.b["vu"], " ", c.b["tombes"], " ", c.b["brules"])
+		return
+	# --- camper, et charpenter un bélier
+	await _presser(cam, perils, "camp")
+	await _envoyer(hud, perils, ici - vers * 10.0, true)
+	_allure = 4
+	while not c.campe():
+		await _vivre(perils, 5, true)
+	_allure = 1
+	await _vivre(perils, 20, true)
+	await _presser(cam, perils, "belier")
+	await _vivre(perils, 30, true)
+	_allure = 4
+	while c.beliers() == 0:
+		await _vivre(perils, 5, true)
+	_allure = 1
+	await _vivre(perils, 40, true)
+	# --- le bélier à la porte, les hommes derrière lui
+	var porte: String = _porte(c, ici)["cle"]
+	var pied: Vector2 = c.ouvrage(porte)["p"]
+	var dehors: Vector2 = pied + Vector2(s["vx"], s["vy"]).direction_to(pied) * 85.0
+	var belier: Dictionary = c.b["hommes"].filter(func(h): return h["ty"] == "belier")[0]
+	champ.choisis.clear()
+	champ.choisis[int(belier["i"])] = true
+	_vers = Vector2(belier["x"], belier["y"]).lerp(pied, 0.6)
+	await _vivre(perils, 60, true)
+	await _envoyer(hud, perils, pied + Vector2(0, -16), true)
+	_allure = 3
+	for i in 200:
+		_vers = Vector2(belier["x"], belier["y"]).lerp(pied, 0.6)
+		await _vivre(perils, 5, true)
+		if c.pv(porte) < 0.99:
+			break
+	_allure = 1
+	_vers = pied + Vector2(20, 45)
+	champ.choisis.clear()
+	for h in c.camp(0):
+		if h["ty"] != "belier":
+			champ.choisis[int(h["i"])] = true
+	d.diriger("cite", ",".join(champ.choisis.keys().map(func(i): return str(i))), "aller:%f:%f" % [dehors.x, dehors.y])
+	await _vivre(perils, 150, true)
+	for i in 80:
+		if c.ouvrage(porte).is_empty():
+			break
+		_allure = 2 if c.pv(porte) > 0.25 else 1
+		await _vivre(perils, 15, true)
+	_allure = 1
+	await _vivre(perils, 45, true)
+	# --- par la brèche
+	cam._geste("charger")
+	for i in 140:
+		var nous: Array = c.camp(0).filter(func(h): return not h["fuit"] and h["ty"] != "belier")
+		_vers = pied + Vector2(20, 35) if i < 14 else _lieu(nous)
+		_allure = 1 if i < 34 else 3
+		await _vivre(perils, 15, true)
+		if s["issue"] != "":
+			break
+	_allure = 1
+	await _vivre(perils, 60, true)
+	print("issue ", s["issue"], " ", c.b["tombes"], " ", s["texte"])
+
+
+## Le brouillard de guerre (« guerre film loin brouillard ») : trois hommes partent voir, puis tous avancent.
+func _film_brouillard(hud: Node, perils: Node, c: RefCounted, champ: Node, s: Dictionary) -> void:
+	var ici := Vector2(s["x"], s["y"])
+	var coeur := Vector2(s["vx"], s["vy"])
+	var porte: Vector2 = _porte(c, ici)["p"]
+	var dehors: Vector2 = porte + coeur.direction_to(porte) * 70.0
+	_glisse = 0.035
+	await _presser(hud.commandement, perils, "journal")      # ce que l'espion a noté
+	await _vivre(perils, 95, true)
+	hud.fermer_panneau()
+	_vers = coeur                                   # et ce qu'il a trouvé, dans le noir
+	await _vivre(perils, 130, true)
+	_vers = ici
+	await _vivre(perils, 60, true)
+	for h in c.camp(0).filter(func(h): return h["ty"] == "epee").slice(0, 3):
+		champ.choisis[int(h["i"])] = true
+	var trois: Array = champ.choisis.keys()
+	await _envoyer(hud, perils, c.sol.pres(ici.lerp(dehors, 0.35), 0), true)
+	c.ordonner(trois, "aller", c.sol.pres(dehors, 0))
+	_allure = 2
+	for i in 50:
+		var la := _lieu(trois.map(func(k): return c.homme(int(k))).filter(func(h): return not h.is_empty()))
+		_vers = la.lerp(porte, 0.25)
+		await _vivre(perils, 10, true)
+		if la.distance_to(dehors) < 40.0:
+			break
+	_allure = 1
+	_vers = porte + Vector2(0, 25)
+	await _vivre(perils, 100, true)
+	champ.choisis.clear()
+	for h in c.camp(0):
+		champ.choisis[int(h["i"])] = true
+	c.ordonner(champ.choisis.keys(), "aller", c.sol.pres(dehors + coeur.direction_to(porte) * 20.0, 0))
+	_allure = 3
+	_vers = ici.lerp(dehors, 0.5)
+	await _vivre(perils, 90, true)
+	_vers = porte + Vector2(0, 30)
+	await _vivre(perils, 100, true)
+	_allure = 1
+	hud.commandement._geste("charger")
+	await _vivre(perils, 60, true)
+	_allure = 5
+	for i in 120:                                   # la brèche ouverte, on voit enfin dedans
+		if c.sol.perce:
+			break
+		await _vivre(perils, 10, true)
+	_allure = 1
+	_vers = porte + porte.direction_to(coeur) * 40.0
+	await _vivre(perils, 260, true)
+
+
+## Leur porte la plus proche de p.
+func _porte(c: RefCounted, p: Vector2) -> Dictionary:
+	var murs: Dictionary = _partie.monde.enceinte.murs
+	var res := {}
+	for k in murs:
+		if murs[k]["porte"]:
+			var q: Vector2 = c.ouvrage("m:" + str(k))["p"]
+			if res.is_empty() or q.distance_to(p) < res["p"].distance_to(p):
+				res = {"cle": "m:" + str(k), "p": q}
+	return res
+
+
+var _glisse := 0.02
+
+## La main appuie sur un bouton de la barre du siège.
+func _presser(cam: Control, perils: Node, id: String) -> void:
+	await _vivre(perils, 3, true)
+	var q: Control = cam._boutons_loin[id]
+	var p: Vector2 = q.get_global_transform_with_canvas() * (q.size / 2.0)
+	await _mener_la_main(perils, p, true)
+	_pointer(p, true)
+	await _vivre(perils, 5, true)
+	cam._geste_loin(id)
+	await _vivre(perils, 6, true)
+	_pointer(p, false)
+
+
+func _loin_s(d: Node, n: int) -> void:
+	for i in n:
+		for k in 5:
+			d.compter(PAS / 5.0)
+			await process_frame
+
+
+var _vers := Vector2.INF
+var _pointeur: Node2D = null
+
+
+func _lieu(gens: Array) -> Vector2:
+	return gens.reduce(func(s, h): return s + Vector2(h["x"], h["y"]), Vector2.ZERO) / maxi(1, gens.size())
+
+
+## La vue glisse jusqu'à p.
+func _regarder(perils: Node, p: Vector2, film: bool) -> void:
+	for i in 45:
+		_partie.deplacer_regard((p - _partie.monde.regard) * 0.1, true)
+		await _vivre(perils, 1, film)
+
+
+## Ce que montre la main du joueur, pour qu'on voie d'où vient l'ordre : une flèche, ou la trace d'un doigt.
+func _pointer(p: Vector2, appui: bool) -> void:
+	if _pointeur == null:
+		var c := CanvasLayer.new()
+		c.layer = 120
+		root.add_child(c)
+		_pointeur = Node2D.new()
+		c.add_child(_pointeur)
+		_pointeur.draw.connect(func():
+			if _tactile:
+				_pointeur.draw_circle(Vector2.ZERO, 17.0, Color(1, 1, 1, 0.55 if _pointeur.get_meta("appui") else 0.22))
+				_pointeur.draw_arc(Vector2.ZERO, 17.0, 0, TAU, 40, Color(1, 1, 1, 0.8), 2.0)
+			else:
+				var f := PackedVector2Array([Vector2.ZERO, Vector2(0, 17), Vector2(4, 13), Vector2(7, 19), Vector2(10, 18), Vector2(7, 12), Vector2(12, 12)])
+				_pointeur.draw_colored_polygon(f, Color.WHITE)
+				_pointeur.draw_polyline(f + PackedVector2Array([Vector2.ZERO]), Color.BLACK, 1.5)
+				if _pointeur.get_meta("appui"):
+					_pointeur.draw_arc(Vector2.ZERO, 12.0, 0, TAU, 30, Color(1, 1, 1, 0.9), 2.0))
+	_pointeur.set_meta("appui", appui)
+	_pointeur.position = p
+	_pointeur.queue_redraw()
+
+
+## La main va jusqu'à p (de l'écran), sans sauter.
+func _mener_la_main(perils: Node, p: Vector2, film: bool) -> void:
+	if not film:
+		return
+	var de: Vector2 = _main_a
+	for i in 12:
+		_pointer(de.lerp(p, smoothstep(0.0, 1.0, (i + 1) / 12.0)), false)
+		await _vivre(perils, 1, film)
+	_main_a = p
+
+
+var _main_a := Vector2(300, 200)
+
+## Le temps passe au rythme du jeu ; la vue suit la mêlée.
+func _vivre(perils: Node, n: int, film: bool) -> void:
+	for i in n:
+		if not perils.actif().is_empty():
+			perils.compter(PAS / 30.0)
+		elif _loin:
+			for k in _allure:
+				perils.cite.diplomatie.compter(PAS / 30.0)
+		if _vers != Vector2.INF:
+			_partie.deplacer_regard((_vers - _partie.monde.regard) * _glisse, true)
+		if not film:
+			await process_frame
+			continue
+		var saut := 20 if "apercu" in OS.get_cmdline_user_args() else 1       # aperçu : une image sur vingt, le reste sans dessiner
+		RenderingServer.render_loop_enabled = _vues % saut == 0
+		if _vues % saut == 0:
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_jpg("%s/f%05d.jpg" % [_dossier, _vues], 0.92)
+		else:
+			await process_frame
+		_vues += 1
+
+
+## Un toucher (ou un cadre à la souris) sur ces hommes, avec de vrais évènements.
+func _toucher(hud: Node, perils: Node, gens: Array, film: bool) -> void:
+	if gens.is_empty():
+		return
+	var cadre := Rect2(Vector2(gens[0]["x"], gens[0]["y"]), Vector2.ZERO)
+	for h in gens:
+		cadre = cadre.expand(Vector2(h["x"], h["y"]))
+	cadre = cadre.grow(16.0)
+	var t: Transform2D = _partie.monde.get_canvas_transform()
+	if _tactile:
+		hud.commandement._cadrer = true
+	var de := t * cadre.position
+	var a := t * cadre.end
+	await _mener_la_main(perils, de, film)
+	_bouton(hud, de, true)
+	for i in 16:
+		var m := InputEventMouseMotion.new()
+		m.device = InputEvent.DEVICE_ID_EMULATION if _tactile else 0
+		m.position = de.lerp(a, (i + 1) / 16.0)
+		hud._unhandled_input(m)
+		if film:
+			_pointer(m.position, true)
+			_main_a = m.position
+		await _vivre(perils, 2, film)
+		if i == 12 and not film:
+			await prendre("8_cadre")
+	_bouton(hud, a, false)
+	await _vivre(perils, 14, film)
+
+
+func _bouton(hud: Node, p: Vector2, appui: bool, droit := false) -> void:
+	var e := InputEventMouseButton.new()
+	e.device = InputEvent.DEVICE_ID_EMULATION if _tactile else 0
+	e.button_index = MOUSE_BUTTON_RIGHT if droit else MOUSE_BUTTON_LEFT
+	e.pressed = appui
+	e.position = p
+	hud._unhandled_input(e)
+
+
+func _envoyer(hud: Node, perils: Node, p: Vector2, film: bool) -> void:
+	var ecran: Vector2 = _partie.monde.get_canvas_transform() * p
+	await _mener_la_main(perils, ecran, film)
+	if film:
+		_pointer(ecran, true)
+	_bouton(hud, ecran, true, not _tactile)
+	_bouton(hud, ecran, false, not _tactile)
+	await _vivre(perils, 6, film)
+	if film:
+		_pointer(ecran, false)
+	await _vivre(perils, 26, film)
+
+
+var _vues := 0
+

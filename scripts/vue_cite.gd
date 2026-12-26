@@ -183,9 +183,9 @@ func choisir(id: String) -> void:
 func _process(delta: float) -> void:
 	if not visible or partie == null or partie.monde == null:
 		return
-	_barre.visible = hud._panneau == null and partie.placement.is_empty() and not hud.trace.actif
+	_barre.visible = hud._panneau == null and partie.placement.is_empty() and not hud.trace.actif and not hud.commandement.actif
 	# la carte du guide garde le haut de l'écran ; avec un outil en main, sa phrase se lit dessous
-	_tete.visible = hud._panneau == null and (outil != "" or not _guide_parle()) and not hud._bandeau_lu()
+	_tete.visible = hud._panneau == null and not hud.commandement.actif and (outil != "" or not _guide_parle()) and not hud._bandeau_lu()
 	_ouverte_s += delta
 	if _ouverte_s < float(Donnees.cite["vue"]["cadrage_s"]):   # ensuite la terre ne bouge plus toute seule
 		_mesurer_decalage()

@@ -36,7 +36,10 @@ func remplir(boite: Control, _arg = null) -> void:
 	if a["id"] in ["crue", "incendie", "attaque"]:
 		var pied := HBoxContainer.new()
 		pied.alignment = BoxContainer.ALIGNMENT_CENTER
+		pied.add_theme_constant_override("separation", 8)
 		boite.add_child(pied)
+		if a.has("bat") and a["issue"] == "":
+			_bouton(pied, str(Donnees.combat["textes"]["ouvrir"]), 130, func(): hud.commandement.ouvrir()).name = "Bataille"
 		var b: Button = hud._bouton(pied, str(v["y_aller"]), y_aller)
 		b.custom_minimum_size = Vector2(90, hud.pour_agrandir(24))
 		b.focus_mode = Control.FOCUS_NONE

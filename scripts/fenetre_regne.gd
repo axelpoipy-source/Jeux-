@@ -103,7 +103,7 @@ func _souverain(boite: Control) -> void:
 	var car: Dictionary = regne.trait_de(m)
 	var ans := int(regne.annees_de_regne())
 	var age := str(int(Etat.age(m)))
-	_mots(l, str(t["regne"]) % [age, ans] if ans > 0 else str(t["regne_debut"]) % age,
+	_mots(l, str(t["regne"]) % [age, ans] if ans > 1 else str(t["regne_un" if ans == 1 else "regne_debut"]) % age,
 		"%s : %s" % [regne.au_genre(car, m), str(car["aide"]).to_lower()], LARGEUR - 80.0)
 	_image(l, Donnees.texture(car["icone"]), Vector2(20, 20))
 	var suite: String = str(t["declin"]) if regne.decline() else _titre_suivant(m)
@@ -126,7 +126,7 @@ func _souverain(boite: Control) -> void:
 		_decret(grille, d, d["id"] in actifs)
 	var lignee: Array = regne.etat()["lignee"]
 	if not lignee.is_empty():
-		var avant := lignee.slice(-3).map(func(x): return "%s (%d ans)" % [x["nom"], int(x["ans"])])
+		var avant := lignee.slice(-3).map(func(x): return "%s (%d %s)" % [x["nom"], int(x["ans"]), "an" if int(x["ans"]) < 2 else "ans"])
 		var bas: Label = hud._ligne(boite, str(t["lignee"]) % ", ".join(avant), "ciel_3", LARGEUR)
 		bas.add_theme_font_size_override("font_size", 8)
 
