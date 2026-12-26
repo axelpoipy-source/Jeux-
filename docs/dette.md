@@ -192,7 +192,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Joueur automatique d'équilibrage (`tests/joueur_auto.gd`, 18/12 soir) : il ne cherche pas de chemin (détours au hasard quand il bute, comme `test_debut_rapide`) ; il lit dans les données quel geste ou quelle recette fait avancer un objectif, l'équivalent de ce que l'interface montre au joueur, mais il trouve les recettes inconnues en combinant sur la peau, guidé par les ressources de la recette visée (un joueur qui lit l'objectif devine les ingrédients, pas les quantités). Il ne se bat pas, ne gère ni vêtements ni échanges des marchands, et pose ses bâtiments à l'endroit proposé par le camp. Ses chiffres mesurent l'équilibre pour un joueur appliqué, pas pour un débutant.
 - Géologie de la carte (18/12 nuit, Axel « et pour les pierres et tout le reste ») : socle par province carrée de 48 cases (`geologie_carte`), sans lien avec les filons de minerais de `data/minage.json` (encore calculés à la manière de la vue de côté). Les frontières de province sont droites (invisibles en pratique, seules les roches changent). À terme : provinces par bruit et filons rattachés au socle.
 
-- Moyen Âge : la poudre noire (vers 1250 en Europe) n'est pas encore un savoir ; à ajouter avec un usage cohérent (mines, défense) plutôt qu'en simple étape.
 - Habillage médiéval : la frise des fenêtres reste un zigzag sobre ; une frise enluminée (rinceaux d'or et de vermillon) serait plus riche.
 - Équilibrage du 19/12 (joueur automatique) : ration de la tribu ramenée à 45 par adulte et 22 par enfant (contre 90/45), rayon de travail des villageois porté à 520 unités, souche à amadouviers à 2 amadou par geste, idée qui vient seule (bloc « decouverte ») pour l'abri de branches, le vêtement léger et le pic de pierre. Les villageois vident encore les buissons proches du camp sans en replanter : la famine peut revenir avec une grande tribu tant que la cueillette ne repousse pas plus vite ou que l'agriculture n'est pas là.
 - Fenêtre des bâtiments de production (19/12, `scripts/fenetre_poste.gd`) : le monde est en pause pendant qu'elle est ouverte, et le geste y dure la durée d'usage × 0,5 bornée à 1-3 s (`data/camp.json`, `fenetre_poste`). La faim et le temps n'avancent donc pas pendant un « Tout ». Le champ (rien à apporter) n'a toujours pas de limite de récolte en dehors de la saison.
@@ -477,8 +476,12 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Rapports de force réglés par le calcul et les tests, pas encore par une vraie partie longue.
 - Équipement des soldats (24/12) : casques et cuirasses sont dessinés par code et suivent la tête, à refaire avec PixelLab en janvier. Le bouclier porté montre le blason de la cité, pas la pièce de bois du sac. Les armes ne s'usent pas. Un homme choisi à la main redevient « un parmi son escouade » quand l'armée grandit. Le héros ne porte pas encore ces pièces.
 - Butin de guerre (24/12) : chiffres réglés par calcul (`data/diplomatie.json` « butin », « formation_jour »), pas sur une vraie longue partie ; les bêtes prises paraissent dans l'enclos, on ne les voit pas marcher avec la troupe.
-- La bataille montre dix soldats par camp au plus, et le chef ne s'y bat pas lui-même : l'issue se calcule.
-- Une campagne se voit partir et revenir ; le combat chez le voisin et ses dégâts ne se voient pas sur la carte.
+- Bataille sur la carte (25/12, `data/combat.json`) : 40 hommes montrés par camp au plus, un homme en représente plusieurs au-delà. Équilibre réglé par simulation (24 soldats et le peuple : victoire sans ordre contre 26, défaite contre 34, une sur deux contre 34 bien commandés), pas en vraie longue partie. Un invité voit les hommes glisser d'une position reçue à l'autre, et ses ordres passent par l'hôte. Ni cavalerie ni chars.
+- Campagnes (25/12) : chances, faim, sape et paix réglées par calcul, pas en vraie longue partie. On choisit l'allure, pas le tracé de la route. La cité n'est elle-même jamais assiégée, seulement attaquée.
+- Brouillard de guerre (25/12) : l'ennemi, lui, connaît toujours nos positions ; arbres et bâtiments n'arrêtent pas le regard, seul un rempart le fait (chez nous, on voit par-dessus le nôtre) ; le tri entre archers, épées et lances noté par l'espion peut différer un peu le jour de la bataille ; il ne se montre que quand on commande la bataille.
+- Terrain, chef, récompenses (26/12) : les buttes ne paraissent que pendant un siège, devant les murs ennemis, et jamais devant notre cité ; un promeneur ne les voit pas. Le chef est un personnage à part, pas un habitant ni un membre de la tribu, et il n'a pas de visage à lui. Le triomphe est une annonce, on ne voit pas de défilé. Le cri reprend le son de la charge, le reste est muet. L'armée qui rentre sans qu'on ait choisi ramène les vivres. Équilibre réglé par calcul. Dessins par code (`outils/assets_gloire.py`), à refaire avec PixelLab.
+- Guerre chez l'ennemi (25/12) : une seule bataille à la fois, une attaque de la cité met l'autre en pause ; un invité ne peut pas rejoindre l'armée sur la carte ; un village brûlé se relève à la fin de la guerre ; le bélier et la porte de siège sont dessinés par `outils/assets_siege.py`, à refaire avec PixelLab ; l'ennemi n'a pas de bélier, il abat nos pieux à la main. Si une rivière coupe la cité en deux, nos soldats peuvent rester de l'autre côté. Équilibre réglé par simulation.
+- Espions (25/12) : notre espion ne se voit pas chez l'ennemi, l'inconnu en ville ne se voit pas chez un invité ; risques et durées réglés par calcul, pas en longue partie. L'attaque ennemie ne vise jamais seulement nos champs.
 - Aucun son propre (cor, choc des lances) : chaque son attend l'accord d'Axel.
 ## Bêtes, os, silex, embarcations et moulins redessinés (24/12)
 
@@ -513,11 +516,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Palissade (24/12)
 
-- Les passants de la cité ne tiennent pas compte des murs : si une rue n'arrive pas à une porte, ils traversent les pieux.
+- Les passants de la cité font le détour par une porte (`enceinte.detour`) ; sans aucune porte, ils restent de leur côté.
 - Les marchands attendent devant la porte d'une palissade fermée (`enceinte.devant_les_portes`), et la route y mène. Une caravane déjà installée au camp quand le tour se ferme finit sa journée dedans.
 - La bête affamée ne se montre que chez l'hôte ; un invité ne la voit pas, il lit seulement ce qu'elle a pris. Les bêtes qui volent (loup, hyène) reprennent les dessins existants et n'ont pas de son à elles.
 - Rien ne se plante dans l'eau, gué compris (Axel, 24/12) : une rivière qu'on passe à pied et qui traverse le camp empêche de fermer le tour. L'eau profonde, elle, ferme l'enceinte.
-- Une palissade ne s'use pas, ne brûle pas et ne s'escalade pas ; un tour fermé renforce la défense contre une attaque (`diplomatie.palissade`), mais les assaillants ne l'abîment pas.
+- Une palissade ne s'use pas, ne brûle pas et ne s'escalade pas. Les assaillants l'abattent (25/12) ; après la bataille, nos gens la relèvent d'un coup et sans bois.
 - Chaque section est un objet de la carte : un tour compte 30 à 60 sections, plusieurs milliers ralentiraient le jeu.
 - Le tour proposé suit les bâtiments du camp ; quand la cité grandit au-delà, le joueur retrace lui-même un tour plus large.
 - Une ancienne palissade d'avant le 24/12 devient trois sections raccordées, à la même place.
@@ -565,7 +568,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - Navires, entrepôt, tableaux de la fenêtre et icônes sont dessinés par code (`outils/assets_marine.py`), à refaire avec PixelLab quand le crédit revient.
 - Aucun son (vagues, rames, canons) : à proposer à Axel.
-- Le galion et les canons de bord arrivent dès le haut fourneau, avant la poudre noire qui n'a pas encore son savoir : la poudre est supposée.
 - Prix, vitesse, pêche et force réglés par calcul, pas par une vraie partie.
 - Un voyage se joue d'une rive à l'autre par le chemin d'eau le plus sûr : ni vent, ni tempête, ni naufrage hors d'un combat.
 - Un navire qui coule se tourne d'abord vers l'un des caps dessinés (deux par façon de couler) ; les naufrages n'ont aucun son. Les nageurs s'éloignent puis disparaissent : personne ne les recueille.
@@ -605,3 +607,28 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Espace (26/12) : on ne marche ni sur la Lune ni sur Mars, tout se joue dans la fenêtre du ciel et sur le pas de tir. Décollage muet, comme les bâtiments.
 - Les durées du futur sont comptées pour le jeu : verdir Mars prend un quart d'heure, pas mille ans (les fiches le disent). « il_y_a_ans » négatif dans `data/technologies/futur.json` : dates inventées, seul leur ordre compte.
 - Le centre spatial est unique : deux fusées parties coup sur coup ne se montrent qu'une fois.
+## Moyen Âge complété (26/12)
+
+- Bâtiments dessinés par code (`outils/assets_moyen_age.py`) : le crédit PixelLab était épuisé. À comparer avec PixelLab en janvier.
+- Le bois tient lieu de charbon de bois dans la poudre, comme au four à fondre ; les fibres tiennent lieu de laine et de lin dans le drap.
+- Le soufre n'a pas de gisement sur la carte : marchands et expédition « Soufrières du volcan » seulement.
+- La bombarde ne tire pas dans les batailles : elle compte dans la défense de la cité (`cite_effets` « defense »).
+- L'hôtel-Dieu ne montre pas de malades alités ; son effet passe par `perils.json` « protege ».
+- Un seul monastère, château, hôtel de ville, université, cathédrale, halle et hôtel-Dieu par cité.
+
+## Époque industrielle, première tranche (26/12)
+
+- Le souverain garde la cotte et le manteau de son sacre : le joueur l'habille lui-même s'il veut la redingote.
+- La redingote portée garde le capuchon de l'habit chaud dont elle est tirée.
+- La fumée des usines ne salit rien : ni maladie, ni arbres noircis.
+- Le tableau de l'annonce est un décor de la cinématique, un peu plus tardif que 1769.
+- Les dessins sont calculés (`outils/assets_industrie.py`), sans PixelLab, dont le crédit est épuisé.
+- Les machines des usines ne se voient pas de l'intérieur : on n'y entre pas.
+=======
+
+## Revue des sons (26/12)
+
+- Les 17 sons remplacés ou ajoutés ont été jugés par deux agents sur la page de leur auteur et l'analyse du signal, jamais à l'oreille : l'écoute d'Axel reste le dernier mot.
+- Vent : le son en place est trop sourd, mais aucun remplaçant n'a mis les deux agents d'accord (feuilles qui ressemblent à une cascade, hurlement avec des chocs). Gardé.
+- `creuser` n'a que deux enregistrements proches, `pas_neige` deux et `debris` un seul : la hauteur tirée au sort fait la variété.
+- La toundra garde ses pas dans la neige même l'été ; le cerf brame hors de sa saison.

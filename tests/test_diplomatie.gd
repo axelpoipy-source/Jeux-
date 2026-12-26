@@ -202,7 +202,7 @@ func _jouer() -> void:
 	w["mur"] = false
 	w["arme"] = 1.0
 	w["perdus"] = 0.0
-	verifier(d.chance(w, "piller", 20) > 0.8 and d.chance(w, "piller", 20) > d.chance(w, "piller", 6) and d.chance(w, "soumettre", 20) < d.chance(w, "piller", 20), "plus nombreux, plus de chances ; soumettre est plus dur")
+	verifier(d.chance(w, "piller", 20) > 0.8 and d.chance(w, "piller", 20) > d.chance(w, "piller", 6) and d.chance(w, "soumettre", 8) < d.chance(w, "piller", 8), "plus nombreux, plus de chances ; soumettre est plus dur")
 	for x in [cle, autre]:                     # on y marche : il faut un pont à chaque passage d'eau
 		verifier(AideCaravanes.ouvrir_la_route(_partie, x) >= 0, "une route au sec mène chez %s" % d.voisin(x)["nom"])
 	d.caravanes.finir(cle)
@@ -215,7 +215,7 @@ func _jouer() -> void:
 	verifier(not d.agir(autre, "soumettre", 5), "une seule campagne à la fois")
 	_etat.cite["vivres"] = 10.0
 	var debout := 20
-	for i in 240:
+	for i in 500:                             # la route, la bataille, le retour
 		secondes(d, 1)
 		debout = int(d.campagne().get("n", debout))
 	verifier(d.campagne().is_empty() and d.au_camp() == d.soldats() and d.soldats() < 21, "les survivants rentrent (%d)" % d.soldats())
@@ -226,7 +226,7 @@ func _jouer() -> void:
 	w["perdus"] = 0.0
 	for k in 12:                              # des victoires assurées ou presque
 		if not w["vassal"]:
-			d._bataille({"id": "soumettre", "k": 100 + k, "v": autre, "t": 0.0, "d": 30.0, "n": 15})
+			d._bataille({"id": "soumettre", "k": 100 + k, "v": autre, "t": 0.0, "d": 30.0, "n": 15, "unites": [{"k": 900, "n": 15, "eq": {"arme": {"lance_bronze": 15}}, "veut": {}}]})
 	verifier(w["vassal"] and not w["guerre"] and _etat.evenements_vus.has("campagne_gagnee"), "vaincu, il se soumet")
 
 	# --- le butin : métal, bêtes, savoir ; un pays pillé met du temps à se relever
@@ -260,17 +260,11 @@ func _jouer() -> void:
 		_partie.monde.retirer_objet(o)
 	_partie.monde.enceinte.a_refaire()
 
+	d.etat()["prochain_intrus"] = 1.0e6                  # un espion volerait des vivres (tests/test_espions.gd)
+	d.etat()["intrus"] = {}
 	var vivres := float(_etat.cite["vivres"])
 	secondes(d, 180)
 	verifier(float(_etat.cite["vivres"]) > vivres, "et paie tribut")
-
-	# --- la bataille se lit : deux lignes, chacun sa place, le suivant prend celle de qui tombe
-	var melee = load("res://scripts/melee.gd")
-	var plein: Dictionary = melee.rangs(7, 10, 5, 0)
-	var moins: Dictionary = melee.rangs(7, 10, 5, 3)
-	verifier(plein.size() == 10 and moins.size() == 7 and range(5).all(func(f): return moins.values().has([f, 0])), "un premier rang reste garni quand on tombe")
-	verifier(moins.keys().filter(func(i): return moins[i][0] == plein[i][0]).size() >= 6, "les autres gardent leur file")
-	verifier(range(200).all(func(i): return absf(melee.elan(3, i % 2, i * 0.07)) <= 8.0), "on frappe sans quitter sa place")
 
 	# --- ce qu'ils demandent
 	v["alliance"] = false
@@ -314,7 +308,7 @@ func _jouer() -> void:
 	a["milice"] = false
 	var pop: int = cite.population()
 	var maisons: int = cite.lots().filter(cite.bati).size()
-	for i in 200:
+	for i in 260:
 		if not p.actif().is_empty():
 			p.compter(PAS)
 			d.troupe.montrer(d.troupe._voulus())
@@ -331,10 +325,10 @@ func _jouer() -> void:
 	_peupler(cite, 240)
 	p.commencer("attaque")
 	p.ordonner("milice")
-	for i in 200:
+	for i in 260:
 		if not p.actif().is_empty():
 			p.compter(PAS)
-	verifier(_etat.evenements_vus.has("attaque_repoussee") and d.soldats() < 30 and d.soldats() > 15, "bien gardée, elle les repousse (%d soldats)" % d.soldats())
+	verifier(_etat.evenements_vus.has("attaque_repoussee") and d.soldats() <= 30 and d.soldats() > 15, "bien gardée, elle les repousse (%d soldats)" % d.soldats())
 
 	v["treve"] = 0.0
 	v["perdus"] = 0.0

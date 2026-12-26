@@ -41,7 +41,7 @@ static func pour(id: String) -> Array:
 				var r: String = t["sortie"].keys()[0]
 				var deja := false
 				for autre in poste["transformations"]:
-					deja = deja or (autre != t and autre.get("sortie", {}).has(r))
+					deja = deja or (str(autre.get("requiert", {}).get("technologie", "")) != id and autre.get("sortie", {}).has(r))
 				var nom := Donnees.nom_ressource(r)
 				_noter(res, vus, str(conf.get("davantage", "%s")) % nom if deja else nom, {"icone": Donnees.icone_ressource(r), "ressource": r})
 		# ce que donnent les bêtes de l'enclos : le lait

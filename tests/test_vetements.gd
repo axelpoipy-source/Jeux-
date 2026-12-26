@@ -74,6 +74,8 @@ func _donnees() -> void:
 		if D.regne["titres"].any(func(t): return t.get("coiffe", "") == id):      # la couronne ne se fabrique pas
 			verifier(D.texture(str(D.coiffes["coiffes"][id])) != null, "%s se voit sur la tête du souverain" % id)
 			continue
+		if D.espionnage["chez_nous"]["coiffe"] == id:      # celui de l'espion ne se porte pas
+			continue
 		var tete: bool = str(D.ressources[id].get("se_porte", "")) == "tete" or D.armee["pieces"].get(id, {}).get("place", "") in ["tete", "corps"]
 		verifier(tete and D.texture(str(D.coiffes["coiffes"][id])) != null, "%s se voit sur la tête" % id)
 

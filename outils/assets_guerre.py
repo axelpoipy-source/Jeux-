@@ -32,7 +32,7 @@ BLASONS = [
 ]
 
 
-SUR_LIN = (2, 4, 7, 9)      # étendards de lin (data/diplomatie.json « melee » « couleurs » : ces camps se battent en blanc)
+SUR_LIN = (2, 4, 7, 9)      # étendards de lin (data/diplomatie.json « troupe » « couleurs » : ces camps se battent en blanc)
 
 
 # ------------------------------------------------------------------ la caserne

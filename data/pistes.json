@@ -66,6 +66,10 @@
     "flanc_fer": [
       "montagne"
     ],
+    "flanc_houille": [
+      "collines",
+      "montagne"
+    ],
     "flanc_or": [
       "montagne"
     ],

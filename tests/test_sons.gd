@@ -82,6 +82,34 @@ func _initialize() -> void:
 	root.add_child(_partie)
 
 
+## Rien ne ressort ni ne part d'un coup (Axel, 26/12).
+func _mixage(S: Node, h: Node2D) -> void:
+	# un geste fini éteint son bruit en douceur au lieu de le laisser traîner
+	S.geste(h, "boire")
+	var j: Node = S._gestes[h.get_instance_id()]["joueur"]
+	S._clore_geste(h.get_instance_id())
+	verifier(j.playing and j.has_meta("fondu"), "le bruit d'un geste fini s'éteint en fondu")
+	S._reprendre(j)
+	verifier(not j.has_meta("fondu"), "une voix reprise oublie son fondu")
+	# toutes les voix prises : jamais un son proche coupé net pour un son plus lointain
+	var ici: Vector2 = S._camera_centre()
+	for v in S._voix_2d:
+		v.stop()
+	for k in S._voix_2d.size():
+		S.jouer("arbre_tombe", ici + Vector2(20 + k, 0))
+	verifier(S.jouer("arbre_tombe", ici + Vector2(200, 0)) == null, "un son lointain ne coupe pas les proches")
+	verifier(S.jouer("arbre_tombe", ici + Vector2(5, 0)) != null, "un son proche prend la voix la plus lointaine")
+	for v in S._voix_2d:
+		v.stop()
+	# le crépuscule est lent, et l'hiver n'a pas de grillons
+	var d := {}
+	for a in S.donnees["ambiances"]:
+		d[a["id"]] = a
+	verifier(float(d["oiseaux"].get("fondu_s", 0)) >= 8.0 and float(d["grillons"].get("fondu_s", 0)) >= 8.0, "oiseaux et grillons se relaient lentement")
+	verifier(float(d["grillons"]["par_saison"]["hiver"]) == 0.0, "pas de grillons l'hiver")
+	h.geste(2.0, Callable(), null, "abattre")
+
+
 func _process(_delta: float) -> bool:
 	_n += 1
 	var S: Node = root.get_node("Sons")
@@ -113,6 +141,7 @@ func _process(_delta: float) -> bool:
 		verifier(S._son_du_sol(h.global_position).begins_with("pas_"), "le pas dépend du sol (%s)" % S._son_du_sol(h.global_position))
 		h.geste(2.0, Callable(), null, "abattre")
 		verifier(S._gestes.has(h.get_instance_id()), "abattre répète ses coups pendant le geste")
+		_mixage(S, h)
 	if _n == 40:
 		var n_amb := 0
 		for id in S._ambiances:

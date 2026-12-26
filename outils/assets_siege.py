@@ -1,0 +1,364 @@
+#!/usr/bin/env python3
+"""Le siège façon Age of Empires (Axel, 25/12 : « une animation pour ouvrir la porte, une animation qui casse la
+porte, que les murailles elles ont des points de vie ») :
+
+- sprites/camp/pieux_brins_abimes.png : les huit pieux de la palissade, entamés (8), puis brisés (8), puis les
+  moignons qui restent d'une brèche (8). Même case et même pied que pieux_brins.png.
+- sprites/camp/porte_pieux_siege.png : la porte de pieux, de face (9 vues) puis de côté (9) : trois pas de
+  l'ouverture, fendue, éventrée, trois images de sa chute, ce qu'il en reste à terre.
+- sprites/guerre/belier.png : le bélier couvert sur ses roues ; une ligne par vue (profil, face, dos), et par ligne
+  quatre images : au repos, tronc tiré en arrière, tronc lancé, roues tournées.
+- ui/bataille/belier.png, torche.png, discret.png et leurs versions _petit.
+
+Usage : python3 outils/assets_siege.py [planche.png]
+"""
+import json
+import math
+import os
+import random
+import sys
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import assets_palissade as A  # noqa: E402
+import relief as R  # noqa: E402
+from assets_campement import toile, uni  # noqa: E402
+from moulins_relief import bois  # noqa: E402
+from relief import V, boite, boule, cone, coupe  # noqa: E402
+
+c = A.c
+W, H = A.CASE
+
+
+# ------------------------------------------------------------------ pieux
+def entailler(im, rng, n):
+    """Des coups de hache : le bois clair mis à nu, un trait sombre dessous."""
+    for _ in range(n):
+        x, y = rng.randrange(2, 7), rng.randrange(34, 88)
+        for k in range(rng.randrange(3, 6)):
+            for e, t in ((0, "sable_2"), (1, "sable_1"), (2, "roux_1")):
+                q = (x + k, y + k // 2 + e)
+                if q[0] < im.width and q[1] < im.height and im.getpixel(q)[3]:
+                    im.putpixel(q, c(t))
+    return im
+
+
+def casser(im, bas, rng, dents=5):
+    """Ne garde que ce qui est sous une cassure en dents de scie, bois clair à la cassure."""
+    res = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    haut = [bas + rng.randrange(-dents, dents + 1) for _ in range(im.width)]
+    for x in range(im.width):
+        for y in range(max(0, haut[x]), im.height):
+            p = im.getpixel((x, y))
+            if p[3]:
+                res.putpixel((x, y), c("sable_2" if y < haut[x] + 2 else "sable_1") if y < haut[x] + 4 else p)
+    return A.cerner(res)
+
+
+def brins_abimes():
+    res = []
+    for v, b in enumerate(A.brins()):
+        rng = random.Random(710 + v)
+        res.append(entailler(b.copy(), rng, 3 + v % 3))
+    for v, b in enumerate(A.brins()):
+        rng = random.Random(730 + v)
+        im = entailler(b.copy(), rng, 4)
+        res.append(casser(im, [34, 58, 22, 70, 44, 26, 62, 38][v], rng))
+    for v, b in enumerate(A.brins()):
+        rng = random.Random(750 + v)
+        res.append(casser(b, [94, 86, 97, 90, 95, 84, 96, 91][v], rng, 3))
+    return res
+
+
+# ------------------------------------------------------------------ la porte
+def coucher(im, u, axe):
+    """Un battant qui bascule vers nous : sa hauteur se tasse autour du seuil et passe devant."""
+    k = math.cos(u * math.pi * 0.62)
+    h = im.height
+    res = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    a = max(2, int(h * abs(k)))
+    p = im.resize((im.width, a), Image.NEAREST)
+    if k >= 0:
+        res.alpha_composite(p, (0, axe - int(axe * abs(k))))
+    else:
+        p = p.transpose(Image.FLIP_TOP_BOTTOM).crop((0, a - int(axe * abs(k)) - int((h - axe) * abs(k)), im.width, a))
+        res.alpha_composite(p.crop((0, 0, im.width, min(p.height, h - axe))), (0, axe))
+    return res
+
+
+def trouer(im, rng, trous, seuil):
+    """Des planches éclatées : on voit au travers, le bord est du bois clair."""
+    for _ in range(trous):
+        cx, cy = rng.randrange(24, W - 24), seuil - rng.randrange(18, 58)
+        r = rng.randrange(4, 8)
+        for y in range(cy - r - 4, cy + r + 5):
+            for x in range(cx - r, cx + r + 1):
+                if not im.getpixel((x, y))[3]:
+                    continue
+                d = abs(x - cx) / r + abs(y - cy) / (r + 4) + rng.random() * 0.2
+                if d < 0.75:
+                    im.putpixel((x, y), (0, 0, 0, 0))
+                elif d < 1.0:
+                    im.putpixel((x, y), c("sable_2" if x < cx else "sable_1"))
+    return im
+
+
+def fendre(im, rng, n, seuil, x0, x1):
+    for _ in range(n):
+        x, y = rng.randrange(x0, x1), seuil - rng.randrange(34, 66)
+        for k in range(rng.randrange(14, 30)):
+            if rng.random() < 0.35:
+                x += rng.choice((-1, 1))
+            for e, t in ((0, "roux_1"), (1, "sable_2")):
+                if 0 <= x + e < W and im.getpixel((x + e, y + k))[3]:
+                    im.putpixel((x + e, y + k), c(t))
+    return im
+
+
+def planches(im, rng, cx, cy, n, large=34):
+    """Des planches et des éclats jetés au sol."""
+    p = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    for k in range(n):
+        x, y = cx + rng.randrange(-large, large), cy + rng.randrange(-12, 16)
+        long, pente = rng.randrange(14, 30), rng.choice((-0.45, -0.25, 0.0, 0.2, 0.4))
+        for i in range(long):
+            for e, t in enumerate(("terre_4", "terre_3", "terre_3", "terre_2", "terre_1")):
+                q = (int(x + i - long / 2), int(y + i * pente + e))
+                if 0 <= q[0] < W and 0 <= q[1] < H:
+                    p.putpixel(q, c("sable_2" if i in (0, long - 1) else t))
+    im.alpha_composite(A.cerner(p))
+
+
+def porte_de_face():
+    seuil, g, d, m = H - A.PIED, 10, 90, 50
+    vides = lambda: Image.new("RGBA", A.CASE, (0, 0, 0, 0))
+
+    def cadre(im, linteau=True):
+        rng = random.Random(77)
+        A.montant(im, g, seuil, rng)
+        A.montant(im, d, seuil, rng)
+        if linteau:
+            A.linteau(im, g - 7, d + 7, seuil - 92, seuil - 92)
+            A.ramure(im, m, seuil - 94)
+        return im
+
+    def battants(large, fuite):
+        rng, im, r = random.Random(77), vides(), vides()
+        A.vantail(im, g + 5, g + 5 + large, seuil - 1, 72, rng, fuite=fuite)
+        A.vantail(r, W - d + 5, W - d + 5 + large, seuil - 1, 72, rng, fuite=fuite)
+        im.alpha_composite(r.transpose(Image.FLIP_LEFT_RIGHT))
+        return im
+
+    res = [cadre(battants(l, f)) for l, f in ((31, 3), (25, 6), (19, 8))]
+    ferme = vides()
+    rng = random.Random(77)
+    A.vantail(ferme, g + 5, m, seuil - 1, 72, rng)
+    A.vantail(ferme, m + 1, d - 4, seuil - 1, 72, rng)
+    fendue = fendre(ferme.copy(), random.Random(5), 5, seuil, 20, 80)
+    eventree = trouer(fendre(fendue.copy(), random.Random(6), 5, seuil, 20, 80), random.Random(9), 4, seuil)
+    res.append(cadre(fendue))
+    res.append(cadre(eventree.copy()))
+    for k, u in enumerate((0.3, 0.72, 1.0)):
+        im = cadre(vides(), k == 0)
+        if k:
+            planches(im, random.Random(20), m, seuil - 40 + 26 * k, 3 + k)
+        im.alpha_composite(coucher(eventree, u, seuil))
+        res.append(im)
+    fin = cadre(vides(), False)
+    fin = casser_montant(fin, g, seuil)
+    planches(fin, random.Random(31), m, seuil + 4, 11)
+    res.append(fin)
+    return res
+
+
+def casser_montant(im, x, seuil):
+    """Le montant de gauche est rompu à mi-hauteur."""
+    rng = random.Random(3)
+    for i in range(x - 9, x + 10):
+        coupe_ = seuil - 58 + rng.randrange(-5, 6)
+        for y in range(0, coupe_):
+            if im.getpixel((i, y))[3]:
+                im.putpixel((i, y), (0, 0, 0, 0))
+        for y in range(coupe_, coupe_ + 3):
+            if im.getpixel((i, y))[3]:
+                im.putpixel((i, y), c("sable_2"))
+    return im
+
+
+def battant_de_cote(angle):
+    """Le battant vu de côté, ouvert de « angle » degrés : un pan de planches qui tourne autour du montant du fond."""
+    seuil, m = H - A.PIED, 50
+    nord = seuil - 40
+    a = math.radians(angle)
+    long, large = 66 * math.cos(a), max(6, 32 * math.sin(a))
+    im = Image.new("RGBA", A.CASE, (0, 0, 0, 0))
+    n = int(large)
+    for i in range(n):
+        u = i / max(1, n - 1)
+        bas = nord + 4 + long * u
+        ton = ("terre_4", "terre_3", "terre_2")[0 if i % 7 == 0 else 2 if i % 7 == 6 else 1]
+        for y in range(int(bas - 72), min(H, int(bas) + 1)):
+            im.putpixel((m + 3 + i, y), c(ton))
+        for h2 in (18, 52):
+            for j in range(5):
+                y = int(bas - h2 - j)
+                if 0 <= y < H:
+                    im.putpixel((m + 3 + i, y), c(["terre_1", "terre_2", "terre_2", "terre_3", "terre_4"][j]))
+    return A.cerner(im)
+
+
+def porte_de_cote(vues):
+    seuil, m = H - A.PIED, 50
+    nord = seuil - 40
+
+    def fond(battant=None):
+        im = Image.new("RGBA", A.CASE, (0, 0, 0, 0))
+        A.montant(im, m, nord, random.Random(78))
+        if battant is not None:
+            im.alpha_composite(battant)
+        return im
+
+    res = [fond(battant_de_cote(a)) for a in (22, 45, 68)]
+    for k in (4, 9):
+        im, rng = vues[2].copy(), random.Random(40 + k)
+        for _ in range(k):              # le chant de la porte, éclaté
+            y = rng.randrange(nord - 40, H - 14)
+            for j in range(rng.randrange(4, 9)):
+                for x in range(m - 3, m + 4):
+                    if im.getpixel((x, y + j))[3] and rng.random() < 0.8:
+                        im.putpixel((x, y + j), c("sable_2" if x < m else "roux_1") if k == 4 or j < 2 else (0, 0, 0, 0))
+        res.append(im)
+    for k, a in enumerate((35, 70, 88)):
+        im = fond()
+        b = battant_de_cote(a)
+        planches(im, random.Random(50), m + 14, seuil, 2 + 2 * k, 24)
+        if k < 2:
+            im.alpha_composite(b, (0, 6 * k))
+        res.append(im)
+    im = fond()
+    planches(im, random.Random(51), m + 4, seuil, 11, 30)
+    res.append(im)
+    return res
+
+
+# ------------------------------------------------------------------ le bélier
+def belier(tronc, tour):
+    """Une charpente sur quatre roues pleines, un toit de peaux tendues, un tronc ferré pendu dessous. x : l'avant."""
+    sc = R.Scene()
+    cuir = toile((116, 90, 68), None, 15, 4)
+    for x in (-34, 34):
+        for y in (-17, 17):
+            sc.plus(cone((x, y, 7), (x, y * 0.96, 34), 1.9, 1.6), bois(axe=2, large=9))
+    for y in (-17, 17):
+        sc.plus(cone((-42, y, 11), (42, y, 11), 2.2), bois(axe=0, large=9))
+        for x in (-28, 28):                                  # roues pleines, trois planches
+            sc.plus(cone((x, y * 1.16, 9.4), (x, y * 1.30, 9.4), 9.0), uni((104, 74, 50), 1))
+            sc.plus(coupe(cone((x, y * 1.2, 9.4), (x, y * 1.38, 9.4), 7.8), ((x, y * 1.36, 0), (0, math.copysign(1, y), 0))), bois((136, 98, 64), axe=0, large=5))
+            a = math.radians(tour)
+            sc.plus(cone((x - 7 * math.cos(a), y * 1.38, 9.4 - 7 * math.sin(a)), (x + 7 * math.cos(a), y * 1.38, 9.4 + 7 * math.sin(a)), 1.0), uni((92, 64, 44)))
+            sc.plus(boule((x, y * 1.42, 9.4), (2.4, 1.8, 2.4)), uni((168, 128, 78)))
+    n = math.hypot(16, 21)
+    toit = coupe(boite((0, 0, 42), (44, 24, 17)), ((0, 0, 55), (0, 16 / n, 21 / n)), ((0, 0, 55), (0, -16 / n, 21 / n)))
+    creux = coupe(boite((0, 0, 38), (46, 24, 17)), ((0, 0, 51.5), (0, 16 / n, 21 / n)), ((0, 0, 51.5), (0, -16 / n, 21 / n)))
+    sc.plus(R.moins(toit, creux), cuir)
+    sc.plus(cone((-46, 0, 55), (46, 0, 55), 1.9), bois(axe=0, large=9))
+    for x in (-43, -15, 15, 43):                              # les chevrons serrent les peaux
+        for s in (-1, 1):
+            sc.plus(cone((x, 0, 56), (x, s * 23, 38.6), 1.3), bois(axe=1, large=9))
+    sc.plus(cone((-44 + tronc, 0, 23), (46 + tronc, 0, 23), 5.2, 5.8), bois((128, 90, 58), axe=0, large=8))
+    sc.plus(cone((45 + tronc, 0, 23), (53 + tronc, 0, 23), 6.6, 6.0), uni((176, 128, 70), 2))
+    sc.plus(cone((53 + tronc, 0, 23), (60 + tronc, 0, 23), 5.6, 2.2), uni((206, 160, 92), 2))
+    for x in (-24, 24):
+        sc.plus(cone((x + tronc * 0.85, 0, 28), (x, 0, 52), 0.8), uni((196, 172, 128)))
+    return sc
+
+
+IMAGES = ((0, 0), (-14, 0), (13, 0), (0, 45))
+
+
+def feuille_belier():
+    cadre, pied = (152, 100), (76, 80)
+    f = Image.new("RGBA", (cadre[0] * 4, cadre[1] * 3), (0, 0, 0, 0))
+    for l, yaw in enumerate((0, 90, -90)):
+        for k, (t, r) in enumerate(IMAGES):
+            im = R.rendre(belier(t, r), cadre, ((0, 0, 0), pied), yaw=yaw, pitch=32)
+            f.paste(im, (k * cadre[0], l * cadre[1]))
+    return f
+
+
+# ------------------------------------------------------------------ les icônes
+def rendu_icone(sc, cote, centre, yaw=0.0, pitch=20.0, echelle=1.0):
+    return R.rendre(sc, (cote, cote), (centre, (cote / 2, cote * 0.62)), yaw=yaw, pitch=pitch, echelle=echelle)
+
+
+def flamme(im, x, y, h):
+    """Une flamme en goutte, dessinée au pixel : le seul orange de l'icône."""
+    for j in range(h):
+        u = j / (h - 1)                      # 0 au pied
+        demi = h * 0.30 * math.sin(min(1.0, u * 1.9 + 0.35) * math.pi / 2) * (1 - u) ** 0.62 + 0.4
+        cx = x + math.sin(u * 4.2) * h * 0.05
+        for i in range(-int(demi) - 1, int(demi) + 2):
+            e = abs(i) / demi
+            if e <= 1.0:
+                t = "feu_2" if e < 0.42 and u < 0.6 else "feu_1" if e < 0.78 and u < 0.85 else "feu_3"
+                q = (int(round(cx + i)), int(round(y - j)))
+                if 0 <= q[0] < im.width and 0 <= q[1] < im.height:
+                    im.putpixel(q, c(t))
+
+
+def icone_torche(cote):
+    e = cote / 48
+    sc = R.Scene()
+    sc.plus(cone((-9, 0, -14), (4, 0, 8), 2.0, 2.6), bois(axe=2, large=9))
+    sc.plus(cone((3, 0, 6), (7, 0, 13), 4.2, 4.8), toile((176, 150, 108), None, 3, 2, 2))
+    im = rendu_icone(sc, cote, (0, 0, 0), echelle=e)
+    flamme(im, 31 * e, 21 * e, int(20 * e))
+    return im
+
+
+def icone_discret(cote):
+    """Des traces de pas étouffées dans l'herbe : on avance à pas de loup."""
+    e = cote / 48
+    sc = R.Scene()
+    for i, (x, y) in enumerate(((-8, -10), (7, 0), (-6, 11))):
+        g = "p%d" % i
+        sc.plus(boule((x, y, 0), (4.2, 5.6, 2.2)), uni((150, 112, 78), i), 2.0, g)
+        sc.plus(boule((x, y - 8, 0), (3.2, 3.4, 2.0)), uni((150, 112, 78), i), 2.0, g)
+        for k in range(4):
+            sc.plus(boule((x - 4 + k * 2.6, y + 6.6 - abs(k - 1.2) * 0.8, 0), (1.3, 1.6, 1.6)), uni((168, 128, 90), i))
+    return R.rendre(sc, (cote, cote), ((0, 0, 0), (cote / 2, cote / 2)), pitch=72, echelle=e * 1.15)
+
+
+def icone_belier(cote):
+    return R.rendre(belier(6, 0), (cote, cote), ((4, 0, 26), (cote / 2, cote / 2)), yaw=28, pitch=22, echelle=0.41 * cote / 48)
+
+
+def main():
+    rels = []
+
+    def garder(im, rel):
+        im.info["fine"] = True
+        A.sauver(im, rel)
+        rels.append(rel)
+
+    b = brins_abimes()
+    A.feuille(b, "sprites/camp/pieux_brins_abimes.png")
+    p = porte_de_face() + porte_de_cote(A.vues())
+    A.feuille(p, "sprites/camp/porte_pieux_siege.png")
+    garder(feuille_belier(), "sprites/guerre/belier.png")
+    for nom, f in (("belier", icone_belier), ("torche", icone_torche), ("discret", icone_discret)):
+        garder(f(48), "ui/bataille/%s.png" % nom)
+        garder(f(32), "ui/bataille/%s_petit.png" % nom)
+    chemin = os.path.join(A.__file__ and os.path.dirname(os.path.abspath(A.__file__)), "..", "data", "palettes", "antiquite.json")
+    d = json.load(open(chemin, encoding="utf-8"))
+    d["assets"] = sorted(set(d["assets"]) | set(rels))
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    R.pp.declarer(rels)
+    print(len(rels) + 2, "feuilles")
+
+
+if __name__ == "__main__":
+    main()

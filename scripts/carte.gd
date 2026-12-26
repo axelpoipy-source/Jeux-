@@ -353,13 +353,16 @@ func suivre(p: Vector2, immediat := false) -> void:
 	var c := morceau_de(p)
 	_maj_masque_chaud(c)
 	# tout est là et personne n'a changé de morceau : rien à refaire à chaque image
-	var lieux := [c, bientot, morceaux.size()] + autres_joueurs().map(func(h): return morceau_de(h.position))
+	var ailleurs: Array = autres_joueurs().map(func(h): return morceau_de(h.position))
+	if not is_nan(theatre.x):               # notre armée, chez l'ennemi : sa carte reste là quand on regarde ailleurs
+		ailleurs.append(morceau_de(theatre))
+	var lieux := [c, bientot, morceaux.size()] + ailleurs
 	if not immediat and str(lieux) == _lieux_suivis:
 		return
 	_lieux_suivis = ""
 	var r := int(Donnees.carte.get("rayon_morceaux", 2))
 	var voulus := {}
-	for centre in [c] + autres_joueurs().map(func(h): return morceau_de(h.position)):
+	for centre in [c] + ailleurs:
 		for dy in range(-r, r + 1):
 			for dx in range(-r, r + 1):
 				voulus[centre + Vector2i(dx, dy)] = true
@@ -398,6 +401,7 @@ func suivre(p: Vector2, immediat := false) -> void:
 			_calcul = Souffle.Travail.new(gen.morceau_etale.bind(_calcul_de.x, _calcul_de.y))
 
 
+var theatre := Vector2(NAN, NAN)       # le village que notre armée attaque (scripts/theatre.gd)
 var _lieux_suivis := ""                 # où tout était déjà chargé, au dernier passage
 var _calcul: Souffle.Travail = null     # le morceau qui se calcule par petites parts (jusqu'à 40 ms d'une traite)
 var _calcul_de := Vector2i.ZERO

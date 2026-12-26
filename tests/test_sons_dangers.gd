@@ -145,11 +145,11 @@ func _guerre(cite: Node, tech: Node) -> void:
 	_perils.ordonner("milice")
 	await jouer(1.5)
 	verifier(quand("attaque_annoncee") == "arrive", "le cor sonne à l'annonce (%s)" % quand("attaque_annoncee"))
-	var annonce := float(_perils.decl("attaque")["annonce_s"])
-	while float(_perils.actif()["t"]) < annonce - 14.0:
+	var entree: float = d._entree(_perils.actif())
+	while float(_perils.actif()["t"]) < entree - 5.0:
 		_perils.compter(PAS)
 		await process_frame
-	await jouer(12.0)
+	await jouer(5.0)
 	verifier(not _vus.has("charge") and not _vus.has("coup_pare"), "pas de coup ni de cri avant le combat")
 	verifier(float(_boucles.get("marche_troupe", 0.0)) > 0.0, "la troupe s'entend marcher (%.2f)" % float(_boucles.get("marche_troupe", 0.0)))
 	for i in 200:                              # jusqu'au bout, à allure réelle : les coups suivent l'horloge des duels

@@ -8,7 +8,7 @@ extends Node
 
 const RACINE_AUDIO := "res://assets/audio/"
 const NB_VOIX := 10
-const NB_VOIX_2D := 16
+const NB_VOIX_2D := 24
 
 var partie: Node = null              # la partie en cours (partie_carte.gd s'y inscrit)
 var donnees: Dictionary = {}
@@ -22,11 +22,12 @@ var _prochaine_musique := 0.0
 var _prochain_cri := 0.0
 var _prochain_tonnerre := 0.0
 var _moments: Dictionary = {}         # moment -> temps_jeu où il a sonné la dernière fois
-var _gestes: Dictionary = {}          # id d'instance -> {"noeud", "son", "intervalle", "attente"}
+var _gestes: Dictionary = {}          # id d'instance -> {"noeud", "son", "intervalle", "attente", "joueur", "flux"}
 var _pas: Dictionary = {}             # id d'instance -> distance parcourue depuis le dernier pas
 var _images: Dictionary = {}          # id d'instance -> [animation, dernière image vue] (pas calés)
 var _sondage := 0.0                   # prochaine mesure de l'eau et des feux autour du joueur
 var _mesures: Dictionary = {}         # id d'ambiance -> niveau voulu (0..1)
+var _exclus: Dictionary = {}          # ambiances qui n'ont pas cours ici (grotte, maison)
 var _baisse := 0.0                    # temps restant où la musique se fait discrète (gros bruit)
 var _baisse_db := 0.0                 # baisse actuelle de la musique, lissée
 var _web := OS.has_feature("web")
@@ -176,11 +177,14 @@ func jouer(id: String, pos = null, volume_db := 0.0) -> Node:
 		var portee := float(s.get("portee_px", donnees.get("portee_px", 360)))
 		if _camera_centre().distance_to(pos) > portee:
 			return null
-		j = _libre(_voix_2d)
+		j = _libre_2d(pos)
+		if j == null:
+			return null
 		j.max_distance = portee
 		j.global_position = pos
 	else:
 		j = _libre(_voix)
+	_reprendre(j)
 	j.stream = flux
 	j.bus = str(s.get("bus", "Bruits"))
 	j.volume_db = float(s.get("volume_db", 0.0)) + volume_db
@@ -226,6 +230,40 @@ func _libre(liste: Array) -> Node:
 	return j
 
 
+## Une voix pour un son du monde. Quand toutes chantent, couper net un son proche s'entendrait : on reprend la plus
+## lointaine, et le nouveau son se tait s'il est plus loin qu'elle.
+func _libre_2d(pos: Vector2) -> Node:
+	var ici := _camera_centre()
+	var loin: Node = null
+	for j in _voix_2d:
+		if not j.playing:
+			return j
+		if loin == null or ici.distance_squared_to(j.global_position) > ici.distance_squared_to(loin.global_position):
+			loin = j
+	return loin if ici.distance_squared_to(pos) < ici.distance_squared_to(loin.global_position) else null
+
+
+## Le lecteur j va servir à un autre son : son fondu de sortie, s'il en avait un, s'arrête là.
+func _reprendre(j: Node) -> void:
+	if j.has_meta("fondu"):
+		j.get_meta("fondu").kill()
+		j.remove_meta("fondu")
+
+
+## Éteint en douceur ce que joue encore j (s'il joue toujours flux) : un geste fini ne laisse pas son bruit traîner et ne
+## le coupe pas net. Un son bref (un coup) finit seul.
+func _eteindre(j: Node, flux: AudioStream) -> void:
+	if j == null or not j.playing or j.stream != flux or j.has_meta("fondu") \
+			or flux.get_length() < float(donnees.get("mixage", {}).get("geste_bref_s", 0.7)):
+		return
+	var tw := create_tween()
+	j.set_meta("fondu", tw)
+	tw.tween_property(j, "volume_db", j.volume_db - 40.0, float(donnees.get("mixage", {}).get("fondu_geste_s", 0.4)))
+	tw.tween_callback(func():
+		j.stop()
+		j.remove_meta("fondu"))
+
+
 func interface(geste: String) -> void:
 	var id: String = donnees.get("interface", {}).get(geste, "")
 	if id != "":
@@ -258,19 +296,29 @@ func _sur_evenement(id: String) -> void:
 ## outil : celui qu'il tient ; l'arc a son propre son (« par_outil »).
 func geste(n: Node2D, anim: String, premier := -1.0, intervalle := 0.0, outil := "") -> void:
 	var g: Dictionary = donnees.get("gestes", {}).get(anim, {})
+	_clore_geste(n.get_instance_id())
 	if g.is_empty():
-		_gestes.erase(n.get_instance_id())
 		return
 	var son := str(g.get("par_outil", {}).get(outil, g["son"]))
 	if premier >= 0.0:
 		_gestes[n.get_instance_id()] = {"noeud": n, "son": son, "intervalle": intervalle, "attente": premier}
 		return
-	jouer(son, n.global_position)
 	var iv := float(g.get("intervalle_s", 0.0))
-	if iv > 0.0:
-		_gestes[n.get_instance_id()] = {"noeud": n, "son": son, "intervalle": iv, "attente": iv}
-	else:
-		_gestes.erase(n.get_instance_id())
+	var suivi := {"noeud": n, "son": son, "intervalle": iv, "attente": iv if iv > 0.0 else INF}
+	_sonner_geste(suivi)
+	_gestes[n.get_instance_id()] = suivi
+
+
+## Un coup du geste g ; on garde le lecteur, pour l'éteindre en douceur si le geste s'arrête avant le son.
+func _sonner_geste(g: Dictionary) -> void:
+	g["joueur"] = jouer(g["son"], g["noeud"].global_position)
+	g["flux"] = g["joueur"].stream if g["joueur"] != null else null
+
+
+func _clore_geste(k: int) -> void:
+	if _gestes.has(k):
+		_eteindre(_gestes[k].get("joueur"), _gestes[k].get("flux"))
+		_gestes.erase(k)
 
 
 ## Un personnage a avancé de distance px : un pas (ou un coup de pagaie) de temps en temps,
@@ -318,9 +366,16 @@ func _son_du_sol(pos: Vector2) -> String:
 	var carte := _carte()
 	if carte == null:
 		return str(p.get("defaut", ""))
+	if carte.has_method("sur_pont") and carte.sur_pont(pos):
+		return str(p.get("pont", p.get("defaut", "")))
 	if carte.has_method("eau_a") and carte.eau_a(pos) != 0:
 		return str(p.get("eau", p.get("defaut", "")))
+	if carte.has_method("neige_d_hiver") and carte.au_grand_air(pos) and carte.neige_d_hiver(pos):
+		return str(p.get("neige", p.get("defaut", "")))
 	var b: String = carte.biome_a(pos) if carte.has_method("biome_a") else ""
+	var climat: String = carte.biome_climat_a(pos) if carte.has_method("biome_climat_a") else b
+	if p.get("biomes", {}).has(climat):      # les neiges éternelles d'un sommet
+		b = climat
 	return str(p.get("biomes", {}).get(b, p.get("defaut", "")))
 
 
@@ -329,12 +384,12 @@ func _suivre_gestes(delta: float) -> void:
 		var g: Dictionary = _gestes[k]
 		var n = g["noeud"]
 		if not is_instance_valid(n) or not n.occupe():
-			_gestes.erase(k)
+			_clore_geste(k)
 			continue
 		g["attente"] -= delta
 		if g["attente"] <= 0.0:
 			g["attente"] += g["intervalle"]
-			jouer(g["son"], n.global_position)
+			_sonner_geste(g)
 
 
 # ------------------------------------------------------------------ ambiance
@@ -349,11 +404,13 @@ func _process(delta: float) -> void:
 	if _sondage <= 0.0:
 		_sondage = 0.4
 		_mesurer(en_jeu)
-	var vitesse := delta / maxf(0.1, float(donnees.get("fondu_s", 1.5)))
+	var fondu := float(donnees.get("fondu_s", 1.5))
 	for id in _ambiances:
 		var a: Dictionary = _ambiances[id]
 		var voulu: float = _mesures.get(id, 0.0)
-		a["niveau"] = move_toward(a["niveau"], voulu, vitesse)
+		# le jour, la nuit, la pluie changent lentement (« fondu_s » de l'ambiance) ; entrer quelque part, plus vite
+		var s := float(a["def"].get("fondu_s", fondu)) if en_jeu and not _exclus.has(id) else fondu
+		a["niveau"] = move_toward(a["niveau"], voulu, delta / maxf(0.1, s))
 		var j: AudioStreamPlayer = a["joueur"]
 		if a["niveau"] > 0.005:
 			j.volume_db = float(a["def"].get("volume_db", 0.0)) + linear_to_db(a["niveau"])
@@ -377,6 +434,7 @@ func _process(delta: float) -> void:
 ## Niveau voulu de chaque boucle d'ambiance, selon le lieu, l'heure et le temps qu'il fait.
 func _mesurer(en_jeu: bool) -> void:
 	_mesures.clear()
+	_exclus.clear()
 	if not en_jeu:
 		return
 	var h := _heros()
@@ -387,8 +445,11 @@ func _mesurer(en_jeu: bool) -> void:
 	var m: Dictionary = Etat.meteo(climat) if Etat.has_method("meteo") else {}
 	var meteo_id: String = m.get("id", "")
 	var force := float(m.get("force", 0.0))
+	var saison := str(Etat.saison().get("id", ""))
 	for a in donnees.get("ambiances", []):
 		var v := 0.0
+		if biome in a.get("sauf_biomes", []):
+			_exclus[a["id"]] = true
 		if biome in a.get("sauf_biomes", []) or meteo_id in a.get("sauf_meteo", []) \
 				or (a.has("meteo") and not meteo_id in a["meteo"]):
 			_mesures[a["id"]] = 0.0
@@ -413,7 +474,7 @@ func _mesurer(en_jeu: bool) -> void:
 				v = 0.0 if Etat.est_nuit() else 1.0
 			"nuit":
 				v = 1.0 if Etat.est_nuit() else 0.0
-		_mesures[a["id"]] = clampf(v, 0.0, 1.0)
+		_mesures[a["id"]] = clampf(v, 0.0, 1.0) * float(a.get("par_saison", {}).get(saison, 1.0))
 
 
 ## Ce qui se passe dans la cité, vu d'où l'on regarde : la crue, l'eau contre les murs, la mêlée, une troupe en marche.

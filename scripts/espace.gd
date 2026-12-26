@@ -224,6 +224,8 @@ func _fusee() -> Dictionary:
 func _passer(phase: String) -> void:
 	_phase = phase
 	_depuis = 0.0
+	if is_instance_valid(_pas):
+		Sons.moment("fusee_" + phase, _pas.global_position)
 
 
 func _process(delta: float) -> void:

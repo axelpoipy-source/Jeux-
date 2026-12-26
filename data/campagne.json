@@ -1,0 +1,75 @@
+{
+  "note": "Mener une campagne (Axel, 25/12 : « Les guerres doivent avoir un système bien plus complexe et stratégique ») : savoir à qui l'on a affaire, choisir sa marche et ses vivres, prendre une ville d'assaut ou par la faim, puis négocier la paix. Logique : scripts/campagne.gd ; fenêtres : scripts/fenetre_campagne.gd. Tout hasard vient de la graine.",
+  "eclaireurs": {
+    "note": "Ce qu'ils voient reste sûr duree_jours. Sans eux, on ne connaît les guerriers d'en face qu'à peu près (flou : de tant à tant), leur ligne reste cachée jusqu'au choc, et l'armée peut tomber dans une embuscade (piege : chance, moral perdu). pris : chance qu'ils soient découverts, selon le caractère ; l'entente en souffre.",
+    "duree_jours": 2.5, "flou": [0.55, 0.85, 1.2, 1.7], "refait_jours": 3.0,
+    "piege": 0.3, "piege_moral": 12, "relation": -6,
+    "pris": {"marchand": 0.05, "prudent": 0.15, "fier": 0.15, "guerrier": 0.25}
+  },
+  "marches": [
+    {"id": "jour", "nom": "En plein jour", "icone": "ui/campagne/jour.png", "aide": "L'allure ordinaire : ils nous voient venir", "duree": 1.0, "moral": 0, "surprise": 0.0},
+    {"id": "nuit", "nom": "De nuit", "icone": "ui/campagne/nuit.png", "aide": "Plus lente, mais on peut les surprendre portes ouvertes", "duree": 1.6, "moral": -4, "surprise": 0.65},
+    {"id": "forcee", "nom": "Marche forcée", "icone": "ui/campagne/forcee.png", "aide": "Vite arrivés, mais fatigués", "duree": 0.65, "moral": -14, "surprise": 0.15}
+  ],
+  "surprise": {"note": "Surpris, ils n'ont pas fermé leurs portes (ni rempart ni siège) et se battent moins bien. garde : ce qui reste de nos chances, selon leur caractère ; vus : sans éclaireurs, on s'égare plus souvent.", "moral": 16, "garde": {"marchand": 1.0, "prudent": 0.7, "fier": 0.9, "guerrier": 0.6}, "sans_eclaireurs": 0.6},
+  "vivres": {"note": "Jours de vivres emportés, une ration par homme et par jour ; lenteur : ce que chaque jour de plus ajoute au voyage. Le sac vide, l'armée a faim (faim_jour : moral perdu par jour).", "jours": [1, 2, 4], "defaut": 1, "lenteur": 0.08, "faim_jour": 40},
+  "allies": {"relation": -6},
+  "siege": {
+    "note": "Devant un rempart, on choisit : attente_s sans ordre, et l'armée donne l'assaut. tient_jours : le temps que durent leurs vivres, selon la taille. breche_jours : le temps d'ouvrir le rempart à la main, ou au bélier (savoir). faim_moral, faim_guerriers : ce que la faim leur ôte. sortie : chance qu'ils tentent de percer, selon leur caractère. reddition : faim, force et brèche les y poussent ; orgueil : selon le caractère ; chaque pas_jours, ils y pensent. sommer_jours : entre deux sommations. lever : moral perdu à renoncer.",
+    "attente_s": 60, "attente_petite_s": 45,
+    "tient_jours": {"campement": 0.5, "hameau": 0.7, "village": 1.0, "ville": 1.4},
+    "breche_jours": 2.5, "belier": {"technologie": "fer", "jours": 1.0},
+    "faim_moral": 30, "faim_guerriers": 0.3,
+    "sortie": {"marchand": 0.15, "prudent": 0.25, "fier": 0.55, "guerrier": 0.75}, "sortie_faim": [0.25, 0.75],
+    "reddition": {"faim": 0.75, "force": 0.3, "breche": 0.15}, "orgueil": {"marchand": 1.2, "prudent": 1.05, "fier": 0.6, "guerrier": 0.7},
+    "pas_jours": 0.2, "sommer_jours": 0.25, "sommer": 1.3, "lever": -5
+  },
+  "escarmouche": {
+    "note": "Un petit groupe va brûler leurs champs (Axel, 25/12). Chaque champ brûlé les affame (faim_champ, un toit faim_toit), en envoie une part chercher à manger ailleurs (partis), et la prochaine armée qui les assiège part de là ; ils s'en remettent en dure_jours. Sans personne pour la commander : seule, la chance de brûler chacun des champs_seule champs ; pertes : celle de chaque homme d'y rester, selon leur caractère.",
+    "faim_champ": 0.14, "faim_toit": 0.05, "faim_max": 0.6, "dure_jours": 5.0, "partis": 0.05, "moral": 5,
+    "seule": 0.55, "champs_seule": 3, "pertes": {"marchand": 0.08, "prudent": 0.12, "fier": 0.18, "guerrier": 0.25}
+  },
+  "ordres_siege": [
+    {"id": "assaut", "nom": "Donner l'assaut", "icone": "ui/campagne/assaut.png", "aide": "Tout de suite, contre leur rempart"},
+    {"id": "siege", "nom": "Assiéger", "icone": "ui/campagne/siege.png", "aide": "La faim travaille pour nous, tant que nos vivres durent"},
+    {"id": "sommer", "nom": "Sommer de se rendre", "icone": "ui/campagne/sommer.png", "aide": "Affamés ou dominés, ils peuvent ouvrir leurs portes"},
+    {"id": "lever", "nom": "Lever le camp", "icone": "ui/campagne/lever.png", "aide": "On rentre sans combattre"}
+  ],
+  "paix": {
+    "note": "chance = base + poids x avantage. L'avantage, de 0 à 1 : leurs pertes, notre force, la faim d'un siège. orgueil : ôté des exigences pour les fiers et les guerriers. treve_jours : sans attaque de part et d'autre ; la trêve seule ne finit pas la guerre.",
+    "avantage": {"pertes": 0.6, "force": 0.35, "faim": 0.5}, "orgueil": {"fier": 0.12, "guerrier": 0.15},
+    "refus_relation": 5,
+    "termes": [
+      {"id": "treve", "nom": "Une trêve", "icone": "ui/campagne/treve.png", "aide": "Deux jours sans se battre", "base": 0.6, "poids": 0.5, "treve_jours": 2.0},
+      {"id": "blanche", "nom": "La paix, sans rien d'autre", "icone": "ui/voisins/paix.png", "aide": "Chacun rentre chez soi", "base": 0.35, "poids": 0.7},
+      {"id": "offrir", "nom": "La paix contre des vivres", "icone": "ui/vivres.png", "aide": "%d rations pour eux", "base": 0.75, "poids": 0.3, "offre_par_habitant": 0.8, "relation": 15},
+      {"id": "reparations", "nom": "Qu'ils paient la guerre", "icone": "ui/voisins/tribut.png", "aide": "%d rations pour nous", "base": -0.25, "poids": 1.15, "exige_par_habitant": 0.9, "exigence": true},
+      {"id": "soumission", "nom": "Leur soumission", "icone": "ui/voisins/soumettre.png", "aide": "Un tribut chaque jour", "base": -0.6, "poids": 1.5, "exigence": true}
+    ],
+    "avis": [{"min": 0.0, "nom": "Ils refuseront", "couleur": "peau_5"}, {"min": 0.25, "nom": "Peu probable", "couleur": "peau_5"}, {"min": 0.45, "nom": "Peut-être", "couleur": "sable_3"}, {"min": 0.7, "nom": "Ils accepteraient", "couleur": "vegetation_5"}]
+  },
+  "textes": {
+    "guerriers_flou": "%d à %d", "inconnus": "On ne sait pas combien ils sont : envoie des éclaireurs", "connus": "Tes éclaireurs les ont vus : %d guerriers",
+    "soldats": "Soldats", "marche": "Marche", "vivres": "Vivres", "allies": "Alliés", "jours": "%d j", "aide_vivres": "%d rations, pour %d jours sur place",
+    "aide_allies": "%d guerriers de tes alliés viennent aussi", "sans_allies": "Aucun allié à appeler", "sans_vivres": "Tes greniers sont trop vides",
+    "resume": "%d s de route", "chances": "%s de chances de vaincre, sans tes ordres", "partir": "Partir",
+    "titre_siege": "Devant %s", "faim": "Leurs vivres", "rempart": "Leur rempart", "sac": "Nos vivres", "moral": "Notre moral",
+    "attend": "Assaut dans %d s sans ordre de ta part", "assiege": "Le siège tient. Ils peuvent encore tenter une sortie", "affames": "Nos sacs sont vides : le moral tombe", "court_attend": "Rejoins ton armée : %d s", "court_siege": "Siège en cours", "court_petite": "Escarmouche en cours", "rejoindre": "Commander sur place",
+    "sac_jours": "%s j", "deja_somme": "Ils viennent de refuser : laisse la faim agir",
+    "titre_paix": "Paix avec %s", "envoyer": "Envoyer"
+  },
+  "messages": {
+    "vus": "Tes éclaireurs reviennent de %s : %d guerriers%s.", "vus_mur": " derrière un rempart",
+    "pris": "Tes éclaireurs ont été découverts chez %s et n'ont rien vu.",
+    "piege": "Embuscade sur la route de %s ! Tes soldats passent, mais ils sont secoués.",
+    "surpris": "%s dort, les portes ouvertes : tes soldats les surprennent !",
+    "devant": "Tes soldats sont devant le rempart de %s : assaut ou siège ?",
+    "devant_ouvert": "Tes soldats sont devant %s, qui n'a pas de rempart : rejoins-les !",
+    "petite": "Tes hommes sont en vue des champs de %s : rejoins-les !",
+    "brule": "Escarmouche chez %s. Feux allumés : %d. Ils auront faim.", "brule_rien": "Tes hommes rentrent de chez %s sans avoir rien brûlé.", "pertes": " Morts : %d, blessés : %d.",
+    "sortie": "%s tente une sortie : dirige la bataille !",
+    "refuse": "%s refuse de se rendre.", "rendu": "%s ouvre ses portes et se rend, sans combat !",
+    "sac_vide": "Tes soldats n'ont plus de vivres devant %s.", "leve": "Tes soldats lèvent le camp et rentrent.",
+    "treve": "Trêve avec %s : deux jours sans combat.", "reparations": "%s paie la guerre : %d rations. La paix est faite.", "soumission": "%s se soumet et paiera tribut.", "offre": "%s accepte tes vivres : la paix est faite.", "rappel": "La paix est faite : tes soldats rentrent."
+  }
+}

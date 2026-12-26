@@ -47,6 +47,7 @@
       "icone": "ui/ressources/bois.png",
       "texte": "Les bûcherons de la cité : +%d %%"
     },
+    "cite_mineur": {"icone": "ui/ressources/houille.png", "texte": "Les mineurs de la cité : +%d %%"},
     "cite_caravane": {
       "icone": "ui/branche_voyage.png",
       "texte": "Tes caravanes portent +%d %%"
@@ -71,10 +72,21 @@
       "icone": "ui/ressources/pierre.png",
       "texte": "Matières rapportées à la cité : +%d %%"
     },
-    "cite_savoir": {"icone": "ui/point_savoir.png", "texte": "Savoir des scribes : +%d %%"},
     "cite_expeditions": {"icone": "ui/branche_voyage.png", "texte": "Expéditions de la cité : +%d %% de vitesse"},
     "courant_produit": {"icone": "ui/courant/ampoule.png", "texte": "Le courant pour %d habitants"},
     "courant_demande": {"icone": "ui/courant/ampoule.png", "texte": "Il lui faut l'électricité"},
+    "cite_savoir": {
+      "icone": "ui/point_savoir.png",
+      "texte": "Savoir des scribes : +%d %%"
+    },
+    "cite_defense": {
+      "icone": "ui/voisins/guerre_petit.png",
+      "texte": "Défense de la cité : +%d %%"
+    },
+    "cite_prix": {
+      "icone": "ui/ressources/pieces.png",
+      "texte": "Tes caravanes vendent +%d %% plus cher"
+    },
     "cite_fabrique": {
       "icone": "ui/mises_a_jour/village.png",
       "texte": "Dans la cité, un atelier en fait par jour"

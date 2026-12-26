@@ -1,0 +1,384 @@
+{
+  "note": "Bâtiments du Moyen Âge, de la règle de saint Benoît à la poudre (docs/moyen-age.md, « Compléter l'âge », 26/12). Dessins : outils/assets_moyen_age.py.",
+  "objets": [
+    {
+      "id": "monastere",
+      "nom": "monastère",
+      "role": "Des moines y copient les livres : la tribu va mieux, les scribes apprennent plus vite.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/medieval/monastere.png",
+        "cadre": [
+          136,
+          122
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "cite_effets": {
+          "savoir": 1.15
+        },
+        "bonus_etat_jour": 2,
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "cuir": 1,
+              "ocre": 1
+            },
+            "sortie": {
+              "manuscrit": 1
+            },
+            "evenement": "manuscrit_copie",
+            "assez": 4,
+            "note": "Une peau grattée et tendue, des encres de couleur, et des semaines d'écriture à la main.",
+            "requiert": {
+              "technologie": "monastere",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Copier un manuscrit",
+      "duree_usage": 5.0
+    },
+    {
+      "id": "chateau_fort",
+      "nom": "château fort",
+      "role": "Son donjon et ses tours protègent la cité : ses défenseurs valent moitié plus.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/medieval/chateau_fort.png",
+        "cadre": [
+          150,
+          146
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "cite_effets": {
+          "defense": 1.5
+        },
+        "bonus_etat_jour": 1,
+        "stockage": 200
+      },
+      "action": "examiner",
+      "libelle_action": "Monter au donjon",
+      "duree_usage": 1.5,
+      "description": "Des murs épais, quatre tours, une herse : quand la guerre approche, tout le pays s'y réfugie."
+    },
+    {
+      "id": "draperie",
+      "nom": "draperie",
+      "role": "On y tisse de grandes pièces de drap, au métier à pédales.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/medieval/draperie.png",
+        "cadre": [
+          92,
+          74
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        },
+        "variantes": [
+          "sprites/medieval/draperie.png",
+          "sprites/medieval/draperie_2.png"
+        ]
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "fibres": 4
+            },
+            "sortie": {
+              "drap": 1
+            },
+            "evenement": "drap_tisse",
+            "assez": 8,
+            "note": "Les pieds croisent les fils, les mains lancent la navette : la pièce avance sans s'arrêter.",
+            "requiert": {
+              "technologie": "metier_pedales",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Tisser une pièce de drap",
+      "duree_usage": 4.0
+    },
+    {
+      "id": "hotel_de_ville",
+      "nom": "hôtel de ville",
+      "role": "Les bourgeois s'y gouvernent : plus de familles s'installent, les chantiers avancent.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/medieval/hotel_de_ville.png",
+        "cadre": [
+          102,
+          118
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "cite_effets": {
+          "arrivees": 1.15,
+          "chantier": 1.1
+        },
+        "bonus_etat_jour": 1
+      },
+      "action": "examiner",
+      "libelle_action": "Lire la charte",
+      "duree_usage": 1.0,
+      "description": "Le beffroi garde la charte et la cloche de la ville : elle appelle aux assemblées, au travail et aux armes."
+    },
+    {
+      "id": "universite",
+      "nom": "université",
+      "role": "Maîtres et étudiants y débattent : les scribes de la cité apprennent bien plus vite.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/medieval/universite.png",
+        "cadre": [
+          128,
+          106
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "cite_effets": {
+          "savoir": 1.3
+        }
+      },
+      "action": "examiner",
+      "libelle_action": "Écouter la leçon",
+      "duree_usage": 2.0,
+      "description": "Le maître lit et commente, les étudiants discutent : droit, médecine, astres et nombres."
+    },
+    {
+      "id": "cathedrale",
+      "nom": "cathédrale",
+      "role": "On vient la voir de très loin : la tribu va mieux, beaucoup de familles s'installent.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/medieval/cathedrale.png",
+        "cadre": [
+          152,
+          144
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "cite_effets": {
+          "arrivees": 1.2
+        },
+        "bonus_etat_jour": 3
+      },
+      "action": "examiner",
+      "libelle_action": "Lever les yeux vers la voûte",
+      "duree_usage": 2.0,
+      "description": "Les arcs-boutants portent la voûte par dehors : les murs s'ouvrent, et la lumière entre par les vitraux."
+    },
+    {
+      "id": "halle",
+      "nom": "halle",
+      "role": "Le marché à l'abri : on y vend plus cher, et tes caravanes repartent plus chargées.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/medieval/halle.png",
+        "cadre": [
+          118,
+          84
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "cite_effets": {
+          "prix": 1.15,
+          "caravane": 1.25
+        }
+      },
+      "action": "examiner",
+      "libelle_action": "Faire le tour des étals",
+      "duree_usage": 1.0,
+      "description": "Sous la grande charpente, drapiers, tanneurs et marchands d'épices. La cloche ouvre et ferme la foire."
+    },
+    {
+      "id": "hotel_dieu",
+      "nom": "hôtel-Dieu",
+      "role": "On y soigne les malades : la peste fait bien moins de morts dans la cité.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/medieval/hotel_dieu.png",
+        "cadre": [
+          130,
+          98
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "bonus_etat_jour": 2
+      },
+      "action": "boire",
+      "libelle_action": "Se faire soigner",
+      "duree_usage": 3.0,
+      "effet_besoins": {
+        "sante": 40
+      },
+      "evenement": "soigne_hotel_dieu"
+    },
+    {
+      "id": "nitriere",
+      "nom": "nitrière",
+      "role": "De la terre, du fumier et de la cendre : le salpêtre y pousse en cristaux blancs.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/medieval/nitriere.png",
+        "cadre": [
+          74,
+          56
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "herbes": 2,
+              "argile": 1,
+              "bois": 1
+            },
+            "sortie": {
+              "salpetre": 2
+            },
+            "evenement": "salpetre_recolte",
+            "assez": 9,
+            "note": "On lave la terre mûre, on fait bouillir l'eau avec de la cendre : le sel blanc se dépose en refroidissant.",
+            "requiert": {
+              "technologie": "poudre_noire",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Récolter le salpêtre",
+      "duree_usage": 4.0
+    },
+    {
+      "id": "bombarde",
+      "nom": "bombarde",
+      "role": "Un tube de fer qui lance des boulets de pierre : elle aide à défendre la cité.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/medieval/bombarde.png",
+        "cadre": [
+          52,
+          34
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "cite_effets": {
+          "defense": 1.25
+        }
+      },
+      "action": "examiner",
+      "libelle_action": "Vérifier la charge",
+      "duree_usage": 1.0,
+      "description": "Des barres de fer forgées et cerclées comme un tonneau. Le coup part dans un nuage de fumée blanche."
+    }
+  ]
+}

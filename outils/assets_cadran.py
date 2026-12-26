@@ -105,9 +105,11 @@ AGES = {
     "ui/fer/cadran_saisons.png": (["gris_2", "gris_3", "gris_4"], "gris_1", "gris_1", "rivet"),
     "ui/classique/cadran_saisons.png": (["lin_2", "lin_3", "lin_4"], "lin_1", "lin_1", "rivet"),
     "ui/medieval/cadran_saisons.png": (["roux_1", "roux_2", "roux_3"], "brun_1", "bronze_4", "rivet"),
+    "ui/industriel/cadran_saisons.png": (["gris_1", "gris_2", "gris_3"], "brun_1", "bronze_4", "rivet"),
 }
 RIVETS = {"ui/antiquite/cadran_saisons.png": ("bronze_5", "bronze_1"), "ui/fer/cadran_saisons.png": ("gris_5", "gris_1"),
-          "ui/classique/cadran_saisons.png": ("bronze_4", "bronze_2"), "ui/medieval/cadran_saisons.png": ("bronze_5", "bronze_2")}
+          "ui/classique/cadran_saisons.png": ("bronze_4", "bronze_2"), "ui/medieval/cadran_saisons.png": ("bronze_5", "bronze_2"),
+          "ui/industriel/cadran_saisons.png": ("bronze_5", "bronze_2")}
 
 
 def rgba(nom):
@@ -242,6 +244,7 @@ ENCRE_SIGNES = {
     "ui/fer/cadran_saisons.png": ("gris_1", "gris_1"),
     "ui/classique/cadran_saisons.png": ("brun_2", "brun_2"),
     "ui/medieval/cadran_saisons.png": ("brun_1", "brun_1"),
+    "ui/industriel/cadran_saisons.png": ("brun_1", "brun_1"),
 }
 
 
