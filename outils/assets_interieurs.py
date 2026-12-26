@@ -335,10 +335,71 @@ class Piece:
         for cote in (-1, 1):
             bois(np.abs(self.x - cote * self.lw / 2) < 6, 0.05)
 
+    def _mur_ouvrier(self):
+        """Papier peint à rayures et petits bouquets, soubassement de bois peint, deux fenêtres à guillotine et
+        leurs rideaux, la cheminée de brique au milieu, son manteau et son foyer éteint."""
+        r = self.rng
+        z, x = self.v * self.mur, self.x
+        noir = np.zeros((self.h, self.w))
+        papier = ["nuit_1", "vegetation_1", "terre_3", "terre_4", "sable_2", "sable_3"]
+        raie = np.where((x + 400) % 14 < 7, 0.06, -0.04)
+        d = self.jour * 0.62 + 0.34 + raie + 0.04 * bruit(self.h, self.w, r, 16)
+        teindre(self.img, self.paroi, np.clip(d, 0.02, 0.99), papier)
+        rang = np.floor(z / 11)
+        u = (x + 403 + 7 * (rang % 2)) % 14
+        fleur = self.paroi & ((np.abs(u - 7) + np.abs(z % 11 - 5)) < 2.2)
+        teindre(self.img, fleur, np.clip(self.jour * 0.8, 0, 0.99), ["peau_2", "ocre_rouge_2", "peau_4"])
+        teindre(self.img, self.paroi & (np.abs(u - 7) < 1) & (z % 11 < 3), np.clip(self.jour, 0, 0.99), ["vegetation_1", "vegetation_2", "vegetation_3"])
+        # soubassement peint, sa moulure et la plinthe
+        bas = 0.34 * self.mur
+        lames = self.paroi & (z < bas)
+        d = self.jour * 0.55 + 0.20 - 0.22 * ((x + 400) % 11 < 1) + 0.04 * (r.random((self.h, self.w)) - 0.5)
+        teindre(self.img, lames, np.clip(d, 0.02, 0.99), ["nuit_1", "nuit_2", "lointain_1", "lointain_1", "lointain_2"])
+        for h, e in ((bas, 2.2), (0.94 * self.mur, 2.6), (2.5, 2.8)):
+            m = self.paroi & (np.abs(z - h) < e)
+            teindre(self.img, m, np.clip(self.jour * 0.7 + 0.12 * np.sign(z - h) + 0.1, 0.02, 0.99), BOIS)
+        # deux fenêtres à guillotine, rideaux de lin tirés
+        for cx in (-0.31, 0.31):
+            dx = x - cx * self.lw
+            cadre = self.paroi & (np.abs(dx) < 17) & (z > 0.40 * self.mur) & (z < 0.86 * self.mur)
+            teindre(self.img, cadre, np.clip(self.jour * 0.6 + 0.45, 0, 0.99), ["terre_2", "terre_4", "sable_2", "sable_3"])
+            m = cadre & (np.abs(dx) < 14) & (z > 0.44 * self.mur) & (z < 0.83 * self.mur)
+            teindre(self.img, m, np.clip(0.55 + 0.010 * (z - 0.44 * self.mur) - 0.01 * dx, 0, 0.99), ["nuit_2", "ciel_1", "ciel_2", "ciel_3", "ciel_4"])
+            teindre(self.img, m & ((np.abs(dx) < 1) | (np.abs(z - 0.63 * self.mur) < 1.2)), noir, ["terre_4"])
+            tombe = 6 + 5 * np.clip((z - 0.5 * self.mur) / (0.3 * self.mur), 0, 1)
+            rideau = cadre & (np.abs(dx) > 17 - tombe) & (z > 0.42 * self.mur)
+            pli = 0.55 + 0.25 * np.sin(dx * 1.5) + 0.2 * self.jour
+            teindre(self.img, rideau, np.clip(pli, 0, 0.99), ["terre_3", "sable_1", "sable_2", "sable_3"])
+            teindre(self.img, self.paroi & (np.abs(dx) < 19) & (np.abs(z - 0.87 * self.mur) < 1.3), noir, ["roux_4"])
+        # la cheminée de brique, au milieu
+        corps = self.paroi & (np.abs(x) < 25)
+        rang = np.floor(z / 5)
+        j = (z % 5 < 1) | ((x + 400 + 5 * (rang % 2)) % 10 < 1)
+        t = np.sin(rang * 12.9898 + np.floor((x + 400 + 5 * (rang % 2)) / 10) * 78.233) * 43758.5453
+        teindre(self.img, corps, np.clip(self.jour * 0.6 + 0.26 + (t - np.floor(t)) * 0.2 - 0.1, 0.02, 0.99), BRIQUE)
+        teindre(self.img, corps & j, np.clip(self.jour * 0.6, 0, 0.99), ["nuit_1", "peau_1", "peau_2"])
+        for cote in (-1, 1):
+            teindre(self.img, self.paroi & (np.abs(x - cote * 25.5) < 1), noir, ["peau_1"])
+        foyer = corps & (np.abs(x) < 14) & (z < 0.36 * self.mur - 4 * (np.abs(x) / 14) ** 2)
+        teindre(self.img, self.paroi & (np.abs(x) < 17) & (z < 0.41 * self.mur), np.clip(self.jour * 0.7, 0, 0.99), ["nuit_1", "brun_2", "gris_2"])
+        teindre(self.img, foyer, np.clip(0.5 - z / self.mur, 0, 0.99), ["nuit_1", "brun_1"])
+        teindre(self.img, foyer & (z > 3) & (z < 11) & ((x + 400) % 4 < 1), noir, ["gris_2"])
+        teindre(self.img, foyer & (np.abs(z - 11) < 1), noir, ["gris_3"])
+        manteau = self.paroi & (np.abs(x) < 30) & (np.abs(z - 0.46 * self.mur) < 2.6)
+        teindre(self.img, manteau, np.clip(0.55 + 0.2 * np.sign(z - 0.46 * self.mur) + 0.2 * self.jour, 0, 0.99), BOIS)
+        # sur le manteau : une petite pendule et deux bougeoirs de laiton
+        pied = 0.46 * self.mur + 2.6
+        teindre(self.img, self.paroi & (np.abs(x) < 7 - 0.25 * (z - pied)) & (z > pied) & (z < pied + 14), np.clip(self.jour + 0.1, 0, 0.99), BOIS)
+        teindre(self.img, self.paroi & (x ** 2 + (z - pied - 8) ** 2 < 14), noir, ["sable_3"])
+        teindre(self.img, self.paroi & (np.abs(x) < 1) & (z > pied + 7) & (z < pied + 11), noir, ["nuit_1"])
+        for cx in (-18, 18):
+            teindre(self.img, self.paroi & (np.abs(x - cx) < np.where(z < pied + 2, 3, 1)) & (z > pied) & (z < pied + 6), noir, ["terre_4"])
+            teindre(self.img, self.paroi & (np.abs(x - cx) < 1) & (z >= pied + 6) & (z < pied + 12), noir, ["sable_3"])
+
     # -------------------------------------------------------------- devant et côtés
     def peindre_bord(self):
         """Le mur coupé : son épaisseur vue de dessus, sur les côtés et devant, ouverte à la porte."""
-        rampe = {"branches": BOIS, "peaux": PEAU, "chaume": PAILLE, "os": PEAU, "torchis": TORCHIS, "briques": BRIQUE, "colombages": BOIS}[self.c["style"]]
+        rampe = {"branches": BOIS, "peaux": PEAU, "chaume": PAILLE, "os": PEAU, "torchis": TORCHIS, "briques": BRIQUE, "colombages": BOIS, "ouvrier": BRIQUE}[self.c["style"]]
         ep = CONF["dessin"]["bord"] * E
         r = self.rng
         n = float(self.c.get("exposant", 0))

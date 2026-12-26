@@ -1046,6 +1046,9 @@
     "ui/marine/gens/grand_marchand_industriel.png",
     "ui/marine/gens/grand_nef_industriel.png",
     "ui/marine/gens/grand_triere_industriel.png",
-    "ui/marine/gens/tableau_port_industriel.png"
+    "ui/marine/gens/tableau_port_industriel.png",
+    "sprites/interieurs/pendus/epee_bronze.png",
+    "sprites/interieurs/pendus/epee_fer.png",
+    "sprites/interieurs/pendus/lance_fer.png"
   ]
 }

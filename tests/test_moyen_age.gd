@@ -97,14 +97,15 @@ func _jouer() -> void:
 	verifier(is_equal_approx(cite.diplomatie.rapport_de_defense(a), nue * 1.5 * 1.25), "château et bombarde défendent la cité")
 
 	var Combat_: GDScript = load("res://scripts/combat.gd")
+	var sol: RefCounted = load("res://scripts/sol_combat.gd").new(cite.carte, cite.centre(), 200.0)
 	var forces := []
 	for rempart in [1.0, cite.apport("defense")]:      # la même bataille, sans puis avec le château
 		var b: Dictionary = Combat_.nouveau(5)
 		b["rempart"] = rempart
-		var c: RefCounted = Combat_.new(b, null)
+		var c: RefCounted = Combat_.new(b, sol)
 		var g := {"ty": "lance", "f": 1.0, "b": false}
-		var nous: Dictionary = c.entrer(0, g, Vector2.ZERO, 80.0)
-		var eux: Dictionary = c.entrer(1, g, Vector2(20, 0), 80.0)
+		var nous: Dictionary = c.entrer(0, g, cite.centre(), 80.0)
+		var eux: Dictionary = c.entrer(1, g, cite.centre() + Vector2(20, 0), 80.0)
 		forces.append([c._force(nous, eux), c._force(eux, nous)])
 	verifier(forces[1][0] > forces[0][0] * 1.3 and forces[1][1] < forces[0][1] * 0.8, "dans la bataille, les nôtres frappent plus fort et tiennent mieux %s" % [forces])
 

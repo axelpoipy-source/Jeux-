@@ -615,6 +615,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le tableau de l'annonce est un décor de la cinématique, un peu plus tardif que 1769.
 - Les dessins sont calculés (`outils/assets_industrie.py`), sans PixelLab, dont le crédit est épuisé.
 - Les machines des usines ne se voient pas de l'intérieur : on n'y entre pas.
+=======
 
 ## Revue des sons (26/12)
 
