@@ -228,10 +228,8 @@ func _remplir(champ: Node2D) -> void:
 	var loin: bool = a.get("loin", false)
 	var venus: bool = champ.combat.b["venus"]
 	_compte.text = "%d  /  %s" % [roundi(tous), str(roundi(eux if venus else float(a["n"])))]
-	if venus and caches > 0.0 and champ.embrume() and not loin:            # on ne compte que ceux qu'on voit
-		_compte.text = "%d  /  %d+" % [roundi(tous), roundi(eux - caches)]
-	if loin and not _diplo().guerre.connu(_diplo().voisin(a["v"])):       # derrière leurs murs, on ne les compte pas
-		_compte.text = "%d  /  %s" % [roundi(tous), str(t["eux_flou"]) % (maxi(1, roundi(eux / 5.0)) * 5)]
+	if venus and caches > 0.0 and champ.embrume():            # on ne compte que ceux qu'on voit ; le reste est dans le journal
+		_compte.text = "%d  /  %s" % [roundi(tous), str(t["eux_vus"]) % roundi(eux - caches) if roundi(eux - caches) > 0 else str(t["eux_caches"])]
 	var choisis: int = champ.choisis.size()
 	var reste := 0.0 if loin else float(_diplo().cite.perils.decl("attaque")["annonce_s"]) - float(a["t"])
 	var nouvelle: bool = float(champ.combat.b["t"]) < _annonce_fin and a.get("texte", "") == ""
@@ -388,6 +386,9 @@ func _conseil(champ: Node2D, a: Dictionary) -> String:
 func _geste_loin(id: String) -> void:
 	if id == "camp":
 		_poser = not _poser
+		return
+	if id == "journal":
+		hud._ouvrir("voisins", {"v": str(_champ().attaque()["v"]), "page": "journal"})
 		return
 	var champ := _champ()
 	if id in ["discret", "feu", "belier"]:

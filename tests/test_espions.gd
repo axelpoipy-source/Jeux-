@@ -81,6 +81,28 @@ func _voisin(d: Node) -> String:
 	return ""
 
 
+## Son journal : des bâtiments peu à peu, des hommes comptés (Axel, 26/12).
+func _journal(d: Node, e: RefCounted, cle: String) -> void:
+	var v: Dictionary = d.voisin(cle)
+	v["espion"]["double"] = true
+	var plan: Array = _partie.monde.vivant.plan(cle)
+	var un: int = v["trouves"].size()
+	verifier(un > 0 and un <= 3 and plan.size() > un, "il arrive et note %d bâtiments sur %d" % [un, plan.size()])
+	verifier(e.journal(cle).any(func(l): return l.has("n") and int(l["n"]) == d.guerriers(v)), "et compte leurs guerriers")
+	verifier(e.places_connues(cle).size() == un, "on sait où ils sont")
+	for i in 3:
+		e._noter(cle)
+	verifier(v["trouves"].size() > un or un == plan.size(), "puis il en trouve d'autres (%d)" % v["trouves"].size())
+	v["espion"]["double"] = false
+	var hud: Node = _partie.hud
+	for arg in [{"page": "journal"}, {"v": cle, "page": "journal"}]:
+		hud._ouvrir("voisins", arg)
+		await images(4)
+		var liste: Node = hud._panneau.find_child("Journal", true, false)
+		verifier(liste != null and liste.get_child(0).get_child_count() == e.journal().size(), "le journal se lit (%d notes)" % e.journal().size())
+	hud.fermer_panneau()
+
+
 func _les_notres(etat: Node, cite: Node) -> void:
 	var d: Node = cite.diplomatie
 	var e: RefCounted = d.guerre.espions
@@ -102,6 +124,7 @@ func _les_notres(etat: Node, cite: Node) -> void:
 	verifier(d.etat()["envois"].is_empty(), "personne ne rentre : il reste là-bas")
 	verifier(d.guerre.connu(v) and d.guerre.estime(v)[0] == d.guerriers(v), "on sait leur vrai nombre")
 	verifier(d.refus(cle, "espion") != "", "un seul espion chez chacun")
+	await _journal(d, e, cle)
 	# il prévient plus tôt
 	var perils: Node = cite.perils
 	v.merge({"guerriers_max": 60, "perdus": 0.0, "treve": 0.0}, true)

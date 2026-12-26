@@ -12,6 +12,11 @@
     ],
     "chance_selon": {"marchand": 1.15, "prudent": 0.95, "fier": 1.0, "guerrier": 0.85}
   },
+  "journal": {
+    "note": "Le journal des espions (Axel, 26/12) : à chaque tour en ville (chez_eux « pas_jours »), le nôtre trouve « batiments » bâtiments de plus, qui paraissent dans le brouillard de guerre ; il compte les hommes en armes tous les compte_jours, et cela ne se lit que dans son journal. lignes : combien on en garde.",
+    "batiments": 3, "compte_jours": 0.5, "lignes": 60,
+    "icones": {"lance": "ui/bataille/lance_eux.png", "epee": "ui/bataille/epee.png", "arc": "ui/bataille/arc.png"}
+  },
   "chez_nous": {
     "note": "Un voisin en guerre ou froid envoie un espion : ecart_jours entre deux. On en parle au bout de rumeur_jours (guet : plus tôt) ; il agit au bout de agit_jours, puis s'en va. vol : part de nos vivres ; compte : leur prochaine attaque est plus forte d'autant. Jamais plus d'un à la fois.",
     "ecart_jours": [2.5, 4.5], "relation_max": -8, "habitants_min": 60, "technologie": "armee",
@@ -33,6 +38,7 @@
     ]
   },
   "textes": {
+    "journal": "Journal des espions", "journal_court": "Journal", "journal_vide": "Rien encore : envoie un espion chez un voisin, il notera ce qu'il voit.", "journal_vide_ici": "Rien sur eux : envoie d'abord un espion.", "aide_journal": "Les bâtiments trouvés paraissent dans le brouillard de guerre. Les hommes, eux, bougent : ils ne sont notés qu'ici.", "note_hier": "Il y a %d j", "note_jour": "Aujourd'hui", "note_gens": "%d guerriers", "note_bats": "Trouvé",
     "titre": "Ton espion chez %s", "le_mien": "Ton espion", "le_mien_aide": "Ce qu'il voit, et ce qu'il peut faire pour toi", "voit": "Il compte %d guerriers", "mur": "Un rempart, et ses portes sont gardées", "sans_mur": "Pas de rempart", "prepare_attaque": "Ils se préparent à marcher sur toi !", "calme": "Ils ne préparent rien contre toi", "affames": "Leurs greniers sont presque vides",
     "risque": "Risque d'être pris : %d %% par jour", "chance": "%s · %d %%", "en_cours": "Encore %d s", "sans_rempart": "Ils n'ont pas de rempart", "deja_ouverte": "La porte est déjà gagnée", "occupe": "Il a déjà une tâche", "deja_brule": "Leurs greniers sont déjà vides",
     "double": "Agent double : ils lui font confiance",

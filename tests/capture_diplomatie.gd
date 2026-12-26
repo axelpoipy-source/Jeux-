@@ -507,6 +507,11 @@ func _au_loin(hud: Node, perils: Node, d: Node, rival: String) -> void:
 	x["siege"]["sortie"] = -1.0
 	if "brouillard" in OS.get_cmdline_user_args():      # personne n'est allé voir
 		v.erase("vu")
+		v["guerriers_max"] = 14
+		d.guerre.espions.installer(rival)               # sauf un espion, la veille
+		for note in d.guerre.espions.journal():
+			note["j"] = d.jour() - 1.2
+		v.erase("espion")
 	await images(30)
 	hud._couper_alerte()
 	hud._alertes.clear()
@@ -695,8 +700,11 @@ func _film_brouillard(hud: Node, perils: Node, c: RefCounted, champ: Node, s: Di
 	var porte: Vector2 = _porte(c, ici)["p"]
 	var dehors: Vector2 = porte + coeur.direction_to(porte) * 70.0
 	_glisse = 0.035
-	_vers = ici.lerp(coeur, 0.6)                    # d'abord, on ne sait rien
-	await _vivre(perils, 70, true)
+	await _presser(hud.commandement, perils, "journal")      # ce que l'espion a noté
+	await _vivre(perils, 95, true)
+	hud.fermer_panneau()
+	_vers = coeur                                   # et ce qu'il a trouvé, dans le noir
+	await _vivre(perils, 130, true)
 	_vers = ici
 	await _vivre(perils, 60, true)
 	for h in c.camp(0).filter(func(h): return h["ty"] == "epee").slice(0, 3):

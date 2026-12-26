@@ -60,9 +60,9 @@
   },
   "ralliement_u": 60,
   "brouillard": {
-    "note": "Le brouillard de guerre (Axel, 25/12) : on ne voit que ce que voient nos hommes, à vue_u (nuit, pluie : la part qui en reste), notre campement (camp : fois vue_u) et les feux (feu_u). La cité qu'on défend se voit à ville_u au-delà de ses maisons. Un rempart fermé arrête le regard ; mur_u : la hauteur de pieux qu'on voit du dehors. chaque_s : le temps d'un regard. tir_s : celui qui tire se trahit si longtemps. noir, pale : opacité de l'inconnu et de ce qu'on a déjà vu. Les éclaireurs et un espion font connaître les lieux d'avance.",
-    "case_u": 24, "marge_u": 240, "vue_u": 190, "nuit": 0.72, "pluie": 0.85, "camp": 1.15, "feu_u": 75, "ville_u": 20, "mur_u": 44, "chaque_s": 0.4, "tir_s": 2.5,
-    "noir": 0.9, "pale": 0.5, "teintes": {"ombre": "nuit_1", "nappe": "nuit_2"}
+    "note": "Le brouillard de guerre (Axel, 25 et 26/12) : on ne voit que ce que voient nos hommes, à vue_u (nuit, pluie : la part qui en reste), notre campement (camp : fois vue_u) et les feux (feu_u). La cité qu'on défend se voit à ville_u au-delà de ses maisons. Un rempart arrête le regard : derrière, tout est noir, et par une brèche on ne voit que ce qu'elle découvre ; mur_u : la hauteur de ses pointes. chaque_s : le temps d'un regard, yeux_par_image : combien d'hommes regardent à la fois. tir_s : nos hommes ripostent si longtemps à qui vient de tirer, même caché. noir, pale : opacité de l'inconnu et du déjà vu. Les éclaireurs font connaître le dehors des murs ; un espion, les bâtiments qu'il a trouvés (data/espionnage.json « journal »), jamais les hommes.",
+    "marge_u": 240, "vue_u": 190, "nuit": 0.72, "pluie": 0.85, "camp": 1.15, "feu_u": 75, "ville_u": 20, "mur_u": 48, "chaque_s": 0.4, "yeux_par_image": 4, "tir_s": 2.5,
+    "noir": 1.0, "pale": 0.5, "teintes": {"ombre": "nuit_1", "nappe": "nuit_2"}
   },
   "commande": {
     "note": "La barre et les gestes. toucher_px : au-delà, le doigt glisse. prise_u : rayon où l'on touche un homme. double_ms : deux touchers prennent toute la sorte.",
@@ -79,7 +79,7 @@
       {"id": "discret", "nom": "À pas de loup", "icone": "ui/bataille/discret.png", "aide": "Lentement et courbés : les guetteurs voient bien moins loin", "raid": true},
       {"id": "feu", "nom": "Mettre le feu", "icone": "ui/bataille/torche.png", "aide": "Tes hommes sortent leurs torches et allument le champ ou le toit le plus proche"},
       {"id": "sommer", "nom": "Sommer", "icone": "ui/campagne/sommer.png", "aide": "Affamés ou dominés, ils peuvent ouvrir leurs portes", "siege": true},
-      {"id": "lever", "nom": "Rentrer", "icone": "ui/campagne/lever.png", "aide": "Tout le monde se retire, la campagne s'arrête là"}
+      {"id": "journal", "nom": "Journal", "icone": "ui/campagne/journal.png", "aide": "Ce que tes espions ont noté sur eux"}, {"id": "lever", "nom": "Rentrer", "icone": "ui/campagne/lever.png", "aide": "Tout le monde se retire, la campagne s'arrête là"}
     ]
   },
   "textes": {
@@ -94,7 +94,7 @@
     "aide_camp": "Où dresser le campement ?", "aide_sans_camp": "Pose d'abord ton campement : sans lui, pas de siège", "aide_siege": "Le siège tient. Affame-les, somme-les, ou donne l'assaut",
     "aide_noir": "Avance : tu ne vois que ce que voient tes hommes", "aide_petite": "Glisse-toi près d'un champ, hors du regard des guetteurs, puis mets le feu", "aide_vus": "L'alarme est donnée ! Brûle ce que tu peux, puis rentre", "aide_feu": "Assez près : mets le feu !", "aide_belier": "Charpente un bélier, puis touche leur porte pour l'enfoncer",
     "trop_loin_feu": "Approche tes hommes d'un champ ou d'un toit", "chantier": "On charpente le bélier au campement...", "belier": "Le bélier est prêt : touche-le, puis touche la porte", "pas_de_camp": "Il faut d'abord dresser le campement", "assez_de_beliers": "Tu as déjà tes béliers",
-    "relevee": "Tes gens relèvent la palissade.", "porte_tombe": "La porte est enfoncée !", "section_tombe": "Un pan de rempart s'écroule !", "toit_tombe": "Un bâtiment s'effondre", "fumee": "La fumée vous trahit : leur patrouille arrive !", "feu_pris": "Le feu prend !", "pv": "%s : %d / %d", "repere": "Leur méfiance", "aide_leve": "On se retire !", "vers_eux": "Rejoindre", "eux_flou": "≈ %d",
+    "relevee": "Tes gens relèvent la palissade.", "porte_tombe": "La porte est enfoncée !", "section_tombe": "Un pan de rempart s'écroule !", "toit_tombe": "Un bâtiment s'effondre", "fumee": "La fumée vous trahit : leur patrouille arrive !", "feu_pris": "Le feu prend !", "pv": "%s : %d / %d", "repere": "Leur méfiance", "aide_leve": "On se retire !", "vers_eux": "Rejoindre", "eux_vus": "%d+", "eux_caches": "?",
     "faim": "Leurs vivres", "rempart": "Leur rempart", "sac": "Nos vivres", "moral": "Notre moral"
   }
 }

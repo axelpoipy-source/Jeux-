@@ -3,6 +3,8 @@ extends RefCounted
 ## Espions et contre-espions (Axel, 25/12). Réglages : data/espionnage.json.
 ## Le nôtre vit chez un voisin : v["espion"] = {"depuis" jour, "pense" jour, "geste", "fin" jour, "double"} ; il y
 ## voit tout, prévient d'une attaque, brûle un grenier ou gagne une porte (v["livree"], jusqu'à ce jour-là).
+## Il tient un journal : etat()["journal"] = [{"v", "j" jour, "bats" {id: nombre}} ou {"v", "j", "n", "gens" {sorte:
+## nombre}}] ; les bâtiments trouvés, v["trouves"] = [[x, y]], paraissent dans le brouillard de guerre, les hommes jamais.
 ## Le leur rôde chez nous : etat()["intrus"] = {"v", "k", "t" jours, "agit" jours, "dit"} ; on le touche en ville
 ## (scripts/intrus.gd), ou le guet le trouve (etat()["guet"]) ; pris, il attend dans etat()["prisonnier"] = {"v", "k", "fin"}.
 
@@ -64,6 +66,7 @@ func installer(cle: String) -> void:
 	var v: Dictionary = diplo.voisin(cle)
 	v["espion"] = {"depuis": diplo.jour(), "pense": diplo.jour(), "geste": "", "fin": 0.0, "double": false}
 	_dire("installe", v["nom"])
+	_noter(cle)
 
 
 ## Chance par jour qu'on le découvre.
@@ -106,6 +109,7 @@ func _vivre_la_bas(cle: String) -> void:
 		if diplo._hasard(["espion", cle, roundi(diplo.jour() * 100.0)]).randf() < risque(v) * float(c["pas_jours"]):
 			_perdre(v)
 			return
+		_noter(cle)
 	if e["geste"] == "" or diplo.jour() < float(e["fin"]):
 		return
 	var id := str(e["geste"])
@@ -125,6 +129,53 @@ func _vivre_la_bas(cle: String) -> void:
 			s["siege"]["trahi"] = true
 	_dire(id, v["nom"])
 	diplo.change.emit()
+
+
+## Ce qu'il voit en se promenant : quelques bâtiments de plus, et de temps en temps les hommes en armes.
+func _noter(cle: String) -> void:
+	var v: Dictionary = diplo.voisin(cle)
+	var c: Dictionary = conf()["journal"]
+	var trouves: Array = v.get("trouves", [])
+	var reste: Array = diplo.cite.carte.vivant.plan(cle).filter(func(b): return not _trouve(trouves, b[1]))
+	var rng: RandomNumberGenerator = diplo._hasard(["journal", cle, roundi(diplo.jour() * 100.0)])
+	var bats := {}
+	for i in mini(int(c["batiments"]), reste.size()):
+		var b: Array = reste.pop_at(rng.randi_range(0, reste.size() - 1))
+		trouves.append([b[1].x, b[1].y])
+		bats[b[0]] = int(bats.get(b[0], 0)) + 1
+	v["trouves"] = trouves
+	if not bats.is_empty():
+		_ecrire({"v": cle, "j": diplo.jour(), "bats": bats})
+	if diplo.jour() - float(v.get("compte_j", -1.0e6)) < float(c["compte_jours"]):
+		return
+	v["compte_j"] = diplo.jour()
+	var n: int = diplo.guerriers(v)
+	var gens := {}
+	for g in diplo.guerriers_de(v, n, 1.0, rng):
+		gens[g[0]["ty"]] = int(gens.get(g[0]["ty"], 0)) + 1
+	_ecrire({"v": cle, "j": diplo.jour(), "n": n, "gens": gens})
+
+
+func _ecrire(ligne: Dictionary) -> void:
+	var e: Dictionary = diplo.etat()
+	e["journal"] = ([ligne] + e.get("journal", [])).slice(0, int(conf()["journal"]["lignes"]))
+
+
+static func _trouve(trouves: Array, p: Vector2) -> bool:
+	return trouves.any(func(q): return absf(float(q[0]) - p.x) < 4.0 and absf(float(q[1]) - p.y) < 4.0)
+
+
+## Les notes sur un voisin, ou toutes ; la dernière d'abord.
+func journal(cle := "") -> Array:
+	return diplo.etat().get("journal", []).filter(func(l): return cle == "" or l["v"] == cle)
+
+
+## La place des bâtiments qu'il a trouvés chez eux (scripts/brouillard.gd).
+func places_connues(cle: String) -> Array:
+	var trouves: Array = diplo.voisin(cle).get("trouves", [])
+	if trouves.is_empty():
+		return []
+	return diplo.cite.carte.vivant.plan(cle).filter(func(b): return _trouve(trouves, b[1])).map(func(b): return b[2])
 
 
 func _perdre(v: Dictionary) -> void:

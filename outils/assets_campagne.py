@@ -239,7 +239,17 @@ def guet(t):
     t.poser(t.rect(10.6, 38, 37.4, 43.6), "bronze", 2.4, .04)
 
 
-ICONES = {f.__name__: f for f in (eclaireurs, jour, nuit, forcee, assaut, siege, sommer, lever, treve, allies, sac, faim, campement, escarmouche, espion, contre_espion, saboter, porte, retourne, guet)}
+def journal(t):
+    """Un carnet de cuir ouvert, des notes, une plume."""
+    t.poser(t.poly([(2, 12), (24, 16), (46, 12), (46, 41), (24, 45), (2, 41)]), "bois", 3, .02)
+    for s in (-1, 1):
+        t.poser(t.poly([(24, 14), (24 + s * 19, 9), (24 + s * 19, 37), (24, 42)]), "lin", 3, .1 if s < 0 else -.02)
+        for y in (17, 22, 27, 32):
+            t.poser(t.tige((24 + s * 4, y + 1.4), (24 + s * (15 if y % 2 else 12), y - 1), r=.8), "nuit", .8, trait=.2)
+    t.poser(t.tige((25, 34), (43, 5), r=1.1, r1=3.4), "garance", 2.4, .1, trait=.6)
+
+
+ICONES = {f.__name__: f for f in (eclaireurs, jour, nuit, forcee, assaut, siege, sommer, lever, treve, allies, sac, faim, campement, escarmouche, espion, contre_espion, saboter, porte, retourne, guet, journal)}
 
 
 def main():

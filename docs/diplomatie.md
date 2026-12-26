@@ -38,10 +38,13 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   s'y reposent et y reprennent courage, et lui seul permet le siège. On les affame, on les somme de se rendre, ou on
   abat leur porte : tout a des points de vie (« ouvrages » de `data/combat.json`), on touche ce qu'on veut attaquer, et le
   campement charpente des béliers. La porte se fend, puis s'écroule (`scripts/ouvrages.gd`, `belier.gd`). Si l'on ne la rejoint pas, la bataille se joue seule, ou depuis sa fenêtre (`data/bataille.json`).
-- **Brouillard de guerre** (Axel, 25/12) : on ne voit que ce que voient nos hommes, notre campement et nos feux, moins loin
-  la nuit et sous la pluie. Le jamais vu est noir, le déjà vu reste pâle, l'ennemi hors de vue ne se montre ni ne se vise.
-  Un rempart fermé cache le dedans jusqu'à la brèche ; qui tire se trahit. Éclaireurs, espion ou alliance font connaître
-  les lieux d'avance. Devant chez nous, la cité veille : seul le dehors est couvert.
+- **Brouillard de guerre** (Axel, 25 et 26/12) : on ne voit que ce que voient nos hommes, notre campement et nos feux, moins
+  loin la nuit et sous la pluie. Le jamais vu est noir, le déjà vu reste pâle, l'ennemi hors de vue ne se montre, ne se
+  compte ni ne se vise. Un rempart arrête le regard : derrière, tout est noir, aucun toit ne dépasse ; par une brèche, on
+  ne voit que ce qu'elle découvre. Des éclaireurs font connaître le dehors des murs. Devant chez nous, la cité veille.
+- **Journal des espions** (Axel, 26/12) : l'espion installé chez un voisin trouve peu à peu ses bâtiments, qui paraissent
+  alors, pâles, dans le brouillard. Les hommes en armes qu'il compte ne se voient jamais sur la carte : ils sont notés,
+  avec leur jour, dans le journal (fenêtre des voisins, fenêtre de l'espion, barre du siège). Le journal reste après lui.
 - **Escarmouches** : 3 à 12 hommes vont brûler leurs champs, qui sont hors des murs, et filent avant la patrouille. Des
   guetteurs font leur ronde, leur regard se lit au sol ; « À pas de loup » et les arbres cachent, la jauge monte quand on
   est vu. « Mettre le feu » sort les torches, et le feu gagne peu à peu (« discretion » de `data/combat.json`). Un

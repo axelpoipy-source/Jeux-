@@ -26,6 +26,7 @@ var _camp: Campement = null
 var ouvrages: Ouvrages = null
 var _voile: Node2D = null                     # le brouillard de guerre
 var _caches: Dictionary = {}                  # la colonne ennemie, tant que personne ne la voit
+var _toits: Dictionary = {}                   # leurs bâtiments que personne n'a encore vus
 var _torches: Dictionary = {}                 # numéro d'homme -> sa flamme
 
 
@@ -37,6 +38,7 @@ func configurer(d: Node) -> void:
 	_dessus.draw.connect(_dessiner)
 	add_child(_dessus)
 	_voile = Voile.new()
+	_voile.objets = d.cite.carte.objets
 	add_child(_voile)
 	_camp = Campement.new(d)
 	ouvrages = Ouvrages.new(self)
@@ -127,7 +129,7 @@ func preparer(a: Dictionary, tout: bool) -> void:
 	combat = Combat.new(a["bat"], sol)
 	ouvrages.brancher(combat)
 	combat.brume = Brouillard.new(sol, str(a["bat"]["connu"]), [] if a.get("loin", false) else [diplo.cite.centre(), diplo.cite.rayon() + float(Brouillard.conf()["ville_u"])],
-		a.get("loin", false) and diplo.guerre.connu(diplo.voisin(a["v"])))
+		a.get("loin", false) and diplo.guerre.connu(diplo.voisin(a["v"])), diplo.guerre.espions.places_connues(str(a["v"])) if a.get("loin", false) else [])
 	_reel = float(combat.b["t"])
 	combat.cibles = diplo.guerre.theatre.a_bruler if a.get("loin", false) else _a_bruler
 	combat.bruler = diplo.guerre.theatre.bruler if a.get("loin", false) else _brule
@@ -339,6 +341,8 @@ func _embrumer(delta: float) -> void:
 	if Etat.invite and combat != null and combat.brume != null:
 		combat.brume.regarder(combat)
 	_voile.suivre(combat.brume if combat != null else null, embrume(), delta)
+	if Engine.get_process_frames() % 6 == 0:
+		_cacher_les_toits()
 	for n in diplo.caravanes.convois.ennemis():
 		var cache := embrume() and not combat.brume.voit(n.position)
 		if cache or _caches.has(n):
@@ -350,6 +354,25 @@ func _embrumer(delta: float) -> void:
 	for n in _caches.keys():
 		if not is_instance_valid(n):
 			_caches.erase(n)
+
+
+## Un toit qui dépasse ne se montre pas : derrière le rempart, un bâtiment ne paraît qu'une fois découvert.
+func _cacher_les_toits() -> void:
+	var brume_ := embrume() and combat.chez() == 1
+	if not brume_ and _toits.is_empty():
+		return
+	for o in diplo.cite.carte.vivant.batiments(str(attaque().get("v", ""))) if brume_ else _toits.keys():
+		if not is_instance_valid(o):
+			_toits.erase(o)
+			continue
+		var p: Vector2 = o.position
+		var cache: bool = brume_ and sol.dedans(p) and not [Vector2(0, -8), Vector2(-20, -8), Vector2(20, -8)].any(func(d): return combat.brume.connait(p + d))
+		if cache != _toits.has(o):
+			o.visible = not cache
+			if cache:
+				_toits[o] = true
+			else:
+				_toits.erase(o)
 
 
 func annoncer_chute(quoi: String, p: Vector2) -> void:
@@ -385,7 +408,7 @@ func a_bruler_sous(p: Vector2) -> Dictionary:
 	if combat == null or combat.chez() == 0:
 		return {}
 	for q in combat.cibles.call():
-		if absf(p.x - q["p"].x) < 40.0 and p.y > q["p"].y - (30.0 if q["champ"] else 60.0) and p.y < q["p"].y + 26.0 and not combat.b["feux"].any(func(f): return int(f["k"]) == int(q["k"])):
+		if connu(q["p"]) and absf(p.x - q["p"].x) < 40.0 and p.y > q["p"].y - (30.0 if q["champ"] else 60.0) and p.y < q["p"].y + 26.0 and not combat.b["feux"].any(func(f): return int(f["k"]) == int(q["k"])):
 			return q
 	return {}
 

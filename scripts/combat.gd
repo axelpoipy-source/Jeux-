@@ -397,7 +397,7 @@ func _choisir(h: Dictionary, w: Dictionary, ici: Vector2) -> void:
 	var melee: bool = not (c.has("portee") and int(h["fl"]) > 0)
 	var sort: bool = int(h["c"]) == chez() and (h["q"] == "charger" or b["sortie"])      # sa porte à lui s'ouvre
 	for e in _autour(ici, loin):
-		if int(e["c"]) == int(h["c"]) or e["fuit"] and mieux != 0 or int(h["c"]) == 0 and not visible(e):
+		if int(e["c"]) == int(h["c"]) or e["fuit"] and mieux != 0 or int(h["c"]) == 0 and not repere(e):
 			continue
 		var n := ici.distance_to(lieu(e))
 		if n > loin:
@@ -545,7 +545,12 @@ func _oter(h: Dictionary) -> void:
 # ------------------------------------------------------------------ murs, portes et toits
 ## Nos hommes voient-ils celui-ci ? Les leurs connaissent leur monde : ils ne cherchent pas.
 func visible(h: Dictionary) -> bool:
-	return brume == null or int(h["c"]) == 0 or brume.voit(lieu(h)) or float(b["t"]) - float(_vif[int(h["i"])]["trahi"]) < float(Brouillard.conf()["tir_s"])
+	return brume == null or int(h["c"]) == 0 or brume.voit(lieu(h))
+
+
+## Qui tire se trahit : on lui répond, même sans le voir.
+func repere(h: Dictionary) -> bool:
+	return visible(h) or float(b["t"]) - float(_vif[int(h["i"])]["trahi"]) < float(Brouillard.conf()["tir_s"])
 
 
 ## Ce qu'on peut abattre. « m:(x, y) » : une section ou une porte ; « t:n » : un bâtiment. {"a", "z" (ses deux bouts),

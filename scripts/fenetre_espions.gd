@@ -1,7 +1,8 @@
 class_name FenetreEspions
 extends FenetreCampagne
 ## Les fenêtres des espions (Axel, 25/12) : ce que voit le nôtre et ce qu'on lui demande ({"v", "page": "espion"}),
-## le guet de la cité ({"page": "guet"}), le sort d'un espion pris ({"v", "page": "prisonnier"}).
+## le guet de la cité ({"page": "guet"}), le sort d'un espion pris ({"v", "page": "prisonnier"}),
+## et leur journal ({"page": "journal"}, "v" pour un seul voisin).
 ## Règles : scripts/espions.gd.
 
 var espions: Espions
@@ -79,7 +80,71 @@ func montrer(boite: Control, cle: String) -> void:
 		_large(grille, "Espion_" + id, str(g["icone"]), titre, str(g["aide"]), non, func():
 			if diplo.agir(cle, "espion:" + id):
 				Sons.interface("ouvrir"), (LARGEUR - 4.0) / 2.0)
+	_large(grille, "Espion_journal", "ui/campagne/journal.png", str(mots["journal_court"]), str(mots["journal"]), "", func():
+		Sons.interface("page")
+		_aller({"v": cle, "page": "journal"}), (LARGEUR - 4.0) / 2.0)
 	_pied(boite, {"v": cle})
+
+
+# ------------------------------------------------------------------ leur journal
+## Ce qu'ils ont vu, jour après jour : des images et des nombres (Axel, 26/12).
+func lire(boite: Control, cle: String) -> void:
+	hud._titre(boite, str(mots["journal"]))
+	var notes := espions.journal(cle)
+	_petit(hud._ligne(boite, str(mots["aide_journal"] if not notes.is_empty() else mots["journal_vide" if cle == "" else "journal_vide_ici"]), "ciel_3", LARGEUR)).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if not notes.is_empty():
+		var defile := Defile.new()
+		defile.name = "Journal"
+		var liste := VBoxContainer.new()
+		liste.add_theme_constant_override("separation", 3)
+		defile.add_child(liste)
+		boite.add_child(defile)
+		for n in notes:
+			_page(liste, n)
+		defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(notes.size() * 45.0, hud.place_fenetre().y - 142.0))
+	_pied(boite, {"v": cle} if cle != "" and not diplo.voisin(cle).is_empty() else null)
+
+
+func _page(liste: Control, n: Dictionary) -> void:
+	var x: Dictionary = diplo.voisin(str(n["v"]))
+	var fond := PanelContainer.new()
+	fond.add_theme_stylebox_override("panel", _plaque())
+	fond.custom_minimum_size = Vector2(LARGEUR, 42)
+	fond.mouse_filter = Control.MOUSE_FILTER_PASS
+	liste.add_child(fond)
+	var l := HBoxContainer.new()
+	l.add_theme_constant_override("separation", 5)
+	fond.add_child(l)
+	_image(l, blason(x, true), 24.0, str(x.get("nom", "")))
+	var age := floori(diplo.jour() - float(n["j"]))
+	var quand := VBoxContainer.new()
+	quand.custom_minimum_size.x = 74
+	quand.alignment = BoxContainer.ALIGNMENT_CENTER
+	quand.add_theme_constant_override("separation", -3)
+	l.add_child(quand)
+	_petit(_a_l_encre(_mot(quand, str(mots["note_jour"]) if age <= 0 else str(mots["note_hier"]) % age)))
+	_petit(_a_l_encre(_mot(quand, str(mots["note_gens"]) % int(n["n"]) if n.has("n") else str(mots["note_bats"]))))
+	var quoi: Dictionary = n.get("gens", n.get("bats", {}))
+	for id in quoi:
+		if n.has("n"):
+			_image(l, str(Espions.conf()["journal"]["icones"][id]), 24.0)
+		else:
+			_dessin(l, str(id))
+		var m := _petit(_a_l_encre(_mot(l, "× %d" % int(quoi[id]))))
+		m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_laisser_passer(fond)
+
+
+## Le bâtiment tel qu'il est, en petit.
+func _dessin(boite: Control, id: String) -> void:
+	var d: Dictionary = Donnees.objets.get(id, {})
+	var t := TextureRect.new()
+	t.texture = FenetreBete.image_de(d["sprite"])
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(36, 32)
+	t.tooltip_text = str(d["nom"])
+	boite.add_child(t)
 
 
 # ------------------------------------------------------------------ le guet

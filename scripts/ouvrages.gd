@@ -157,7 +157,7 @@ func dessiner(ou: Node2D, combat: Combat) -> void:
 			_touches.erase(cle)
 			continue
 		var q := combat.ouvrage(cle)
-		if q.is_empty():
+		if q.is_empty() or not champ.connu(q["p"]):
 			continue
 		var mur: bool = cle.begins_with("m:")
 		_jauge(ou, q["p"] + Vector2(0, -56 if mur else -64), combat.pv(cle), 26.0 if mur and q["max"] > 600.0 else 40.0)

@@ -25,6 +25,8 @@ func remplir(boite: Control, arg) -> void:
 		FenetreArmee.new(hud).montrer(boite, arg)
 	elif arg is Dictionary and arg.get("page", "") == "guet":
 		FenetreEspions.new(hud).veiller(boite)
+	elif arg is Dictionary and arg.get("page", "") == "journal":
+		FenetreEspions.new(hud).lire(boite, str(arg.get("v", "")))
 	elif arg is Dictionary and not diplo.voisin(str(arg.get("v", ""))).is_empty():
 		if arg.get("page", "") == "siege":
 			FenetreCampagne.new(hud).assieger(boite)
@@ -295,6 +297,8 @@ func _nos_soldats(boite: Control) -> void:
 		_bouton(l, str(Donnees.armee["textes"]["titre"]), 60, func(): _aller({"page": "armee"})).name = "Armee"
 	if diplo._maitrisee("armee") and not Etat.creatif:
 		_bouton(l, str(Espions.conf()["textes"]["guet"]), 56, func(): _aller({"page": "guet"})).name = "Guet"
+	if not diplo.guerre.espions.journal().is_empty():
+		_bouton(l, str(Espions.conf()["textes"]["journal_court"]), 56, func(): _aller({"page": "journal"})).name = "Journal"
 
 
 # ------------------------------------------------------------------ la liste

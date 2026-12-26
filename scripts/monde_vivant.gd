@@ -398,6 +398,16 @@ func batiments(cle: String) -> Array:
 	return _construits.get(cle, {}).get("noeuds", []).filter(func(o): return is_instance_valid(o) and not (o is Habitant))
 
 
+## Où sont ses bâtiments en ce moment, même loin d'ici : [[id, position, place du dessin]], champs exceptés.
+func plan(cle: String) -> Array:
+	var xy := cle.split(":")
+	var s := site(Vector2i(int(xy[0]), int(xy[1])))
+	var e := etat_site(s, Etat.temps_jeu)
+	if not e["actif"]:
+		return []
+	return disposer(s, e).filter(func(pz): return pz[0] != "voisin_champ").map(func(pz): return [pz[0], pz[1], _rect(pz[0], pz[1])])
+
+
 ## Jusqu'où s'étendent ses murs, ou ses maisons, dans la direction d ; les champs du dehors ne comptent pas.
 func etendue(cle: String, d: Vector2) -> float:
 	var b: Dictionary = _construits.get(cle, {})

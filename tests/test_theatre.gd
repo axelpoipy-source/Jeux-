@@ -141,7 +141,7 @@ func _siege(d: Node, cle: String) -> void:
 	var champs: Array = d.guerre.theatre.a_bruler().filter(func(q): return q["champ"])
 	verifier(champs.size() >= 2 and champs.any(func(q): return not c.sol.dedans(q["p"])), "leurs champs sont dehors (%d)" % champs.size())
 	await images(8)
-	verifier(hud.commandement._loin.visible and hud.commandement._boutons_loin.size() == 5 and hud.commandement._aide.text != "", "la barre du siège : " + hud.commandement._aide.text)
+	verifier(hud.commandement._loin.visible and hud.commandement._boutons_loin.size() == 6 and hud.commandement._aide.text != "", "la barre du siège : " + hud.commandement._aide.text)
 	_brouillard(champ, c, s, coeur)
 	# --- le campement
 	await vivre(d, 10.0)
@@ -298,15 +298,15 @@ func _brouillard(champ: Node2D, c: RefCounted, s: Dictionary, coeur: Vector2) ->
 	eux["x"] = ou[0]
 	eux["y"] = ou[1]
 	c.vif(int(eux["i"]))["trahi"] = c.b["t"]
-	verifier(c.visible(eux), "qui tire se trahit")
+	verifier(c.repere(eux) and not c.visible(eux), "on riposte à qui tire de derrière son mur, sans le voir")
 	c.vif(int(eux["i"]))["trahi"] = -99.0
-	var avant: int = brume.connus.count(1)
+	var avant: int = brume.connus.count(255)
 	var pas := [moi["x"], moi["y"]]
 	var la := Vector2(moi["x"], moi["y"]) + Vector2(s["dx"], s["dy"]) * 150.0
 	moi["x"] = la.x
 	moi["y"] = la.y
 	brume.regarder(c, true)
-	verifier(brume.connus.count(1) > avant, "avancer découvre du terrain (%d cases, puis %d)" % [avant, brume.connus.count(1)])
+	verifier(brume.connus.count(255) > avant, "avancer découvre du terrain (%d cases, puis %d)" % [avant, brume.connus.count(255)])
 	moi["x"] = pas[0]
 	moi["y"] = pas[1]
 	c.b["t"] += 1.0
@@ -315,7 +315,52 @@ func _brouillard(champ: Node2D, c: RefCounted, s: Dictionary, coeur: Vector2) ->
 	var relu: RefCounted = load("res://scripts/brouillard.gd").new(c.sol, c.b["connu"], [], false)
 	verifier(relu.connus == brume.connus, "même après une sauvegarde")
 	relu = load("res://scripts/brouillard.gd").new(c.sol, "", [], true)
-	verifier(relu.connait(coeur) and not relu.voit(coeur), "des éclaireurs font connaître les lieux, pas qui s'y tient")
+	verifier(relu.connait(la) and not relu.connait(coeur), "des éclaireurs ont fait le tour, ils n'ont rien vu derrière les murs")
+	# --- derrière les murailles (Axel, 26/12)
+	var pied := _pied_du_mur(c, C.lieu(moi), coeur)
+	moi["x"] = pied.x
+	moi["y"] = pied.y
+	brume.regarder(c, true)
+	var dedans := 0
+	for i in brume.connus.size():
+		dedans += 1 if brume.connus[i] == 255 and c.sol.dedans(brume.centre(i)) else 0
+	verifier(brume.voit(pied) and dedans == 0, "au pied du rempart, rien de ce qu'il cache (%d cases)" % dedans)
+	champ._cacher_les_toits()
+	var toits: Array = _partie.monde.vivant.batiments(str(s["v"])).filter(func(o): return c.sol.dedans(o.position))
+	verifier(toits.size() > 2 and toits.all(func(o): return not o.visible), "pas un toit ne dépasse (%d)" % toits.size())
+	var d: Node = _partie.monde.cite.diplomatie
+	d.voisin(str(s["v"]))["trouves"] = [[toits[0].position.x, toits[0].position.y]]
+	relu = load("res://scripts/brouillard.gd").new(c.sol, "", [], false, d.guerre.espions.places_connues(str(s["v"])))
+	verifier(relu.connait(toits[0].position + Vector2(0, -8)) and not relu.voit(toits[0].position) and not relu.connait(toits[-1].position), "un espion ne montre que ce qu'il a trouvé")
+	d.voisin(str(s["v"])).erase("trouves")
+	# --- par une brèche, on ne voit que ce qu'elle découvre
+	c.sol.perce = true
+	var m: Dictionary = c.sol.mur_pres_de(pied, 200.0)
+	var garde: Dictionary = _partie.monde.enceinte.murs[m["k"]]
+	_partie.monde.enceinte.murs.erase(m["k"])
+	brume.regarder(c, true)
+	var par_la := 0
+	var tout := 0
+	for i in brume.vus.size():
+		if c.sol.dedans(brume.centre(i)) and brume.centre(i).distance_to(pied) < 170.0:
+			tout += 1
+			par_la += 1 if brume.vus[i] == 255 else 0
+	verifier(par_la > 0 and par_la < tout * 0.7, "par la brèche, un pan seulement (%d cases sur %d)" % [par_la, tout])
+	_partie.monde.enceinte.murs[m["k"]] = garde
+	c.sol.perce = false
+	moi["x"] = pas[0]
+	moi["y"] = pas[1]
+	c.b["connu"] = ""
+	c.brume = load("res://scripts/brouillard.gd").new(c.sol, "", [], true)
+	c.brume.regarder(c, true)
+
+
+## Juste devant leur rempart, en venant de là.
+func _pied_du_mur(c: RefCounted, de: Vector2, coeur: Vector2) -> Vector2:
+	var p := de
+	while p.distance_to(coeur) > 20.0 and not _partie.monde.enceinte.bloque(p.move_toward(coeur, 26.0), 4.0, null, true):
+		p = p.move_toward(coeur, 6.0)
+	return p
 
 
 func _escarmouche(d: Node, cle: String) -> void:
