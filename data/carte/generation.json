@@ -108,6 +108,7 @@
     "flanc_cuivre": {"feuille": "sprites/carte/flanc_sombre_pl_1.png", "variantes": ["sprites/carte/flanc_sombre_pl_1.png", "sprites/carte/flanc_sombre_pl_2.png", "sprites/carte/flanc_sombre_pl_3.png", "sprites/carte/flanc_sombre_pl_4.png"], "cadre": [66, 56], "animations": {"sterile": {"ligne": 0, "frames": 4, "fps": 1}, "ocre_pauvre": {"ligne": 1, "frames": 4, "fps": 1}, "ocre_riche": {"ligne": 2, "frames": 4, "fps": 1}, "silex_pauvre": {"ligne": 3, "frames": 4, "fps": 1}, "silex_riche": {"ligne": 4, "frames": 4, "fps": 1}, "malachite_pauvre": {"ligne": 5, "frames": 4, "fps": 1}, "malachite_riche": {"ligne": 6, "frames": 4, "fps": 1}}},
     "flanc_argent": {"feuille": "sprites/carte/flanc_argent_pl_1.png", "variantes": ["sprites/carte/flanc_argent_pl_1.png", "sprites/carte/flanc_argent_pl_2.png", "sprites/carte/flanc_argent_pl_3.png", "sprites/carte/flanc_argent_pl_4.png"], "cadre": [64, 56], "animations": {"sterile": {"ligne": 0, "frames": 4, "fps": 1}, "galene_pauvre": {"ligne": 1, "frames": 4, "fps": 1}, "galene_riche": {"ligne": 2, "frames": 4, "fps": 1}}},
     "flanc_fer": {"feuille": "sprites/carte/flanc_fer_pl_1.png", "variantes": ["sprites/carte/flanc_fer_pl_1.png", "sprites/carte/flanc_fer_pl_2.png", "sprites/carte/flanc_fer_pl_3.png", "sprites/carte/flanc_fer_pl_4.png"], "cadre": [64, 56], "animations": {"sterile": {"ligne": 0, "frames": 4, "fps": 1}, "hematite_pauvre": {"ligne": 1, "frames": 4, "fps": 1}, "hematite_riche": {"ligne": 2, "frames": 4, "fps": 1}}},
+    "flanc_houille": {"feuille": "sprites/carte/flanc_houille_1.png", "variantes": ["sprites/carte/flanc_houille_1.png", "sprites/carte/flanc_houille_2.png", "sprites/carte/flanc_houille_3.png", "sprites/carte/flanc_houille_4.png"], "cadre": [64, 56], "animations": {"sterile": {"ligne": 0, "frames": 4, "fps": 1}, "houille_pauvre": {"ligne": 1, "frames": 4, "fps": 1}, "houille_riche": {"ligne": 2, "frames": 4, "fps": 1}}},
     "flanc_or": {"feuille": "sprites/carte/flanc_or_pl_1.png", "variantes": ["sprites/carte/flanc_or_pl_1.png", "sprites/carte/flanc_or_pl_2.png", "sprites/carte/flanc_or_pl_3.png"], "cadre": [58, 56], "animations": {"sterile": {"ligne": 0, "frames": 4, "fps": 1}, "or_pauvre": {"ligne": 1, "frames": 4, "fps": 1}, "or_riche": {"ligne": 2, "frames": 4, "fps": 1}}},
     "flanc_etain": {"feuille": "sprites/carte/flanc_granite_pl_1.png", "variantes": ["sprites/carte/flanc_granite_pl_1.png", "sprites/carte/flanc_granite_pl_2.png", "sprites/carte/flanc_granite_pl_3.png"], "cadre": [58, 56], "animations": {"sterile": {"ligne": 0, "frames": 4, "fps": 1}, "cassiterite_pauvre": {"ligne": 1, "frames": 4, "fps": 1}, "cassiterite_riche": {"ligne": 2, "frames": 4, "fps": 1}}},
     "graviers_etain": {"feuille": "sprites/carte/graviers_etain_pl_1.png", "variantes": ["sprites/carte/graviers_etain_pl_1.png", "sprites/carte/graviers_etain_pl_2.png", "sprites/carte/graviers_etain_pl_3.png"], "cadre": [32, 28], "animations": {"sterile": {"ligne": 0, "frames": 4, "fps": 1}, "cassiterite_pauvre": {"ligne": 1, "frames": 4, "fps": 1}, "cassiterite_riche": {"ligne": 2, "frames": 4, "fps": 1}}},
@@ -1152,6 +1153,18 @@
         "objets": ["caravane_marchande_1", "caravane_marchande_2", "caravane_marchande_3"],
         "biomes": ["plaine", "savane", "collines", "cote", "desert", "foret"],
         "degagement_px": 50
+      },
+      {
+        "id": "filon_houille",
+        "repere": {"apres": "haut_fourneau", "ressource": "houille", "message": "Des lits noirs rayent une falaise, au loin. L'endroit est marqué sur ta carte."},
+        "note": "Houille des temps modernes (docs/industriel.md) : une falaise par territoire moyen. Elle paraît stérile tant que le haut fourneau n'est pas maîtrisé. Groupe laissé en dernier, pour que les mondes déjà commencés gardent le reste en place.",
+        "territoire_morceaux": 10,
+        "chance": 1.0,
+        "distance_depart_min_morceaux": 5,
+        "chercher_biome": true,
+        "objets": ["flanc_houille"],
+        "biomes": ["collines", "montagne", "foret", "prairie"],
+        "degagement_px": 40
       }
     ]
   },

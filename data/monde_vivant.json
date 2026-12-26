@@ -618,6 +618,55 @@
         }
       ],
       "importance_min": 0.75
+    },
+    {
+      "id": "haut_fourneau_coke",
+      "technologie": "fonte_coke",
+      "note": "Le fourneau au coke, plus haut que l'ancien.",
+      "batiments": [
+        {
+          "id": "voisin_haut_fourneau_coke",
+          "nombre": 1,
+          "remplace": "voisin_haut_fourneau"
+        }
+      ],
+      "importance_min": 0.75
+    },
+    {
+      "id": "maisons_ouvrieres",
+      "technologie": "machine_vapeur",
+      "note": "Les premières rangées de brique et d'ardoise remplacent les pans de bois.",
+      "batiments": [
+        {
+          "id": "voisin_maison_ouvriere",
+          "nombre": 3,
+          "remplace": "voisin_maison_colombages"
+        }
+      ]
+    },
+    {
+      "id": "maisons_ouvrieres_partout",
+      "technologie": "machine_vapeur",
+      "note": "Puis toute la ville est rebâtie.",
+      "batiments": [
+        {
+          "id": "voisin_maison_ouvriere",
+          "nombre": 99,
+          "remplace": "voisin_maison_colombages"
+        }
+      ]
+    },
+    {
+      "id": "filature",
+      "technologie": "metier_mecanique",
+      "note": "Une filature et sa cheminée.",
+      "batiments": [
+        {
+          "id": "voisin_filature",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.5
     }
   ],
   "calculs_par_seconde": 1,

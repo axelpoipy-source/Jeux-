@@ -500,6 +500,117 @@ PLANS["haut_fourneau"] = {
               et("bois", "auge", 2, rangs=1), et("bois", "roue", 2, rangs=1), et("bois", ["souf", "souf_h"])]}
 
 
+# les temps modernes et l'industrie (outils/assets_industrie.py) : socle, murs, charpente nue, toit, cheminée
+PLANS["maison_ouvriere"] = {
+    "zones": [("socle", TOUT),
+              ("mur_g", P(33, 174, 107, 211, 107, 147, 33, 110)),
+              ("mur_d", P(107, 211, 167, 181, 167, 114, 137, 105, 107, 144)),
+              ("toit", P(28, 110, 106, 150, 139, 104, 61, 65)),
+              ("toit", R(68, 42, 94, 76)),
+              ("toit", R(112, 66, 140, 98)),
+              ("porte", P(46, 192, 66, 202, 73, 151, 53, 141))],
+    "ordre": [et("pierre", "socle", 4, rangs=1),
+              et("brique", "mur_d", 4, rangs=2),
+              et("brique", "mur_g", 6, rangs=3),
+              et("bois", ["porte", None, None, None], caches=[[], [perche(33, 107, 63, 68, w=5), perche(107, 144, 137, 105, w=5)], [perche(63, 68, 137, 105, w=5)], [perche(58, 120, 88, 80, w=5), perche(83, 132, 113, 93, w=5)]]),
+              et("brique", "toit", 4, rangs=2)]}
+
+PLANS["houillere"] = {
+    "zones": [("sol", TOUT),
+              ("abri", P(95, 107, 145, 132, 185, 112, 185, 76, 165, 68, 113, 42, 93, 72)),
+              ("tour", P(119, 151, 153, 168, 187, 151, 173, 36, 151, 25, 133, 38, 119, 131)),
+              ("tour", P(187, 151, 153, 168, 133, 38, 173, 32)),
+              ("roue", P(134, 24, 170, 42, 170, 10, 134, -8)),
+              ("wagon", P(106, 166, 132, 178, 146, 154, 122, 142, 106, 148))],
+    "ordre": [et("pierre", "sol", 6, rangs=2),
+              et("bois", "abri", 6, rangs=2),
+              et("bois", "tour", 9, rangs=5),
+              et("fer", "roue", 2, rangs=1),
+              et("bois", ["wagon"])]}
+
+PLANS["pompe_a_feu"] = {
+    "zones": [("socle", TOUT),
+              ("mur_g", P(39, 185, 97, 214, 97, 127, 39, 98)),
+              ("mur_d", P(97, 214, 157, 184, 157, 94, 127, 83, 97, 124)),
+              ("toit", P(34, 98, 96, 130, 129, 82, 67, 51)),
+              ("chem", P(75, 81, 97, 92, 119, 75, 119, -4, 89, -9, 75, 59)),
+              ("balancier", P(121, 140, 183, 185, 197, 210, 197, 140, 181, 130, 129, 108)),
+              ("puits", P(125, 248, 191, 251, 221, 226, 189, 204, 163, 217, 125, 234))],
+    "ordre": [et("pierre", "socle", 4, rangs=1),
+              et("brique", "mur_d", 7, rangs=4),
+              et("brique", "mur_g", 7, rangs=4),
+              et("bois", None, 3, caches=[[perche(39, 95, 69, 54, w=5), perche(97, 124, 127, 83, w=5)], [perche(69, 54, 127, 83, w=5)], [perche(59, 105, 89, 64, w=5), perche(79, 115, 109, 74, w=5)]]),
+              et("brique", "toit", 4, rangs=2),
+              et("brique", "chem", 4, rangs=4),
+              et("bois", "puits", 3, rangs=1),
+              et("fer", "balancier", 6, rangs=2)]}
+
+PLANS["observatoire"] = {
+    "zones": [("tour", TOUT),
+              ("aile", R(98, 91, 165, 201)),
+              ("aile", R(-15, 101, 15, 151)),
+              ("balustre", P(11, 59, 103, 59, 103, 73, 85, 87, 29, 87, 11, 73)),
+              ("dome", R(19, 3, 95, 61)),
+              ("lunette", P(43, 41, 51, 35, 23, 5, 13, 5, 11, 15))],
+    "ordre": [et("pierre", "aile", 5, rangs=3),
+              et("pierre", "tour", 15, rangs=7),
+              et("pierre", "balustre", 4, rangs=1),
+              et("bois", None, 4, caches=[[perche(25, 53, 37, 25, 57, 16)], [perche(89, 53, 77, 25, 57, 16)], [perche(57, 57, 57, 16)], [perche(27, 43, 87, 43)]]),
+              et("cuivre", "dome", 4, rangs=2),
+              et("lunettes", ["lunette"])]}
+
+PLANS["haut_fourneau_coke"] = {
+    "zones": [("sol", TOUT),
+              ("pont", P(172, -9, 200, 20, 232, 60, 264, 165, 264, 209, 190, 170, 190, 80, 172, 31)),
+              ("massif", P(88, 169, 148, 199, 208, 169, 208, 126, 148, 96, 88, 126)),
+              ("halle", P(3, 174, 65, 204, 116, 179, 116, 145, 92, 128, 50, 98, 27, 104, 1, 140)),
+              ("cuve", P(112, 131, 126, 29, 170, 29, 184, 131, 166, 147, 130, 147)),
+              ("col", R(116, -5, 176, 43))],
+    "ordre": [et("pierre", "sol", 4, rangs=1),
+              et("pierre", None, 4, caches=[noyau("pierre", P(100, 167, 148, 191, 196, 167, 196, 141, 148, 165, 100, 141), 4, rangs=2)]),
+              et("brique", "massif", 7, rangs=3),
+              et("brique", "halle", 7, rangs=3),
+              et("brique", "cuve", 10, rangs=5),
+              et("fer", "col", 2, rangs=1),
+              et("fer", "pont", 4, rangs=2)]}
+
+PLANS["atelier_machines"] = {
+    "zones": [("socle", TOUT),
+              ("chem", P(94, 122, 124, 137, 136, 111, 138, -10, 110, -24, 106, 108)),
+              ("mur_g", P(22, 193, 130, 247, 130, 206, 22, 152)),
+              ("mur_d", P(130, 247, 202, 211, 202, 170, 130, 206)),
+              ("toit", P(21, 152, 129, 206, 202, 170, 174, 130, 94, 90, 21, 126)),
+              ("porte", P(53, 214, 94, 235, 94, 197, 53, 176)),
+              ("roue", P(75, 242, 109, 260, 109, 224, 75, 206)),
+              ("tuyaux", P(12, 203, -8, 213, 32, 233, 52, 223, 52, 214, 12, 194))],
+    "ordre": [et("pierre", "socle", 4, rangs=1),
+              et("brique", "mur_d", 5, rangs=2),
+              et("brique", "mur_g", 9, rangs=2),
+              et("bois", [None, None, None, "porte"], caches=[[perche(23, 128, 95, 92, w=5)], [perche(49, 142, 121, 106, w=5)], [perche(76, 155, 148, 119, w=5), perche(103, 168, 175, 132, w=5)], []]),
+              et("fer", "toit", 4, rangs=1),
+              et("brique", "chem", 6, rangs=6),
+              et("fer", ["tuyaux", "roue"])]}
+
+PLANS["filature"] = {
+    "zones": [("socle", TOUT),
+              ("chem", P(75, 124, 107, 140, 121, 113, 121, -7, 91, -22, 87, 110)),
+              ("mur_g", P(9, 247, 137, 311, 137, 216, 9, 152)),
+              ("mur_d", P(137, 311, 199, 280, 199, 182, 168, 176, 137, 213)),
+              ("toit", P(4, 152, 136, 218, 170, 174, 38, 108)),
+              ("lant", P(59, 130, 141, 171, 152, 154, 70, 112)),
+              ("cloche", P(89, 139, 105, 147, 119, 136, 119, 110, 89, 109)),
+              ("porte", P(54, 276, 86, 292, 86, 260, 54, 244)),
+              ("ballots", P(68, 314, 98, 328, 123, 316, 123, 305, 93, 290, 68, 304))],
+    "ordre": [et("pierre", "socle", 4, rangs=1),
+              et("brique", "mur_d", 8, rangs=4),
+              et("brique", "mur_g", 12, rangs=4),
+              et("bois", [None, None, None, None, None, None, "porte", "ballots"], caches=[[perche(11, 150, 42, 112, 65, 119, w=5)], [perche(35, 162, 66, 124, 89, 131, w=5)], [perche(59, 174, 90, 136, 113, 143, w=5)], [perche(83, 186, 114, 148, 137, 155, w=5)], [perche(107, 198, 138, 160, 161, 167, w=5)], [perche(40, 112, 168, 176, w=6)], [], []]),
+              et("brique", "toit", 5, rangs=2),
+              et("fer", "lant", 3, rangs=1),
+              et("fer", ["cloche"]),
+              et("brique", "chem", 5, rangs=5)]}
+
+
 # ------------------------------------------------------------------ découpe le long des traits
 def etendre(depart, dans, art):
     """Étend les germes (>= 0) à tout le masque « dans », en suivant les couleurs : deux pixels

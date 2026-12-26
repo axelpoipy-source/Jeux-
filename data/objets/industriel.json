@@ -1,0 +1,478 @@
+{
+  "note": "Bâtiments des temps modernes et de la révolution industrielle (docs/industriel.md). Dessins : outils/assets_industrie.py.",
+  "objets": [
+    {
+      "id": "flanc_houille",
+      "nom": "falaise à lits noirs",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/carte/flanc_houille_1.png",
+        "cadre": [
+          64,
+          56
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 1
+          },
+          "houille_pauvre": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 1
+          },
+          "houille_riche": {
+            "ligne": 2,
+            "frames": 4,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Attaquer la falaise",
+      "duree_usage": 4.0,
+      "portee_action_px": 36,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 4,
+        "minerai_par_coup": 4,
+        "gisements": [
+          {
+            "minerai": "houille",
+            "chance": 1.0,
+            "teneur": [
+              0.45,
+              0.85
+            ],
+            "apparait_si": {
+              "technologie": "haut_fourneau",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 8,
+        "trace": "front_taille"
+      },
+      "commentaire": "Lits de houille entre des bancs de grès. Reconnus seulement une fois le haut fourneau maîtrisé : on cherche alors de quoi remplacer le charbon de bois."
+    },
+    {
+      "id": "houillere",
+      "nom": "houillère",
+      "role": "Un puits et ses galeries : douze mineurs en remontent la houille et le minerai de fer.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/houillere.png",
+        "cadre": [
+          112,
+          94
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "travailler",
+      "libelle_action": "Remonter une benne",
+      "duree_usage": 5.0,
+      "camp": {
+        "cite_postes": {
+          "mineur": 12
+        },
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "bois": 2
+            },
+            "sortie": {
+              "houille": 5
+            },
+            "evenement": "houille_remontee",
+            "note": "Deux étais de bois pour tenir la galerie, et la benne remonte pleine de houille."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pompe_a_feu",
+      "nom": "pompe à feu",
+      "role": "La vapeur vide l'eau des galeries : les mineurs de la cité remontent moitié plus.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/pompe_a_feu.png",
+        "cadre": [
+          110,
+          134
+        ],
+        "animations": {
+          "tourne": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 5
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "examiner",
+      "libelle_action": "Regarder le balancier",
+      "duree_usage": 1.5,
+      "camp": {
+        "cite_effets": {
+          "mineur": 1.5
+        },
+        "note": "Le balancier plonge et remonte : à chaque coup, l'eau des galeries coule dans la rigole."
+      },
+      "description": "Le grand balancier plonge, remonte, soupire. À chaque coup, l'eau de la mine coule dans la rigole.",
+      "flammes": [
+        {
+          "type": "fumee_usine",
+          "x": -6.5,
+          "y": -128.0
+        }
+      ]
+    },
+    {
+      "id": "observatoire",
+      "nom": "observatoire",
+      "role": "Sous sa coupole de cuivre, une lunette : les scribes trouvent un quart plus vite.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/observatoire.png",
+        "cadre": [
+          72,
+          100
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "examiner",
+      "libelle_action": "Regarder le ciel",
+      "duree_usage": 2.0,
+      "camp": {
+        "cite_effets": {
+          "scribe": 1.25
+        },
+        "bonus_etat_jour": 1,
+        "note": "La coupole s'ouvre à la nuit tombée : on y compte les lunes de Jupiter."
+      },
+      "description": "La Lune a des montagnes. Quatre petites étoiles tournent autour de Jupiter. Le ciel est bien plus grand qu'on ne le croyait."
+    },
+    {
+      "id": "haut_fourneau_coke",
+      "nom": "haut fourneau au coke",
+      "role": "La houille remplace le charbon de bois : le fer coule pour toute la cité.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/haut_fourneau_coke.png",
+        "cadre": [
+          132,
+          114
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "travailler",
+      "libelle_action": "Couler la fonte",
+      "duree_usage": 5.0,
+      "camp": {
+        "cite_postes": {
+          "fondeur": 12
+        },
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "hematite": 3,
+              "houille": 2
+            },
+            "sortie": {
+              "fer": 4
+            },
+            "evenement": "fonte_au_coke",
+            "note": "La houille est cuite en coke, puis chargée avec le minerai : plus une forêt à abattre, et deux fois plus de fer."
+          }
+        ]
+      },
+      "tient_lieu_de": [
+        "haut_fourneau",
+        "bas_fourneau"
+      ],
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 70,
+        "energie": 0.7,
+        "scintillement": 0.12
+      },
+      "flammes": [
+        {
+          "type": "fumee_usine",
+          "x": 8.0,
+          "y": -101.0
+        }
+      ]
+    },
+    {
+      "id": "atelier_machines",
+      "nom": "atelier de machines",
+      "role": "Tours et marteaux mus par la vapeur : des outils par centaines.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/atelier_machines.png",
+        "cadre": [
+          106,
+          130
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "travailler",
+      "libelle_action": "Travailler aux machines",
+      "duree_usage": 5.0,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "fer": 1,
+              "houille": 1
+            },
+            "sortie": {
+              "outillage": 4
+            },
+            "evenement": "machine_assemblee",
+            "note": "L'arbre tourne, les courroies claquent : une barre de fer devient quatre outils."
+          }
+        ]
+      },
+      "flammes": [
+        {
+          "type": "fumee_usine",
+          "x": 8.5,
+          "y": -123.2
+        }
+      ]
+    },
+    {
+      "id": "filature",
+      "nom": "filature",
+      "role": "La vapeur lance cent navettes à la fois : de l'étoffe pour toute la ville.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/filature.png",
+        "cadre": [
+          104,
+          164
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "travailler",
+      "libelle_action": "Lancer les métiers",
+      "duree_usage": 5.0,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "fibres": 4,
+              "houille": 1
+            },
+            "sortie": {
+              "tissu": 4
+            },
+            "evenement": "etoffe_filature",
+            "note": "Un seul arbre qui tourne, et tous les métiers battent ensemble."
+          }
+        ]
+      },
+      "flammes": [
+        {
+          "type": "fumee_usine",
+          "x": 0.5,
+          "y": -156.5
+        }
+      ]
+    },
+    {
+      "id": "maison_ouvriere",
+      "nom": "maison de brique ouvrière",
+      "role": "Murs de brique, poêle à charbon et ardoises : on y loge plus de monde, bien au chaud.",
+      "plan": "jeu",
+      "categorie": "habitat",
+      "sprite": {
+        "feuille": "sprites/industrie/maison_ouvriere.png",
+        "cadre": [
+          100,
+          112
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "entrer",
+      "libelle_action": "Entrer dans la maison",
+      "duree_usage": 0.3,
+      "portee_action_px": 4,
+      "portee_bouton_px": 14,
+      "abri": {
+        "rayon_px": 44,
+        "froid_retire": 3,
+        "meteo": true,
+        "message": "La pluie ruisselle sur les ardoises, le poêle ronfle."
+      },
+      "batiment": {
+        "largeur_px": 80,
+        "facade_transparence": 0.15,
+        "evenement_entree": "batiment_entre",
+        "postes": [
+          {
+            "objet": "foyer_hutte",
+            "x": -26
+          },
+          {
+            "objet": "etabli_taille",
+            "x": 0
+          },
+          {
+            "objet": "couche_peaux",
+            "x": 26
+          }
+        ]
+      },
+      "camp": {
+        "places": 14,
+        "protection": {
+          "froid": 3,
+          "chaleur": 1
+        }
+      }
+    },
+    {
+      "id": "voisin_maison_ouvriere",
+      "comme": "maison_ouvriere",
+      "nom": "maison de brique des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Des briques, des ardoises, des mitres qui fument : la ville d'en face a grandi elle aussi.",
+      "sprite": {
+        "feuille": "sprites/industrie/maison_ouvriere.png",
+        "variantes": [
+          "sprites/industrie/maison_ouvriere.png",
+          "sprites/industrie/maison_ouvriere_1.png",
+          "sprites/industrie/maison_ouvriere_2.png",
+          "sprites/industrie/maison_ouvriere_3.png",
+          "sprites/industrie/maison_ouvriere_4.png",
+          "sprites/industrie/maison_ouvriere_5.png",
+          "sprites/industrie/maison_ouvriere_6.png"
+        ],
+        "variante_selon_place": true,
+        "cadre": [
+          100,
+          112
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "voisin_filature",
+      "comme": "filature",
+      "nom": "filature de la ville",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Quatre rangs de fenêtres, une cheminée plus haute que le clocher : on y tisse jour et nuit."
+    },
+    {
+      "id": "voisin_haut_fourneau_coke",
+      "comme": "haut_fourneau_coke",
+      "nom": "haut fourneau de la ville voisine",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "La nuit, on voit sa lueur de loin."
+    }
+  ]
+}

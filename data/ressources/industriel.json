@@ -1,0 +1,16 @@
+{
+  "note": "Ressources de la révolution industrielle (docs/industriel.md). Dessins : outils/assets_industrie.py puis outils/dessins_objets.py.",
+  "ressources": {
+    "houille": {
+      "nom": "houille",
+      "icone": "ui/ressources/houille.png",
+      "description": "Pierre noire, légère et luisante, qui tache les doigts : le charbon de terre. Elle brûle deux fois plus fort que le bois.",
+      "au_sol": [
+        "props/atelier/houille_0.png",
+        "props/atelier/houille_1.png"
+      ],
+      "dessin": "ui/objets/houille.png",
+      "dessin_sac": "ui/objets/sac/houille.png"
+    }
+  }
+}

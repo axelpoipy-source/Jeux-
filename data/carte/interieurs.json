@@ -33,6 +33,8 @@
     "maison_briques": {"largeur": 188, "hauteur": 92, "mur": 58, "exposant": 0, "style": "briques", "sol": "dalles", "porte_x": -11, "zoom": 3, "chaleur_retire": 2,
       "meubles": [["etendre_lit_feuilles", -66, -44]]},
     "maison_colombages": {"largeur": 188, "hauteur": 92, "mur": 60, "exposant": 0, "style": "colombages", "sol": "planches", "porte_x": -11, "zoom": 3, "chaleur_retire": 1,
+      "meubles": [["etendre_lit_feuilles", -66, -44]]},
+    "maison_ouvriere": {"largeur": 188, "hauteur": 92, "mur": 60, "exposant": 0, "style": "briques", "sol": "planches", "porte_x": -11, "zoom": 3, "chaleur_retire": 1,
       "meubles": [["etendre_lit_feuilles", -66, -44]]}
   },
   "lumiere": {

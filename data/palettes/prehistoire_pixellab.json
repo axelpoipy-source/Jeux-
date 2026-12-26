@@ -2486,6 +2486,13 @@
   "sprites/chantiers/puits.png",
   "sprites/chantiers/metier_tisser.png",
   "sprites/chantiers/menhir.png",
-  "sprites/chantiers/four_fondeur.png"
+  "sprites/chantiers/four_fondeur.png",
+  "sprites/chantiers/houillere.png",
+  "sprites/chantiers/pompe_a_feu.png",
+  "sprites/chantiers/observatoire.png",
+  "sprites/chantiers/haut_fourneau_coke.png",
+  "sprites/chantiers/atelier_machines.png",
+  "sprites/chantiers/filature.png",
+  "sprites/chantiers/maison_ouvriere.png"
  ]
 }

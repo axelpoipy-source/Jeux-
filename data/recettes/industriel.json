@@ -1,0 +1,170 @@
+{
+  "note": "Bâtir à l'âge industriel (docs/industriel.md). Les pièces de chaque chantier : outils/assets_chantiers.py, à relancer si un coût change.",
+  "recettes": [
+    {
+      "id": "batir_houillere",
+      "nom": "Ouvrir une houillère",
+      "cout": {
+        "bois": 16,
+        "pierre": 6,
+        "fer": 2
+      },
+      "place_objet": "houillere",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 14
+      },
+      "requiert": {
+        "technologie": "houillere",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "houillere_construite"
+    },
+    {
+      "id": "batir_pompe_a_feu",
+      "nom": "Bâtir une pompe à feu",
+      "cout": {
+        "pierre": 4,
+        "brique": 22,
+        "bois": 6,
+        "fer": 6
+      },
+      "place_objet": "pompe_a_feu",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 18
+      },
+      "requiert": {
+        "technologie": "pompe_a_feu",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "pompe_a_feu_construite",
+      "unique": true
+    },
+    {
+      "id": "batir_observatoire",
+      "nom": "Bâtir un observatoire",
+      "cout": {
+        "pierre": 24,
+        "bois": 4,
+        "cuivre": 4,
+        "lunettes": 1
+      },
+      "place_objet": "observatoire",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 18
+      },
+      "requiert": {
+        "technologie": "lunette_astronomique",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "observatoire_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_haut_fourneau_coke",
+      "nom": "Bâtir un haut fourneau au coke",
+      "cout": {
+        "pierre": 8,
+        "brique": 24,
+        "fer": 6
+      },
+      "place_objet": "haut_fourneau_coke",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 18
+      },
+      "requiert": {
+        "technologie": "fonte_coke",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "haut_fourneau_coke_construit"
+    },
+    {
+      "id": "batir_atelier_machines",
+      "nom": "Bâtir un atelier de machines",
+      "cout": {
+        "pierre": 4,
+        "brique": 20,
+        "bois": 4,
+        "fer": 6
+      },
+      "place_objet": "atelier_machines",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "machine_vapeur",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "atelier_machines_construit"
+    },
+    {
+      "id": "batir_filature",
+      "nom": "Bâtir une filature",
+      "cout": {
+        "pierre": 4,
+        "brique": 30,
+        "bois": 8,
+        "fer": 4
+      },
+      "place_objet": "filature",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 20
+      },
+      "requiert": {
+        "technologie": "metier_mecanique",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "filature_construite"
+    },
+    {
+      "id": "batir_maison_ouvriere",
+      "nom": "Bâtir une maison ouvrière",
+      "cout": {
+        "pierre": 4,
+        "brique": 14,
+        "bois": 4
+      },
+      "place_objet": "maison_ouvriere",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "machine_vapeur",
+        "etats": [
+          "maitrisee"
+        ]
+      }
+    }
+  ]
+}

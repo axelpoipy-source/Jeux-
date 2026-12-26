@@ -2462,6 +2462,8 @@ static func sprite_flamme(type: String) -> AnimatedSprite2D:
 		return null
 	var s := FabriqueSprites.creer({"feuille": t["feuille"], "cadre": t["cadre"],
 		"animations": {"flammes": {"ligne": 0, "frames": int(t.get("frames", 1)), "fps": float(t.get("fps", 8))}}})
+	if t.get("a_la_lumiere", false):       # une fumée d'usine, elle, suit la lumière du jour
+		return s
 	# une flamme brille d'elle-même : la nuit ne l'assombrit pas
 	if _brille == null:
 		_brille = CanvasItemMaterial.new()

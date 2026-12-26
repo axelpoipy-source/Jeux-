@@ -595,3 +595,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Une rivière peut franchir une légère bosse du relief ; rien ne le montre, la carte n'ayant pas de pentes.
 - Un pays très loin de toute mer n'a que des lacs.
 - Pas de courant : l'eau ne montre pas encore dans quel sens elle coule.
+
+## Époque industrielle, première tranche (26/12)
+
+- L'interface et les tenues restent celles du Moyen Âge jusqu'à la tranche suivante.
+- La fumée des usines ne salit rien : ni maladie, ni arbres noircis.
+- Le tableau de l'annonce est un décor de la cinématique, un peu plus tardif que 1769.
+- Les dessins sont calculés (`outils/assets_industrie.py`), sans PixelLab, dont le crédit est épuisé.
+- Les machines des usines ne se voient pas de l'intérieur : on n'y entre pas.
