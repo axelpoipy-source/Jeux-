@@ -91,6 +91,7 @@ func _jouer() -> void:
 	await _ordres(hud, d, a, perils)
 	await _bataille(d, a, perils)
 	_abri_et_feux(cite)
+	_terrain_et_chef(cite)
 	await _palissade(d, perils)
 	quit(0 if _ok else 1)
 
@@ -176,7 +177,7 @@ func _ordres(hud: Node, d: Node, a: Dictionary, perils: Node) -> void:
 	com._remplir(champ)
 	await images(8)
 	ecran = hud._taille_ecran()
-	verifier(com._barre.size.x <= ecran.x and com._barre.position.y >= 0.0, "et sur un téléphone (%s sur %s)" % [str(com._barre.size), str(ecran)])
+	verifier(com._barre.size.x <= ecran.x and com._du_chef.visible and com._du_chef.position.y >= 0.0 and com._pouvoirs.size() == 2, "et sur un téléphone (%s sur %s)" % [str(com._barre.size), str(ecran)])
 
 
 ## L'ennemi arrive : on s'accroche, on se débande, on se rallie, et l'issue compte.
@@ -187,7 +188,7 @@ func _bataille(d: Node, a: Dictionary, perils: Node) -> void:
 		perils.compter(PAS)
 	vivre(perils, 1)
 	var eux: Array = combat.camp(1)
-	verifier(eux.size() == mini(30, int(Donnees_combat()["montres"])), "l'ennemi entre : %d hommes" % eux.size())
+	verifier(eux.size() == mini(30, int(Donnees_combat()["montres"])) + 1 and not combat.chef(1).is_empty(), "l'ennemi entre, son chef avec lui : %d hommes" % eux.size())
 	verifier(["gros", "raid"].all(func(g): return eux.any(func(h): return h["g"] == g)), "un gros et des pillards")
 	var nous: Array = combat.camp(0)
 	var ids: Array = nous.map(func(h): return int(h["i"]))
@@ -244,6 +245,72 @@ func _abri_et_feux(cite: Node) -> void:
 			c.homme(int(b["suivant"]) - 1)["q"] = "tenir" if not garde else ""
 		c.jusqu_a(45.0)
 		verifier(brules.has(77) != garde, "des pillards %s" % ("arrêtés ne brûlent rien" if garde else "que personne n'arrête brûlent le champ"))
+
+
+## Le terrain compte et le chef mène (Axel, 26/12) : on se cache dans les bois, on tire plus loin d'une butte, on peine
+## dans l'eau ; le cri et l'étendard rendent courage, et la chute du chef en coûte.
+func _terrain_et_chef(cite: Node) -> void:
+	var Combat_: GDScript = load("res://scripts/combat.gd")
+	var sol: RefCounted = load("res://scripts/sol_combat.gd").new(cite.carte, cite.centre() + Vector2(0, 150), 420.0)
+	sol.finir()
+	var ici: Vector2 = sol.pres(cite.centre() + Vector2(0, 150), 0)
+	var neuf := func() -> RefCounted:
+		var b: Dictionary = Combat_.nouveau(9)
+		b.merge({"venus": true, "entree": 0.0, "abris": [[ici.x, ici.y + 300.0], [ici.x, ici.y - 300.0]]}, true)
+		return Combat_.new(b, sol)
+	var t: Dictionary = Donnees_combat()["terrain"]
+	# les bois
+	sol._bois.resize(sol.taille.x * sol.taille.y)
+	sol._bois.fill(0)
+	for y in range(-3, 4):
+		for x in range(-3, 4):
+			var k: Vector2i = sol.case_de(ici) + Vector2i(x, y)
+			sol._bois[k.y * sol.taille.x + k.x] = 5
+	var c: RefCounted = neuf.call()
+	for i in 4:
+		c.entrer(0, {"ty": "lance", "f": 1.0, "b": true}, ici + Vector2(i * 10.0, 0), 80.0)
+	var loin: Dictionary = c.entrer(1, {"ty": "lance", "f": 1.0, "b": false}, sol.pres(ici + Vector2(260, 0), 1), 80.0)
+	c.b["commande"] = true
+	c._t_arbres = 1.0e6                 # notre bois d'essai, pas celui de la carte
+	c.ordonner([loin["i"]], "tenir", Vector2.INF, 0, false)
+	c.jusqu_a(5.0)
+	verifier(c.camp(0).all(func(h): return c.tapi(h)) and c._le_plus_proche(Vector2(loin["x"], loin["y"]), 0, 900.0, true).is_empty(), "immobiles sous les arbres, on ne les voit pas")
+	var dit := []
+	c.dit.connect(func(quoi, _p): dit.append(quoi))
+	var pres_: Vector2 = sol.pres(ici + Vector2(66, 0), 1)
+	loin["x"] = pres_.x
+	loin["y"] = pres_.y
+	c.jusqu_a(20.0)
+	verifier(dit.has("embuscade"), "et ils surgissent : une embuscade")
+	sol._bois.fill(0)
+	# une butte
+	sol.tertres = [Vector2(ici)]
+	verifier(sol.hauteur(ici) == 1.0 and sol.hauteur(ici + Vector2(t["tertre"]["rayon"][0], 0)) < 0.05 and sol.lieu(ici) == "tertre", "une butte se monte")
+	c = neuf.call()
+	sol.tertres = [Vector2(ici)]
+	var arc: Dictionary = c.entrer(0, {"ty": "arc", "f": 1.0, "b": false}, ici, 80.0)
+	c.entrer(1, {"ty": "lance", "f": 1.0, "b": false}, sol.pres(ici + Vector2(0, -400), 1), 80.0)
+	c.jusqu_a(1.0)
+	verifier(c.portee_de(arc, c.vif(int(arc["i"]))) > float(Combat_.type("arc")["portee"]) * 1.2, "d'en haut, on tire plus loin")
+	sol.tertres = []
+	# le chef
+	c = neuf.call()
+	var chef: Dictionary = c.entrer_le_chef(0, {"f": 1.0, "b": true}, ici, 80.0, {"nom": "Essai"})
+	for i in 6:
+		c.entrer(0, {"ty": "lance", "f": 1.0, "b": true}, ici + Vector2(20 + i * 10.0, 0), 50.0)
+	c.entrer(1, {"ty": "lance", "f": 1.0, "b": false}, sol.pres(ici + Vector2(0, -400), 1), 80.0)
+	c.b["commande"] = true
+	c.jusqu_a(2.0)
+	var h: Dictionary = c.camp(0)[2]
+	var m := float(h["m"])
+	verifier(c.vif(int(h["i"]))["aura"] and c.user_du_pouvoir(0, "cri") and float(h["m"]) > m + 10.0, "son cri rend courage")
+	verifier(not c.user_du_pouvoir(0, "cri") and c.attente(0, "cri") > 60.0, "il faut attendre avant de recommencer")
+	c._moral(h, -200.0)
+	verifier(h["fuit"] and c.user_du_pouvoir(0, "rallier") and not h["fuit"], "à l'étendard, les fuyards reviennent")
+	var avant := float(c.camp(0)[3]["m"])
+	c._oter(chef)
+	c._chef_tombe(chef)
+	verifier(c.b["chef_tombe"][0] and float(c.camp(0)[2]["m"]) < avant and not c.user_du_pouvoir(0, "cri"), "lui tombé, les siens perdent courage")
 
 
 func Donnees_combat() -> Dictionary:

@@ -21,7 +21,7 @@ static func conf() -> Dictionary:
 
 
 static func type(id: String) -> Dictionary:
-	return conf()["types"][id]
+	return conf()["types"].get(id, {})
 
 
 static func ordre(id: String) -> Dictionary:

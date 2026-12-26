@@ -39,7 +39,7 @@
       "fichiers": [
         "ui/page.wav"
       ],
-      "volume_db": -4,
+      "volume_db": -6,
       "hauteur": [
         0.94,
         1.06
@@ -52,7 +52,7 @@
         "gestes/pas_herbe_2.wav",
         "gestes/pas_herbe_3.wav"
       ],
-      "volume_db": -8,
+      "volume_db": -9,
       "hauteur": [
         0.9,
         1.08
@@ -75,10 +75,9 @@
     "pas_neige": {
       "fichiers": [
         "gestes/pas_neige_1.wav",
-        "gestes/pas_neige_2.wav",
-        "gestes/pas_neige_3.wav"
+        "gestes/pas_neige_2.wav"
       ],
-      "volume_db": -8,
+      "volume_db": -9,
       "hauteur": [
         0.9,
         1.08
@@ -104,7 +103,7 @@
         "gestes/abattre_2.wav",
         "gestes/abattre_3.wav"
       ],
-      "volume_db": -3,
+      "volume_db": -6,
       "hauteur": [
         0.94,
         1.06
@@ -115,7 +114,7 @@
       "fichiers": [
         "gestes/arbre_tombe.wav"
       ],
-      "volume_db": -2,
+      "volume_db": -5,
       "hauteur": [
         0.95,
         1.03
@@ -126,7 +125,7 @@
       "fichiers": [
         "gestes/piocher.wav"
       ],
-      "volume_db": -3,
+      "volume_db": -5,
       "hauteur": [
         0.9,
         1.1
@@ -148,7 +147,7 @@
       "fichiers": [
         "gestes/cueillir.wav"
       ],
-      "volume_db": -5,
+      "volume_db": -10,
       "hauteur": [
         0.94,
         1.06
@@ -190,7 +189,9 @@
     },
     "lancer": {
       "fichiers": [
-        "gestes/lancer.wav"
+        "gestes/lancer_1.wav",
+        "gestes/lancer_2.wav",
+        "gestes/lancer_3.wav"
       ],
       "volume_db": -4,
       "hauteur": [
@@ -212,9 +213,9 @@
     },
     "allumer": {
       "fichiers": [
-        "gestes/allumer.wav"
+        "gestes/allumer.ogg"
       ],
-      "volume_db": -3,
+      "volume_db": -6,
       "hauteur": [
         0.97,
         1.03
@@ -300,7 +301,7 @@
     },
     "cri_oiseau": {
       "fichiers": [
-        "cris/oiseau.wav"
+        "cris/oiseau.ogg"
       ],
       "volume_db": -12,
       "hauteur": [
@@ -315,7 +316,7 @@
         "gestes/pas_sable_2.wav",
         "gestes/pas_sable_3.wav"
       ],
-      "volume_db": -8,
+      "volume_db": -11,
       "hauteur": [
         0.9,
         1.08
@@ -325,9 +326,10 @@
     "miner": {
       "fichiers": [
         "gestes/miner_1.wav",
-        "gestes/miner_2.wav"
+        "gestes/miner_2.wav",
+        "gestes/miner_3.wav"
       ],
-      "volume_db": -3,
+      "volume_db": 0,
       "hauteur": [
         0.9,
         1.1
@@ -336,9 +338,11 @@
     },
     "batir": {
       "fichiers": [
-        "gestes/batir.wav"
+        "gestes/batir_1.wav",
+        "gestes/batir_2.wav",
+        "gestes/batir_3.wav"
       ],
-      "volume_db": -4,
+      "volume_db": -3,
       "hauteur": [
         0.9,
         1.1
@@ -349,7 +353,7 @@
       "fichiers": [
         "cris/tonnerre.wav"
       ],
-      "volume_db": -2,
+      "volume_db": -4,
       "hauteur": [
         0.85,
         1.05
@@ -360,7 +364,7 @@
       "fichiers": [
         "ui/valider.wav"
       ],
-      "volume_db": -4,
+      "volume_db": -6,
       "hauteur": [
         0.97,
         1.03
@@ -382,7 +386,7 @@
       "fichiers": [
         "musique/decouverte.wav"
       ],
-      "volume_db": -4,
+      "volume_db": -6,
       "hauteur": [
         1.0,
         1.0
@@ -515,7 +519,7 @@
       "fichiers": [
         "dangers/crue_monte.ogg"
       ],
-      "volume_db": -1,
+      "volume_db": -4,
       "hauteur": [
         0.93,
         1.07
@@ -526,7 +530,7 @@
       "fichiers": [
         "dangers/bois_craque.wav"
       ],
-      "volume_db": -2,
+      "volume_db": -5,
       "hauteur": [
         0.93,
         1.07
@@ -535,14 +539,12 @@
     },
     "debris": {
       "fichiers": [
-        "dangers/debris_1.wav",
-        "dangers/debris_2.wav",
-        "dangers/debris_3.wav"
+        "dangers/debris.wav"
       ],
       "volume_db": -3,
       "hauteur": [
-        0.93,
-        1.07
+        0.85,
+        1.12
       ],
       "bus": "Bruits"
     },
@@ -550,7 +552,7 @@
       "fichiers": [
         "dangers/maison_brisee.wav"
       ],
-      "volume_db": 0,
+      "volume_db": -4,
       "hauteur": [
         0.93,
         1.07
@@ -562,7 +564,7 @@
       "fichiers": [
         "dangers/tonnerre_proche.ogg"
       ],
-      "volume_db": 0,
+      "volume_db": -4,
       "hauteur": [
         0.93,
         1.07
@@ -573,7 +575,7 @@
       "fichiers": [
         "dangers/seau_remplir.wav"
       ],
-      "volume_db": -5,
+      "volume_db": -2,
       "hauteur": [
         0.93,
         1.07
@@ -606,7 +608,7 @@
       "fichiers": [
         "dangers/cor.wav"
       ],
-      "volume_db": -3,
+      "volume_db": -4,
       "hauteur": [
         0.93,
         1.07
@@ -617,7 +619,7 @@
       "fichiers": [
         "dangers/cri_charge.wav"
       ],
-      "volume_db": -1,
+      "volume_db": -4,
       "hauteur": [
         0.93,
         1.07
@@ -631,7 +633,7 @@
         "dangers/bouclier_2.wav",
         "dangers/bouclier_3.wav"
       ],
-      "volume_db": -3,
+      "volume_db": -6,
       "hauteur": [
         0.93,
         1.07
@@ -694,7 +696,7 @@
       "fichiers": [
         "dangers/chute_corps.wav"
       ],
-      "volume_db": -2,
+      "volume_db": -5,
       "hauteur": [
         0.93,
         1.07
@@ -717,7 +719,7 @@
       "fichiers": [
         "dangers/victoire.ogg"
       ],
-      "volume_db": -1,
+      "volume_db": -5,
       "hauteur": [
         0.93,
         1.07
@@ -729,7 +731,7 @@
       "fichiers": [
         "dangers/arc.wav"
       ],
-      "volume_db": -4,
+      "volume_db": -7,
       "hauteur": [
         0.93,
         1.07
@@ -741,6 +743,42 @@
         "dangers/fleche_plantee.wav"
       ],
       "volume_db": -5,
+      "hauteur": [
+        0.93,
+        1.07
+      ],
+      "bus": "Bruits"
+    },
+    "pas_pont": {
+      "fichiers": [
+        "gestes/pas_pont_1.wav",
+        "gestes/pas_pont_2.wav",
+        "gestes/pas_pont_3.wav"
+      ],
+      "volume_db": -7,
+      "hauteur": [
+        0.92,
+        1.08
+      ],
+      "bus": "Bruits"
+    },
+    "creuser": {
+      "fichiers": [
+        "gestes/creuser_1.wav",
+        "gestes/creuser_2.wav"
+      ],
+      "volume_db": -4,
+      "hauteur": [
+        0.88,
+        1.1
+      ],
+      "bus": "Bruits"
+    },
+    "laver": {
+      "fichiers": [
+        "gestes/laver.wav"
+      ],
+      "volume_db": -8,
       "hauteur": [
         0.93,
         1.07
@@ -778,7 +816,7 @@
       "intervalle_s": 2.6
     },
     "laver": {
-      "son": "boire",
+      "son": "laver",
       "intervalle_s": 1.8
     },
     "cueillir_haut": {
@@ -828,11 +866,11 @@
       "intervalle_s": 0.6
     },
     "degager": {
-      "son": "piocher",
+      "son": "creuser",
       "intervalle_s": 0.8
     },
     "becher": {
-      "son": "piocher",
+      "son": "creuser",
       "intervalle_s": 0.75
     }
   },
@@ -871,9 +909,12 @@
       "desert": "pas_sable",
       "toundra": "pas_neige",
       "grotte": "pas_terre",
-      "interieur": "pas_terre"
+      "interieur": "pas_terre",
+      "neiges_eternelles": "pas_neige"
     },
-    "defaut": "pas_herbe"
+    "defaut": "pas_herbe",
+    "pont": "pas_pont",
+    "neige": "pas_neige"
   },
   "evenements": {
     "arbre_abattu": "arbre_tombe",
@@ -895,7 +936,8 @@
       "sauf_biomes": [
         "grotte",
         "interieur"
-      ]
+      ],
+      "fondu_s": 5
     },
     {
       "id": "pluie",
@@ -905,7 +947,8 @@
       "type": "pluie",
       "sauf_meteo": [
         "orage"
-      ]
+      ],
+      "fondu_s": 5
     },
     {
       "id": "feu",
@@ -922,14 +965,15 @@
     {
       "id": "riviere",
       "fichier": "ambiance/riviere.ogg",
-      "volume_db": -4,
+      "volume_db": -7,
       "regle": "eau",
       "eaux": [
         3,
         4,
         1
       ],
-      "portee_px": 110
+      "portee_px": 110,
+      "fondu_s": 2.5
     },
     {
       "id": "mer",
@@ -939,12 +983,13 @@
       "eaux": [
         2
       ],
-      "portee_px": 170
+      "portee_px": 170,
+      "fondu_s": 2.5
     },
     {
       "id": "oiseaux",
       "fichier": "ambiance/oiseaux.ogg",
-      "volume_db": -6,
+      "volume_db": -12,
       "regle": "jour",
       "sauf_biomes": [
         "desert",
@@ -956,7 +1001,11 @@
         "pluie",
         "orage",
         "neige"
-      ]
+      ],
+      "fondu_s": 12,
+      "par_saison": {
+        "hiver": 0.35
+      }
     },
     {
       "id": "grillons",
@@ -967,11 +1016,16 @@
         "toundra",
         "grotte",
         "interieur"
-      ]
+      ],
+      "fondu_s": 12,
+      "par_saison": {
+        "printemps": 0.5,
+        "hiver": 0.0
+      }
     },
     {
       "id": "crue_gronde",
-      "volume_db": 0,
+      "volume_db": -3,
       "regle": "scene",
       "scene": "crue",
       "portee_px": 420,
@@ -979,7 +1033,8 @@
         "grotte",
         "interieur"
       ],
-      "fichier": "dangers/crue_gronde.ogg"
+      "fichier": "dangers/crue_gronde.ogg",
+      "fondu_s": 4
     },
     {
       "id": "remous_mur",
@@ -1001,7 +1056,8 @@
       "meteo": [
         "orage"
       ],
-      "fichier": "dangers/pluie_forte.ogg"
+      "fichier": "dangers/pluie_forte.ogg",
+      "fondu_s": 5
     },
     {
       "id": "marche_troupe",
@@ -1013,7 +1069,8 @@
         "grotte",
         "interieur"
       ],
-      "fichier": "dangers/marche_troupe.ogg"
+      "fichier": "dangers/marche_troupe.ogg",
+      "fondu_s": 3
     },
     {
       "id": "bataille_loin",
@@ -1025,7 +1082,8 @@
         "grotte",
         "interieur"
       ],
-      "fichier": "dangers/bataille_loin.ogg"
+      "fichier": "dangers/bataille_loin.ogg",
+      "fondu_s": 3
     }
   ],
   "fondu_s": 1.5,
@@ -1115,7 +1173,10 @@
       "cri_aurochs",
       "cri_cheval",
       "tonnerre"
-    ]
+    ],
+    "fondu_geste_s": 0.4,
+    "geste_bref_s": 0.7,
+    "_doux": "Axel, 26/12 : aucun son ne ressort ni ne part d'un coup. « fondu_geste_s » : ce qu'un geste fini fait encore entendre s'éteint en ce temps, sauf un son plus court que « geste_bref_s ». Une ambiance déclare « fondu_s » (lente au crépuscule, sous la pluie) et « par_saison » (part de son niveau). Les effets de bus n'existent pas dans le navigateur : l'équilibre se fait par volume_db."
   },
   "moments": {
     "crue_deborde": {
@@ -1236,8 +1297,18 @@
       ],
       "ecart_s": 0.12
     },
-    "coup_bois": {"sons": ["abattre"], "ecart_s": 0.25},
-    "belier": {"sons": ["debris"], "ecart_s": 0.8},
+    "coup_bois": {
+      "sons": [
+        "abattre"
+      ],
+      "ecart_s": 0.25
+    },
+    "belier": {
+      "sons": [
+        "debris"
+      ],
+      "ecart_s": 0.8
+    },
     "coup_vide": {
       "sons": [
         "arme_air"

@@ -28,6 +28,9 @@ var _dernier_type := ""
 var _signature := ""
 var _annonce := ""
 var _annonce_fin := -1.0
+var _pouvoirs: Dictionary = {}           # ce que notre chef peut ordonner -> bouton
+var _sols: HBoxContainer = null          # combien des nôtres sont dans les bois, sur une butte, dans l'eau
+var _du_chef: PanelContainer = null      # le chef de guerre et ce qu'il peut ordonner, à gauche au-dessus de la barre
 var _loin: PanelContainer = null         # chez l'ennemi : le campement, le siège, la retraite
 var _boutons_loin: Dictionary = {}
 var _jauges: Dictionary = {}
@@ -63,6 +66,22 @@ func configurer(h: CanvasLayer) -> void:
 	_compte = _mot(l, 11, "ciel_4")
 	_ecu(l, 1)
 	_aide = _mot(mots, 8, "sable_3")
+	_sols = HBoxContainer.new()
+	_sols.alignment = BoxContainer.ALIGNMENT_CENTER
+	_sols.add_theme_constant_override("separation", 3)
+	_sols.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mots.add_child(_sols)
+	for id in ["tertre", "bois", "gue"]:
+		var c: Dictionary = Donnees.combat["terrain"][id]
+		var im := TextureRect.new()
+		im.texture = Donnees.texture(str(c["icone"]))
+		im.tooltip_text = str(c["nom"])
+		im.set_meta("sol", id)
+		_sols.add_child(im)
+		_mot(_sols, 8, "ciel_4")
+	_du_chef = PanelContainer.new()
+	add_child(_du_chef)
+	_du_chef.resized.connect(func(): hud._cuire_panneau(_du_chef); _placer())
 	_loin = PanelContainer.new()
 	add_child(_loin)
 	_loin.resized.connect(func(): hud._cuire_panneau(_loin); _placer())
@@ -147,6 +166,9 @@ func quitter() -> void:
 		partie.monde.regard = partie.monde.cite.milieu()
 		partie.deplacer_regard(Vector2.ZERO, true)
 		partie.monde.suivre(partie.monde.regard, true)
+		var x: Dictionary = _diplo().gloire.en_attente()
+		if not x.is_empty():                       # la ville est prise : que ramène-t-on ?
+			hud._ouvrir.call_deferred("voisins", {"v": x["v"], "page": "victoire"})
 	_k = 0
 
 
@@ -207,7 +229,7 @@ func _remplir(champ: Node2D) -> void:
 		if h["fuit"]:
 			continue
 		if int(h["c"]) == 0:
-			nous[h["ty"]] = float(nous.get(h["ty"], 0.0)) + (1.0 if h["ty"] == "belier" else float(h["p"]))
+			nous[h["ty"]] = float(nous.get(h["ty"], 0.0)) + (1.0 if h["ty"] in ["belier", "chef"] else float(h["p"]))
 			tous += float(h["p"])
 		else:
 			eux += float(h["p"])
@@ -217,10 +239,15 @@ func _remplir(champ: Node2D) -> void:
 		_signature = sig
 		_batir(nous.keys())
 	for ty in _sortes:
-		_sortes[ty].text = str(roundi(nous.get(ty, 0.0)))
+		_sortes[ty].text = str(roundi(nous.get(ty, 0.0))) if ty != "chef" else _diplo().chef.nom()
 		_sortes[ty].set_pressed_no_signal(_tous_choisis(champ, ty))
 	for f in _formes:
 		_formes[f].set_pressed_no_signal(str(champ.combat.b["forme"]) == f)
+	_dire_les_sols(champ)
+	for id in _pouvoirs:
+		var attend: float = champ.combat.attente(0, id)
+		_pouvoirs[id].disabled = attend > 0.0 or champ.combat.b["issue"] != "" or champ.combat.a_couvert()
+		_pouvoirs[id].text = "%d s" % ceili(attend) if attend > 0.0 else str(Combat.pouvoir_de(id)["court"])
 	if _cadre_btn != null:
 		_cadre_btn.set_pressed_no_signal(_cadrer)
 	var a: Dictionary = champ.attaque()
@@ -248,18 +275,30 @@ func _remplir(champ: Node2D) -> void:
 	_placer()
 
 
+func _dire_les_sols(champ: Node2D) -> void:
+	var n := {}
+	for h in champ.combat.camp(0):
+		if h["ty"] != "belier":
+			var ou := str(champ.combat.vif(int(h["i"]))["terrain"])
+			n[ou] = int(n.get(ou, 0)) + 1
+	var l := _sols.get_children()
+	for i in range(0, l.size(), 2):
+		var k := int(n.get(l[i].get_meta("sol"), 0))
+		l[i].visible = k > 0
+		l[i + 1].visible = k > 0
+		l[i + 1].text = str(k)
+	_sols.visible = n.keys().any(func(x): return x != "")
+
+
 func _batir(sortes: Array) -> void:
 	for x in _rangee.get_children():
 		_rangee.remove_child(x)
 		x.queue_free()
 	_sortes.clear()
 	_formes.clear()
+	_pouvoirs.clear()
 	_cadre_btn = null
-	_barre.remove_theme_stylebox_override("panel")
-	var s: StyleBox = _barre.get_theme_stylebox("panel").duplicate()
-	s.set_content_margin_all(float(Donnees.cite["vue"]["marge_barre"]))
-	_barre.set_meta("style_source", s)
-	hud._cuire_panneau(_barre)
+	_habiller(_barre)
 	for ty in ["belier", "lance", "epee", "arc", "allie", "peuple"]:
 		if ty in sortes:
 			var d: Dictionary = Bataille.type(ty) if ty != "belier" else Combat.type(ty)
@@ -277,7 +316,39 @@ func _batir(sortes: Array) -> void:
 	_espace()
 	_bouton(str(Donnees.cite["vue"]["icone_retour"]), str(Donnees.combat["textes"]["retour"]), str(Donnees.combat["textes"]["aide_retour"]), quitter)
 	_barre.reset_size()
+	_batir_chef("chef" in sortes)
 	_batir_loin()
+
+
+func _habiller(p: PanelContainer) -> void:
+	p.remove_theme_stylebox_override("panel")
+	var s: StyleBox = p.get_theme_stylebox("panel").duplicate()
+	s.set_content_margin_all(float(Donnees.cite["vue"]["marge_barre"]))
+	p.set_meta("style_source", s)
+	hud._cuire_panneau(p)
+
+
+## Le chef de guerre, et à côté de lui ses ordres.
+func _batir_chef(la: bool) -> void:
+	for x in _du_chef.get_children():
+		_du_chef.remove_child(x)
+		x.queue_free()
+	_du_chef.visible = la
+	if not la:
+		return
+	_habiller(_du_chef)
+	var garde := _rangee
+	_rangee = HBoxContainer.new()
+	_rangee.add_theme_constant_override("separation", 2)
+	_du_chef.add_child(_rangee)
+	var d := Combat.type("chef")
+	_sortes["chef"] = _bouton(str(d["icone"]), "", "%s. %s" % [d["nom"], d["aide"]], func(): choisir_sorte("chef"), true)
+	for p in Donnees.combat["chef"]["pouvoirs"]:
+		var id := str(p["id"])
+		_pouvoirs[id] = _bouton(str(p["icone"]), str(p["court"]), "%s. %s" % [p["nom"], p["aide"]], func(): _pouvoir(id))
+		_pouvoirs[id].name = "Chef_" + id
+	_rangee = garde
+	_du_chef.reset_size()
 
 
 ## Chez l'ennemi, à droite au-dessus de la barre : où en est le siège, et ce qui ne se donne qu'à toute l'armée.
@@ -291,11 +362,7 @@ func _batir_loin() -> void:
 	_loin.visible = a.get("loin", false)
 	if not _loin.visible:
 		return
-	_loin.remove_theme_stylebox_override("panel")
-	var s: StyleBox = _loin.get_theme_stylebox("panel").duplicate()
-	s.set_content_margin_all(float(Donnees.cite["vue"]["marge_barre"]))
-	_loin.set_meta("style_source", s)
-	hud._cuire_panneau(_loin)
+	_habiller(_loin)
 	var petite: bool = Theatre.petite(_diplo().campagne())
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 3)
@@ -414,6 +481,7 @@ func _espace() -> void:
 func _placer() -> void:
 	var e: Vector2 = hud._taille_ecran()
 	_barre.position = Vector2((e.x - _barre.size.x) / 2.0, e.y - _barre.size.y - 2.0).round()
+	_du_chef.position = Vector2(4.0, _barre.position.y - _du_chef.size.y - 3.0).round()
 	_loin.position = Vector2(e.x - _loin.size.x - 4.0, _barre.position.y - _loin.size.y - 3.0).round()
 	_tete.reset_size()
 	var haut: Rect2 = hud.place_en_haut()
@@ -479,7 +547,7 @@ func _homme_sous(champ: Node2D, p: Vector2, camp: int) -> Dictionary:
 	for h in champ.combat.b["hommes"]:
 		if int(h["c"]) != camp or h["fuit"] or camp == 1 and champ.embrume() and not champ.combat.visible(h):
 			continue
-		var d := (Combat.lieu(h) + Vector2(0, -12)).distance_to(p)
+		var d := (Combat.lieu(h) + Vector2(0, -12.0 - champ.sol.hauteur(Combat.lieu(h)) * float(Donnees.combat["terrain"]["tertre"]["haut_u"]))).distance_to(p)
 		if d < r:
 			r = d
 			mieux = h
@@ -506,6 +574,13 @@ func _geste(id: String) -> void:
 			champ.choisis[int(h["i"])] = true
 	if _donner(id):
 		Sons.interface("ouvrir")
+
+
+func _pouvoir(id: String) -> void:
+	var champ := _champ()
+	var x: Dictionary = champ.combat.chef(0) if champ != null and champ.combat != null else {}
+	if not x.is_empty() and _diplo().diriger("cite", str(int(x["i"])), "chef:" + id):
+		_remplir(champ)
 
 
 func _former(f: String) -> void:

@@ -27,6 +27,10 @@ var ouvrages: Ouvrages = null
 var _voile: Node2D = null                     # le brouillard de guerre
 var _caches: Dictionary = {}                  # la colonne ennemie, tant que personne ne la voit
 var _toits: Dictionary = {}                   # leurs bâtiments que personne n'a encore vus
+var _buttes: Array = []                       # leurs dessins, au sol
+var _portes: Array = []                   # le décor levé sur une butte : [son image, de combien]
+var _au_sol: Array = []                       # les armes des morts
+var _cris: Array = []                         # [camp, instant, rayon] : l'appel d'un chef, qui s'élargit
 var _torches: Dictionary = {}                 # numéro d'homme -> sa flamme
 
 
@@ -128,6 +132,7 @@ func preparer(a: Dictionary, tout: bool) -> void:
 	sol.entourer(c_de(a) if a.get("loin", false) else diplo.cite.centre())
 	combat = Combat.new(a["bat"], sol)
 	ouvrages.brancher(combat)
+	_dresser_les_buttes(a)
 	combat.brume = Brouillard.new(sol, str(a["bat"]["connu"]), [] if a.get("loin", false) else [diplo.cite.centre(), diplo.cite.rayon() + float(Brouillard.conf()["ville_u"])],
 		a.get("loin", false) and diplo.guerre.connu(diplo.voisin(a["v"])), diplo.guerre.espions.places_connues(str(a["v"])) if a.get("loin", false) else [])
 	_reel = float(combat.b["t"])
@@ -138,6 +143,7 @@ func preparer(a: Dictionary, tout: bool) -> void:
 	combat.tir.connect(_sur_tir)
 	combat.tombe.connect(_sur_tombe)
 	combat.dit.connect(_sur_dit)
+	combat.pouvoir.connect(_sur_pouvoir)
 	if not a["bat"].get("entres", false):
 		a["bat"]["entres"] = true
 		if a.get("loin", false):
@@ -156,11 +162,21 @@ func _fermer() -> void:
 	if _k < 0:
 		return
 	_k = -1
-	ouvrages.relever(combat)
+	if combat != null:                        # le terrain n'était pas encore relevé : rien à remettre debout
+		ouvrages.relever(combat)
 	combat = null
 	sol = null
 	choisis.clear()
 	ouvrages.fermer()
+	for n in _buttes + _au_sol:
+		if is_instance_valid(n):
+			var t: Tween = n.create_tween()
+			t.tween_property(n, "modulate:a", 0.0, 1.2)
+			t.tween_callback(n.queue_free)
+	_buttes.clear()
+	_porter_le_decor(-1.0)
+	_au_sol.clear()
+	_cris.clear()
 	_torches.clear()
 	_ordre = {}
 	for i in gens:
@@ -218,14 +234,16 @@ func _montrer(u: float, delta: float) -> void:
 			if float(w["allure"]) > 5.0:
 				w["vers"] = s.position.direction_to(la)
 			p = pas
+		if not sol.tertres.is_empty():       # il monte sur la butte
+			p.y -= sol.hauteur(p) * float(conf()["terrain"]["tertre"]["haut_u"])
 		var part := -1.0
 		if float(w["coup"]) >= 0.0:
 			part = clampf((_reel - float(w["coup"])) / geste_s, 0.0, 0.999)
-		s.vouloir(s._voulu.merged({"p": p, "vers": w["vers"], "allure": w["allure"], "part": part, "geste": "lancer",
+		s.vouloir(s._voulu.merged({"p": p, "eau": w["terrain"] == "gue", "vers": w["vers"], "allure": w["allure"], "part": part, "geste": "lancer",
 			"joie": b["issue"] != "" and int(h["c"]) == (0 if b["issue"] == "gagne" else 1)}, true))
 		s.choisi = choisis.has(i)
 		_montrer_la_torche(i, s, bool(w["torche"]))
-		var tapi: bool = combat.a_couvert() and int(h["c"]) == 0 and b["discret"] and not w["torche"]
+		var tapi: bool = int(h["c"]) == 0 and w["cache"] or combat.a_couvert() and int(h["c"]) == 0 and b["discret"] and not w["torche"]
 		s.self_modulate = Color.WHITE
 		if int(h["c"]) == 1:                     # il sort du brouillard, ou y rentre
 			var voulu := 1.0 if not embrume() or combat.visible(h) else 0.0
@@ -304,8 +322,64 @@ func _sur_tir(qui: int, sur: int, porte: bool) -> void:
 	Outillage.envoyer(diplo.cite.carte.objets, "fleche", de + Vector2(0, -14), la + Vector2(0, -10 if porte else 0))
 
 
+## Les buttes devant leurs murs, posées à plat : on marche dessus (outils/assets_gloire.py).
+func _dresser_les_buttes(a: Dictionary) -> void:
+	var c: Dictionary = conf()["terrain"]["tertre"]
+	for p in sol.tertres:
+		var s := Sprite2D.new()
+		s.texture = Donnees.texture(str(c["images"][c["pays"].get(diplo.voisin(a["v"]).get("pays", ""), "neige" if Etat.saison().get("id", "") == "hiver" else "herbe")]))
+		s.position = p
+		s.z_index = -1
+		diplo.cite.carte.objets.add_child(s)
+		_buttes.append(s)
+	_porter_le_decor(1.0)
+
+
+## Les arbres et l'herbe d'une butte poussent dessus, pas dessous ; sens = -1 : ils retrouvent leur place.
+func _porter_le_decor(sens: float) -> void:
+	var c: Dictionary = conf()["terrain"]["tertre"]
+	if sens > 0.0:
+		for p in sol.tertres:
+			for o in diplo.cite.carte.autour(p, float(c["rayon"][0])):
+				var h := roundf(sol.hauteur(o.position) * float(c["haut_u"]))
+				if h > 0.0 and o.get("sprite") != null:
+					_portes.append([o.sprite, h])
+	for e in _portes:
+		if is_instance_valid(e[0]):
+			e[0].position.y -= float(e[1]) * sens
+	if sens < 0.0:
+		_portes.clear()
+
+
+## Son arme reste là où il est tombé ; les vainqueurs la ramasseront.
+func _laisser_son_arme(h: Dictionary) -> void:
+	var feuille := str(Outillage.dessin(str(h["h"].get("outil", ""))).get("feuille", ""))
+	if feuille == "" or sol.gue(Combat.lieu(h)) or absi(hash([int(h["i"]), "arme"])) % 3 == 0:
+		return
+	var s := Sprite2D.new()
+	s.texture = Donnees.texture(feuille)
+	s.position = Combat.lieu(h) + Vector2(absi(hash([int(h["i"]), "x"])) % 17 - 8, absi(hash([int(h["i"]), "y"])) % 9 - 2 - sol.hauteur(Combat.lieu(h)) * float(conf()["terrain"]["tertre"]["haut_u"]))
+	s.rotation = absi(hash([int(h["i"]), "sens"])) % 628 / 100.0
+	s.z_index = -1
+	diplo.cite.carte.objets.add_child(s)
+	_au_sol.append(s)
+
+
+func _sur_pouvoir(qui: int, quoi: String) -> void:
+	var h := combat.homme(qui)
+	if h.is_empty() or not combat.visible(h):
+		return
+	var c := int(h["c"])
+	_cris.append([c, _t, combat.aura(c) * float(Combat.pouvoir_de(quoi).get("rayon", 1.0)), qui])
+	Sons.moment("charge", Combat.lieu(h))
+	if c == 0:
+		var texte := ChefDeGuerre.mot(quoi)
+		diplo.partie.hud.commandement.annoncer(Donnees.phrase(texte, combat.b["chefs"][0].get("nom", "")) if "%s" in texte else texte, Combat.lieu(h))
+
+
 func _sur_tombe(h: Dictionary) -> void:
 	var i := int(h["i"])
+	_laisser_son_arme(h)
 	if gens.has(i) and is_instance_valid(gens[i]):
 		gens[i].choisi = false
 		gens[i].partir()
@@ -324,6 +398,9 @@ func _sur_dit(quoi: String, p: Vector2) -> void:
 		quoi = "mur_eux"
 	if quoi == "guet":
 		return
+	if quoi in ["chef_tombe", "chef_tombe_eux"]:
+		var mot := ChefDeGuerre.mot(quoi.trim_prefix("chef_"))
+		diplo.partie.hud.commandement.annoncer(Donnees.phrase(mot, combat.b["chefs"][0].get("nom", "")) if "%s" in mot else mot, p)
 	if t.has(quoi):
 		diplo.partie.hud.commandement.annoncer(str(t[quoi]), p)
 
@@ -423,6 +500,7 @@ func _dessiner() -> void:
 		return
 	_dessiner_les_regards()
 	ouvrages.dessiner(_dessus, combat)
+	_dessiner_les_cris()
 	var fond := Donnees.couleur("nuit_1")
 	for i in gens:
 		var h := combat.homme(i)
@@ -447,6 +525,31 @@ func _dessiner() -> void:
 			for r in [16.0 - 9.0 * age, 9.0 - 5.0 * age]:
 				_dessus.draw_arc(Vector2.ZERO, r, 0.0, TAU, 28, c, 2.0)
 			_dessus.draw_set_transform(Vector2.ZERO)
+			var la := sol.lieu(_ordre["p"])       # ce que ce terrain leur vaudra
+			if la != "":
+				var im := Donnees.texture(str(conf()["terrain"][la]["icone"]))
+				_dessus.draw_texture(im, (_ordre["p"] + Vector2(-8, -34 - 6.0 * age)).round(), Color(1, 1, 1, minf(1.0, 2.0 - 2.0 * age)))
+
+
+## L'appel d'un chef : un cercle qui s'élargit de son étendard ; et, quand on l'a choisi, jusqu'où il rassure.
+func _dessiner_les_cris() -> void:
+	for x in _cris.duplicate():
+		var h := combat.homme(int(x[3]))
+		var u := (_t - float(x[1])) / 1.1
+		if u >= 1.0 or h.is_empty():
+			_cris.erase(x)
+			continue
+		var c := Donnees.couleur("sable_3" if int(x[0]) == 0 else "fruit_2")
+		_dessus.draw_set_transform(Combat.lieu(h), 0.0, Vector2(1.0, 0.6))
+		for k in 2:
+			c.a = (1.0 - u) * (0.8 - 0.4 * k)
+			_dessus.draw_arc(Vector2.ZERO, float(x[2]) * maxf(0.05, sqrt(u) - k * 0.12), 0.0, TAU, 48, c, 3.0 - k)
+		_dessus.draw_set_transform(Vector2.ZERO)
+	var chef := combat.chef(0)
+	if not chef.is_empty() and choisis.has(int(chef["i"])) and not chef["fuit"] and gens.has(int(chef["i"])):
+		_dessus.draw_set_transform(gens[int(chef["i"])].position, 0.0, Vector2(1.0, 0.6))
+		_dessus.draw_arc(Vector2.ZERO, combat.aura(0), 0.0, TAU, 64, Color(Donnees.couleur("sable_3"), 0.4), 1.5)
+		_dessus.draw_set_transform(Vector2.ZERO)
 
 
 ## Ce que voient les guetteurs, au sol : une nappe claire qui rougit à mesure qu'ils se méfient.

@@ -45,6 +45,17 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 - **Journal des espions** (Axel, 26/12) : l'espion installé chez un voisin trouve peu à peu ses bâtiments, qui paraissent
   alors, pâles, dans le brouillard. Les hommes en armes qu'il compte ne se voient jamais sur la carte : ils sont notés,
   avec leur jour, dans le journal (fenêtre des voisins, fenêtre de l'espion, barre du siège). Le journal reste après lui.
+- **Le terrain compte** (idée 1, Axel, 26/12), réglé dans `data/combat.json` « terrain ». Dans les bois, des hommes immobiles
+  ne se voient plus ; ils attendent que l'ennemi soit tout près, et leur premier coup vaut une embuscade. Du haut d'une
+  butte, on tire et l'on voit plus loin, et l'on frappe plus fort vers le bas. Dans l'eau d'un gué, on avance mal et on
+  frappe mal. L'ennemi en profite aussi. L'en-tête compte les nôtres sur chaque terrain.
+- **Le chef de guerre** (idée 2) se révèle quand la cité a cinq soldats. Il a un nom, un caractère (meneur, fougueux, rusé
+  ou solide) et un étendard ; près de lui, on perd moins courage. Il ordonne un cri de guerre ou rappelle tout le monde à
+  l'étendard. Il ne meurt pas : blessé, il se soigne deux jours, mais sa chute coûte du courage aux siens. Ses victoires
+  le font monter en grade. L'ennemi a le sien. Il se tient devant la caserne et ne va jamais en escarmouche.
+- **Ce que rapporte une victoire** (idée 3) : les armes de la moitié des ennemis tombés vont à l'entrepôt ; chez l'ennemi,
+  on choisit en plus une récompense (leurs greniers, des guerriers, un armurier). L'armée rentre en triomphe, et le
+  bouclier de chaque vaincu est pendu au trophée de la caserne, qui tient le moral plus haut.
 - **Escarmouches** : 3 à 12 hommes vont brûler leurs champs, qui sont hors des murs, et filent avant la patrouille. Des
   guetteurs font leur ronde, leur regard se lit au sol ; « À pas de loup » et les arbres cachent, la jauge monte quand on
   est vu. « Mettre le feu » sort les torches, et le feu gagne peu à peu (« discretion » de `data/combat.json`). Un
@@ -93,6 +104,7 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 - `data/bataille.json`, `scripts/bataille.gd` (les règles, sans dessin, sur un simple dictionnaire), `scripts/fenetre_bataille.gd`, dessins `outils/assets_bataille.py` : la bataille qu'on dirige ; `troupe.gd` la montre aux mêmes places, `diplomatie.gd` la lance (`batailles`, `diriger`).
 - `data/campagne.json`, `scripts/campagne.gd` (`diplomatie.guerre`), `scripts/fenetre_campagne.gd`, dessins `outils/assets_campagne.py` : éclaireurs, marches, vivres, siège, paix.
 - `scripts/brouillard.gd` (qui voit quoi), `voile_de_guerre.gd` (la nappe) : réglages `data/combat.json` « brouillard ».
+- `scripts/chef_de_guerre.gd`, `gloire.gd`, `fenetre_victoire.gd`, dessins `outils/assets_gloire.py` : le chef, le butin au choix, le triomphe, les trophées ; `sol_combat.gd` : bois, buttes, gués.
 - `scripts/theatre.gd`, `campement.gd`, dessins `outils/assets_campement.py` : la guerre chez l'ennemi, sur la carte ; réglages `data/combat.json`.
 - `data/espionnage.json`, `scripts/espions.gd`, `intrus.gd`, `fenetre_espions.gd` : espions, guet, prisonnier.
 - `outils/assets_guerre.py` : caserne et boucliers portés.

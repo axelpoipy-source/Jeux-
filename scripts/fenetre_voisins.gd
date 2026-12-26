@@ -30,6 +30,8 @@ func remplir(boite: Control, arg) -> void:
 	elif arg is Dictionary and not diplo.voisin(str(arg.get("v", ""))).is_empty():
 		if arg.get("page", "") == "siege":
 			FenetreCampagne.new(hud).assieger(boite)
+		elif arg.get("page", "") == "victoire":
+			FenetreVictoire.new(hud).montrer(boite, str(arg["v"]))
 		elif arg.get("page", "") == "espion":
 			FenetreEspions.new(hud).montrer(boite, str(arg["v"]))
 		elif arg.get("page", "") == "prisonnier":
@@ -436,6 +438,11 @@ func _en_route(boite: Control, e: Dictionary) -> void:
 		return
 	if e.has("siege") and not e.has("fait") and not e.has("bat"):
 		_bouton(l, str(Campagne.conf()["textes"]["court_siege"]), 120, func(): _aller({"v": e["v"], "page": "siege"})).name = "Siege"
+		return
+	if e.get("pris", {}).has("choix"):
+		var choisi := Gloire.choix(str(e["pris"]["choix"]))
+		_petit(_mot(l, str(v["retour"]) % ceili(reste + float(e["d"])), "sable_3"))
+		_bouton(l, Gloire.mot("choisir") if choisi.is_empty() else str(choisi["nom"]), 130, func(): _aller({"v": e["v"], "page": "victoire"})).name = "Butin"
 		return
 	var texte := str(v["en_route"]) % [str(a["nom"]).to_lower(), ceili(reste)] if reste > 0.0 else str(v["retour" if e.has("n") else "retour_messager"]) % ceili(reste + float(e["d"]))
 	_petit(_mot(l, texte, "sable_3"))
