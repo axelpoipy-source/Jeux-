@@ -68,9 +68,13 @@ func _fichiers() -> void:
 			if not str(f).begins_with("monde/") or not str(f).ends_with(".wav"):
 				continue
 			var w: AudioStreamWAV = load(_s.RACINE_AUDIO + str(f))
-			var brut := FileAccess.get_file_as_bytes(_s.RACINE_AUDIO + str(f)).slice(44)
+			var brut := FileAccess.get_file_as_bytes(_s.RACINE_AUDIO + str(f))
 			if brut.is_empty():                  # export : le fichier d'origine n'y est pas
 				continue
+			var i_data := 12                     # les blocs du fichier, jusqu'à celui des sons
+			while brut.slice(i_data, i_data + 4).get_string_from_ascii() != "data":
+				i_data += 8 + brut.decode_u32(i_data + 4)
+			brut = brut.slice(i_data + 8)
 			var n := brut.size() / 2
 			var fort := 0
 			for i in range(0, n, 7):

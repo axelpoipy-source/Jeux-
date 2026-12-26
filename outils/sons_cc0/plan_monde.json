@@ -1,0 +1,1536 @@
+{
+ "_note": "Sons du monde (Axel, 26/12) : prises [enregistrement Freesound, début, durée] ; « avis » : les deux agents, chacun de son côté. « jeu » : où chacun s'entend. Lu par monde.py.",
+ "sons": {
+  "enclume": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     254371,
+     30,
+     18.5
+    ]
+   ],
+   "duree": 16.0,
+   "haut": 150,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrai forgeron au travail, coups francs avec résonance de métal, raccord de boucle dans le creux."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vrai forgeron au travail ; coups à partiels métalliques stables qui s'éteignent, rythme humain avec pauses, 15 s sans autre bruit visible."
+    }
+   ]
+  },
+  "four": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     620007,
+     1,
+     38
+    ]
+   ],
+   "duree": 30.0,
+   "haut": 150,
+   "cretes_db": 9,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrai poêle à bois, crépitement régulier et large bande, niveau stable, raccord propre."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vrai poêle à bois : souffle grave régulier et crépitements large bande irréguliers, 30 s, raccord homogène."
+    }
+   ]
+  },
+  "marmite": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     370217,
+     0.5,
+     19
+    ]
+   ],
+   "duree": 15.0,
+   "haut": 120,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vraie eau bouillante, niveau égal d'un bout à l'autre, raccord propre."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraie eau bouillante, bulles entre 250 et 1000 Hz, niveau très constant (écart de 4 dB), boucle discrète."
+    }
+   ]
+  },
+  "viande": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     353124,
+     1,
+     26
+    ]
+   ],
+   "duree": 20.0,
+   "haut": 200,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrai grésillement de cuisson, très régulier, bien présent au téléphone."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraie friture dans une poêle, grésillement dense et parfaitement régulier sur 20 s."
+    }
+   ]
+  },
+  "depecer": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -9,
+   "prises": [
+    [
+     637470,
+     4.15,
+     2.0
+    ],
+    [
+     637470,
+     1.5,
+     2.2
+    ]
+   ],
+   "haut": 150,
+   "fondus": [
+    0.04,
+    0.4
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "La page décrit exactement le geste (chair tranchée au couteau) et le spectre montre des craquements humides irréguliers, sans autre bruit."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Page exacte (couteau dans la chair), spectre de petits déchirements humides irréguliers, bouts fondus."
+    }
+   ]
+  },
+  "semer": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -10,
+   "prises": [
+    [
+     556974,
+     0.1,
+     1.6
+    ],
+    [
+     556974,
+     2.0,
+     1.6
+    ]
+   ],
+   "haut": 200,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Prises 1 et 2 : vrais noyaux qui coulent, crédibles pour des grains, bien fondus. À retirer : semer_3.wav, page muette sur la source, rafales hachées sur silence numérique : rien ne prouve de vrais grains."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Prises 1 et 2 : vrais noyaux qui s'écoulent, grains large bande fondus aux deux bouts."
+    }
+   ]
+  },
+  "moissonner": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -9,
+   "prises": [
+    [
+     525268,
+     2.7,
+     2
+    ],
+    [
+     525268,
+     5.05,
+     2
+    ],
+    [
+     525268,
+     7.4,
+     2
+    ]
+   ],
+   "haut": 200,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vraies herbes sèches remuées à la main, attaque douce et longue retombée."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraies tiges sèches froissées à la main ; attaque de geste puis froissement qui décroît, conforme à l'usage."
+    }
+   ]
+  },
+  "traire": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -9,
+   "prises": [
+    [
+     191821,
+     4,
+     6
+    ]
+   ],
+   "haut": 200,
+   "fondus": [
+    0.1,
+    0.8
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vraie traite de chèvre ; le seau de plastique est à moitié plein, on voit des jets dans le lait et aucune résonance de plastique."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraie traite de chèvre à la main dans un seau à demi plein ; jets successifs séparés, rien qui trahisse le plastique au spectre."
+    }
+   ]
+  },
+  "pieces": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -12,
+   "prises": [
+    [
+     575575,
+     0.12,
+     1.35
+    ],
+    [
+     575583,
+     0.12,
+     0.75
+    ]
+   ],
+   "haut": 250,
+   "bas": 6000,
+   "fondus": [
+    0.03,
+    0.25
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vraies pièces de métal en bourse, remuées puis posées sur du bois, avec un tintement large et bref adouci par le coupe-haut."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraie bourse d'une centaine de pièces métalliques, tintement dense, extinction naturelle ; l'attaque de la 2 est le choc sur le bois."
+    }
+   ]
+  },
+  "blessure_homme": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -9,
+   "prises": [
+    [
+     442288,
+     0.65,
+     0.55
+    ],
+    [
+     442288,
+     2.0,
+     0.6
+    ],
+    [
+     442288,
+     3.9,
+     0.5
+    ]
+   ],
+   "haut": 120,
+   "fondus": [
+    0.02,
+    0.2
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Cris brefs, voix naturelle, fins fondues ; départ net admis pour un cri."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraie voix d'homme, cris brefs et graves à harmoniques naturelles, fins fondues, non stridents."
+    }
+   ]
+  },
+  "blessure_femme": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -9,
+   "prises": [
+    [
+     724211,
+     45.51,
+     0.44
+    ],
+    [
+     724211,
+     46.36,
+     0.44
+    ]
+   ],
+   "haut": 150,
+   "fondus": [
+    0.015,
+    0.2
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Prises 2 et 3 : gémissements brefs et voisés (environ 300 Hz) au départ naturel ; la prise 1 est un simple souffle sans voix, pas un cri."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Les prises 2 et 3 sont des voix de femme brèves à harmoniques nettes ; la 1 n'est qu'un souffle bruité sans voix, dont le départ est coupé."
+    }
+   ]
+  },
+  "bebe": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -13,
+   "prises": [
+    [
+     321712,
+     2,
+     5
+    ]
+   ],
+   "haut": 250,
+   "fondus": [
+    0.3,
+    1.2
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrai nourrisson, harmoniques naturelles, bouts fondus, acceptable au volume réduit prévu."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vrai nourrisson de deux mois, harmoniques et reprises de souffle naturelles, bouts fondus, à garder loin et doux."
+    }
+   ]
+  },
+  "toux": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -11,
+   "prises": [
+    [
+     369295,
+     0.4,
+     1.5
+    ]
+   ],
+   "haut": 150,
+   "portee_px": 300,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vraie toux d'homme malade, secousses à large bande et souffle voisé entre elles, fondu de fin correct."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraie toux d'homme malade, secousses et reprises de souffle visibles, bouts fondus."
+    }
+   ]
+  },
+  "enfants": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     84359,
+     0,
+     22
+    ]
+   ],
+   "duree": 18.0,
+   "haut": 350,
+   "bas": 6000,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Enfants au loin en plein air, cris brefs fondus dans le fond, couture régulière ; le sifflement fixe à 8 kHz est négligeable (-35 dB)."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vrais enfants au loin, cris fondus dans le fond, sans mots lisibles ; conseil : coupe-haut à 6000 Hz pour ôter un sifflement fixe à 8010 Hz et garder le volume bas à cause du ronron de bâtiments annoncé."
+    }
+   ]
+  },
+  "porte_maison": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -10,
+   "prises": [
+    [
+     455852,
+     0.8,
+     2.2
+    ]
+   ],
+   "haut": 150,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vieille porte de bois qui grince à l'ouverture, partiels glissants typiques, départ calé sur le début réel du mouvement."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vieille porte de bois qui grince, harmoniques glissantes puis frottement saccadé typiques, montée et fin progressives."
+    }
+   ]
+  },
+  "porte_palissade": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -10,
+   "prises": [
+    [
+     456763,
+     0.4,
+     1.9
+    ],
+    [
+     456763,
+     6,
+     1.3
+    ]
+   ],
+   "haut": 130,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Prises 1 et 2 : vrai portail de ferme en bois à gros gonds, grincement crédible et bien fondu. À retirer : porte_palissade_3.wav, loquet de métal qui cliquette, anachronique sur une palissade ancienne et sans rapport avec les deux autres prises."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Prises 1 et 2 : vrai portail de ferme en bois à gros gonds, grincement par à-coups bien physique."
+    }
+   ]
+  },
+  "cri_chevre": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -10,
+   "prises": [
+    [
+     581240,
+     0.3,
+     0.95
+    ],
+    [
+     581240,
+     2.0,
+     1.0
+    ],
+    [
+     722658,
+     11.4,
+     1.5
+    ]
+   ],
+   "haut": 200,
+   "fondus": [
+    0.04,
+    0.3
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrais bêlements au tremblement naturel, bouts fondus."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraies chèvres, harmoniques et chevrotement nets, silence ou campagne calme autour, bouts propres."
+    }
+   ]
+  },
+  "cri_cochon": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -10,
+   "prises": [
+    [
+     365135,
+     0.2,
+     0.6
+    ],
+    [
+     365135,
+     1.7,
+     0.6
+    ],
+    [
+     365135,
+     12.2,
+     0.7
+    ]
+   ],
+   "haut": 150,
+   "fondus": [
+    0.03,
+    0.2
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrais grognements de cochon, brefs, avec la résonance de l'étable, sans coupure."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vrai gros cochon en grange, impulsions glottiques rapprochées et légère résonance naturelle, sans autre bruit."
+    }
+   ]
+  },
+  "cri_vache": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -10,
+   "prises": [
+    [
+     163727,
+     0,
+     2.5
+    ],
+    [
+     513561,
+     3.2,
+     3
+    ]
+   ],
+   "haut": 120,
+   "fondus": [
+    0.1,
+    0.6
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrais meuglements de plein air, montée et retombée naturelles ; les oiseaux de la prise 2 restent plausibles."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraies vaches en extérieur, meuglements longs et progressifs ; les oiseaux de la prise 2 sont naturels."
+    }
+   ]
+  },
+  "grogne_lion": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -6,
+   "prises": [
+    [
+     675436,
+     12.2,
+     2.7
+    ]
+   ],
+   "haut": 150,
+   "fondus": [
+    0.2,
+    0.8
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Prise 1 : grondement rauque modulé vers 50 Hz, crédible ; la prise 2 est surtout du fond de vieille bande avec des tons tenus vers 280 Hz qu'on ne peut attribuer sûrement au lion."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "La prise 1 a un vrai grondement rugueux qui monte puis retombe ; la 2 est faite surtout de tons tenus (vers 280 et 550 Hz) dans le souffle de la bande, peut-être les éléphants de la page, sans grondement net."
+    }
+   ]
+  },
+  "cri_marmotte": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -16,
+   "prises": [
+    [
+     822939,
+     2.9,
+     0.9
+    ]
+   ],
+   "haut": 300,
+   "bas": 6000,
+   "fondus": [
+    0.05,
+    0.35
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Prise 1 : vrai sifflet de marmotte avec son attaque montante et sa fin naturelle, acceptable à -16 dB. À retirer : cri_marmotte_2.wav, prise dans le sifflet, sans son attaque : départ brutal."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Prise 1 : vrai sifflement de marmotte, début et fin naturels ; acceptable parce que joué très bas (-16 dB) et espacé."
+    }
+   ]
+  },
+  "cri_goeland": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -13,
+   "prises": [
+    [
+     738675,
+     0,
+     2.0
+    ]
+   ],
+   "haut": 300,
+   "bas": 6500,
+   "fondus": [
+    0.1,
+    0.5
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrai goéland, cri harmonique naturel, bouts fondus ; ni ville ni avion visibles dans cet extrait."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vrai goéland, cri harmonique unique et net ; ville et avion annoncés restent environ 30 dB dessous et n'apparaissent pas comme un moteur distinct."
+    }
+   ]
+  },
+  "cri_chauve_souris": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -15,
+   "prises": [
+    [
+     437967,
+     3.3,
+     3
+    ]
+   ],
+   "haut": 300,
+   "bas": 7000,
+   "fondus": [
+    0.3,
+    0.8
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vraies chauves-souris en grotte, pépiements modulés irréguliers, bouts fondus."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraies chauves-souris en grotte, cris modulés rapides et irréguliers, à garder bas comme prévu."
+    }
+   ]
+  },
+  "envol": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -13,
+   "prises": [
+    [
+     499679,
+     0.2,
+     2.0
+    ]
+   ],
+   "haut": 250,
+   "bas": 7000,
+   "fondus": [
+    0.1,
+    0.7
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrais battements d'ailes au rythme régulier, fin progressive."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vrais battements d'ailes, chocs large bande à environ 8 par seconde qui s'éloignent, bouts fondus."
+    }
+   ]
+  },
+  "galop": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -10,
+   "prises": [
+    [
+     527430,
+     3,
+     7
+    ]
+   ],
+   "haut": 150,
+   "fondus": [
+    0.8,
+    2.0
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrai galop de six chevaux sur la pierre, approche et éloignement progressifs."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vrais chevaux au galop sur la pierre, montée et descente progressives, chocs de sabots denses, aucun moteur visible."
+    }
+   ]
+  },
+  "grenouilles": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     387868,
+     2,
+     40
+    ]
+   ],
+   "duree": 30.0,
+   "haut": 250,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrai chœur de grenouilles et crapauds de nuit, niveau stable, raccord propre."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraies grenouilles et crapauds la nuit, trilles stables de 1 à 4 kHz sur 30 s, raccord de même niveau."
+    }
+   ]
+  },
+  "grotte": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     476316,
+     2,
+     40
+    ]
+   ],
+   "duree": 30.0,
+   "haut": 150,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vraies gouttes dans un tunnel de carrière résonnant, fond stable, raccord propre."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraies gouttes dans un tunnel inondé et résonnant, irrégulières sur 30 s ; un léger ronflement à 73 et 148 Hz reste sous le seuil audible au téléphone."
+    }
+   ]
+  },
+  "blizzard": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     438876,
+     3.4,
+     39
+    ]
+   ],
+   "duree": 34.0,
+   "haut": 150,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vent de tempête de neige à rafales lentes, 34 s sans répétition détectée, couture sans saut ; sifflement sourd mais audible au téléphone."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vent d'hiver sourd et régulier conforme à la page, raccord sans saut ; réserve : la bande d'origine se répète déjà toutes les 14,5 s, sans évènement saillant."
+    }
+   ]
+  },
+  "fontaine": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     275593,
+     2,
+     30
+    ]
+   ],
+   "duree": 24.0,
+   "haut": 200,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vraie petite fontaine, parfaitement régulière, bien présente au téléphone."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraie petite fontaine, eau large bande très régulière (écart de 2 dB) sur 24 s, sans événement distinct."
+    }
+   ]
+  },
+  "moulin_vent": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     345846,
+     2,
+     34
+    ]
+   ],
+   "duree": 26.0,
+   "haut": 200,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrai moulin à vent hollandais en marche ; réserve : un peu faible au téléphone (-5,4 dB)."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vrai moulin à vent en bois en marche, chocs et grondement de meule réguliers sur 26 s ; faible au téléphone (tel -5,4 dB), la prise du moulin De Ster y serait plus lisible."
+    }
+   ]
+  },
+  "cloche": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -14,
+   "prises": [
+    [
+     219048,
+     10.22,
+     3.85
+    ]
+   ],
+   "haut": 250,
+   "fondus": [
+    0.012,
+    1.8
+   ],
+   "portee_px": 700,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vraie cloche d'horloge d'église, un seul coup aux partiels nets et à l'extinction naturelle, sans circulation visible."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraie cloche d'horloge d'église, partiels inharmoniques de cloche, un coup entier avec sa résonance fondue."
+    }
+   ]
+  },
+  "charrette": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     480035,
+     0.6,
+     11.6
+    ]
+   ],
+   "duree": 9.0,
+   "haut": 150,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vrai chariot de bois qui roule, cahots irréguliers, niveau stable, raccord propre."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vrai chariot de bois qui roule, cahots et cliquetis denses sans moteur, niveau homogène ; 8 s est un minimum, petit couinement vers 5,5 s."
+    }
+   ]
+  },
+  "cheval_pas": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     437103,
+     16,
+     29
+    ]
+   ],
+   "duree": 24.0,
+   "haut": 150,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Sabots au pas sur pavé, cycle de quatre appuis en 1,25 s conforme à un cheval, boucle régulière de 24 s à la couture propre."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vrais sabots au pas sur pavé, cadence régulière, raccord propre ; réserve : motif d'origine répété toutes les 6,5 s, acceptable pour une marche."
+    }
+   ]
+  },
+  "navire": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     360631,
+     3,
+     42
+    ]
+   ],
+   "duree": 34.0,
+   "haut": 150,
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vraie vague d'étrave d'un voilier, sans moteur visible au spectre, boucle de 34 s régulière et sans répétition."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraie vague d'étrave d'un voilier, sans moteur visible, régulière et longue, bouts semblables."
+    }
+   ]
+  },
+  "mise_a_l_eau": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -6,
+   "prises": [
+    [
+     360631,
+     2,
+     7
+    ]
+   ],
+   "haut": 120,
+   "fondus": [
+    1.2,
+    3.0
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Eau réellement fendue par une coque, montée et retombée progressives, plausible pour un navire qui glisse dans l'eau."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Eau réelle le long d'une coque, montée et descente progressives, crédible pour un glissement doux dans le port."
+    }
+   ]
+  },
+  "acclamation": {
+   "genre": "extrait",
+   "db": -24,
+   "volume_db": -11,
+   "prises": [
+    [
+     365132,
+     0,
+     9
+    ]
+   ],
+   "haut": 200,
+   "fondus": [
+    0.8,
+    3.0
+   ],
+   "avis": [
+    {
+     "agent": "A",
+     "accord": true,
+     "raison": "Vraie foule qui acclame, voix mêlées sans parole ni musique visible, départ et fin en fondu."
+    },
+    {
+     "agent": "B",
+     "accord": true,
+     "raison": "Vraie foule qui acclame, voix superposées sans mot ni musique, montée et descente progressives sur 9 s ; les « wou » sont un peu actuels mais noyés."
+    }
+   ]
+  }
+ },
+ "jeu": {
+  "moments": {
+   "entrer": {
+    "sons": [
+     "porte_maison"
+    ],
+    "ecart_s": 1.0,
+    "par_outil": {
+     "abri_branches": [
+      "cueillir"
+     ],
+     "hutte_herbes": [
+      "cueillir"
+     ],
+     "hutte_mammouth": [
+      "cueillir"
+     ]
+    }
+   },
+   "porte_enceinte": {
+    "sons": [
+     "porte_palissade"
+    ],
+    "ecart_s": 2.0
+   },
+   "traire": {
+    "sons": [
+     "traire"
+    ],
+    "ecart_s": 4.0
+   },
+   "troc": {
+    "sons": [
+     "pieces"
+    ],
+    "ecart_s": 0.5
+   },
+   "naissance": {
+    "sons": [
+     "bebe"
+    ],
+    "ecart_s": 20.0
+   },
+   "blessure": {
+    "sons": [
+     "blessure_homme"
+    ],
+    "ecart_s": 1.2,
+    "par_outil": {
+     "homme": [
+      "blessure_homme"
+     ],
+     "femme": [
+      "blessure_femme"
+     ]
+    }
+   },
+   "grogne": {
+    "sons": [],
+    "ecart_s": 5.0,
+    "par_outil": {
+     "lion_cavernes": [
+      "grogne_lion"
+     ]
+    }
+   },
+   "bete_charge": {
+    "sons": [],
+    "ecart_s": 3.0,
+    "par_outil": {
+     "lion_cavernes": [
+      "grogne_lion"
+     ],
+     "sanglier": [
+      "cri_sanglier"
+     ],
+     "mammouth": [
+      "mammouth"
+     ],
+     "aurochs": [
+      "cri_aurochs"
+     ],
+     "buffle": [
+      "cri_aurochs"
+     ]
+    }
+   },
+   "bete_fuit": {
+    "sons": [],
+    "ecart_s": 6.0,
+    "par_outil": {
+     "cheval": [
+      "galop"
+     ],
+     "aurochs": [
+      "galop"
+     ],
+     "buffle": [
+      "galop"
+     ],
+     "renne": [
+      "galop"
+     ],
+     "cerf": [
+      "galop"
+     ],
+     "biche": [
+      "galop"
+     ],
+     "gazelle": [
+      "galop"
+     ]
+    }
+   },
+   "envol": {
+    "sons": [
+     "envol"
+    ],
+    "ecart_s": 2.0
+   },
+   "cloche": {
+    "sons": [
+     "cloche"
+    ],
+    "ecart_s": 30.0
+   },
+   "mise_a_l_eau": {
+    "sons": [
+     "mise_a_l_eau"
+    ],
+    "ecart_s": 2.0
+   },
+   "bordee": {
+    "sons": [
+     "canon_loin"
+    ],
+    "ecart_s": 0.4,
+    "volume_db": -14
+   },
+   "celebration": {
+    "sons": [
+     "acclamation"
+    ],
+    "ecart_s": 10.0,
+    "partout": true
+   }
+  },
+  "ambiances": [
+   {
+    "id": "enclume",
+    "volume_db": -10,
+    "regle": "travail",
+    "objets": [
+     "bas_fourneau",
+     "haut_fourneau"
+    ],
+    "portee_px": 160,
+    "fondu_s": 1.5
+   },
+   {
+    "id": "four",
+    "volume_db": -8,
+    "regle": "travail",
+    "objets": [
+     "four_potier",
+     "four_pain",
+     "four_fondeur",
+     "four_a_chaux",
+     "fumoir"
+    ],
+    "portee_px": 160,
+    "fondu_s": 1.5
+   },
+   {
+    "id": "marmite",
+    "volume_db": -9,
+    "regle": "travail",
+    "objets": [
+     "feu_camp",
+     "feu_tribu",
+     "foyer_hutte",
+     "foyer_pierres"
+    ],
+    "portee_px": 160,
+    "fondu_s": 1.5,
+    "produits": [
+     "soupe",
+     "bouillie",
+     "colle"
+    ]
+   },
+   {
+    "id": "viande",
+    "volume_db": -10,
+    "regle": "travail",
+    "objets": [
+     "feu_camp",
+     "feu_tribu",
+     "foyer_hutte",
+     "foyer_pierres"
+    ],
+    "portee_px": 160,
+    "fondu_s": 1.5,
+    "produits": [
+     "viande_cuite",
+     "poisson_grille"
+    ]
+   },
+   {
+    "id": "enfants",
+    "volume_db": -17,
+    "regle": "scene",
+    "scene": "enfants",
+    "portee_px": 220,
+    "sauf_biomes": [
+     "grotte",
+     "interieur"
+    ],
+    "fondu_s": 4
+   },
+   {
+    "id": "navire",
+    "volume_db": -10,
+    "regle": "scene",
+    "scene": "navire",
+    "portee_px": 260,
+    "sauf_biomes": [
+     "grotte",
+     "interieur"
+    ],
+    "fondu_s": 3
+   },
+   {
+    "id": "charrette",
+    "volume_db": -10,
+    "regle": "scene",
+    "scene": "attelage",
+    "portee_px": 260,
+    "sauf_biomes": [
+     "grotte",
+     "interieur"
+    ],
+    "fondu_s": 3
+   },
+   {
+    "id": "cheval_pas",
+    "volume_db": -11,
+    "regle": "scene",
+    "scene": "sabots",
+    "portee_px": 260,
+    "sauf_biomes": [
+     "grotte",
+     "interieur"
+    ],
+    "fondu_s": 3
+   },
+   {
+    "id": "grenouilles",
+    "volume_db": -13,
+    "regle": "biome",
+    "biomes": [
+     "marais"
+    ],
+    "nuit": true,
+    "fondu_s": 12,
+    "par_saison": {
+     "automne": 0.4,
+     "hiver": 0.0
+    }
+   },
+   {
+    "id": "grotte",
+    "volume_db": -9,
+    "regle": "biome",
+    "biomes": [
+     "grotte"
+    ],
+    "fondu_s": 4
+   },
+   {
+    "id": "blizzard",
+    "volume_db": -10,
+    "regle": "precipitation",
+    "type": "neige",
+    "sauf_biomes": [
+     "grotte",
+     "interieur"
+    ],
+    "fondu_s": 6
+   },
+   {
+    "id": "fontaine",
+    "volume_db": -11,
+    "regle": "objet",
+    "objets": [
+     "fontaine"
+    ],
+    "portee_px": 130,
+    "sauf_biomes": [
+     "grotte",
+     "interieur"
+    ],
+    "fondu_s": 2.5
+   },
+   {
+    "id": "moulin_vent",
+    "volume_db": -11,
+    "regle": "objet",
+    "objets": [
+     "moulin_vent"
+    ],
+    "portee_px": 130,
+    "sauf_biomes": [
+     "grotte",
+     "interieur"
+    ],
+    "fondu_s": 2.5
+   }
+  ],
+  "gestes_sur": {
+   "depouille": {
+    "son": "depecer",
+    "intervalle_s": 2.2
+   },
+   "semer": {
+    "son": "semer",
+    "intervalle_s": 1.8
+   },
+   "moissonner": {
+    "son": "moissonner",
+    "intervalle_s": 1.7
+   }
+  },
+  "evenements": {
+   "naissance": {
+    "moment": "naissance"
+   },
+   "blessure": {
+    "moment": "blessure",
+    "par_genre": true
+   },
+   "echange_conclu": {
+    "moment": "troc"
+   },
+   "aube_levee": {
+    "moment": "cloche",
+    "pres_de": [
+     "horloge"
+    ],
+    "portee_px": 700
+   },
+   "nuit_tombee": {
+    "moment": "cloche",
+    "pres_de": [
+     "horloge"
+    ],
+    "portee_px": 700
+   }
+  },
+  "especes": {
+   "chevre": "cri_chevre",
+   "cochon": "cri_cochon",
+   "vache": "cri_vache",
+   "marmotte": "cri_marmotte",
+   "goeland": "cri_goeland",
+   "mammouth": "mammouth",
+   "chauves_souris": "cri_chauve_souris",
+   "chauve_souris": "cri_chauve_souris"
+  },
+  "scenes": [
+   {
+    "scene": "toux",
+    "son": "toux",
+    "portee_px": 260,
+    "chance": 0.8,
+    "distance_px": [
+     60,
+     160
+    ]
+   }
+  ]
+ },
+ "refuses": {
+  "meule": [
+   {
+    "agent": "A",
+    "raison": "La page dit la meule entraînée par un générateur et une courroie ; le son est un ronflement continu avec des raies fixes (150, 279, 441 Hz) et rien ne prouve que le moteur ne s'entend pas.",
+    "accord": false
+   },
+   {
+    "agent": "B",
+    "raison": "La page annonce une meule entraînée par courroie et générateur, avec une trémie en plastique ; le spectre est un bourdon continu à bandes fixes, sans cadence de meule : un moteur ne peut être exclu.",
+    "accord": false
+   }
+  ],
+  "cuir": [
+   {
+    "agent": "A",
+    "raison": "Vrai cuir qui grince, spectre de frottement par à-coups cohérent, attaques progressives, couture dans un silence et aucune répétition interne.",
+    "accord": true
+   },
+   {
+    "agent": "B",
+    "raison": "Les craquements sont hachés par un silence numérique total (sous -110 dB, 8 trous, 14 % de la boucle) avec des bords nets : ça s'allume et s'éteint au lieu de se fondre.",
+    "accord": false
+   }
+  ],
+  "marche_rue": [
+   {
+    "agent": "A",
+    "raison": "La page annonce des voix proches en allemand et en anglais dans une fête moderne : le risque de paroles modernes intelligibles est exactement ce qui est exclu.",
+    "accord": false
+   },
+   {
+    "agent": "B",
+    "raison": "La page annonce des voix proches en allemand et en anglais dans une fête moderne : paroles modernes risquant d'être intelligibles, bande de la voix intacte.",
+    "accord": false
+   }
+  ],
+  "chantier": [
+   {
+    "agent": "A",
+    "raison": "Clou frappé de tout près dans une planchette, coups secs séparés par un silence total (-83 dB) et un bruit de manipulation vers 5 s : ni lointain ni fondu.",
+    "accord": false
+   },
+   {
+    "agent": "B",
+    "raison": "Un clou enfoncé dans une planchette, de tout près : coups secs à -3 dB de crête sur un silence de -86 dB, donc pas un chantier au loin ; motif irrégulier reconnaissable toutes les 8,8 s.",
+    "accord": false
+   }
+  ],
+  "grogne_ours": [
+   {
+    "agent": "A",
+    "raison": "Vrai grizzly, voix à harmoniques qui ondulent autour de 125 Hz, montée et fin progressives ; un peu grave pour un téléphone mais encore audible.",
+    "accord": true
+   },
+   {
+    "agent": "B",
+    "raison": "Le passage est un ton tenu et lisse (100 à 130 Hz, niveau constant à 1 dB près pendant plus de 2 s, saut net vers 4,3 s), sans rugosité de grognement : bourdonnement plutôt que menace, et faible au téléphone (-5 dB).",
+    "accord": false
+   }
+  ],
+  "moulin_eau": [
+   {
+    "agent": "A",
+    "raison": "On n'a que le bruit blanc constant d'une cascade enregistrée à dix mètres : aucun battement de roue ni engrenage de bois, alors que le moulin est montré tout près.",
+    "accord": false
+   },
+   {
+    "agent": "B",
+    "raison": "La page décrit surtout une cascade, et l'extrait est un bruit d'eau uniforme sans aucun battement de roue ni bois : au téléphone, un souffle continu et non un moulin.",
+    "accord": false
+   }
+  ],
+  "naufrage": [
+   {
+    "agent": "A",
+    "raison": "Petites bulles du genre de celles soufflées dans un verre, en deux bouffées courtes séparées par 1,6 s de silence numérique et attaquées à leur maximum : ni l'échelle d'un navire, ni fondu.",
+    "accord": false
+   },
+   {
+    "agent": "B",
+    "raison": "Deux courtes bouffées de bulles soufflées, séparées par 1,4 s de silence numérique total (44 % du fichier) : bulles de verre à la paille, pas l'air d'une coque, et rien ne se fond.",
+    "accord": false
+   }
+  ],
+  "belier": [
+   {
+    "agent": "A",
+    "raison": "Prise 1 : bruitage de porte de bois enfoncée, choc et craquement crédibles, fin fondue. À retirer : belier_2.wav, lourde porte d'université qui claque dans un hall (étiquette metal), et -6,1 dB au téléphone.",
+    "accord": true
+   },
+   {
+    "agent": "B",
+    "raison": "Prise 1 : montage de craquements pour une porte enfoncée au pied, souffle étalé sans choc franc ; prise 2 : lourde porte d'université à écho, inaudible au téléphone (tel -6,1 dB). Aucune n'est un bélier sur du bois.",
+    "accord": false
+   }
+  ]
+ }
+}

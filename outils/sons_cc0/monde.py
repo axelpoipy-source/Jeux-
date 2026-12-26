@@ -106,6 +106,7 @@ def integrer(travail):
         d["cris"]["especes"].pop(e, None)
         if son in d["sons"]:
             d["cris"]["especes"][e] = son
+    d["cris"]["scenes"] = [r for r in jeu["scenes"] if r["son"] in d["sons"]]
     with open(SONS, "w") as f:
         json.dump(d, f, ensure_ascii=False, indent=2)
         f.write("\n")

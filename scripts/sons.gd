@@ -638,6 +638,11 @@ func _cris(delta: float) -> void:
 	if _prochain_cri > 0.0:
 		return
 	_prochain_cri = _tirer(c.get("intervalle_s", [15, 40]))
+	# dans la cité, ce qu'on entend de temps en temps d'un passant (la toux d'une ville malade)
+	for r in c.get("scenes", []):
+		if _rng.randf() < float(r.get("chance", 0.5)) * _scene(str(r["scene"]), float(r.get("portee_px", 200))):
+			jouer(str(r["son"]), pos + Vector2.from_angle(_rng.randf() * TAU) * _tirer(r.get("distance_px", [60, 160])))
+			return
 	# une bête proche qui sait crier
 	var especes: Dictionary = c.get("especes", {})
 	var candidats := []

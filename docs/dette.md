@@ -605,3 +605,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Vent : le son en place est trop sourd, mais aucun remplaçant n'a mis les deux agents d'accord (feuilles qui ressemblent à une cascade, hurlement avec des chocs). Gardé.
 - `creuser` n'a que deux enregistrements proches, `pas_neige` deux et `debris` un seul : la hauteur tirée au sort fait la variété.
 - La toundra garde ses pas dans la neige même l'été ; le cerf brame hors de sa saison.
+
+## Sons du monde (26/12)
+
+- Les 36 sons ajoutés ont été jugés par deux agents sur la page de leur auteur, les mesures et l'image du son, jamais à l'oreille : l'écoute d'Axel reste le dernier mot.
+- Sans enregistrement libre qui mette les deux agents d'accord, donc encore muets ou avec leur ancien son : meule du moulin, moulin à eau, peau qu'on tanne, métier à tisser, rumeur de la rue, chantier de la cité, grognement de l'ours, du loup et de la hyène, naufrage, porte qui s'écroule, tambour. Le bélier garde son fracas de bois. Avis dans `outils/sons_cc0/plan_monde.json` « refuses » ; les appels du jeu sont déjà là, il suffit d'y ajouter une prise.
+- Le blizzard et le cheval au pas viennent de prises qui se répètent déjà (14,5 s et 6,5 s).
+- Les cornes, tambours et cris propres à chaque peuple n'existent pas : un seul cor et une seule acclamation pour tous.
