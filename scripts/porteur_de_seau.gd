@@ -110,7 +110,7 @@ func _route(but: Vector2) -> PackedVector2Array:
 		var q: Vector2 = _p.position.lerp(but, float(i) / n)
 		libre = libre and not _p.cite.bloque(q, 3.0) and _p.cite.carte.eau_a(q) == 0
 	var rue: Node2D = _p.cite.rue_de(int(_but["q"])) if not libre else null
-	return PackedVector2Array([but]) if rue == null else rue.trajet(_p.position, but)
+	return _p.cite.carte.enceinte.detour(_p.position, PackedVector2Array([but]) if rue == null else rue.trajet(_p.position, but))
 
 
 # ------------------------------------------------------------------ le seau en main

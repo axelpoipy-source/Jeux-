@@ -147,6 +147,7 @@ func _jouer() -> void:
 	_verifier_quartier_d_avant(cite)
 	_verifier_deplacer(cite)
 	_verifier_route(cite)
+	_verifier_reserve(cite)
 	hud.vue_cite.choisir("effacer")
 	var l: Dictionary = cite.lots()[-1]
 	var n0: int = cite.lots().size()
@@ -586,3 +587,21 @@ func _verifier_annonce() -> void:
 	bandeau.find_child("CroixFermer", true, false).pressed.emit()
 	await images(2)
 	verifier(not is_instance_valid(bandeau), "la croix rouge ferme l'annonce")
+
+
+## Les maisons puisent aussi dans ce que le joueur a déposé au camp (Axel, 26/12 : la ville stagnait
+## une heure faute d'herbes, et celles de la réserve ne servaient pas).
+func _verifier_reserve(cite: Node) -> void:
+	var etat: Node = root.get_node("Etat")
+	var stock: Dictionary = etat.cite["stock"].duplicate()
+	var reserve: Dictionary = etat.reserve.duplicate()
+	for id in stock:
+		etat.cite["stock"][id] = 0.0
+	etat.reserve.clear()
+	cite.manque = {}
+	verifier(not cite._poser_sur_un_lot() and not cite.manque.is_empty(), "sans matières nulle part, les bâtisseurs attendent (%s)" % [cite.manque.keys()])
+	var id: String = cite.manque.keys()[0] if not cite.manque.is_empty() else "bois"
+	etat.reserve[id] = 3
+	verifier(cite._poser_sur_un_lot() and int(etat.reserve.get(id, 0)) == 2, "%s déposé au camp : la maison avance" % id)
+	etat.cite["stock"] = stock
+	etat.reserve = reserve

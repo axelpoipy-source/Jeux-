@@ -71,7 +71,9 @@
     "feu_2",
     "feu_3"
   ],
-  "assets_feu_autorises": ["ui/perils/incendie.png", "cinematique/gerbe.png", "cinematique/gerbe_pres.png", "cinematique/souffle.png", 
+  "assets_feu_autorises": [
+    "ui/bataille/torche.png",
+    "ui/bataille/torche_petit.png","ui/campagne/escarmouche.png", "ui/campagne/escarmouche_petit.png", "ui/campagne/saboter.png", "ui/campagne/saboter_petit.png", "ui/perils/incendie.png", "cinematique/gerbe.png", "cinematique/gerbe_pres.png", "cinematique/souffle.png", 
     "sprites/antiquite/haut_fourneau.png",
     "sprites/antiquite/thermes.png",
     "sprites/antiquite/four_a_chaux.png",

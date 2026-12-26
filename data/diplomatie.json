@@ -50,7 +50,10 @@
     {"id": "caravane", "nom": "Envoyer une caravane", "aide": "Tes matières contre leurs richesses, par la route.", "icone": "ui/voisins/caravane.png", "technologie": "commerce_etain", "relation_min": -35, "page": true},
     {"id": "alliance", "nom": "Jurer une alliance", "aide": "Leurs guerriers viennent te défendre.", "icone": "ui/voisins/alliance.png", "technologie": "traites", "relation_min": 45, "gain": 10},
     {"id": "tribut", "nom": "Exiger un tribut", "aide": "Des vivres, s'ils te craignent. L'entente souffre.", "icone": "ui/voisins/tribut.png", "soldats": true, "relation": -25, "rapport_min": 1.4},
-    {"id": "paix", "nom": "Proposer la paix", "aide": "Des présents pour déposer les armes.", "icone": "ui/voisins/paix.png", "cout": {"bois": 15, "argile": 15}, "guerre": true},
+    {"id": "paix", "nom": "Négocier la paix", "aide": "Une trêve, la paix, ou des conditions.", "icone": "ui/voisins/paix.png", "cout": {"bois": 15, "argile": 15}, "guerre": true},
+    {"id": "eclaireurs", "nom": "Envoyer des éclaireurs", "aide": "Combien sont-ils ? Où en sont leurs murs ?", "icone": "ui/campagne/eclaireurs.png", "technologie": "armee"},
+    {"id": "espion", "nom": "Envoyer un espion", "aide": "Il vit chez eux, voit tout, et sabote si tu le demandes.", "icone": "ui/campagne/espion.png", "technologie": "armee", "cout": {"bois": 8, "argile": 8}},
+    {"id": "escarmouche", "nom": "Escarmouche", "aide": "Quelques hommes brûlent leurs champs.", "icone": "ui/campagne/escarmouche.png", "soldats": true, "campagne": true, "difficulte": 1.0, "soldats_min": 3, "soldats_max": 12},
     {"id": "piller", "nom": "Piller", "aide": "Leurs greniers, puis on rentre.", "icone": "ui/voisins/piller.png", "soldats": true, "campagne": true, "difficulte": 1.0},
     {"id": "soumettre", "nom": "Soumettre", "aide": "Vaincus, ils paient chaque jour. Plus difficile.", "icone": "ui/voisins/soumettre.png", "soldats": true, "campagne": true, "difficulte": 1.45}
   ],
@@ -66,10 +69,8 @@
     "vassal": 0.5
   },
   "campagne": {
-    "note": "Chance de gagner : r² / (1 + r²), r étant le rapport des forces divisé par la difficulté. pertes : part des soldats, de… à…, si l'on gagne ou si l'on perd (divisée par r). reputation : ce que pensent les autres d'une attaque sans guerre déclarée.",
+    "note": "La bataille se joue dans scripts/bataille.gd (data/bataille.json). eux_gagne, eux_perdu : part de leurs guerriers perdue, si l'on gagne ou non. reputation : ce que pensent les autres d'une attaque sans guerre déclarée.",
     "soldats_min": 5,
-    "pertes_gagne": [0.08, 0.2],
-    "pertes_perdu": [0.35, 0.55],
     "eux_gagne": 0.55,
     "eux_perdu": 0.2,
     "butin": {
@@ -97,6 +98,7 @@
       {"id": "commerce", "poids": 4, "relation_min": 5, "technologie": "commerce_etain", "demande": true, "oui": 8, "non": -3, "icone": "ui/voisins/commerce.png", "texte": "%s propose un accord de commerce.", "question": "Nos marchands pourraient aller et venir. Chaque jour, une part de ce que nous faisons de mieux serait pour vous."},
       {"id": "alliance", "poids": 3, "relation_min": 45, "technologie": "traites", "demande": true, "oui": 10, "non": -8, "icone": "ui/voisins/alliance.png", "texte": "%s propose une alliance.", "question": "Jurons devant nos dieux : si l'un est attaqué, l'autre prendra les armes."},
       {"id": "aide", "poids": 3, "relation_min": -10, "demande": true, "oui": 18, "non": -6, "vivres_par_habitant": 0.5, "icone": "ui/vivres.png", "texte": "%s manque de vivres et demande ton aide.", "question": "La récolte est mauvaise. Pourriez-vous partager %d rations ? Nous ne l'oublierions pas."},
+      {"id": "paix", "poids": 6, "guerre": true, "perdus_min": 0.3, "demande": true, "oui": 10, "non": -4, "icone": "ui/voisins/paix.png", "texte": "%s demande la paix.", "question": "Assez de morts. Rentrez chez vous, nous resterons chez nous. Faisons la paix."},
       {"id": "menace", "poids": 5, "relation_max": 0, "agressif_min": 1.0, "demande": true, "oui": 12, "non": -18, "vivres_par_habitant": 0.8, "treve_jours": 4, "icone": "ui/voisins/tribut.png", "texte": "%s exige un tribut.", "question": "Vos greniers sont pleins et nos lances nombreuses. Donnez %d rations, et nous resterons chez nous."}
     ]
   },
@@ -110,24 +112,16 @@
     "habitants": 0.012,
     "milice": {"part": 0.14, "force": 0.4},
     "allies": 0.35,
-    "hasard": 0.12,
     "paye_vivres": 0.35,
-    "perdu": {"vivres": [0.15, 0.4], "maisons": 2, "habitants": [0.005, 0.02], "soldats": 0.4},
-    "gagne": {"soldats": 0.12, "eux": 0.45},
+    "perdu": {"vivres": [0.15, 0.4], "champ": 25, "maisons": 2, "habitants": [0.005, 0.02]},
+    "gagne": {"eux": 0.45},
     "treve_jours": 5,
     "champ_u": [130, 150], "a_l_ecart_u": 95
   },
-  "melee": {
-    "note": "La bataille devant la cité (scripts/melee.gd) : deux lignes face à face. files_max : soldats de front ; file_u, rang_u : écarts entre deux files, entre deux rangs ; garde_u : distance du premier rang au milieu ; lignes_u : la même, avant le choc ; passe_s : une passe d'armes ; coup_s : quand le coup porte ; fente_u : le pas de celui qui frappe ; recul_u : le pas en arrière, selon l'issue ; pousse_u : de combien le plus fort fait reculer l'autre ligne ; pas : vitesse du choc, course : de la fuite, en fois la marche ; champ_u : moitié du terrain cherché, essayé tous les champ_pas_u ; couleurs : la teinture portée par chaque camp, d'après son blason (data/tenues_epoque.json), 0 pour les nôtres ; decor_efface : ce qu'il reste, pendant la bataille, d'un arbre ou d'un buisson qui la cacherait.",
-    "files_max": 5, "file_u": 27, "rang_u": 19, "garde_u": 14, "lignes_u": 52, "passe_s": 2.1, "coup_s": 1.0, "fente_u": 6,
-    "recul_u": {"pare": 2, "touche": 5, "esquive": 7}, "pousse_u": 26, "pas": 1.4, "course": 2.0, "champ_u": [88, 70], "champ_pas_u": 34, "joie_s": 1.4, "etendard_u": 30,
-    "couleurs": ["ocre_rouge", "gris", "blanchi", "blanchi", "blanchi", "ocre_jaune", "gris", "blanchi", "gris", "blanchi"],
-    "decor_efface": 0.06
-  },
   "troupe": {
-    "note": "Les soldats qu'on voit : quelques-uns pour toute la troupe.",
-    "max": 10,
-    "un_sur": 2.5,
+    "note": "Les soldats qu'on voit : un pour un_sur dans une colonne en marche ; dans une bataille, data/combat.json. civils_u : les habitants s'écartent d'autant de la mêlée. couleurs : la teinture portée par chaque camp, d'après son blason (data/tenues_epoque.json), 0 pour les nôtres. decor_efface : ce qu'il reste d'un arbre derrière lequel on se bat. outils_types : l'arme de chaque sorte de troupe, quand on ne la connaît pas homme par homme.",
+    "un_sur": 2.5, "civils_u": 115, "decor_efface": 0.18,
+    "couleurs": ["ocre_rouge", "gris", "blanchi", "blanchi", "blanchi", "ocre_jaune", "gris", "blanchi", "gris", "blanchi"],
     "gardes": 2, "garde_u": [-62, 3], "garde_pas_u": [44, 5],
     "hampe_teinte": [1.55, 1.65, 1.35],
     "ecart_u": 19,
@@ -135,7 +129,7 @@
     "vitesse_u_s": 26,
     "autour_u": 900,
     "outil_voisin": "lance", "archers_u": 62, "tir_u": 95,
-    "peuple": ["epieu", "faucille", "hache_polie"],
+    "outils_types": {"lance": ["lance"], "allie": ["lance"], "epee": ["epee_bronze"], "arc": ["arc"], "peuple": ["epieu", "faucille", "hache_polie"]},
     "bouclier_u": [4.5, -13.0]
   },
   "tableaux": {
@@ -165,7 +159,7 @@
     "envoyer": "Partir",
     "combien": "Combien de soldats ?",
     "moitie": "La moitié : %d", "tous": "Tous : %d",
-    "chances": "Chances de vaincre : %d %%",
+    "chances": "Sans compter tes ordres : %d %%",
     "nous": "Nous", "eux": "Eux",
     "defense_vide": "La cité sera moins bien gardée. Une caserne forme %d soldats par jour.",
     "butin": "Butin",
@@ -199,9 +193,9 @@
     "paix_oui": "La paix est faite avec %s.",
     "paix_non": "%s refuse la paix.",
     "depart": "Tes soldats partent vers %s.",
-    "gagne_piller": "Victoire ! Les greniers de %s sont à toi. Tombés : %d.",
-    "gagne_soumettre": "%s se soumet et paiera tribut. Tombés : %d.",
-    "perdu": "Défaite devant %s. Tombés : %d.",
+    "gagne_piller": "Victoire ! Les greniers de %s sont à toi. Morts : %d, blessés : %d.",
+    "gagne_soumettre": "%s se soumet et paiera tribut. Morts : %d, blessés : %d.",
+    "perdu": "Défaite devant %s. Morts : %d, blessés : %d.",
     "rentres": "Tes soldats reviennent chargés : %s.",
     "betes_enclos": "%s entrent dans ton enclos.",
     "betes_abattues": "Pas d'enclos pour %s : on en garde la viande et les peaux.",
@@ -209,7 +203,7 @@
     "revolte": "%s refuse de payer plus longtemps : c'est la guerre !",
     "rompue": "%s rompt votre alliance.",
     "oubli": "%s attendait une réponse et s'en va déçu.",
-    "repousses": "L'ennemi s'enfuit ! La cité a tenu. Tombés : %d.",
+    "repousses": "L'ennemi s'enfuit ! La cité a tenu. Morts : %d, blessés : %d.",
     "percee": "%s a pillé la cité : %d rations et %d maisons perdues.",
     "paye": "%s prend les vivres et repart."
   }

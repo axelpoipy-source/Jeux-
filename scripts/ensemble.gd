@@ -795,7 +795,7 @@ const FORMES := {
 	"mettre": [TYPE_STRING], "poser_creatif": [TYPE_STRING, TYPE_VECTOR2], "gommer": [TYPE_DICTIONARY],
 	"finir_cercle": [TYPE_VECTOR2],
 	"tracer": [TYPE_STRING, TYPE_PACKED_VECTOR2_ARRAY], "retirer_lot": [TYPE_INT], "deplacer_lot": [TYPE_INT, TYPE_VECTOR2], "fixer": [TYPE_STRING, TYPE_INT], "rendre_auto": [TYPE_STRING],
-	"ordonner": [TYPE_STRING], "diplomatie": [TYPE_STRING, TYPE_STRING, TYPE_INT], "envoyer": [TYPE_STRING, TYPE_STRING, TYPE_INT, TYPE_DICTIONARY], "marine": [TYPE_STRING, TYPE_INT, TYPE_STRING], "armee": [TYPE_INT, TYPE_STRING, TYPE_STRING], "elever": [TYPE_DICTIONARY, TYPE_STRING],
+	"ordonner": [TYPE_STRING], "diplomatie": [TYPE_STRING, TYPE_STRING, TYPE_INT], "envoyer": [TYPE_STRING, TYPE_STRING, TYPE_INT, TYPE_DICTIONARY], "marine": [TYPE_STRING, TYPE_INT, TYPE_STRING], "armee": [TYPE_INT, TYPE_STRING, TYPE_STRING], "bataille": [TYPE_STRING, TYPE_STRING, TYPE_STRING], "elever": [TYPE_DICTIONARY, TYPE_STRING],
 	"meubler": [TYPE_STRING, TYPE_VECTOR2], "deplacer_meuble": [TYPE_DICTIONARY, TYPE_VECTOR2], "reprendre_meuble": [TYPE_DICTIONARY],
 }
 
@@ -907,7 +907,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null and _chez_lui(h, o.position):
 				partie.interieurs.call(nom, o, a[1])
-		"tracer", "retirer_lot", "deplacer_lot", "fixer", "rendre_auto", "ordonner", "diplomatie", "envoyer", "marine", "armee":
+		"tracer", "retirer_lot", "deplacer_lot", "fixer", "rendre_auto", "ordonner", "diplomatie", "envoyer", "marine", "armee", "bataille":
 			_dans_la_cite(nom, a)
 		"tache":
 			var v = partie.humains.get(a[0])
@@ -963,8 +963,12 @@ func _dans_la_cite(nom: String, a: Array) -> void:
 		"armee":                    # équiper des soldats, ou commander des armes (scripts/armee.gd)
 			if a[1] == "commande":
 				cite.diplomatie.armee.commander(a[2], a[0])
+			elif a[1] == "gerer":
+				cite.diplomatie.armee.gerer(a[2])
 			else:
 				cite.diplomatie.armee.equiper(a[0], a[1], a[2])
+		"bataille":                 # placer une troupe, donner un ordre (scripts/diplomatie.gd)
+			cite.diplomatie.diriger(a[0], a[1], a[2])
 
 
 ## Un invité n'aménage que la pièce où il se tient.
