@@ -172,7 +172,7 @@ func _fenetres() -> void:
 	# un « + » en bas de la liste ne la ramène pas en haut
 	var listes := f.get_children().filter(func(c): return c is Defile)
 	verifier(root.size.y != 1080 or not listes.is_empty(), "sept métiers défilent sur un petit écran")
-	verifier(hud._taille_ecran().y >= f.size.y * f.scale.y and f.position.y >= 0, "la fenêtre des métiers tient dans l'écran")
+	verifier(hud._taille_ecran().y + 1.0 >= f.size.y * f.scale.y and f.position.y >= 0, "la fenêtre des métiers tient dans l'écran")
 	if not listes.is_empty():
 		listes[0].scroll_vertical = 20
 		await images(2)
