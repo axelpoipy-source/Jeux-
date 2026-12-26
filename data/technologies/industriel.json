@@ -181,6 +181,57 @@
       },
       "fiche_savoir": "fiches/metier_mecanique.md",
       "il_y_a_ans": 241
+    },
+    {
+      "id": "chemin_de_fer",
+      "nom": "Chemin de fer",
+      "age": "industriel",
+      "branche": "mines",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "atelier_machines_construit",
+        "houille_remontee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Dans les mines, les chevaux tirent déjà des chariots sur des rails. Et si une machine à vapeur se tirait elle-même ?",
+      "prerequis": [
+        "machine_vapeur"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fer": 10,
+          "houille": 6
+        },
+        "temps_chercheur": 300,
+        "objectifs": [
+          {
+            "id": "gare_construite",
+            "libelle": "Bâtir une gare",
+            "evenement": "gare_construite",
+            "quantite": 1
+          },
+          {
+            "id": "voie_ferree_construite",
+            "libelle": "Tirer une voie ferrée jusqu'à un arrêt",
+            "evenement": "voie_ferree_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_gare"
+        ],
+        "modificateurs": {}
+      },
+      "message_maitrise": "Bâtis une gare, puis tire des rails depuis la vue du ciel, au-dessus du bouton « Route ».",
+      "fiche_savoir": "fiches/chemin_de_fer.md",
+      "il_y_a_ans": 196
     }
   ]
 }

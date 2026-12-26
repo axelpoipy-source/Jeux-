@@ -688,6 +688,28 @@ PLANS["filature"] = {
               et("brique", "chem", 5, rangs=5)]}
 
 
+PLANS["gare"] = {
+    "zones": [("quai", TOUT),
+              ("mur_g", P(50, 118, 222, 204, 222, 146, 50, 60)),
+              ("mur_d", P(218, 206, 264, 183, 264, 108, 244, 98, 218, 140)),
+              ("toit", P(46, 62, 72, 12, 246, 100, 222, 140)),
+              ("souches", P(94, 40, 94, 12, 120, 12, 120, 42)),
+              ("souches", P(210, 100, 210, 70, 236, 70, 236, 102)),
+              ("marquise", P(24, 76, 50, 50, 222, 136, 200, 172, 200, 160)),
+              ("horloge", P(102, 88, 132, 58, 162, 88, 160, 112, 104, 84)),
+              ("bagages", P(124, 190, 124, 172, 152, 172, 154, 202)),
+              ("reverbere", P(162, 212, 162, 146, 180, 146, 180, 214))],
+    "ordre": [et("pierre", "quai", 6, rangs=1),
+              et("brique", "mur_d", 6, rangs=3),
+              et("brique", "mur_g", 12, rangs=3),
+              et("brique", "horloge", 3, rangs=1),
+              et("bois", [None, None, None, None, None, None, None, "bagages"], caches=[[perche(50 + 28 * k, 62 + 14 * k, 72 + 28 * k, 14 + 14 * k, w=5)] for k in range(6)] + [[perche(72, 12, 244, 98, w=6)], []]),
+              et("pierre", "toit", 6, rangs=2),
+              et("brique", "souches", 3, rangs=1),
+              et("fer", "marquise", 5, rangs=1),
+              et("fer", ["reverbere"])]}
+
+
 # ------------------------------------------------------------------ découpe le long des traits
 def etendre(depart, dans, art):
     """Étend les germes (>= 0) à tout le masque « dans », en suivant les couleurs : deux pixels

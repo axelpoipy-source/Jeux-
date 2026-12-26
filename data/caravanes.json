@@ -10,7 +10,8 @@
   "moyens": {
     "note": "Le choix n'apparaît que si l'on a les deux. Un moyen s'inscrit dans caravanes.porteurs et déclare ici son nom et son icône.",
     "route": {"nom": "Par la route", "icone": "ui/voisins/caravane.png"},
-    "mer": {"nom": "Par la mer", "icone": "ui/marine/ancre.png"}
+    "mer": {"nom": "Par la mer", "icone": "ui/marine/ancre.png"},
+    "fer": {"nom": "Par le rail", "icone": "ui/icone_voie_ferree.png", "sur": true}
   },
   "commerce": {
     "note": "charge : ce que porte un char, selon l'attelage (« attelages »). valeurs : grammes d'argent par unité, pour ce que data/commerce.json ne dit pas. cherche : ce qu'un pays paie plus cher (« prix_cherche ») ; sa propre spécialité, il la paie peu (« prix_chez_eux »). ami : ce qu'une bonne entente ajoute au prix, à relation 100. retours : ce qu'on peut demander en plus de leur spécialité.",
@@ -73,9 +74,9 @@
     "max": "Tes caravanes sont déjà sur les routes",
     "vide": "Rien à emporter",
     "deja": "Une caravane est déjà en route vers eux",
-    "titre": "Caravane vers %s", "titre_mer": "Navires vers %s",
+    "titre": "Caravane vers %s", "titre_mer": "Navires vers %s", "titre_fer": "Train vers %s",
     "emporte": "On emporte", "rapporte": "On rapporte",
-    "chars": "Chars", "navires": "Navires", "escorte": "Escorte",
+    "chars": "Chars", "chars_mer": "Navires", "chars_fer": "Wagons", "escorte": "Escorte",
     "duree": "%d s aller et retour",
     "sure_mer": "Mer calme", "incertaine_mer": "Mer incertaine", "dangereuse_mer": "Des pirates rôdent",
     "sure": "Route sûre", "incertaine": "Route incertaine", "dangereuse": "Route dangereuse",
@@ -85,6 +86,9 @@
     "marques": "Les endroits sont marqués sur ta carte. Bâtis-y des ponts.",
     "cherche_ici": "Ils en cherchent : bien payé", "chez_eux": "Ils en ont déjà beaucoup : mal payé",
     "aller": "Caravane en route : %d s", "retour": "La caravane revient : %d s", "attend": "La caravane attend un pont",
+    "sure_fer": "Aucun brigand ne rattrape un train",
+    "aller_fer": "Train en route : %d s", "retour_fer": "Le train revient : %d s",
+    "vient_fer": "Leur train arrive : %d s", "sejour_fer": "Leur train est en gare", "repart_fer": "Leur train rentre chez lui",
     "aller_mer": "Navires en route : %d s", "retour_mer": "Les navires reviennent : %d s",
     "vient_mer": "Leur navire arrive : %d s", "sejour_mer": "Leur navire est au port", "repart_mer": "Leur navire rentre chez lui",
     "vient": "Leur caravane arrive : %d s", "sejour": "Leur caravane est chez nous", "repart": "Leur caravane rentre chez elle"
@@ -95,6 +99,11 @@
     "rentree": "La caravane rentre de %s avec : %s.",
     "rentree_vide": "La caravane rentre de %s les mains vides.",
     "repoussee": "Des brigands attaquent la caravane : l'escorte les met en fuite.",
+    "depart_fer": "Un train de marchandises part vers %s.",
+    "visite_fer": "Un train de %s roule vers la cité.",
+    "arrivee_fer": "Un train de %s est en gare et propose un marché.",
+    "rentree_fer": "Notre train rentre de %s avec : %s.",
+    "rentree_vide_fer": "Notre train rentre de %s à vide.",
     "depart_mer": "Une flotte marchande lève l'ancre pour %s.",
     "repoussee_mer": "Des pirates abordent nos navires : ils sont mis en fuite.",
     "pillee_mer": "Des pirates abordent nos navires : une part du chargement est perdue.",

@@ -333,6 +333,36 @@
       ]
     },
     {
+      "id": "gare",
+      "nom": "gare",
+      "role": "Les trains en partent. Relie-la par des rails à une mine, un fourneau ou un voisin.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/gare.png",
+        "cadre": [
+          138,
+          112
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "examiner",
+      "libelle_action": "Regarder l'horloge",
+      "duree_usage": 2.0,
+      "camp": {
+        "gare": true,
+        "note": "scripts/voies_ferrees.gd : une ligne finie qui part d'ici est en service."
+      },
+      "description": "L'aiguille avance d'un cran. Sur le quai, on tend l'oreille : un sifflet, au loin."
+    },
+    {
       "id": "maison_ouvriere",
       "nom": "maison de brique ouvrière",
       "role": "Murs de brique, poêle à charbon et ardoises : on y loge plus de monde, bien au chaud.",
@@ -473,6 +503,26 @@
       "libelle_action": "Regarder",
       "duree_usage": 1.0,
       "description": "La nuit, on voit sa lueur de loin."
+    },
+    {
+      "id": "voisin_gare",
+      "comme": "gare",
+      "nom": "gare de la ville",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Une horloge, des malles, des gens qui attendent. Leurs rails pourraient rejoindre les tiens."
     }
   ]
 }

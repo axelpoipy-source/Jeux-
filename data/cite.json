@@ -156,6 +156,37 @@
     "aimant_u": 34, "village_u": 90, "demi_u": 10, "max_u": 2600, "points_min": 5, "detour_u": 90, "vitesse": 1.3, "marchands_des_u": 300,
     "terre": {"note": "Avant les voies pavées, un simple chemin de terre, pour relier un port : aucune pierre. Il se pave tout seul quand on sait le faire et que rien d'autre ne presse.", "technologie": "port", "points_par_tour": 4}
   },
+  "voie_ferree": {
+    "note": "La voie ferrée se tire du doigt comme une route (scripts/voies_ferrees.gd), d'un arrêt à un autre : les bâtisseurs posent points_par_troncon points de 12 unités pour « matieres ». arrets : les bâtiments devant lesquels un train s'arrête, et ce que la ligne ajoute à la cité quand elle les relie à la gare (« apport », mêmes mots que cite_effets, une fois par sorte ; voisin : un village). degage_u : arbres et rochers abattus de part et d'autre, puis au sud, où une ramure cacherait le train. quai_u : la voie passe devant le pied du bâtiment. aiguillage_u : le bout d'une ligne qui en touche une autre s'y raccorde. adoucir : passes de lissage des virages.",
+    "id": "voie_ferree", "nom": "Voie ferrée", "icone": "ui/icone_voie_ferree.png", "aide": "Tire des rails d'une gare à une houillère, à un haut fourneau ou à un village voisin : un train y roule.",
+    "technologie": "chemin_de_fer", "evenement": "voie_ferree_construite", "matieres": {"fer": 1, "bois": 1}, "points_par_troncon": 4,
+    "aimant_u": 40, "village_u": 110, "degage_u": [20, 78],
+    "aimant_u": 40, "village_u": 110, "quai_u": 17, "demi_u": 13, "max_u": 3600, "points_min": 12, "detour_u": 140, "aiguillage_u": 14, "adoucir": 14,
+    "depart": "gare",
+    "arrets": {
+      "gare": {"apport": {"arrivees": 1.12}},
+      "houillere": {"apport": {"mineur": 1.5}},
+      "haut_fourneau_coke": {"apport": {"fondeur": 1.5}},
+      "voisin": {"apport": {"arrivees": 1.15, "prix": 1.1}}
+    },
+    "train": {
+      "note": "Un train par réseau va de la gare à chaque arrêt à tour de rôle, avec la rame de cet arrêt ; il attend halte_s à quai et s'arrête si quelqu'un est sur la voie. charge : ce que porte un wagon de commerce (un chariot bâché : 40). cheminee_u : sa bouche, en avant et au-dessus du milieu de la locomotive. bouffee_s : d'une bouffée à l'autre, à l'arrêt puis lancé.",
+      "vitesse_u_s": 64, "commerce_u_s": 85, "freine_u_s2": 26, "halte_s": 7, "charge": 90, "wagons_max": 6, "autour_u": 1100,
+      "rames": {
+        "houillere": ["locomotive", "tender", "houille", "houille", "houille"],
+        "haut_fourneau_coke": ["locomotive", "tender", "houille", "houille", "couvert"],
+        "gare": ["locomotive", "tender", "voiture", "voiture"],
+        "voisin": ["locomotive", "tender", "voiture", "voiture", "couvert"],
+        "commerce": ["locomotive", "tender"]
+      },
+      "marchandises": "couvert",
+      "cheminee_u": [26, 38], "bouffee_s": [1.3, 0.24], "bouffee_vie_s": 2.4
+    },
+    "textes": {
+      "tracer": "Glisse d'une gare à un arrêt pour poser les rails", "matieres": "%d fer et %d bois", "arret": "les rails s'arrêtent : %s", "courte": "Trop court pour une voie ferrée",
+      "a_relier": "Relie la gare à une houillère, un haut fourneau ou un voisin", "train_dessus": "Un train de commerce est encore sur la ligne."
+    }
+  },
   "vue": {
     "note": "La vue d'en haut : zoom d'arrivée, vitesse de déplacement (part de la largeur visible par seconde), distance permise au-delà du bord de la cité.",
     "zoom": 1, "vitesse": 0.7, "lissage_s": 0.12, "marge_u": 420, "feu_ecart_max_u": 60, "plan_z": 46, "plan_opacite": 0.6, "cadrage_s": 0.6, "toucher_px": 12, "retour_u": 12, "marge_barre": 6, "icone_retour": "ui/branche_voyage.png", "voisins": {"icone": "ui/voisins/voisins.png", "nom": "Voisins", "aide": "Les autres cités : cadeaux, commerce, alliances, et la guerre."},

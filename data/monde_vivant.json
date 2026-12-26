@@ -703,6 +703,18 @@
         }
       ],
       "importance_min": 0.5
+    },
+    {
+      "id": "gare",
+      "technologie": "chemin_de_fer",
+      "note": "Une gare, et l'horloge que tout le monde regarde.",
+      "batiments": [
+        {
+          "id": "voisin_gare",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.4
     }
   ],
   "calculs_par_seconde": 1,

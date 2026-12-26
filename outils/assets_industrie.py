@@ -568,6 +568,72 @@ def atelier_machines():
     return M.peindre(t), fum
 
 
+def gare():
+    """Gare des premières lignes : bâtiment de brique et de pierre, corps central à horloge, marquise de verre sur
+    colonnes de fonte, quai pavé devant et bagages qui attendent."""
+    t = Iso(368, 330, 150, 175)
+    U, V, H = 168, 46, 70
+    t.boite(-6, U + 6, -2, V + 40, 0, 7, M.pierres((150, 142, 136), 33), M.pierres((178, 168, 156), 34))
+    t.gauche(V, 0, U, 7, H, brique(ROUGE, 86, 0.12))
+    t.droite(U, 0, V, 7, H, brique(ROUGE, 87, 0.12))
+    for a in (0, 56, 106, U - 6):                                                # chaînes de pierre aux angles
+        t.gauche(V, a, a + 6, 7, H, M.pierres(PIERRE, 35 + a), False)
+    t.droite(U, V - 6, V, 7, H, M.pierres(PIERRE, 41), False)
+
+    def baie(u, larg=11, haut=30, ouverte=False):
+        w, z = M.plan_g(t, V)
+        for marge, teinte in ((3, np.array(PIERRE, float)), (0, None)):
+            d = larg / 2 + marge
+            m = (np.abs(w - u) < d) & (z >= 7) & ((z < 7 + haut) | (np.hypot(w - u, z - 7 - haut) < d))
+            if teinte is not None:
+                t._poser(m, teinte)
+            elif ouverte:
+                t._poser(m, planches((58, 84, 88), 5, 5)(w, z))
+                t.c[m & (np.abs(w - u) < 0.8)] = (34, 40, 46)
+                v = m & (z > 7 + haut)
+                t.c[v] = (206, 178, 118)
+                t.c[v & ((np.abs(w - u) % 4) < 1)] = (206, 196, 176)
+            else:
+                t._poser(m, np.where((w * 1.2 + z < u * 1.2 + 24)[..., None], np.array((72, 88, 108.)), np.array((106, 126, 146.))))
+                t.c[m & ((np.abs(w - u) < 0.7) | (np.abs(z - 20) < 0.7) | (np.abs(z - 7 - haut) < 0.7))] = (214, 204, 186)
+    for u in (17, 41, 127, 149):
+        baie(u)
+    for u in (70, 84, 98):
+        baie(u, 9, 31, True)
+    for a in (8, 26):
+        croisee(t, "d", U, a, 22, 11, 26)
+    comble_v(t, U, V, H, 22, M.couverture("ardoise", 47), brique(ROUGE, 88, 0.12))
+    # le corps central : pignon à redents, horloge
+    w, z = M.plan_g(t, V + 3)
+    fronton = (np.abs(w - 84) < 28) & (z >= H - 6) & (z < H + 34 - np.floor(np.abs(w - 84) / 7) * 7)
+    t._poser(fronton, brique(ROUGE, 89, 0.1)(w, z))
+    t.c[fronton & ((z > H + 32 - np.floor(np.abs(w - 84) / 7) * 7) | (np.abs(z - H + 3) < 1.6))] = PIERRE
+    d = np.hypot(w - 84, z - H - 13)
+    t._poser(d < 10, np.array(PIERRE, float))
+    t._poser(d < 8, np.array((236, 228, 206.)), False)
+    a = np.arctan2(z - H - 13, w - 84)
+    t.c[(d > 6) & (d < 7.6) & (np.abs(np.sin(a * 6)) < 0.3)] = (60, 54, 60)
+    t.c[((np.abs(w - 84) < 0.8) & (z > H + 13) & (z < H + 19)) | ((np.abs(z - H - 13) < 0.8) & (w > 84) & (w < 88.5))] = (50, 46, 56)
+    souche(t, 22, 12, H + 14, lambda u, v: H + 22 - abs(v - 23) * 22 / 23)
+    souche(t, 138, 12, H + 14, lambda u, v: H + 22 - abs(v - 23) * 22 / 23)
+    # la marquise : verre et fonte, sur des colonnes au bord du quai
+    zc = 60
+    for u in np.linspace(3, U - 3, 7):
+        poutre(t, (u, V + 19, 7), (u, V + 19, zc), 3.2, (66, 92, 88))
+        poutre(t, (u, V + 19, zc - 8), (u, V + 10, zc), 1.8, (66, 92, 88))
+    M.pente_v(t, V, 23, -2, U + 2, zc + 8, 8, lambda u, z: np.where(((u % 12 < 1.4) | (z % 14 < 1.2))[..., None], np.array((78, 104, 100.)),
+              np.array((128, 152, 162.)) * (0.86 + 0.28 * _bruit(np.floor((u + z) / 7), 0 * u, 5))[..., None]))
+    w, z = M.plan_g(t, V + 23)
+    lambrequin = (w > -2) & (w < U + 2) & (z < zc + 1) & (z > zc - 5 + 2.2 * np.abs(np.sin(w * np.pi / 7)))
+    t._poser(lambrequin, np.array((78, 104, 100.)))
+    # sur le quai : malles, chariot, réverbère
+    for u, v, c, h in ((116, V + 34, (150, 110, 76), 9), (127, V + 35, (112, 78, 56), 7), (118, V + 34.5, (132, 60, 56), 14)):
+        t.boite(u, u + 9, v, v + 5, 7 if h != 14 else 16, 7 + h, planches(c, 6, 4), uni([min(255, k * 1.25) for k in c]))
+    x, y = t.cx + 156 - V - 36, t.cy + (156 + V + 36) / 2 - 7
+    reverbere(t, x, y, 44)
+    return M.peindre(t)
+
+
 def boucher(im):
     """Bouche les pointillés transparents d'un pixel que laissent deux plans qui se touchent (plinthes, égouts)."""
     a = np.array(im)
@@ -632,6 +698,7 @@ GRANDS = {
     "haut_fourneau_coke": lambda: serrer([haut_fourneau_coke()[0]])[0][0],
     "filature": lambda: serrer([filature()[0]])[0][0],
     "atelier_machines": lambda: serrer([atelier_machines()[0]])[0][0],
+    "gare": lambda: serrer([gare()])[0][0],
 }
 DESSINS = {**MAISONS, **GRANDS}
 

@@ -146,6 +146,30 @@
       "evenement": "filature_construite"
     },
     {
+      "id": "batir_gare",
+      "nom": "Bâtir une gare",
+      "cout": {
+        "pierre": 12,
+        "brique": 24,
+        "bois": 8,
+        "fer": 6
+      },
+      "place_objet": "gare",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 18
+      },
+      "requiert": {
+        "technologie": "chemin_de_fer",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "gare_construite"
+    },
+    {
       "id": "batir_maison_ouvriere",
       "nom": "Bâtir une maison ouvrière",
       "cout": {
