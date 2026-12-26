@@ -224,6 +224,14 @@ static func _indexer() -> void:
 			_par_evenement[ev] = {"recette": rec}
 	for r in au_camp:
 		_sources[r] = _sources.get(r, []) + au_camp[r].values()
+	# ce que seules les expéditions du règne rapportent (data/regne.json) : les grandes mines de l'ère moderne
+	for x in Donnees.regne.get("expeditions", []):
+		var src := {"objet": str(Donnees.pistes["objet_expedition"]), "nom": str(x["nom"]).to_lower(), "action": "expedition", "lieux": [], "savoir": str(x.get("technologie", ""))}
+		for b in x["butin"]:
+			if _sources.get(b["id"], []).is_empty():
+				_sources[b["id"]] = [src]
+			if b.has("evenement") and not _par_evenement.has(b["evenement"]):
+				_par_evenement[b["evenement"]] = src
 	var evs: Dictionary = Donnees.pistes.get("evenements", {})
 	for ev in evs:
 		var dit: Dictionary = evs[ev] if evs[ev] is Dictionary else {"objet": evs[ev]}

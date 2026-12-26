@@ -23,7 +23,8 @@
       {"technologie": "lois_ecrites", "habitants": 800},
       {"technologie": "alphabet", "habitants": 1500},
       {"technologie": "eau_courante", "habitants": 3000},
-      {"technologie": "thermes", "habitants": 6000}
+      {"technologie": "thermes", "habitants": 6000},
+      {"technologie": "beton_arme", "habitants": 20000}
     ],
     "_doc_plafond": "Taille qu'une cité peut tenir, d'après l'histoire : gros bourg avant l'écriture, puis il faut tenir des comptes, des lois, et amener l'eau. Le plus grand des savoirs maîtrisés compte."
   },
@@ -70,8 +71,10 @@
       "devants": {"note": "Ce que les gens posent au pied du mur, hors de la porte.", "part": 0.6, "x_u": 34, "dessins": ["sprites/antiquite/devant_1.png", "sprites/antiquite/devant_2.png", "sprites/antiquite/devant_3.png", "sprites/antiquite/devant_4.png", "sprites/antiquite/devant_5.png", "sprites/antiquite/devant_6.png"]},
       "rue_tous": 3,
        "ecart_hasard_u": 1, "couleur": "ciel_4",
-      "_doc_batiments": "Le premier dont le savoir est maîtrisé est bâti ; quand un meilleur est appris, les maisons sont refaites une à une. cout : remplace celui de la recette quand la cité ne peut pas fournir une ressource. places : sinon celles du bâtiment (bloc « camp »). dessins : les allures d'une maison finie, tirées de la graine (outils/assets_age_bronze.py, maison_cite), pour qu'une rue ne répète pas la même. pas_avant_u : l'écart des quartiers tracés avant le 24/12, dont les ruelles restent à leur place.",
+      "_doc_batiments": "monte : plus haut que les autres sans prendre plus de terrain (un immeuble cache un peu la rue de derrière, il n'écarte pas les maisons). Le premier dont le savoir est maîtrisé est bâti ; quand un meilleur est appris, les maisons sont refaites une à une. cout : remplace celui de la recette quand la cité ne peut pas fournir une ressource. places : sinon celles du bâtiment (bloc « camp »). dessins : les allures d'une maison finie, tirées de la graine (outils/assets_age_bronze.py, maison_cite), pour qu'une rue ne répète pas la même. pas_avant_u : l'écart des quartiers tracés avant le 24/12, dont les ruelles restent à leur place.",
       "batiments": [
+        {"recette": "batir_immeuble", "technologie": "beton_arme", "cout": {"pierre": 12, "brique": 12}, "places": 60, "monte": true,
+          "dessins": ["sprites/moderne/immeuble.png", "sprites/moderne/immeuble_1.png", "sprites/moderne/immeuble_2.png", "sprites/moderne/immeuble_3.png", "sprites/moderne/immeuble_4.png", "sprites/moderne/immeuble_5.png", "sprites/moderne/immeuble_6.png"]},
         {"recette": "batir_maison_colombages", "technologie": "charrue_lourde", "places_selon_savoirs": {"geometrie": 16, "beton": 30},
           "dessins": ["sprites/medieval/maison_colombages.png", "sprites/medieval/maison_medievale_1.png", "sprites/medieval/maison_medievale_2.png", "sprites/medieval/maison_medievale_3.png", "sprites/medieval/maison_medievale_4.png", "sprites/medieval/maison_medievale_5.png", "sprites/medieval/maison_medievale_6.png"]},
         {"recette": "batir_maison_briques", "technologie": "briques", "places_selon_savoirs": {"geometrie": 16, "beton": 30},
@@ -119,7 +122,7 @@
     "part_grands": 0.7,
     "abattis_u": 12,
     "abattis_devant_u": 48,
-    "refonte": {"de": ["batir_maison_briques"], "jours": 5, "note": "Une maison de cette liste loge déjà aussi bien que la suivante : on la refait sans hâte, pour que la ville change sous les yeux du joueur. jours : durée pour refaire toute la ville, en journées de jeu (5 = environ une demi-heure). Critique du 24/12, remarque 6."}
+    "refonte": {"de": ["batir_maison_briques", "batir_maison_colombages"], "jours": 5, "note": "Une maison de cette liste loge déjà aussi bien que la suivante : on la refait sans hâte, pour que la ville change sous les yeux du joueur. jours : durée pour refaire toute la ville, en journées de jeu (5 = environ une demi-heure). Critique du 24/12, remarque 6."}
   },
   "lots_max": 420,
   "obstacles": {"note": "Ce que les habitants ne rasent pas pour bâtir : les grottes, les flancs de montagne et leurs filons. Arbres, buissons et pierres, eux, laissent la place.", "categories": ["grotte", "flanc_mine", "flanc_cuivre", "flanc_etain", "habitat"]},

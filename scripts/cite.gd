@@ -23,6 +23,7 @@ var regne: Node = null             # gouverner la cité (scripts/regne.gd), la t
 var diplomatie: Node = null        # voisins, soldats et guerre (scripts/diplomatie.gd)
 var marine: Node2D = null          # port, navires et pêche (scripts/marine.gd)
 var perils: Node = null            # crues, incendies, maladies, hivers durs (scripts/perils.gd)
+var courant: Node2D = null       # scripts/courant.gd
 var _attente := 0.0
 var _tour := 0
 var _credit := 0.0                 # travail des bâtisseurs pas encore posé
@@ -59,6 +60,9 @@ func configurer(c: Node2D, p: Node) -> void:
 	marine = Marine.new()
 	add_child(marine)
 	marine.configurer(self, partie)
+	courant = preload("res://scripts/courant.gd").new()
+	add_child(courant)
+	courant.configurer(self, partie)
 	for q in conf()["quartiers"]:
 		for b in q["batiments"]:
 			_recettes[b["recette"]] = partie.camp.recette(b["recette"])
@@ -134,6 +138,7 @@ func peut_naitre() -> bool:
 ## Avance la cité de dj journées : vivres, matières, chantiers, savoir, naissances.
 func compter(dj: float) -> void:
 	_memo.clear()
+	courant.compter(dj)
 	perils.compter(dj)
 	var c: Dictionary = Etat.cite
 	var m := metiers()
@@ -162,7 +167,7 @@ func apport(cle: String) -> float:
 		var f := 1.0
 		var vus := {}
 		for o in partie.camp.batiments():
-			if not vus.has(o.def["id"]) and not carte.canaux.assoiffe(o):
+			if not vus.has(o.def["id"]) and not partie.camp.arrete(o):
 				vus[o.def["id"]] = true
 				f *= float(o.def["camp"].get("cite_effets", {}).get(cle, 1.0))
 		var a_nous: Dictionary = Etat.tout_le_stock()
@@ -171,6 +176,7 @@ func apport(cle: String) -> float:
 		for id in conf()["biens"]["liste"]:
 			if stock(id) >= 1:
 				f *= float(conf()["biens"]["liste"][id]["effets"].get(cle, 1.0))
+		f *= courant.effet(cle)
 		_memo["apport:" + cle] = f
 	return _memo["apport:" + cle]
 
@@ -824,6 +830,8 @@ func taille_boite(q: Dictionary) -> Array:
 	if not _boites.has(q["id"]):
 		var t := Vector2.ZERO
 		for b in q["batiments"]:
+			if b.get("monte", false):
+				continue
 			for d in b.get("dessins", [Donnees.objets[_recettes[b["recette"]]["place_objet"]]["sprite"]["feuille"]]):
 				t = t.max(Vector2(Donnees.texture(d).get_image().get_used_rect().size) / Donnees.ECHELLE_ART)
 		var part: Dictionary = q["boite"]
@@ -1396,9 +1404,21 @@ func _texture_finie(l: Dictionary) -> Texture2D:
 	var dessins: Array = _batiment(l["t"], l["r"]).get("dessins", [])
 	if dessins.is_empty():
 		return _texture(l["r"], partie.camp.pieces(_recettes[l["r"]]).size())
+	return Donnees.texture(dessins[_allure(l, dessins.size())])
+
+
+## Le dessin de ses fenêtres allumées, "" si cette maison-là n'en a pas.
+func _nuit_de(l: Dictionary) -> String:
+	var dessins: Array = _batiment(l["t"], l["r"]).get("dessins", [])
+	if not Donnees.objets[_recettes[l["r"]]["place_objet"]]["sprite"].has("nuit"):
+		return ""
+	return str(dessins[_allure(l, dessins.size())]).trim_suffix(".png") + "_nuit.png"
+
+
+func _allure(l: Dictionary, n: int) -> int:
 	# deux voisines (numéros qui se suivent) n'ont jamais la même
 	var k := int(l["k"])
-	return Donnees.texture(dessins[posmod(hash([Etat.graine, "maison"]) + k * 2 + (hash([Etat.graine, "maison", k]) & 1), dessins.size())])
+	return posmod(hash([Etat.graine, "maison"]) + k * 2 + (hash([Etat.graine, "maison", k]) & 1), n)
 
 
 func _dessiner(l: Dictionary) -> void:
@@ -1434,6 +1454,7 @@ func _dessiner(l: Dictionary) -> void:
 	if s.texture != t:
 		s.texture = t
 		s.offset = Vector2(-int(t.get_size().x) / 2, -t.get_size().y)
+	courant.eclairer(s, _nuit_de(l) if bati(l) else "")
 	# un lot qui attend ses bâtisseurs ne se voit que de haut, comme un trait de plan
 	s.visible = bati(l) or en_chantier(l) or partie.vue_haute
 

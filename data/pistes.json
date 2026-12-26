@@ -1,5 +1,6 @@
 {
   "note": "Pistes (demande d'Axel, 20/12 : « tout est trop compliqué à trouver », le joueur ne connaît pas l'histoire). Pour chaque savoir entrevu ou en apprentissage, la bulle « Aide et astuces » (rubrique « À chercher ») et la fenêtre du savoir montrent quoi chercher et où : l'icône de la ressource, l'image de ce qui la donne sur la carte (buisson, rocher, bête…) et le lieu. Tout est déduit des données (objets posés sur la carte, peuplement, recettes) ; les blocs ci-dessous ne font que nommer les lieux et compléter ce que les données ne disent pas.",
+  "objet_expedition": "charrette",
   "max_sources": 2,
   "max_lieux": 3,
   "lieux": {
@@ -33,7 +34,7 @@
     "transformer": "",
     "prospecter": "prospecter",
     "nourrir": "apprivoiser",
-    "traire": "traire",
+    "traire": "traire", "expedition": "envoyer une expédition",
     "lancer_navire": "lancer un navire",
     "armer_navire": "armer un navire"
   },

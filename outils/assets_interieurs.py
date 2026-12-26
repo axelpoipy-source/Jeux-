@@ -335,10 +335,46 @@ class Piece:
         for cote in (-1, 1):
             bois(np.abs(self.x - cote * self.lw / 2) < 6, 0.05)
 
+    def _mur_moderne(self):
+        """Plâtre lisse et papier rayé ton sur ton, soubassement de bois peint, deux hautes fenêtres, une ampoule nue."""
+        r = self.rng
+        z = self.v * self.mur
+        zero = np.zeros((self.h, self.w))
+        clair = ["nuit_1", "terre_1", "terre_3", "terre_4", "sable_2", "sable_3"]
+        raie = 0.05 * (np.floor((self.x + 400) / 7) % 2)
+        d = self.jour * 0.80 + 0.30 + raie + 0.02 * (r.random((self.h, self.w)) - 0.5)
+        teindre(self.img, self.paroi, np.clip(d, 0.02, 0.99), clair)
+        bas = self.paroi & (z < 0.26 * self.mur)
+        teindre(self.img, bas, np.clip(self.jour * 0.75 + 0.18, 0.02, 0.99), ["nuit_1", "peau_1", "peau_2", "peau_3", "peau_4"])
+        panneau = bas & ((np.abs((self.x + 400) % 34 - 17) < 13) & (z > 6) & (z < 0.26 * self.mur - 5))
+        contour = panneau & ~(np.roll(panneau, 1, 0) & np.roll(panneau, -1, 0) & np.roll(panneau, 1, 1) & np.roll(panneau, -1, 1))
+        teindre(self.img, contour, zero, ["peau_2"])
+        teindre(self.img, self.paroi & (np.abs(z - 0.26 * self.mur) < 1.6), zero, ["peau_4"])
+        teindre(self.img, self.paroi & (np.abs(z - 0.26 * self.mur + 2.4) < 0.8), zero, ["peau_1"])
+        teindre(self.img, self.paroi & (z > 0.93 * self.mur), np.clip(self.jour, 0, 0.99), ["peau_2", "peau_3", "peau_4"])
+        for cx in (-0.30, 0.30):
+            dx, y = self.x - cx * self.lw, z - 0.58 * self.mur
+            cadre = self.paroi & (np.abs(dx) < 23) & (np.abs(y) < 0.27 * self.mur)
+            verre = self.paroi & (np.abs(dx) < 20) & (np.abs(y) < 0.27 * self.mur - 3)
+            teindre(self.img, cadre, zero, ["peau_4"])
+            teindre(self.img, cadre & (dx > 20), zero, ["peau_2"])
+            teindre(self.img, verre, np.clip(0.95 - (y / self.mur + 0.27) * 1.1, 0, 0.99), ["ciel_2", "ciel_3", "ciel_4"])
+            teindre(self.img, verre & (np.abs(dx + y * 0.6 - 4) < 3.5), zero, ["ciel_4"])
+            teindre(self.img, verre & ((np.abs(dx) < 1.2) | (np.abs(y - 6) < 1.0)), zero, ["peau_4"])
+            teindre(self.img, self.paroi & (np.abs(dx) < 26) & (np.abs(y + 0.27 * self.mur) < 1.6), zero, ["peau_4"])
+        dx, y = self.x, z - 0.66 * self.mur                # l'ampoule au bout de son fil
+        teindre(self.img, self.paroi & (np.abs(dx) < 0.6) & (y > 5), zero, ["nuit_1"])
+        halo = np.sqrt(dx ** 2 + y ** 2)
+        teindre(self.img, self.paroi & (halo < 22) & (r.random((self.h, self.w)) < (1 - halo / 22) * 0.8), zero, ["sable_3"])
+        teindre(self.img, self.paroi & (np.abs(dx) < 2) & (np.abs(y - 5) < 2.5), zero, ["peau_1"])
+        teindre(self.img, self.paroi & (halo < 4.2), np.clip(1 - halo / 5, 0, 0.99), ["sable_3", "neige_2"])
+        for cote in (-1, 1):
+            teindre(self.img, self.paroi & (np.abs(self.x - cote * self.lw / 2) < 3), np.clip(self.jour * 0.6, 0, 0.99), ["peau_1", "peau_2"])
+
     # -------------------------------------------------------------- devant et côtés
     def peindre_bord(self):
         """Le mur coupé : son épaisseur vue de dessus, sur les côtés et devant, ouverte à la porte."""
-        rampe = {"branches": BOIS, "peaux": PEAU, "chaume": PAILLE, "os": PEAU, "torchis": TORCHIS, "briques": BRIQUE, "colombages": BOIS}[self.c["style"]]
+        rampe = {"branches": BOIS, "peaux": PEAU, "chaume": PAILLE, "os": PEAU, "torchis": TORCHIS, "briques": BRIQUE, "colombages": BOIS, "moderne": PEAU}[self.c["style"]]
         ep = CONF["dessin"]["bord"] * E
         r = self.rng
         n = float(self.c.get("exposant", 0))

@@ -463,7 +463,7 @@ func _eau_pres_de(p: Vector2) -> String:
 
 
 func _objet_au_camp(id: String) -> bool:
-	return partie.camp.batiments().any(func(o): return o.def.get("id", "") == id and not cite.carte.canaux.assoiffe(o))
+	return partie.camp.batiments().any(func(o): return o.def.get("id", "") == id and not partie.camp.arrete(o))
 
 
 func _suivre_incendie(a: Dictionary, dt: float) -> void:

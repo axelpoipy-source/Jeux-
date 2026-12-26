@@ -595,3 +595,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Une rivière peut franchir une légère bosse du relief ; rien ne le montre, la carte n'ayant pas de pentes.
 - Un pays très loin de toute mer n'a que des lacs.
 - Pas de courant : l'eau ne montre pas encore dans quel sens elle coule.
+
+## Ère moderne (26/12)
+
+- L'électricité ne se transporte pas : une centrale éclaire toute la cité, où qu'elle soit.
+- Chalcopyrite et bauxite ne se trouvent pas à pied, seulement par une expédition.
+- Tracteur, biplan et radio ne bougent pas : on les voit posés, on n'en conduit aucun.
+- Les bâtiments modernes n'ont pas de son, et l'interface garde l'habillage de l'âge d'avant.

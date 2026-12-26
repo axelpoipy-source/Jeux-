@@ -51,6 +51,10 @@
     {"id": "commerce", "nom": "Caravane de marchands", "icone": "ui/mises_a_jour/route.png", "aide": "Briques contre métal, cuir", "gens": 10, "jours": 1.2, "technologie": "commerce_etain",
       "emporte": {"brique": 20},
       "butin": [{"id": "cuivre", "n": 5}, {"id": "cassiterite", "n": 3}, {"id": "cuir", "n": 4}, {"id": "argent", "n": 1, "chance": 0.2}, {"id": "pepite_or", "n": 1, "chance": 0.12}]},
+    {"id": "mine_cuivre", "nom": "Grande mine de cuivre", "icone": "ui/ressources/chalcopyrite.png", "aide": "Chalcopyrite, pour les câbles", "gens": 24, "jours": 1.2, "technologie": "dynamo",
+      "butin": [{"id": "chalcopyrite", "n": 14, "evenement": "extrait_chalcopyrite"}]},
+    {"id": "terres_rouges", "nom": "Terres rouges du sud", "icone": "ui/ressources/bauxite.png", "aide": "Bauxite, pour l'aluminium", "gens": 24, "jours": 1.4, "technologie": "electricite",
+      "butin": [{"id": "bauxite", "n": 16, "evenement": "extrait_bauxite"}]},
     {"id": "decouverte", "nom": "Terres inconnues", "icone": "ui/barre/carte.png", "aide": "La carte et du savoir", "gens": 10, "jours": 1.6,
       "savoir": 1, "carte": {"pas_px": 420, "etapes": 7, "ecart_deg": 25}, "butin": []}
   ],

@@ -14,8 +14,8 @@
     {"id": "plats", "nom": "Plats cuisinés", "icone": "ui/ressources/soupe.png", "champs": ["aliment"], "ids": ["tisane", "lait"]},
     {"id": "vetements", "nom": "Peaux et vêtements", "icone": "ui/ressources/vetement_chaud.png", "champs": ["vetement"], "ids": ["peau", "cuir", "tissu", "os", "graisse", "andouiller", "collier", "bijou_or", "gourde_peau", "gourde_terre", "gourde_cuir"]},
     {"id": "plantes", "nom": "Bois et plantes", "icone": "ui/ressources/bois.png", "ids": ["bois", "feuilles", "herbes", "fibres", "ecorce_bouleau", "resine", "colle", "cordelette"]},
-    {"id": "pierres", "nom": "Pierres et terres", "icone": "ui/ressources/pierre.png", "ids": ["pierre", "silex", "eclat", "argile", "sable", "ocre", "gravats_ocre", "brique", "chaux", "mortier"]},
-    {"id": "metaux", "nom": "Métaux et minerais", "icone": "ui/ressources/bronze.png", "ids": ["malachite", "cassiterite", "hematite", "galene", "cuivre", "bronze", "fer", "argent", "pepite_or"]},
+    {"id": "pierres", "nom": "Pierres et terres", "icone": "ui/ressources/pierre.png", "ids": ["pierre", "silex", "eclat", "argile", "sable", "ocre", "gravats_ocre", "brique", "chaux", "mortier", "beton_arme"]},
+    {"id": "metaux", "nom": "Métaux et minerais", "icone": "ui/ressources/bronze.png", "ids": ["malachite", "cassiterite", "hematite", "galene", "cuivre", "bronze", "fer", "argent", "pepite_or", "chalcopyrite", "bauxite", "aluminium", "cable"]},
     {"id": "divers", "nom": "Voyage et écrits", "icone": "ui/ressources/tablette_argile.png"}
   ],
   "recettes": [

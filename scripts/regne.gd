@@ -283,7 +283,7 @@ func expeditions_connues() -> Array:
 
 
 func jours_de(e: Dictionary) -> float:
-	return float(e["jours"]) * effet("duree")
+	return float(e["jours"]) * effet("duree") / cite.apport("expeditions")
 
 
 ## Vivres emportés, en rations : l'aller et le retour.

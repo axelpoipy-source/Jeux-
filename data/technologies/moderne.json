@@ -1,0 +1,100 @@
+{
+  "note": "Ère moderne, première partie (docs/moderne.md) : de l'électricité distribuée (1882) aux antibiotiques (1928). Le passage vient de la révolution industrielle : la dynamo (data/technologies/industriel.json) est le seul parent de l'électricité.",
+  "technologies": [
+    {
+      "id": "electricite", "nom": "Électricité distribuée (Edison)", "age": "moderne", "branche": "feu",
+      "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+      "decouverte_requise": true,
+      "eclairee_par": ["extrait_chalcopyrite"],
+      "a_trouver": "Trouver un grand gisement de minerai de cuivre",
+      "a_trouver_ressource": "chalcopyrite",
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "La dynamo fait du courant, mais seulement à côté d'elle. Avec assez de cuivre, un fil l'emporterait dans toute la ville.",
+      "prerequis": ["dynamo"],
+      "apprentissage": {"cout": {"chalcopyrite": 4}, "temps_chercheur": 320, "objectifs": [
+        {"id": "cable_tire", "libelle": "Tirer du câble de cuivre", "evenement": "cable_tire", "quantite": 1},
+        {"id": "centrale_construite", "libelle": "Bâtir une centrale électrique", "evenement": "centrale_electrique_construit", "quantite": 1}]},
+      "effets": {"debloque": ["tirer_cable", "batir_centrale_electrique"], "modificateurs": {}},
+      "fiche_savoir": "fiches/electricite.md", "il_y_a_ans": 144
+    },
+    {
+      "id": "moteur_explosion", "nom": "Moteur à explosion (Otto, Benz)", "age": "moderne", "branche": "voyage",
+      "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+      "eclairee_par": ["cable_tire"], "eclairee_si_prerequis": true,
+      "message_eclairement": "Une goutte d'essence, une étincelle, un piston qui bondit : la force d'une machine à vapeur, sans chaudière ni montagne de houille.",
+      "prerequis": ["puits_petrole"],
+      "apprentissage": {"cout": {"acier": 4}, "temps_chercheur": 320, "objectifs": [
+        {"id": "moteur_monte", "libelle": "Monter un moteur", "evenement": "moteur_monte", "quantite": 1},
+        {"id": "hangar_tracteurs_construit", "libelle": "Abriter des tracteurs", "evenement": "hangar_tracteurs_construit", "quantite": 1}]},
+      "effets": {"debloque": ["monter_moteur", "batir_hangar_tracteurs"], "modificateurs": {}},
+      "fiche_savoir": "fiches/moteur_explosion.md", "il_y_a_ans": 140
+    },
+    {
+      "id": "aluminium", "nom": "Aluminium par électrolyse (Hall, Héroult)", "age": "moderne", "branche": "mines",
+      "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+      "eclairee_par": ["extrait_bauxite", "centrale_electrique_construit"], "eclairee_si_prerequis": true,
+      "message_eclairement": "Une terre rouge cache un métal blanc, trois fois plus léger que le fer. Aucun feu ne l'en sort, mais le courant, lui, y arrive.",
+      "prerequis": ["electricite"],
+      "apprentissage": {"cout": {"cable": 2}, "temps_chercheur": 320, "objectifs": [
+        {"id": "fonderie_construite", "libelle": "Bâtir une fonderie d'aluminium", "evenement": "fonderie_aluminium_construit", "quantite": 1},
+        {"id": "aluminium_coule", "libelle": "Couler de l'aluminium", "evenement": "aluminium_coule", "quantite": 1}]},
+      "effets": {"debloque": ["batir_fonderie_aluminium"], "modificateurs": {}},
+      "fiche_savoir": "fiches/aluminium.md", "il_y_a_ans": 140
+    },
+    {
+      "id": "beton_arme", "nom": "Béton armé (Hennebique)", "age": "moderne", "branche": "habitat",
+      "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+      "eclairee_par": ["mortier_gache"], "eclairee_si_prerequis": true,
+      "message_eclairement": "Le béton porte tout mais casse dès qu'on le plie ; l'acier plie sans casser. L'un coulé autour de l'autre, et les maisons montent jusqu'au ciel.",
+      "prerequis": ["acier_bessemer"],
+      "apprentissage": {"cout": {"acier": 3, "mortier": 4}, "temps_chercheur": 320, "objectifs": [
+        {"id": "beton_coule", "libelle": "Couler du béton armé", "evenement": "beton_coule", "quantite": 2}]},
+      "effets": {"debloque": ["couler_beton_arme", "batir_immeuble"], "modificateurs": {}},
+      "fiche_savoir": "fiches/beton_arme.md", "il_y_a_ans": 134
+    },
+    {
+      "id": "radio", "nom": "Radio (Hertz, Marconi)", "age": "moderne", "branche": "art",
+      "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+      "eclairee_par": ["cable_tire"], "eclairee_si_prerequis": true,
+      "message_eclairement": "Une étincelle saute ici, une autre lui répond là-bas, et rien ne les relie. Le courant voyage donc aussi sans fil ?",
+      "prerequis": ["electricite"],
+      "apprentissage": {"cout": {"cable": 3}, "temps_chercheur": 320, "objectifs": [
+        {"id": "antenne_construite", "libelle": "Dresser une antenne", "evenement": "antenne_radio_construit", "quantite": 1}]},
+      "effets": {"debloque": ["batir_antenne_radio"], "modificateurs": {}},
+      "fiche_savoir": "fiches/radio.md", "il_y_a_ans": 130
+    },
+    {
+      "id": "aviation", "nom": "Avion (frères Wright)", "age": "moderne", "branche": "voyage",
+      "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+      "eclairee_par": ["moteur_monte"], "eclairee_si_prerequis": true,
+      "message_eclairement": "L'oiseau tient en l'air parce que son aile est courbe. Une aile de toile, un moteur assez léger, et quelqu'un d'assez fou.",
+      "prerequis": ["moteur_explosion"],
+      "apprentissage": {"cout": {"moteur": 1}, "temps_chercheur": 320, "objectifs": [
+        {"id": "aerodrome_construit", "libelle": "Ouvrir un aérodrome", "evenement": "aerodrome_construit", "quantite": 1}]},
+      "effets": {"debloque": ["batir_aerodrome"], "modificateurs": {}},
+      "fiche_savoir": "fiches/aviation.md", "il_y_a_ans": 123
+    },
+    {
+      "id": "engrais_synthese", "nom": "Engrais tirés de l'air (Haber, Bosch)", "age": "moderne", "branche": "agriculture",
+      "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+      "eclairee_par": ["centrale_electrique_construit"], "eclairee_si_prerequis": true,
+      "message_eclairement": "L'air est plein de l'azote que réclament les plantes, mais elles ne savent pas l'y prendre. Pressé et chauffé, il deviendrait engrais.",
+      "prerequis": ["electricite"],
+      "apprentissage": {"cout": {"acier": 3}, "temps_chercheur": 320, "objectifs": [
+        {"id": "usine_engrais_construite", "libelle": "Bâtir une usine d'engrais", "evenement": "usine_engrais_construit", "quantite": 1}]},
+      "effets": {"debloque": ["batir_usine_engrais"], "modificateurs": {}},
+      "fiche_savoir": "fiches/engrais_synthese.md", "il_y_a_ans": 113
+    },
+    {
+      "id": "antibiotiques", "nom": "Antibiotiques (Fleming)", "age": "moderne", "branche": "outils",
+      "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+      "eclairee_par": ["tisane_preparee"], "eclairee_si_prerequis": true,
+      "message_eclairement": "Une moisissure s'est posée sur une culture oubliée, et tout autour d'elle les microbes sont morts.",
+      "prerequis": ["vaccination"],
+      "apprentissage": {"cout": {"herbes": 6}, "temps_chercheur": 320, "objectifs": [
+        {"id": "laboratoire_construit", "libelle": "Bâtir un laboratoire", "evenement": "laboratoire_construit", "quantite": 1}]},
+      "effets": {"debloque": ["batir_laboratoire"], "modificateurs": {}},
+      "fiche_savoir": "fiches/antibiotiques.md", "il_y_a_ans": 98
+    }
+  ]
+}

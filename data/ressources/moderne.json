@@ -1,0 +1,71 @@
+{
+  "note": "Ressources de l'ère moderne (docs/moderne.md). Dessins : outils/assets_moderne.py.",
+  "ressources": {
+    "chalcopyrite": {
+      "nom": "chalcopyrite",
+      "icone": "ui/ressources/chalcopyrite.png",
+      "description": "Minerai de cuivre couleur de laiton, semé de reflets verts. Il est pauvre, mais on en trouve des montagnes entières.",
+      "au_sol": [
+        "props/atelier/chalcopyrite_0.png",
+        "props/atelier/chalcopyrite_1.png"
+      ],
+      "dessin": "ui/objets/chalcopyrite.png",
+      "dessin_sac": "ui/objets/sac/chalcopyrite.png"
+    },
+    "bauxite": {
+      "nom": "bauxite",
+      "icone": "ui/ressources/bauxite.png",
+      "description": "Terre rouge des pays chauds. Elle cache un métal que le feu seul n'a jamais su en tirer.",
+      "au_sol": [
+        "props/atelier/bauxite_0.png",
+        "props/atelier/bauxite_1.png"
+      ],
+      "dessin": "ui/objets/bauxite.png",
+      "dessin_sac": "ui/objets/sac/bauxite.png"
+    },
+    "cable": {
+      "nom": "câble de cuivre",
+      "icone": "ui/ressources/cable.png",
+      "description": "Du cuivre étiré en fil et enroulé sur sa bobine : il porte le courant d'un bout à l'autre de la ville.",
+      "au_sol": [
+        "props/atelier/cable_0.png",
+        "props/atelier/cable_1.png"
+      ],
+      "dessin": "ui/objets/cable.png",
+      "dessin_sac": "ui/objets/sac/cable.png"
+    },
+    "beton_arme": {
+      "nom": "béton armé",
+      "icone": "ui/ressources/beton_arme.png",
+      "description": "Du béton coulé autour de tiges d'acier : il porte comme la pierre et plie sans casser.",
+      "au_sol": [
+        "props/atelier/beton_arme_0.png",
+        "props/atelier/beton_arme_1.png"
+      ],
+      "dessin": "ui/objets/beton_arme.png",
+      "dessin_sac": "ui/objets/sac/beton_arme.png"
+    },
+    "aluminium": {
+      "nom": "aluminium",
+      "icone": "ui/ressources/aluminium.png",
+      "description": "Un métal blanc trois fois plus léger que le fer, qui ne rouille pas. Les avions en rêvaient.",
+      "au_sol": [
+        "props/atelier/aluminium_0.png",
+        "props/atelier/aluminium_1.png"
+      ],
+      "dessin": "ui/objets/aluminium.png",
+      "dessin_sac": "ui/objets/sac/aluminium.png"
+    },
+    "moteur": {
+      "nom": "moteur à explosion",
+      "icone": "ui/ressources/moteur.png",
+      "description": "Quatre cylindres, des bougies, un volant : une goutte d'essence y vaut le coup de rein de dix chevaux.",
+      "au_sol": [
+        "props/atelier/moteur_0.png",
+        "props/atelier/moteur_1.png"
+      ],
+      "dessin": "ui/objets/moteur.png",
+      "dessin_sac": "ui/objets/sac/moteur.png"
+    }
+  }
+}

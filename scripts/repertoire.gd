@@ -316,6 +316,14 @@ static func usages(objet: String) -> Array:
 		_usage(res, "eau_potable")
 	if c.has("eau_courante"):
 		_usage(res, "eau_vite" if c["eau_courante"].has("duree") else "eau_ou_puits" if c["eau_courante"].get("puits", false) else "eau_courante")
+	if c.has("courant"):
+		if c["courant"].has("produit"):
+			_usage(res, "courant_produit", int(c["courant"]["produit"]))
+			for b in c["courant"].get("brule", []):
+				_usage(res, "chaque_jour")
+				res[-1]["entree"] = b
+		else:
+			_usage(res, "courant_demande")
 	if c.has("vitesse_pres_du_camp"):
 		_usage(res, "vitesse")
 	if int(c.get("bonus_etat_jour", 0)) > 0:

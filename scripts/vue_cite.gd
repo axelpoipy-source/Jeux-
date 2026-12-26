@@ -573,6 +573,8 @@ func _maj() -> void:
 	_compte("ui/icone_logement.png", str(places), "Places dans les maisons", "ciel_4" if places >= cite.population() else "fruit_2")
 	var j: float = cite.jours_de_vivres()
 	_compte("ui/vivres.png", "%s j" % JaugePoids.nombre(floorf(j * 10.0) / 10.0), "Jours de vivres", "ciel_4" if j >= 1.5 else "fruit_2")
+	if cite.courant.connu():
+		_compte(str(Donnees.courant["icone"]), "%d %%" % roundi(100.0 * cite.courant.part()), str(Donnees.courant["textes"]["aide"]), "ciel_4" if cite.courant.part() >= 0.95 else "fruit_2")
 	var matieres := {}
 	for id in cite.matieres_suivies():
 		matieres[id] = cite.stock(id)

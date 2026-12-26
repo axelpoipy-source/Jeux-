@@ -500,6 +500,41 @@ PLANS["haut_fourneau"] = {
               et("bois", "auge", 2, rangs=1), et("bois", "roue", 2, rangs=1), et("bois", ["souf", "souf_h"])]}
 
 
+# L'ère moderne (outils/assets_moderne.py) : les murs montent par assises, le métal et les câbles viennent ensuite.
+PLANS["centrale_electrique"] = {
+    "zones": [("murs", TOUT), ("chem1", R(78, 0, 112, 120)), ("chem2", R(120, 34, 154, 160)), ("toit", P(0, 170, 84, 122, 228, 194, 140, 240)),
+              ("cables", P(168, 260, 200, 172, 232, 172, 232, 312, 168, 312))],
+    "ordre": [et("brique", "murs", 14, rangs=7), et("acier", "toit", 6, rangs=3), et("brique", "chem1", 5, rangs=5), et("brique", "chem2", 5, rangs=5), et("cable", "cables", 6, rangs=3)]}
+
+PLANS["fonderie_aluminium"] = {
+    "zones": [("murs", TOUT), ("chem", R(74, 0, 104, 74)), ("toit", P(0, 124, 92, 58, 224, 108, 224, 150, 140, 172)), ("bas", R(70, 188, 224, 224))],
+    "ordre": [et("brique", "murs", 13, rangs=5), et("cable", "bas", 4, rangs=1), et("acier", "toit", 6, rangs=2), et("brique", "chem", 5, rangs=5)]}
+
+PLANS["hangar_tracteurs"] = {
+    "zones": [("murs", TOUT), ("toit", P(56, 28, 104, 0, 156, 60, 98, 88)), ("tracteur", P(0, 84, 30, 70, 62, 78, 66, 128, 0, 128))],
+    "ordre": [et("bois", "murs", 16, rangs=6), et("acier", "toit", 3, rangs=2), et("moteur", "tracteur", 2, rangs=1)]}
+
+PLANS["immeuble"] = {
+    "zones": [("tour", TOUT), ("socle", R(0, 196, 200, 284)), ("haut", R(0, 0, 200, 72))],
+    "ordre": [et("pierre", "socle", 6, rangs=3), et("beton_arme", "tour", 12, rangs=6), et("brique", "haut", 6, rangs=3)]}
+
+PLANS["antenne_radio"] = {
+    "zones": [("murs", TOUT), ("pylone", R(20, 0, 108, 212)), ("bas", R(0, 264, 128, 300))],
+    "ordre": [et("cable", "bas", 4, rangs=1), et("brique", "murs", 10, rangs=4), et("acier", "pylone", 10, rangs=10)]}
+
+PLANS["aerodrome"] = {
+    "zones": [("murs", TOUT), ("toit", P(16, 40, 80, 0, 176, 30, 176, 96, 110, 100, 90, 40)), ("avion", P(0, 70, 40, 60, 104, 60, 104, 108, 72, 136, 0, 136)), ("nez", R(0, 104, 44, 136))],
+    "ordre": [et("bois", "murs", 16, rangs=6), et("acier", "toit", 4, rangs=2), et("aluminium", "avion", 3, rangs=1), et("moteur", ["nez"])]}
+
+PLANS["usine_engrais"] = {
+    "zones": [("murs", TOUT), ("colonnes", R(64, 0, 150, 150)), ("sphere", E(140, 188, 28, 30)), ("bas", R(60, 216, 216, 244))],
+    "ordre": [et("cable", "bas", 2, rangs=1), et("brique", "murs", 14, rangs=5), et("acier", "colonnes", 9, rangs=5), et("acier", "sphere", 3, rangs=2)]}
+
+PLANS["laboratoire"] = {
+    "zones": [("murs", TOUT), ("bas", R(0, 128, 184, 184)), ("serre", P(40, 24, 90, 0, 140, 30, 140, 62, 90, 60, 40, 48)), ("entree", R(26, 96, 76, 160))],
+    "ordre": [et("pierre", "bas", 10, rangs=4), et("brique", "murs", 10, rangs=4), et("cable", "entree", 2, rangs=1), et("acier", "serre", 2, rangs=1)]}
+
+
 # ------------------------------------------------------------------ découpe le long des traits
 def etendre(depart, dans, art):
     """Étend les germes (>= 0) à tout le masque « dans », en suivant les couleurs : deux pixels

@@ -75,7 +75,7 @@ func _controler() -> void:
 	var marques: Array = load("res://scripts/reperes.gd").groupes().map(func(g): return str(g["repere"]["ressource"]))
 	for t in donnees.technologies:
 		var r := str(t.get("a_trouver_ressource", ""))
-		if r != "":
+		if r != "" and donnees.minage["minerais"].has(r):      # la chalcopyrite vient d'une expédition
 			var rare: bool = r in ["pepite_or", "galene"]
 			verifier((r in marques) != rare, "%s : %s %s sur la carte" % [t["nom"], r, "jamais marqué" if rare else "marqué"])
 

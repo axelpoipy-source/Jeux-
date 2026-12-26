@@ -394,7 +394,15 @@
       "id": "moderne",
       "nom": "Ère moderne",
       "court": "Moderne",
-      "entree": "Électricité distribuée"
+      "entree": "Électricité distribuée",
+      "entree_id": "electricite",
+      "celebration": {
+        "titre": "L'ère moderne",
+        "texte": "Un bouton, et la nuit recule : le courant court dans les rues, et la ville ne dort plus tout à fait.",
+        "icone": "ui/courant/ampoule.png",
+        "tableau": {"image": "ui/moderne/tableau_ville.png", "zone": [0, 0, 520, 124]},
+        "note": "Passage d'âge : l'électricité distribuée maîtrisée (docs/moderne.md)."
+      }
     },
     {
       "id": "futurisme",
@@ -524,7 +532,7 @@
       {"id": "paleolithique_superieur", "nom": "Paléolithique supérieur", "depuis_ans": 50000},
       {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000},
       {"id": "age_du_bronze", "nom": "Âge du bronze", "depuis_ans": 5500},
-      {"id": "age_du_fer", "nom": "Âge du fer", "depuis_ans": 3200}, {"id": "antiquite_classique", "nom": "Antiquité classique", "depuis_ans": 2800}, {"id": "moyen_age", "nom": "Moyen Âge", "depuis_ans": 1500}, {"id": "renaissance", "nom": "Renaissance", "depuis_ans": 580}
+      {"id": "age_du_fer", "nom": "Âge du fer", "depuis_ans": 3200}, {"id": "antiquite_classique", "nom": "Antiquité classique", "depuis_ans": 2800}, {"id": "moyen_age", "nom": "Moyen Âge", "depuis_ans": 1500}, {"id": "renaissance", "nom": "Renaissance", "depuis_ans": 580}, {"id": "ere_moderne", "nom": "Ère moderne", "depuis_ans": 144}
     ],
     "note_bronze": "L'âge du bronze commence vers 3500 avant notre ère (bronze à l'arsenic au Proche-Orient, puis à l'étain vers 3300) : le bronze ne s'apprend qu'une fois la moitié des savoirs du Néolithique maîtrisés.",
     "note_fer": "L'âge du fer commence vers 1200 avant notre ère (Hittites, Levant) : le fer ne s'apprend qu'une fois la moitié des savoirs de l'âge du bronze maîtrisés (bronze, écriture, roue, irrigation, commerce de l'étain).",
