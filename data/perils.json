@@ -110,6 +110,7 @@
         {"objet": "bains", "nom": "Bains", "sommet": 0.8},
         {"objet": "thermes", "nom": "Thermes", "sommet": 0.7},
         {"objet": "fontaine", "nom": "Fontaine", "sommet": 0.75},
+        {"objet": "hotel_dieu", "nom": "Hôtel-Dieu", "sommet": 0.8, "mortalite": 0.5},
         {"technologie": "medecine", "nom": "Médecine", "sommet": 0.8, "mortalite": 0.35}
       ],
       "quarantaine": {"nom": "Quarantaine", "icone": "ui/perils/quarantaine.png", "aide": "Moins de malades, mais plus personne n'arrive et les chantiers ralentissent.", "sommet": 0.5, "chantier": 0.7},

@@ -51,6 +51,10 @@
     {"id": "commerce", "nom": "Caravane de marchands", "icone": "ui/mises_a_jour/route.png", "aide": "Briques contre métal, cuir", "gens": 10, "jours": 1.2, "technologie": "commerce_etain",
       "emporte": {"brique": 20},
       "butin": [{"id": "cuivre", "n": 5}, {"id": "cassiterite", "n": 3}, {"id": "cuir", "n": 4}, {"id": "argent", "n": 1, "chance": 0.2}, {"id": "pepite_or", "n": 1, "chance": 0.12}]},
+    {"id": "soufrieres", "nom": "Soufrières du volcan", "icone": "ui/ressources/soufre.png", "aide": "Du soufre pour la poudre", "gens": 12, "jours": 1.3, "technologie": "poudre_noire",
+      "butin": [{"id": "soufre", "n": 10}]},
+    {"id": "pelerinage", "nom": "Pèlerinage", "icone": "ui/ressources/vitrail.png", "aide": "Du savoir, parfois un livre", "gens": 14, "jours": 1.4, "technologie": "cathedrale",
+      "savoir": 1, "butin": [{"id": "manuscrit", "n": 1, "chance": 0.35}]},
     {"id": "decouverte", "nom": "Terres inconnues", "icone": "ui/barre/carte.png", "aide": "La carte et du savoir", "gens": 10, "jours": 1.6,
       "savoir": 1, "carte": {"pas_px": 420, "etapes": 7, "ecart_deg": 25}, "butin": []}
   ],
