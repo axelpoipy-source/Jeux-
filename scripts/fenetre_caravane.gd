@@ -19,8 +19,7 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 	var milieu := _rangee(boite)
 	milieu.alignment = BoxContainer.ALIGNMENT_CENTER
 	milieu.add_theme_constant_override("separation", 10)
-	var mer: bool = o["par"] == "mer"
-	_compteur(milieu, "chars", "ui/marine/ancre.png" if mer else "ui/voisins/caravane.png", str(t["navires" if mer else "chars"]), o, 1, 1, c.chars_max(o["par"]))
+	_compteur(milieu, "chars", str(Donnees.caravanes["moyens"][o["par"]]["icone"]), c.mot(t, "chars", str(o["par"])), o, 1, 1, c.chars_max(o["par"]))
 	if diplo.soldats() > 0:
 		_compteur(milieu, "escorte", "ui/voisins/soldat_grand.png", str(t["escorte"]), o, int(Donnees.caravanes["commerce"]["escorte_pas"]), 0,
 			mini(diplo.au_camp(), int(Donnees.caravanes["commerce"]["escorte_max"])))

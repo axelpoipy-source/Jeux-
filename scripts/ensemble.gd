@@ -924,8 +924,8 @@ func _dans_la_cite(nom: String, a: Array) -> void:
 		"tracer":
 			var rue: PackedVector2Array = a[1]
 			var regle: Dictionary = cite.conf()["rues"]
-			var route: bool = a[0] == "route"
-			var long: float = float(cite.conf()["route"]["max_u"] if route else regle["trait_max_u"])
+			var route: bool = a[0] in ["route", "voie_ferree"]
+			var long: float = float(cite.conf()[a[0]]["max_u"] if route else regle["trait_max_u"])
 			# seulement une rue comme on en dessine : pas trop longue, sans saut
 			var juste: bool = not rue.is_empty() and rue.size() <= int(long / float(regle["trait_pas_u"])) + 2
 			for i in rue.size():
@@ -938,10 +938,11 @@ func _dans_la_cite(nom: String, a: Array) -> void:
 					cite.deplacer(l, a[1])
 					break
 		"retirer_lot":
-			for r in cite.routes.toutes():
-				if int(r["k"]) == a[0]:
-					cite.routes.retirer(r)
-					return
+			for t in [cite.routes, cite.voies]:
+				for r in t.toutes():
+					if int(r["k"]) == a[0]:
+						t.retirer(r)
+						return
 			for l in cite.lots():
 				if int(l["k"]) == a[0]:
 					cite.retirer(l)

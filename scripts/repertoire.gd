@@ -338,6 +338,8 @@ static func usages(objet: String) -> Array:
 		for t in Donnees.camp.get("taches", []):
 			if t["id"] == c["tache"]:
 				_usage(res, "tache", str(t["nom"]), str(t["icone"]))
+	if c.has("gare"):
+		_usage(res, "gare")
 	_usages_cite(res, objet)
 	res.append_array(a_venir)
 	if cache:
