@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27f",
+      "date": "27 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/territoires/borne.png",
+          "texte": "Tiens des terres entre les cités : plante ta borne, elles rapportent chaque jour."
+        },
+        {
+          "icone": "ui/territoires/terres.png",
+          "texte": "La carte du monde montre jusqu'où pèse chaque cité."
+        },
+        {
+          "icone": "ui/territoires/litige.png",
+          "texte": "Laisse une garde : un voisin peut venir déplacer ta borne, on te prévient à temps."
+        },
+        {
+          "icone": "ui/voisins/soldat.png",
+          "texte": "Chasse la garde d'un voisin et sa terre devient la tienne."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27e",
       "date": "27 décembre, nuit",
       "notes": [
@@ -20,6 +42,10 @@
         {
           "icone": "ui/ressources/petrole.png",
           "texte": "Fore des puits de pétrole."
+        },
+        {
+          "icone": "ui/reglages/bruits.png",
+          "texte": "Le train et le bateau à vapeur ont leur bruit."
         },
         {
           "icone": "ui/icone_camp.png",
@@ -46,6 +72,10 @@
         {
           "icone": "ui/mises_a_jour/village.png",
           "texte": "Les messages ne cachent plus les boutons de la cité."
+        },
+        {
+          "icone": "ui/saison_hiver.png",
+          "texte": "Une cité qui a des lits, de l'eau et du bois abrite la famille du souverain du chaud et du froid."
         }
       ]
     },
