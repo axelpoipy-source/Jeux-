@@ -98,7 +98,7 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   garde) : il vaut plus, tient mieux, et porte une plume, un cimier ou un grand panache. Les blessés gardent leur rang ;
   une unité à moitié faite de vétérans gagne un surnom ; restés au camp, ils accélèrent les exercices, qui comptent
   désormais aussi dans les batailles sur la carte. Un voisin déjà combattu a ses anciens.
-- **Chars et cavaliers** (idée 4, 26/12) : bâtir une écurie, y atteler un char ou y dresser un cheval contre du grain,
+- **Chars et cavaliers** (idée 4, 26/12) : bâtir une écurie, y atteler un char (deux chevaux) ou y dresser un cheval, apprivoisé ou élevé par les paysans de la cité (27/12),
   puis le donner à un soldat depuis la caserne, comme une arme (cinquième place : la monture ; un archer reste à pied).
   Les chars lancent quatre javelines puis chargent ; les cavaliers tombent vite sur archers et pillards. Une charge
   bouscule aussi les voisins ; des lances qui l'attendent la brisent et blessent la bête. Un bois les gêne

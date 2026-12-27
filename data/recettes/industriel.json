@@ -213,8 +213,8 @@
       "id": "tailler_redingote",
       "nom": "Tailler une redingote",
       "cout": {
-        "fibres": 8,
-        "peau": 1
+        "laine": 5,
+        "fibres": 2
       },
       "produit": {
         "redingote": 1

@@ -60,7 +60,7 @@
     ]},
     {"id": "vivants", "nom": "Bêtes et gens", "icone": "ui/creatif/bete.png", "chapitres": [
       {"id": "petits", "nom": "Petites bêtes", "objet": "lapin", "ids": ["lapin", "lievre_desert", "marmotte"]},
-      {"id": "troupeaux", "nom": "Troupeaux", "objet": "cerf", "ids": ["biche", "cerf", "renne", "cheval", "gazelle", "bouquetin", "sanglier", "aurochs", "buffle", "mammouth"]},
+      {"id": "troupeaux", "nom": "Troupeaux", "objet": "cerf", "ids": ["biche", "cerf", "renne", "cheval", "gazelle", "bouquetin", "mouflon", "sanglier", "aurochs", "buffle", "mammouth"]},
       {"id": "fauves", "nom": "Fauves", "objet": "loup", "ids": ["loup", "ours", "lion_cavernes", "hyene"]},
       {"id": "oiseaux", "nom": "Oiseaux", "objet": "heron", "ids": ["corbeau", "perdrix", "pigeon_ramier", "outarde", "ganga", "heron", "choucas", "buse", "vautour", "goeland", "hibou"]},
       {"id": "poissons", "nom": "Poissons", "objet": "poisson", "ids": ["poisson", "poisson_saumon", "poisson_brochet", "poisson_carpe", "poisson_tanche", "poisson_bar", "poisson_maquereau", "poisson_dorade"]},

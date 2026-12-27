@@ -1428,7 +1428,8 @@
       "regle": "travail",
       "objets": [
         "bas_fourneau",
-        "haut_fourneau"
+        "haut_fourneau",
+        "forge"
       ],
       "portee_px": 160,
       "fondu_s": 1.5
