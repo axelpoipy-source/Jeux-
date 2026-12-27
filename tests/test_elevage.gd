@@ -178,8 +178,22 @@ func _jouer() -> void:
 	var charrette: Node = _c.placer_objet("charrette", h.position + Vector2(120, 60))
 	_el.faire(cheval, "rester", h.membre_id)
 	var bois: int = _e.quantite("bois")
+	var ici: Vector2 = cheval.position
+	charrette.agir(h.membre_id)
+	await process_frame
+	_v(load("res://scripts/ecuries.gd").attelee(charrette) and charrette.has_node("betes") and not is_instance_valid(cheval), "un toucher sur la charrette : le cheval s'y attelle, on le voit")
 	_p.camp._produire()
 	_v(_e.quantite("bois") == bois + 3, "attelée, la charrette ramène trois bois (%d)" % (_e.quantite("bois") - bois))
+	var copie_c: Node = _c.placer_objet("charrette", charrette.position + Vector2(60, 0))
+	copie_c.depuis_dict(JSON.parse_string(JSON.stringify(charrette.vers_dict())))
+	_v(load("res://scripts/ecuries.gd").attelee(copie_c) and copie_c.has_node("betes"), "l'attelage se sauvegarde")
+	copie_c.suivi.clear()
+	_c.retirer_objet(copie_c)
+	charrette.agir(h.membre_id)
+	cheval = _el.betes(_c).filter(func(q): return q.def["id"] == "cheval_domestique")[0]
+	_v(int(cheval.etat["suit"]) == h.membre_id and not cheval.etat["ne"], "un autre toucher : dételé, il nous suit")
+	_el.faire(cheval, "rester", h.membre_id)
+	cheval.position = ici
 	_v(not _el.confiable(cheval), "sans écurie, on ne le confie à personne")
 	var ecurie: Node = _c.placer_objet("ecurie", h.position + Vector2(-160, 60))
 	_v(_el.confiable(cheval), "l'écurie bâtie, il peut la rejoindre")
@@ -189,6 +203,21 @@ func _jouer() -> void:
 	bois = _e.quantite("bois")
 	_p.camp._produire()
 	_v(_e.quantite("bois") == bois + 1, "sans bête, la charrette se pousse à bras : un seul bois")
+	# deux chevaux à l'écurie, un poulain quelques jours plus tard
+	var Ec: GDScript = load("res://scripts/ecuries.gd")
+	_v(Ec.empeche(ecurie) == "haras_seul", "un seul cheval : pas de poulain")
+	_e.inventaire["cheval"] = 2
+	_e.inventaire["herbes"] = 40
+	_v(Ec.chevaux(ecurie) == 2 and Ec.empeche(ecurie) == "", "deux chevaux nourris")
+	for i in int(_el.conf("haras")["porte_jours"]):
+		Ec.jour(_c)
+	_v(Ec.poulains(ecurie) == 1 and ecurie.has_node("betes"), "un poulain est né, on le voit devant l'écurie")
+	for i in int(_el.conf("haras")["grandit_jours"]):
+		Ec.jour(_c)
+	_v(int(_e.inventaire["cheval"]) == 3, "grandi, c'est un cheval de plus (%d)" % int(_e.inventaire["cheval"]))
+	_e.inventaire["cheval"] = 8
+	_v(Ec.empeche(ecurie) == "haras_plein", "écurie pleine : il en faut une autre")
+	_e.inventaire.erase("cheval")
 	_c.retirer_objet(charrette)
 	_c.retirer_objet(ecurie)
 	if foyer != null:

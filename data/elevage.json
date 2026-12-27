@@ -95,8 +95,38 @@
     "petit_ne",
     "bete_traite",
     "bete_tondue",
-    "cheval_confie"
+    "cheval_confie",
+    "poulain_ne",
+    "bete_attelee"
   ],
+  "haras": {
+    "note": "L'écurie (blocs « camp.haras » : bete, places, mange par aube où des couples attendent). porte_jours : aubes nourries avant que chaque couple n'ait son poulain ; grandit_jours : avant qu'il ne serve. dehors_des : chevaux à partir desquels on en voit un devant, à dehors_px ; poulains_px : où l'on voit les poulains.",
+    "bete": "cheval_domestique",
+    "porte_jours": 3,
+    "grandit_jours": 3,
+    "dehors_des": 3,
+    "dehors_px": [
+      -34,
+      12
+    ],
+    "poulains_px": [
+      [
+        4,
+        12
+      ],
+      [
+        26,
+        9
+      ]
+    ]
+  },
+  "attelage": {
+    "note": "place_px : où se tient la bête qui tire, au bout du timon de la charrette.",
+    "place_px": [
+      -34,
+      5
+    ]
+  },
   "textes": {
     "suit": "Te suit",
     "enclos": "À l'abri dans son enclos",
@@ -121,6 +151,17 @@
     "ne": "Un petit est né dans l'enclos",
     "femelle": "femelle",
     "male": "mâle",
-    "aime": "Aime"
+    "aime": "Aime",
+    "haras_va": "Nourris chaque jour, ils auront bientôt un poulain",
+    "haras_seul": "Il faut deux chevaux pour avoir un poulain",
+    "haras_plein": "Plus de place : bâtis une autre écurie",
+    "haras_faim": "Il manque de l'herbe pour les nourrir",
+    "haras_ne": "Un poulain est né à l'écurie",
+    "haras_grandi": "Un poulain a grandi : l'écurie compte un cheval de plus",
+    "atteler": "Atteler une bête",
+    "deteler": "Dételer la bête",
+    "atteler_fait": "Attelée : la charrette ramène trois fois plus de bois",
+    "deteler_fait": "Dételée, elle te suit",
+    "atteler_rien": "Il faut une vache ou un cheval adulte pour tirer la charrette"
   }
 }

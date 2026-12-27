@@ -684,6 +684,13 @@
 {"ressource": "graisse", "vu": [92, 0, 50, 32, 24, 21]},
 {"ressource": "ocre", "vu": [25, 0, 32, 43, 17, 21]},
 {"ressource": "ocre", "vu": [0, 0, 25, 46, 47, 12]}]},
+"tombe_ocre": {"dessin": "sprites/camp/tombe_ocre.png", "planche": "sprites/chantiers/tombe_ocre.png", "pieces": [
+{"ressource": "pierre", "vu": [179, 0, 20, 21, 3, 23]},
+{"ressource": "pierre", "vu": [199, 0, 41, 11, 21, 37]},
+{"ressource": "pierre", "vu": [73, 0, 21, 26, 60, 17]},
+{"ressource": "ocre", "vu": [0, 0, 73, 37, 4, 2]},
+{"ressource": "ocre", "vu": [94, 0, 41, 25, 22, 13]},
+{"ressource": "os", "vu": [135, 0, 44, 24, 20, 10]}]},
 "tumulus": {"dessin": "sprites/camp/tumulus_pl.png", "planche": "sprites/chantiers/tumulus.png", "pieces": [
 {"ressource": "pierre", "vu": [28, 74, 31, 29, 2, 72]},
 {"ressource": "pierre", "vu": [59, 74, 24, 28, 32, 73]},
@@ -825,6 +832,10 @@
 {"ressource": "argile", "vu": [82, 0, 19, 16, 6, 9]},
 {"ressource": "argile", "vu": [121, 0, 18, 13, 24, 12]},
 {"ressource": "pot", "vu": [0, 0, 38, 53, 10, 3]}]},
+"jarres_eau": {"dessin": "sprites/camp/jarres_eau.png", "planche": "sprites/chantiers/jarres_eau.png", "pieces": [
+{"ressource": "pot", "vu": [24, 0, 17, 34, 21, 4]},
+{"ressource": "pot", "vu": [41, 0, 21, 32, 2, 15]},
+{"ressource": "pot", "vu": [0, 0, 24, 35, 33, 13]}]},
 "ferme_verticale": {"dessin": "sprites/moderne/ferme_verticale.png", "planche": "sprites/chantiers/ferme_verticale.png", "pieces": [
 {"ressource": "beton_arme", "vu": [164, 301, 32, 31, 53, 227]},
 {"ressource": "beton_arme", "vu": [164, 395, 29, 26, 80, 234]},

@@ -302,14 +302,15 @@ func _sur_aube() -> void:
 	var avant := Etat.portee_stock
 	Etat.portee_stock = "tribu"
 	_produire()
+	Ecuries.jour(partie.monde)
 	Etat.portee_stock = avant
 	_visites()
+	_annoncer_la_saison()
 	_maj_effets()
 
 
 func _produire() -> void:
 	var gain := {}
-	var de_trait: int = Elevage.betes(partie.monde).filter(func(b): return b.def["elevage"].get("trait", false) and not b.etat["petit"]).size() if partie.monde != null else 0
 	for o in batiments():
 		var cy: Dictionary = o.def["camp"].get("cycle_jour", {})
 		if cy.is_empty():
@@ -322,13 +323,23 @@ func _produire() -> void:
 		Etat.retirer(cons)
 		for id in cy.get("produit", {}):
 			gain[id] = int(gain.get(id, 0)) + int(cy["produit"][id])
-		if cy.has("attelage") and de_trait > 0:      # une bête à nous tire cette charrette
-			de_trait -= 1
+		if cy.has("attelage") and Ecuries.attelee(o):
 			for id in cy["attelage"]:
 				gain[id] = int(gain.get(id, 0)) + int(cy["attelage"][id])
 	if not gain.is_empty():
 		Etat.ajouter(gain)
 		Etat.dire("Le camp a produit : " + Donnees.texte_cout(gain))
+
+
+## Le disque du ciel posé chez soi (« annonce_saison ») prévient la veille : on a un jour pour rentrer ses vivres.
+func _annoncer_la_saison() -> void:
+	if partie.monde == null:
+		return
+	for o in partie.monde.places:
+		var id := str(o.def.get("annonce_saison", ""))
+		if id != "" and Etat.saison().get("id", "") != id and Etat.saison(1.0).get("id", "") == id:
+			Etat.dire(str(conf()["annonce_saison"]) % str(Etat.saison(1.0)["nom"]).to_lower())
+			return
 
 
 ## Visiteurs du camp (data/camp.json « visites ») : une caravane de marchands passe de temps en

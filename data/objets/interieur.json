@@ -261,7 +261,9 @@
     {
       "id": "disque_pose",
       "nom": "disque du ciel",
-      "role": "Le ciel d'or et de bronze veille sur la maison : toute la tribu en est fière.",
+      "role": "Il dit quand semer et prévient la veille de l'hiver. Toute la tribu en est fière.",
+      "cite_effets": {"recolte": 1.05},
+      "annonce_saison": "hiver",
       "plan": "jeu",
       "categorie": "meuble",
       "confort": 2,
@@ -279,7 +281,8 @@
     {
       "id": "plan_pose",
       "nom": "plan de géomètre",
-      "role": "Champs et murs bien mesurés, exposés chez soi.",
+      "role": "Champs et murs bien mesurés : les chantiers de la cité vont plus vite.",
+      "cite_effets": {"chantier": 1.05},
       "plan": "jeu",
       "categorie": "meuble",
       "confort": 1,

@@ -12,6 +12,17 @@
       "dessin": "ui/objets/silex.png",
       "dessin_sac": "ui/objets/sac/silex.png"
     },
+    "pyrite": {
+      "nom": "pyrite",
+      "icone": "ui/ressources/pyrite.png",
+      "description": "Une pierre lourde aux cubes dorés. Frappée par un silex, elle jette des étincelles assez chaudes pour l'amadou : Ötzi en portait dans sa trousse.",
+      "au_sol": [
+        "props/atelier/pyrite_0.png",
+        "props/atelier/pyrite_1.png"
+      ],
+      "dessin": "ui/objets/pyrite.png",
+      "dessin_sac": "ui/objets/sac/pyrite.png"
+    },
     "eclat": {
       "nom": "éclat tranchant",
       "icone": "ui/ressources/eclat.png",
@@ -222,7 +233,7 @@
     },
     "harpon": {
       "nom": "harpon",
-      "description": "Bâton fendu armé d'une pointe de silex : on pique le poisson dans l'eau peu profonde.",
+      "description": "Un manche de bois et une pointe d'os à barbelures : on pique le poisson dans l'eau peu profonde.",
       "icone": "ui/ressources/harpon.png",
       "outil": {
         "gestes": [

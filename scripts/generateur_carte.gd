@@ -797,11 +797,11 @@ func _tirer(rng: RandomNumberGenerator, objets: Array) -> String:
 
 
 ## Une espèce voisine partage la règle d'une autre (objet « cousin » : le mouflon, une harde de bouquetins sur
-## deux). On la choisit après coup, sans aucun tirage : ni le nombre, ni la place, ni la clé de rien ne change
+## deux ; la pyrite, un rognon de silex sur quatre, n étant alors son rang). On la choisit après coup, sans aucun tirage : ni le nombre, ni la place, ni la clé de rien ne change
 ## dans un monde déjà joué.
-func _cousin(id: String, cx: int, cy: int) -> String:
+func _cousin(id: String, cx: int, cy: int, n := -1) -> String:
 	var c: Dictionary = Donnees.objets[id].get("cousin", {})
-	if c.is_empty() or posmod(hash([graine, "cousin", id, cx, cy]), 1000) >= 1000.0 * float(c["part"]):
+	if c.is_empty() or posmod(hash([graine, "cousin", id, cx, cy] + ([n] if n >= 0 else [])), 1000) >= 1000.0 * float(c["part"]):
 		return id
 	return str(c["id"])
 
@@ -905,7 +905,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 								continue
 							grands.append([pos, r_g])
 						poses.append(pos)
-						res.append({"id": id, "pos": pos, "cle": "%d:%d:%d" % [cx, cy, res.size()]})
+						res.append({"id": _cousin(id, cx, cy, res.size()) if Donnees.objets[id].has("cousin") else id, "pos": pos, "cle": "%d:%d:%d" % [cx, cy, res.size()]})
 						break
 	_betes_posees.clear()
 	await _ordonner_plans(cx, cy, i0, j0, cote, eau, biomes, res)

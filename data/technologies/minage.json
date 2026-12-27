@@ -166,7 +166,7 @@
       },
       "effets": {
         "debloque": [
-          "poterie"
+          "poterie", "batir_jarres_eau"
         ],
         "modificateurs": {},
         "trace": "tessons"

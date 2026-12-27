@@ -96,8 +96,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le radeau, la pirogue et la malachite n'ont pas encore d'usage (navigation et bronze à venir). Le pot sert de creuset au four de fondeur, mais pas encore à stocker l'eau ou à cuire une bouillie.
 - Les clés « debloque » des savoirs sont pour la plupart de simples libellés : seules « abattre », « chasser » et « chasse_distance » sont lues par le jeu ; les recettes sont liées à leur savoir par « requiert ».
 - Le lion des cavernes ne vit plus en savane (félin des steppes froides) : la savane n'a plus que la hyène comme prédateur, en attendant un lion de savane dessiné.
-- Rites funéraires : le tumulus réconforte la tribu (bonus d'état du jour) mais le deuil ne pèse pas encore sur le bonheur (pas de bonheur dans les besoins).
-- Kit d'allumage : en vrai, l'étincelle vient du silex frappé contre de la pyrite (kit d'Ötzi : silex, pyrite, amadou) ; le jeu se contente de deux silex, faute de pyrite à miner.
+- Rites funéraires : la tombe à l'ocre et le tumulus réconfortent la tribu (bonus d'état du jour) mais le deuil ne pèse pas encore sur le bonheur (pas de bonheur dans les besoins).
 - Arbre des savoirs : habillages de la préhistoire (peau blanchie, médaillons d'os) et de l'âge du bronze (lin, médaillons de bronze, 18/12) ; les âges suivants reprennent le dernier habillage déclaré. Le coût affiché à droite d'un savoir éclairé suppose qu'il n'a pas encore de branche fille visible, ce qui est vrai par construction (un savoir n'est deviné qu'après la maîtrise de son parent).
 
 ## Cueillette : baies, fruits, grains et légumes (18/12)
@@ -655,7 +654,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Défenses et cavalerie (26/12)
 
 - Un cheval confié à l'écurie devient une ressource de la réserve : on ne l'y voit pas et il n'en ressort que dressé. Sous la cité, les paysans en élèvent quelques-uns sans qu'on voie leurs troupeaux. Le cheval d'élevage est le cheval PixelLab reteint, et il n'a pas de selle hors de la guerre.
-- La charrette ne montre pas la bête qui la tire ; il suffit d'une vache ou d'un cheval adulte à nous, où qu'il soit.
+- La bête attelée à la charrette ne mange plus et reste sur place avec elle. Les chevaux d'une écurie sont comptés dans la réserve : un seul se montre devant, avec deux poulains au plus.
 - Le cocher d'un char n'est pas compté comme un soldat, et un char vaut un homme au combat ; son cheval ne mange pas.
 - Un cheval ou un char est une chose de la réserve comme une autre : rien n'empêche de le reprendre dans son sac s'il y tient.
 - Les gardes devant la caserne sont toujours à pied, même s'ils ont une monture.
@@ -714,3 +713,7 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 
 - Charbon de bois : il se cuit au pied du four où il sert, sans meule à bâtir ni charbonnier. Le verre, la chaux et les poteries restent au feu de bois, comme à l'époque.
 - Forge de la cité : les barres de fer ne sont pas comptées, l'atelier part du minerai des carriers et réduit et forge d'un même geste. Avant le fer, les outils de la cité restent en pierre, comme ils l'étaient en grande partie à l'âge du bronze.
+- Pyrite : posée au départ, puis un rognon de silex sur quatre en est une (« cousin »), sans filon à elle. Les kits déjà montés servent toujours.
+- Orfèvrerie : le savoir demande le bronze, donc la date des tombes d'Ur (4 600 ans) ; la fiche dit que l'or de Varna est deux mille ans plus ancien.
+- Imprimerie : une galène entre et ressort (les lettres resservent), comme le pot de la tisane ; ni presse à encrer ni usure des caractères.
+- Jarres d'eau : elles sont supposées remplies chaque jour à la rivière, sans corvée d'eau visible.

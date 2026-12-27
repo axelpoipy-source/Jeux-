@@ -287,7 +287,7 @@ static func traire(o: Node) -> void:
 		return
 	var gain := {}
 	for id in o.def["elevage"].get("lait", {}):
-		gain[id] = int(o.etat["lait"])
+		gain[id] = int(o.etat["lait"]) + (1 if Etat.tout_le_stock().get("seau", 0) > 0 else 0)      # dans un seau, on en perd moins
 	if _prendre(o, gain, "traire", "bete_traite"):
 		o.etat["lait"] = 0
 

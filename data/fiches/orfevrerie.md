@@ -1,6 +1,6 @@
 # Orfèvrerie
 
-> L'or le plus ancien connu, à Varna, a été travaillé vers 4500 avant notre ère. On le trouve pur dans les rivières, il se martèle à froid et ne ternit jamais : parfait pour la parure et l'échange.
+> Vers 2600 avant notre ère, les orfèvres d'Ur filent l'or des rois ; à Varna, on le martelait deux mille ans plus tôt. Pur dans les rivières, il se travaille à froid et ne ternit jamais : parfait pour la parure.
 
 Dans la nécropole de Varna, au bord de la mer Noire, des tombes d'environ 4500 avant notre ère contenaient plus de trois mille objets d'or : bracelets, sceptres, appliques. C'est l'or travaillé le plus ancien connu. Plus tard, les tombes royales d'Ur, en Mésopotamie (vers 2600 avant notre ère), montrent des coiffes, des coupes et des bijoux d'une finesse extraordinaire.
 

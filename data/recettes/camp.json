@@ -248,6 +248,29 @@
       "evenement": "paroi_peinte"
     },
     {
+      "id": "batir_tombe_ocre",
+      "nom": "Creuser une tombe",
+      "cout": {
+        "ocre": 2,
+        "pierre": 3,
+        "os": 1
+      },
+      "place_objet": "tombe_ocre",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 4
+      },
+      "requiert": {
+        "technologie": "rites_funeraires",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "tombe_creusee"
+    },
+    {
       "id": "batir_tumulus",
       "nom": "Élever un tumulus",
       "cout": {
@@ -262,7 +285,7 @@
         "gestes": 6
       },
       "requiert": {
-        "technologie": "rites_funeraires",
+        "technologie": "megalithes",
         "etats": [
           "en_apprentissage",
           "maitrisee"
@@ -623,6 +646,27 @@
         ]
       },
       "evenement": "four_fondeur_construit"
+    },
+    {
+      "id": "batir_jarres_eau",
+      "nom": "Remplir des jarres d'eau",
+      "cout": {
+        "pot": 3
+      },
+      "place_objet": "jarres_eau",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 3
+      },
+      "requiert": {
+        "technologie": "poterie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "jarres_remplies"
     }
   ]
 }

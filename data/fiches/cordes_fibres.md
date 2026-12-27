@@ -1,6 +1,6 @@
 # Cordes de fibres
 
-> La plus ancienne ficelle connue a environ 50 000 ans. Des fibres tordues se serrent et ne glissent plus : la corde rend possibles les arcs, les filets et les paniers.
+> La plus ancienne ficelle retrouvée a environ 50 000 ans, mais on nouait sans doute des fibres bien avant. Des fibres tordues se serrent et ne glissent plus : la corde rend possibles les arcs, les filets et les paniers.
 
 Une seule fibre casse facilement ; plusieurs fibres tordues ensemble, puis deux brins tordus en sens inverse, forment une cordelette solide qui ne se défait pas. Le plus ancien fragment de ficelle connu, en fibres d'écorce, a été retrouvé à l'Abri du Maras (Ardèche), vieux d'environ 50 000 ans. Les perles percées et enfilées, bien plus anciennes, montrent que des liens existaient avant.
 

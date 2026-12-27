@@ -24,6 +24,7 @@ from assets_age_bronze import AQ, ASSETS, Iso, _bruit, uni
 from assets_maisons_medievales import CHENE, couverture, pierres, poser
 
 DOSSIER = "sprites/antiquite"
+PREHISTOIRE = ("tombe_ocre", "jarres_eau")      # rangés avec le camp des premiers temps
 BRAISE = (236, 128, 44)
 
 
@@ -105,7 +106,85 @@ def charbon_bois():
     return Y._objet(t)
 
 
-BATIMENTS = {"forge": forge}
+def _galet(t, x0, y0, r, teinte, g):
+    m = np.hypot((t.x - x0) / r, (t.y - y0) / (r * 0.78)) < 1 + 0.1 * np.sin(np.arctan2(t.y - y0, t.x - x0) * 5 + g)
+    haut = np.clip((y0 - t.y) / r + (x0 - t.x) / r * 0.4, -1, 1)
+    poser(t, m, np.array(teinte, float) * (0.82 + 0.34 * haut + 0.14 * _bruit(np.floor(t.x / 2), np.floor(t.y / 2), g))[..., None])
+
+
+def tombe_ocre():
+    """Une fosse refermée : la terre retournée, poudrée d'ocre rouge, un cercle de galets, des bois de cerf couchés
+    dessus et quelques coquillages percés (Qafzeh, Skhul)."""
+    t = Iso(84, 60, 0, 0)
+    a = np.arctan2((t.y - 32) / 20, (t.x - 42) / 36)
+    d = np.hypot((t.x - 42) / 36, (t.y - 32) / 20)
+    fond = d < 1 + 0.05 * np.sin(a * 7)
+    poser(t, fond, np.array((112, 80, 60.)) * (0.78 + 0.34 * np.clip((40 - t.y) / 30, -0.6, 1) + 0.26 * _bruit(np.floor(t.x / 2), np.floor(t.y / 2), 5))[..., None], None)
+    bosse = np.hypot((t.x - 42) / 27, (t.y - 29) / 13) < 1 + 0.06 * np.sin(a * 9 + 1)
+    poser(t, bosse, np.array((138, 98, 72.)) * (0.8 + 0.4 * np.clip((34 - t.y) / 16, -0.7, 1) + 0.22 * _bruit(np.floor(t.x / 2), np.floor(t.y / 2), 8))[..., None], None)
+    ocre = np.hypot((t.x - 42) / 21, (t.y - 28) / 9) < 0.62 + 0.5 * _bruit(np.floor(t.x / 3), np.floor(t.y / 2), 11)
+    t.c[ocre & bosse] = (np.array((156, 66, 48.)) * (0.86 + 0.34 * _bruit(np.floor(t.x / 2), np.floor(t.y), 3))[..., None])[ocre & bosse]
+    n = 15
+    for i in sorted(range(n), key=lambda k: np.sin(2 * np.pi * k / n)):
+        b = 2 * np.pi * i / n + 0.1 * np.sin(i * 5)
+        _galet(t, 42 + 34 * np.cos(b), 32 + 19 * np.sin(b), 5.4 + 1.1 * np.sin(i * 3.1), ((150, 142, 134), (128, 122, 122), (166, 154, 138))[i % 3], i)
+    for s, x0 in ((1, 40), (-1, 45)):                    # les deux bois, ramures ouvertes
+        for seg in ((x0, 32, x0 - s * 9, 25, 1.7), (x0 - s * 9, 25, x0 - s * 17, 21, 1.4), (x0 - s * 6, 27, x0 - s * 8, 18, 1.2), (x0 - s * 12, 23, x0 - s * 13, 15, 1.1), (x0 - s * 17, 21, x0 - s * 18, 26, 1.1)):
+            m = M._segment(t.x, t.y, seg[:4]) < seg[4]
+            poser(t, m, np.array((214, 192, 156.)) * (0.86 + 0.26 * ((t.y - seg[1]) < 0))[..., None])
+    for i, (x, y) in enumerate(((36, 37), (42, 39), (48, 37))):
+        _galet(t, x, y, 2.4, (232, 216, 194), 40 + i)
+    return t
+
+
+def jarres_eau():
+    """Trois grandes jarres serrées l'une contre l'autre, l'eau à ras du col ; un couvercle de bois sur l'une."""
+    t = Iso(68, 56, 0, 0)
+    for i, (x0, y0, k, teinte) in enumerate(((34, 42, 0.74, (172, 106, 74)), (17, 51, 0.7, (184, 122, 84)), (50, 52, 0.66, (158, 96, 70)))):
+        h, r = 40 * k, 16 * k
+        z = (y0 - t.y) / h                                # 0 au pied, 1 au col
+        larg = r * np.interp(z, (0, 0.12, 0.5, 0.78, 0.9, 1.0), (0.5, 0.72, 1.0, 0.72, 0.5, 0.62))
+        corps = (z >= 0) & (z <= 1) & (np.abs(t.x - x0) < larg)
+        u = np.where(larg > 0, (t.x - x0) / np.maximum(larg, 1), 0)
+        poser(t, corps, np.array(teinte, float) * (1.04 - 0.36 * np.clip(u + 0.25, -0.2, 1.3) ** 2 + 0.1 * _bruit(np.floor(t.x / 2), np.floor(t.y / 2), i + 2))[..., None])
+        for zb in (0.60, 0.66):
+            t.c[corps & (np.abs(z - zb + 0.02 * u * u) < 0.013) & (np.abs(u) < 0.94)] = np.array(teinte) * 0.55
+        zig = corps & (np.abs(z - 0.53 - 0.03 * np.sign(np.sin(t.x * 0.9))) < 0.016)
+        t.c[zig] = (226, 194, 150)
+        col = np.hypot((t.x - x0) / (r * 0.62), (t.y - (y0 - h)) / (r * 0.27)) < 1
+        poser(t, col, np.array(teinte, float) * 1.12 * np.ones(t.x.shape)[..., None])
+        eau = np.hypot((t.x - x0) / (r * 0.48), (t.y - (y0 - h)) / (r * 0.18)) < 1
+        if i == 0:
+            couv = np.hypot((t.x - x0) / (r * 0.66), (t.y - (y0 - h - 1)) / (r * 0.28)) < 1
+            poser(t, couv, np.array((146, 106, 72.)) * (0.9 + 0.2 * (np.floor(t.x / 4) % 2))[..., None])
+        else:
+            poser(t, eau, np.array((84, 128, 150.)) * (1.0 + 0.4 * (t.y < y0 - h))[..., None])
+    return t
+
+
+def _cube(t, x, y, c, teinte, g):
+    """Un cristal de pyrite : un cube posé sur une arête, trois faces nettes, striées."""
+    dx, dy = t.x - x, t.y - y
+    dessus = (np.abs(dx) / c + np.abs(dy) / (c * 0.5)) < 1
+    gauche = (dx <= 0) & (dx > -c) & (dy >= c * 0.5 * (1 + dx / c) - 0.2) & (dy < c * 0.5 * (1 + dx / c) + c * 1.05)
+    droite = (dx > 0) & (dx < c) & (dy >= c * 0.5 * (1 - dx / c) - 0.2) & (dy < c * 0.5 * (1 - dx / c) + c * 1.05)
+    strie = 0.94 + 0.1 * (np.floor((dy + dx * 0.5 + g) / 2) % 2)
+    for m, k in ((gauche, 0.98), (droite, 0.66), (dessus, 1.28)):
+        poser(t, m, np.array(teinte, float) * (k * strie)[..., None])
+
+
+def pyrite():
+    """Un nodule de pyrite cassé : la gangue brune et ses cubes au reflet de laiton."""
+    t = Iso(56, 46, 0, 0)
+    m = np.hypot((t.x - 28) / 23, (t.y - 28) / 15) < 1 + 0.07 * np.sin(np.arctan2(t.y - 28, t.x - 28) * 6 + 1)
+    B._vol(t, m, (120, 92, 72), 4, 0.8)
+    t.c[m] *= np.interp(t.y, (12, 28, 44), (1.12, 1.0, 0.66))[m][:, None]
+    for i, (x, y, c) in enumerate(((20, 12, 7), (36, 11, 8), (28, 18, 9), (13, 22, 6), (42, 23, 6.5), (25, 30, 5))):
+        _cube(t, x, y, c, ((182, 162, 104), (168, 150, 98), (196, 176, 116))[i % 3], i)
+    return Y._objet(t)
+
+
+BATIMENTS = {"forge": forge, "tombe_ocre": tombe_ocre, "jarres_eau": jarres_eau}
 def cheval():
     """Un cheval sans harnais : le premier dessin de la bête née à l'enclos (outils/assets_elevage.py)."""
     im = Image.open(os.path.join(ASSETS, "sprites/elevage/cheval_domestique_bai.png")).convert("RGBA")
@@ -115,14 +194,14 @@ def cheval():
     return CV.permis(im.crop(im.getbbox()))
 
 
-OBJETS = {"laine": laine, "charbon_bois": charbon_bois, "cheval": cheval}
+OBJETS = {"laine": laine, "charbon_bois": charbon_bois, "cheval": cheval, "pyrite": pyrite}
 
 
 def main(noms):
     ecrits = []
     for nom, f in BATIMENTS.items():
         if not noms or nom in noms:
-            rel = "%s/%s.png" % (DOSSIER, nom)
+            rel = "%s/%s.png" % ("sprites/camp" if nom in PREHISTOIRE else DOSSIER, nom)
             im = image(f)
             im.save(os.path.join(ASSETS, rel))
             ecrits.append(rel)
@@ -134,6 +213,17 @@ def main(noms):
                 rel = "props/atelier/%s_%d.png" % (nom, i)
                 B.piece(x).save(os.path.join(ASSETS, rel))
                 ecrits.append(rel)
+            if nom == "pyrite":                          # la même au sol, plus petite, trois cailloux différents
+                petit = Image.open(os.path.join(ASSETS, "props/atelier/pyrite_0.png")).convert("RGBA")
+                petit = DO.reduire(DO.sans_ombre(petit), 26)
+                for i, x in enumerate((petit, petit.transpose(Image.FLIP_LEFT_RIGHT), petit.rotate(18, Image.NEAREST))):
+                    c = Image.new("RGBA", (32, 32))
+                    x = x.crop(x.getbbox())
+                    c.paste(x, ((32 - x.width) // 2, 31 - x.height), x)
+                    rel = "sprites/props/pyrite_sol_%d.png" % (i + 1)
+                    os.makedirs(os.path.dirname(os.path.join(ASSETS, rel)), exist_ok=True)
+                    c.save(os.path.join(ASSETS, rel))
+                    ecrits.append(rel)
             p = DO.sans_ombre(Image.open(os.path.join(ASSETS, "props/atelier/%s_0.png" % nom)))
             for rel, x in (("ui/objets/%s.png", DO.centrer(p)), ("ui/objets/sac/%s.png", DO.centrer(DO.reduire(p, DO.SAC), DO.SAC)),
                            ("ui/ressources/%s.png", DO.centrer(DO.reduire(p, DO.ICONE), DO.ICONE))):

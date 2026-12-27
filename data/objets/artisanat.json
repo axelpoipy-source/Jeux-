@@ -625,9 +625,7 @@
       "action": "se_reposer",
       "libelle_action": "Jouer de la flûte",
       "duree_usage": 3.0,
-      "effet_besoins": {
-        "sante": 12
-      },
+      "effet_etat": 4,
       "evenement": "musique_jouee"
     },
     {
@@ -653,9 +651,7 @@
       "action": "se_reposer",
       "libelle_action": "Se recueillir",
       "duree_usage": 2.5,
-      "effet_besoins": {
-        "sante": 8
-      },
+      "effet_etat": 2,
       "evenement": "statuette_contemplee"
     },
     {

@@ -231,6 +231,14 @@ PLANS["paroi_peinte"] = {
     "ordre": [et("pierre", "roche", 4, rangs=3, dessous=["noir", "rouge_g", "rouge_d"]), et("graisse", ["noir"]), et("ocre", ["rouge_g", "rouge_d"])],
     "exact": ["noir", "rouge_g", "rouge_d"]}
 
+PLANS["tombe_ocre"] = {
+    "zones": [("terre", TOUT), ("rouge", E(42, 26, 22, 11)), ("g1", R(0, 24, 22, 48)), ("g2", R(22, 38, 62, 48)), ("g3", R(62, 18, 84, 48)),
+              ("bois", F(R(20, 10, 64, 34), "ivoire"))],
+    "ordre": [et("pierre", ["g1", "g2", "g3"]), et("ocre", ["terre", "rouge"]), et("os", ["bois"])]}
+PLANS["jarres_eau"] = {
+    "zones": [("fond", TOUT), ("gauche", R(0, 10, 21, 48)), ("droite", R(34, 13, 60, 48))],
+    "ordre": [et("pot", ["fond", "gauche", "droite"])]}
+
 PLANS["tumulus"] = {
     "zones": [("terre", TOUT), ("pierres", P(0, 28, 16, 32, 28, 42, 50, 42, 68, 32, 80, 32, 80, 68, 0, 68)),
               ("stele", P(30, 2, 44, 2, 45, 24, 30, 24)),

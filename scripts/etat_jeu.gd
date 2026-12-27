@@ -675,12 +675,13 @@ func heure() -> float:
 
 
 ## Saison en cours (dictionnaire de data/saisons.json) et avancement de sa transition (0..1).
-func saison() -> Dictionary:
+## dans_jours : celle qu'il fera alors.
+func saison(dans_jours := 0.0) -> Dictionary:
 	var liste: Array = Donnees.saisons.get("saisons", [])
 	if liste.is_empty():
 		return {}
 	var d := float(_tribu()["duree_jour_s"]) * float(Donnees.saisons.get("duree_jours", 2))
-	return liste[(int(temps_ciel() / d) + int(Donnees.saisons.get("saison_depart", 0))) % liste.size()]
+	return liste[(int((temps_ciel() + dans_jours * float(_tribu()["duree_jour_s"])) / d) + int(Donnees.saisons.get("saison_depart", 0))) % liste.size()]
 
 
 func saison_precedente() -> Dictionary:
