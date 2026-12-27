@@ -167,7 +167,7 @@
         "objectifs": [
           {
             "id": "filature_construite",
-            "libelle": "Bâtir une filature",
+            "libelle": "Bâtir un tissage mécanique",
             "evenement": "filature_construite",
             "quantite": 1
           }

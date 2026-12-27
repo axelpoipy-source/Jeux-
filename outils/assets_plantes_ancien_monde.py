@@ -250,6 +250,8 @@ def main():
         print(ident, rel, "cadre", [toile.width // 2, toile.height // 2])
     d = json.load(open(OBJETS, encoding="utf-8"))
     for o in d["objets"]:
+        if o["id"] == "fleurs_bleues_1":                   # le lin sauvage, là où poussaient des fleurs bleues (assets_champs.py)
+            o["cousin"] = {"id": "lin_sauvage", "part": 0.8}
         if o["id"] in PIECES:
             o["nom"] = PIECES[o["id"]][1]
             if "libelle_action" in o:

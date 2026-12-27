@@ -111,6 +111,14 @@ func _jouer() -> void:
 	cite._memo.clear()
 	var apres: float = _p.monde.cite.regne.jours_de(x)
 	verifier(apres < avant * 0.7, "par les airs, %.1f journées au lieu de %.1f" % [apres, avant])
+	c.compter(1.0)
+	cite._memo.clear()
+	verifier(c.etat()["a_sec"] == ["aerodrome"] and cite.regne.jours_de(x) > apres, "sans pétrole, l'avion reste au sol")
+	etat.reserve["petrole"] = 5
+	c.compter(1.0)
+	cite._memo.clear()
+	verifier(c.etat()["a_sec"].is_empty() and int(etat.reserve["petrole"]) < 5 and cite.regne.jours_de(x) == apres, "le plein fait, il redécolle")
+	etat.reserve["petrole"] = 0
 
 	# une partie d'avant se recharge sans la clé « courant »
 	etat.cite.erase("courant")

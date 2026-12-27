@@ -286,7 +286,7 @@
     },
     {
       "id": "filature",
-      "nom": "filature",
+      "nom": "tissage mécanique",
       "role": "La vapeur lance cent navettes à la fois : de l'étoffe pour toute la ville.",
       "plan": "jeu",
       "categorie": "camp",
@@ -313,7 +313,8 @@
         "transformations": [
           {
             "entree": {
-              "fibres": 4,
+              "lin": 2,
+              "laine": 2,
               "houille": 1
             },
             "sortie": {
@@ -467,7 +468,7 @@
     {
       "id": "voisin_filature",
       "comme": "filature",
-      "nom": "filature de la ville",
+      "nom": "tissage de la ville",
       "sans": [
         "camp",
         "tache",

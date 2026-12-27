@@ -406,6 +406,50 @@
       }
     },
     {
+      "id": "lin_sauvage",
+      "nom": "lin sauvage",
+      "categorie": "fleur",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "sprites/props/lin_sauvage_1.png",
+        "variantes": [
+          "sprites/props/lin_sauvage_1.png",
+          "sprites/props/lin_sauvage_2.png",
+          "sprites/props/lin_sauvage_3.png"
+        ],
+        "cadre": [
+          16,
+          18
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "emprise": [
+        -8.0,
+        -13.0,
+        7.5,
+        0.0,
+        -5.5,
+        4.5
+      ],
+      "largeur": 16,
+      "action": "cueillir",
+      "libelle_action": "Arracher le lin",
+      "duree_usage": 1.5,
+      "ressource": {
+        "lin": 2
+      },
+      "evenement": "lin_cueilli",
+      "epuisement": {
+        "apres_usages": 1
+      }
+    },
+    {
       "id": "joncs_fibres",
       "nom": "joncs",
       "plan": "jeu",

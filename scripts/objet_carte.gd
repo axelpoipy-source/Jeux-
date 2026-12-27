@@ -384,7 +384,7 @@ func _verifier(meneur: bool) -> Dictionary:
 	if carte.canaux.assoiffe(self):
 		return {"ok": false, "raison": str(Canaux.reglages()["textes"]["assoiffe"])}
 	if carte.cite != null and carte.cite.courant != null and carte.cite.courant.coupe(self):
-		return {"ok": false, "raison": str(Donnees.courant["textes"]["coupe"])}
+		return {"ok": false, "raison": str(Donnees.courant["textes"]["a_sec" if carte.cite.courant.a_sec(self) else "coupe"])}
 	if def.get("action", "") == "effrayer" and not Chasse.a_traquer(self, meneur):
 		return {"ok": true, "raison": ""}      # sans arme assez forte, on crie : toujours possible
 	if def.get("action", "") == "reprendre":

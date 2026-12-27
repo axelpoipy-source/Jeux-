@@ -35,6 +35,17 @@
       "dessin": "ui/objets/fibres.png",
       "dessin_sac": "ui/objets/sac/fibres.png"
     },
+    "lin": {
+      "nom": "lin",
+      "icone": "ui/ressources/lin.png",
+      "description": "Des tiges blondes et leurs graines. On les trempe, on les bat, on en file la toile ; les graines se sèment.",
+      "au_sol": [
+        "props/atelier/lin_0.png",
+        "props/atelier/lin_1.png"
+      ],
+      "dessin": "ui/objets/lin.png",
+      "dessin_sac": "ui/objets/sac/lin.png"
+    },
     "ecorce_bouleau": {
       "nom": "écorce de bouleau",
       "icone": "ui/ressources/ecorce_bouleau.png",

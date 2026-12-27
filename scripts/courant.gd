@@ -56,9 +56,14 @@ static func bloc(o: Node) -> Dictionary:
 	return c.get("courant", {}) if c is Dictionary else {}
 
 
-## Un bâtiment branché que rien n'alimente.
+## Un bâtiment branché que rien n'alimente, ou un moteur sans pétrole.
 func coupe(o: Node) -> bool:
-	return bloc(o).has("demande") and not etat().get("usines", false) and not Etat.creatif
+	return a_sec(o) or bloc(o).has("demande") and not etat().get("usines", false) and not Etat.creatif
+
+
+## Un moteur qui n'a plus de quoi tourner (« carburant »).
+func a_sec(o: Node) -> bool:
+	return bloc(o).has("carburant") and o.def["id"] in etat().get("a_sec", []) and not Etat.creatif
 
 
 ## Un bâtiment de l'électricité qui tourne en ce moment (ses cheminées fument).
@@ -82,13 +87,17 @@ func compter(dj: float) -> void:
 	var produit := 0.0
 	var demande := 0.0
 	var centrales := 0
+	var secs := []
 	for o in partie.camp.batiments():
 		var b := bloc(o)
 		demande += float(b.get("demande", 0.0))
+		if b.has("carburant") and not o.def["id"] in secs and not _bruler(b["carburant"], dj, e["du"]):
+			secs.append(o.def["id"])
 		if b.has("produit"):
 			centrales += 1
 			if _bruler(b.get("brule", []), dj, e["du"]):
 				produit += float(b["produit"])
+	e["a_sec"] = secs
 	var servait: bool = float(e["part"]) > 0.0
 	if Etat.creatif and centrales > 0:
 		produit = INF
@@ -248,7 +257,7 @@ func _dessiner_fumees() -> void:
 
 ## Une ampoule barrée au-dessus de ce qui attend le courant.
 func _dessiner_signes() -> void:
-	var t := Donnees.texture(str(conf()["signe"]))
 	for o in partie.camp.batiments():
 		if o.sprite != null and coupe(o):
+			var t := Donnees.texture(str(conf()["signe_sec" if a_sec(o) else "signe"]))
 			_signes.draw_texture(t, (o.position - Vector2(t.get_width() / 2.0, float(o.def["sprite"]["cadre"][1]) + t.get_height() + 2.0)).round())

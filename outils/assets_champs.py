@@ -35,6 +35,7 @@ VERT_GRIS = rvb("213512", "455323", "526149", "5c674d", "697255", "87957c")
 OR = rvb("5a442a", "80542d", "8d6b44", "bda06a", "d4c76b", "f9d976")
 PALE = rvb("5a442a", "6e5636", "888554", "bda06a", "d4c19d", "e2dabf")
 ROUX = rvb("321d0d", "562f21", "6b4326", "80542d", "8d6b44", "b59c80")
+BLEUS = ("545f6e", "6c96d2", "6c96d2", "dbdcd2")
 PAILLE = rvb("5a442a", "6e5636", "888554", "bda06a", "ccb28e", "d6cb95")
 
 
@@ -238,6 +239,31 @@ def legume(t, age, c, rng):
                     t.pt(q, s + k, sec[4 if k else 5]); t.pt(q + 1, s + k, sec[3])
 
 
+def lin(t, age, c, rng):
+    """Des tiges fines et serrées, toutes droites ; en été une fleur bleue au bout de chacune, puis des capsules rondes."""
+    vert, sec = c["vert"], c["sec"]
+    if age in ("chaume", "levee"):                   # arraché plutôt que coupé : il ne reste que quelques brins
+        return cereale(t, age, dict(c, epi="ble"), rng)
+    part = {"jeune": 0.45, "haut": 0.95, "mur": 1.0}[age]
+    p = sec if age == "mur" else vert
+    for x in np.linspace(7, 41, 22):
+        t.tige(x + rng.uniform(-1, 1), PIED - rng.integers(0, 4), c["haut"] * part * rng.uniform(0.5, 0.85), rng.uniform(-1, 1), p[1], p[0])
+    for x in sorted(np.linspace(8, 40, 19), key=lambda q: (q * 7) % 5):
+        y = PIED + rng.integers(-3, 3)
+        h = c["haut"] * part * rng.uniform(0.8, 1.05)
+        x += rng.uniform(-1, 1)
+        for d in (0, rng.choice([-2, 2])):           # la tige se divise tout en haut
+            sx, sy = t.tige(x, y, h - abs(d), d + rng.uniform(-0.8, 0.8), p[rng.integers(2, 5)], p[1])
+            if age == "haut" and rng.random() < 0.7:
+                fleur = c["fleurs"]
+                for a, b, k in ((0, -1, 2), (-1, 0, 1), (1, 0, 1), (0, 0, 3), (0, 1, 0)):
+                    t.pt(sx + a, sy + b, fleur[k])
+            elif age == "mur":
+                t.pt(sx, sy, sec[5]); t.pt(sx + 1, sy, sec[4]); t.pt(sx, sy + 1, sec[3]); t.pt(sx + 1, sy + 1, sec[2])
+        for k in range(2):
+            t.feuille(x, y - h * rng.uniform(0.2, 0.7), 2, rng.choice([-1, 1]), p[rng.integers(2, 5)], 1.0)
+
+
 def graines(t, c, rng):
     for x in np.linspace(10, 38, 8):
         x += rng.uniform(-1.5, 1.5); y = PIED + rng.integers(-2, 2)
@@ -253,7 +279,22 @@ C = {
     "lentille": dict(f=legume, haut=12, large=5, pieds=4, gousse=2, vert=VERT, sec=PAILLE, fleur=rvb("dbdcd2")[0]),
     "pois": dict(f=legume, haut=21, large=6, pieds=3, gousse=4, vert=VERT, sec=OR, fleur=rvb("e2dabf")[0]),
     "pois_chiche": dict(f=legume, haut=15, large=6, pieds=3, gousse=3, vert=VERT_GRIS, sec=PAILLE, fleur=rvb("b9b3a4")[0]),
+    "lin": dict(f=lin, haut=24, vert=VERT, sec=PAILLE, fleurs=rvb(*BLEUS)),
 }
+
+
+def lin_sauvage():
+    """Une touffe de lin en fleur, à cueillir dans les prés : 16 x 18 unités, trois allures."""
+    ims = []
+    for i in range(3):
+        rng = np.random.default_rng([77, i])
+        t = Toile()
+        lin(t, "haut", C["lin"], rng)
+        a = t.p
+        y, x = np.mgrid[:H, :L]
+        a[(np.abs(x - 24) > 5 + (PIED - y) * 0.42 + rng.uniform(-1, 1, (H, L)))] = 0
+        ims.append(Image.fromarray(a).crop((8, H - 40, 40, H - 4)))
+    return ims
 
 
 def culture(nom):
@@ -312,6 +353,9 @@ def main():
     for nom, pleine in (("parcelle", True), ("parcelle_nue", False)):
         rels.append("sprites/champs/%s.png" % nom)
         vignette(pleine).save(os.path.join(ASSETS, rels[-1]))
+    for i, im in enumerate(lin_sauvage()):
+        rels.append("sprites/props/lin_sauvage_%d.png" % (i + 1))
+        im.save(os.path.join(ASSETS, rels[-1]))
     declarer(rels)
     print("champs :", len(rels), "planches")
 

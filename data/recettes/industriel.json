@@ -123,7 +123,7 @@
     },
     {
       "id": "batir_filature",
-      "nom": "Bâtir une filature",
+      "nom": "Bâtir un tissage mécanique",
       "cout": {
         "pierre": 4,
         "brique": 30,
@@ -194,7 +194,8 @@
       "id": "coudre_chemise_gilet",
       "nom": "Coudre une chemise et un gilet",
       "cout": {
-        "fibres": 5
+        "lin": 4,
+        "laine": 1
       },
       "produit": {
         "chemise_gilet": 1
@@ -214,7 +215,7 @@
       "nom": "Tailler une redingote",
       "cout": {
         "laine": 5,
-        "fibres": 2
+        "lin": 2
       },
       "produit": {
         "redingote": 1
@@ -233,7 +234,7 @@
       "id": "monter_haut_de_forme",
       "nom": "Monter un haut-de-forme",
       "cout": {
-        "fibres": 2,
+        "lin": 2,
         "peau": 1
       },
       "produit": {

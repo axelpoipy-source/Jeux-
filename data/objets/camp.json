@@ -862,7 +862,7 @@
     {
       "id": "metier_tisser",
       "nom": "métier à tisser",
-      "role": "On y tisse les fibres en vêtements légers, contre la chaleur.",
+      "role": "On y tisse le lin et la laine : de quoi s'habiller contre la chaleur comme le froid.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -883,6 +883,7 @@
       "camp": {
         "tache": "artisan",
         "transformations": [
+          {"entree": {"lin": 3}, "sortie": {"vetement_leger": 1}, "evenement": "vetement_leger_taille", "note": "Le lin trempé, battu, peigné, puis filé : une toile fraîche et solide."},
           {
             "entree": {
               "fibres": 3

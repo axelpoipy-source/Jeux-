@@ -49,7 +49,8 @@
     "sorgho": {"nom": "Sorgho", "recolte": "sorgho_sauvage", "graines": ["sorgho_sauvage"], "premier_semis": "champ_construit", "recolte_faite": "cereales_cultivees"},
     "lentille": {"nom": "Lentilles", "recolte": "lentille", "graines": ["lentille", "lentille_sauvage", "legumineuses"], "savoir": "legumineuses", "premier_semis": "champ_legumes_construit", "recolte_faite": "legumineuses_cultivees"},
     "pois": {"nom": "Pois", "recolte": "pois", "graines": ["pois", "pois_sauvage"], "savoir": "legumineuses", "premier_semis": "champ_legumes_construit", "recolte_faite": "legumineuses_cultivees"},
-    "pois_chiche": {"nom": "Pois chiches", "recolte": "pois_chiche_sauvage", "graines": ["pois_chiche_sauvage"], "savoir": "legumineuses", "premier_semis": "champ_legumes_construit", "recolte_faite": "legumineuses_cultivees"}
+    "pois_chiche": {"nom": "Pois chiches", "recolte": "pois_chiche_sauvage", "graines": ["pois_chiche_sauvage"], "savoir": "legumineuses", "premier_semis": "champ_legumes_construit", "recolte_faite": "legumineuses_cultivees"},
+    "lin": {"nom": "Lin", "recolte": "lin", "graines": ["lin"], "savoir": "tissage", "premier_semis": "champ_lin_construit", "recolte_faite": "lin_cultive"}
   },
   "anciens": {
     "champ": {"cultures": ["ble", "orge"], "recettes": ["batir_champ"], "rayons": [2.6, 1.7]},
