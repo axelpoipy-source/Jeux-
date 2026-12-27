@@ -72,6 +72,7 @@
     "feu_3"
   ],
   "assets_feu_autorises": [
+    "sprites/moderne/flammes_fusee.png", "ui/espace/tableau_futur.png",
     "ui/bataille/torche.png",
     "ui/bataille/torche_petit.png","ui/campagne/escarmouche.png", "ui/campagne/escarmouche_petit.png", "ui/campagne/saboter.png", "ui/campagne/saboter_petit.png", "ui/perils/incendie.png", "cinematique/gerbe.png", "cinematique/gerbe_pres.png", "cinematique/souffle.png", 
     "sprites/antiquite/haut_fourneau.png",

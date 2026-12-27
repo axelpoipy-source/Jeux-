@@ -461,21 +461,26 @@ def calendrier(chemin, forme):
     return img
 
 
+def faire(chemin):
+    """Écrit le cadran d'un âge, ses plaques et ses signes ; rend les images écrites."""
+    img = Image.new("RGBA", (N * 2, N), (0, 0, 0, 0))
+    img.paste(disque(chemin, False), (0, 0))
+    img.paste(disque(chemin, True), (N, 0))
+    img.save(os.path.join(ASSETS, chemin))
+    ecrits = [chemin]
+    for forme in CALENDRIER["formes"].values():
+        plaque = os.path.join(os.path.dirname(chemin), os.path.basename(forme["image"]))
+        calendrier(chemin, forme).save(os.path.join(ASSETS, plaque))
+        jeu = os.path.join(os.path.dirname(chemin), os.path.basename(forme["signes"]["image"]))
+        signes(chemin, forme).save(os.path.join(ASSETS, jeu))
+        ecrits += [plaque, jeu]
+    return ecrits
+
+
 def main():
     antiq = json.load(open(PAL_ANTIQ))
     for chemin in AGES:
-        img = Image.new("RGBA", (N * 2, N), (0, 0, 0, 0))
-        img.paste(disque(chemin, False), (0, 0))
-        img.paste(disque(chemin, True), (N, 0))
-        img.save(os.path.join(ASSETS, chemin))
-        ecrits = [chemin]
-        for forme in CALENDRIER["formes"].values():
-            plaque = os.path.join(os.path.dirname(chemin), os.path.basename(forme["image"]))
-            calendrier(chemin, forme).save(os.path.join(ASSETS, plaque))
-            jeu = os.path.join(os.path.dirname(chemin), os.path.basename(forme["signes"]["image"]))
-            signes(chemin, forme).save(os.path.join(ASSETS, jeu))
-            ecrits += [plaque, jeu]
-        for e in ecrits:
+        for e in faire(chemin):
             if e.count("/") > 1 and e not in antiq["assets"]:
                 antiq["assets"].append(e)
     antiq["assets"].sort()

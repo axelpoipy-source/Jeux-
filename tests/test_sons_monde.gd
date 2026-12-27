@@ -154,9 +154,9 @@ func _partie_en_cours() -> void:
 		carte.camp = camp
 		a["objets"] = vraie
 		carte.retirer_objet(f)
-	# une fontaine posée là s'entend, plus du tout au loin
+	# une fontaine posée là s'entend si l'eau y arrive (sèche, elle se tait), plus du tout au loin
 	for a in _s.donnees["ambiances"]:
 		if a["id"] == "fontaine":
 			var o: Node = carte.placer_objet("fontaine", (h.position + Vector2(40, 0)).round())
 			_s._mesurer(true)
-			verifier(o == null or _s._mesures["fontaine"] > 0.3, "la fontaine s'entend de près (%.2f)" % _s._mesures["fontaine"])
+			verifier(o == null or (_s._mesures["fontaine"] == 0.0 if carte.camp.arrete(o) else _s._mesures["fontaine"] > 0.3), "la fontaine s'entend de près quand l'eau y coule (%.2f)" % _s._mesures["fontaine"])

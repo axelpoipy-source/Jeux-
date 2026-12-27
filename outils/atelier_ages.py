@@ -9,6 +9,8 @@ visible, et dessus une surface de travail au contour naturel, qui a ses plis, se
 - classique: dalle de marbre veiné aux bords ébréchés, frise de vagues, sur un dallage où l'herbe pousse ;
 - industriel : tablier de cuir riveté, sur un sol d'atelier jonché de limaille et de copeaux.
 - medieval : peau de vélin au rinceau peint, sur un pavé de galets jonché de paille.
+- moderne  : plateau de bouleau moulé en galet, sur un sol de granito aux éclats de marbre ;
+- futur    : nacre de céramique bordée d'un trait de lumière, sur le sable de Mars où la mousse a pris.
 
 Chaque époque a aussi son cadre d'écran (tresse, chaîne, rameau d'olivier, vigne) et ses écuelles, où sont
 posées les choses du stock à la place des cases carrées.
@@ -16,6 +18,7 @@ posées les choses du stock à la place des cases carrées.
 Usage : python3 outils/atelier_ages.py [époque…]   (écrit assets/ui/<époque>/atelier_*.png)
 """
 import bisect
+import functools
 import json
 import math
 import os
@@ -34,17 +37,20 @@ pp = ap.pp
 W, H = ap.PEAU_W, ap.PEAU_H
 PALETTES = ("antiquite", "antiquite_pixellab", "prehistoire_pixellab", "cinematique_pixellab")
 DOSSIERS = {"bronze": "antiquite", "fer": "fer", "classique": "classique", "medieval": "medieval",
-            "industriel": "industriel"}
+            "industriel": "industriel", "moderne": "moderne", "futur": "futur"}
+EN_PLUS = {"moderne": ("moderne",), "futur": ("moderne", "futur")}      # couleurs propres à ces époques seules
+epoque_en_cours = ""
 Y, X = np.mgrid[0:H, 0:W].astype(float)
 U0, V0 = X - W / 2, Y - H / 2
 TRAME = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16
 
 
 # ------------------------------------------------------------------ couleurs
-def _table():
+@functools.lru_cache
+def _table(epoque=""):
     feu = {(222, 148, 103), (234, 169, 119), (226, 118, 106)}       # paillettes saumon, comme dans atelier_prairie
     p = set(pp.couleurs_permises())
-    for nom in PALETTES:
+    for nom in PALETTES + EN_PLUS.get(epoque, ()):
         d = json.load(open(os.path.join(ap.RACINE, "data/palettes/%s.json" % nom)))
         p |= {pp._rgb(c) for c in d["couleurs"].values()}
     p = np.array(sorted(c for c in p if c not in feu and not pp.est_feu(c)))
@@ -53,7 +59,7 @@ def _table():
 
 def quantifier(im):
     """Chaque pixel opaque prend la couleur permise la plus proche (par parts, pour la mémoire)."""
-    rgb, lab = _table()
+    rgb, lab = _table(epoque_en_cours)
     a = np.asarray(im.convert("RGBA")).copy()
     op = a[..., 3] > 128
     code = a[op][:, :3].astype(np.int64) @ np.array([65536, 256, 1])
@@ -590,6 +596,101 @@ def tablier():
     return poser(px, plein, (28, 24, 26), 1.1)
 
 
+# ------------------------------------------------------------------ ère moderne
+def sol_moderne():
+    """Granito : éclats de marbre de toutes tailles noyés dans un ciment clair, poli par les pas."""
+    s = Sol(71)
+    use = s.bruit(1, 220)
+    s.fond(((118, 116, 112), 1), ((104, 106, 108), marche(use, .55, .85)), ((132, 128, 120), marche(use, .42, .12)), relief=.05, grain=.03)
+    s.gravier(9000, [(146, 142, 132), (96, 98, 102), (160, 152, 136), (124, 120, 114)], None, 2)
+    s.gravier(2600, [(196, 188, 170), (78, 82, 90), (150, 112, 96), (92, 116, 108), (172, 160, 138)], None, 4)
+    s.gravier(620, [(212, 204, 186), (66, 72, 82), (160, 118, 100), (84, 112, 102)], None, 7)
+    s.eclairer(5 * s.bruit(4, 130), .08)
+    s.gravier(160, [(150, 122, 84), (184, 160, 116)], marche(s.bruit(6, 90), .6, .85), 2)          # sciure et rognures
+    return s.image(.35)
+
+
+def _galet(ru, rv, creux, graine):
+    """Contour libre d'un plateau : grand galet au flanc creusé, comme une palette. -> distance au bord, en pixels."""
+    u, v = U0 / ru, V0 / rv
+    an = np.arctan2(v, u)
+    r = (np.abs(u) ** 2.9 + np.abs(v) ** 2.9) ** (1 / 2.9)
+    bord = 1 + .022 * np.cos(2 * an + 1) + .02 * np.cos(3 * an + graine) - creux * np.exp(-((an - 1.45) / .42) ** 2)
+    return (bord - r) * min(ru, rv)
+
+
+def contreplaque():
+    """Plateau de bouleau moulé : chant feuilleté, fil du bois en long, nœuds pâles, ronds de tasse et traits de lame."""
+    e = _galet(318, 188, .07, 2)
+    plein = e > 0
+    ond = bruit(H, W, 121, 170) * 60 + bruit(H, W, 122, 46) * 9
+    fil = np.sin((V0 + ond) * .42) * .5 + np.sin((V0 + ond) * 1.7 + bruit(H, W, 123, 60) * 6) * .3
+    for cx, cy, q in ((-170, -60, 15), (128, 84, 19), (226, -70, 12)):              # le fil contourne les nœuds
+        d = np.hypot((U0 - cx) * .45, V0 - cy)
+        fil = fil * (1 - np.exp(-(d / q) ** 2)) + np.sin(d * 1.3) * .6 * np.exp(-(d / q) ** 2)
+    px = degrade(np.clip(.5 + fil * .22 + (bruit(H, W, 124, 120) - .5) * .7, 0, 1), [(0, (182, 152, 112)), (.5, (206, 180, 140)), (1, (226, 206, 172))])
+    rng = np.random.RandomState(8)
+    px *= (1 + .025 * rng.normal(0, 1, (H, W)))[..., None]
+    for cx, cy, q in ((-236, 70, 21), (66, -120, 19)):                                # ronds de tasse
+        d = np.abs(np.hypot(U0 - cx, V0 - cy) - q)
+        px *= (1 - .16 * np.clip(1.6 - d, 0, 1) * marche(bruit(H, W, 125, 30), .3, .6))[..., None]
+    for _ in range(26):
+        cx, cy, t, n = rng.uniform(-230, 230), rng.uniform(-120, 120), rng.uniform(-.8, .8), rng.randint(10, 40)
+        for i in range(n):
+            iy, ix = int(cy + H / 2 + math.sin(t) * i), int(cx + W / 2 + math.cos(t) * i)
+            px[iy, ix] *= .82
+    chant = e < 9                                                                    # les plis collés, clairs et sombres
+    px[chant] = np.where((np.floor(e / 1.5) % 2 == 0)[..., None], np.array((122, 84, 56), float), np.array((196, 160, 116), float))[chant]
+    px[(e > 9) & (e < 10.6)] *= .72
+    px[(e > 10.6) & (e < 12)] = (232, 220, 196)
+    relief = 5 * (1 - np.exp(-np.clip(e, 0, 99) / 5)) + 3 * bruit(H, W, 126, 200)
+    px *= eclairage(relief, .4)[..., None]
+    return poser(px, plein, (30, 30, 34), 1.4)
+
+
+# ------------------------------------------------------------------ le futur
+def sol_futur():
+    """Sable de Mars sous le dôme : rides du vent, cailloux de basalte, mousses et herbes que la colonie a semées."""
+    s = Sol(74)
+    y, x = np.mgrid[0:sols.H, 0:sols.L]
+    vert = marche(s.bruit(1, 170), .6, .74)
+    s.fond(((132, 74, 56), 1), ((112, 60, 48), marche(s.bruit(2, 180), .46, .75)), ((158, 94, 68), marche(s.bruit(2, 180), .42, .15) * .8),
+           ((58, 88, 58), vert * .85), relief=.14, grain=.05)
+    rides = np.sin(y / sols.H * math.tau * 34 + s.bruit(3, 120) * 11 + np.sin(x / sols.L * math.tau * 2) * 1.6)
+    s.eclairer(12 * s.bruit(4, 110) + 1.5 * rides * (1 - vert), .12)
+    s.gravier(1500, [(96, 52, 44), (172, 108, 80), (78, 46, 42)], 1 - vert * .7, 3)
+    s.gravier(240, [(70, 60, 62), (88, 74, 72), (52, 44, 48)], 1 - vert, 7)
+    mousse = [[(31, 68, 51), (54, 112, 74), (95, 158, 91), (156, 199, 122)], [(28, 56, 44), (46, 92, 62), (78, 134, 80), (130, 176, 106)]]
+    s.herbe(15000, mousse, vert * .95, (4, 9), .7)
+    s.touffes(110, mousse, vert * .8, (8, 15))
+    return s.image(.4)
+
+
+def nacre():
+    """Table d'une seule coulée : céramique claire en forme de feuille, nervures à peine creusées, trait de lumière au bord."""
+    e = _galet(318, 186, .05, 4)
+    plein = e > 0
+    t = np.clip(U0 / 300, -1, 1)
+    relief = 5 * (1 - np.exp(-np.clip(e, 0, 99) / 7)) + 5 * bruit(H, W, 131, 210)
+    axe = 16 * np.sin(U0 / 150)
+    relief -= 1.8 * np.exp(-((V0 - axe) / 2.6) ** 2) * (1 - t ** 4)                   # la nervure, et ses branches
+    for i in range(-5, 6):
+        for s in (-1, 1):
+            u0 = i * 54 + 12 * s
+            d = U0 - u0 - (V0 - axe) * (1.5 if s > 0 else -.75)
+            relief -= 1.1 * np.exp(-(d / 2.4) ** 2) * ((V0 - axe) * s > 0) * np.clip(1 - np.abs(V0) / 170, 0, 1)
+    px = degrade(bruit(H, W, 132, 150) * .75 + bruit(H, W, 133, 40) * .25, [(.2, (172, 180, 196)), (.5, (197, 203, 214)), (.8, (222, 228, 238))])
+    rng = np.random.RandomState(4)
+    px *= (1 + .012 * rng.normal(0, 1, (H, W)))[..., None]
+    irise = marche(bruit(H, W, 134, 120), .55, .85)[..., None] * .22
+    px = px * (1 - irise) + np.array((185, 200, 251)) * irise
+    px *= eclairage(relief, .34)[..., None]
+    for a, b, c in ((0, 2, (89, 96, 110)), (2, 6, (237, 241, 246)), (6, 8, (143, 151, 166)), (8, 9.5, (42, 37, 96)), (9.5, 12.5, (125, 134, 224)), (12.5, 14, (42, 37, 96)), (14, 16, (237, 241, 246))):
+        px[(e >= a) & (e < b)] = c
+    px[(e >= 10.3) & (e < 11.7)] = (185, 200, 251)
+    return poser(px, plein, (28, 20, 28), 1.8)
+
+
 # ------------------------------------------------------------------ cadres d'écran (9 tranches, marge 24)
 M, PER = 24, 240                      # la marge, et ce qui se répète entre deux coins
 K = 5
@@ -787,6 +888,67 @@ def cadre_industriel():
     return _cadre(tige, coin)
 
 
+ALU = [(31, 39, 51), (79, 96, 117), (140, 152, 164), (192, 202, 210), (230, 236, 239)]
+CERAMIQUE = [(27, 26, 36), (89, 96, 110), (143, 151, 166), (197, 203, 214), (237, 241, 246)]
+
+
+def cadre_moderne():
+    """Tube de chrome, agrafes de laiton en gradins, une lampe allumée au milieu de chaque côté."""
+    def gradins(d, k, x, larges):
+        for l, h, c in larges:
+            d.rectangle([(x - l) * k, (12 - h) * k, (x + l) * k, (12 + h) * k], fill=c)
+            d.line([((x - l) * k, (12 - h) * k), ((x + l) * k, (12 - h) * k)], fill=BRONZE[4], width=int(k * .8))
+
+    def tige(d, k):
+        _trait(d, k, [(-4, 12), (PER + 4, 12)], ALU, 10)
+        for x in (40, 80, 160, 200):
+            gradins(d, k, x, ((7, 5.5, BRONZE[1]), (4.5, 7, BRONZE[2]), (2, 8.5, BRONZE[3])))
+        gradins(d, k, 120, ((17, 5, BRONZE[1]), (12, 7, BRONZE[2]), (8, 9, BRONZE[1])))
+        d.ellipse([113 * k, 5 * k, 127 * k, 19 * k], fill=(31, 39, 51))
+        d.ellipse([114 * k, 6 * k, 126 * k, 18 * k], fill=(217, 194, 122))
+        d.ellipse([115 * k, 6.5 * k, 124 * k, 15.5 * k], fill=(244, 230, 172))
+        d.ellipse([117 * k, 8 * k, 121 * k, 12 * k], fill=(255, 248, 220))
+
+    def coin(d, k):
+        d.rectangle([2 * k, 2 * k, 22 * k, 22 * k], fill=(31, 39, 51))
+        d.rectangle([3 * k, 3 * k, 21 * k, 21 * k], outline=BRONZE[3], width=int(k * 1.2))
+        for i in range(9):
+            a = i / 8 * math.pi / 2
+            d.line([(6 * k, 6 * k), ((6 + 12 * math.cos(a)) * k, (6 + 12 * math.sin(a)) * k)], fill=BRONZE[4 if i % 2 == 0 else 2], width=int(k * 1.4))
+        _disque(d, k, 7, 7, 3.4, ALU)
+    return _cadre(tige, coin)
+
+
+def cadre_futur():
+    """Conduite de céramique où court la lumière, manchons, et du feuillage qui sort des angles."""
+    vert = [(31, 68, 51), (54, 112, 74), (95, 158, 91), (156, 199, 122)]
+
+    def feuilles(d, k, x, y, r, n, graine):
+        g = np.random.RandomState(graine)
+        for i in range(n):
+            a, q = g.uniform(0, math.tau), r * g.uniform(.55, 1)
+            dx, dy = math.cos(a), math.sin(a)
+            c = vert[min(3, i * 4 // n)]
+            d.polygon([(p * k, w * k) for p, w in ((x, y), (x + dx * q * .5 - dy * 1.8, y + dy * q * .5 + dx * 1.8), (x + dx * q, y + dy * q),
+                       (x + dx * q * .5 + dy * 1.8, y + dy * q * .5 - dx * 1.8))], fill=c)
+
+    def tige(d, k):
+        _trait(d, k, [(-4, 12), (PER + 4, 12)], CERAMIQUE, 12)
+        d.rectangle([0, 11 * k, PER * k, 14.5 * k], fill=(42, 37, 96))
+        d.rectangle([0, 11.8 * k, PER * k, 13.6 * k], fill=(125, 134, 224))
+        d.rectangle([0, 12.2 * k, PER * k, 13 * k], fill=(185, 200, 251))
+        for x in (24, 96, 168, 216):
+            for i, c in enumerate(CERAMIQUE):
+                d.rounded_rectangle([(x - 8 + i * .5) * k, (4.5 + i * .4) * k, (x + 8 - i * .9) * k, (20 - i * 1.3) * k], radius=3 * k, fill=c)
+        feuilles(d, k, 132, 13, 10, 22, 5)
+
+    def coin(d, k):
+        _disque(d, k, 12, 12, 11, CERAMIQUE)
+        _disque(d, k, 12, 12, 6.4, [(27, 26, 36), (42, 37, 96)])
+        feuilles(d, k, 12, 12, 11, 30, 9)
+    return _cadre(tige, coin)
+
+
 # ------------------------------------------------------------------ écuelles (à la place des cases)
 def ecuelle(sorte, n):
     """Ce qui porte une chose du stock, vu de dessus : corbeille, écuelle de bois, coupe de terre cuite, étain."""
@@ -799,7 +961,8 @@ def ecuelle(sorte, n):
     lum = -(x * .6 + y * .8) / (n / 2)                                  # +1 en haut à gauche
     tons = {"bronze": ((196, 164, 108), (112, 84, 52), (74, 54, 38)), "fer": ((150, 112, 74), (98, 68, 46), (60, 42, 32)),
             "classique": ((184, 112, 78), (128, 74, 52), (84, 48, 38)), "medieval": ((158, 152, 144), (104, 100, 98), (64, 60, 62)),
-            "industriel": ((203, 191, 159), (63, 79, 122), (38, 48, 77))}[sorte]
+            "industriel": ((203, 191, 159), (63, 79, 122), (38, 48, 77)),
+            "moderne": ((214, 222, 228), (150, 162, 174), (79, 96, 117)), "futur": ((237, 241, 246), (112, 120, 140), (89, 96, 110))}[sorte]
     rebord = r > .84
     px = np.empty(r.shape + (3,))
     px[:] = np.array(tons[1], float) * .74
@@ -814,6 +977,12 @@ def ecuelle(sorte, n):
     elif sorte == "industriel":                                         # fer émaillé : l'émail a sauté au bord
         px[(r > .84) & (np.sin(an * 3 + n) > .93)] = (58, 56, 60)
         px[(r > .8) & (r < .84)] = (38, 48, 77)
+    elif sorte == "moderne":                                            # aluminium repoussé : cercles du tour
+        px[r < .84] *= (1 + .07 * np.sin(r[r < .84] * n * 1.1))[..., None]
+        px[(r > .8) & (r < .84)] = (52, 65, 82)
+    elif sorte == "futur":                                              # céramique, un trait de lumière au ras du creux
+        px[(r > .76) & (r < .85)] = (125, 134, 224)
+        px[(r > .73) & (r < .76)] = (42, 37, 96)
     else:
         px[(r > .8) & (r < .84)] = (70, 66, 68)
     px[r > .95] = tons[2]
@@ -825,11 +994,14 @@ def ecuelle(sorte, n):
 # ------------------------------------------------------------------
 EPOQUES = {"bronze": (sol_bronze, toile, cadre_bronze), "fer": (sol_fer, plateau, cadre_fer),
            "classique": (sol_classique, marbre, cadre_classique), "medieval": (sol_medieval, velin, cadre_medieval),
-           "industriel": (sol_industriel, tablier, cadre_industriel)}
+           "industriel": (sol_industriel, tablier, cadre_industriel),
+           "moderne": (sol_moderne, contreplaque, cadre_moderne), "futur": (sol_futur, nacre, cadre_futur)}
 
 
 def faire(tache):
+    global epoque_en_cours
     epoque, quoi = tache
+    epoque_en_cours = epoque
     sol, table, cadre = EPOQUES[epoque]
     im = {"sol": sol, "table": table, "cadre": cadre, "ecuelle": lambda: ecuelle(epoque, 40),
           "ecuelle_choix": lambda: ecuelle(epoque, 60)}[quoi]()
@@ -842,12 +1014,13 @@ def main():
     taches = [(e, q) for q in ("sol", "table", "cadre", "ecuelle", "ecuelle_choix") for e in (sys.argv[1:] or EPOQUES)]
     with Pool(4) as p:
         ecrits = p.map(faire, taches, chunksize=1)
-    for nom in PALETTES:                                                # ces images peuvent employer ces familles
+    for nom in PALETTES + tuple(sorted({n for e in sys.argv[1:] or EPOQUES for n in EN_PLUS.get(e, ())})):      # ces images peuvent employer ces familles
         f = os.path.join(ap.RACINE, "data/palettes/%s.json" % nom)
         brut = open(f).read()
         d = json.loads(brut)
         if not set(ecrits) <= set(d["assets"]):
-            for c in ecrits:                                            # à leur rang, sans remanier le reste de la liste
+            siens = [c for c in ecrits if nom in PALETTES or any(c.startswith("ui/%s/" % DOSSIERS[e]) and nom in EN_PLUS[e] for e in EN_PLUS)]
+            for c in siens:                                             # à leur rang, sans remanier le reste de la liste
                 if c not in d["assets"]:
                     bisect.insort(d["assets"], c)
             retrait = 2 if brut.startswith('{\n  "') else 1

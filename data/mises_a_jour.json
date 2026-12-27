@@ -2,6 +2,32 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27g",
+      "date": "27 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/ressources/cable.png",
+          "texte": "L'électricité éclaire ta ville la nuit."
+        },
+        {
+          "icone": "ui/ressources/costume.png",
+          "texte": "Ère moderne : immeubles, tracteurs, radio et avions, avec les habits du temps."
+        },
+        {
+          "icone": "ui/ressources/module.png",
+          "texte": "Lance des fusées vers la Lune et Mars depuis le centre spatial."
+        },
+        {
+          "icone": "ui/ressources/roche_lunaire.png",
+          "texte": "Rapporte des roches de la Lune pour la science."
+        },
+        {
+          "icone": "ui/ressources/combinaison.png",
+          "texte": "Gagne en fondant une colonie sur Mars, puis une autre près d'une autre étoile."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27f",
       "date": "27 décembre, nuit",
       "notes": [

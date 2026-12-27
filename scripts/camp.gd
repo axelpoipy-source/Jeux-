@@ -56,7 +56,12 @@ func _maj_rayon_cite() -> void:
 
 ## Où l'on boit au camp : trou d'eau, puits, fontaine (bloc « camp.eau_potable »).
 func points_d_eau() -> Array:
-	return batiments().filter(func(o): return o.def["camp"].get("eau_potable", false) and o.est_interactif() and not partie.monde.canaux.assoiffe(o))
+	return batiments().filter(func(o): return o.def["camp"].get("eau_potable", false) and o.est_interactif() and not arrete(o))
+
+
+## Un bâtiment à l'arrêt : il lui manque l'eau (scripts/canaux.gd) ou le courant (scripts/courant.gd).
+func arrete(o: Node) -> bool:
+	return partie.monde.canaux.assoiffe(o) or partie.monde.cite.courant.coupe(o)
 
 
 func chantiers() -> Array:
@@ -98,7 +103,7 @@ func _maj_effets() -> void:
 	var fierte := {}      # deux menhirs ne valent pas mieux qu'un : chaque sorte compte une fois
 	for o in batiments():
 		var c: Dictionary = o.def["camp"]
-		if partie.monde.canaux.assoiffe(o):      # pas d'eau, pas de bain ni de fontaine (scripts/canaux.gd)
+		if arrete(o):      # pas d'eau, pas de bain ni de fontaine ; pas de courant, pas de radio
 			continue
 		e["places"] += int(c.get("places", 0))
 		var prot: Dictionary = c.get("protection", {})
@@ -545,7 +550,9 @@ func _retrait(r: Rect2) -> Rect2:
 
 ## Ce qu'un bâtiment occupe vraiment au sol : le bas de son dessin, sans le toit.
 func _assise(rect: Rect2) -> Rect2:
-	var h := rect.size.y * float(conf().get("placement", {}).get("assise", 0.6))
+	# une tour ne prend pas plus de terrain parce qu'elle est haute : pas plus profonde que sa largeur vue de biais
+	var part := float(conf().get("placement", {}).get("assise", 0.6))
+	var h := minf(rect.size.y * part, maxf(rect.size.x * part, 40.0))
 	return Rect2(rect.position.x, rect.end.y - h, rect.size.x, h)
 
 

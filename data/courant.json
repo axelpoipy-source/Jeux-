@@ -1,0 +1,27 @@
+{
+  "note": "L'électricité de la cité (docs/moderne.md), jouée par scripts/courant.gd. Un bâtiment du camp déclare « courant » : « produit » (foyers alimentés), « brule » (ce qu'il consomme par journée, une façon de faire par entrée, la première possible sert), ou « demande » (il ne marche que branché) ; « fumees » : ses cheminées. Les bâtiments branchés sont servis d'abord, les logements ensuite : « par_habitant » foyers chacun. « effets » : ce que gagne la cité quand tous ses habitants ont le courant (mêmes mots que data/regne.json), en proportion sinon.",
+  "savoir": "electricite",
+  "par_habitant": 1.0,
+  "effets": {"chantier": 1.15, "matieres": 1.2, "arrivees": 1.15},
+  "icone": "ui/courant/ampoule.png",
+  "signe": "ui/courant/coupe.png",
+  "nuit": {
+    "note": "Fenêtres et réverbères s'allument à la tombée du jour. seuil : clarté du ciel (0 noir, 1 plein jour) entre laquelle la lumière monte. Le halo est posé au sol, sous le réverbère.",
+    "seuil": [0.55, 0.85]
+  },
+  "reverberes": {
+    "note": "Le long des rues de la cité, d'un côté puis de l'autre. pas_u : écart le long de la rue ; bord_u : du milieu de la rue au pied ; max : pour toute la cité ; halo_u : rayon de la lumière au sol.",
+    "dessin": "sprites/moderne/reverbere.png",
+    "pas_u": 84, "bord_u": 11, "max": 120, "halo_u": 46, "halo_force": 0.34, "halo_couleur": "lampe_1"
+  },
+  "fumee": {
+    "note": "Ce qui sort des cheminées d'un bâtiment qui tourne (« courant.fumees » : bouts des cheminées, en unités, depuis le pied). bouffees et vie_s : par cheminée ; vers : où le vent les porte ; dessin : des bouffées carrées, de la plus petite à la plus large.",
+    "bouffees": 15, "vie_s": 8.0, "vers": [44, -62], "dessin": "sprites/moderne/fumee.png", "force": 0.95
+  },
+  "textes": {
+    "aide": "Habitants qui ont l'électricité",
+    "coupe": "Pas de courant : il manque une centrale, ou de quoi la chauffer.",
+    "panne": "La centrale n'a plus rien à brûler : la ville s'éteint.",
+    "retour": "Le courant revient : la ville se rallume."
+  }
+}

@@ -514,6 +514,75 @@ PLANS["haut_fourneau"] = {
               et("bois", "auge", 2, rangs=1), et("bois", "roue", 2, rangs=1), et("bois", ["souf", "souf_h"])]}
 
 
+# L'ère moderne (outils/assets_moderne.py) : les murs montent par assises, le métal et les câbles viennent ensuite.
+PLANS["centrale_electrique"] = {
+    "zones": [("murs", TOUT), ("chem1", R(78, 0, 112, 120)), ("chem2", R(120, 34, 154, 160)), ("toit", P(0, 170, 84, 122, 228, 194, 140, 240)),
+              ("cables", P(168, 260, 200, 172, 232, 172, 232, 312, 168, 312))],
+    "ordre": [et("brique", "murs", 14, rangs=7), et("acier", "toit", 6, rangs=3), et("brique", "chem1", 5, rangs=5), et("brique", "chem2", 5, rangs=5), et("cable", "cables", 6, rangs=3)]}
+
+PLANS["fonderie_aluminium"] = {
+    "zones": [("murs", TOUT), ("chem", R(74, 0, 104, 74)), ("toit", P(0, 124, 92, 58, 224, 108, 224, 150, 140, 172)), ("bas", R(70, 188, 224, 224))],
+    "ordre": [et("brique", "murs", 13, rangs=5), et("cable", "bas", 4, rangs=1), et("acier", "toit", 6, rangs=2), et("brique", "chem", 5, rangs=5)]}
+
+PLANS["hangar_tracteurs"] = {
+    "zones": [("murs", TOUT), ("toit", P(56, 28, 104, 0, 156, 60, 98, 88)), ("tracteur", P(0, 84, 30, 70, 62, 78, 66, 128, 0, 128))],
+    "ordre": [et("bois", "murs", 16, rangs=6), et("acier", "toit", 3, rangs=2), et("moteur", "tracteur", 2, rangs=1)]}
+
+PLANS["immeuble"] = {
+    "zones": [("tour", TOUT), ("socle", R(0, 196, 200, 284)), ("haut", R(0, 0, 200, 72))],
+    "ordre": [et("pierre", "socle", 6, rangs=3), et("beton_arme", "tour", 12, rangs=6), et("brique", "haut", 6, rangs=3)]}
+
+PLANS["antenne_radio"] = {
+    "zones": [("murs", TOUT), ("pylone", R(20, 0, 108, 212)), ("bas", R(0, 264, 128, 300))],
+    "ordre": [et("cable", "bas", 4, rangs=1), et("brique", "murs", 10, rangs=4), et("acier", "pylone", 10, rangs=10)]}
+
+PLANS["aerodrome"] = {
+    "zones": [("murs", TOUT), ("toit", P(16, 40, 80, 0, 176, 30, 176, 96, 110, 100, 90, 40)), ("avion", P(0, 70, 40, 60, 104, 60, 104, 108, 72, 136, 0, 136)), ("nez", R(0, 104, 44, 136))],
+    "ordre": [et("bois", "murs", 16, rangs=6), et("acier", "toit", 4, rangs=2), et("aluminium", "avion", 3, rangs=1), et("moteur", ["nez"])]}
+
+PLANS["usine_engrais"] = {
+    "zones": [("murs", TOUT), ("colonnes", R(64, 0, 150, 150)), ("sphere", E(140, 188, 28, 30)), ("bas", R(60, 216, 216, 244))],
+    "ordre": [et("cable", "bas", 2, rangs=1), et("brique", "murs", 14, rangs=5), et("acier", "colonnes", 9, rangs=5), et("acier", "sphere", 3, rangs=2)]}
+
+PLANS["laboratoire"] = {
+    "zones": [("murs", TOUT), ("bas", R(0, 128, 184, 184)), ("serre", P(40, 24, 90, 0, 140, 30, 140, 62, 90, 60, 40, 48)), ("entree", R(26, 96, 76, 160))],
+    "ordre": [et("pierre", "bas", 10, rangs=4), et("brique", "murs", 10, rangs=4), et("cable", "entree", 2, rangs=1), et("acier", "serre", 2, rangs=1)]}
+
+# L'atome, l'ordinateur, l'espace et le futur (outils/assets_futur.py)
+PLANS["centrale_nucleaire"] = {
+    "zones": [("dalle", TOUT), ("tour_a", P(80, 0, 168, 0, 168, 210, 76, 210)), ("tour_b", P(160, 36, 246, 36, 270, 262, 150, 262)), ("dome", R(38, 138, 112, 246)), ("salle", P(78, 210, 120, 188, 214, 236, 214, 290, 174, 308, 78, 262)), ("vitres", P(82, 224, 172, 268, 172, 300, 82, 252))],
+    "ordre": [et("beton_arme", "dalle", 4, rangs=2), et("beton_arme", "tour_a", 7, rangs=7), et("beton_arme", "tour_b", 7, rangs=7), et("beton_arme", "dome", 6, rangs=4), et("acier", "salle", 10, rangs=4), et("cable", "vitres", 8, rangs=1)]}
+
+PLANS["usine_puces"] = {
+    "zones": [("murs", TOUT), ("toit", P(0, 40, 96, 0, 222, 60, 134, 108)), ("cuves", R(176, 78, 228, 164)), ("vitres", P(4, 58, 76, 96, 76, 122, 4, 86))],
+    "ordre": [et("beton_arme", "murs", 10, rangs=4), et("cable", "vitres", 6, rangs=1), et("aluminium", "toit", 2, rangs=1), et("aluminium", "cuves", 2, rangs=1)]}
+
+PLANS["champ_solaire"] = {
+    "zones": [("rang_1", TOUT), ("rang_4", P(76, 28, 108, 0, 232, 56, 196, 92)), ("rang_3", P(46, 46, 78, 26, 200, 80, 162, 108)), ("boite", R(134, 108, 172, 148))],
+    "ordre": [et("cable", None, 4, caches=[[perche(20 + k * 30, 74 + k * 14, 60 + k * 30, 60 + k * 14)] for k in range(4)]), et("aluminium", "rang_4", 2, rangs=1), et("aluminium", "rang_3", 2, rangs=1), et("aluminium", "rang_1", 2, rangs=1), et("puce", "boite", 4, rangs=2)]}
+
+PLANS["centre_spatial"] = {
+    "zones": [("dalle", TOUT), ("tour", R(118, 0, 182, 296)), ("salle", P(10, 288, 50, 276, 98, 306, 98, 350, 10, 322)), ("cuves", R(180, 288, 258, 364)), ("fosse", P(100, 318, 154, 290, 210, 318, 156, 352)), ("pupitre", P(14, 296, 60, 318, 60, 338, 14, 318))],
+    "ordre": [et("beton_arme", "dalle", 14, rangs=4), et("beton_arme", "salle", 6, rangs=2), et("acier", "tour", 11, rangs=11), et("acier", "cuves", 3, rangs=1),
+              et("cable", "fosse", 8, rangs=2), et("puce", "pupitre", 4, rangs=1)]}
+
+PLANS["centre_calcul"] = {
+    "zones": [("tour", TOUT), ("toit", P(0, 142, 74, 106, 188, 156, 108, 200)), ("mat", R(112, 0, 152, 170)), ("paraboles", R(46, 104, 96, 170)), ("vitres", P(4, 156, 104, 206, 104, 268, 4, 222))],
+    "ordre": [et("beton_arme", "tour", 10, rangs=5), et("puce", "vitres", 12, rangs=4),
+              et("cable", "toit", 6, rangs=3), et("acier", "mat", 3, rangs=3), et("acier", ["paraboles"])]}
+
+PLANS["centrale_fusion"] = {
+    "zones": [("dalle", TOUT), ("anneau", E(163, 86, 86, 60)), ("coupole", E(163, 34, 76, 36)), ("plasma", P(84, 72, 120, 92, 206, 92, 242, 72, 242, 90, 206, 112, 120, 112, 84, 90)), ("salle", P(0, 46, 50, 18, 100, 40, 100, 90, 50, 110, 0, 88))],
+    "ordre": [et("beton_arme", "dalle", 6, rangs=2), et("beton_arme", "anneau", 10, rangs=4), et("cable", "plasma", 12, rangs=1),
+              et("puce", "salle", 8, rangs=3), et("acier", "coupole", 12, rangs=5)]}
+
+PLANS["ferme_verticale"] = {
+    "zones": [("murs", TOUT), ("serre", P(0, 30, 74, 0, 166, 44, 92, 84)), ("verre", P(0, 40, 92, 84, 166, 46, 166, 200, 96, 236, 0, 190))],
+    "ordre": [et("beton_arme", "murs", 10, rangs=4), et("puce", None, 2, caches=[[perche(20, 180, 60, 200)], [perche(110, 210, 150, 190)]]), et("aluminium", "verre", 6, rangs=6), et("aluminium", "serre", 2, rangs=1)]}
+
+PLANS["tour_jardin"] = {
+    "zones": [("tour", TOUT), ("verre", R(0, 60, 200, 300)), ("cime", R(0, 0, 200, 62)), ("porte", R(60, 296, 112, 384))],
+    "ordre": [et("beton_arme", "tour", 14, rangs=7), et("puce", "porte", 2, rangs=2), et("aluminium", "verre", 5, rangs=5), et("aluminium", ["cime"])]}
 # ------------------------------------------------------------------ Moyen Âge (outils/assets_moyen_age.py)
 def poutres(*lignes, w=6):
     """Une pièce de bois cachée par poutre, que les murs et le toit recouvriront."""
@@ -1109,7 +1178,7 @@ def ecrire(nom, feuille, pieces):
             if len(ys):
                 x, y = int(xs.min()), int(ys.min())
                 morceaux.append([i, couche, x, y, im[y:ys.max() + 1, x:xs.max() + 1]])
-    larg = 256
+    larg = max([256] + [-(-q[4].shape[1] // 4) * 4 for q in morceaux])
     x = y = haut = 0
     decl = [{"ressource": res} for res, _, _ in pieces]
     poses = []

@@ -52,6 +52,13 @@
     {"id": "commerce", "nom": "Caravane de marchands", "icone": "ui/mises_a_jour/route.png", "aide": "Briques contre métal, cuir", "gens": 10, "jours": 1.2, "technologie": "commerce_etain",
       "emporte": {"brique": 20},
       "butin": [{"id": "cuivre", "n": 5}, {"id": "cassiterite", "n": 3}, {"id": "cuir", "n": 4}, {"id": "argent", "n": 1, "chance": 0.2}, {"id": "pepite_or", "n": 1, "chance": 0.12}]},
+    {"id": "mine_cuivre", "nom": "Grande mine de cuivre", "icone": "ui/ressources/chalcopyrite.png", "aide": "Chalcopyrite, pour les câbles", "gens": 24, "jours": 1.2, "technologie": "dynamo",
+      "butin": [{"id": "chalcopyrite", "n": 14, "evenement": "extrait_chalcopyrite"}]},
+    {"id": "terres_rouges", "nom": "Terres rouges du sud", "icone": "ui/ressources/bauxite.png", "aide": "Bauxite, pour l'aluminium", "gens": 24, "jours": 1.4, "technologie": "electricite",
+      "butin": [{"id": "bauxite", "n": 16, "evenement": "extrait_bauxite"}]},
+    {"id": "roches_jaunes", "nom": "Roches jaunes du nord", "icone": "ui/ressources/uranium.png", "aide": "Uranium, pour les centrales", "gens": 24, "jours": 1.4, "technologie": "radio", "butin": [
+      {"id": "uranium", "n": 8, "evenement": "extrait_uranium"}
+    ]},
     {"id": "soufrieres", "nom": "Soufrières du volcan", "icone": "ui/ressources/soufre.png", "aide": "Du soufre pour la poudre", "gens": 12, "jours": 1.3, "technologie": "poudre_noire",
       "butin": [{"id": "soufre", "n": 10}]},
     {"id": "pelerinage", "nom": "Pèlerinage", "icone": "ui/ressources/vitrail.png", "aide": "Du savoir, parfois un livre", "gens": 14, "jours": 1.4, "technologie": "cathedrale",
