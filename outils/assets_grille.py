@@ -25,7 +25,9 @@ BAS = A.HAUT - 2                        # où tombe le milieu de la case
 EAU = 9                                 # ce qui trempe, au-dessus du pied
 TRAVERSES = (24, 46, 66)                # leur hauteur au-dessus du pied : la même partout, elles se prolongent
 HAUTS = [84, 78, 80, 76, 82, 77, 79, 75]
-ECUME = ["ciel_4", "ciel_3"]
+ECUME = ["neige_2", "eau_2"]
+SOUS_L_EAU = ("eau_4", "eau_3", "eau_1", "lointain_3", "roche_ombre", "gris_3")  # ce que devient le bois mouillé
+TRAME = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))  # un pixel est plein ou vide, jamais à demi
 
 
 def traverse(im, y, rng):
@@ -35,18 +37,24 @@ def traverse(im, y, rng):
             im.putpixel((x, y + j), c(t if rng.random() > 0.12 or j in (0, 5) else "terre_2"))
 
 
+def de_la_palette(rvb):
+    """La teinte de bois mouillé la plus proche d'un mélange."""
+    return min((c(n) for n in SOUS_L_EAU), key=lambda t: sum((t[i] - rvb[i]) ** 2 for i in range(3)))
+
+
 def tremper(im, rng):
-    """Le pied se devine sous l'eau, une ride claire autour."""
+    """Le pied se perd dans l'eau, pixel après pixel, une ride claire autour."""
     ligne = BAS - EAU
     for y in range(ligne, im.height):
         for x in range(im.width):
             p = im.getpixel((x, y))
             if p[3]:
                 e = c("eau_1")
-                im.putpixel((x, y), tuple((p[i] + 2 * e[i]) // 3 for i in range(3)) + (max(0, 165 - 14 * (y - ligne)),))
+                plein = 14 - 1.4 * (y - ligne) > TRAME[y % 4][x % 4]
+                im.putpixel((x, y), de_la_palette([(p[i] + 2 * e[i]) // 3 for i in range(3)]) if plein else (0, 0, 0, 0))
     for x in range(1, im.width - 1):
         if rng.random() < 0.8:
-            im.putpixel((x, ligne + (1 if 3 < x < 10 else 0)), c(ECUME[rng.random() < 0.4])[:3] + (210,))
+            im.putpixel((x, ligne + (1 if 3 < x < 10 else 0)), c(ECUME[rng.random() < 0.4]))
     return im
 
 
