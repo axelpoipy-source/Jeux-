@@ -302,6 +302,11 @@
   "ui/fer/atelier_ecuelle_choix.png",
   "ui/fer/atelier_sol.png",
   "ui/fer/atelier_table.png",
+  "ui/futur/atelier_cadre.png",
+  "ui/futur/atelier_ecuelle.png",
+  "ui/futur/atelier_ecuelle_choix.png",
+  "ui/futur/atelier_sol.png",
+  "ui/futur/atelier_table.png",
   "ui/industriel/atelier_cadre.png",
   "ui/industriel/atelier_ecuelle.png",
   "ui/industriel/atelier_ecuelle_choix.png",
@@ -311,6 +316,11 @@
   "ui/medieval/atelier_ecuelle.png",
   "ui/medieval/atelier_ecuelle_choix.png",
   "ui/medieval/atelier_sol.png",
-  "ui/medieval/atelier_table.png"
+  "ui/medieval/atelier_table.png",
+  "ui/moderne/atelier_cadre.png",
+  "ui/moderne/atelier_ecuelle.png",
+  "ui/moderne/atelier_ecuelle_choix.png",
+  "ui/moderne/atelier_sol.png",
+  "ui/moderne/atelier_table.png"
  ]
 }
