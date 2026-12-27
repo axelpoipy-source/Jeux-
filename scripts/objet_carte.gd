@@ -43,6 +43,7 @@ var _largeur := 16.0
 var index := 0                # pour la géologie (scripts/minage.gd)
 var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
+var suivi: Dictionary = {}      # ses bêtes : poulains de l'écurie, attelage de la charrette (scripts/ecuries.gd)
 var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
 var pont: Array = []            # pont fini : ses deux bouts [ax, ay, bx, by] (scripts/pont.gd)
 var _tablier: Pont = null
@@ -828,6 +829,9 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 	if def.get("action", "") == "examiner":
 		if def.has("fenetre") and carte.cite != null and carte.cite.existe() and carte.heros != null and acteur_id == carte.heros.membre_id:
 			carte.heros.partie.hud._ouvrir(str(def["fenetre"]))      # le port : ses navires
+			return
+		if meneur and Ecuries.s_attelle(self):
+			Ecuries.atteler_ou_deteler(self, acteur_id)
 			return
 		Etat.dire(str(def.get("description", "")))
 		Etat.essayer("fait:examiner")
@@ -2899,6 +2903,8 @@ func vers_dict() -> Dictionary:
 			d["garde"] = garde.duplicate(true)
 	if not minage_reste.is_empty():
 		d["minage_reste"] = minage_reste.duplicate()
+	if not suivi.is_empty():
+		d["suivi"] = suivi.duplicate(true)
 	if piece >= 0:
 		d["piece"] = piece
 	if not pont.is_empty():
@@ -2920,6 +2926,9 @@ func depuis_dict(d: Dictionary) -> void:
 		_maj_eteint()
 	chantier = d.get("chantier", {}).duplicate(true)
 	minage_reste = d.get("minage_reste", {}).duplicate()
+	if d.get("suivi", {}) != suivi:
+		suivi = d.get("suivi", {}).duplicate(true)
+		Ecuries.montrer(self)
 	piece = int(d.get("piece", -1))
 	pont = d.get("pont", []).duplicate()
 	if not pont.is_empty():

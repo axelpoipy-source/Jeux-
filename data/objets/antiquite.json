@@ -534,7 +534,7 @@
     {
       "id": "charrette",
       "nom": "charrette",
-      "role": "Elle ramène du bois, bien plus tirée par une bête ; elle aide bûcherons et caravanes.",
+      "role": "Touche-la pour y atteler une bête : trois fois plus de bois. Aide bûcherons et caravanes.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -566,12 +566,12 @@
             "bois": 2
           }
         },
-        "note": "Chaque jour, poussée à bras, la charrette ramène une charge de bois ; une vache ou un cheval adulte à nous en tire deux de plus (« attelage » : une bête « trait » par charrette)."
+        "note": "Chaque jour, poussée à bras, la charrette ramène une charge de bois ; la bête qu'on y attelle d'un toucher en tire deux de plus (« attelage », scripts/ecuries.gd)."
       },
       "action": "examiner",
-      "libelle_action": "Regarder la charrette",
+      "libelle_action": "Atteler ou dételer une bête",
       "duree_usage": 1.0,
-      "description": "Deux roues pleines, un essieu, une caisse : la charrette ramène chaque jour du bois de la forêt. Poussée à bras, elle ne va pas loin ; une vache ou un cheval de ton enclos la tire trois fois mieux."
+      "description": "Deux roues pleines, un essieu, une caisse : la charrette ramène chaque jour du bois de la forêt. Poussée à bras, elle ne va pas loin ; touche-la pour y atteler une vache ou un cheval, qui tire trois fois mieux."
     },
     {
       "id": "canal",
@@ -1380,7 +1380,7 @@
     {
       "id": "ecurie",
       "nom": "écurie",
-      "role": "On y dresse des chevaux de guerre et on y attelle des chars, pour les soldats de la caserne.",
+      "role": "Deux chevaux y font des poulains. On les y dresse pour la guerre et on y attelle les chars.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1400,7 +1400,8 @@
       "portee_action_px": 8,
       "camp": {
         "tache": "artisan",
-        "note": "Trois stalles, une auge, du foin sec : nourris de grain, les chevaux y apprennent à ne plus craindre le bruit des armes."
+        "haras": {"bete": "cheval", "places": 8, "mange": {"herbes": 2}},
+        "note": "Trois stalles, une auge, du foin sec : mène-lui les chevaux apprivoisés, deux suffisent pour qu'ils se reproduisent (« haras », scripts/ecuries.gd). Nourris, les chevaux y apprennent à ne plus craindre le bruit des armes."
       },
       "action": "travailler",
       "libelle_action": "Soigner les chevaux",

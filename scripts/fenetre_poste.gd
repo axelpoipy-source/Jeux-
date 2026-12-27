@@ -39,6 +39,8 @@ func construire(h: Node, p: Node) -> void:
 	add_theme_constant_override("separation", 2 if serre else 4)
 	var nom := str(p.def.get("nom", "Atelier"))
 	hud._titre(self, nom.left(1).to_upper() + nom.substr(1))
+	if Ecuries.a_un_haras(p):
+		_haras(p)
 	if not p.has_meta("choix_fenetre"):
 		# à la première ouverture, ce qu'on a déjà de quoi faire
 		var o := _options()
@@ -48,7 +50,8 @@ func construire(h: Node, p: Node) -> void:
 				break
 	var t := _transformation()
 	if t.is_empty():
-		hud._ligne(self, "…", "ciel_3", 200)
+		if not Ecuries.a_un_haras(p):
+			hud._ligne(self, "…", "ciel_3", 200)
 		return
 
 	# la machine : entrées | bâtiment + flèche | sorties
@@ -128,6 +131,28 @@ func construire(h: Node, p: Node) -> void:
 	hud.expliquer(_b_un, _pourquoi)
 	hud.expliquer(_b_tout, _pourquoi)
 	_maj()
+
+
+## Les chevaux de l'écurie et leurs poulains, et ce qui manque pour qu'il en vienne d'autres.
+func _haras(p: Node) -> void:
+	var r := HBoxContainer.new()
+	r.name = "Haras"
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	r.add_theme_constant_override("separation", 5)
+	add_child(r)
+	var h: Dictionary = p.def["camp"]["haras"]
+	for x in [[str(h["bete"]), "%d / %d" % [Ecuries.chevaux(p), int(h["places"])], 24.0], [str(h["bete"]), str(Ecuries.poulains(p)), 15.0]]:
+		var t := TextureRect.new()
+		t.texture = Donnees.texture(Donnees.icone_ressource(x[0]))
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.custom_minimum_size = Vector2(x[2], x[2])
+		r.add_child(t)
+		hud._ligne(r, x[1], "ciel_4", 0).autowrap_mode = TextServer.AUTOWRAP_OFF
+	var non := Ecuries.empeche(p)
+	var mot: Label = hud._ligne(self, Elevage.texte(non if non != "" else "haras_va"), "fruit_2" if non != "" else "ciel_4", 220)
+	mot.name = "EtatHaras"
+	mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 ## La transformation choisie (parmi celles que la tribu sait faire à ce poste).
