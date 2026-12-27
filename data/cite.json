@@ -30,7 +30,9 @@
   },
   "tribu": {
     "note": "La tribu (les membres nommés) à côté de la cité : ceux qui n'ont pas de place au camp dorment dans ses maisons (toits_part : part des places de la cité), et au-delà de membres_max un nouveau-né grandit parmi les habitants. Sans cela, une partie de 2 h 30 finissait à 25 membres, 17 sans toit et une tribu mourante au milieu de 800 habitants (joueur automatique, 23/12).",
-    "toits_part": 0.2, "membres_max": 10
+    "toits_part": 0.2,
+    "secours_note": "Quand la cité a des lits pour toute la tribu, elle lui prête aussi les murs de ses meilleures maisons (« protection » du bâtiment), et ces niveaux en plus contre la chaleur tant qu'il y a de l'eau, contre le froid tant qu'il reste du bois. Sans maisons, sans eau ou sans bois, le danger reste entier. (27/12 : la famille du souverain mourait de chaleur dans une ville riche.)",
+    "secours": {"chaleur": {"faut": "eau", "niveaux": 2}, "froid": {"faut": "bois", "niveaux": 2}}, "membres_max": 10
   },
   "rations": {
     "note": "Une ration nourrit un habitant pendant une journée. valeur : ce qu'elle vaut en points de nourriture (celle d'un adulte de la tribu, data/population.json).",

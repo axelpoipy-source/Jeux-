@@ -461,6 +461,29 @@ func toits_de_la_tribu() -> int:
 	return int(places() * float(conf()["tribu"]["toits_part"]))
 
 
+## Ce que la cité prête à la tribu contre le froid et la chaleur ({type: niveaux}) quand elle a des lits
+## pour tous : les murs de ses meilleures maisons, et ce qu'apportent l'eau et le bois s'il y en a.
+func abri_de_la_tribu(eau: bool) -> Dictionary:
+	var r := {}
+	if toits_de_la_tribu() < Etat.membres.size():
+		return r
+	if not _memo.has("murs"):
+		var murs := {}
+		for l in lots():
+			if bati(l) and l["t"] == "maisons":
+				var prot: Dictionary = Donnees.objets[_recettes[_batiment("maisons", l["r"])["recette"]]["place_objet"]].get("camp", {}).get("protection", {})
+				for t in prot:
+					murs[t] = maxi(int(murs.get(t, 0)), int(prot[t]))
+		_memo["murs"] = murs
+	r = _memo["murs"].duplicate()
+	var secours: Dictionary = conf()["tribu"]["secours"]
+	for t in secours:
+		var id := str(secours[t]["faut"])
+		if eau if id == "eau" else float(Etat.cite["stock"].get(id, 0.0)) >= 1.0:
+			r[t] = int(r.get(t, 0)) + int(secours[t]["niveaux"])
+	return r
+
+
 func places_de(b: Dictionary) -> int:
 	var n := int(b.get("places", Donnees.objets[_recettes[b["recette"]]["place_objet"]].get("camp", {}).get("places", 0)))
 	var selon: Dictionary = b.get("places_selon_savoirs", {})

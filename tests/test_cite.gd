@@ -206,6 +206,8 @@ func _jouer() -> void:
 	_etat._naissances(0.1)
 	verifier(_etat.membres.size() == tribu and _etat.cite["population"] == habitants + 1.0, "une grande tribu donne ses enfants à la cité")
 
+	_abri_de_la_tribu(cite)
+
 	# un mois : la cité tient, sans jamais dépasser ses savoirs
 	avancer(cite, 12.0)
 	var c12: int = cite.population()
@@ -605,3 +607,30 @@ func _verifier_reserve(cite: Node) -> void:
 	verifier(cite._poser_sur_un_lot() and int(etat.reserve.get(id, 0)) == 2, "%s déposé au camp : la maison avance" % id)
 	etat.cite["stock"] = stock
 	etat.reserve = reserve
+
+
+## La famille du souverain ne meurt plus de chaleur ni de froid dans une cité qui a des lits, de l'eau et du
+## bois (27/12) ; dans une cité qui en manque, le danger reste entier.
+func _abri_de_la_tribu(cite: Node) -> void:
+	var camp: Node = _partie.camp
+	var gens: Array = _etat.membres.duplicate()
+	var bois: float = _etat.cite["stock"].get("bois", 0.0)
+	var climat: Dictionary = _etat.climat_camp
+	_etat.membres = _etat.membres.slice(0, maxi(1, mini(3, cite.toits_de_la_tribu())))
+	verifier(cite.toits_de_la_tribu() >= _etat.membres.size(), "la cité a des lits pour la famille")
+	_etat.climat_camp = {"chaleur": 3, "froid": 3}
+	_etat.cite["stock"]["bois"] = 50.0
+	verifier(int(cite.abri_de_la_tribu(true).get("chaleur", 0)) >= 3, "de l'eau et des murs : la chaleur ne tue pas (%s)" % cite.abri_de_la_tribu(true))
+	verifier(int(cite.abri_de_la_tribu(false).get("chaleur", 0)) < 3, "sans eau, la chaleur reste un danger")
+	camp._maj_effets()
+	verifier(_etat.exposition_camp("froid") == 0, "du bois et des murs : la famille passe l'hiver")
+	_etat.cite["stock"]["bois"] = 0.0
+	camp._maj_effets()
+	verifier(_etat.exposition_camp("froid") > 0, "sans bois, le froid mord encore")
+	while _etat.membres.size() <= cite.toits_de_la_tribu():
+		_etat.membres.append(gens[0].duplicate(true))
+	verifier(cite.abri_de_la_tribu(true).is_empty(), "trop peu de lits : la cité n'abrite personne")
+	_etat.membres = gens
+	_etat.cite["stock"]["bois"] = bois
+	_etat.climat_camp = climat
+	camp._maj_effets()
