@@ -16,7 +16,7 @@ signal charge(qui: int, brisee: bool)              # un cheval ou un char enfonc
 signal tombe(h: Dictionary)
 signal ouvrage_touche(cle: String, p: Vector2, reste: float, lourd: bool)   # un mur, une porte, un toit prend un coup
 signal ouvrage_tombe(cle: String, p: Vector2)
-signal pierre(qui: int, vers: Vector2, vol_s: float)   # une catapulte tire
+signal pierre(qui: int, vers: Vector2, vol_s: float)   # une catapulte ou une bombarde tire
 signal pouvoir(qui: int, quoi: String)           # un chef pousse son cri, ou lève l'étendard
 signal dit(quoi: String, p: Vector2)             # "raid", "feu", "mur", "choc", "camp", "camp_brule", "patrouille"
 
@@ -787,7 +787,7 @@ func _abattre(h: Dictionary, w: Dictionary, ici: Vector2, t: float) -> bool:
 	if q.is_empty():
 		return false
 	var c := type(h["ty"])
-	if h["ty"] == "catapulte":                    # elle s'arrête dès qu'elle peut l'atteindre
+	if lance_pierre(h):                           # elle s'arrête dès qu'elle peut l'atteindre
 		if ici.distance_to(q["p"]) > float(c["allonge"]):
 			_marcher(h, w, ici, sol.pres(q["p"], voie(h)), float(c["vite"]))
 			return true
@@ -867,7 +867,12 @@ static func engin(h: Dictionary) -> bool:
 	return type(h["ty"]).get("engin", false)
 
 
-## Peut-on encore en construire un au campement ? quoi : « belier », « catapulte » ou « echelles ».
+## La catapulte et la bombarde : elles restent loin et envoient leur pierre.
+static func lance_pierre(h: Dictionary) -> bool:
+	return type(h["ty"]).get("tire", false)
+
+
+## Peut-on encore en construire un au campement ? quoi : « belier », « catapulte », « bombarde » ou « echelles ».
 func constructible(quoi: String) -> bool:
 	var c: Dictionary = conf()[quoi]
 	var n: int = int(b["stock"]) + b["echelles"].size() + int(c["lot"]) - 1 if quoi == "echelles" else engins(quoi)
@@ -1106,13 +1111,13 @@ func _tenir_les_echelles() -> void:
 			_blesser(h, {}, float(c["chute"]), false, false)
 
 
-# ------------------------------------------------------------------ la catapulte
+# ------------------------------------------------------------------ la catapulte et la bombarde
 ## La pierre part ; elle frappera au bout de son vol.
 func _lancer(h: Dictionary, cle: String, ici: Vector2, t: float) -> void:
 	var q := ouvrage(cle)
 	if q.is_empty():
 		return
-	var vol: float = ici.distance_to(q["p"]) / float(conf()["catapulte"]["vol_u_s"])
+	var vol: float = ici.distance_to(q["p"]) / float(conf()[h["ty"]]["vol_u_s"])
 	_pierres.append([t + vol, cle, int(h["i"]), q["p"]])
 	pierre.emit(int(h["i"]), q["p"], vol)
 
@@ -1126,10 +1131,11 @@ func _suivre_les_pierres(t: float) -> void:
 		if h.is_empty():
 			continue
 		_cogner(h, str(x[1]), x[3])
-		for e in _autour(x[3], float(conf()["catapulte"]["eclat_u"])):      # amis ou ennemis, elle ne choisit pas
-			if _par_id.has(int(e["i"])) and lieu(e).distance_to(x[3]) < float(conf()["catapulte"]["eclat_u"]):
+		var c: Dictionary = conf()[h["ty"]]
+		for e in _autour(x[3], float(c["eclat_u"])):      # amis ou ennemis, elle ne choisit pas
+			if _par_id.has(int(e["i"])) and lieu(e).distance_to(x[3]) < float(c["eclat_u"]):
 				coup.emit(int(h["i"]), int(e["i"]), "touche")
-				_blesser(e, {}, float(conf()["catapulte"]["eclat"]), false, false)
+				_blesser(e, {}, float(c["eclat"]), false, false)
 
 
 # ------------------------------------------------------------------ une escarmouche : voir sans être vu
@@ -1233,7 +1239,7 @@ func _finir_le_coup(h: Dictionary, w: Dictionary, ici: Vector2, t: float) -> voi
 	if u >= float(c["impact"]) and not w["porte"]:
 		w["porte"] = true
 		if w["cogne"] != "" and int(w["sur"]) == 0:
-			if h["ty"] == "catapulte":
+			if lance_pierre(h):
 				_lancer(h, str(w["cogne"]), ici, t)
 			else:
 				_cogner(h, str(w["cogne"]), ici)
@@ -1251,7 +1257,7 @@ func _force(h: Dictionary, e: Dictionary) -> float:
 	var fo := Bataille.formation(str(h["fo"]))
 	var fe := Bataille.formation(str(e["fo"]))
 	var r := float(h["f"]) * maxf(1.0, float(h["p"])) / maxf(0.1, float(e["f"]) * maxf(1.0, float(e["p"])))      # chacun vaut tous ceux qu'il représente
-	if int(h["c"]) != int(e["c"]):              # château fort et bombarde soutiennent les nôtres, chez eux (cite.apport « defense »)
+	if int(h["c"]) != int(e["c"]):              # château fort et tours soutiennent les nôtres, chez eux (cite.apport « defense »)
 		r *= pow(float(b.get("rempart", 1.0)), 1.0 if int(h["c"]) == 0 else -1.0)
 	var f := pow(r, 0.6) * float(Bataille.type(h["ty"]).get("contre", {}).get(e["ty"], 1.0))
 	if int(h["c"]) == 1:                        # affamés par un siège

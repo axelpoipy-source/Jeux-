@@ -220,6 +220,7 @@
     },
     {
       "id": "forger_bombarde",
+      "hors_menu": true,
       "nom": "Forger une bombarde",
       "cout": {
         "fer": 6,

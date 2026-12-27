@@ -59,7 +59,7 @@ ce qui vient après 1492 est dans `data/technologies/temps_modernes.json`.
 | `universite` | Université | 938 | monastère | manuscrit copié | la bâtir (2 manuscrits) | scribes +30 % |
 | `cathedrale` | Art gothique | 882 | collier d'épaule | collier cousu | vitrail, cathédrale (4 vitraux) | familles +20 %, la tribu va bien mieux ; pèlerinage |
 | `foires` | Foires et lettres de change | 850 | charte communale | premier échange | halle | caravanes : prix +15 %, charge +25 % |
-| `poudre_noire` | Poudre noire | 759 | université | université bâtie | salpêtre, poudre | nitrière : herbes, argile et bois → salpêtre ; bombarde : défense +25 % ; les canons des navires la demandent |
+| `poudre_noire` | Poudre noire | 759 | université | université bâtie | salpêtre, poudre | nitrière : herbes, argile et bois → salpêtre ; bombarde : engin de siège, 3 poudres, assemblée au campement (27/12) ; les canons des navires la demandent |
 | `hotel_dieu` | Hôtel-Dieu et quarantaine | 733 | université | université bâtie, tisane | le bâtir (2 draps) | peste : moins de malades, deux fois moins de morts ; on s'y soigne |
 
 Poudre : 3 salpêtre + 1 soufre + 1 bois → 3. Le soufre s'achète aux marchands (drap ou pièces d'argent) ou se rapporte d'une expédition.

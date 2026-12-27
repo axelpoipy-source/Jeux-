@@ -256,7 +256,7 @@ func _montrer(u: float, delta: float) -> void:
 		if float(w["coup"]) >= 0.0:
 			part = clampf((_reel - float(w["coup"])) / geste_s, 0.0, 0.999)
 		s.vouloir(s._voulu.merged({"p": p, "eau": w["terrain"] == "gue", "vers": w["vers"], "allure": w["allure"], "part": part, "geste": "lancer",
-			"tendue": h["ty"] == "catapulte" and float(b["t"]) > float(w["pret"]) - 3.0, "joie": b["issue"] != "" and int(h["c"]) == (0 if b["issue"] == "gagne" else 1)}, true))
+			"tendue": Combat.lance_pierre(h) and float(b["t"]) > float(w["pret"]) - 3.0, "joie": b["issue"] != "" and int(h["c"]) == (0 if b["issue"] == "gagne" else 1)}, true))
 		s.choisi = choisis.has(i)
 		_montrer_la_torche(i, s, bool(w["torche"]))
 		var tapi: bool = int(h["c"]) == 0 and w["cache"] or combat.a_couvert() and int(h["c"]) == 0 and b["discret"] and not w["torche"]
@@ -344,16 +344,24 @@ func _sur_tir(qui: int, sur: int, porte: bool) -> void:
 	_fleche(gens[qui].position + Vector2(0, -14 if trait_ == "fleche" else -26), qui, sur, porte, trait_)
 
 
-## La pierre d'une catapulte : elle monte haut, tourne, et s'écrase où l'on a visé.
+## La pierre d'une catapulte monte haut et tourne ; celle d'une bombarde file presque droit, hors de son nuage.
 func _sur_pierre(qui: int, vers: Vector2, vol_s: float) -> void:
 	if not gens.has(qui) or not is_instance_valid(gens[qui]):
 		return
 	var n := Echelle.Pierre.new()
+	var c: Dictionary = conf()[combat.homme(qui)["ty"]]
 	n.de = gens[qui].position + Vector2(0, -24)
 	n.vers = vers + Vector2(0, -14)
 	n.vol_s = maxf(0.2, vol_s)
+	n.arc = float(c.get("arc", n.arc))
+	if c.has("fumee"):
+		var d: Vector2 = gens[qui].position.direction_to(vers)
+		n.de = gens[qui].position + d * Vector2(1, 0.8) * float(c["bouche_u"][0]) - Vector2(0, float(c["bouche_u"][1]))
+		var f := Echelle.Fumee.new()
+		f.configurer(c["fumee"], n.de + d * 10.0, d)
+		diplo.cite.carte.objets.add_child(f)
 	diplo.cite.carte.objets.add_child(n)
-	Sons.moment("tir", n.de)
+	Sons.moment(str(c.get("son", "tir")), n.de)
 
 
 ## Les échelles : portées, dressées, puis renversées.
@@ -456,9 +464,11 @@ func _sur_dit(quoi: String, p: Vector2) -> void:
 	if quoi == "choc":
 		Sons.moment("charge", p)
 		return
+	if quoi.begins_with("chantier_"):
+		diplo.guerre.theatre.fournir(quoi.trim_prefix("chantier_"), combat.b)
 	if quoi == "camp_brule":
 		diplo.guerre.theatre.perdre_le_camp()
-	if quoi in ["belier", "catapulte"] and conf()[quoi].has("evenement"):
+	if quoi in Theatre.ENGINS and conf()[quoi].has("evenement"):
 		Etat.signaler(str(conf()[quoi]["evenement"]))
 	var t: Dictionary = conf()["textes"]
 	if quoi == "mur" and combat.chez() == 1:

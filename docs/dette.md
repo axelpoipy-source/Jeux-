@@ -612,7 +612,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Bâtiments dessinés par code (`outils/assets_moyen_age.py`) : le crédit PixelLab était épuisé. À comparer avec PixelLab en janvier.
 - Les fibres tiennent lieu de lin ; le drap, lui, est de laine depuis le 27/12.
 - Le soufre n'a pas de gisement sur la carte : marchands et expédition « Soufrières du volcan » seulement.
-- La bombarde ne tire pas dans les batailles : elle compte dans la défense de la cité (`cite_effets` « defense »).
+- La bombarde est un engin de siège depuis le 27/12 (`data/combat.json` « bombarde »). Celles bâties avant restent et gardent leur défense ; la recette ne se propose plus. Personne ne la sert à l'écran, comme la catapulte.
 - L'hôtel-Dieu ne montre pas de malades alités ; son effet passe par `perils.json` « protege ».
 - Un seul monastère, château, hôtel de ville, université, cathédrale, halle et hôtel-Dieu par cité.
 

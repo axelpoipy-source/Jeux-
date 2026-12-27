@@ -1090,7 +1090,7 @@ func rapport_de_defense(a: Dictionary) -> float:
 	if palissade():
 		f *= float(conf()["armee"]["palissade"])
 	f *= 1.0 + defenses()
-	f *= cite.apport("defense")            # château fort, bombarde
+	f *= cite.apport("defense")            # château fort
 	if a.get("par", "") == "mer":           # nos navires de guerre les reçoivent devant le port
 		f += cite.marine.force_au_port()
 	return f / maxf(1.0, int(a["n"]) * float(voisin(a["v"]).get("arme", 1.0)))
@@ -1359,7 +1359,7 @@ func _commander(hommes: String, quoi: String) -> bool:
 		"discret":
 			champ.combat.b["discret"] = not champ.combat.b["discret"]
 			return true
-		"belier", "catapulte", "echelles":
+		"belier", "catapulte", "bombarde", "echelles":
 			return champ.combat.charpenter(mots[0])
 		"dresser":
 			return champ.combat.dresser(ids, quoi.substr(8))

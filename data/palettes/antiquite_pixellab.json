@@ -736,6 +736,11 @@
     "ui/objets/pyrite.png",
     "ui/objets/sac/pyrite.png",
     "ui/ressources/pyrite.png",
+    "props/atelier/lin_0.png",
+    "props/atelier/lin_1.png",
+    "ui/objets/lin.png",
+    "ui/objets/sac/lin.png",
+    "ui/ressources/lin.png",
     "sprites/chantiers/caserne.png",
     "sprites/chantiers/ecurie.png",
     "sprites/chantiers/port.png",
@@ -773,11 +778,6 @@
     "sprites/chantiers/halle.png",
     "sprites/chantiers/hotel_dieu.png",
     "sprites/chantiers/nitriere.png",
-    "sprites/chantiers/bombarde.png",
-    "props/atelier/lin_0.png",
-    "props/atelier/lin_1.png",
-    "ui/objets/lin.png",
-    "ui/objets/sac/lin.png",
-    "ui/ressources/lin.png"
+    "sprites/chantiers/bombarde.png"
   ]
 }

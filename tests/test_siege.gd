@@ -15,7 +15,8 @@ func _essais(d: Node, cle: String) -> void:
 	c.b["camp"]["u"] = 0.98
 	await vivre(d, 12.0)
 	await _echelles(d, x, champ, c)
-	await _catapulte(d, x, champ, c)
+	await _lance_pierre(d, x, champ, c, "catapulte")
+	await _bombarde(d, x, champ, c)
 
 
 ## Ceux d'en face ne bougent pas du cœur du village.
@@ -101,22 +102,36 @@ func _echelles(d: Node, x: Dictionary, champ: Node2D, c: RefCounted) -> void:
 	verifier(c.ouvrage(porte).is_empty() and c.sol.perce, "de l'intérieur, ils ôtent la barre de la porte (%d s)" % t)
 
 
-## Une catapulte demande son savoir ; elle abat un pan de mur sans s'approcher.
-func _catapulte(d: Node, x: Dictionary, champ: Node2D, c: RefCounted) -> void:
+## La bombarde part avec la poudre de la réserve, et vaut mieux que la catapulte contre un rempart.
+func _bombarde(d: Node, x: Dictionary, champ: Node2D, c: RefCounted) -> void:
+	var etat: Node = root.get_node("Etat")
+	var g: RefCounted = d.guerre
+	var avant: float = g.tient_encore()
+	root.get_node("Technologies").etats["poudre_noire"]["etat"] = "maitrisee"
+	etat.reserve.erase("poudre_noire")
+	verifier(not g.sait("bombarde") and is_equal_approx(g.tient_encore(), avant), "sans poudre, pas de bombarde")
+	etat.reserve["poudre_noire"] = 4
+	verifier(g.sait("bombarde") and g.tient_encore() < avant, "avec sa poudre, leur rempart vaut moins dans l'annonce")
+	await _lance_pierre(d, x, champ, c, "bombarde")
+	verifier(int(etat.reserve.get("poudre_noire", 0)) == 1 and not c.constructible("bombarde"), "elle prend trois poudres, et il n'en reste pas assez pour une autre")
+
+
+## Une catapulte ou une bombarde demande son savoir ; elle abat un pan de mur sans s'approcher.
+func _lance_pierre(d: Node, x: Dictionary, champ: Node2D, c: RefCounted, quoi: String) -> void:
 	c.ordonner(c.camp(0).map(func(h): return h["i"]), "repli", Vector2(c.b["camp"]["x"], c.b["camp"]["y"]))
-	verifier(not c.charpenter("catapulte"), "pas de catapulte sans son savoir")
-	c.b["engins"].append("catapulte")
-	verifier(c.charpenter("catapulte"), "avec lui, on la charpente")
+	verifier(not c.charpenter(quoi), "pas d'engin sans son savoir")
+	c.b["engins"].append(quoi)
+	verifier(c.charpenter(quoi), "avec lui, on la charpente")
 	c.b["chantier"]["u"] = 0.98
 	for i in 60:
-		if c.engins("catapulte") > 0:
+		if c.engins(quoi) > 0:
 			break
 		_au_coeur(c, x)
 		await vivre(d, 1.0)
-	verifier(c.engins("catapulte") == 1 and root.get_node("Etat").evenements_vus.has("catapulte_batie"), "elle sort du campement")
-	if c.engins("catapulte") == 0:
+	verifier(c.engins(quoi) == 1 and root.get_node("Etat").evenements_vus.has(quoi + "_batie"), "elle sort du campement")
+	if c.engins(quoi) == 0:
 		return
-	var h: Dictionary = c.b["hommes"].filter(func(y): return y["ty"] == "catapulte")[0]
+	var h: Dictionary = c.b["hommes"].filter(func(y): return y["ty"] == quoi)[0]
 	var m: Dictionary = c.sol.mur_pres_de(C.lieu(h), 900.0)
 	var pan := "m:" + str(m["k"])
 	c.ordonner([h["i"]], "abattre", Vector2.INF, 0, true, pan)
@@ -125,4 +140,4 @@ func _catapulte(d: Node, x: Dictionary, champ: Node2D, c: RefCounted) -> void:
 		_au_coeur(c, x)
 		await vivre(d, 1.0)
 		t += 1
-	verifier(c.ouvrage(pan).is_empty() and C.lieu(h).distance_to(k_centre(m["k"])) > 120.0, "ses pierres abattent un pan, de loin (%d s, à %.0f)" % [t, C.lieu(h).distance_to(k_centre(m["k"]))])
+	verifier(c.ouvrage(pan).is_empty() and C.lieu(h).distance_to(k_centre(m["k"])) > 120.0, "%s : ses pierres abattent un pan, de loin (%d s, à %.0f)" % [quoi, t, C.lieu(h).distance_to(k_centre(m["k"]))])

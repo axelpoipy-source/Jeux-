@@ -56,11 +56,12 @@ func tomber() -> void:
 	t.tween_callback(queue_free)
 
 
-## La pierre d'une catapulte.
+## La pierre d'une catapulte ou d'une bombarde (arc : la hauteur de sa course, en part du chemin).
 class Pierre extends Node2D:
 	var de := Vector2.ZERO
 	var vers := Vector2.ZERO
 	var vol_s := 1.0
+	var arc := 0.28
 	var _t := 0.0
 
 	func _ready() -> void:
@@ -73,10 +74,36 @@ class Pierre extends Node2D:
 		if u >= 1.0:
 			queue_free()
 			return
-		position = de.lerp(vers, u) - Vector2(0, de.distance_to(vers) * 0.28 * 4.0 * u * (1.0 - u))
+		position = de.lerp(vers, u) - Vector2(0, de.distance_to(vers) * arc * 4.0 * u * (1.0 - u))
 		queue_redraw()
 
 	func _draw() -> void:
 		var im := Donnees.texture("sprites/guerre/pierre.png")
 		var c := im.get_size().y
 		draw_texture_rect_region(im, Rect2(-Vector2(c, c) / 2.0, Vector2(c, c)), Rect2(c * (int(_t * 9.0) % 4), 0, c, c))
+
+
+## Le nuage d'une bombarde : il jaillit de la bouche, enfle, puis s'effiloche en montant.
+class Fumee extends Node2D:
+	var _c: Dictionary = {}
+	var _t := 0.0
+	var _elan := Vector2.ZERO
+
+	func configurer(c: Dictionary, p: Vector2, vers: Vector2) -> void:
+		_c = c
+		position = p
+		_elan = vers * 26.0
+		z_index = 3
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t >= float(_c["vie_s"]):
+			queue_free()
+			return
+		position += (_elan * exp(-_t * 3.0) + Vector2(0, -5)) * delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var cote := float(_c["cote"]) / Donnees.ECHELLE_ART
+		var k := mini(int(_t / float(_c["vie_s"]) * float(_c["images"])), int(_c["images"]) - 1)
+		draw_texture_rect_region(Donnees.texture(str(_c["feuille"])), Rect2(-cote / 2.0, -cote / 2.0, cote, cote), Rect2(k * cote, 0, cote, cote))

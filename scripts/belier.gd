@@ -1,7 +1,7 @@
 extends Node2D
-## Le bélier et la catapulte sur la carte : leurs roues tournent quand ils avancent ; le tronc recule puis frappe, la corde se
-## tend puis lâche sa pierre. Un engin se conduit comme un homme de la bataille (scripts/champ_de_bataille.gd lui parle comme
-## à un soldat). Réglages : data/combat.json « belier », « catapulte ».
+## Le bélier, la catapulte et la bombarde sur la carte : leurs roues tournent quand ils avancent ; le tronc recule puis frappe,
+## la corde se tend puis lâche sa pierre, la mèche brûle puis le coup part. Un engin se conduit comme un homme de la bataille (scripts/champ_de_bataille.gd lui parle comme
+## à un soldat). Réglages : data/combat.json « belier », « catapulte », « bombarde ».
 
 const Troupe := preload("res://scripts/troupe.gd")
 
@@ -59,9 +59,9 @@ func _process(delta: float) -> void:
 		_s.scale.x = 1.0
 	var image := 0
 	var part := float(_voulu.get("part", -1.0))
-	if part >= 0.0 and _quoi == "catapulte":
+	if part >= 0.0 and Donnees.combat["types"][_quoi].get("tire", false):
 		image = 1 if part < float(Donnees.combat["coup"]["impact"]) else 2
-		elan = 0.0 if image == 1 else lerpf(-4.0, 0.0, part)            # le coup la fait reculer
+		elan = 0.0 if image == 1 else lerpf(-9.0 if _quoi == "bombarde" else -4.0, 0.0, part)            # le coup la fait reculer
 	elif part >= 0.0:
 		image = 1 if part < 0.42 else 2 if part < 0.7 else 0
 		elan = lerpf(0.0, -5.0, part / 0.42) if part < 0.42 else lerpf(5.0, 0.0, (part - 0.42) / 0.58)      # tout le chariot suit le tronc

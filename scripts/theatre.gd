@@ -7,7 +7,7 @@ extends RefCounted
 ## village), "dx", "dy" (vers le dehors), "r" (jusqu'où il s'étend), "t", "issue", "texte", "bat"}. Tant qu'on ne l'a
 ## pas rejointe, l'armée se débrouille seule (scripts/campagne.gd). Réglages : data/combat.json « loin », « campement ».
 
-const ENGINS := ["echelles", "belier", "catapulte"]      # ce qu'on construit au campement (data/combat.json)
+const ENGINS := ["echelles", "belier", "catapulte", "bombarde"]      # ce qu'on construit au campement (data/combat.json)
 const NUMERO := 1000000                       # les batailles d'ici et de là-bas n'ont jamais le même numéro
 
 var diplo: Node
@@ -137,8 +137,20 @@ func ranger(s: Dictionary, sol: SolCombat) -> void:
 	var canons: float = diplo.caravanes.porteurs[x.get("par", "route")].force(x)
 	s["bat"].merge({"chez": 1, "mode": "escarmouche" if petite(x) else "campagne", "pluie": diplo.il_pleut(),
 		"abris": [[venue.x, venue.y], [s["vx"], s["vy"]]], "venue": [venue.x, venue.y], "entree": 0.0, "venus": true, "rayon": 260.0, "brules_max": [99, 99],
-		"vu": not petite(x), "nuit": Etat.est_nuit(), "engins": ENGINS.filter(func(e): return not Donnees.combat[e].has("technologie") or diplo._maitrisee(str(Donnees.combat[e]["technologie"]))),
+		"vu": not petite(x), "nuit": Etat.est_nuit(), "engins": ENGINS.filter(func(e): return not Donnees.combat[e].has("technologie") or diplo.guerre.sait(e)),
 		"tertres": _buttes(s, sol), "mur": float(siege["mur"]), "sape": (float(conf()["belier"]) if diplo.guerre.belier() else 1.0) * (1.0 + canons / 12.0)}, true)
+
+
+## Ce qu'un engin coûte sort de la réserve quand on le commence ; sans de quoi en refaire un, on n'en propose plus.
+func fournir(engin: String, b: Dictionary) -> void:
+	var cout: Dictionary = Donnees.combat[engin].get("cout", {})
+	if cout.is_empty() or Etat.creatif:
+		return
+	for m in cout:
+		for i in int(cout[m]):
+			diplo.cite._puiser(m)
+	if b.has("engins") and not diplo.guerre.sait(engin):
+		b["engins"].erase(engin)
 
 
 ## Les buttes d'où l'on domine leur rempart : à portée d'arc, au sec, quelques arbres au plus. [[x, y]].

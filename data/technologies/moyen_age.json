@@ -673,11 +673,10 @@
       "effets": {
         "debloque": [
           "batir_nitriere",
-          "moudre_poudre",
-          "forger_bombarde"
+          "moudre_poudre"
         ],
         "modificateurs": {},
-        "note": "Le salpêtre pousse à la nitrière, le soufre s'achète aux marchands. La bombarde défend la cité, et la poudre arme les navires."
+        "note": "Le salpêtre pousse à la nitrière, le soufre s'achète aux marchands. Au campement d'un siège, elle charge la bombarde ; au port, elle arme les navires."
       },
       "fiche_savoir": "fiches/poudre_noire.md",
       "il_y_a_ans": 759
