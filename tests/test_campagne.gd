@@ -114,6 +114,19 @@ func _campagnes(etat: Node, tech: Node, cite: Node) -> void:
 	verifier(flou[0] < 20 and flou[1] > 20 and flou == g.estime(v), "sans éclaireurs, on ne les connaît qu'à peu près (%s)" % str(flou))
 	var ch: Array = g.chances(v, "piller", 20, 0.0)
 	verifier(ch[0] < ch[1], "et les chances restent floues %s" % str(ch))
+	# ce qu'on annonce suit le rempart et les engins (27/12)
+	var rapports := []
+	for cas in [[false, []], [true, []], [true, ["fer"]], [true, ["fer", "catapulte"]]]:
+		var avant := {}
+		v["mur"] = cas[0]
+		for id in cas[1]:
+			avant[id] = tech.etats[id]["etat"]
+			tech.etats[id]["etat"] = "maitrisee"
+		rapports.append(d.rapport(v, "piller", 20))
+		for id in avant:
+			tech.etats[id]["etat"] = avant[id]
+	v["mur"] = false
+	verifier(rapports[1] < rapports[2] and rapports[2] < rapports[3] and rapports[3] < rapports[0], "bélier et catapulte relèvent les chances devant un rempart %s" % str(rapports))
 	var vus := 0
 	v["temperament"] = "guerrier"
 	for k in 40:
@@ -184,7 +197,7 @@ func _campagnes(etat: Node, tech: Node, cite: Node) -> void:
 	verifier(d.diriger("siege", "", "assaut"), "l'assaut")
 	d.compter(PAS)
 	var b: Dictionary = x["bat"]
-	verifier(b["rempart"] == 0.5 and b["camps"][1]["corps"].all(func(c): return float(c["moral"]) < 45.0), "un siège les a affaiblis")
+	verifier(is_equal_approx(b["rempart"], 0.5 * g.tient_encore()) and b["camps"][1]["corps"].all(func(c): return float(c["moral"]) < 45.0), "un siège les a affaiblis")
 	_finir(d)
 	x = _jusqu_au_rempart(d, cle, 20)
 	for i in 62:

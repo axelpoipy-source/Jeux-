@@ -237,6 +237,16 @@ func belier() -> bool:
 	return diplo._maitrisee(str(conf()["siege"]["belier"]["technologie"]))
 
 
+## Ce que vaut encore un rempart devant les engins que notre armée sait charpenter, de 0 à 1.
+func tient_encore() -> float:
+	var c: Dictionary = conf()["siege"]
+	var u := float(c["tient"])
+	for engin in ["belier", "catapulte"]:
+		if diplo._maitrisee(str(c[engin]["technologie"])):
+			u *= float(c[engin]["tient"])
+	return u
+
+
 ## Chance qu'ils ouvrent leurs portes si on les somme de se rendre.
 func reddition(x: Dictionary) -> float:
 	var v: Dictionary = diplo.voisin(x["v"])
@@ -320,7 +330,7 @@ func preparer(b: Dictionary, x: Dictionary, v: Dictionary) -> void:
 	if x.get("surpris", false) or x.get("sortie", false) or s.get("trahi", false):
 		b["mur"] = -1
 	elif not s.is_empty():
-		b["rempart"] = float(s["mur"])
+		b["rempart"] = float(s["mur"]) * tient_encore()
 		if float(s["mur"]) <= 0.05:
 			b["mur"] = -1
 

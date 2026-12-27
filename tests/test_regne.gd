@@ -157,11 +157,24 @@ func _jouer() -> void:
 	# le Moyen Âge : on gouverne
 	h.position += Vector2(700, 0)
 	var peuple: float = _etat.cite["population"]
+	var vivres: float = _etat.cite["vivres"]
 	var savoir: String = regne.conf()["savoir"]
 	_tech.etats[savoir]["etat"] = "eclairee"
 	verifier(regne.attente() == "", "un village n'attend pas de chef")
 	_etat.cite["population"] = 4000.0
 	verifier("Charrue" in regne.attente(), "une grande ville sans chef dit quel savoir il lui faut : %s" % regne.attente())
+	_etat.cite["population"] = float(maxi(cite.places(), int(regne.conf()["habitants_min"])))
+	var etats_avant := {}
+	for e in cite.conf()["population"]["plafond_selon_savoirs"]:
+		etats_avant[e["technologie"]] = _tech.etats[e["technologie"]]["etat"]
+		_tech.etats[e["technologie"]]["etat"] = "maitrisee"
+	cite._memo["postes:paysan"] = 100000      # les champs suffisent : seules les maisons manquent
+	_etat.cite["vivres"] = 1000000.0
+	verifier(cite.parole() == regne.attente(), "même quand les maisons sont pleines, la barre le dit : %s" % cite.parole())
+	cite._memo.erase("postes:paysan")
+	for id in etats_avant:
+		_tech.etats[id]["etat"] = etats_avant[id]
+	_etat.cite["vivres"] = vivres
 	_etat.cite["population"] = peuple
 	_tech.etats[root.get_node("Donnees").regne["savoir"]]["etat"] = "maitrisee"
 	await seconde()

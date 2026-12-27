@@ -366,10 +366,10 @@ func trancher(x: Dictionary, issue: String) -> void:
 	s["fin"] = float(s["t"])
 	if b["issue"] == "":
 		diplo.troupe.bataille.combat._finir("gagne" if issue != "perdu" else "perdu", 1 if issue != "perdu" else 0)
-	var tombes := mini(int(x["n"]), roundi(float(b["soldats"])))
+	var tombes := mini(int(x["n"]), roundi(diplo.troupe.bataille.combat.pertes(0)))
 	if petite(x):
-		s["texte"] = diplo.guerre.apres_l_escarmouche(x, int(b["brules"][0]), int(b["brules"][1]), tombes, float(b["tombes"][1]))
+		s["texte"] = diplo.guerre.apres_l_escarmouche(x, int(b["brules"][0]), int(b["brules"][1]), tombes, diplo.troupe.bataille.combat.pertes(1))
 		diplo.cite.prevenir(s["texte"])
 	else:
-		s["texte"] = diplo.solder(x, issue, tombes, float(b["tombes"][1]))
+		s["texte"] = diplo.solder(x, issue, tombes, diplo.troupe.bataille.combat.pertes(1))
 	diplo.change.emit()

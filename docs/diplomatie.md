@@ -66,7 +66,7 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   laissé libre, il vole des vivres ou renseigne les siens. Pris, on le renvoie, on le rend contre rançon, ou on tente
   d'en faire un agent double, qui sert d'espion chez les siens et affaiblit leur prochaine attaque.
 - **Campagnes** : piller (on rapporte des vivres et leur spécialité) ou soumettre (plus difficile ; ils paient chaque
-  jour, et peuvent se révolter). La fenêtre dit les forces et les chances avant de partir. Les autres voisins jugent.
+  jour, et peuvent se révolter). La fenêtre dit les forces et les chances avant de partir, bélier et catapulte compris dès qu'on sait les charpenter. Les autres voisins jugent.
 - **Mener une campagne** (Axel, 25/12 : « un système bien plus complexe et stratégique ») : avant de partir, des éclaireurs
   disent combien ils sont ; sans eux, le nombre reste flou, leur ligne se cache et l'armée peut tomber dans une
   embuscade. On choisit sa marche (de jour, de nuit pour surprendre, forcée pour aller vite), ses jours de vivres et ses
@@ -84,7 +84,8 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 
 - **Défenses de la cité** (idée 5, 26/12) : fossé et pieux croisés (savoir après la palissade) se tracent du doigt, ou
   font d'eux-mêmes le tour d'une palissade en laissant un passage devant ses portes ; l'assaillant ralentit dans l'un,
-  se blesse sur les autres, et préfère passer par le trou qu'on lui laisse. Les nôtres ont leurs planches. Les tours de
+  se blesse sur les autres, et préfère passer par le trou qu'on lui laisse. Les nôtres, à pied, ont leurs planches. Chevaux, cavaliers et chars
+  n'y passent jamais, les nôtres non plus (Axel, 27/12) : ils font le tour ou s'arrêtent au bord. Les tours de
   guet (savoir après la caserne) tirent toutes seules, six au plus, voient plus loin et aident à trouver les espions.
 - **Siège plus riche** (idée 7, 27/12) : au campement, on fabrique des **échelles** (deux par lot, quatre au plus) et, avec le
   savoir « Catapulte » (après la géométrie, il y a 2 425 ans), une **catapulte**. Une échelle : le bouton, puis un pan du rempart ;
@@ -100,8 +101,8 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 - **Chars et cavaliers** (idée 4, 26/12) : bâtir une écurie, y atteler un char ou y dresser un cheval contre du grain,
   puis le donner à un soldat depuis la caserne, comme une arme (cinquième place : la monture ; un archer reste à pied).
   Les chars lancent quatre javelines puis chargent ; les cavaliers tombent vite sur archers et pillards. Une charge
-  bouscule aussi les voisins ; des lances qui l'attendent la brisent et blessent la bête. Bois, fossés et pieux les
-  gênent plus que les hommes. Les voisins s'y mettent un jour et demi après nous.
+  bouscule aussi les voisins ; des lances qui l'attendent la brisent et blessent la bête. Un bois les gêne
+  plus que les hommes ; fossés et pieux les arrêtent tout à fait. Les voisins s'y mettent un jour et demi après nous.
 - **Territoires** (idée 8, 27/12) : avec le savoir « Bornes », six terres autour de la cité (argilière, carrière, forêt, pâturage)
   se prennent en y envoyant de 2 à 12 soldats planter une borne. Elles rapportent chaque jour, à moitié sans garde, et
   les gardes rendent les routes plus sûres. Les voisins plantent les leurs, deux chacun au plus, et un voisin froid vient

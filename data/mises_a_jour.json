@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27p",
+      "date": "27 décembre, midi",
+      "notes": [
+        {
+          "icone": "sprites/camp/pieux_croises_bout.png",
+          "texte": "Fossés et pieux arrêtent les chevaux et les chars, les tiens aussi : laisse un passage."
+        },
+        {
+          "icone": "ui/bataille/belier.png",
+          "texte": "Les chances annoncées avant une bataille comptent ton bélier et ta catapulte."
+        },
+        {
+          "icone": "ui/bataille/moral_petit.png",
+          "texte": "Une victoire a son prix : les coups reçus font des blessés et des morts, même chez le vainqueur."
+        },
+        {
+          "icone": "ui/mises_a_jour/village.png",
+          "texte": "Une petite ville pleine te dit aussi quel savoir il lui faut pour avoir un chef."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27o",
       "date": "27 décembre, matin",
       "notes": [

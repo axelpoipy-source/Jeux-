@@ -654,7 +654,7 @@ func chance(v: Dictionary, id: String, n: int, renfort := 0.0, x := {}) -> float
 
 
 func rapport(v: Dictionary, id: String, n: int, renfort := 0.0, x := {}) -> float:
-	var eux := guerriers(v) * float(v["arme"]) * (float(conf()["armee"]["palissade"]) if v["mur"] and id != "terre" else 1.0)
+	var eux := guerriers(v) * float(v["arme"]) * (lerpf(1.0, float(conf()["armee"]["palissade"]), guerre.tient_encore()) if v["mur"] and id != "terre" else 1.0)
 	var nous: float = armee.force(x["unites"]) if x.has("unites") else armee.force_des(n)
 	return (nous * chef.renfort(x) + renfort) / maxf(1.0, eux * float(action(id)["difficulte"]))
 
@@ -1259,7 +1259,8 @@ func guerriers_de(v: Dictionary, n: int, p: float, rng: RandomNumberGenerator) -
 			res.append([{"ty": ty, "f": f, "b": ty == "cavalier", "p": p, "h": {"blason": int(v.get("blason", 1)), "outil": str(outils["lance"][i % outils["lance"].size()]), "bouclier": ty == "cavalier",
 				"monture": Armee.pieces_de("monture").filter(func(id): return Armee.piece(id)["sorte"] == ty)[0]}}, forme])
 			continue
-		res.append([{"ty": ty, "f": f, "b": ty != "arc", "p": p, "h": {"blason": int(v.get("blason", 1)), "outil": str(outils[ty][i % outils[ty].size()]), "bouclier": ty != "arc"}}, forme])
+		var ecu := ty != "arc" and i % 5 < 4          # quatre sur cinq ont un bouclier, comme au calcul (Bataille.ranger_l_ennemi)
+		res.append([{"ty": ty, "f": f, "b": ecu, "p": p, "h": {"blason": int(v.get("blason", 1)), "outil": str(outils[ty][i % outils[ty].size()]), "bouclier": ecu}}, forme])
 	# ceux qui nous ont déjà combattus ont aussi leurs anciens
 	var part := minf(float(Armee.conf()["leurs_anciens"]["max"]), int(v.get("batailles", 0)) * float(Armee.conf()["leurs_anciens"]["par_bataille"]))
 	for g in res:
@@ -1366,25 +1367,27 @@ func _trancher(a: Dictionary) -> void:
 	var c: Dictionary = conf()["attaque"]
 	var v := voisin(a["v"])
 	var rng := _hasard(["attaque", int(a["k"])])
+	var combat: Combat = troupe.bataille.combat
+	var eux := combat.pertes(1)
 	var m: Dictionary = conf()["messages"]
 	var gagne: bool = a["bat"]["issue"] == "gagne"
 	a["issue"] = "gagne" if gagne else "perdu"
 	a["fin"] = float(a["t"])
 	v["treve"] = jour() + float(c["treve_jours"])
-	var tombes := mini(au_camp(), roundi(float(a["bat"]["soldats"])))
+	var tombes := mini(au_camp(), roundi(combat.pertes(0)))
 	var blesses := _tomber(tombes, armee.unites(), gagne)
 	armee.apres_bataille(gagne, false, armee.unites())
 	v["batailles"] = int(v.get("batailles", 0)) + 1
 	if chef.au_camp():
 		chef.apres(gagne, a["bat"]["chef_tombe"][0])
 	if gagne:
-		v["perdus"] = minf(float(v["guerriers_max"]) - 1.0, float(v["perdus"]) + maxf(float(a["bat"]["tombes"][1]), int(a["n"]) * float(c["gagne"]["eux"])))
+		v["perdus"] = minf(float(v["guerriers_max"]) - 1.0, float(v["perdus"]) + maxf(eux, int(a["n"]) * float(c["gagne"]["eux"])))
 		a["texte"] = str(m["repousses"]) % [tombes - blesses, blesses]
-		a["texte"] += gloire.ramasser(v, float(a["bat"]["tombes"][1]))
+		a["texte"] += gloire.ramasser(v, eux)
 		gloire.pendre(str(a["v"]))
 		Etat.signaler("attaque_repoussee")
 	else:
-		var u := clampf(troupe.bataille.combat.reste(1) - 0.3, 0.0, 1.0)      # plus ils sont encore, plus ils prennent
+		var u := clampf(combat.reste(1) - 0.3, 0.0, 1.0)      # plus ils sont encore, plus ils prennent
 		var pris := _engranger(-float(Etat.cite["vivres"]) * _entre(c["perdu"]["vivres"], u))
 		var maisons := _bruler(a, rng, maxi(0, ceili(u * float(c["perdu"]["maisons"])) - int(a["bat"]["brules"][1])))
 		cite.perils._tuer({"morts": 0.0}, _entre(c["perdu"]["habitants"], u))

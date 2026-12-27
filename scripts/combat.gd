@@ -85,6 +85,8 @@ func _inscrire(h: Dictionary) -> void:
 ## Fait entrer un homme : g = {"ty", "f", "b" (bouclier), "h" (ce qu'il porte), "p" (combien il en représente), "v" et "cran" (ce que son
 ## rang ajoute à sa vie et à son moral)}.
 func entrer(camp: int, g: Dictionary, p: Vector2, moral: float, groupe := "") -> Dictionary:
+	if type(g["ty"]).get("monte", false) and sol.piege_a(p):      # une bête ne sort pas d'un fossé
+		p = sol.pres(p, camp + SolCombat.MONTE)
 	var h := {"i": int(b["suivant"]), "c": camp, "ty": g["ty"], "x": p.x, "y": p.y, "v": float(g.get("v", 1.0)), "m": clampf(moral + float(g.get("cran", 0.0)), 20.0, 100.0), "f": float(g["f"]), "b": g["b"],
 		"p": float(g.get("p", 1.0)), "h": g.get("h", {}), "q": "", "ox": p.x, "oy": p.y, "e": 0, "o": "", "vx": 0.0, "vy": 1.0, "mien": false, "g": groupe, "fo": "ligne",
 		"fl": int(type(g["ty"]).get("fleches", 0)), "fuit": false}
@@ -93,6 +95,11 @@ func entrer(camp: int, g: Dictionary, p: Vector2, moral: float, groupe := "") ->
 	b["n0"][camp] += float(h["p"])
 	_inscrire(h)
 	return h
+
+
+## Par où il passe : la grille de son camp, à pied ou à cheval (sol_combat.gd).
+static func voie(h: Dictionary) -> int:
+	return int(h["c"]) + (SolCombat.MONTE if type(h["ty"]).get("monte", false) else 0)
 
 
 static func lieu(h: Dictionary) -> Vector2:
@@ -198,7 +205,7 @@ func _entourer(liste: Array, p: Vector2) -> void:
 	var de := p.angle_to_point(lieu(liste[0]))
 	for i in liste.size():
 		var v := Vector2.from_angle(de + TAU * i / liste.size())
-		var q := sol.pres(p + v * Vector2(float(r[0]), float(r[1])), int(liste[i]["c"]))
+		var q := sol.pres(p + v * Vector2(float(r[0]), float(r[1])), voie(liste[i]))
 		var vers := q.direction_to(p)
 		liste[i].merge({"ox": q.x, "oy": q.y, "vx": vers.x, "vy": vers.y}, true)
 
@@ -230,7 +237,8 @@ func _ranger(liste: Array, p: Vector2, forme: String) -> void:
 		la.sort_custom(func(x, y): return x.x < y.x)
 		for k in rang.size():
 			var q: Vector2 = p + cote * la[k].x - vers * la[k].y
-			q = sol.pres(q if sol.droit(p, q, c0) else p + (q - p) * 0.5, c0)
+			var par := voie(rang[k])
+			q = sol.pres(q if sol.droit(p, q, par) else p + (q - p) * 0.5, par)
 			rang[k].merge({"ox": q.x, "oy": q.y, "vx": vers.x, "vy": vers.y}, true)
 		i = j
 
@@ -539,7 +547,7 @@ func _au_piege(h: Dictionary, w: Dictionary, ici: Vector2) -> void:
 		b["pique"] = b["t"]
 		dit.emit("pointes", ici)
 	coup.emit(0, int(h["i"]), "touche")
-	_blesser(h, {}, float(c["blesse"]) * (float(conf()["montures"]["pointes"]) if type(h["ty"]).get("monte", false) else 1.0), false, false)
+	_blesser(h, {}, float(c["blesse"]), false, false)
 
 
 ## Les archers des tours de guet : chacun vise l'assaillant le plus proche à sa portée.
@@ -563,14 +571,15 @@ func _tirer_des_tours(t: float) -> void:
 # ------------------------------------------------------------------ marcher
 func _marcher(h: Dictionary, w: Dictionary, ici: Vector2, but: Vector2, vite: float) -> void:
 	var c0 := int(h["c"])
+	var par := voie(h)
 	if (w["but"] as Vector2).distance_to(but) > maxf(12.0, ici.distance_to(but) * 0.2):
 		if _chemins < 14 or w["but"] == Vector2.INF:
 			w["but"] = but
 			w["ci"] = 0
-			if sol.droit(ici, but, c0, true):
+			if sol.droit(ici, but, par, true):
 				w["ch"] = PackedVector2Array([but])
 			else:
-				w["ch"] = sol.chemin(ici, but, c0)
+				w["ch"] = sol.chemin(ici, but, par)
 				_chemins += 1
 	var ch: PackedVector2Array = w["ch"]
 	var i := int(w["ci"])
@@ -594,10 +603,10 @@ func _marcher(h: Dictionary, w: Dictionary, ici: Vector2, but: Vector2, vite: fl
 	if float(b["t"]) < float(w["crie"]):
 		vite *= float(pouvoir_de("cri")["vite"])
 	var vers := but if i >= ch.size() else ch[i]
-	if i >= ch.size() and not sol.droit(ici, but, c0):       # au bout du chemin, et ce n'est pas là : un mur
+	if i >= ch.size() and not sol.droit(ici, but, par):       # au bout du chemin, et ce n'est pas là : un mur
 		w["bloque"] = float(w["bloque"]) + DT
 		w["vers"] = ici.direction_to(but)
-		if c0 != chez() and w["o"] == "":
+		if c0 != chez() and w["o"] == "" and not (par != c0 and sol.au_bord(ici)):      # devant un fossé, le cavalier attend
 			w["o"] = _a_abattre(h, ici)
 			w["cible"] = 0
 			w["tetu"] = float(b["t"]) + 10.0          # aucun chemin : il s'y tient jusqu'à ce que ça cède
@@ -608,11 +617,11 @@ func _marcher(h: Dictionary, w: Dictionary, ici: Vector2, but: Vector2, vite: fl
 	var d := ici.direction_to(vers)
 	var p := ici + d * minf(vite * DT, ici.distance_to(vers))
 	p += _poussee(h, p, 1.0)
-	if not sol.passe(p, c0) and sol.passe(ici, c0):
+	if not sol.passe(p, par) and sol.passe(ici, par):
 		var trouve := false
 		for tour in [0.0, 0.7, -0.7, 1.4, -1.4]:         # un coin d'obstacle : on le longe
 			p = ici + d.rotated(tour) * minf(vite * DT, ici.distance_to(vers))
-			if sol.passe(p, c0):
+			if sol.passe(p, par):
 				trouve = true
 				break
 		if not trouve:
@@ -643,7 +652,7 @@ func _poussee(h: Dictionary, p: Vector2, force: float) -> Vector2:
 
 func _ecarter(h: Dictionary, w: Dictionary, ici: Vector2, force: float) -> void:
 	var s := _poussee(h, ici, force)
-	if s.length() > 0.25 and sol.passe(ici + s, int(h["c"])):
+	if s.length() > 0.25 and sol.passe(ici + s, voie(h)):
 		h["x"] = ici.x + s.x
 		h["y"] = ici.y + s.y
 
@@ -780,7 +789,7 @@ func _abattre(h: Dictionary, w: Dictionary, ici: Vector2, t: float) -> bool:
 	var c := type(h["ty"])
 	if h["ty"] == "catapulte":                    # elle s'arrête dès qu'elle peut l'atteindre
 		if ici.distance_to(q["p"]) > float(c["allonge"]):
-			_marcher(h, w, ici, sol.pres(q["p"], int(h["c"])), float(c["vite"]))
+			_marcher(h, w, ici, sol.pres(q["p"], voie(h)), float(c["vite"]))
 			return true
 		w["vers"] = ici.direction_to(q["p"])
 		w["bloque"] = 0.0
@@ -798,7 +807,7 @@ func _abattre(h: Dictionary, w: Dictionary, ici: Vector2, t: float) -> bool:
 		n = -n
 	var part := ((int(h["i"]) * 3) % 5 - 2) * 0.22
 	var pret := ici.distance_to(la) <= allonge + 5.0
-	var ou: Vector2 = sol.pres(q["p"] + long * part + n * allonge * 0.8, int(h["c"]))
+	var ou: Vector2 = sol.pres(q["p"] + long * part + n * allonge * 0.8, voie(h))
 	if h["ty"] == "belier":                       # lui, bien en face, le tronc vers l'ouvrage
 		ou = sol.pres(q["p"] + n * (allonge if absf(n.x) > absf(n.y) else float(c["de_face_u"])), int(h["c"]))
 		pret = pret and ici.distance_to(ou) < 7.0
@@ -1247,6 +1256,11 @@ func _force(h: Dictionary, e: Dictionary) -> float:
 	var f := pow(r, 0.6) * float(Bataille.type(h["ty"]).get("contre", {}).get(e["ty"], 1.0))
 	if int(h["c"]) == 1:                        # affamés par un siège
 		f *= 1.0 - float(b.get("faim", 0.0)) * float(conf()["loin"]["faim_force"])
+	if chez() == 1 and sol.dedans(lieu(h)):     # dans la place : ils la connaissent, et une monture n'a plus de champ
+		if int(h["c"]) == 1:
+			f *= float(conf()["loin"]["chez_eux"])
+		elif type(h["ty"]).get("monte", false):
+			f *= float(conf()["montures"]["ruelles"])
 	f *= _rng.randf_range(float(c_coup()["hasard"][0]), float(c_coup()["hasard"][1])) * float(fo["attaque"]) / float(fe["defense"])
 	if int(h["c"]) == 0:
 		f *= float(c_coup()["chez_soi"])
@@ -1359,6 +1373,8 @@ func _moral(h: Dictionary, d: float) -> void:
 		return
 	if d < 0.0 and _vif[int(h["i"])]["aura"]:         # l'étendard est tout près : on tient
 		d *= float(conf()["chef"]["tient"])
+	if d < 0.0 and int(h["c"]) == 1 and chez() == 1 and sol.dedans(lieu(h)):      # le dos à sa maison, on ne se sauve pas si vite
+		d *= float(conf()["loin"]["tenace"])
 	h["m"] = clampf(float(h["m"]) + d, 0.0, 100.0)
 	if not h["fuit"] and float(h["m"]) < float(conf()["moral"]["fuit"]):
 		_debander(h)
@@ -1789,6 +1805,16 @@ func _finir(issue: String, battus: int) -> void:
 	for h in b["hommes"]:
 		if int(h["c"]) == battus and not h["fuit"]:
 			_debander(h)
+
+
+## Ce que la bataille coûte vraiment à un camp : ceux qui sont tombés, et une part de ceux qui tiennent debout mais
+## ont pris des coups (une figure vaut jusqu'à dix hommes : elle ne tombe qu'entière). Les engins ne comptent pas.
+func pertes(c: int) -> float:
+	var n: float = float(b["soldats"]) if c == 0 else float(b["tombes"][1])
+	for h in b["hommes"]:
+		if int(h["c"]) == c and h["ty"] in SOLDATS:
+			n += float(h["p"]) * clampf(1.0 - float(h["v"]), 0.0, 1.0) * float(conf()["coup"]["usure"])
+	return n
 
 
 ## Ce qu'il reste d'un camp, de 0 à 1.

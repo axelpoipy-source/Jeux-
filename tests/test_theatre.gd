@@ -282,7 +282,7 @@ func _assaut(d: Node, cle: String) -> void:
 	var reste: int = _partie.monde.vivant.murs.filter(func(o): return is_instance_valid(o) and not o.is_queued_for_deletion()).size()
 	verifier(reste < murs, "ils ont enfoncé le rempart (%d sections, puis %d)" % [murs, reste])
 	verifier(x["scene"]["issue"] == "gagne" and x.has("pris"), "à trois contre un, la place tombe en %d s (%s ; %s contre %s)" % [t, x["scene"]["issue"], str(c.b["tombes"]), str(c.b["n0"])])
-	verifier(int(x["n"]) == 24 - roundi(float(c.b["soldats"])), "les morts sont comptés")
+	verifier(int(x["n"]) == 24 - roundi(c.pertes(0)) and c.pertes(0) >= float(c.b["soldats"]), "les morts sont comptés, et une part des coups reçus par les autres (%.1f, dont %.0f tombés)" % [c.pertes(0), c.b["soldats"]])
 	await vivre(d, 10.0)
 	await _butin(d, x, cle)
 	await finir(d)
