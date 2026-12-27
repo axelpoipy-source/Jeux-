@@ -28,6 +28,7 @@
     {"ids": ["ocre_sol"], "jours": [2, 4]},
     {"categories": ["baies", "buisson"], "jours": [1, 2]},
     {"categories": ["champignon", "grain", "legume"], "jours": [1, 2]},
+    {"categories": ["herbe", "fleur", "plante_desert"], "ids": ["algues_1", "algues_2", "algues_3"], "jours": [1, 2]},
     {"categories": ["arbre"], "actions": ["abattre"], "jours": [8, 14]},
     {"categories": ["rocher"], "actions": ["ramasser"], "jours": [2, 5]},
     {"categories": ["rocher", "bloc_mine", "craie_mine"], "jours": [10, 18]}

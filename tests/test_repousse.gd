@@ -220,7 +220,7 @@ func _libre() -> void:
 		for v in m.autour(q, 8.0):
 			if not v.visible:      # hors saison : elle ne gêne pas (repousse.convient)
 				continue
-			if v.rayon_solide > 0.0 or v.def.has("action") and not v.def.has("comportement"):
+			if v.rayon_solide > 0.0 or v.def.has("action") and not v.def.has("comportement") and not v.def.get("a_defaut", false):
 				mal += 1
 	verifier(mal == 0, "jamais deux objets l'un sur l'autre (%d)" % mal)
 	var ici: Vector2 = places[0]

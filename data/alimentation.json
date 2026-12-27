@@ -7,5 +7,31 @@
     "bonus_sante": 4,
     "part_min": 0.5,
     "evenement": "repas_varie"
+  },
+  "cru": {
+    "note": "La viande crue rend malade (demande d'Axel, 27/12). aliments : ce qui rend malade ; chance : 1, à chaque fois. La maladie dure duree_s secondes de jeu : la santé perd perte_par_s au lieu de remonter, mais jamais sous plancher (elle affaiblit, elle ne tue pas seule). remedes : ce qu'il suffit d'avaler pour guérir. Quand il choisit seul, un personnage prend tout autre vivre avant. tribu : à l'aube, la viande crue se mange en dernier, et l'état de la tribu perd perte_max fois la part crue du repas, jamais sous plancher ; par_morceau : ce que coûte un morceau que le joueur mange lui-même quand la tribu est fixée. Rien en mode créatif. « _seul » : la phrase quand on est seul.",
+    "aliments": [
+      "viande_crue"
+    ],
+    "chance": 1.0,
+    "duree_s": 90,
+    "perte_par_s": 0.25,
+    "plancher": 15,
+    "remedes": [
+      "tisane"
+    ],
+    "message": "La viande crue rend %s malade : il faut la cuire",
+    "message_seul": "La viande crue te rend malade : cuis-la sur un feu",
+    "message_gueri": "La tisane a guéri %s",
+    "message_gueri_seul": "La tisane t'a guéri",
+    "icone": "ui/perils/maladie_petit.png",
+    "ressenti": "Malade d'avoir mangé de la viande crue : la santé baisse. Une tisane guérit",
+    "evenement": "malade_viande_crue",
+    "tribu": {
+      "perte_max": 8,
+      "par_morceau": 2,
+      "plancher": 15,
+      "message": "La viande crue a rendu la tribu malade : il faut la cuire avant de la manger."
+    }
   }
 }

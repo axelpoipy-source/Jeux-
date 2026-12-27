@@ -257,11 +257,12 @@ func _process(delta: float) -> void:
 		if _usure(m, delta) or _degats_climat(m, delta):
 			continue
 		_rechauffer(m, delta)
+		var malade := _maladie(m, delta)
 		var ronges := besoins_ronges(m)
 		for b in Donnees.besoins:
 			var id: String = b["id"]
-			if float(b["baisse_par_s"]) < 0.0 and ronges.has(id):
-				continue                     # affamé, on ne guérit pas
+			if float(b["baisse_par_s"]) < 0.0 and (ronges.has(id) or malade and id == "sante"):
+				continue                     # affamé ou malade, on ne guérit pas
 			var vitesse: float = float(b["baisse_par_s"]) * _acceleration_climat(m, id)
 			if m.get("court", false):
 				vitesse *= float(Donnees.personnage.get("course", {}).get("fatigue", {}).get(id, 1.0))
@@ -335,6 +336,51 @@ func manques(m: Dictionary) -> Array:
 		return manques_tribu()
 	return Donnees.besoins.filter(func(b): return b.has("a_zero") and float(m.get("besoins", {}).get(b["id"], 1.0)) <= 0.0) \
 		.map(func(b): return b["id"])
+
+
+# ------------------------------------------------------------------ viande crue (Axel, 27/12)
+static func rend_malade(id: String) -> bool:
+	return id in Donnees.alimentation.get("cru", {}).get("aliments", [])
+
+
+static func est_malade(m: Dictionary) -> bool:
+	return float(m.get("malade_s", 0.0)) > 0.0
+
+
+## Le membre m vient d'avaler id : la viande crue le rend malade, une tisane le guérit.
+func _apres_repas(m: Dictionary, id: String) -> void:
+	var c: Dictionary = Donnees.alimentation.get("cru", {})
+	if creatif or m.is_empty() or c.is_empty():
+		return
+	if id in c.get("remedes", []) and est_malade(m):
+		m.erase("malade_s")
+		dire(phrase_membre(c, "message_gueri", m))
+	if not rend_malade(id):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, "cru", int(m["id"]), int(temps_jeu * 10.0)])
+	if rng.randf() >= float(c.get("chance", 1.0)):
+		return
+	if gestion_tribu:
+		var t: Dictionary = c.get("tribu", {})
+		etat_tribu = maxf(minf(etat_tribu, float(t.get("plancher", 0))), etat_tribu - float(t.get("par_morceau", 0)))
+	else:
+		m["malade_s"] = float(c["duree_s"])
+	alerter(int(m["id"]), phrase_membre(c, "message", m))
+	signaler(str(c.get("evenement", "")))
+
+
+## La maladie suit son cours : la santé baisse jusqu'au plancher. Vrai tant qu'elle dure.
+func _maladie(m: Dictionary, delta: float) -> bool:
+	if not est_malade(m):
+		return false
+	var c: Dictionary = Donnees.alimentation.get("cru", {})
+	m["malade_s"] = float(m["malade_s"]) - delta
+	if float(m["malade_s"]) <= 0.0:
+		m.erase("malade_s")
+	var s := float(m["besoins"].get("sante", 0.0))
+	m["besoins"]["sante"] = maxf(minf(s, float(c.get("plancher", 0))), s - float(c.get("perte_par_s", 0)) * delta)
+	return true
 
 
 ## Besoins qu'un manque ronge en ce moment (la santé) : ils ne remontent pas tant qu'il dure.
@@ -924,17 +970,21 @@ func _bilan_journalier() -> void:
 			aliments.append([int(al.get("nourriture", 0)), id])
 	aliments.sort()
 	var sortes := {}
-	var encore := true
-	while mange < besoin and encore:
-		encore = false
-		for a in aliments:
-			if mange >= besoin:
-				break
-			if quantite(a[1]) > 0:
-				retirer({a[1]: 1})
-				mange += a[0]
-				sortes[a[1]] = true
-				encore = true
+	var cru := 0
+	# la viande crue rend malade : on n'y vient que lorsqu'il n'y a plus rien d'autre
+	for crus in [false, true]:
+		var encore := true
+		while mange < besoin and encore:
+			encore = false
+			for a in aliments:
+				if mange >= besoin:
+					break
+				if rend_malade(a[1]) == crus and quantite(a[1]) > 0:
+					retirer({a[1]: 1})
+					mange += a[0]
+					cru += a[0] if crus else 0
+					sortes[a[1]] = true
+					encore = true
 	portee_stock = portee_avant
 	# le reste vient des champs de la cité
 	if mange < besoin and not cite.is_empty():
@@ -987,6 +1037,12 @@ func _bilan_journalier() -> void:
 	var famine := sat < 1.0 and etat_tribu <= 0.0
 	if not famine:
 		etat_tribu = clampf(etat_tribu + bien_etre, 0.0, 100.0)
+	var mal: Dictionary = Donnees.alimentation.get("cru", {}).get("tribu", {})
+	if cru > 0 and not famine:
+		etat_tribu = maxf(minf(etat_tribu, float(mal.get("plancher", 0))), etat_tribu - float(mal.get("perte_max", 0)) * minf(1.0, float(cru) / maxi(1, besoin)))
+		signaler(str(Donnees.alimentation["cru"].get("evenement", "")))
+		if cause == "":
+			cause = "cru"
 	if cause == "" and usure > float(t["gain_jour_comble"]) + bien_etre:
 		cause = "usure"
 	if bonus_varie > 0.0:
@@ -995,7 +1051,7 @@ func _bilan_journalier() -> void:
 		"sans_toit": sans_toit, "sortes": sortes.size(), "bonus_varie": bonus_varie, "cause": cause}
 	# l'eau et les vivres ont déjà leurs alertes (_alerter_tribu) ; les autres causes se disent à l'aube
 	if not famine:
-		alerter(0, str(t.get("alertes", {}).get("aube", {}).get(cause, "")))
+		alerter(0, str(mal.get("message", "")) if cause == "cru" else str(t.get("alertes", {}).get("aube", {}).get(cause, "")))
 	if famine and not membres.is_empty():
 		var faible: Dictionary = membres[0]
 		for m in membres:
@@ -2383,10 +2439,13 @@ func manger(membre_id: int, choisi := "") -> String:
 	var valeur := 0.0
 	var autre := ""
 	var valeur_autre := 0.0
-	for id in stock():
-		var al = Donnees.ressources.get(id, {}).get("aliment")
-		if al == null or quantite(id) <= 0:
-			continue
+	var vivres := stock().keys().filter(func(id): return est_aliment(id) and quantite(id) > 0)
+	# de soi-même, on ne touche à la viande crue que s'il n'y a rien d'autre à se mettre sous la dent
+	if not creatif:
+		var surs := vivres.filter(func(id): return not rend_malade(id) and float(Donnees.ressources[id]["aliment"].get("nourriture", 0)) > 0.0)
+		vivres = surs if not surs.is_empty() else vivres
+	for id in vivres:
+		var al: Dictionary = Donnees.ressources[id]["aliment"]
 		var v := float(al.get("nourriture", 0))
 		if v > valeur:
 			valeur = v
@@ -2408,6 +2467,7 @@ func manger(membre_id: int, choisi := "") -> String:
 		if avant != "" and meilleur != avant and va.has("bonus_sante"):
 			appliquer_besoins({"sante": float(va["bonus_sante"])}, membre_id)
 		m["dernier_repas"] = meilleur
+		_apres_repas(m, meilleur)
 	signaler("repas_mange")
 	return Donnees.nom_ressource(meilleur)
 

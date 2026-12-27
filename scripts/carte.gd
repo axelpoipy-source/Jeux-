@@ -1606,7 +1606,9 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 			lim = maxf(lim, vise_px)
 		if d > lim:
 			continue
-		var n_: float = -d + (1000.0 if o.verifier()["ok"] else 0.0) + 100.0 * (priorite_action(o, besoins) + (3.0 if voulu else 0.0))
+		var n_: float = -d - 1000.0      # l'herbe et les fleurs : seulement quand il n'y a rien d'autre à faire
+		if voulu or not o.def.get("a_defaut", false):
+			n_ = -d + (1000.0 if o.verifier()["ok"] else 0.0) + 100.0 * (priorite_action(o, besoins) + (3.0 if voulu else 0.0))
 		if n_ > note:
 			note = n_
 			meilleur = o
@@ -1628,7 +1630,7 @@ func repond_a(o: Node, vise: String) -> bool:
 ## Ce qui, tout près, compte plus que de boire même si l'on ne peut rien en faire : quelqu'un (il dit ce
 ## qu'il attend), ou une chose que le sac trop plein empêche de prendre (la phrase le dit), sauf si l'on a soif.
 func _passe_avant_l_eau(o: Node, besoins: Dictionary) -> bool:
-	if o == null:
+	if o == null or o.def.get("a_defaut", false):
 		return false
 	if float(o.def.get("priorite_action", 0)) > 0.0:
 		return true
@@ -1648,7 +1650,11 @@ func objet_a_ramasser(p: Vector2, r: float, actions: Array, exclus: Callable) ->
 	ramassage_trop_lourd = false
 	for o in autour(p, r):
 		var d: float = p.distance_to(o.position) - o.rayon_solide
-		if d > r or d >= meilleure or not o.visible or not o.est_interactif():
+		if d > r:
+			continue
+		if o.def.get("a_defaut", false):
+			d += r + 100.0      # l'herbe et les fleurs après tout le reste
+		if d >= meilleure or not o.visible or not o.est_interactif():
 			continue
 		if not (str(o.def.get("action", "")) in actions) or exclus.call(o) or TriRamassage.ecarte(o):
 			continue
@@ -1787,6 +1793,7 @@ func objet_sous(p: Vector2) -> Node:
 	var voile: Node = null           # élément translucide sous le doigt
 	var derriere: Node = null        # objet frôlé, qui ne compte que derrière un voile
 	var meilleur: Node = null
+	var brin: Node = null            # herbe ou fleur sous le doigt, qui ne cache jamais autre chose
 	var note := 0
 	# le nom au survol de la souris (PC) passe ici dix fois par seconde : seulement ce qui est assez
 	# près pour que son dessin couvre p (la plus grande image, une grotte, fait 480 px de large)
@@ -1795,6 +1802,10 @@ func objet_sous(p: Vector2) -> Node:
 			continue
 		# au dessin près : le cadre d'un arbre déborde largement sur l'herbe et sur ce qui l'entoure
 		var v: int = o.toucher_en(p)
+		if o.def.get("a_defaut", false) and not Defrichage.vise(o):
+			if v == 2 and (brin == null or o.position.y > brin.position.y):
+				brin = o
+			continue
 		if o.translucide():
 			if v > 0 and (voile == null or o.position.y > voile.position.y):
 				voile = o
@@ -1812,6 +1823,8 @@ func objet_sous(p: Vector2) -> Node:
 		return meilleur
 	if voile and derriere:
 		return derriere
+	if brin:
+		return brin
 	var e := eau_a(p)
 	if e != 0 and heros:
 		# on boit au bord : le point d'eau est la première eau entre le personnage et le doigt

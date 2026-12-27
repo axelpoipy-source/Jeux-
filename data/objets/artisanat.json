@@ -408,7 +408,7 @@
     {
       "id": "lin_sauvage",
       "nom": "lin sauvage",
-      "plan": "decor",
+      "plan": "jeu",
       "sprite": {
         "feuille": "sprites/props/lin_sauvage_1.png",
         "variantes": [
