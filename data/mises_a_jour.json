@@ -12,6 +12,10 @@
         {
           "icone": "ui/voisins/soldat.png",
           "texte": "Les grandes villes voisines lèvent des armées que tu peux combattre."
+        },
+        {
+          "icone": "ui/icone_savoirs.png",
+          "texte": "L'ère moderne se découvre dans l'ordre : pas de fusée ni d'internet sans électricité ni ordinateur."
         }
       ]
     },
