@@ -28,7 +28,7 @@
       "apprentissage": {"cout": {"acier": 4}, "temps_chercheur": 320, "objectifs": [
         {"id": "moteur_monte", "libelle": "Monter un moteur", "evenement": "moteur_monte", "quantite": 1},
         {"id": "hangar_tracteurs_construit", "libelle": "Abriter des tracteurs", "evenement": "hangar_tracteurs_construit", "quantite": 1}]},
-      "effets": {"debloque": ["monter_moteur", "batir_hangar_tracteurs"], "modificateurs": {}},
+      "effets": {"debloque": ["monter_moteur", "batir_hangar_tracteurs", "batir_garage"], "modificateurs": {}},
       "fiche_savoir": "fiches/moteur_explosion.md", "il_y_a_ans": 140
     },
     {

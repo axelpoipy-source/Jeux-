@@ -44,7 +44,7 @@ func _gain_attendu(_meneur := true) -> Dictionary:
 
 
 func duree_usage(meneur := true) -> float:
-	return Champs.duree(action, meneur)
+	return Champs.duree(action, meneur, carte)
 
 
 func outil_manquant() -> String:

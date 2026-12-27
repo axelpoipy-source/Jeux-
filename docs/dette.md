@@ -716,10 +716,20 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Pyrite : posée au départ, puis un rognon de silex sur quatre en est une (« cousin »), sans filon à elle. Les kits déjà montés servent toujours.
 - Orfèvrerie : le savoir demande le bronze, donc la date des tombes d'Ur (4 600 ans) ; la fiche dit que l'or de Varna est deux mille ans plus ancien.
 - Imprimerie : une galène entre et ressort (les lettres resservent), comme le pot de la tisane ; ni presse à encrer ni usure des caractères.
-- Lin : les tiges servent aussi de graines à semer ; ni rouissage ni teillage visibles. Il pousse là où fleurissaient quatre touffes de fleurs bleues sur cinq (« cousin »). Le tissage mécanique mêle lin et laine, le coton n'est pas dans le jeu.
+- Lin : les tiges servent aussi de graines à semer ; ni rouissage ni teillage visibles. Il pousse là où fleurissaient quatre touffes de fleurs bleues sur cinq (« cousin »).
 - Moteurs : le tracteur et l'avion boivent du pétrole brut (« carburant » de `camp.courant`), sans raffinerie.
 - Jarres d'eau : elles sont supposées remplies chaque jour à la rivière, sans corvée d'eau visible.
 - Sel : on fait bouillir l'eau de mer dans un moule d'argile perdu ; ni marais salants ni source salée à l'intérieur des terres (le marchand en vend).
 - Pressoir : un seul bâtiment pour l'huile et le vin, sans attendre la fermentation. L'huile en réserve ne s'use pas ; elle n'éclaire pas encore les lampes. Le vin sert à la cité et au commerce, il ne se boit pas.
 - Riz : il se sème à 96 unités d'une eau douce ou le long d'un canal, sans bassin inondé visible. Dessin par code.
 - Prêle, iris, pissenlit, lavande, mousses et lichens restent du décor : leur usage est vrai mais trop mince pour un objet de plus dans le sac.
+- Chien : tiré du dessin du loup, retouché (oreilles, robe) ; un seul loup nourri donne un chien, là où il a fallu des générations. Il avertit et rabat le gibier, il ne chasse pas seul. Aucun aboiement : pas d'enregistrement validé (le moment « aboie » est prêt et muet).
+- Poules : achetées au marchand, elles vivent dans leur poulailler et ne se promènent pas. Pas de coq ni de poussins.
+- Plumes : une perdrix, un pigeon, une outarde ou un ganga qui s'envole en laisse une fois sur trois. L'empennage reste facultatif, les flèches sans plumes existent toujours.
+- Canal de terre : même réseau et même débit que la pierre, il ne perd pas d'eau et ne s'envase pas.
+- Trébuchet : une catapulte plus lente et plus forte (`data/combat.json` « trebuchet »), un seul dessin de bras par étape.
+- Fonte : affinée au pied du haut fourneau, sans forge d'affinerie à bâtir. Au coke, le puddlage est compris dans le même geste.
+- Plomb : fondu à part de la galène ; la coupellation ne le rend pas, puisqu'il part dans la cendre d'os. Les lettres de l'imprimeur ressortent entières.
+- Verre : les herbes brûlées tiennent lieu de cendre de plantes ; pas de cendre comme ressource à part.
+- Coton : il s'achète seulement, il ne pousse nulle part sur la carte.
+- Automobile : elle reste devant son garage, on ne la conduit pas et aucune ne roule encore dans les rues.

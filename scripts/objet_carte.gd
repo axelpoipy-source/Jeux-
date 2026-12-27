@@ -613,7 +613,7 @@ func duree_usage(meneur := true) -> float:
 		return float(Chasse.taille(def).get("depecage_s", 2.0))
 	if meneur and Elevage.nourrissable(self):
 		return float(Elevage.conf("apprivoiser")["duree_s"])
-	var f: float = Etat.effet_outils(str(def.get("action", "")))["duree"]
+	var f: float = Etat.effet_outils(str(def.get("action", "")), false, str(def.get("categorie", "")))["duree"]
 	if entaillable(meneur):
 		return float(def["entaille"].get("duree_usage", 1.5)) * f
 	if Repousse.d_un_coup(def):
@@ -627,7 +627,7 @@ func _recolte() -> Dictionary:
 	if sans_fruits():
 		return donne().duplicate()
 	var fruits: Dictionary = def.get("ressource", def.get("chasse", {}).get("butin", {}))
-	var ef: Dictionary = Etat.effet_outils("chasser" if def.has("chasse") else str(def.get("action", "")), def.get("gros", false))
+	var ef: Dictionary = Etat.effet_outils("chasser" if def.has("chasse") else str(def.get("action", "")), def.get("gros", false), str(def.get("categorie", "")))
 	var r := {}
 	for id in fruits:
 		r[id] = int(ceil(int(fruits[id]) * float(ef["rendement"]) - 0.001))
@@ -1340,6 +1340,8 @@ func _bouger(delta: float) -> void:
 		# une bête blessée faiblit : on peut la suivre et la rattraper
 		v_fuite *= lerpf(1.0, float(Donnees.chasse.get("ralenti_blesse", 0.6)), minf(1.0, float(blessures) / Chasse.robustesse(def)))
 	v_fuite *= _essouffler(delta)
+	if h != null and def.has("chasse") and _peur == "fuite" and Elevage.chien(carte, h.position, float(Elevage.conf("chien")["chasse_px"])) != null:
+		v_fuite *= float(Elevage.conf("chien")["rabat"])      # le chien la serre de près
 	# alerte
 	var menace := Vector2(INF, INF)
 	if not cr.is_empty() and h != null:
@@ -1365,6 +1367,7 @@ func _bouger(delta: float) -> void:
 		if cr.get("envol", false) and sprite.sprite_frames.has_animation("vol"):
 			# un oiseau ne court pas : il s'envole, s'éloigne en montant puis disparaît un moment
 			_peur = "envol"
+			_perdre_une_plume(cr)
 			_dir_envol = dir.rotated(_rng.randf_range(-0.4, 0.4))
 			if absf(_dir_envol.y) > absf(_dir_envol.x) * PENTE_PROFIL:
 				# vu de profil, il part en biais, du côté où il penche déjà
@@ -1546,6 +1549,14 @@ func _etalement() -> float:
 	var serre := float(def["comportement"]["troupeau"].get("ecart_px", 18)) * 2.5
 	return clampf(_espace * sqrt(float(troupeau["membres"].size())) * 0.8, serre,
 		float(Donnees.carte.get("faune", {}).get("espace", {}).get("etalement_max_px", 95)))
+
+
+## Un gros oiseau qui s'envole laisse parfois une plume au sol (« plume » de son bloc craintif : la chance).
+func _perdre_une_plume(cr: Dictionary) -> void:
+	if not cr.has("plume") or Etat.invite or not carte.au_grand_air(position):
+		return
+	if float(absi(hash([Etat.graine, cle, int(Etat.temps_jeu)])) % 1000) / 1000.0 < float(cr["plume"]) and carte.eau_a(position) == 0:
+		carte.placer_objet("plume_sol", position)
 
 
 ## Envol (data/carte/generation.json « envol ») : l'oiseau bat des ailes, file en montant (l'image
@@ -1997,6 +2008,13 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 	var v := float(pr.get("vitesse_traque_px_s", 40))
 	if taniere.x != INF and _garder_taniere(pr, reg, v, delta):
 		return true
+	# de la viande tendue, sans courir : le loup oublie d'attaquer et vient flairer
+	var h0: Node2D = carte.heros
+	if h0 != null and _furie <= Etat.temps_jeu and position.distance_to(h0.position) < 120.0 and Elevage.mefiance(self, h0) < 1.0:
+		_lacher_proie()
+		_recul = 0.0
+		_animer("idle", h0.position - position)
+		return true
 	# un feu ou une torche tout près : il recule
 	var rep: Vector2 = carte.repoussoir_proche(position)
 	if rep.x != INF:
@@ -2038,6 +2056,10 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 			return false
 		_proie = h
 		_guet = float(reg.get("avertissement_s", 1.5))
+		var ch: Node = Elevage.chien(carte, h.position, float(Elevage.conf("chien")["alerte_px"]))
+		if ch != null:                 # le chien l'a senti venir : il aboie, on a le temps, et le fauve hésite
+			_guet *= float(Elevage.conf("chien")["avertit"])
+			ch.aboyer(position)
 		_recharge = 0.0
 		Etat.dire(pr.get("message_approche", ""))
 		Etat.signaler("predateur_approche")

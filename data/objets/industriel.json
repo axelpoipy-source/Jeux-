@@ -214,7 +214,7 @@
               "fer": 4
             },
             "evenement": "fonte_au_coke",
-            "note": "La houille est cuite en coke, puis chargée avec le minerai : plus une forêt à abattre, et deux fois plus de fer."
+            "note": "La houille cuite en coke fond le minerai, la fonte est brassée au four à puddler : plus de forêt à abattre, deux fois plus de fer."
           }
         ]
       },
@@ -322,7 +322,8 @@
             },
             "evenement": "etoffe_filature",
             "note": "Un seul arbre qui tourne, et tous les métiers battent ensemble."
-          }
+          },
+          {"entree": {"coton": 2, "houille": 1}, "sortie": {"tissu": 4}, "evenement": "etoffe_filature", "note": "Le coton vient de loin, mais son fil ne casse pas : les métiers ne s'arrêtent plus."}
         ]
       },
       "flammes": [

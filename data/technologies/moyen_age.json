@@ -331,6 +331,45 @@
       "il_y_a_ans": 946
     },
     {
+      "id": "trebuchet",
+      "nom": "Trébuchet",
+      "age": "ages_intermediaires",
+      "branche": "chasse",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "chateau_fort_construit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Une balance, une caisse de pierres au bout court, une fronde au bout long. Lâche tout : jusqu'où volerait le rocher ?",
+      "prerequis": [
+        "chateau_fort"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 200,
+        "objectifs": [
+          {
+            "id": "trebuchet_bati",
+            "libelle": "Charpenter un trébuchet pendant un siège",
+            "evenement": "trebuchet_bati",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {},
+        "note": "Au campement, pendant un siège : un trébuchet, plus lent que la catapulte, dont chaque rocher ouvre large le rempart."
+      },
+      "fiche_savoir": "fiches/trebuchet.md",
+      "il_y_a_ans": 815
+    },
+    {
       "id": "universite",
       "nom": "Université",
       "age": "ages_intermediaires",

@@ -248,6 +248,47 @@
       "il_y_a_ans": 11500
     },
     {
+      "id": "chien",
+      "nom": "Le premier chien",
+      "age": "prehistoire",
+      "branche": "chasse",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "predateur_effraye"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Un loup plus curieux que les autres tourne autour des os que tu jettes. Et si, au lieu de crier, tu lui tendais un morceau de viande ?",
+      "prerequis": [
+        "sagaie_propulseur"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 110,
+        "objectifs": [
+          {
+            "id": "loup_apprivoise",
+            "libelle": "Nourrir un loup de ta main, viande en main, sans courir",
+            "evenement": "loup_apprivoise",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "amadouer_loup"
+        ],
+        "modificateurs": {},
+        "note": "Viande en main, avance sans courir : le loup vient manger. À la quatrième bouchée, c'est ton chien : il garde le camp et rabat le gibier."
+      },
+      "fiche_savoir": "fiches/chien.md",
+      "il_y_a_ans": 15000
+    },
+    {
       "id": "grenier",
       "nom": "Grenier",
       "age": "prehistoire",

@@ -77,6 +77,13 @@ func en_enclos() -> bool:
 	return _en_enclos
 
 
+## Le chien prévient : il se tourne vers le danger et sa voix porte.
+func aboyer(vers: Vector2) -> void:
+	_animer("idle", vers - position)
+	Sons.moment("aboie", position, str(def["id"]))
+	Etat.alerter(0, Elevage.texte("aboie"))
+
+
 func montrer_joie() -> void:
 	_joie = 2.5
 	queue_redraw()

@@ -513,6 +513,62 @@ def tracteurs():
     return t
 
 
+def garage():
+    """Garage de brique à toit plat, sa pompe à essence, et une automobile noire devant la porte."""
+    U, V, H = 92, 56, 44
+    t = Toile(212, 164, U + 2, V + 26)
+    mur = B.briques(C["usine_4"], 9) if hasattr(B, "briques") else uni(C["usine_4"])
+    clair = uni(C["calcaire_4"])
+    t.boite(0, U, 0, V, 0, 3, uni(C["beton_3"]), uni(C["beton_4"]))
+    t.gauche(V, 0, U, 3, H, mur)
+    t.droite(U, 0, V, 3, H, mur)
+    t.gauche(V, 0, U, H - 12, H - 1, clair)                          # le bandeau clair de l'enseigne
+    t.droite(U, 0, V, H - 12, H - 1, clair)
+    t.boite(-1, U + 1, -1, V + 1, H - 1, H + 3, uni(C["beton_5"]), beton(C["beton_4"], 5, 40))
+    t.gauche(V + 1, 6, 46, 3, 31, uni(C["acier_1"]))                 # la grande porte ouverte
+    t.gauche(V + 1, 6, 46, 27, 31, tole(C["acier_4"], 4, 4))         # son rideau de tôle roulé en haut
+    for a in (62, 78):
+        t.baie("g", V, a, 12, 12, 15, C["calcaire_4"], 1.0)
+    for a in (8, 32):
+        t.baie("d", U, a, 12, 15, 15, C["calcaire_4"], 0.8)
+    t.gauche(V + 1, 14, 40, H - 10, H - 3, uni(C["signal_2"]))        # l'enseigne rouge et sa roue
+    for a in (18, 23, 28, 33):
+        t.gauche(V + 1, a, a + 3, H - 8, H - 5, clair, trait=False)
+    t.boite(16, 44, 12, 40, H + 3, H + 9, uni(C["acier_4"]), lambda a, b: np.where((((a % 7) < 1) | ((b % 9) < 1))[..., None], np.array(C["acier_2"], float), np.array(C["verre_3"], float)))      # la verrière
+    t.boite(62, 72, 14, 24, H + 3, H + 12, uni(C["beton_4"]), uni(C["acier_1"]))      # la souche d'aération
+    # la pompe à essence, au coin
+    t.boite(80, 87, V + 9, V + 15, 0, 3, uni(C["beton_4"]), uni(C["beton_5"]))
+    t.boite(81, 86, V + 10, V + 14, 3, 22, uni(C["signal_2"]), uni(C["signal_2"]))
+    t.gauche(V + 14, 82, 85, 14, 19, uni(C["calcaire_4"]))
+    X, Y = t.cx + 83.5 - (V + 12), t.cy + (83.5 + V + 12) / 2 - 26
+    t._poser(np.hypot(t.x - X, t.y - Y) < 4.2, np.array(C["verre_5"], float))
+    # l'automobile, de trois quarts : capot long, pare-brise debout, capote
+    u, v = 16, V + 6
+
+    def roue(uu, vv, r):
+        x, y = t.cx + uu - vv, t.cy + (uu + vv) / 2 - r
+        for f, c in ((1.0, C["acier_1"]), (0.66, C["calcaire_3"]), (0.2, C["laiton_3"])):
+            t._poser(np.hypot((t.x - x) / 0.72, t.y - y - (t.x - x) * 0.25) < r * f, np.array(c, float))
+    noir, dessus = uni(C["email_1"]), uni(C["email_2"])
+    roue(u - 1, v + 6, 6)
+    roue(u - 1, v + 30, 6)
+    t.boite(u, u + 16, v, v + 20, 5, 14, noir, dessus)                # la caisse
+    t.boite(u + 2, u + 14, v + 20, v + 35, 5, 13, noir, dessus)       # le capot
+    t.gauche(v + 35, u + 3, u + 13, 5, 13, lambda a, z: np.where(((a % 2) < 1)[..., None], np.array(C["acier_1"], float), np.array(C["laiton_3"], float)))
+    t.boite(u + 2, u + 14, v + 2, v + 16, 14, 17, uni(C["peau_3"]), uni(C["peau_4"]))
+    t.gauche(v + 19, u + 1, u + 15, 14, 24, uni(C["verre_4"]))        # le pare-brise
+    t.boite(u, u + 16, v, v + 19, 24, 27, uni(C["peau_3"]), uni(C["peau_4"]))      # la capote
+    for a, b in ((u, v + 19), (u + 16, v + 19), (u + 16, v)):
+        t.trait((a, b, 14), (a, b, 24), C["laiton_3"], 0.9)
+    for a in (u + 1, u + 15):                                         # les phares
+        x, y = t.cx + a - (v + 35), t.cy + (a + v + 35) / 2 - 13
+        t._poser(np.hypot(t.x - x, t.y - y) < 2.4, np.array(C["laiton_3"], float))
+        t._poser(np.hypot(t.x - x, t.y - y) < 1.4, np.array(C["verre_5"], float))
+    roue(u + 17, v + 6, 6)
+    roue(u + 17, v + 30, 6)
+    return t
+
+
 def reverbere():
     """Réverbère de fonte à col de cygne ; son globe s'allume."""
     t = Toile(24, 84, 4, 4, 2)
@@ -541,7 +597,7 @@ BATIMENTS = {
     "immeuble_5": lambda: immeuble(U=76, V=62, etages=4, mur=C["calcaire_4"], style="deco", rdc="hall", g=6, fen=4),
     "immeuble_6": lambda: immeuble(U=72, V=60, etages=5, mur=C["usine_5"], style="brique", store=C["email_3"], g=7, balcons=True),
     "centrale_electrique": centrale, "fonderie_aluminium": fonderie, "aerodrome": aerodrome, "antenne_radio": antenne,
-    "usine_engrais": engrais, "laboratoire": laboratoire, "hangar_tracteurs": tracteurs, "reverbere": reverbere,
+    "usine_engrais": engrais, "laboratoire": laboratoire, "hangar_tracteurs": tracteurs, "garage": garage, "reverbere": reverbere,
 }
 
 

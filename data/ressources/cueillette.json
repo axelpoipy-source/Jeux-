@@ -1013,6 +1013,17 @@
       ],
       "dessin": "ui/objets/pain_de_singe.png",
       "dessin_sac": "ui/objets/sac/pain_de_singe.png"
+    },
+    "plume": {
+      "nom": "plume",
+      "description": "Tombée d'un gros oiseau qui s'envole. Trois moitiés de plume collées tiennent la flèche bien droite.",
+      "icone": "ui/ressources/plume.png",
+      "au_sol": [
+        "props/atelier/plume_0.png",
+        "props/atelier/plume_1.png"
+      ],
+      "dessin": "ui/objets/plume.png",
+      "dessin_sac": "ui/objets/sac/plume.png"
     }
   }
 }

@@ -32,7 +32,7 @@ func configurer(k: Node) -> void:
 
 
 func tient(f: String) -> bool:
-	return f == "canal"
+	return f.begins_with("canal")
 
 
 static func reglages() -> Dictionary:
@@ -212,8 +212,8 @@ static func colonne(bras: Array) -> int:
 	return maxi(0, _masques.find(masque))
 
 
-static func tuile(col: int, rangee: int) -> Texture2D:
-	return region(str(reglages()["dessins"]), col, rangee, COLONNE)
+static func tuile(col: int, rangee: int, f := "canal") -> Texture2D:
+	return region(str(famille(f)["dessins"]), col, rangee, COLONNE)
 
 
 static func region(feuille: String, col: int, rangee: int, cote: float) -> Texture2D:
@@ -227,11 +227,11 @@ static func region(feuille: String, col: int, rangee: int, cote: float) -> Textu
 
 
 ## Les images d'une case : [dessin, coin], la prise d'eau en second. image : celle de l'eau qui court.
-static func vues(k: Vector2i, bras: Array, plein: bool, prise: Vector2i, image: int) -> Array:
+static func vues(k: Vector2i, bras: Array, plein: bool, prise: Vector2i, image: int, f := "canal") -> Array:
 	var allure := absi(hash([k, "canal"])) % 2
-	var res := [[tuile(colonne(bras), 2 + allure * 3 + image if plein else allure), Vector2.ONE * -COLONNE / 2.0]]
+	var res := [[tuile(colonne(bras), 2 + allure * 3 + image if plein else allure, f), Vector2.ONE * -COLONNE / 2.0]]
 	if prise != Vector2i.ZERO:
-		res.append([region(str(reglages()["dessin_prise"]), HUIT.find(prise), image, PRISE), Vector2.ONE * -PRISE / 2.0])
+		res.append([region(str(famille(f)["dessin_prise"]), HUIT.find(prise), image, PRISE), Vector2.ONE * -PRISE / 2.0])
 	return res
 
 
@@ -249,7 +249,7 @@ func _poser_dessin(k: Vector2i, e: Dictionary) -> void:
 		return
 	o.set_meta("habit", habit)
 	var images := []
-	for v in vues(k, e["liens"], coule.has(k) and not plan, prise, _image):
+	for v in vues(k, e["liens"], coule.has(k) and not plan, prise, _image, e["famille"]):
 		images.append([{"texture": v[0], "pied": -v[1]}, Vector2.ZERO])
 	o.vetir_cloture(images, plan)
 	o.z_index = int(Donnees.carte["a_plat"]["z"])
@@ -275,7 +275,7 @@ func _process(delta: float) -> void:
 		var e: Dictionary = murs.get(k, {})
 		if e.is_empty() or not is_instance_valid(e["o"]) or e["o"]._pieces.is_empty():
 			continue
-		var v := vues(k, e["liens"], true, e["prise"], _image)
+		var v := vues(k, e["liens"], true, e["prise"], _image, e["famille"])
 		for i in mini(v.size(), e["o"]._pieces.size()):
 			e["o"]._pieces[i].texture = v[i][0]
 

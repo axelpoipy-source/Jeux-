@@ -319,7 +319,7 @@ func _batir(sortes: Array) -> void:
 	_pouvoirs.clear()
 	_cadre_btn = null
 	_habiller(_barre)
-	for ty in ["belier", "catapulte", "bombarde", "lance", "epee", "arc", "cavalier", "char", "allie", "peuple"]:
+	for ty in ["belier", "catapulte", "trebuchet", "bombarde", "lance", "epee", "arc", "cavalier", "char", "allie", "peuple"]:
 		if ty in sortes:
 			var d: Dictionary = Bataille.type(ty) if not Combat.type(ty).get("engin", false) else Combat.type(ty)
 			_sortes[ty] = _bouton(str(d["icone"]), "", "%s. %s" % [d["nom"], d["aide"]], func(): choisir_sorte(ty), true)

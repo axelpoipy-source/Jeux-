@@ -22,7 +22,7 @@ static func en_main() -> bool:
 
 ## L'outil est en main et cet objet peut s'enlever.
 static func vise(o: Node) -> bool:
-	return en_main() and s_enleve(o)
+	return en_main() and s_enleve(o) and not (str(o.def.get("categorie", "")) in conf().get("deterre", []))
 
 
 ## Ce qui pousse, ce qui traîne ou ce qui affleure ; jamais une bête, un humain, un bâtiment, un filon.

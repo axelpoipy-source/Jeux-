@@ -140,6 +140,22 @@
       ],
       "dessin": "ui/objets/vin.png",
       "dessin_sac": "ui/objets/sac/vin.png"
+    },
+    "oeuf": {
+      "nom": "œuf",
+      "nom_pluriel": "œufs",
+      "aliment": {
+        "nourriture": 10,
+        "sante": 1
+      },
+      "description": "Frais du matin, au poulailler. Il se gobe, il se cuit sous la cendre.",
+      "icone": "ui/ressources/oeuf.png",
+      "au_sol": [
+        "props/atelier/oeuf_0.png",
+        "props/atelier/oeuf_1.png"
+      ],
+      "dessin": "ui/objets/oeuf.png",
+      "dessin_sac": "ui/objets/sac/oeuf.png"
     }
   }
 }

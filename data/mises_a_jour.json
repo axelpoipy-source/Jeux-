@@ -2,6 +2,32 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27x",
+      "date": "27 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/viande_crue.png",
+          "texte": "Tends de la viande à un loup, sans courir : il devient ton chien, garde le camp et t'avertit du danger."
+        },
+        {
+          "icone": "ui/ressources/poule.png",
+          "texte": "Achète des poules au marchand et bâtis un poulailler : des œufs chaque jour, des plumes pour tes flèches."
+        },
+        {
+          "icone": "ui/ressources/hache_cuivre.png",
+          "texte": "Avant le bronze, martèle une hache de cuivre. Avant la pierre, creuse tes canaux dans la terre."
+        },
+        {
+          "icone": "ui/bataille/trebuchet_petit.png",
+          "texte": "Au Moyen Âge, dresse un trébuchet devant les murs ennemis : plus lent que la catapulte, bien plus fort."
+        },
+        {
+          "icone": "ui/ressources/fonte.png",
+          "texte": "Le haut fourneau coule de la fonte à affiner, le coton arrive par caravane, et la première auto sort du garage."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27w",
       "date": "27 décembre, après-midi",
       "notes": [

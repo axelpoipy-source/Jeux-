@@ -18,7 +18,7 @@
     "note": "Devant un rempart, on choisit : attente_s sans ordre, et l'armée donne l'assaut. tient_jours : le temps que durent leurs vivres, selon la taille. breche_jours : le temps d'ouvrir le rempart à la main, ou au bélier (savoir). faim_moral, faim_guerriers : ce que la faim leur ôte. sortie : chance qu'ils tentent de percer, selon leur caractère. reddition : faim, force et brèche les y poussent ; orgueil : selon le caractère ; chaque pas_jours, ils y pensent. sommer_jours : entre deux sommations. tient : ce que vaut encore un rempart devant un simple tronc ferré à la main, puis devant le bélier et la catapulte (chacun multiplie). lever : moral perdu à renoncer.",
     "attente_s": 60, "attente_petite_s": 45,
     "tient_jours": {"campement": 0.5, "hameau": 0.7, "village": 1.0, "ville": 1.4},
-    "breche_jours": 2.5, "tient": 0.7, "belier": {"technologie": "fer", "jours": 1.0, "tient": 0.7}, "catapulte": {"technologie": "catapulte", "jours": 0.7, "tient": 0.6}, "bombarde": {"technologie": "poudre_noire", "jours": 0.45, "tient": 0.7},
+    "breche_jours": 2.5, "tient": 0.7, "belier": {"technologie": "fer", "jours": 1.0, "tient": 0.7}, "catapulte": {"technologie": "catapulte", "jours": 0.7, "tient": 0.6}, "trebuchet": {"technologie": "trebuchet", "jours": 0.55, "tient": 0.65}, "bombarde": {"technologie": "poudre_noire", "jours": 0.45, "tient": 0.7},
     "faim_moral": 30, "faim_guerriers": 0.3,
     "sortie": {"marchand": 0.15, "prudent": 0.25, "fier": 0.55, "guerrier": 0.75}, "sortie_faim": [0.25, 0.75],
     "reddition": {"faim": 0.75, "force": 0.3, "breche": 0.15}, "orgueil": {"marchand": 1.2, "prudent": 1.05, "fier": 0.6, "guerrier": 0.7},

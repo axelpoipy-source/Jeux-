@@ -7,7 +7,7 @@ extends RefCounted
 ## village), "dx", "dy" (vers le dehors), "r" (jusqu'où il s'étend), "t", "issue", "texte", "bat"}. Tant qu'on ne l'a
 ## pas rejointe, l'armée se débrouille seule (scripts/campagne.gd). Réglages : data/combat.json « loin », « campement ».
 
-const ENGINS := ["echelles", "belier", "catapulte", "bombarde"]      # ce qu'on construit au campement (data/combat.json)
+const ENGINS := ["echelles", "belier", "catapulte", "trebuchet", "bombarde"]      # ce qu'on construit au campement (data/combat.json)
 const NUMERO := 1000000                       # les batailles d'ici et de là-bas n'ont jamais le même numéro
 
 var diplo: Node

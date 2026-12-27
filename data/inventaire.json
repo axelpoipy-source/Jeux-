@@ -72,7 +72,7 @@
       "fer": 0.7, "hache_fer": 1.2, "pic_fer": 2, "perles_verre": 0.02, "pepite_or": 0.01, "bijou_or": 0.02, "pieces": 0.002, "pieces_argent": 0.01, "pieces_bronze": 0.05,
       "galene": 1, "argent": 0.1, "ostracon": 0.05, "plan_geometre": 0.05, "chaux": 1, "mortier": 1, "soc": 4, "chalcopyrite": 1, "bauxite": 1, "cable": 2, "beton_arme": 5, "aluminium": 0.5, "moteur": 20, "uranium": 2, "puce": 0.01, "module": 40, "roche_lunaire": 2,
       "collier_epaule": 5, "papier": 0.01, "aiguille_aimantee": 0.01, "lunettes": 0.03, "livre": 1, "manuscrit": 2, "drap": 1.2, "vitrail": 1.5, "salpetre": 0.3, "soufre": 0.3, "poudre_noire": 0.3,
-      "sel": 0.3, "fromage": 0.5, "huile": 1.2, "vin": 1.2, "pain_de_singe": 0.2, "perche": 1.5, "papyrus": 0.2, "rouleau_papyrus": 0.1
+      "sel": 0.3, "fromage": 0.5, "huile": 1.2, "vin": 1.2, "pain_de_singe": 0.2, "perche": 1.5, "papyrus": 0.2, "rouleau_papyrus": 0.1, "hache_cuivre": 0.7, "plume": 0.05, "poule": 1.5, "plomb": 2.5, "fonte": 2.0, "coton": 0.1, "oeuf": 0.06
     }
   },
   "ouverture": {

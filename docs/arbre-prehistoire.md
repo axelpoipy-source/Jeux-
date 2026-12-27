@@ -237,5 +237,6 @@ Trois paliers, chacun à sa date réelle, éclairés par ce que la tribu ressent
 | `cape_fourrure` | Cape de fourrure (grotte des Contrebandiers, Maroc) | 120 000 | travail_peaux | froid ressenti | cape de fourrure (froid 1 : collines, hiver doux) |
 | `vetements_legers` | Vêtements légers (fibres de lin de Dzudzuana) | 34 000 | travail_peaux | chaleur ressentie | tunique légère (chaleur 2 : désert) |
 | `aiguille_os` | Aiguille en os (Denisova) | 45 000 | **cape_fourrure** | froid ressenti | vêtement chaud cousu (froid 2 : toundra, montagne, hiver) |
+| `chien` | Le premier chien | 15 000 | sagaie_propulseur | prédateur effrayé | un loup nourri de viande, en main et sans courir, devient un chien : il avertit, garde, ralentit le gibier |
 
 Écart avec la fiche 6 ci-dessus : l'aiguille en os demande désormais la cape de fourrure (on se couvre d'une peau avant de savoir coudre). Chacun enfile, parmi les vêtements du stock, celui qui le protège le mieux du climat du moment (`Etat.vetement_porte`) ; le héros et la tribu ont une feuille PixelLab par tenue (pagne, cape, fourrure cousue, tunique légère).

@@ -1,6 +1,8 @@
 {
   "note": "Ressources de l'Antiquité : âge du bronze (docs/arbre-prehistoire.md « Pont vers l'Antiquité »), puis roue, écriture, commerce et fer (docs/antiquite.md). Dessins : outils/assets_bronze.py et outils/assets_antiquite.py (PixelLab).",
   "ressources": {
+    "fonte": {"nom": "fonte", "description": "Le fer sorti liquide du haut fourneau : dur mais cassant. Réchauffé et brassé au charbon, il s'affine et devient du vrai fer.", "icone": "ui/ressources/fonte.png", "au_sol": ["props/atelier/fonte_0.png", "props/atelier/fonte_1.png"], "dessin": "ui/objets/fonte.png", "dessin_sac": "ui/objets/sac/fonte.png"},
+    "plomb": {"nom": "plomb", "description": "Métal gris, lourd et tendre, qui fond sur un simple feu. Il sertit les vitraux et fait les lettres de l'imprimeur, qu'on refond sans fin.", "icone": "ui/ressources/plomb.png", "au_sol": ["props/atelier/plomb_0.png", "props/atelier/plomb_1.png"], "dessin": "ui/objets/plomb.png", "dessin_sac": "ui/objets/sac/plomb.png"},
     "bronze": {
       "nom": "bronze",
       "icone": "ui/ressources/bronze.png",
@@ -950,6 +952,40 @@
       ],
       "dessin": "ui/objets/charbon_bois.png",
       "dessin_sac": "ui/objets/sac/charbon_bois.png"
+    },
+    "hache_cuivre": {
+      "nom": "hache de cuivre",
+      "outil": {
+        "gestes": [
+          "abattre"
+        ],
+        "rang": 2,
+        "effets": {
+          "abattre": {
+            "duree": 0.4,
+            "rendement": 2
+          }
+        }
+      },
+      "description": "Une lame martelée, sans étain, prise dans un manche coudé. Ötzi en portait une. Elle s'émousse vite, mais se refond.",
+      "icone": "ui/ressources/hache_cuivre.png",
+      "au_sol": [
+        "props/atelier/hache_cuivre_0.png",
+        "props/atelier/hache_cuivre_1.png"
+      ],
+      "dessin": "ui/objets/hache_cuivre.png",
+      "dessin_sac": "ui/objets/sac/hache_cuivre.png"
+    },
+    "poule": {
+      "nom": "poule",
+      "description": "Un oiseau de basse-cour venu d'Asie avec les marchands. Deux suffisent pour peupler un poulailler.",
+      "icone": "ui/ressources/poule.png",
+      "au_sol": [
+        "props/atelier/poule_0.png",
+        "props/atelier/poule_1.png"
+      ],
+      "dessin": "ui/objets/poule.png",
+      "dessin_sac": "ui/objets/sac/poule.png"
     }
   }
 }

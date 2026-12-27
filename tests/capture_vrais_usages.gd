@@ -32,8 +32,47 @@ func _rive() -> Vector2:
 	return Vector2.ZERO
 
 
+var _garage: Node
+var _poser_dans := -1
+var _four: Node
+
+
+## Une clairière au sec, dégagée, pour photographier ce qu'on y pose.
+func _clairiere() -> Vector2:
+	var m: Node = _p.monde
+	for d in range(300, 3000, 60):
+		for k in 16:
+			var q: Vector2 = _p.humain.position + Vector2.from_angle(TAU * k / 16.0) * d
+			if m.eau_a(q) == 0 and m.eau_proche(q, 330.0).is_empty():
+				return q
+	return _p.humain.position
+
+
+func _suite() -> void:
+	_p.humain.position = _clairiere()
+	_poser_dans = 25
+
+
+func _poser() -> void:
+	var m: Node = _p.monde
+	var c: Vector2 = _p.humain.position
+	for o in m.autour(c, 260.0):
+		if o.position.distance_to(c) < 260.0:
+			m.retirer_objet(o)
+	m.placer_objet("poulailler", c + Vector2(-60, -6))
+	_garage = m.placer_objet("garage", c + Vector2(110, -20))
+	_four = m.placer_objet("haut_fourneau", c + Vector2(20, -80))
+	for k in 3:
+		m.placer_objet("chien", c + Vector2(22 + k * 24, 22 + (k % 2) * 14))
+	root.get_node("Etat").ajouter({"hematite": 6, "charbon_bois": 6, "fonte": 2})
+
+
 func _process(_d: float) -> bool:
 	_n += 1
+	if _poser_dans > 0:
+		_poser_dans -= 1
+		if _poser_dans == 0:
+			_poser()
 	var E: Node = root.get_node("Etat")
 	if _n == 3:
 		_p.nouvelle_partie(7)
@@ -67,5 +106,12 @@ func _process(_d: float) -> bool:
 		_p.hud.ouvrir_poste(_press)
 	if _n == 190:
 		_image("pressoir_fenetre")
+		_p.hud.fermer_panneau()
+		_suite()
+	if _n == 250:
+		_image("chien_poules")
+		_p.hud.ouvrir_poste(_four)
+	if _n == 280:
+		_image("haut_fourneau")
 		return true
 	return false

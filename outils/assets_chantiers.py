@@ -532,6 +532,10 @@ PLANS["fonderie_aluminium"] = {
     "zones": [("murs", TOUT), ("chem", R(74, 0, 104, 74)), ("toit", P(0, 124, 92, 58, 224, 108, 224, 150, 140, 172)), ("bas", R(70, 188, 224, 224))],
     "ordre": [et("brique", "murs", 13, rangs=5), et("cable", "bas", 4, rangs=1), et("acier", "toit", 6, rangs=2), et("brique", "chem", 5, rangs=5)]}
 
+PLANS["garage"] = {
+    "zones": [("murs", TOUT), ("toit", P(23, 28, 80, 0, 176, 46, 118, 78)), ("auto", P(0, 60, 54, 56, 54, 100, 0, 112))],
+    "ordre": [et("brique", "murs", 14, rangs=5), et("acier", "toit", 3, rangs=2), et("moteur", "auto", 2, rangs=1)]}
+
 PLANS["hangar_tracteurs"] = {
     "zones": [("murs", TOUT), ("toit", P(56, 28, 104, 0, 156, 60, 98, 88)), ("tracteur", P(0, 84, 30, 70, 62, 78, 66, 128, 0, 128))],
     "ordre": [et("bois", "murs", 16, rangs=6), et("acier", "toit", 3, rangs=2), et("moteur", "tracteur", 2, rangs=1)]}
@@ -674,6 +678,12 @@ PLANS["pressoir"] = {
     "zones": [("sol", TOUT), ("mur", P(14, 14, 56, 0, 56, 30, 40, 54, 14, 58)), ("cabas", R(46, 34, 72, 62)), ("socle", P(40, 52, 78, 50, 78, 64, 58, 72, 40, 66)), ("levier", P(30, 16, 40, 18, 110, 52, 110, 62, 98, 62, 30, 32)),
               ("jarres", R(56, 58, 88, 92)), ("poids", P(84, 60, 110, 58, 110, 84, 86, 80)), ("meule", E(22, 60, 11, 8))],
     "ordre": [et("pierre", "sol", 1), et("pierre", ["meule", "socle"]), et("pierre", "mur", 4, rangs=4), et("fibres", "cabas", 4, rangs=4), et("bois", "levier", 6, rangs=1), et("pierre", ["poids"]), et("pot", ["jarres"])]}
+
+PLANS["poulailler"] = {
+    "zones": [("sol", TOUT), ("pieds", P(13, 51, 51, 67, 51, 82, 43, 82, 13, 69)), ("cage", P(10, 41, 48, 59, 74, 39, 74, 61, 48, 73, 10, 55)), ("echelle", P(23, 61, 34, 64, 22, 86, 16, 85)),
+              ("toit", P(1, 38, 37, 2, 83, 25, 48, 61)), ("poule_1", P(1, 67, 23, 67, 23, 87, 1, 87)), ("poule_2", P(60, 55, 82, 55, 82, 75, 60, 75)), ("poule_3", P(36, 74, 55, 74, 55, 93, 36, 93))],
+    "ordre": [et("bois", ["sol", "pieds"], 2), et("bois", "cage", 3, rangs=3), et("bois", "echelle", 1), et("fibres", "toit", 4, rangs=4),
+              et("poule", [("poule_1", "poule_3"), "poule_2"], 2)]}
 
 PLANS["bombarde"] = {
     "zones": [("sol", TOUT), ("affut", P(18, 34, 60, 0, 66, 40, 40, 54, 16, 46)), ("tube", P(4, 18, 40, 6, 48, 20, 48, 34, 20, 44, 4, 40)), ("boulets", E(67, 48, 16, 13))],

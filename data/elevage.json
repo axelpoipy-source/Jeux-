@@ -62,6 +62,19 @@
         "cereales",
         "legumes"
       ]
+    },
+    "loup": {
+      "devient": "chien",
+      "debloque": "amadouer_loup",
+      "evenement": "loup_apprivoise",
+      "message": "Il a mangé dans ta main : il ne te quittera plus",
+      "repas": 4,
+      "aime": [
+        "viande_crue",
+        "viande_cuite",
+        "viande_sechee",
+        "os"
+      ]
     }
   },
   "suivre": {
@@ -97,7 +110,8 @@
     "bete_tondue",
     "cheval_confie",
     "poulain_ne",
-    "bete_attelee"
+    "bete_attelee",
+    "loup_apprivoise"
   ],
   "haras": {
     "note": "L'écurie (blocs « camp.haras » : bete, places, mange par aube où des couples attendent). porte_jours : aubes nourries avant que chaque couple n'ait son poulain ; grandit_jours : avant qu'il ne serve. dehors_des : chevaux à partir desquels on en voit un devant, à dehors_px ; poulains_px : où l'on voit les poulains.",
@@ -162,6 +176,16 @@
     "deteler": "Dételer la bête",
     "atteler_fait": "Attelée : la charrette ramène trois fois plus de bois",
     "deteler_fait": "Dételée, elle te suit",
-    "atteler_rien": "Il faut une vache ou un cheval adulte pour tirer la charrette"
+    "atteler_rien": "Il faut une vache ou un cheval adulte pour tirer la charrette",
+    "libre": "Libre, il garde le camp",
+    "aboie": "Ton chien aboie : quelque chose rôde"
+  },
+  "chien": {
+    "note": "Bêtes à « garde » (le chien). alerte_px : le chien à cette distance du menacé sent venir un fauve ; avertit : combien de fois plus longtemps le fauve hésite alors. chasse_px, rabat : près du chasseur, le gibier fuit moins vite. garde_px : autour de lui, la bête affamée de la nuit n'approche pas de la réserve.",
+    "alerte_px": 110,
+    "avertit": 2.5,
+    "chasse_px": 130,
+    "rabat": 0.78,
+    "garde_px": 150
   }
 }

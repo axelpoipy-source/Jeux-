@@ -548,6 +548,7 @@
     {"id": "tailler_arc_perche", "nom": "Tailler un arc dans une belle perche", "cout": {"perche": 1, "cordelette": 1, "eclat": 1}, "produit": {"arc": 1}, "duree": 4.0, "requiert": {"technologie": "arc", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "arc_fabrique"},
     {"id": "tailler_hampes", "nom": "Tailler des hampes droites", "cout": {"perche": 1, "eclat": 3, "fibres": 2}, "produit": {"fleche": 14}, "duree": 3.0, "requiert": {"technologie": "arc", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "fleches_taillees"},
     {"id": "tordre_papyrus", "nom": "Tordre une corde de papyrus", "cout": {"papyrus": 2}, "produit": {"cordelette": 1}, "duree": 2.0, "requiert": {"technologie": "cordes_fibres", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "cordelette_tordue"},
-    {"id": "coller_papyrus", "nom": "Fabriquer un rouleau de papyrus", "cout": {"papyrus": 4, "charbon_bois": 1}, "produit": {"rouleau_papyrus": 1}, "duree": 5.0, "requiert": {"technologie": "ecriture", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "papyrus_ecrit"}
+    {"id": "coller_papyrus", "nom": "Fabriquer un rouleau de papyrus", "cout": {"papyrus": 4, "charbon_bois": 1}, "produit": {"rouleau_papyrus": 1}, "duree": 5.0, "requiert": {"technologie": "ecriture", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "papyrus_ecrit"},
+    {"id": "empenner_fleches", "nom": "Empenner des flèches", "cout": {"plume": 1, "bois": 1, "eclat": 2}, "produit": {"fleche": 10}, "duree": 4.0, "requiert": {"technologie": "arc", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "fleches_taillees"}
   ]
 }

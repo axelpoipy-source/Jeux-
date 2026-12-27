@@ -81,7 +81,7 @@ func venir(rng: RandomNumberGenerator) -> void:
 	_but = o.position
 	var h: Vector2 = partie.monde.position_dehors(partie.humain.position)
 	if not partie.monde.au_grand_air(partie.humain.position) or h.distance_to(_but) > float(c["depart_u"]) * 2.0:
-		if not _arretee():
+		if not _arretee() and Elevage.chien(partie.monde, _but, float(Elevage.conf("chien")["garde_px"])) == null:
 			_voler()
 		return
 	var a := rng.randf() * TAU
@@ -187,6 +187,10 @@ func _qui_approche() -> Node2D:
 		if is_instance_valid(h) and not h.dort() and h.position.distance_to(bete.position) < float(conf()["fuit_a_u"]) \
 				and not partie.monde.enceinte.traverse(h.position, bete.position, 1.0):
 			return h
+	var ch: Node2D = Elevage.chien(partie.monde, bete.position, float(Elevage.conf("chien")["garde_px"]))
+	if ch != null and _etat != "part" and not partie.monde.enceinte.traverse(ch.position, bete.position, 1.0):
+		ch.aboyer(bete.position)
+		return ch
 	return null
 
 

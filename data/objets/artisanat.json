@@ -733,6 +733,43 @@
       }
     },
     {
+      "id": "plume_sol",
+      "nom": "plume",
+      "plan": "jeu",
+      "note": "Laissée par un gros oiseau qui s'envole (« plume » de son bloc craintif, scripts/objet_carte.gd). Oubliée, elle s'en va.",
+      "sprite": {
+        "feuille": "props/plume_sol_1.png",
+        "cadre": [
+          10,
+          10
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        },
+        "variantes": [
+          "props/plume_sol_1.png",
+          "props/plume_sol_2.png"
+        ]
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser la plume",
+      "duree_usage": 0.5,
+      "ressource": {
+        "plume": 1
+      },
+      "duree_vie_s": 300,
+      "sans_ombre": true,
+      "epuisement": {
+        "apres_usages": 1,
+        "disparait": true
+      },
+      "evenement": "plume_ramassee"
+    },
+    {
       "id": "fleche_sol",
       "nom": "flèche plantée",
       "plan": "jeu",

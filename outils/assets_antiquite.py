@@ -579,6 +579,62 @@ def _lum(px):
 ECHELLE_BATE = 0.62
 
 
+def en_ane(cadre):
+    """Le cheval bâté devient l'âne des caravanes de l'âge du bronze : longues oreilles, crinière rase, queue mince à
+    toupet, museau, ventre et bas des pattes clairs, robe gris-brun. cadre : une image (tableau RGBA)."""
+    a = cadre.copy()
+    op = a[..., 3] > 0
+    if not op.any():
+        return a
+    ys, xs = np.nonzero(op)
+    g, d, h, b = xs.min(), xs.max(), ys.min(), ys.max()
+    L, H = d - g, b - h
+    yy, xx = np.mgrid[:a.shape[0], :a.shape[1]]
+    robe = np.array([rgb(n)[:3] for n in ("nuit_1", "terre_1", "gris_1", "gris_2", "gris_3", "gris_4")], float)
+    sature = a[..., :3].max(-1).astype(int) - a[..., :3].min(-1) > 38           # le bât garde ses couleurs
+    croupe = h + 0.30 * H
+    queue = op & (xx < g + 0.115 * L) & (yy < b - 0.16 * H)
+    a[queue] = 0
+    op &= ~queue
+    bord = op & ~nd_erode(op)
+    sombre = op & ~sature & (_lum(a.astype(float)) < 62)
+    grain = np.sin(xx * 1.9 + 2.0 * np.sin(yy * 0.7)) + np.cos(yy * 1.3 + xx * 0.4) > 0.75
+    crin = sombre & ~bord & (xx > g + 0.52 * L) & (yy < h + 0.55 * H)
+    a[crin, :3] = np.where(grain[..., None], robe[3], robe[4])[crin]
+    pattes = sombre & ~bord & (yy > h + 0.55 * H)
+    a[pattes, :3] = np.where((yy > b - 0.15 * H)[..., None], robe[2], np.where(grain[..., None], robe[3], robe[4]))[pattes]
+    museau = op & (xx > d - 0.09 * L) & ~bord
+    a[museau, :3] = rgb("gris_5")[:3]
+    xq = g + int(0.115 * L)                                                       # la queue, mince, son toupet noir
+    for k in range(int(0.42 * H)):
+        x = xq + 1 - int(1.5 * np.sin(k / (0.42 * H) * 2.6))
+        y = int(croupe) + k
+        large = 3 if k > 0.28 * H else 2
+        a[y, x - large + 1:x + 1] = tuple(robe[0 if k > 0.28 * H or large == 0 else 2].astype(int)) + (255,)
+    zones, nb = ndimage.label(a[..., 3] > 0, np.ones((3, 3)))
+    if nb > 1:
+        a[zones != 1 + int(np.argmax(np.bincount(zones.ravel())[1:]))] = 0
+        op &= a[..., 3] > 0
+    tete = op & (xx > g + 0.72 * L)
+    yt = np.nonzero(tete)[0].min()
+    xt = int(np.nonzero(tete & (yy <= yt + 3))[1].mean())
+    for dx, penche in ((-3, -0.42), (2, -0.12)):                                 # les oreilles, dressées
+        for k in range(13):
+            large = 1 + int(round(2.2 * np.sin(min(1.0, (13 - k) / 9.0) * np.pi * 0.62)))
+            x0 = int(round(xt + dx + penche * k - large / 2))
+            y = yt + 3 - k
+            if y < 0:
+                continue
+            for x in range(x0 - 1, x0 + large + 1):
+                cote = x in (x0 - 1, x0 + large) or k == 12
+                a[y, x] = tuple((robe[0] if cote or k > 10 else robe[4] if x == x0 + large // 2 else robe[3]).astype(int)) + (255,)
+    return a
+
+
+def nd_erode(m):
+    return ndimage.binary_erosion(m, np.ones((3, 3)))
+
+
 def cheval_bate():
     """Cheval de bât du convoi de marchands : le cheval PixelLab (marche, repos, fuite) repeint en gris d'âne,
     ventre et museau clairs, avec un bât (couverture de laine teinte, deux paniers d'osier, ballot de lin
@@ -658,7 +714,7 @@ def cheval_bate():
             d = ((px[:, None, :] - teintes[None, :, :]) ** 2).sum(2)
             q[m, :3] = teintes[d.argmin(1)]
             q[m, 3] = 255
-            feuille.paste(Image.fromarray(q.astype(np.uint8), "RGBA"), (c * n, r * n))
+            feuille.paste(Image.fromarray(en_ane(q.astype(np.uint8)), "RGBA"), (c * n, r * n))
     AB.ecrire(feuille, "sprites/antiquite/cheval_bate.png")
 
 

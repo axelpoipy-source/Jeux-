@@ -225,12 +225,15 @@
     "baton_fouir": {
       "nom": "bâton à fouir",
       "icone": "ui/ressources/baton_fouir.png",
-      "description": "Gros bâton au bout taillé en biseau : on le plante, on fait levier, et la touffe, la souche ou la pierre sort de terre.",
+      "description": "Gros bâton au bout taillé en biseau : on le plante, on fait levier, et la racine, la souche ou la pierre sort de terre. En main, il déterre deux fois plus de racines.",
       "outil": {
         "gestes": [
           "degager"
         ],
-        "rang": 1
+        "rang": 1,
+        "effets": {
+          "cueillir": {"sur": ["legume"], "duree": 0.6, "rendement": 2}
+        }
       },
       "au_sol": [
         "props/atelier/baton_fouir_0.png",

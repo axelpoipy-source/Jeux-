@@ -382,6 +382,62 @@ def feuille_catapulte():
     return f
 
 
+def trebuchet(tire, tour):
+    """La grande balance des sièges du Moyen Âge : une verge sur deux chevalets, une huche pleine de pierres au bout court,
+    une fronde au bout long. tire : 1 (verge abattue, prête) à 0 (la pierre est partie). x : l'avant."""
+    sc = R.Scene()
+    b1, b2, corde = (126, 90, 62), (156, 116, 76), uni((206, 184, 140))
+    for y in (-15, 15):
+        sc.plus(cone((-44, y, 9), (34, y, 9), 2.6), bois(b1, axe=0, large=9))
+        for x in (-34, 26):
+            sc.plus(cone((x, y * 1.14, 7.5), (x, y * 1.30, 7.5), 7.2), uni((104, 74, 50), 1))
+            sc.plus(coupe(cone((x, y * 1.18, 7.5), (x, y * 1.42, 7.5), 6.2), ((x, y * 1.40, 0), (0, math.copysign(1, y), 0))), bois(b1, axe=0, large=5))
+            a = math.radians(tour)
+            sc.plus(cone((x - 5.4 * math.cos(a), y * 1.42, 7.5 - 5.4 * math.sin(a)), (x + 5.4 * math.cos(a), y * 1.42, 7.5 + 5.4 * math.sin(a)), 1.0), uni((92, 64, 44)))
+        for x in (-22, 26):                      # le chevalet, deux jambes et une croix
+            sc.plus(cone((x, y, 9), (4, y * 0.82, 50), 2.3), bois(b2, axe=2, large=9))
+        sc.plus(cone((-12, y * 0.94, 25), (17, y * 0.94, 25), 1.6), bois(b1, axe=0, large=9))
+    for x in (-42, -10, 32):
+        sc.plus(cone((x, -17, 9), (x, 17, 9), 2.0), bois(b1, axe=1, large=9))
+    sc.plus(cone((4, -15, 50), (4, 15, 50), 1.8), uni((112, 108, 114)))
+    a = math.radians(lerp(97, 214, tire))
+    d = (math.cos(a), math.sin(a))
+    haut, bas = (4 + 50 * d[0], 0, 50 + 50 * d[1]), (4 - 15 * d[0], 0, 50 - 15 * d[1])
+    sc.plus(cone(bas, haut, 3.4, 1.7), bois(b2, axe=0, large=8))
+    for k in (0.12, 0.3, 0.5, 0.7):              # la verge est frettée de cordes
+        p, q = ([lerp(bas[i], haut[i], k + e) for i in range(3)] for e in (0, 0.03))
+        sc.plus(cone(p, q, 3.7 - k * 1.5), corde)
+    c = (bas[0], 0, bas[2] - 15)                 # la huche pend toujours droite
+    for y in (-7, 7):
+        sc.plus(cone((bas[0], y * 0.5, bas[2]), (c[0], y, c[2] + 8), 1.2), uni((112, 108, 114)))
+    sc.plus(boite(c, (9.5, 9, 8.5)), bois(b1, axe=0, large=5))
+    for x, y, r in ((-4, -4, 4.4), (4, -3, 4.0), (0, 4, 4.8), (5, 5, 3.4), (-5, 5, 3.6)):
+        sc.plus(boule((c[0] + x, y, c[2] + 8.5), (r, r, r)), uni((150, 146, 138), 3))
+    if tire > 0.5:
+        sc.plus(boite((-22, 0, 9.5), (24, 5, 1.2)), bois(b2, axe=0, large=5))            # l'auge où glisse la pierre
+        p = (-6, 0, 15)
+        for y in (-3, 3):
+            sc.plus(cone(haut, (p[0], y, p[2] - 2), 0.8), corde)
+        sc.plus(boule(p, (5.4, 5.4, 5.4)), uni((150, 146, 138), 3))
+    else:
+        for y in (-2, 2):
+            sc.plus(cone(haut, (haut[0] + (18 if tire > 0.1 else -2), y, haut[2] + (6 if tire > 0.1 else -20)), 0.7), corde)
+    return sc
+
+
+def feuille_trebuchet():
+    cadre, pied = (152, 156), (76, 124)
+    f = Image.new("RGBA", (cadre[0] * 4, cadre[1] * 3), (0, 0, 0, 0))
+    for l, yaw in enumerate((0, 90, -90)):
+        for k, (t, r) in enumerate(((0.0, 0), (1.0, 0), (0.15, 0), (0.0, 45))):
+            f.paste(R.rendre(trebuchet(t, r), cadre, ((0, 0, 0), pied), yaw=yaw, pitch=32), (k * cadre[0], l * cadre[1]))
+    return f
+
+
+def icone_trebuchet(cote):
+    return R.rendre(trebuchet(1.0, 0), (cote, cote), ((-2, 0, 34), (cote / 2, cote / 2)), yaw=28, pitch=22, echelle=0.44 * cote / 48)
+
+
 def bombarde(etat, tour):
     """Un tube de barres de fer cerclées, sur un affût de chêne à quatre petites roues pleines. x : l'avant.
     etat : 0 chargée, 1 la mèche brûle, 2 le coup est parti (le tube a reculé)."""
@@ -552,10 +608,11 @@ def main():
     garder(feuille_belier(), "sprites/guerre/belier.png")
     garder(feuille_echelle(), "sprites/guerre/echelle.png")
     garder(feuille_catapulte(), "sprites/guerre/catapulte.png")
+    garder(feuille_trebuchet(), "sprites/guerre/trebuchet.png")
     garder(feuille_bombarde(), "sprites/guerre/bombarde.png")
     garder(fumee_bombarde(), "sprites/guerre/fumee_bombarde.png")
     garder(pierre(), "sprites/guerre/pierre.png")
-    for nom, f in (("belier", icone_belier), ("echelles", icone_echelle), ("catapulte", icone_catapulte), ("bombarde", icone_bombarde), ("torche", icone_torche), ("discret", icone_discret)):
+    for nom, f in (("belier", icone_belier), ("echelles", icone_echelle), ("catapulte", icone_catapulte), ("trebuchet", icone_trebuchet), ("bombarde", icone_bombarde), ("torche", icone_torche), ("discret", icone_discret)):
         garder(f(48), "ui/bataille/%s.png" % nom)
         garder(f(32), "ui/bataille/%s_petit.png" % nom)
     chemin = os.path.join(A.__file__ and os.path.dirname(os.path.abspath(A.__file__)), "..", "data", "palettes", "antiquite.json")

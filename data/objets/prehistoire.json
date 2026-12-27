@@ -2798,6 +2798,7 @@
         ],
         "craintif": {
           "envol": true,
+          "plume": 0.35,
           "alerte_px": 50,
           "fuite_px": 30,
           "vitesse_fuite_px_s": 80,
@@ -2845,6 +2846,7 @@
         ],
         "craintif": {
           "envol": true,
+          "plume": 0.3,
           "alerte_px": 70,
           "fuite_px": 46,
           "vitesse_fuite_px_s": 80,
@@ -2892,6 +2894,7 @@
         ],
         "craintif": {
           "envol": true,
+          "plume": 0.5,
           "alerte_px": 110,
           "fuite_px": 70,
           "vitesse_fuite_px_s": 60,
@@ -2939,6 +2942,7 @@
         ],
         "craintif": {
           "envol": true,
+          "plume": 0.35,
           "alerte_px": 60,
           "fuite_px": 40,
           "vitesse_fuite_px_s": 85,
