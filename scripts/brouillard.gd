@@ -163,6 +163,9 @@ func _ouvrir_les_yeux(combat: Combat) -> void:
 	var k: Dictionary = combat.b.get("camp", {})
 	if not k.is_empty():
 		_yeux.append([_case(Vector2(float(k["x"]), float(k["y"]))), loin * float(conf()["camp"]), false])
+	for q in combat.b["tours"]:                   # le guet, tout en haut de sa tour
+		if combat.chez() == 0:
+			_yeux.append([_case(Vector2(float(q["x"]), float(q["y"]))), loin * float(combat.conf()["tours"]["vue"]), true])
 	for f in combat.b["feux"]:
 		var p := Vector2(float(f["x"]), float(f["y"]))
 		_yeux.append([_case(p), float(conf()["feu_u"]), combat.sol.dedans(p)])
