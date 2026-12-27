@@ -8,7 +8,8 @@ porte, que les murailles elles ont des points de vie ») :
   l'ouverture, fendue, éventrée, trois images de sa chute, ce qu'il en reste à terre.
 - sprites/guerre/belier.png : le bélier couvert sur ses roues ; une ligne par vue (profil, face, dos), et par ligne
   quatre images : au repos, tronc tiré en arrière, tronc lancé, roues tournées.
-- ui/bataille/belier.png, torche.png, discret.png et leurs versions _petit.
+- sprites/guerre/echelle.png (portée, puis dressée : quatre pas), catapulte.png, mêmes lignes ; pierre.png : elle vole ;
+- ui/bataille/belier.png, echelles.png, catapulte.png, torche.png, discret.png et leurs versions _petit.
 
 Usage : python3 outils/assets_siege.py [planche.png]
 """
@@ -288,6 +289,125 @@ def feuille_belier():
     return f
 
 
+# ------------------------------------------------------------------ les échelles et la catapulte
+def echelle(angle, long=112):
+    """Deux montants et leurs barreaux liés, du pied (l'origine) au sommet, penchés vers l'avant (x)."""
+    sc = R.Scene()
+    a = math.radians(angle)
+    dx, dz = math.cos(a), math.sin(a)
+    for y in (-9, 9):
+        sc.plus(cone((0, y, 1), (long * dx, y * 0.86, long * dz), 1.9, 1.5), bois((150, 110, 70), axe=2 if angle > 45 else 0, large=9))
+    n = 11
+    for k in range(n):
+        u = (k + 0.7) / n * long
+        sc.plus(cone((u * dx, -10, u * dz), (u * dx, 10, u * dz), 1.3), bois((172, 130, 84), axe=1, large=9))
+        for y in (-9, 9):
+            sc.plus(boule((u * dx, y * (1 - 0.14 * u / long), u * dz), (2.2, 2.2, 2.2)), uni((196, 172, 128)))
+    return sc
+
+
+ANGLES = (4, 30, 54, 70)                         # portée, puis dressée contre le mur
+
+
+def feuille_echelle():
+    cadre, pied = (240, 160), (120, 128)
+    f = Image.new("RGBA", (cadre[0] * 4, cadre[1] * 3), (0, 0, 0, 0))
+    for l, yaw in enumerate((0, 90, -90)):
+        for k, a in enumerate(ANGLES):
+            f.paste(R.rendre(echelle(a), cadre, ((0, 0, 0), pied), yaw=yaw, pitch=32), (k * cadre[0], l * cadre[1]))
+    return f
+
+
+def catapulte(tire, tour):
+    """Le lance-pierres des ingénieurs grecs : deux bras pris dans des écheveaux de cordes tordues, une corde, une glissière.
+    tire : 0 (bras détendus) à 1 (corde tendue, la pierre dans la glissière). x : l'avant."""
+    sc = R.Scene()
+    b1, b2, corde = (136, 98, 64), (158, 116, 74), uni((206, 184, 140))
+    for y in (-15, 15):
+        sc.plus(cone((-34, y, 12), (30, y, 12), 2.4), bois(b1, axe=0, large=9))
+        for x in (-24, 22):
+            sc.plus(cone((x, y * 1.12, 9.4), (x, y * 1.30, 9.4), 9.0), uni((104, 74, 50), 1))
+            sc.plus(coupe(cone((x, y * 1.16, 9.4), (x, y * 1.40, 9.4), 7.8), ((x, y * 1.38, 0), (0, math.copysign(1, y), 0))), bois(b1, axe=0, large=5))
+            a = math.radians(tour)
+            sc.plus(cone((x - 7 * math.cos(a), y * 1.40, 9.4 - 7 * math.sin(a)), (x + 7 * math.cos(a), y * 1.40, 9.4 + 7 * math.sin(a)), 1.0), uni((92, 64, 44)))
+    for x in (-30, 0, 26):
+        sc.plus(cone((x, -17, 12), (x, 17, 12), 2.0), bois(b1, axe=1, large=9))
+    for y in (-13, 13):                          # le chevalet qui porte la glissière
+        sc.plus(cone((14, y, 13), (8, y * 0.35, 33), 2.0), bois(b2, axe=2, large=9))
+        sc.plus(cone((-22, y, 13), (-24, y * 0.35, 21), 2.0), bois(b2, axe=2, large=9))
+    pente = 0.36
+    z = lambda x: 31 + (x - 8) * pente
+    sc.plus(cone((-46, 0, z(-46)), (28, 0, z(28)), 3.4), bois(b2, axe=0, large=7))
+    for y in (-3.4, 3.4):
+        sc.plus(cone((-44, y, z(-44) + 3), (28, y, z(28) + 3), 1.2), bois(b1, axe=0, large=9))
+    sc.plus(cone((-42, -10, z(-42)), (-42, 10, z(-42)), 1.8), bois(b1, axe=1, large=9))      # le treuil
+    for s in (-1, 1):
+        sc.plus(cone((-42, s * 10, z(-42) - 5), (-42, s * 10, z(-42) + 5), 1.1), uni((172, 130, 84)))
+    xa, za = 22, z(22) + 3
+    for h in (-12, 12):                          # le cadre et ses deux écheveaux
+        sc.plus(boite((xa, 0, za + h), (3.2, 23, 2.2)), bois(b1, axe=1, large=8))
+    for y in (-22, -8, 8, 22):
+        sc.plus(boite((xa, y, za), (2.6, 1.6, 12)), bois(b2, axe=2, large=8))
+    for y in (-15, 15):
+        sc.plus(cone((xa, y, za - 13), (xa, y, za + 13), 3.6), toile((196, 172, 128), None, 3, 2, 2))
+        for h in (-15, 15):
+            sc.plus(cone((xa, y, za + h - 1), (xa, y, za + h + 1), 4.6), uni((176, 128, 70), 2))
+    a = math.radians(lerp(12, 62, tire))
+    bouts = []
+    for s in (-1, 1):
+        p = (xa - 30 * math.sin(a), s * (15 + 30 * math.cos(a)), za - 4 * tire)
+        sc.plus(cone((xa, s * 15, za), p, 2.4, 1.7), bois(b2, axe=1, large=8))
+        bouts.append(p)
+    milieu = (lerp(bouts[0][0], -34, tire), 0, z(lerp(bouts[0][0], -34, tire)) + 5)
+    for p in bouts:
+        sc.plus(cone(p, milieu, 0.8), corde)
+    if tire > 0.5:
+        sc.plus(boule((milieu[0] + 5, 0, milieu[2] + 2), (5.2, 5.2, 5.2)), uni((150, 146, 138), 3))
+    return sc
+
+
+def lerp(a, b, u):
+    return a + (b - a) * u
+
+
+TIRS = ((0.0, 0), (1.0, 0), (0.15, 0), (0.0, 45))
+
+
+def feuille_catapulte():
+    cadre, pied = (152, 124), (76, 92)
+    f = Image.new("RGBA", (cadre[0] * 4, cadre[1] * 3), (0, 0, 0, 0))
+    for l, yaw in enumerate((0, 90, -90)):
+        for k, (t, r) in enumerate(TIRS):
+            f.paste(R.rendre(catapulte(t, r), cadre, ((0, 0, 0), pied), yaw=yaw, pitch=32), (k * cadre[0], l * cadre[1]))
+    return f
+
+
+def pierre():
+    """La pierre qui vole, taillée ronde : quatre faces, elle tourne."""
+    f = Image.new("RGBA", (64, 16), (0, 0, 0, 0))
+    for k in range(4):
+        sc = R.Scene()
+        a = k * math.pi / 2
+        sc.plus(boule((0, 0, 0), (5.6, 5.4, 5.2)), uni((150, 146, 138), 3))
+        sc.plus(boule((3 * math.cos(a), -3, 3 * math.sin(a)), (3.2, 3.2, 3.2)), uni((172, 168, 158), 4))
+        f.paste(R.rendre(sc, (16, 16), ((0, 0, 0), (8, 8)), pitch=20), (k * 16, 0))
+    return f
+
+
+def icone_echelle(cote):
+    e = cote / 48
+    sc = R.Scene()
+    for y in (-7, 7):
+        sc.plus(cone((0, y, -21), (0, y * 0.9, 21), 2.0, 1.7), bois((150, 110, 70), axe=2, large=9))
+    for k in range(5):
+        sc.plus(cone((0, -8, -16 + 8 * k), (0, 8, -16 + 8 * k), 1.6), bois((190, 146, 94), axe=1, large=9))
+    return R.rendre(sc, (cote, cote), ((0, 0, 0), (cote / 2, cote / 2)), yaw=62, pitch=14, echelle=e)
+
+
+def icone_catapulte(cote):
+    return R.rendre(catapulte(1.0, 0), (cote, cote), ((-6, 0, 28), (cote / 2, cote / 2)), yaw=34, pitch=26, echelle=0.46 * cote / 48)
+
+
 # ------------------------------------------------------------------ les icônes
 def rendu_icone(sc, cote, centre, yaw=0.0, pitch=20.0, echelle=1.0):
     return R.rendre(sc, (cote, cote), (centre, (cote / 2, cote * 0.62)), yaw=yaw, pitch=pitch, echelle=echelle)
@@ -348,7 +468,10 @@ def main():
     p = porte_de_face() + porte_de_cote(A.vues())
     A.feuille(p, "sprites/camp/porte_pieux_siege.png")
     garder(feuille_belier(), "sprites/guerre/belier.png")
-    for nom, f in (("belier", icone_belier), ("torche", icone_torche), ("discret", icone_discret)):
+    garder(feuille_echelle(), "sprites/guerre/echelle.png")
+    garder(feuille_catapulte(), "sprites/guerre/catapulte.png")
+    garder(pierre(), "sprites/guerre/pierre.png")
+    for nom, f in (("belier", icone_belier), ("echelles", icone_echelle), ("catapulte", icone_catapulte), ("torche", icone_torche), ("discret", icone_discret)):
         garder(f(48), "ui/bataille/%s.png" % nom)
         garder(f(32), "ui/bataille/%s_petit.png" % nom)
     chemin = os.path.join(A.__file__ and os.path.dirname(os.path.abspath(A.__file__)), "..", "data", "palettes", "antiquite.json")

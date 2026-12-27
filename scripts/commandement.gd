@@ -35,6 +35,7 @@ var _loin: PanelContainer = null         # chez l'ennemi : le campement, le siè
 var _boutons_loin: Dictionary = {}
 var _jauges: Dictionary = {}
 var _poser := false                      # le prochain toucher dit où camper
+var _dresser := false                    # le prochain toucher dit contre quel mur dresser une échelle
 var _k := 0                              # la bataille qu'on commande
 
 
@@ -141,6 +142,7 @@ func ouvrir() -> void:
 	_annonce_fin = -1.0
 	_signature = ""
 	_poser = false
+	_dresser = false
 	var la := Vector2(float(a["x"]), float(a["y"]))
 	if a.get("loin", false):
 		la = la.lerp(Vector2(float(a["vx"]), float(a["vy"])), 0.3)
@@ -229,7 +231,7 @@ func _remplir(champ: Node2D) -> void:
 		if h["fuit"]:
 			continue
 		if int(h["c"]) == 0:
-			nous[h["ty"]] = float(nous.get(h["ty"], 0.0)) + (1.0 if h["ty"] in ["belier", "chef"] else float(h["p"]))
+			nous[h["ty"]] = float(nous.get(h["ty"], 0.0)) + (1.0 if Combat.engin(h) or h["ty"] == "chef" else float(h["p"]))
 			tous += float(h["p"])
 		else:
 			eux += float(h["p"])
@@ -268,7 +270,7 @@ func _remplir(champ: Node2D) -> void:
 		_aide.text = str(t["pv"]) % [q["nom"], ceili(champ.combat.pv(champ.ouvrages.vise) * float(q["max"])), int(q["max"])]
 	if loin:
 		_remplir_loin(champ, a)
-		if not nouvelle and a.get("texte", "") == "" and (choisis == 0 or _poser or Theatre.petite(_diplo().campagne())):
+		if not nouvelle and a.get("texte", "") == "" and (choisis == 0 or _poser or _dresser or Theatre.petite(_diplo().campagne())):
 			_aide.text = str(t[_conseil(champ, a)])
 	_aide.text = _a_la_ligne(_aide.text)
 	_tete.find_child("Ecu0", true, false).texture = Donnees.texture("ui/voisins/blason_0.png")
@@ -294,7 +296,7 @@ func _a_la_ligne(texte: String) -> String:
 func _dire_les_sols(champ: Node2D) -> void:
 	var n := {}
 	for h in champ.combat.camp(0):
-		if h["ty"] != "belier":
+		if not Combat.engin(h):
 			var ou := str(champ.combat.vif(int(h["i"]))["terrain"])
 			n[ou] = int(n.get(ou, 0)) + 1
 	var l := _sols.get_children()
@@ -315,9 +317,9 @@ func _batir(sortes: Array) -> void:
 	_pouvoirs.clear()
 	_cadre_btn = null
 	_habiller(_barre)
-	for ty in ["belier", "lance", "epee", "arc", "cavalier", "char", "allie", "peuple"]:
+	for ty in ["belier", "catapulte", "lance", "epee", "arc", "cavalier", "char", "allie", "peuple"]:
 		if ty in sortes:
-			var d: Dictionary = Bataille.type(ty) if ty != "belier" else Combat.type(ty)
+			var d: Dictionary = Bataille.type(ty) if not Combat.type(ty).get("engin", false) else Combat.type(ty)
 			_sortes[ty] = _bouton(str(d["icone"]), "", "%s. %s" % [d["nom"], d["aide"]], func(): choisir_sorte(ty), true)
 	_espace()
 	for x in conf()["actions"]:
@@ -403,9 +405,9 @@ func _batir_loin() -> void:
 	_rangee.add_theme_constant_override("separation", 2)
 	col.add_child(_rangee)
 	for x in conf()["loin"]:
-		if x.get("siege" if petite else "raid", false):
+		if x.get("siege" if petite else "raid", false) or x["id"] in Theatre.ENGINS and not x["id"] in _champ().combat.b["engins"]:
 			continue
-		_boutons_loin[x["id"]] = _bouton(str(x["icone"]), str(x["nom"]), str(x["aide"]), func(): _geste_loin(str(x["id"])), x["id"] in ["camp", "discret"])
+		_boutons_loin[x["id"]] = _bouton(str(x["icone"]), str(x["nom"]), str(x["aide"]), func(): _geste_loin(str(x["id"])), x["id"] in ["camp", "discret", "echelles"])
 		_boutons_loin[x["id"]].name = "Loin_" + str(x["id"])
 	_rangee = garde
 	_loin.reset_size()
@@ -436,10 +438,15 @@ func _remplir_loin(champ: Node2D, a: Dictionary) -> void:
 		_boutons_loin["discret"].set_pressed_no_signal(champ.combat.b["discret"])
 		_boutons_loin["discret"].disabled = not champ.combat.a_couvert()
 		_jauges["repere"].u = float(champ.combat.b["repere"])
-	if _boutons_loin.has("belier"):
+	for id in Theatre.ENGINS:
+		if not _boutons_loin.has(id):
+			continue
 		var k: Dictionary = champ.combat.b["chantier"]
-		_boutons_loin["belier"].disabled = not champ.combat.campe() or not k.is_empty() or champ.combat.beliers() >= int(Donnees.combat["belier"]["max"])
-		_boutons_loin["belier"].text = "%d %%" % int(float(k["u"]) * 100.0) if not k.is_empty() else str(conf()["loin"].filter(func(q): return q["id"] == "belier")[0]["nom"])
+		var pret: int = int(champ.combat.b["stock"]) if id == "echelles" else 0
+		_boutons_loin[id].disabled = pret == 0 and not champ.combat.constructible(id)
+		_boutons_loin[id].text = "%d %%" % int(float(k["u"]) * 100.0) if not k.is_empty() and k.get("quoi", "belier") == id else str(conf()["loin"].filter(func(q): return q["id"] == id)[0]["nom"]) + (" ×%d" % pret if pret > 0 else "")
+	if _boutons_loin.has("echelles"):
+		_boutons_loin["echelles"].set_pressed_no_signal(_dresser)
 	if _boutons_loin.has("feu"):
 		_boutons_loin["feu"].disabled = champ.combat.a_portee_de_torche(_ids(champ)).is_empty()
 	if not _jauges.has("sac") or not x.has("siege"):
@@ -459,23 +466,30 @@ func _remplir_loin(champ: Node2D, a: Dictionary) -> void:
 func _conseil(champ: Node2D, a: Dictionary) -> String:
 	if _poser:
 		return "aide_camp"
+	if _dresser:
+		return "aide_echelle"
 	if champ.combat.b.get("leve", false):
 		return "aide_leve"
 	if Theatre.petite(_diplo().campagne()):
 		return "aide_vus" if not champ.combat.a_couvert() else "aide_noir" if not champ.combat.brulables().any(func(q): return champ.connu(q["p"])) else "aide_feu" if not champ.combat.a_portee_de_torche(_ids(champ)).is_empty() else "aide_petite"
-	return "aide_belier" if champ.combat.campe() and champ.combat.beliers() == 0 and champ.combat.b["chantier"].is_empty() else "aide_siege" if champ.combat.campe() else "aide_sans_camp" if champ.combat.b["camp"].is_empty() else "aide_doigt" if hud._barre_tactile else "aide_souris"
+	return "aide_belier" if champ.combat.campe() and champ.combat.beliers() == 0 and int(champ.combat.b["stock"]) == 0 and champ.combat.b["echelles"].is_empty() and champ.combat.b["chantier"].is_empty() else "aide_siege" if champ.combat.campe() else "aide_sans_camp" if champ.combat.b["camp"].is_empty() else "aide_doigt" if hud._barre_tactile else "aide_souris"
 
 
 func _geste_loin(id: String) -> void:
 	if id == "camp":
 		_poser = not _poser
+		_dresser = false
 		return
 	if id == "journal":
 		hud._ouvrir("voisins", {"v": str(_champ().attaque()["v"]), "page": "journal"})
 		return
 	var champ := _champ()
-	if id in ["discret", "feu", "belier"]:
+	if id in ["discret", "feu"] or id in Theatre.ENGINS:
 		if champ == null or champ.combat == null:
+			return
+		if id == "echelles" and int(champ.combat.b["stock"]) > 0:      # il y en a : où la dresser ?
+			_dresser = not _dresser
+			_poser = false
 			return
 		if id == "feu" and champ.combat.a_portee_de_torche(_ids(champ)).is_empty():
 			annoncer(str(Donnees.combat["textes"]["trop_loin_feu"]), partie.monde.regard)
@@ -619,6 +633,15 @@ func envoyer(p: Vector2) -> void:
 		_poser = false
 		if champ.en_cours() and _diplo().diriger("cite", ",".join(_miens(champ).map(func(h): return str(int(h["i"])))) , "camp:%.1f:%.1f" % [p.x, p.y]):
 			champ.marquer(p, false)
+		return
+	if _dresser:
+		_dresser = false
+		var mur: String = champ.ouvrage_sous(p, true)
+		if champ.combat.appui_pres_de(mur).is_empty():
+			annoncer(str(Donnees.combat["textes"]["echelle_ou"]), p)
+		elif champ.en_cours() and _diplo().diriger("cite", ",".join(_ids(champ).map(func(i): return str(i))), "dresser:" + mur):
+			champ.marquer(champ.combat.ouvrage(mur)["p"], true)
+			Sons.interface("ouvrir")
 		return
 	if champ.choisis.is_empty():
 		if not Theatre.petite(_diplo().campagne()):

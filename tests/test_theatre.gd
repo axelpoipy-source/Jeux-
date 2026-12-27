@@ -77,11 +77,16 @@ func _jouer() -> void:
 	e["messager"] = 1.0e6
 	root.size = Vector2i(1920, 1080)
 	await images(3)
+	await _essais(d, cle)
+	print("RÉUSSI" if _ok else "ÉCHEC")
+	quit(0 if _ok else 1)
+
+
+## tests/test_siege.gd joue autre chose sur la même scène.
+func _essais(d: Node, cle: String) -> void:
 	await _siege(d, cle)
 	await _assaut(d, cle)
 	await _escarmouche(d, cle)
-	print("RÉUSSI" if _ok else "ÉCHEC")
-	quit(0 if _ok else 1)
 
 
 func vivre(d: Node, s: float) -> void:
@@ -143,7 +148,7 @@ func _siege(d: Node, cle: String) -> void:
 	var champs: Array = d.guerre.theatre.a_bruler().filter(func(q): return q["champ"])
 	verifier(champs.size() >= 2 and champs.any(func(q): return not c.sol.dedans(q["p"])), "leurs champs sont dehors (%d)" % champs.size())
 	await images(8)
-	verifier(hud.commandement._loin.visible and hud.commandement._boutons_loin.size() == 6 and hud.commandement._aide.text != "", "la barre du siège : " + hud.commandement._aide.text)
+	verifier(hud.commandement._loin.visible and hud.commandement._boutons_loin.size() == 7 and hud.commandement._aide.text != "", "la barre du siège : " + hud.commandement._aide.text)
 	verifier(not c.chef(0).is_empty() and d.chef.parti() and hud.commandement._pouvoirs.size() == 2, "%s mène l'armée, ses deux ordres sont là" % d.chef.nom())
 	_brouillard(champ, c, s, coeur)
 	# --- le campement

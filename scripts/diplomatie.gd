@@ -1303,8 +1303,10 @@ func _commander(hommes: String, quoi: String) -> bool:
 		"discret":
 			champ.combat.b["discret"] = not champ.combat.b["discret"]
 			return true
-		"belier":
-			return champ.combat.charpenter()
+		"belier", "catapulte", "echelles":
+			return champ.combat.charpenter(mots[0])
+		"dresser":
+			return champ.combat.dresser(ids, quoi.substr(8))
 		"chef":
 			return champ.combat.user_du_pouvoir(0, mots[1])
 		"tenir", "charger":

@@ -1399,6 +1399,50 @@
       "il_y_a_ans": 2550
     },
     {
+      "id": "catapulte",
+      "decouverte_aussi": [
+        "caserne_batie"
+      ],
+      "a_faire_aussi": "Bâtis d'abord une caserne",
+      "nom": "Catapulte",
+      "age": "antiquite",
+      "branche": "chasse",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "plan_trace",
+        "caserne_batie"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Un faisceau de cordes bien tordu veut toujours se détendre. Prends-y deux bras de bois, tends une corde entre eux : quelle pierre n'enverrait-on pas par-dessus un rempart ?",
+      "prerequis": [
+        "geometrie"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 190,
+        "objectifs": [
+          {
+            "id": "catapulte_batie",
+            "libelle": "Charpenter une catapulte pendant un siège",
+            "evenement": "catapulte_batie",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {},
+        "note": "Au campement, pendant un siège : une catapulte qui brise le rempart de très loin."
+      },
+      "fiche_savoir": "fiches/catapulte.md",
+      "il_y_a_ans": 2425
+    },
+    {
       "id": "beton",
       "nom": "Mortier et béton (Rome)",
       "age": "antiquite",
