@@ -2845,6 +2845,16 @@
   "sprites/chantiers/halle.png",
   "sprites/chantiers/hotel_dieu.png",
   "sprites/chantiers/nitriere.png",
-  "sprites/chantiers/bombarde.png"
+  "sprites/chantiers/bombarde.png",
+  "bibliotheque/plante_desert/euphorbe_coussin_1.png",
+  "bibliotheque/plante_desert/euphorbe_vieille_1.png",
+  "bibliotheque/plante_desert/aloes_arborescent_1.png",
+  "bibliotheque/plante_desert/aloes_arborescent_2.png",
+  "bibliotheque/plante_desert/aloes_arborescent_3.png",
+  "bibliotheque/plante_desert/aloes_en_fleur_1.png",
+  "bibliotheque/plante_desert/aloes_en_fleur_2.png",
+  "bibliotheque/plante_desert/aloes_en_fleur_3.png",
+  "bibliotheque/arbre/aulne_blanc_1.png",
+  "bibliotheque/arbre/aulne_blanc_2.png"
  ]
 }

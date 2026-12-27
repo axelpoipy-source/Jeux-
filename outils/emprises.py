@@ -51,7 +51,8 @@ def generer():
     res = {}
     for f in sorted(glob.glob(os.path.join(RACINE, "data", "objets", "*.json"))):
         for o in json.load(open(f)).get("objets", []):
-            m = mesurer(apparence.get(o["id"]) if isinstance(apparence.get(o["id"]), dict) else o.get("sprite") or {})
+            # « emprise » : un dessin remplacé garde la place de l'ancien, pour ne pas décaler les mondes commencés
+            m = o.get("emprise") or mesurer(apparence.get(o["id"]) if isinstance(apparence.get(o["id"]), dict) else o.get("sprite") or {})
             if m:
                 res[o["id"]] = m
     with open(SORTIE, "w") as f:

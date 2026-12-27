@@ -894,7 +894,8 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 									break
 							if not libre:
 								continue
-						var larg := float(Donnees.objets[id].get("sprite", {}).get("cadre", [0, 0])[0])
+						# « largeur » : celle de l'ancien dessin, quand un nouveau l'a remplacé (assets_plantes_ancien_monde.py)
+						var larg := float(Donnees.objets[id].get("largeur", Donnees.objets[id].get("sprite", {}).get("cadre", [0, 0])[0]))
 						if larg >= larg_min:
 							var r_g := larg * f_grand
 							for q in grands:
