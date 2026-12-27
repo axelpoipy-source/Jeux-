@@ -49,9 +49,9 @@ var _sondes := {}      # les bâtiments se posent aux mêmes endroits : chaque p
 func _part_mouillee(r: Rect2) -> float:
 	var n := 0
 	var eau := 0
-	var y := snappedf(r.position.y, 2.0)
+	var y := ceilf(r.position.y / 2.0) * 2.0      # jamais un point hors du rectangle
 	while y <= r.end.y:
-		var x := snappedf(r.position.x, 2.0)
+		var x := ceilf(r.position.x / 2.0) * 2.0
 		while x <= r.end.x:
 			n += 1
 			var q := Vector2(x, y)

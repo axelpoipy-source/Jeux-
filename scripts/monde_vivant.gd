@@ -398,6 +398,11 @@ func batiments(cle: String) -> Array:
 	return _construits.get(cle, {}).get("noeuds", []).filter(func(o): return is_instance_valid(o) and not (o is Habitant))
 
 
+## Les pieux de son rempart.
+func pieux(cle: String) -> Array:
+	return _construits.get(cle, {}).get("murs", []).filter(func(o): return is_instance_valid(o)).map(func(o): return o.position)
+
+
 ## Où sont ses bâtiments en ce moment, même loin d'ici : [[id, position, place du dessin]], champs exceptés.
 func plan(cle: String) -> Array:
 	var xy := cle.split(":")

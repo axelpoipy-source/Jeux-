@@ -4,6 +4,14 @@ extends SceneTree
 ## arrêtées, villageois qui passent par la porte, maraude, anciennes parties.
 ## Usage : godot --headless --path . -s tests/test_palissade.gd
 
+
+## De l'eau profonde ronge le coin sud-est d'un grand tour.
+const COIN_NOYE := """extends \"res://scripts/enceinte.gd\"
+func posable(k: Vector2i, _partout := false, _f := \"\") -> Dictionary:
+	return {\"ok\": k.x < 0 or k.y < 0 or maxi(k.x, k.y) < 11}
+"""
+
+
 var _echecs := 0
 var _partie: Node
 var _n := 0
@@ -53,7 +61,27 @@ func _bete(id: String, p: Vector2) -> Node:
 	return o
 
 
+## Le mur longe l'eau, il ne coupe pas à travers la ville (Arune, 27/12 : la moitié des maisons restait dehors).
+func _longe_l_eau() -> void:
+	var script := GDScript.new()
+	script.source_code = COIN_NOYE
+	script.reload()
+	var en: Node = script.new()
+	var tour := []
+	for i in 24:
+		tour.append(Vector2i(i - 12, -12))
+	for i in 24:
+		tour.append(Vector2i(12, i - 12))
+	for i in 24:
+		tour.append(Vector2i(12 - i, 12))
+	for i in 24:
+		tour.append(Vector2i(-12, 12 - i))
+	verifier(en.contourner(tour).any(func(k): return k.x + k.y >= 16), "le mur longe l'eau profonde au lieu de couper la ville")
+	en.free()
+
+
 func _essais() -> void:
+	_longe_l_eau()
 	var etat = root.get_node("Etat")
 	var techno = root.get_node("Technologies")
 	var donnees = root.get_node("Donnees")

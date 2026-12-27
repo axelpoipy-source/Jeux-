@@ -631,7 +631,7 @@ func _poussee(h: Dictionary, p: Vector2, force: float) -> Vector2:
 	var r0 := float(conf()["place_u"])
 	var moi := float(type(h["ty"]).get("place_u", r0))
 	for o in _autour(p, (moi + _large) / 2.0):
-		if int(o["i"]) == int(h["i"]):
+		if int(o["i"]) == int(h["i"]) or engin(h) and o["c"] == h["c"] and not engin(o):      # devant un engin, les siens s'écartent
 			continue
 		var d := p - lieu(o)
 		var l := d.length()
@@ -1241,7 +1241,7 @@ func _finir_le_coup(h: Dictionary, w: Dictionary, ici: Vector2, t: float) -> voi
 func _force(h: Dictionary, e: Dictionary) -> float:
 	var fo := Bataille.formation(str(h["fo"]))
 	var fe := Bataille.formation(str(e["fo"]))
-	var r := float(h["f"]) / maxf(0.1, float(e["f"]))
+	var r := float(h["f"]) * maxf(1.0, float(h["p"])) / maxf(0.1, float(e["f"]) * maxf(1.0, float(e["p"])))      # chacun vaut tous ceux qu'il représente
 	if int(h["c"]) != int(e["c"]):              # château fort et bombarde soutiennent les nôtres, chez eux (cite.apport « defense »)
 		r *= pow(float(b.get("rempart", 1.0)), 1.0 if int(h["c"]) == 0 else -1.0)
 	var f := pow(r, 0.6) * float(Bataille.type(h["ty"]).get("contre", {}).get(e["ty"], 1.0))

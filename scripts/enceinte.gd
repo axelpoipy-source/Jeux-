@@ -864,14 +864,16 @@ func contourner(boucle: Array, partout := false) -> Array:
 		while j < n and not ok[(debut + j) % n]:
 			j += 1
 		var but: Vector2i = boucle[(debut + j) % n]
-		for v in _detour(res[-1], but, partout):
+		for v in _detour(res[-1], but, partout, range(i, j).map(func(q): return boucle[(debut + q) % n])):
 			if res[-1] != v:
 				res.append(v)
 		i = j
 	return res
 
 
-func _detour(a0: Vector2i, b: Vector2i, partout: bool) -> Array:
+## droit : les cases qu'on aurait voulu suivre ; le détour s'en écarte le moins possible, il longe donc une eau profonde au
+## lieu de couper à travers la place.
+func _detour(a0: Vector2i, b: Vector2i, partout: bool, droit := []) -> Array:
 	var g := AStarGrid2D.new()
 	g.region = Rect2i(a0, Vector2i.ONE).merge(Rect2i(b, Vector2i.ONE)).grow(7)
 	g.cell_size = Vector2.ONE
@@ -880,6 +882,8 @@ func _detour(a0: Vector2i, b: Vector2i, partout: bool) -> Array:
 	for y in range(g.region.position.y, g.region.end.y):
 		for x in range(g.region.position.x, g.region.end.x):
 			var k := Vector2i(x, y)
+			if not droit.is_empty():
+				g.set_point_weight_scale(k, 1.0 + 0.5 * droit.reduce(func(m, q): return mini(m, maxi(absi(q.x - x), absi(q.y - y))), 99))
 			if k != a0 and k != b and not posable(k, partout)["ok"]:
 				g.set_point_solid(k)
 	return Array(g.get_id_path(a0, b))

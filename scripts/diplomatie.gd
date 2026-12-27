@@ -1147,6 +1147,8 @@ func faire_entrer_les_notres(a: Dictionary, combat: Combat) -> void:
 	var portes: Array = troupe.casernes().map(func(o): return o.position + Vector2(conf()["troupe"]["garde_u"][0], conf()["troupe"]["garde_u"][1]))
 	if portes.is_empty():
 		portes = [cite.centre()]
+	var front := Vector2(float(a["x"]), float(a["y"])) - Vector2(float(a["dx"]), float(a["dy"])) * 25.0
+	portes = portes.map(func(p): return combat.sol.d_ou_venir(p, front, 0))
 	var liste: Array = armee.tenues(montres)
 	combat.b["metier"] = armee.metier()
 	for i in liste.size():
@@ -1155,7 +1157,6 @@ func faire_entrer_les_notres(a: Dictionary, combat: Combat) -> void:
 		chef.entrer(combat, portes[0] + Vector2(0, 14), armee.ardeur())
 	var c: Dictionary = conf()["attaque"]
 	_lever(combat, "peuple", roundi(cite.population() * float(c["habitants"]) / float(c["milice"]["force"])), float(c["milice"]["force"]))
-	var front := Vector2(float(a["x"]), float(a["y"])) - Vector2(float(a["dx"]), float(a["dy"])) * 25.0
 	combat.ordonner(combat.camp(0).map(func(h): return h["i"]), "aller", combat.sol.pres(front, 0), 0, false)
 
 
@@ -1189,11 +1190,12 @@ func _lever(combat: Combat, ty: String, n: int, f: float, en_ligne := false) -> 
 	maisons.sort_custom(func(p, q): return p.distance_squared_to(front) < q.distance_squared_to(front))
 	if maisons.is_empty():
 		maisons = [cite.centre()]
+	maisons = maisons.slice(0, 8).map(func(p): return combat.sol.d_ou_venir(p, front, 0))
 	var ids := []
 	var moral := armee.ardeur() + float(Bataille.type(ty).get("moral", 0.0))
 	for i in montres:
 		ids.append(_entrer_un(combat, 0, {"ty": ty, "f": f, "b": ty == "allie", "p": float(n) / montres, "h": {"blason": blason, "outil": str(outils[i % outils.size()]), "bouclier": ty == "allie"}},
-			maisons[i % mini(8, maisons.size())], moral, i)["i"])
+			maisons[i % maisons.size()], moral, i)["i"])
 	if en_ligne:
 		var ou := front - Vector2(float(cite.perils.actif()["dx"]), float(cite.perils.actif()["dy"])) * 65.0
 		combat.ordonner(ids, "aller", combat.sol.pres(ou, 0), 0, false)

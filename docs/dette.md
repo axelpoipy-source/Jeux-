@@ -666,6 +666,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - Les rangs montent au hasard tiré de la graine, pas d'après ce que chacun a fait dans la bataille.
 - Dans la bataille de campagne en fenêtre, les anciens d'en face ne comptent pas ; sur la carte, oui.
+- Un voisin que ni pont ni route ne relie à la cité ne l'attaque jamais, même en guerre (il ne passe pas l'eau) : une cité isolée ne connaît pas la guerre chez elle.
+- Une rivière à gué laisse un trou dans le rempart d'une ville voisine ; une grille de pieux dans le gué la fermerait, à dessiner si Axel le veut.
+- Le bilan d'une attaque ne compte pas les habitants levés qui sont tombés.
+- Un assaut où l'ennemi domine sans conclure s'arrête à « duree_s » et compte comme repoussé.
 - Une unité dissoute ou refaite peut perdre son surnom.
 
 ## Siège plus riche (27/12)

@@ -5,6 +5,37 @@ extends SceneTree
 const PAS := 1.0 / 360.0
 const Aide := preload("res://tests/aide_cite.gd")
 
+
+## Un terrain de papier : un rempart carré de 240 de côté, qu'une rivière traverse du nord au sud (eau : 0 rien, 1 à gué, 2 profonde).
+class Papier extends Node:
+	var enceinte: Node = self
+	var fosses: Node = self
+	var eau := 0
+
+	func eau_a(p: Vector2) -> int:
+		return eau if absf(p.x - 12.0) < 14.0 else 0
+
+	func eau_bloque(p: Vector2) -> bool:
+		return eau_a(p) == 2
+
+	func bloque(p: Vector2, _r: float, _qui: Node = null, _portes := false) -> bool:
+		return eau_a(p) == 0 and absf(maxf(absf(p.x), absf(p.y)) - 120.0) < 12.0
+
+	func libre(p: Vector2, _r: float) -> bool:
+		return not eau_bloque(p)
+
+	func roche_bloque(_p: Vector2) -> bool:
+		return false
+
+	func sur_pont(_p: Vector2) -> bool:
+		return false
+
+	func piege(_p: Vector2) -> String:
+		return ""
+
+	func enclos_de(_p: Vector2, _defense := false) -> Dictionary:
+		return {}
+
 var _partie: Node
 var _ok := true
 
@@ -86,6 +117,9 @@ func _jouer() -> void:
 	while d.troupe.bataille.combat == null and float(a["t"]) < 40.0:       # le terrain se relève peu à peu
 		perils.compter(PAS)
 		await process_frame
+	_du_front(d, a)
+	_le_nombre(d.troupe.bataille.combat)
+	_les_gues()
 	hud.commandement.ouvrir()
 	await images(12)
 	await _ordres(hud, d, a, perils)
@@ -183,6 +217,51 @@ func _ordres(hud: Node, d: Node, a: Dictionary, perils: Node) -> void:
 
 
 ## L'ennemi arrive : on s'accroche, on se débande, on se rallie, et l'issue compte.
+## Personne ne reste planté devant une caserne d'où l'on ne peut pas venir (une ville dépasse le champ de bataille).
+func _du_front(d: Node, a: Dictionary) -> void:
+	var c: RefCounted = d.troupe.bataille.combat
+	var front: Vector2 = c.sol.pres(Vector2(a["x"], a["y"]), 0)
+	verifier(c.camp(0).all(func(h): return c.sol.bout(Vector2(h["x"], h["y"]), front, 0).distance_to(front) < 20.0), "chacun des nôtres peut aller au front")
+	var loin: Vector2 = c.sol.cadre.get_center() + c.sol.cadre.size * 0.7
+	var ici: Vector2 = c.sol.d_ou_venir(loin, front, 0)
+	verifier(c.sol.passe(ici, 0) and c.sol.bout(ici, front, 0).distance_to(front) < 20.0, "une caserne hors du champ de bataille envoie ses hommes par le bord")
+
+
+## Une troupe de deux cents hommes ne vaut pas une troupe de quarante : chaque figure pèse ce qu'elle représente.
+func _le_nombre(c: RefCounted) -> void:
+	var h: Dictionary = c.camp(0)[0].duplicate()
+	var e := h.duplicate()
+	var forces := []
+	for n in [1.0, 5.0]:
+		e["p"] = n
+		var s := 0.0
+		for i in 60:
+			s += c._force(h, e)
+		forces.append(s / 60.0)
+	verifier(forces[1] < forces[0] * 0.6, "contre cinq fois plus d'hommes, on frappe bien moins fort (%.2f, %.2f)" % forces)
+
+
+## Une rivière à gué passe sous un rempart : il entoure quand même la place, et c'est par là qu'on entre.
+func _les_gues() -> void:
+	var pieux := []
+	for i in 21:
+		for q in [Vector2(-120, i * 12 - 120), Vector2(120, i * 12 - 120), Vector2(i * 12 - 120, -120), Vector2(i * 12 - 120, 120)]:
+			pieux.append(q)
+	var vus := []
+	for eau in 3:
+		var carte := Papier.new()
+		carte.eau = eau
+		var sol: RefCounted = load("res://scripts/sol_combat.gd").new(carte, Vector2(0, 400), 700.0)
+		sol.chez = 1
+		sol.finir()
+		sol.entourer(Vector2(-40, 0), pieux)
+		vus.append([sol.dedans(Vector2(-60, 60)), sol.dedans(Vector2(-200, 0)), sol.perce, sol.gue_ouvert.y > 0.0 and sol.gue_ouvert != Vector2.INF])
+		carte.free()
+	verifier(vus[0] == [true, false, false, false], "un rempart entier ferme la place %s" % [vus[0]])
+	verifier(vus[1] == [true, false, true, true], "percé par un gué, il l'entoure et l'on entre par ce gué, du côté d'où l'on vient %s" % [vus[1]])
+	verifier(vus[2] == [true, false, false, false], "une eau profonde le ferme %s" % [vus[2]])
+
+
 func _bataille(d: Node, a: Dictionary, perils: Node) -> void:
 	var champ: Node = d.troupe.bataille
 	var combat: RefCounted = champ.combat
