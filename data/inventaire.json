@@ -26,7 +26,7 @@
   },
   "colonnes": 8,
   "case": 23,
-  "rangs_visibles": 5,
+  "rangs_visibles": 4,
   "tactile": {"case": 30, "rangs_visibles": 4},
   "reserve": {
     "note": "Fenêtre des réserves du camp : côté d'une case, colonnes du sac et de la réserve, rangs montrés avant que la liste défile. tactile : la version agrandie pour le doigt.",

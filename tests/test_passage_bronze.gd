@@ -141,6 +141,14 @@ func _famine() -> void:
 	E._bilan_journalier()
 	E._bilan_journalier()
 	verifier(E.membres.size() == avant - 2, "affamée et à bout, la tribu perd un des siens à chaque aube (%d → %d)" % [avant, E.membres.size()])
+	# bien nourrie et abreuvée, mais au bout de ses forces sous la chaleur : on ne parle pas de soif
+	E.reserve["viande_cuite"] = 400
+	E.eau_accessible = true
+	E.etat_tribu = 0.0
+	E.climat_camp = {"chaleur": 4}
+	E._bilan_journalier()
+	verifier("chaleur" in str(E.dernier_deces.get("fin", "")), "la mort dit sa vraie cause (%s)" % E.dernier_deces.get("fin", ""))
+	E.climat_camp = {}
 	await process_frame
 
 

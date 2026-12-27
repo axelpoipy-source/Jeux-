@@ -493,6 +493,11 @@ func decalage() -> float:
 	return _decalage
 
 
+## Où commence la barre du bas ; le bas de l'écran quand elle n'est pas montrée.
+func haut_de_la_barre() -> float:
+	return _barre.position.y if _barre.is_visible_in_tree() else hud._taille_ecran().y
+
+
 func _mesurer_decalage() -> void:
 	var haut := _bas_du_guide() if _guide_parle() else _tete.position.y + _tete.size.y
 	var e: float = hud._taille_ecran().y
@@ -652,12 +657,10 @@ func remplir_metiers(boite: Control) -> void:
 			var b: Button = hud._bouton(l, "−" if s < 0 else "+", func(): cite.fixer(id, s * pas); hud._remplir(null),
 				int(m.get(id, 0)) > 0 or s > 0)
 			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			b.custom_minimum_size = Vector2.ONE * hud.au_doigt(24)
-			if hud.au_doigt(24) > 24.0:
-				b.add_theme_font_size_override("font_size", 16)
+			b.custom_minimum_size = Vector2.ONE * hud.pour_agrandir(24)
 			b.focus_mode = Control.FOCUS_NONE
 		var auto: Button = hud._bouton(l, t["auto"], func(): cite.rendre_auto(id); hud._remplir(null), fixes.has(id))
-		auto.custom_minimum_size = Vector2(hud.au_doigt(34), hud.au_doigt(24))
+		auto.custom_minimum_size = Vector2(34, hud.pour_agrandir(24))
 		auto.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		auto.focus_mode = Control.FOCUS_NONE
 		auto.tooltip_text = t["aide_auto"]

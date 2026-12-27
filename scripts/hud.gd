@@ -1807,7 +1807,10 @@ func _placer_phrase() -> void:
 		p = partie.monde.get_canvas_transform() * _phrase_ou / float(Donnees.ECHELLE_ART)
 	var t := _phrase.size
 	var pos := p - Vector2(t.x / 2, t.y)
-	_phrase.position = pos.clamp(Vector2(2, 2), _taille_ecran() - t - Vector2(2, 2)).round()
+	var bas := _taille_ecran().y
+	if _panneau == null:
+		bas = minf(bas, vue_cite.haut_de_la_barre())      # jamais par-dessus les boutons de la cité
+	_phrase.position = pos.clamp(Vector2(2, 2), Vector2(_taille_ecran().x, bas) - t - Vector2(2, 2)).round()
 
 
 func _elever_icone(parent: Node2D, p: Vector2, t: Texture2D) -> Sprite2D:
@@ -2547,8 +2550,11 @@ func _remplir(arg) -> void:
 	# trop large : la fenêtre entière est réduite pour tenir en largeur (rien de coupé à droite),
 	# la hauteur qui dépasse encore défile
 	_panneau.scale = Vector2.ONE
-	if _panneau_nom == "livre" or _panneau_nom in AGRANDIES:
-		_panneau.scale *= grossissement(_panneau.size) if _panneau_nom == "livre" else agrandi_au_doigt()
+	if _panneau_nom == "livre" or _panneau_nom in AGRANDIES or _panneau_nom in ELARGIES:
+		if _panneau_nom in ELARGIES:
+			_panneau.scale *= minf(grossissement(_panneau.size), agrandi_au_doigt())
+		else:
+			_panneau.scale *= grossissement(_panneau.size) if _panneau_nom == "livre" else agrandi_au_doigt()
 		if _panneau.scale.x > 1.0:
 			_panneau.theme = _theme_net(_panneau.scale.x)
 		vp /= _panneau.scale
@@ -2600,6 +2606,7 @@ func _ligne(boite: Control, texte: String, couleur := "ciel_4", largeur := 300) 
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(largeur, 0)
 	l.add_theme_color_override("font_color", _encre(couleur))
+	l.add_theme_constant_override("line_spacing", -3)      # une phrase sur deux lignes reste une phrase
 	boite.add_child(l)
 	return l
 
@@ -3334,6 +3341,25 @@ func _case_sac(icone: Texture2D, nombre: int, choisie: bool, taille: float, acti
 	return b
 
 
+## Pose une case sur la plaque claire de l'âge (branches.json, « fenetre_socle ») : la houille ou le fer,
+## sombres, s'y détachent. Son chiffre passe à l'encre. Un âge sans plaque garde sa case cousue.
+func poser_sur_socle(b: Button, choisie := false) -> void:
+	var h := _habillage()
+	if not h.has("fenetre_socle"):
+		return
+	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var s := StyleBoxTexture.new()
+		s.texture = Donnees.texture(h["fenetre_socle_choisi" if choisie else "fenetre_socle"])
+		s.set_texture_margin_all(6)
+		s.set_content_margin_all(2)
+		s.modulate_color = b.get_theme_stylebox(etat).modulate_color
+		b.add_theme_stylebox_override(etat, s)
+	for l in b.get_children():
+		if l is Label:
+			l.add_theme_color_override("font_color", Donnees.couleur("brun_1"))
+			l.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+
+
 ## Ordre du sac : outils, puis vivres, vêtements, matériaux ; par nom dans chaque groupe.
 func _ordre_sac(a: String, b: String) -> bool:
 	var ga := _groupe_sac(a)
@@ -3580,7 +3606,9 @@ func grossissement(taille: Vector2) -> float:
 
 ## Fenêtres faites pour la souris (boutons de BOUTON unités, petites lignes) : au doigt, elles s'agrandissent
 ## tout entières, si bien que leurs boutons font 7 mm et que leurs mots suivent (Axel, 25/12).
-const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "poste", "bete", "echange"]
+const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "poste", "bete", "echange", "metiers"]
+## Fenêtres déjà mesurées pour le doigt, mais écrites petit : au doigt, elles grossissent tant que tout tient à l'écran.
+const ELARGIES := ["menu", "tribu", "points", "nouvelle", "deuil", "defaite", "maj", "commandes", "aide", "savoir", "fiche", "ensemble"]
 const BOUTON := 26.0
 
 
@@ -4281,7 +4309,7 @@ func _tete_logement(tete: Control) -> void:
 		l.text += "  " + str(Donnees.cite["vue"]["textes"]["les_tiens"])
 	if places < Etat.membres.size():
 		l.text += "  " + str(Donnees.camp.get("logement", {}).get("mot_manque", ""))
-	l.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if places >= Etat.membres.size() else "fruit_2"))
+	l.add_theme_color_override("font_color", _encre("ciel_4" if places >= Etat.membres.size() else "fruit_2"))
 	tete.add_child(l)
 	if _cite_vivante():
 		var cite: Node2D = partie.monde.cite
@@ -4289,7 +4317,7 @@ func _tete_logement(tete: Control) -> void:
 		c.text = str(Donnees.cite["vue"]["textes"]["compte_cite"]) % [cite.places(), cite.population()]
 		c.tooltip_text = "Places dans les maisons / habitants de la cité"
 		c.mouse_filter = Control.MOUSE_FILTER_PASS
-		c.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if cite.places() >= cite.population() else "fruit_2"))
+		c.add_theme_color_override("font_color", _encre("ciel_4" if cite.places() >= cite.population() else "fruit_2"))
 		tete.add_child(c)
 	if Etat.capacite_reserve > 0.0:
 		tete.add_child(JaugePoids.creer("ui/reserve_ouvrir.png", Etat.poids_de(Etat.reserve), Etat.capacite_reserve,
@@ -4310,12 +4338,17 @@ func _vignette(parent: Control) -> TextureRect:
 
 
 ## Ce qui n'est pas encore possible garde son dessin entier et porte ce signe ; le toucher dit pourquoi.
-func _signe_empeche(fond: Control) -> void:
+func _signe_empeche(fond: Control, cote := 0.0) -> void:
 	var s := TextureRect.new()
 	s.name = "Empeche"
 	s.texture = Donnees.texture("ui/empeche.png")
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	s.position = Vector2(3, fond.get_combined_minimum_size().y - s.texture.get_size().y - 3)
+	var taille := s.texture.get_size()
+	if cote > 0.0:      # petite vignette : un signe plus petit, le dessin reste devant
+		taille = Vector2(cote, cote)
+		s.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		s.size = taille
+	s.position = Vector2(3, fond.get_combined_minimum_size().y - taille.y - 3)
 	fond.add_child(s)
 
 
@@ -4384,6 +4417,7 @@ func _carte_batiment(r: Dictionary) -> Button:
 			var u := Button.new()
 			u.name = "Usage"
 			u.icon = Donnees.texture(usage)
+			u.add_theme_constant_override("icon_max_width", 12)      # une grande icône débordait de sa pastille
 			u.flat = true
 			for etat in ["normal", "hover", "pressed", "focus"]:
 				u.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
@@ -4648,7 +4682,7 @@ func _ligne_commune(boite: Control) -> void:
 		if l[3] != "":
 			var t := Label.new()
 			t.text = l[3]
-			t.add_theme_color_override("font_color", Donnees.couleur("fruit_2") if l[2] else _encre("ciel_3"))
+			t.add_theme_color_override("font_color", _encre("fruit_2" if l[2] else "ciel_3"))
 			paire.add_child(t)
 
 
@@ -5193,10 +5227,12 @@ func _tuile(parent: Control, icone: String, mot: String, action: Callable) -> Bu
 	b.icon = Donnees.texture(icone)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.expand_icon = true                       # à sa taille d'origine (12 unités), l'image se perdait dans la case
+	b.add_theme_constant_override("icon_max_width", 24)
 	b.text = mot
 	b.tooltip_text = mot
 	b.add_theme_font_size_override("font_size", 8)
-	b.custom_minimum_size = Vector2(40, 30)
+	b.custom_minimum_size = Vector2(44, 42)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(action)
 	parent.add_child(b)

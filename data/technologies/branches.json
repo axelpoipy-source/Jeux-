@@ -58,7 +58,7 @@
         "fenetre_vignette": "ui/vignette_peau.png",
         "titre": "sable_3",
         "ombre_texte": "brun_1",
-        "encres": {"ciel_2": "sable_2", "ciel_3": "terre_4"},
+        "encres": {"ciel_2": "sable_2", "ciel_3": "terre_4", "fruit_2": "ocre_rouge_4"},
         "arbre_fond": "ui/atelier_terre.png",
         "arbre_paroi": {"image": "ui/arbre_grotte/paroi.png", "masque": "ui/arbre_grotte/masque.png", "bord": "ui/arbre_grotte/bord.png", "marge": 64},
         "arbre_cadre": "ui/atelier_cadre.png",
@@ -113,7 +113,7 @@
         "fenetre_socle_choisi": "ui/voisins/socle_bronze_choisi.png",
         "titre": "bronze_5",
         "ombre_texte": "brun_1",
-        "encres": {"ciel_2": "lin_2", "ciel_3": "lin_3"},
+        "encres": {"ciel_2": "lin_2", "ciel_3": "lin_3", "fruit_2": "ocre_rouge_4"},
         "arbre_fond": "ui/antiquite/laine.png",
         "arbre_peau": "ui/antiquite/arbre_lin.png",
         "arbre_peau_marge": 20,
@@ -159,6 +159,11 @@
           "savoir": "fer",
           "note": "Étape à l'intérieur d'un âge : une fois ce savoir maîtrisé, ces clés remplacent celles de « interface » (outils/assets_antiquite.py, habillage_fer). Âge du fer (Hallstatt, La Tène) : fer forgé, laine teinte à la garance, triskèle.",
           "interface": {
+            "encres": {
+              "ciel_2": "lin_3",
+              "ciel_3": "lin_4",
+              "fruit_2": "ocre_rouge_4"
+            },
             "fenetre_panneau": "ui/fer/fenetre_fer.png",
             "fenetre_frise": "ui/fer/frise_fer.png",
             "fenetre_bouton": "ui/fer/bouton_fer.png",
@@ -300,7 +305,8 @@
         "encres": {
           "ciel_2": "lin_3",
           "ciel_3": "lin_3",
-          "terre_4": "lin_2"
+          "terre_4": "lin_2",
+          "fruit_2": "ocre_rouge_4"
         },
         "arbre_fond": "ui/arbre_medieval/mur.png",
         "arbre_paroi": {
@@ -418,7 +424,8 @@
         "encres": {
           "ciel_2": "lin_3",
           "ciel_3": "lin_3",
-          "terre_4": "lin_2"
+          "terre_4": "lin_2",
+          "fruit_2": "ocre_rouge_4"
         },
         "arbre_fond": "ui/arbre_industriel/mur.png",
         "arbre_paroi": {
