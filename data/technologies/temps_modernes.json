@@ -187,7 +187,7 @@
       "eclairee_si_prerequis": true,
       "message_eclairement": "Les filles de ferme qui ont eu la petite maladie des vaches n'attrapent jamais la variole. Hasard, ou protection ?",
       "prerequis": [
-        "methode_experimentale"
+        "methode_scientifique"
       ],
       "apprentissage": {
         "cout": {
@@ -231,7 +231,7 @@
       "eclairee_si_prerequis": true,
       "message_eclairement": "Deux métaux différents sur la langue, et l'on sent un picotement. Et si l'on en empilait des dizaines ?",
       "prerequis": [
-        "methode_experimentale"
+        "methode_scientifique"
       ],
       "apprentissage": {
         "cout": {

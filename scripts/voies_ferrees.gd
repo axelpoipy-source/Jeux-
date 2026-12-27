@@ -18,6 +18,8 @@ var _trains: Dictionary = {}           # clé -> Array de Wagon
 var _cumuls: Dictionary = {}           # numéro d'envoi -> distances au sol de son chemin
 var _envois: Array = []                # les trains de commerce en route
 var _vapeur: Vapeur = null
+var _poteaux: Array = []               # ceux du télégraphe, le long des voies
+var _plantes := 0                      # ce pour quoi ils ont été plantés
 
 
 func configurer(c: Node2D) -> void:
@@ -299,11 +301,47 @@ func _dessiner(sur: Node2D, pont: bool) -> void:
 				sur.draw_texture_rect_region(t, Rect2(((q[0] - Vector2.ONE * cote / 2.0) * e).round() / e, Vector2.ONE * cote), Rect2(Vector2(i, j) * cote, Vector2.ONE * cote))
 
 
+# ------------------------------------------------------------------ le télégraphe
+## Un poteau tous les pas_u au nord des voies finies, une fois le bureau bâti.
+func _planter() -> void:
+	var c: Dictionary = conf()["telegraphe"]
+	var bati: bool = cite.carte.places.any(func(o): return is_instance_valid(o) and o.def["id"] == c["bureau"] and o.chantier.is_empty())
+	var e := hash([_empreinte, toutes().size()]) if bati else 0
+	if e == _plantes:
+		return
+	_plantes = e
+	for p in _poteaux:
+		p.queue_free()
+	_poteaux.clear()
+	if not bati:
+		return
+	for r in toutes().filter(finie):
+		var pts: PackedVector2Array = cite.trait_de(r)
+		var cumul := au_sol(pts)
+		var avant: Poteau = null
+		for i in int(cumul[-1] / float(c["pas_u"])) + 1:
+			var s := minf(cumul[-1], (i + 0.5) * float(c["pas_u"]))
+			var cote := Vector2.from_angle(cap(pts, cumul, s)).orthogonal()
+			var p := (place(pts, cumul, s) + (cote if cote.y < 0.0 else -cote) * float(c["ecart_u"])).round()
+			if cite.carte.eau_a(p) != 0 or cite.occupe(Rect2(p, Vector2.ZERO).grow(3.0)) or _refus(p, []) != "":
+				continue                       # les fils passent par-dessus
+			var n := Poteau.new()
+			n.position = p
+			n.vers = avant
+			cite.carte.objets.add_child(n)
+			_poteaux.append(n)
+			avant = n
+
+
 # ------------------------------------------------------------------ les trains
 func _process(delta: float) -> void:
 	if cite.carte == null or not cite.existe() or cite.partie.humain == null or toutes().is_empty():
 		_ranger({})
+		if not _poteaux.is_empty() and cite.carte != null:
+			_planter()
 		return
+	if int(_t + delta) != int(_t):
+		_planter()
 	_t += delta
 	var voulus := {}
 	_mener_la_navette(delta, voulus)
@@ -479,6 +517,27 @@ class Porteur extends Node:
 
 	func montrer(envois: Array) -> void:
 		voies._envois = envois
+
+
+# ------------------------------------------------------------------ un poteau et ses fils jusqu'au précédent
+class Poteau extends Node2D:
+	var vers: Poteau = null
+
+	func _draw() -> void:
+		var c: Dictionary = Donnees.cite["voie_ferree"]["telegraphe"]
+		var t := Donnees.texture(str(c["dessin"]))
+		var e := float(Donnees.ECHELLE_ART)
+		draw_texture_rect(t, Rect2(Vector2(-t.get_width() / 2.0, 2.0 * e - t.get_height()) / e, Vector2(t.get_size()) / e), false)
+		if vers == null or not is_instance_valid(vers):
+			return
+		for f in c["fils_u"]:
+			var a := Vector2(float(f[0]), float(f[1]))
+			var b := vers.position - position + a
+			var ligne := PackedVector2Array()
+			for i in 13:
+				var k := i / 12.0
+				ligne.append(a.lerp(b, k) + Vector2(0, float(c["fleche_u"]) * 4.0 * k * (1.0 - k)))
+			draw_polyline(ligne, Donnees.couleur(str(c["couleur"])), 0.5)
 
 
 # ------------------------------------------------------------------ une voiture sur ses rails

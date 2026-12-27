@@ -87,8 +87,12 @@ func _arbre() -> void:
 	verifier(apprendre("machine_vapeur"), "la pompe à feu bâtie, la machine à vapeur s'apprend")
 	verifier(T.age_atteint("industriel"), "la révolution industrielle commence")
 	verifier(apprendre("metier_mecanique"), "le métier mécanique suit")
+	verifier(apprendre("vaccination") and apprendre("pile_electrique"), "la méthode mène au vaccin et à la pile")
+	verifier(apprendre("telegraphe") and apprendre("dynamo"), "la pile, au télégraphe et à la dynamo")
+	verifier(not T.peut_apprendre("puits_petrole")["ok"] and apprendre("acier_bessemer") and apprendre("puits_petrole"), "la fonte mène à l'acier, l'acier au puits de pétrole")
 	# les bâtiments travaillent aussi de la main du joueur
-	for x in [["houillere", {"bois": 2}, "houille", 5], ["haut_fourneau_coke", {"hematite": 3, "houille": 2}, "fer", 4], ["atelier_machines", {"fer": 1, "houille": 1}, "outillage", 4], ["filature", {"fibres": 4, "houille": 1}, "tissu", 4]]:
+	for x in [["houillere", {"bois": 2}, "houille", 5], ["haut_fourneau_coke", {"hematite": 3, "houille": 2}, "fer", 4], ["atelier_machines", {"fer": 1, "houille": 1}, "outillage", 4], ["filature", {"fibres": 4, "houille": 1}, "tissu", 4],
+			["acierie", {"fer": 2, "houille": 1}, "acier", 2], ["puits_petrole", {"bois": 1}, "petrole", 3]]:
 		var t: Dictionary = D.objets[x[0]]["camp"]["transformations"][0]
 		verifier(t["entree"].has_all(x[1].keys()), "%s demande ce qu'il faut" % D.objets[x[0]]["nom"])
 		verifier(int(t["sortie"][x[2]]) == x[3], "%s donne %d %s" % [D.objets[x[0]]["nom"], x[3], x[2]])
@@ -142,7 +146,21 @@ func _cite(carte: Node, h: Node2D) -> void:
 	cite._memo.clear()
 	verifier(cite.apport("mineur") > sans * 1.4, "la pompe à feu : les mineurs remontent moitié plus")
 	verifier(cite.apport("savoir") > 1.2, "l'observatoire : les scribes trouvent plus vite")
+	var avant := {}
+	for q in ["savoir", "prix", "matieres", "arrivees", "defense"]:
+		avant[q] = cite.apport(q)
+	var x := -140
+	for id in ["hopital", "cabinet_physique", "bureau_telegraphe", "halle_dynamos", "puits_petrole"]:
+		carte.placer_objet(id, (p + Vector2(x, absf(x) * 0.4 - 150.0)).round())
+		x += 70
+	await images(80)
+	cite._memo.clear()
+	verifier(avant.keys().all(func(q): return cite.apport(q) > avant[q] * 1.05), "hôpital, cabinet, télégraphe et dynamos servent la cité")
+	verifier(cite.postes("petrolier") == 8, "le puits de pétrole fait travailler huit foreurs")
+	var garde: Array = cite.perils.protections().map(func(x): return x.get("nom", ""))
+	verifier("Hôpital" in garde and "Vaccination" in garde, "l'hôpital et le vaccin protègent des maladies (%s)" % ", ".join(garde))
 	avancer(cite, 2.0)
+	verifier(cite.stock("petrole") > 0, "le pétrole des lampes (%d)" % cite.stock("petrole"))
 	verifier(cite.stock("houille") > 0, "la houille s'entasse (%d)" % cite.stock("houille"))
 	verifier(cite.stock("fer") > 0, "le fer coule (%d)" % cite.stock("fer"))
 	verifier("fer" in cite.matieres_suivies() and "houille" in cite.matieres_suivies(), "la barre d'en haut montre la houille et le fer")
@@ -160,7 +178,7 @@ func _cite(carte: Node, h: Node2D) -> void:
 	var sortes := {}
 	for l in usines:
 		sortes[l["r"]] = true
-	verifier(sortes.size() == 2, "atelier de machines et filature se partagent la rue")
+	verifier(sortes.size() >= 2 and (usines.size() < 3 or sortes.has("batir_acierie")), "ateliers, filatures et aciéries se partagent la rue (%s)" % [sortes.keys()])
 	verifier(usines.all(func(l): return cite._noeuds[int(l["k"])].has_node("fumees")), "leurs cheminées fument")
 	E.cite["stock"]["tissu"] = 0.0
 	E.cite["stock"]["outillage"] = 0.0

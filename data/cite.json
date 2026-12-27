@@ -172,6 +172,7 @@
       "haut_fourneau_coke": {"apport": {"fondeur": 1.5}},
       "voisin": {"apport": {"arrivees": 1.15, "prix": 1.1}}
     },
+    "telegraphe": {"note": "Une fois ce bureau bâti, des poteaux se dressent au nord des voies finies. fils_u : départ de chaque fil depuis le pied du poteau ; fleche_u : son creux.", "bureau": "bureau_telegraphe", "dessin": "sprites/industriel/poteau_telegraphe.png", "pas_u": 120, "ecart_u": 21, "fils_u": [[-5.5, -46], [5.5, -44], [-4.5, -41.5], [4.5, -40]], "fleche_u": 3.5, "couleur": "gris_1"},
     "train": {
       "note": "Un train par réseau va de la gare à chaque arrêt à tour de rôle, avec la rame de cet arrêt ; il attend halte_s à quai et s'arrête si quelqu'un est sur la voie. charge : ce que porte un wagon de commerce (un chariot bâché : 40). cheminee_u : sa bouche, en avant et au-dessus du milieu de la locomotive. bouffee_s : d'une bouffée à l'autre, à l'arrêt puis lancé.",
       "vitesse_u_s": 64, "commerce_u_s": 85, "freine_u_s2": 26, "halte_s": 7, "charge": 90, "wagons_max": 6, "autour_u": 1100,

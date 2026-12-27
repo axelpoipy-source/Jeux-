@@ -55,7 +55,7 @@ func _jouer(args: Array) -> void:
 		hud._taille_bouton_agir(true)
 		hud._taille_barre(true)
 	for id in D.technologies_par_id:
-		if D.technologies_par_id[id]["age"] != "industriel" or id in ["fonte_coke", "pompe_a_feu", "machine_vapeur", "metier_mecanique", "chemin_de_fer"]:
+		if D.technologies_par_id[id]["age"] != "industriel" or id in ["fonte_coke", "pompe_a_feu", "machine_vapeur", "metier_mecanique", "chemin_de_fer", "telegraphe", "acier_bessemer", "puits_petrole", "dynamo", "pile_electrique", "vaccination"]:
 			T.etats[id]["etat"] = "maitrisee"
 	hud._maj_age()
 	var carte: Node = _partie.monde
@@ -72,6 +72,7 @@ func _jouer(args: Array) -> void:
 	var c: Vector2 = cite.centre()
 	var gare: Node = carte.placer_objet("gare", (c + Vector2(-260, 235)).round())
 	var mine: Node = carte.placer_objet("houillere", (c + Vector2(420, 250)).round())
+	carte.placer_objet("bureau_telegraphe", (c + Vector2(-20, 190)).round())
 	await images(4)
 	var v: Node = cite.voies
 	var brut := PackedVector2Array()
@@ -122,5 +123,47 @@ func _jouer(args: Array) -> void:
 			_partie.humain.position = v.place(nv["pts"], nv["cumul"], nv["s"]) + Vector2(20, 60)
 		await images(12)
 		await prendre("train_%d" % k)
+	var p: Vector2 = _sec(c)
+	var i := 0
+	var ici := []
+	for id in ["hopital", "cabinet_physique", "bureau_telegraphe", "acierie", "puits_petrole", "halle_dynamos"]:
+		var q: Vector2 = p + Vector2(-200 + 200 * (i % 3), -80 + 180 * (i / 3))
+		for o in carte.autour(q + Vector2(0, 30), 150.0):
+			if cite.naturel(o):
+				carte.retirer_objet(o)
+		ici.append(carte.placer_objet(id, q.round()))
+		i += 1
+	_partie.humain.position = p + Vector2(20, -30)
+	await images(60)
+	await prendre("batiments_1")
+	_partie.humain.position = p + Vector2(20, 130)
+	await images(60)
+	await prendre("batiments_2")
+	E.ajouter({"fer": 8, "houille": 8, "bois": 10})
+	for o in [ici[3], ici[4], ici[0]]:
+		hud.fermer_panneau()
+		hud.ouvrir_poste(o)
+		await images(20)
+		await prendre("fenetre_" + str(o.def["id"]))
+	hud.fermer_panneau()
+	hud.ouvrir_ressource("acier")
+	await images(20)
+	await prendre("livre_acier")
+	hud.fermer_panneau()
+	T.points = 120
+	hud.basculer("arbre")
+	hud._arbre.aller_a_l_age("industriel")
+	await images(40)
+	await prendre("arbre")
 	E.effacer_sauvegarde()
 	quit()
+
+
+## Un grand terrain sec, pour y montrer les bâtiments côte à côte.
+func _sec(c: Vector2) -> Vector2:
+	for r in range(400, 2600, 100):
+		for a in 16:
+			var q := c + Vector2(r, 0).rotated(a * TAU / 16.0)
+			if not _partie.monde.touche_l_eau(Rect2(q - Vector2(330, 230), Vector2(660, 400))):
+				return q
+	return c

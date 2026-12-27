@@ -38,6 +38,9 @@ func _initialize() -> void:
 			evenements[ev] = true
 	for ev in d.camp.get("evenements", []) + d.elevage["evenements"]:
 		evenements[ev] = true
+	# routes et voies ferrées tirées du doigt (data/cite.json)
+	for id in ["route", "voie_ferree"]:
+		evenements[d.cite[id]["evenement"]] = true
 	# port (data/marine.json) : événements émis par scripts/marine.gd, un par type de navire lancé
 	for n in d.marine["navires"]:
 		evenements["navire_lance_" + str(n["id"])] = true
