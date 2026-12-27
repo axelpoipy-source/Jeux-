@@ -56,7 +56,8 @@
       "id": "monter_kit_allumage",
       "nom": "Monter un kit d'allumage",
       "cout": {
-        "silex": 2,
+        "silex": 1,
+        "pyrite": 1,
         "amadou": 1
       },
       "produit": {
@@ -73,10 +74,10 @@
       "evenement": "kit_allumage_monte",
       "decouverte": {
         "ressources": [
-          "silex",
+          "pyrite",
           "amadou"
         ],
-        "message": "Deux silex frappés au-dessus de l'amadou feraient jaillir des étincelles."
+        "message": "Un silex frappé sur cette pierre dorée jette des étincelles : au-dessus de l'amadou, il allumerait un feu."
       }
     },
     {
@@ -235,7 +236,7 @@
       "nom": "Tailler un harpon",
       "cout": {
         "bois": 1,
-        "eclat": 1
+        "os": 1
       },
       "produit": {
         "harpon": 1

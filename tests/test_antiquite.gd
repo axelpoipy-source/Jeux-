@@ -482,7 +482,7 @@ func _process(_delta: float) -> bool:
 	verifier(tech.commencer("imprimerie"), "l'imprimerie s'apprend")
 	etat.ajouter({"papier": 4, "galene": 1, "cuir": 1})
 	_partie.combiner({"papier": 4, "galene": 1, "cuir": 1}, true)
-	verifier(etat.quantite("livre") == 1, "imprimer un livre")
+	verifier(etat.quantite("livre") == 3, "imprimer un livre")
 	_maitriser(tech, "imprimerie")
 	verifier(tech.age_atteint("ages_intermediaires"), "l'imprimerie fait entrer dans les âges intermédiaires")
 	verifier(_partie.hud._habillage().get("fenetre_panneau", "").begins_with("ui/medieval/"), "les fenêtres prennent le chêne et l'enluminure")

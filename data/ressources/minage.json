@@ -88,7 +88,7 @@
     },
     "pot": {
       "nom": "pot",
-      "description": "Pot d'argile cuite : il garde l'eau et les graines.",
+      "description": "Pot d'argile cuite : à trois, ce sont des jarres d'eau pour le camp ; chez soi, une réserve pour les graines.",
       "icone": "ui/ressources/pot.png",
       "au_sol": [
         "props/atelier/pot_0.png",

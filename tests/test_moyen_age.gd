@@ -111,7 +111,7 @@ func _jouer() -> void:
 
 	# --- les ateliers : manuscrit, drap, salpêtre dans la fenêtre de leur bâtiment
 	E.inventaire.clear()
-	for x2 in [["monastere", {"cuir": 1, "ocre": 1}, "manuscrit", 1], ["draperie", {"laine": 3}, "drap", 1], ["nitriere", {"herbes": 2, "argile": 1, "bois": 1}, "salpetre", 2]]:
+	for x2 in [["monastere", {"peau": 1, "ocre": 1}, "manuscrit", 1], ["draperie", {"laine": 3}, "drap", 1], ["nitriere", {"herbes": 2, "argile": 1, "bois": 1}, "salpetre", 2]]:
 		var o: Node = k.placer_objet(x2[0], h.position + Vector2(90, 60))
 		E.ajouter(x2[1])
 		o.agir(E.membres[0]["id"])

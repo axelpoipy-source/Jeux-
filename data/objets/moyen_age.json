@@ -31,7 +31,7 @@
         "transformations": [
           {
             "entree": {
-              "cuir": 1,
+              "peau": 1,
               "ocre": 1
             },
             "sortie": {
@@ -39,7 +39,7 @@
             },
             "evenement": "manuscrit_copie",
             "assez": 4,
-            "note": "Une peau grattée et tendue, des encres de couleur, et des semaines d'écriture à la main.",
+            "note": "Une peau chaulée, grattée et séchée tendue : le parchemin. Des encres de couleur, et des semaines d'écriture à la main.",
             "requiert": {
               "technologie": "monastere",
               "etats": [

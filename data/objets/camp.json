@@ -442,6 +442,68 @@
       "evenement": "objet_d_art"
     },
     {
+      "id": "tombe_ocre",
+      "nom": "tombe à l'ocre",
+      "role": "On y couche ses morts sous l'ocre rouge : la tribu se souvient et s'en porte mieux.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/tombe_ocre.png",
+        "cadre": [
+          42,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "bonus_etat_jour": 1
+      },
+      "action": "contempler",
+      "libelle_action": "Se recueillir sur la tombe",
+      "duree_usage": 2.0,
+      "evenement": "souvenir_honore",
+      "note": "Les plus vieilles tombes (Qafzeh, Skhul, 100 000 ans) : une simple fosse, de l'ocre, des bois de cerf. Le tumulus vient avec les mégalithes."
+    },
+    {
+      "id": "jarres_eau",
+      "nom": "jarres d'eau",
+      "role": "Remplies à la rivière et tenues au frais : toute la tribu boit au camp.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/jarres_eau.png",
+        "cadre": [
+          30,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "eau_potable": true
+      },
+      "action": "boire",
+      "libelle_action": "Boire aux jarres",
+      "duree_usage": 1.5,
+      "effet_besoins": {
+        "eau": 40
+      },
+      "evenement": "eau_bue"
+    },
+    {
       "id": "tumulus",
       "nom": "tumulus",
       "role": "On y honore les morts : la tribu s'en porte mieux chaque jour.",
@@ -469,7 +531,7 @@
       "libelle_action": "Se recueillir au tumulus",
       "duree_usage": 2.0,
       "evenement": "souvenir_honore",
-      "note": "Sépulture des rites funéraires : le souvenir des défunts réconforte la tribu (bonus d'état du jour)."
+      "note": "Sépulture des premiers paysans, avec les mégalithes : le souvenir des défunts réconforte la tribu (bonus d'état du jour)."
     },
     {
       "id": "nasse",

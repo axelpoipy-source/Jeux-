@@ -566,7 +566,7 @@
     "kit_allumage": {
       "nom": "kit d'allumage",
       "icone": "ui/ressources/kit_allumage.png",
-      "description": "Pochette avec deux silex et de l'amadou : on frappe pour faire jaillir l'étincelle. Il ne s'use pas.",
+      "description": "Une pochette avec un silex, une pyrite et de l'amadou : on frappe pour faire jaillir l'étincelle. Il ne s'use pas.",
       "au_sol": [
         "props/atelier/kit_allumage_0.png",
         "props/atelier/kit_allumage_1.png"

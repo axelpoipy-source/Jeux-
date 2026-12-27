@@ -877,6 +877,10 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		Etat.ajouter(recolte)
 	Etat.essayer("fait:" + ("chasser" if abattue else str(def.get("action", ""))))
 	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
+	if def.has("effet_etat") and int(get_meta("joie_le", -1)) != Etat.jour:      # la musique réjouit toute la tribu, une fois par jour
+		set_meta("joie_le", Etat.jour)
+		Etat.etat_tribu = clampf(Etat.etat_tribu + float(def["effet_etat"]), 0.0, 100.0)
+		Etat.besoins_change.emit()
 	if str(def.get("action", "")) == "boire" and float(def.get("effet_besoins", {}).get("eau", 0)) > 0.0:
 		Etat.remplir_gourde(acteur_id)
 	if def.has("prolongation_s"):

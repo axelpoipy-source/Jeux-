@@ -922,12 +922,12 @@
     },
     {
       "id": "ecrire_ostracon",
-      "nom": "Écrire sur un tesson",
+      "nom": "Briser un pot et écrire sur les tessons",
       "cout": {
         "pot": 1
       },
       "produit": {
-        "ostracon": 3
+        "ostracon": 6
       },
       "duree": 3.0,
       "requiert": {
@@ -1352,7 +1352,8 @@
         "cuir": 1
       },
       "produit": {
-        "livre": 1
+        "livre": 3,
+        "galene": 1
       },
       "duree": 6.0,
       "requiert": {

@@ -104,8 +104,8 @@ Le plan autorise à couper une technologie sur deux en cas de débordement de la
 ### 10. Rites funéraires — `rites_funeraires`
 - **Déclencheur** : premier décès dans la tribu.
 - **Coût** : 2 ocres, 5 pierres, 60 s.
-- **Objectifs** : élever un tumulus.
-- **Effets** : tumulus (objet interactif : consulter le souvenir du défunt) ; le deuil pèse moins sur le bonheur. Trace : tumulus permanent.
+- **Objectifs** : creuser une tombe à l'ocre (ocre, pierres, os).
+- **Effets** : tombe à l'ocre (on s'y recueille ; le tumulus vient bien plus tard, avec les mégalithes) ; le deuil pèse moins sur le bonheur. Trace : la tombe, permanente.
 - **Fiche de savoir** : les premières sépultures et ce qu'elles disent de la pensée symbolique.
 
 ### 11. Arc — `arc`
@@ -211,7 +211,7 @@ Chaque bâtiment du campement passe par l'arbre, à sa date réelle (`data/techn
 
 | id | Nom | Il y a | Prérequis | Éclairé par | Débloque |
 |---|---|---|---|---|---|
-| `rites_funeraires` | Rites funéraires (Qafzeh, Skhul) | 100 000 | broyage_ocre | premier décès | tumulus (réconforte la tribu) |
+| `rites_funeraires` | Rites funéraires (Qafzeh, Skhul) | 100 000 | broyage_ocre | premier décès | tombe à l'ocre (réconforte la tribu) |
 | `hutte_herbes` | Hutte d'herbes (Ohalo II) | 23 000 | abri_branches, cordes_fibres | manque de logement | hutte d'herbes (3 places) |
 | `fosse_stockage` | Fosse de réserve (Mezhyrich) | 15 000 | abri_branches | vivres gâtés | fosse de réserve |
 | `hutte_mammouth` | Hutte en os de mammouth | 15 000 | abri_construit | gros gibier chassé | hutte en os (6 places, chaude) |

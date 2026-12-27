@@ -68,16 +68,16 @@
         "temps_chercheur": 60,
         "objectifs": [
           {
-            "id": "tumulus_eleve",
-            "libelle": "Élever un tumulus",
-            "evenement": "tumulus_eleve",
+            "id": "tombe_creusee",
+            "libelle": "Creuser une tombe",
+            "evenement": "tombe_creusee",
             "quantite": 1
           }
         ]
       },
       "effets": {
         "debloque": [
-          "tumulus"
+          "tombe_ocre"
         ],
         "modificateurs": {}
       },
@@ -619,7 +619,8 @@
       },
       "effets": {
         "debloque": [
-          "menhir"
+          "menhir",
+          "tumulus"
         ],
         "modificateurs": {}
       },

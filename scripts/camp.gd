@@ -305,6 +305,7 @@ func _sur_aube() -> void:
 	Ecuries.jour(partie.monde)
 	Etat.portee_stock = avant
 	_visites()
+	_annoncer_la_saison()
 	_maj_effets()
 
 
@@ -328,6 +329,17 @@ func _produire() -> void:
 	if not gain.is_empty():
 		Etat.ajouter(gain)
 		Etat.dire("Le camp a produit : " + Donnees.texte_cout(gain))
+
+
+## Le disque du ciel posé chez soi (« annonce_saison ») prévient la veille : on a un jour pour rentrer ses vivres.
+func _annoncer_la_saison() -> void:
+	if partie.monde == null:
+		return
+	for o in partie.monde.places:
+		var id := str(o.def.get("annonce_saison", ""))
+		if id != "" and Etat.saison().get("id", "") != id and Etat.saison(1.0).get("id", "") == id:
+			Etat.dire(str(conf()["annonce_saison"]) % str(Etat.saison(1.0)["nom"]).to_lower())
+			return
 
 
 ## Visiteurs du camp (data/camp.json « visites ») : une caravane de marchands passe de temps en
