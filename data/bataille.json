@@ -72,7 +72,7 @@
     "blesses": [0.55, 0.25], "guerison_jours": 1.5,
     "festin": {"rations": 3.0, "moral": 18, "attente_jours": 1.0},
     "moraux": [{"min": 0, "nom": "Prêts à fuir"}, {"min": 30, "nom": "Inquiets"}, {"min": 50, "nom": "Confiants"}, {"min": 75, "nom": "Ardents"}],
-    "metiers": [{"min": 0.0, "nom": "Recrues"}, {"min": 0.7, "nom": "Exercés"}, {"min": 1.5, "nom": "Aguerris"}, {"min": 2.3, "nom": "Vétérans"}]
+    "metiers": [{"min": 0.0, "nom": "Novices"}, {"min": 0.7, "nom": "Exercés"}, {"min": 1.5, "nom": "Adroits"}, {"min": 2.3, "nom": "Maîtres d'armes"}]
   },
   "campagne": {"note": "Arrivée chez l'ennemi, l'armée se range pendant prepare_s : le temps de donner ses ordres. nettete : à quel point le rapport des forces décide, dans l'estimation donnée avant de partir.", "prepare_s": 45, "nettete": 6},
   "tableau": {"image": "cinematique/pl_cite.png", "coin": [470, 230]},

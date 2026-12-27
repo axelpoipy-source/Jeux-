@@ -118,7 +118,8 @@ func casernes() -> Array:
 
 ## Ce qu'un des nôtres montre de son équipement (scripts/armee.gd).
 static func habits(h: Dictionary) -> Dictionary:
-	return {"outil": h["arme"], "bouclier": h["bouclier"] != "", "casque": h["tete"], "cuirasse": h["corps"], "monture": h.get("monture", "")}
+	return {"outil": h["arme"], "bouclier": h["bouclier"] != "", "casque": h["tete"], "cuirasse": h["corps"], "monture": h.get("monture", ""),
+		"panache": Armee.rangs()[int(h.get("rang", 0))].get("panache", "")}
 
 
 func _gardes(res: Dictionary) -> void:
@@ -290,7 +291,7 @@ class Soldat extends Node2D:
 	func vouloir(v: Dictionary) -> void:
 		var avant := _voulu
 		_voulu = v
-		if not avant.is_empty() and ["outil", "bouclier", "casque", "cuirasse"].any(func(k): return avant.get(k) != v.get(k)):
+		if not avant.is_empty() and ["outil", "bouclier", "casque", "cuirasse", "panache"].any(func(k): return avant.get(k) != v.get(k)):
 			_equiper(v)
 
 	## Son arme (« » : à mains nues), son bouclier, son casque et sa cuirasse.
@@ -321,7 +322,7 @@ class Soldat extends Node2D:
 		for c in sprite.get_children():
 			if c is Coiffe:
 				c.queue_free()
-		for id in [v.get("cuirasse", ""), v.get("casque", "")]:
+		for id in [v.get("cuirasse", ""), v.get("casque", ""), v.get("panache", "")]:
 			Coiffe.poser(sprite, _decl, id)
 
 	## Le mouvement de son arme ; à mains nues, un coup de poing.

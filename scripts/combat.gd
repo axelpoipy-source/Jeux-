@@ -58,7 +58,7 @@ static func nouveau(k: int) -> Dictionary:
 		"venus": false, "commande": false, "forme": "ligne", "pluie": false, "feux": [], "brules": [0, 0], "murs": {}, "choc": -1.0, "debut": -1.0,
 		"chez": 0, "mode": "defense", "mur": 1.0, "sape": 1.0, "camp": {}, "allume": {}, "sortie": false,
 		"toits": {}, "abattus": [], "chantier": {}, "a_relever": [], "discret": false, "repere": 0.0, "vu": false, "connu": "",
-		"tertres": [], "tours": [], "chefs": [{}, {}], "chef_tombe": [false, false]}
+		"tertres": [], "tours": [], "chefs": [{}, {}], "chef_tombe": [false, false], "metier": 0.0}
 
 
 func _init(etat: Dictionary, s: SolCombat) -> void:
@@ -79,9 +79,10 @@ func _inscrire(h: Dictionary) -> void:
 		"terrain": "", "haut": 0.0, "bouge": -99.0, "cache": false, "tapi": -99.0, "pique": -99.0, "aura": false, "crie": -99.0}
 
 
-## Fait entrer un homme : g = {"ty", "f", "b" (bouclier), "h" (ce qu'il porte), "p" (combien il en représente)}.
+## Fait entrer un homme : g = {"ty", "f", "b" (bouclier), "h" (ce qu'il porte), "p" (combien il en représente), "v" et "cran" (ce que son
+## rang ajoute à sa vie et à son moral)}.
 func entrer(camp: int, g: Dictionary, p: Vector2, moral: float, groupe := "") -> Dictionary:
-	var h := {"i": int(b["suivant"]), "c": camp, "ty": g["ty"], "x": p.x, "y": p.y, "v": 1.0, "m": clampf(moral, 20.0, 100.0), "f": float(g["f"]), "b": g["b"],
+	var h := {"i": int(b["suivant"]), "c": camp, "ty": g["ty"], "x": p.x, "y": p.y, "v": float(g.get("v", 1.0)), "m": clampf(moral + float(g.get("cran", 0.0)), 20.0, 100.0), "f": float(g["f"]), "b": g["b"],
 		"p": float(g.get("p", 1.0)), "h": g.get("h", {}), "q": "", "ox": p.x, "oy": p.y, "e": 0, "o": "", "vx": 0.0, "vy": 1.0, "mien": false, "g": groupe, "fo": "ligne",
 		"fl": int(type(g["ty"]).get("fleches", 0)), "fuit": false}
 	b["suivant"] = int(b["suivant"]) + 1
@@ -962,6 +963,8 @@ func _force(h: Dictionary, e: Dictionary) -> float:
 	f *= _rng.randf_range(float(c_coup()["hasard"][0]), float(c_coup()["hasard"][1])) * float(fo["attaque"]) / float(fe["defense"])
 	if int(h["c"]) == 0:
 		f *= float(c_coup()["chez_soi"])
+		if h["ty"] in SOLDATS:                  # ce qu'ils ont appris à l'exercice
+			f *= 1.0 + float(b["metier"]) * float(Bataille.conf()["combat"]["metier"])
 	var t: Dictionary = conf()["terrain"]
 	var w: Dictionary = _vif[int(h["i"])]
 	f *= 1.0 + float(t["tertre"]["force"]) * (float(w["haut"]) - float(_vif[int(e["i"])]["haut"]))
@@ -1427,7 +1430,7 @@ func _camper() -> void:
 	_batir_le_belier(au_calme.size(), p)
 	for h in au_calme:
 		h["m"] = minf(100.0, maxf(float(h["m"]), minf(float(c["moral_max"]), float(h["m"]) + float(c["moral_s"]))))
-		h["v"] = minf(1.0, float(h["v"]) + float(c["vie_s"]))
+		h["v"] = maxf(float(h["v"]), minf(1.0, float(h["v"]) + float(c["vie_s"])))
 	if la.is_empty() and not _le_plus_proche(p, 1, float(c["brule_u"])).is_empty():
 		k["feu"] = float(k["feu"]) + 1.0
 		if float(k["feu"]) >= float(c["brule_s"]):
