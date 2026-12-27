@@ -80,6 +80,13 @@ func _initialize() -> void:
 			multiples.append(t["id"])
 	verifier(multiples.is_empty(), "chaque savoir n'a qu'un savoir parent %s" % [multiples])
 
+	# une branche inconnue laisse une bulle vide dans l'arbre (27/12 : la vaccination)
+	var sans_picto := []
+	for t in D.technologies:
+		if not D.branches.has(t.get("branche", "")):
+			sans_picto.append(t["id"])
+	verifier(sans_picto.is_empty(), "chaque savoir a le pictogramme de sa branche %s" % [sans_picto])
+
 	# aucun savoir du Moyen Âge ou d'après sans être passé par l'Antiquité classique, et sans or ni argent
 	# (23/12 : la charrue lourde, fille du fer, s'apprenait avant l'alphabet)
 	for t in D.technologies:
