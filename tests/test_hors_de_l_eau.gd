@@ -42,16 +42,22 @@ func _rives(combien: int) -> Dictionary:
 	return res
 
 
+var _sondes := {}      # les bâtiments se posent aux mêmes endroits : chaque point ne se sonde qu'une fois
+
+
 ## Sondé tous les deux pas, bien plus fin que la règle : la part de ce rectangle dans l'eau.
 func _part_mouillee(r: Rect2) -> float:
 	var n := 0
 	var eau := 0
-	var y := r.position.y
+	var y := snappedf(r.position.y, 2.0)
 	while y <= r.end.y:
-		var x := r.position.x
+		var x := snappedf(r.position.x, 2.0)
 		while x <= r.end.x:
 			n += 1
-			eau += 1 if p.monde.eau_a(Vector2(x, y)) != 0 else 0
+			var q := Vector2(x, y)
+			if not _sondes.has(q):
+				_sondes[q] = p.monde.eau_a(q) != 0
+			eau += 1 if _sondes[q] else 0
 			x += 2.0
 		y += 2.0
 	return float(eau) / maxf(1.0, n)
