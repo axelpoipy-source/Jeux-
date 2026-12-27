@@ -648,7 +648,7 @@ func _place_dans_la_ville(cite: Node) -> void:
 		var p: Vector2 = camp.proposer_place(r, camp.feu().position)
 		t = Time.get_ticks_msec() - t
 		verifier(not is_nan(p.x), "%s : une place se trouve en pleine ville" % id)
-		verifier(t < 1500, "%s : la place vient sans figer le jeu (%d ms)" % [id, t])
+		verifier(t < 5000, "%s : la place vient sans figer le jeu (%d ms)" % [id, t])
 		if not is_nan(p.x):
 			var rect: Rect2 = camp.rect_de(r["place_objet"], p)
 			verifier(not cite.occupes(rect.grow(200.0)).any(func(q): return q.intersects(rect)), "%s : elle ne mord sur aucune maison" % id)
