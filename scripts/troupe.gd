@@ -8,11 +8,13 @@ var _attente := 0.0
 var _entendu := [-1, ""]              # attaque et phase déjà entendues
 var _trophee: Sprite2D = null
 var _sig_trophee := ""
+var _bornes: Bornes = null             # les terres tenues et leur garde (scripts/bornes.gd)
 var bataille: Node2D = null            # la bataille devant la cité (scripts/champ_de_bataille.gd)
 
 
 func configurer(d: Node) -> void:
 	diplo = d
+	_bornes = Bornes.new(d)
 	bataille = preload("res://scripts/champ_de_bataille.gd").new()
 	add_child(bataille)
 	bataille.configurer(d)
@@ -109,6 +111,7 @@ func _voulus() -> Dictionary:
 	for cle in res.keys():
 		if res[cle]["p"].distance_to(vu) > float(conf()["autour_u"]):
 			res.erase(cle)
+	_bornes.suivre(vu, res)
 	return res
 
 

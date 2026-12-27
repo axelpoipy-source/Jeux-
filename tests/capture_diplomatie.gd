@@ -6,6 +6,8 @@ extends SceneTree
 ## « guerre film loin gloire » : une butte, une embuscade, le chef, puis le butin, le triomphe et le trophée.
 ## « campagne » : le départ, le siège, la paix, et la ligne ennemie qu'on ne connaît pas.
 ## « guerre espions » : le nôtre chez eux, l'inconnu en ville, le guet, le prisonnier.
+## « film terres » : la carte, une borne à planter, une autre à prendre.
+## « terres » : la carte du monde teintée, les fenêtres des terres, une borne et sa garde, un litige.
 ## « guerre » : seulement l'attaque (le reste sinon) ; les deux peuvent tourner en même temps.
 
 const PAS := 1.0 / 360.0
@@ -166,6 +168,11 @@ func _jouer() -> void:
 	for i in 40:
 		cite._suivre_passants()
 	aller(place)
+	if "terres" in OS.get_cmdline_user_args():      # avec « film » : la vidéo
+		await _terres(hud, cite, d, rival)
+		etat.effacer_sauvegarde()
+		quit()
+		return
 	if "guerre" in OS.get_cmdline_user_args():
 		await _guerre(hud, cite, rival)
 		etat.effacer_sauvegarde()
@@ -541,6 +548,142 @@ func _espions(hud: Node, d: Node, rival: String) -> void:
 
 var _loin := false
 var _allure := 1                       # le temps accéléré d'un film
+
+
+## Les territoires (« terres ») : la carte teintée, les fenêtres, une borne et sa garde, un litige.
+func _terres(hud: Node, cite: Node, d: Node, rival: String) -> void:
+	var t: RefCounted = d.terres
+	maitriser(["bornes"])
+	d.voisin(rival).merge({"guerre": false, "treve": 0.0, "guerriers_max": 16}, true)
+	_stock(30)
+	d.armee.accorder()
+	d.armee.equiper(0, "tout", "mieux")
+	d.etat()["terres_litige"] = 1.0e6
+	for i in 60:
+		t.compter(0.0)
+	var l: Array = t.de("")
+	l.sort_custom(func(a, b): return t.lieu(t.terre(a)).distance_to(cite.centre()) < t.lieu(t.terre(b)).distance_to(cite.centre()))
+	if "film" in OS.get_cmdline_user_args():
+		await _film_terres(hud, cite, d, rival, l)
+		return
+	for i in l.size():
+		d.caravanes.finir(l[i])
+		if i in [0, 1]:
+			t._planter(l[i], "nous")
+		elif i in [2, 4]:
+			t._planter(l[i], rival if i == 2 else d.voisins().keys()[-1])
+		print(l[i], " ", t.terre(l[i])["nom"], " ", t.terre(l[i])["a"], " ", d.caravanes.refus(l[i]))
+	var g := {"id": "garde", "v": "", "terre": l[0], "escorte": 6, "unites": d.armee.detacher(d.armee.unites(), 6), "pts": [cite.centre(), t.lieu(t.terre(l[0]))], "d": 40.0, "t": 40.0, "k": 9001, "attelage": 0, "chars": 0}
+	d.etat()["envois"].append(g)
+	d.etat()["jour"] = d.jour() + 6.0
+	hud._couper_alerte()
+	hud._alertes.clear()
+	hud._phrase.visible = false
+	for a in [["1_liste", {"page": "terres"}], ["2_libre", {"page": "terres", "terre": l[3]}], ["3_nous", {"page": "terres", "terre": l[0]}], ["4_eux", {"page": "terres", "terre": l[2]}]]:
+		hud._ouvrir("voisins", a[1])
+		await images(24)
+		await prendre("t" + a[0])
+	hud._ouvrir("carte", null)
+	await images(40)
+	await prendre("t5_carte")
+	var vue: Control = hud._panneau.find_children("*", "Control", true, false).filter(func(c): return c.get_script() == load("res://scripts/vue_atlas.gd"))[0]
+	vue.zoomer(-1)
+	vue.zoomer(-1)
+	await images(40)
+	await prendre("t6_carte_loin")
+	hud.fermer_panneau()
+	d.etat()["jour"] = d.jour() + 6.0
+	t.contester(l[0], rival)
+	d.voisin(rival)["guerriers_max"] = 9
+	for k in [l[0], l[2]]:
+		_partie.regarder_terre(k)
+		_partie.zoom_libre(1.4)
+		secondes(20)
+		await images(60)
+		await prendre("t7_borne_%s" % ("nous" if k == l[0] else "eux"))
+	hud._ouvrir("voisins", {"page": "terres", "terre": l[0]})
+	await images(24)
+	await prendre("t8_litige")
+
+
+## « guerre film terres » : la carte du monde, une borne qu'on va planter, puis une autre qu'on prend à un voisin.
+func _film_terres(hud: Node, cite: Node, d: Node, rival: String, l: Array) -> void:
+	var t: RefCounted = d.terres
+	var perils: Node = cite.perils
+	var atlas: Object = cite.carte.atlas
+	for x in range(-7, 8):                            # un pays déjà parcouru
+		for y in range(-6, 7):
+			atlas.decouvrir(cite.centre() + Vector2(x, y) * 300.0, true)
+			if y == 0:
+				await process_frame
+	var a_pied: Array = l.filter(func(k): return load("res://tests/aide_caravanes.gd").ouvrir_la_route(_partie, k) >= 0)
+	print("à pied sec : ", a_pied)
+	var mienne: String = a_pied[0]
+	var leur: String = a_pied[1]
+	t._planter(leur, rival)
+	t._planter(l.filter(func(k): return not k in [mienne, leur])[0], d.voisins().keys()[-1])
+	hud._couper_alerte()
+	hud._alertes.clear()
+	d.chef.compter()
+	hud._phrase.visible = false
+	for k in [mienne, leur]:
+		d.caravanes.finir(k)
+	# --- la carte, puis la terre qu'on y touche
+	hud._ouvrir("carte", null)
+	await images(20)
+	var vue: Control = hud._panneau.find_children("*", "Control", true, false).filter(func(c): return c.get_script() == load("res://scripts/vue_atlas.gd"))[0]
+	vue.zoomer(-1)
+	await _vivre(perils, 70, true)
+	var q: Vector2 = vue.get_global_transform_with_canvas() * vue._a_l_ecran(t.lieu(t.terre(mienne)) / vue.atlas.case_u)
+	await _mener_la_main(perils, q, true)
+	_pointer(q, true)
+	await _vivre(perils, 5, true)
+	vue._toucher(vue._a_l_ecran(t.lieu(t.terre(mienne)) / vue.atlas.case_u))
+	_pointer(q, false)
+	await _vivre(perils, 50, true)
+	await _presser_sur(null, perils, hud._panneau.find_child("Plus", true, false))
+	await _presser_sur(null, perils, hud._panneau.find_child("Envoyer", true, false))
+	_loin = true
+	await _vivre(perils, 30, true)
+	hud.fermer_panneau()
+	_pointeur.hide()
+	var x: Dictionary = t.en_route(mienne)
+	while float(x["t"]) < float(x["d"]) - 5.0:         # la route, plus vite
+		d.compter(PAS)
+	hud._phrase.visible = false
+	_partie.regarder_terre(mienne)
+	_partie.zoom_libre(2.0)
+	await _vivre(perils, 300, true)
+	# --- la borne du voisin
+	d.voisin(rival).merge({"guerriers_max": 16, "mur": false}, true)
+	print("départ ", d.agir(rival, "terre", mini(14, d.au_camp()), {"jours": 2, "terre": leur}), " ", d.refus(rival, "terre"))
+	var c: Dictionary = d.campagne()
+	c["piege"] = false
+	while not c.has("siege"):
+		d.compter(PAS)
+	c["siege"]["sortie"] = -1.0
+	hud._couper_alerte()
+	hud._alertes.clear()
+	hud.commandement.ouvrir()
+	while d.troupe.bataille.combat == null:
+		d.compter(PAS)
+		await process_frame
+	hud._phrase.visible = false
+	_partie.zoom_libre(1.7)
+	await _vivre(perils, 60, true)
+	var b: RefCounted = d.troupe.bataille.combat
+	b.ordonner(b.camp(0).map(func(h): return h["i"]), "charger")
+	_vers = t.lieu(t.terre(leur))
+	for i in 60:
+		if c["scene"]["issue"] != "":
+			break
+		await _vivre(perils, 15, true)
+	print("issue ", c["scene"]["issue"], " ", t.terre(leur)["a"])
+	await _vivre(perils, 60, true)
+	_vers = Vector2.INF
+	hud.commandement.quitter()
+	hud._ouvrir("carte", null)
+	await _vivre(perils, 90, true)
 
 
 ## Chez l'ennemi (« guerre loin ») : on campe, on brûle un champ, on enfonce le rempart.

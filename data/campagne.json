@@ -44,14 +44,15 @@
       {"id": "blanche", "nom": "La paix, sans rien d'autre", "icone": "ui/voisins/paix.png", "aide": "Chacun rentre chez soi", "base": 0.35, "poids": 0.7},
       {"id": "offrir", "nom": "La paix contre des vivres", "icone": "ui/vivres.png", "aide": "%d rations pour eux", "base": 0.75, "poids": 0.3, "offre_par_habitant": 0.8, "relation": 15},
       {"id": "reparations", "nom": "Qu'ils paient la guerre", "icone": "ui/voisins/tribut.png", "aide": "%d rations pour nous", "base": -0.25, "poids": 1.15, "exige_par_habitant": 0.9, "exigence": true},
-      {"id": "soumission", "nom": "Leur soumission", "icone": "ui/voisins/soumettre.png", "aide": "Un tribut chaque jour", "base": -0.6, "poids": 1.5, "exigence": true}
+      {"id": "soumission", "nom": "Leur soumission", "icone": "ui/voisins/soumettre.png", "aide": "Un tribut chaque jour", "base": -0.6, "poids": 1.5, "exigence": true},
+      {"id": "terre", "nom": "Une de leurs terres", "icone": "ui/territoires/borne.png", "aide": "Ta borne y remplace la leur", "base": -0.1, "poids": 1.2, "exigence": true}
     ],
     "avis": [{"min": 0.0, "nom": "Ils refuseront", "couleur": "peau_5"}, {"min": 0.25, "nom": "Peu probable", "couleur": "peau_5"}, {"min": 0.45, "nom": "Peut-être", "couleur": "sable_3"}, {"min": 0.7, "nom": "Ils accepteraient", "couleur": "vegetation_5"}]
   },
   "textes": {
     "guerriers_flou": "%d à %d", "inconnus": "On ne sait pas combien ils sont : envoie des éclaireurs", "connus": "Tes éclaireurs les ont vus : %d guerriers",
     "soldats": "Soldats", "marche": "Marche", "vivres": "Vivres", "allies": "Alliés", "jours": "%d j", "aide_vivres": "%d rations, pour %d jours sur place",
-    "aide_allies": "%d guerriers de tes alliés viennent aussi", "sans_allies": "Aucun allié à appeler", "sans_vivres": "Tes greniers sont trop vides",
+    "aide_allies": "%d guerriers de tes alliés viennent aussi", "sans_allies": "Aucun allié à appeler", "sans_vivres": "Tes greniers sont trop vides", "sans_terre": "Ils ne tiennent aucune terre",
     "resume": "%d s de route", "chances": "%s de chances de vaincre, sans tes ordres", "partir": "Partir",
     "titre_siege": "Devant %s", "faim": "Leurs vivres", "rempart": "Leur rempart", "sac": "Nos vivres", "moral": "Notre moral",
     "attend": "Assaut dans %d s sans ordre de ta part", "assiege": "Le siège tient. Ils peuvent encore tenter une sortie", "affames": "Nos sacs sont vides : le moral tombe", "court_attend": "Rejoins ton armée : %d s", "court_siege": "Siège en cours", "court_petite": "Escarmouche en cours", "rejoindre": "Commander sur place",
@@ -64,6 +65,7 @@
     "piege": "Embuscade sur la route de %s ! Tes soldats passent, mais ils sont secoués.",
     "surpris": "%s dort, les portes ouvertes : tes soldats les surprennent !",
     "devant": "Tes soldats sont devant le rempart de %s : assaut ou siège ?",
+    "devant_borne": "Tes soldats sont devant la borne de %s : rejoins-les !",
     "devant_ouvert": "Tes soldats sont devant %s, qui n'a pas de rempart : rejoins-les !",
     "petite": "Tes hommes sont en vue des champs de %s : rejoins-les !",
     "brule": "Escarmouche chez %s. Feux allumés : %d. Ils auront faim.", "brule_rien": "Tes hommes rentrent de chez %s sans avoir rien brûlé.", "pertes": " Morts : %d, blessés : %d.",

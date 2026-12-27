@@ -359,6 +359,7 @@
     "attaque_subie",
     "attaque_repoussee",
     "catapulte_batie",
+    "borne_posee", "terre_defendue",
     "campagne_gagnee",
     "manque_logement",
     "nourriture_perdue",

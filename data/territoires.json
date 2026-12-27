@@ -1,0 +1,78 @@
+{
+  "note": "Les terres à tenir entre les cités (idée 8, Axel, 26/12), jouées par scripts/territoires.gd. Une terre rapporte chaque jour à la cité qui y a planté sa borne et y laisse une garde ; les voisins en veulent aussi. Rien ne s'y perd qui mette la cité en danger, et rien d'hostile en mode créatif. Fenêtre : scripts/fenetre_terres.gd ; sur la carte du monde : data/carte/atlas.json et assets/shaders/territoires.gdshader ; sur le terrain : scripts/bornes.gd.",
+  "technologie": "bornes",
+  "lieux": {
+    "note": "Tirés de la graine autour de la cité, un essai par seconde. nombre : combien ; rayon_u : à quelle distance ; ecart_u : entre deux terres ; ville_u : loin de tout village ; meme_max : pas plus de tant de la même sorte ; degage_u : rien n'y pousse.",
+    "nombre": 6, "essais": 90, "rayon_u": [750, 2600], "ecart_u": 640, "ville_u": 620, "meme_max": 2, "sec_u": 72, "eau_u": 230, "mont_u": 300, "monts": ["roche", "neige"], "degage_u": 105
+  },
+  "sortes": [
+    {"id": "argile", "nom": "Argilière", "icone": "ui/territoires/argile.png", "donne": "argile", "par_jour": 7, "eau": true, "lieux": ["Les Terres Rouges", "La Berge aux Potiers", "Le Limon Gras", "L'Anse d'Argile"]},
+    {"id": "pierre", "nom": "Carrière", "icone": "ui/territoires/pierre.png", "donne": "pierre", "par_jour": 6, "mont": true, "lieux": ["La Roche Fendue", "Les Pierres Hautes", "Le Dos de l'Ours", "La Falaise Grise"]},
+    {"id": "bois", "nom": "Forêt", "icone": "ui/territoires/bois.png", "donne": "bois", "par_jour": 8, "biomes": ["foret", "marais", "toundra"], "lieux": ["Le Bois des Loups", "La Futaie Noire", "Le Bois du Cerf", "Les Grands Fûts"]},
+    {"id": "pature", "nom": "Pâturage", "icone": "ui/territoires/pature.png", "donne": "vivres", "par_jour": 12, "biomes": ["plaine", "savane", "desert", "cote", "collines"], "lieux": ["Les Prés Longs", "L'Herbe Haute", "Le Val aux Brebis", "La Plaine du Vent"]}
+  ],
+  "tenir": {
+    "note": "garde_min, garde_max : les hommes laissés sur place ; cout : la borne et le hameau ; essor_jours : le hameau rapporte de la moitié de par_jour à tout au bout de tant de jours ; sans_garde : ce qu'une terre sans garde rapporte encore ; route_sure : les brigands se risquent moins, pour chaque terre à nous.",
+    "garde_min": 2, "garde_max": 12, "garde": 4, "cout": {"pierre": 10, "bois": 12}, "essor_jours": 5.0, "sans_garde": 0.5, "route_sure": 0.85
+  },
+  "voisins": {
+    "note": "Une fois que les bornes existent, les voisins en plantent aussi : l'un d'eux tous les prend_jours, sur la terre libre la plus proche de lui, à portee_u au plus, tant_max chacun. garde_part : la part de leurs guerriers qui la garde (l'action « terre » de data/diplomatie.json en dit autant).",
+    "prend_jours": [2.0, 3.5], "portee_u": 1900, "tant_max": 2, "aide_relation": 6
+  },
+  "litige": {
+    "note": "Un voisin froid déplace une de nos bornes : il annonce qu'il vient, on a le temps d'y envoyer du renfort. ecart_jours : entre deux litiges ; relation_max : au-dessus, il n'y songe pas ; part : combien viennent ; delai_s : au moins ; marge : le temps d'aller y porter du renfort, tant de fois ; place : ce que vaut de tenir le terrain ; pertes : part de chaque camp qui tombe quand il gagne, quand il perd.",
+    "ecart_jours": [2.5, 4.5], "relation_max": -8, "part": 0.3, "part_max_garde": 9, "delai_s": 100, "marge": 1.3, "place": 1.35, "nettete": 2.0, "pertes": [0.12, 0.5], "relation": -8, "eux": 0.6
+  },
+  "influence": {
+    "note": "Ce qu'on voit sur la carte du monde : chaque cité pèse autour d'elle, d'autant plus loin qu'elle est peuplée, et chaque borne aussi. En unités du monde. couleurs : par blason, 0 pour nous.",
+    "cite": [430, 1.6, 1000], "voisin": [380, 1.6, 850], "borne": 330, "sources_max": 24,
+    "couleurs": ["garance_2", "guede_2", "vegetation_3", "lin_4", "patine_2", "sable_2", "nuit_1", "terre_4", "guede_3", "gris_5"], "encre": "brun_1"
+  },
+  "place": {
+    "note": "Ce qui se dresse sur une terre tenue, en unités autour de la borne : [dessin de props/campement, x, y, retourné] ; garde_u : où se tiennent les gardes.",
+    "pieces": [["tente_1", -46, -10], ["vivres", 22, -8], ["tente_2", 50, -16]], "garde_u": [[-22, 12], [24, 14], [2, 24]], "etendard": [13, 1], "autour_u": 900, "regard_u": 200
+  },
+  "messages": {
+    "partis": "Tes hommes partent planter ta borne : %s.",
+    "renfort": "Du renfort se met en marche : %s.",
+    "tenue": "Ta borne est plantée : %s. Un hameau s'élève.",
+    "arrive_renfort": "Le renfort est arrivé : %s.",
+    "trop_tard": "%s a planté sa borne avant tes hommes : ils font demi-tour.",
+    "eux": "%s plante sa borne : %s.",
+    "litige": "%s veut déplacer ta borne : %s. %d hommes en marche, envoie du renfort !",
+    "defendue": "Ta borne reste debout : %s. Morts : %d, blessés : %d.",
+    "perdue": "%s te prend une terre : %s. Morts : %d, blessés : %d.",
+    "sans_garde": "%s te prend une terre que personne ne gardait : %s.",
+    "rappel": "La garde rentre : %s. La terre reste à toi, mais sans défense.",
+    "cedee": "%s te laisse une terre : %s."
+  },
+  "textes": {
+    "titre": "Terres",
+    "sans_savoir": "Il te faut le savoir « %s ».",
+    "aucune": "Tes éclaireurs cherchent encore des terres à prendre.",
+    "libre": "À personne",
+    "nous": "À toi",
+    "sujets": "À %s, qui te paie tribut",
+    "eux": "À %s",
+    "jour": "%d / jour",
+    "planter": "Planter ta borne",
+    "renforcer": "Renforcer",
+    "rappeler": "Rappeler la garde",
+    "prendre": "Prendre cette terre",
+    "voir": "Aller voir",
+    "aide_terres": "Ce que cette terre rapporte, et qui la garde.",
+    "cite": "Cité",
+    "aide_cite": "Revenir au-dessus de ta cité.",
+    "icone_cite": "ui/voisins/voisins.png",
+    "gardes": "%d gardes",
+    "sans_garde": "Sans garde",
+    "route": "En route : %d s",
+    "duree": "%d s de marche",
+    "vient": "%s arrive dans %d s avec %d hommes",
+    "envoyer": "Hommes à envoyer",
+    "retour": "Toutes les terres",
+    "plein": "La garde est au complet",
+    "campagne": "Prendre : %s",
+    "bilan": "%d à toi, %d aux voisins"
+  }
+}

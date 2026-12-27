@@ -71,14 +71,20 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 	var x: Dictionary = diplo.voisin(cle)
 	var c := Campagne.conf()
 	var au_camp: int = diplo.au_camp()
-	var image := _enseigne(boite, x, "%s : %s" % [diplo.action(id)["nom"], x["nom"]], 74.0)
+	var vers := cle                               # chez eux, ou sur une terre qu'ils tiennent
+	if id == "terre":
+		vers = str(arg.get("terre", ""))
+		if not vers in diplo.terres.de(cle):
+			vers = str(diplo.terres.de(cle)[0])
+		arg = arg.merged({"terre": vers}, true)
+	var image := _enseigne(boite, x, "%s : %s" % [diplo.action(id)["nom"], x["nom"]] if vers == cle else str(Territoires.conf()["textes"]["campagne"]) % str(diplo.terres.terre(vers)["nom"]), 74.0)
 	_camp(image, "ui/voisins/blason_0.png", str(au_camp), 4.0)
-	_camp(image, blason(x), guerre.dit_guerriers(x), LARGEUR - 6.0 - 64.0)
+	_camp(image, blason(x), guerre.dit_guerriers(x) if vers == cle else "~%d" % maxi(1, roundi(float(guerre.estime(x)[1]) * float(diplo.action(id)["difficulte"]))), LARGEUR - 6.0 - 64.0)
 	var pris := _groupe(image, 178.0)
 	pris.position = Vector2(64, 36)
 	_prises(pris, diplo.butin(x, id, au_camp))
 	var par := str(arg.get("par", ""))
-	var moyens: Array = diplo.caravanes.moyens(cle)
+	var moyens: Array = diplo.caravanes.moyens(vers)
 	var choisi := func(plus: Dictionary): _aller(arg.merged(plus, true))
 	# --- combien, avec qui, et qui sait ce qu'il y a en face
 	var mini_: int = diplo.soldats_min(id)
@@ -130,14 +136,14 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 		k.modulate.a = 1.0 if assez else 0.6
 	var mal_armes: bool = au_camp > 0 and diplo.force_au_camp() < au_camp * 0.8
 	_ecrire_ici(boite, str(arg.get("dit", v["mal_armes"] if mal_armes else (str(t["connus"]) % diplo.guerriers(x)) if guerre.connu(x) else t["inconnus"])))
-	par = _chemin(boite, cle, par, arg)
+	par = _chemin(boite, vers, par, arg)
 	var chemin: Control = boite.get_child(-1)
 	chemin.visible = chemin.get_child_count() > 0
 	# --- partir
 	var pourquoi: String = diplo.refus(cle, id)
 	var porteur: Node = diplo.caravanes.porteurs[par]
 	if pourquoi == "":
-		pourquoi = porteur.refus(cle)
+		pourquoi = porteur.refus(vers)
 	if pourquoi == "" and n > porteur.troupe_max():
 		pourquoi = str(Marine.conf()["refus"]["troupe"]) % porteur.troupe_max()
 	var pied := _rangee(boite)
@@ -145,7 +151,7 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 	var ch: Array = guerre.chances(x, id, n, porteur.force_pour(n) + (float(amis) if avec else 0.0)) if n > 0 else [0.0, 0.0]
 	var dit := "%d %%" % roundi(ch[0] * 100.0) if absf(ch[1] - ch[0]) < 0.02 else "%d à %d %%" % [roundi(ch[0] * 100.0), roundi(ch[1] * 100.0)]
 	if pourquoi == "":
-		dit = str(t["resume"]) % roundi(guerre.duree(diplo.caravanes.duree(cle, par, {"soldats": n}), allure, jours, par)) + "\n" + str(t["chances"]) % dit
+		dit = str(t["resume"]) % roundi(guerre.duree(diplo.caravanes.duree(vers, par, {"soldats": n}), allure, jours, par)) + "\n" + str(t["chances"]) % dit
 	else:
 		dit = str(t["chances"]) % dit
 	var milieu: float = (ch[0] + ch[1]) / 2.0
@@ -155,7 +161,7 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 	mots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mots.add_theme_constant_override("line_spacing", -4)
 	var ok := _bouton(pied, str(t["partir"]), 84, func():
-		if diplo.agir(cle, id, n, {"par": par, "allure": allure, "jours": jours, "allies": avec}):
+		if diplo.agir(cle, id, n, {"par": par, "allure": allure, "jours": jours, "allies": avec, "terre": vers}):
 			Sons.interface("ouvrir")
 			_aller({"v": cle}), pourquoi == "" and n >= mini_)
 	ok.name = "Partir"
@@ -296,7 +302,7 @@ func negocier(boite: Control, arg: Dictionary) -> void:
 	liste.add_theme_constant_override("separation", 3)
 	defile.add_child(liste)
 	boite.add_child(defile)
-	var termes: Array = Campagne.conf()["paix"]["termes"]
+	var termes: Array = Campagne.conf()["paix"]["termes"].filter(func(d): return d["id"] != "terre" or not diplo.terres.de(cle).is_empty())
 	for d in termes:
 		var b := Button.new()
 		b.name = "Terme_" + str(d["id"])
