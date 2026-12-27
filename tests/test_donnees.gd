@@ -38,6 +38,14 @@ func _initialize() -> void:
 			evenements[ev] = true
 	for ev in d.camp.get("evenements", []) + d.elevage["evenements"]:
 		evenements[ev] = true
+	# expéditions du règne (data/regne.json) : ce qu'elles rapportent est une découverte
+	for x in d.regne["expeditions"]:
+		for b in x["butin"]:
+			if b.has("evenement"):
+				evenements[b["evenement"]] = true
+	# missions spatiales (data/espace.json) : une fusée arrivée est une découverte
+	for m in d.espace["missions"]:
+		evenements[m["evenement"]] = true
 	# routes et voies ferrées tirées du doigt (data/cite.json)
 	for id in ["route", "voie_ferree"]:
 		evenements[d.cite[id]["evenement"]] = true

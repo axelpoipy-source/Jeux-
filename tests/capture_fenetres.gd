@@ -5,7 +5,7 @@ extends SceneTree
 ## Sans liste, capture : sac camp livre fabriquer arbre savoir fiche fiche_details menu aide commandes maj
 ## carte defaite. Écrit dossier_sortie/<fenêtre>.png. Avec « bronze » dans la liste : la partie
 ## est d'abord menée à l'âge du bronze (habillage métal et tissu) ; avec « classique », jusqu'à
-## l'alphabet (Antiquité classique : marbre et terre cuite) ; avec « industriel », la machine à vapeur comprise ; avec « medieval », jusqu'à
+## l'alphabet (Antiquité classique : marbre et terre cuite) ; avec « industriel », la machine à vapeur comprise ; avec « moderne » ou « futur », ces âges-là ; avec « medieval », jusqu'à
 ## l'imprimerie (âges intermédiaires : chêne, ferrures et enluminure).
 
 const TOUTES := ["sac", "camp", "tribu", "livre", "fabriquer", "arbre", "savoir", "fiche", "fiche_details", "menu", "nouvelle", "aide",
@@ -19,7 +19,7 @@ var _i := 0
 var _bronze := false
 var _classique := false
 var _medieval := false
-var _industriel := false
+var _apres: Array = []                # âges appris en plus après l'imprimerie
 
 
 func _initialize() -> void:
@@ -31,9 +31,12 @@ func _initialize() -> void:
 	_liste.erase("bronze")
 	_classique = "classique" in _liste
 	_liste.erase("classique")
-	_industriel = "industriel" in _liste
-	_liste.erase("industriel")
-	_medieval = _industriel or "medieval" in _liste
+	var ages := ["industriel", "moderne", "futur"]
+	for i in ages.size():
+		if ages[i] in _liste:
+			_apres = ["industriel", "moderne", "futurisme"].slice(0, i + 1)
+			_liste.erase(ages[i])
+	_medieval = not _apres.is_empty() or "medieval" in _liste
 	_liste.erase("medieval")
 	_classique = _classique or _medieval
 	_bronze = _bronze or _classique
@@ -103,10 +106,9 @@ func _process(_delta: float) -> bool:
 				for x in d.technologies:
 					if int(x["il_y_a_ans"]) >= 576 and t.epoque(x["id"]) >= t.epoque("bronze"):
 						t.etats[x["id"]]["etat"] = "maitrisee"
-			if _industriel:
-				for x in d.technologies:
-					if x["age"] == "industriel":
-						t.etats[x["id"]]["etat"] = "maitrisee"
+			for x in d.technologies:
+				if x["age"] in _apres:
+					t.etats[x["id"]]["etat"] = "maitrisee"
 			t.progression_changee.emit()
 			e.ajouter({"bronze": 2, "hache_bronze": 1, "cassiterite": 1})
 	if _n >= 10 and (_n - 10) % 30 == 0:

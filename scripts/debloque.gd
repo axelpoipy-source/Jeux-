@@ -65,6 +65,9 @@ static func pour(id: String) -> Array:
 	for t in Donnees.marine.get("navires", []):                # les navires qu'on pourra lancer
 		if str(t["technologie"]) == id:
 			_noter(res, vus, str(t["nom"]), {"icone": "ui/marine/%s.png" % t["id"]})
+	for m in Donnees.espace.get("missions", []):               # les fusées qu'on pourra lancer
+		if str(m["technologie"]) == id:
+			_noter(res, vus, str(Donnees.espace["textes"]["mission"]) % str(m["nom"]).to_lower(), {"icone": m["icone"]})
 	for e in Donnees.combat:                                   # les engins de siège
 		if Donnees.combat[e] is Dictionary and str(Donnees.combat[e].get("technologie", "")) == id:
 			_noter(res, vus, str(Donnees.combat["types"][e]["nom"]), {"icone": Donnees.combat["types"][e]["icone"]})

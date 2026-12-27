@@ -598,6 +598,16 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un pays très loin de toute mer n'a que des lacs.
 - Pas de courant : l'eau ne montre pas encore dans quel sens elle coule.
 
+## Ère moderne (26/12)
+
+- L'électricité ne se transporte pas : une centrale éclaire toute la cité, où qu'elle soit.
+- Chalcopyrite et bauxite ne se trouvent pas à pied, seulement par une expédition.
+- Tracteur, biplan et radio ne bougent pas : on les voit posés, on n'en conduit aucun.
+- Quelques bâtiments modernes n'ont pas de son (centre de calcul, usine de puces, champ solaire, fusion).
+- Tenues moderne et futur tirées des corps d'origine : les cheveux longs restent, le pardessus et le blouson gardent le capuchon de l'habit chaud, la combinaison garde un bas de tunique un peu évasé.
+- Espace (26/12) : on ne marche ni sur la Lune ni sur Mars, tout se joue dans la fenêtre du ciel et sur le pas de tir. Décollage muet, comme les bâtiments.
+- Les durées du futur sont comptées pour le jeu : verdir Mars prend un quart d'heure, pas mille ans (les fiches le disent). « il_y_a_ans » négatif dans `data/technologies/futur.json` : dates inventées, seul leur ordre compte.
+- Le centre spatial est unique : deux fusées parties coup sur coup ne se montrent qu'une fois.
 ## Moyen Âge complété (26/12)
 
 - Bâtiments dessinés par code (`outils/assets_moyen_age.py`) : le crédit PixelLab était épuisé. À comparer avec PixelLab en janvier.

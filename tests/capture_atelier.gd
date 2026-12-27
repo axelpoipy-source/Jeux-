@@ -2,7 +2,7 @@ extends SceneTree
 ## Capture de l'atelier avec des pièces posées sur la peau (lisibilité, décor), pour la validation visuelle.
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . -s tests/capture_atelier.gd -- fichier.png [largeur] [hauteur] [sol] [choses]
-## Une époque (bronze, fer, alphabet, charrue_lourde, imprimerie, machine_vapeur) parmi les mots : l'atelier de cette époque.
+## Une époque (bronze, fer, alphabet, charrue_lourde, imprimerie, machine_vapeur, electricite, fusee_reutilisable) parmi les mots : l'atelier de cette époque.
 ## sol : prairie, foret, desert… (data/ambiance, « atelier.sols ») ; le personnage va à l'endroit le plus proche qui l'a.
 ## choses : nombre d'objets différents au sac (75 : la liste défile), montrée en bas de course.
 
@@ -14,6 +14,8 @@ const EPOQUES := {
 	"charrue_lourde": ["fer", "farine", "bois", "cuir", "fibres", "pierre"],
 	"imprimerie": ["fer", "livre", "bois", "cuir", "fibres", "pierre"],
 	"machine_vapeur": ["fer", "houille", "bois", "cuir", "fibres", "pierre"],
+	"electricite": ["moteur", "aluminium", "bois", "cuir", "fibres", "fer"],
+	"fusee_reutilisable": ["puce", "module", "uranium", "aluminium", "moteur", "roche_lunaire"],
 }
 
 var _partie: Node

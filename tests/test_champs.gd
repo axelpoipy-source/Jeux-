@@ -76,7 +76,7 @@ func _donnees() -> void:
 	# la partie commence en été : deux saisons pour pousser, puis l'hiver
 	verifier(absf(C.pousse_a(saison * 2.0) - C.pousse_a(0.0) - saison * 2.0) < 0.1 and absf(C.pousse_a(saison * 3.0) - C.pousse_a(saison * 2.0)) < 0.1 \
 		and absf(C.pousse_a(saison * 4.0) - C.pousse_a(saison * 3.0) - saison) < 0.1, "tout pousse du printemps à l'automne, rien l'hiver")
-	verifier(not D.recettes.any(func(r): return r.get("camp", false) and str(r.get("place_objet", "")).begins_with("champ")), "plus de champ à poser comme un bâtiment")
+	verifier(not D.recettes.any(func(r): return r.get("camp", false) and str(r.get("place_objet", "")).begins_with("champ") and r["place_objet"] != "champ_solaire"), "plus de champ à poser comme un bâtiment")
 	var s: Array = Pistes_sources("ble_amidonnier")
 	verifier(s.any(func(x): return x.get("objet", "") == "culture_mure"), "le livre dit que le blé vient d'un champ")
 

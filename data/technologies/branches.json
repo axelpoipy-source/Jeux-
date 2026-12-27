@@ -520,13 +520,243 @@
       "id": "moderne",
       "nom": "Ère moderne",
       "court": "Moderne",
-      "entree": "Électricité distribuée"
+      "entree": "Électricité distribuée",
+      "entree_id": "electricite",
+      "celebration": {
+        "titre": "L'ère moderne",
+        "texte": "Un bouton, et la nuit recule : le courant court dans les rues, et la ville ne dort plus tout à fait.",
+        "icone": "ui/courant/ampoule.png",
+        "tableau": {"image": "ui/moderne/tableau_ville.png", "zone": [0, 0, 520, 124]},
+        "note": "Passage d'âge : l'électricité distribuée maîtrisée (docs/moderne.md)."
+      },
+      "interface": {
+        "note": "Ère moderne, dès l'électricité (outils/assets_deco.py) : l'Art déco. Laque bleu nuit à éventails, chrome en gradins, laiton, ampoule au fronton ; l'arbre est une affiche de voyage crème dans un hall de palissandre. Atelier : outils/atelier_ages.py moderne.",
+        "fenetre_panneau": "ui/moderne/fenetre.png",
+        "fenetre_marge": 28,
+        "fenetre_coin": 40,
+        "fenetre_couronne": "ui/moderne/couronne.png",
+        "fenetre_frise": "ui/moderne/frise.png",
+        "fenetre_bouton": "ui/moderne/bouton.png",
+        "fenetre_bouton_presse": "ui/moderne/bouton_presse.png",
+        "fenetre_bulle": "ui/moderne/bulle.png",
+        "fenetre_vignette": "ui/moderne/vignette.png",
+        "fenetre_socle": "ui/voisins/socle_moderne.png",
+        "fenetre_socle_choisi": "ui/voisins/socle_moderne_choisi.png",
+        "titre": "laiton_4",
+        "ombre_texte": "nuit_1",
+        "encres": {
+          "ciel_2": "alu_2",
+          "ciel_3": "alu_2",
+          "terre_4": "calcaire_3"
+        },
+        "arbre_fond": "ui/arbre_moderne/mur.png",
+        "arbre_paroi": {
+          "image": "ui/arbre_moderne/plan.png",
+          "masque": "ui/arbre_moderne/masque.png",
+          "bord": "ui/arbre_moderne/bord.png",
+          "marge": 64
+        },
+        "arbre_champ": {
+          "image": "ui/arbre_moderne/champ.png",
+          "marge": 32,
+          "bandes": [
+            14,
+            18
+          ]
+        },
+        "arbre_cadre": "ui/arbre_moderne/cadre.png",
+        "atelier_case": "ui/moderne/atelier_ecuelle.png",
+        "atelier_case_choix": "ui/moderne/atelier_ecuelle_choix.png",
+        "arbre_medaillon": "ui/moderne/medaillon.png",
+        "arbre_motifs_marge": 21,
+        "arbre_motifs": [
+          {
+            "image": "ui/arbre_moderne/gratte_ciel.png",
+            "coin": [
+              0,
+              1
+            ]
+          },
+          {
+            "image": "ui/arbre_moderne/avion.png",
+            "coin": [
+              1,
+              0.05
+            ]
+          },
+          {
+            "image": "ui/arbre_moderne/antenne.png",
+            "coin": [
+              0,
+              0.02
+            ]
+          },
+          {
+            "image": "ui/arbre_moderne/voiture.png",
+            "coin": [
+              1,
+              1
+            ]
+          },
+          {
+            "image": "ui/arbre_moderne/barrage.png",
+            "coin": [
+              1,
+              0.55
+            ]
+          }
+        ],
+        "encre": "acier_1",
+        "encre_pale": "acier_3",
+        "manque": "signal_2",
+        "trait": "acier_2",
+        "trait_ombre": "laiton_3",
+        "ligature": "laiton_3",
+        "esquisse": "acier_4",
+        "creux": "calcaire_3",
+        "lueur": "laiton_3",
+        "progression": "laiton_2",
+        "encre_ombre": "calcaire_4",
+        "textures": {
+          "ui/atelier_terre.png": "ui/moderne/atelier_sol.png",
+          "ui/atelier_prairie.png": "ui/moderne/atelier_sol.png",
+          "ui/atelier_peau_bete.png": "ui/moderne/atelier_table.png",
+          "ui/atelier_cadre.png": "ui/moderne/atelier_cadre.png",
+          "ui/sac_panneau.png": "ui/moderne/fenetre.png",
+          "ui/sac_case.png": "ui/moderne/case.png",
+          "ui/sac_case_choisie.png": "ui/moderne/case_choisie.png",
+          "ui/sac_frise.png": "ui/moderne/frise.png",
+          "ui/sac_cordon.png": "ui/moderne/cordon.png",
+          "ui/tenue_niche.png": "ui/moderne/tenue_niche.png",
+          "ui/rebut.png": "ui/moderne/rebut.png",
+          "ui/cadran_saisons.png": "ui/moderne/cadran_saisons.png",
+          "ui/calendrier.png": "ui/moderne/calendrier.png",
+          "ui/calendrier_signes.png": "ui/moderne/calendrier_signes.png",
+          "ui/calendrier_signes_grand.png": "ui/moderne/calendrier_signes_grand.png",
+          "ui/calendrier_grand.png": "ui/moderne/calendrier_grand.png"
+        }
+      }
     },
     {
       "id": "futurisme",
       "nom": "Futurisme",
       "court": "Futur",
-      "entree": "Fusée orbitale réutilisable"
+      "entree": "Fusée orbitale réutilisable",
+      "entree_id": "fusee_reutilisable",
+      "celebration": {
+        "titre": "Le futur commence",
+        "texte": "La fusée est revenue se poser debout, là d'où elle était partie. Le ciel n'est plus un voyage sans retour.",
+        "icone": "ui/espace/icone_fusee.png",
+        "tableau": {"image": "ui/espace/tableau_futur.png", "zone": [0, 0, 520, 124]},
+        "note": "Passage d'âge : la fusée réutilisable maîtrisée (docs/moderne.md)."
+      },
+      "interface": {
+        "note": "Le futur, dès la fusée réutilisable (outils/assets_orbite.py) : un vaisseau-jardin. Coque de céramique où court un trait de lumière, vitre sur la nuit étoilée, feuillage aux angles, planète à anneau au fronton ; l'arbre est un hublot ouvert sur l'espace. Atelier : outils/atelier_ages.py futur.",
+        "fenetre_panneau": "ui/futur/fenetre.png",
+        "fenetre_marge": 28,
+        "fenetre_coin": 40,
+        "fenetre_couronne": "ui/futur/couronne.png",
+        "fenetre_frise": "ui/futur/frise.png",
+        "fenetre_bouton": "ui/futur/bouton.png",
+        "fenetre_bouton_presse": "ui/futur/bouton_presse.png",
+        "fenetre_bulle": "ui/futur/bulle.png",
+        "fenetre_vignette": "ui/futur/vignette.png",
+        "fenetre_socle": "ui/voisins/socle_futur.png",
+        "fenetre_socle_choisi": "ui/voisins/socle_futur_choisi.png",
+        "titre": "ceram_4",
+        "ombre_texte": "nuit_1",
+        "encres": {
+          "ciel_2": "ceram_3",
+          "ciel_3": "ceram_3",
+          "terre_4": "ceram_2"
+        },
+        "arbre_fond": "ui/arbre_futur/mur.png",
+        "arbre_paroi": {
+          "image": "ui/arbre_futur/plan.png",
+          "masque": "ui/arbre_futur/masque.png",
+          "bord": "ui/arbre_futur/bord.png",
+          "marge": 64
+        },
+        "arbre_champ": {
+          "image": "ui/arbre_futur/champ.png",
+          "marge": 32,
+          "bandes": [
+            14,
+            18
+          ]
+        },
+        "arbre_cadre": "ui/arbre_futur/cadre.png",
+        "atelier_case": "ui/futur/atelier_ecuelle.png",
+        "atelier_case_choix": "ui/futur/atelier_ecuelle_choix.png",
+        "arbre_medaillon": "ui/futur/medaillon.png",
+        "arbre_motifs_marge": 21,
+        "arbre_motifs": [
+          {
+            "image": "ui/arbre_futur/mars.png",
+            "coin": [
+              0,
+              1
+            ]
+          },
+          {
+            "image": "ui/arbre_futur/geante.png",
+            "coin": [
+              1,
+              0.05
+            ]
+          },
+          {
+            "image": "ui/arbre_futur/lune.png",
+            "coin": [
+              0,
+              0.06
+            ]
+          },
+          {
+            "image": "ui/arbre_futur/vaisseau.png",
+            "coin": [
+              1,
+              1
+            ]
+          },
+          {
+            "image": "ui/arbre_futur/station.png",
+            "coin": [
+              1,
+              0.55
+            ]
+          }
+        ],
+        "encre": "ceram_4",
+        "encre_pale": "ceram_3",
+        "manque": "ocre_rouge_4",
+        "trait": "plasma_3",
+        "trait_ombre": "nuit_1",
+        "ligature": "plasma_4",
+        "esquisse": "ceram_2",
+        "creux": "acier_1",
+        "lueur": "plasma_4",
+        "progression": "plasma_3",
+        "encre_ombre": "nuit_1",
+        "textures": {
+          "ui/atelier_terre.png": "ui/futur/atelier_sol.png",
+          "ui/atelier_prairie.png": "ui/futur/atelier_sol.png",
+          "ui/atelier_peau_bete.png": "ui/futur/atelier_table.png",
+          "ui/atelier_cadre.png": "ui/futur/atelier_cadre.png",
+          "ui/sac_panneau.png": "ui/futur/fenetre.png",
+          "ui/sac_case.png": "ui/futur/case.png",
+          "ui/sac_case_choisie.png": "ui/futur/case_choisie.png",
+          "ui/sac_frise.png": "ui/futur/frise.png",
+          "ui/sac_cordon.png": "ui/futur/cordon.png",
+          "ui/tenue_niche.png": "ui/futur/tenue_niche.png",
+          "ui/rebut.png": "ui/futur/rebut.png",
+          "ui/cadran_saisons.png": "ui/futur/cadran_saisons.png",
+          "ui/calendrier.png": "ui/futur/calendrier.png",
+          "ui/calendrier_signes.png": "ui/futur/calendrier_signes.png",
+          "ui/calendrier_signes_grand.png": "ui/futur/calendrier_signes_grand.png",
+          "ui/calendrier_grand.png": "ui/futur/calendrier_grand.png"
+        }
+      }
     }
   ],
   "vue": {
@@ -633,7 +863,7 @@
       "faim_*",
       "soif_*"
     ],
-    "prix_par_epoque": [1, 2, 3, 5, 5, 6, 11, 17, 22, 24, 28],
+    "prix_par_epoque": [1, 2, 3, 5, 5, 6, 11, 17, 22, 24, 28, 32, 40],
     "pratique": 12,
     "pratique_reserve": 2,
     "note_reserve": "23/12 : s'exercer ne rapporte plus rien quand les points en attente valent ce nombre de fois le « ? » le plus cher (mesuré : 19 savoirs appris en 1 à 10 minutes après l'alphabet, grâce aux points entassés en cherchant le fer). Doit rester au moins à 1, sinon un savoir deviendrait inaccessible. 0 : pas de limite.",
@@ -651,7 +881,8 @@
       {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000},
       {"id": "age_du_bronze", "nom": "Âge du bronze", "depuis_ans": 5500},
       {"id": "age_du_fer", "nom": "Âge du fer", "depuis_ans": 3200}, {"id": "antiquite_classique", "nom": "Antiquité classique", "depuis_ans": 2800}, {"id": "moyen_age", "nom": "Moyen Âge", "depuis_ans": 1500}, {"id": "renaissance", "nom": "Renaissance", "depuis_ans": 580},
-      {"id": "temps_modernes", "nom": "Temps modernes", "depuis_ans": 500}, {"id": "revolution_industrielle", "nom": "Révolution industrielle", "depuis_ans": 266}
+      {"id": "temps_modernes", "nom": "Temps modernes", "depuis_ans": 500}, {"id": "revolution_industrielle", "nom": "Révolution industrielle", "depuis_ans": 266},
+      {"id": "ere_moderne", "nom": "Ère moderne", "depuis_ans": 144}, {"id": "futur", "nom": "Le futur", "depuis_ans": 11}
     ],
     "note_bronze": "L'âge du bronze commence vers 3500 avant notre ère (bronze à l'arsenic au Proche-Orient, puis à l'étain vers 3300) : le bronze ne s'apprend qu'une fois la moitié des savoirs du Néolithique maîtrisés.",
     "note_fer": "L'âge du fer commence vers 1200 avant notre ère (Hittites, Levant) : le fer ne s'apprend qu'une fois la moitié des savoirs de l'âge du bronze maîtrisés (bronze, écriture, roue, irrigation, commerce de l'étain).",
