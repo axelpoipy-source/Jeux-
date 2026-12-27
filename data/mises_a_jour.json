@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27s",
+      "date": "27 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "sprites/camp/grille_eau.png",
+          "texte": "Une rivière coupe ta palissade ? Barre-la d'une grille d'eau : l'eau passe, personne d'autre."
+        },
+        {
+          "icone": "ui/voisins/attaque.png",
+          "texte": "Même sans pont ni route, un voisin hostile peut venir t'attaquer, à gué ou sur des radeaux."
+        },
+        {
+          "icone": "ui/voisins/guerre_petit.png",
+          "texte": "Les villes voisines barrent aussi leurs rivières : leurs remparts ne se contournent plus si facilement."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27r",
       "date": "27 décembre, après-midi",
       "notes": [
