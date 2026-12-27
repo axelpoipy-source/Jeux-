@@ -194,7 +194,7 @@
       "id": "coudre_chemise_gilet",
       "nom": "Coudre une chemise et un gilet",
       "cout": {
-        "lin": 4,
+        "coton": 4,
         "laine": 1
       },
       "produit": {

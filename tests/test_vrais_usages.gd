@@ -49,6 +49,7 @@ func _process(_d: float) -> bool:
 	_poules_et_plumes()
 	_canal_de_terre()
 	_outils()
+	_ateliers()
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
 	quit(0 if _ok else 1)
 	return true
@@ -216,3 +217,15 @@ func _outils() -> void:
 	E.ajouter({"hache_cuivre": 1})
 	E.equiper("hache_cuivre")
 	verifier(E.effet_outils("abattre")["duree"] < 0.5, "la hache de cuivre abat vite")
+
+
+## Ce que les ateliers demandent est ce qu'il fallait : fonte à affiner, plomb, cendre, coton, essence.
+func _ateliers() -> void:
+	var fait := func(o: String) -> Array: return D.objets[o]["camp"]["transformations"]
+	var hf: Array = fait.call("haut_fourneau")
+	verifier(hf.any(func(t): return t["sortie"].has("fonte")) and hf.any(func(t): return t["entree"].has("fonte") and t["sortie"].has("fer")), "la fonte coule, puis s'affine en fer")
+	verifier(fait.call("four_fondeur").any(func(t): return t["sortie"].has("plomb")), "la galène donne du plomb")
+	verifier(fait.call("four_fondeur").any(func(t): return t["sortie"].has("perles_verre") and t["entree"].has("herbes")), "le verre demande de la cendre d'herbes")
+	verifier(D.recette("imprimer_livre")["produit"].get("plomb", 0) == 1, "les lettres de plomb resservent")
+	verifier(D.commerce["etals"].values().any(func(e): return e.any(func(o): return o["sortie"].has("coton"))), "le coton vient des caravanes")
+	verifier(D.objets["garage"]["camp"]["courant"].has("carburant"), "l'automobile boit du pétrole")

@@ -532,6 +532,10 @@ PLANS["fonderie_aluminium"] = {
     "zones": [("murs", TOUT), ("chem", R(74, 0, 104, 74)), ("toit", P(0, 124, 92, 58, 224, 108, 224, 150, 140, 172)), ("bas", R(70, 188, 224, 224))],
     "ordre": [et("brique", "murs", 13, rangs=5), et("cable", "bas", 4, rangs=1), et("acier", "toit", 6, rangs=2), et("brique", "chem", 5, rangs=5)]}
 
+PLANS["garage"] = {
+    "zones": [("murs", TOUT), ("toit", P(23, 28, 80, 0, 176, 46, 118, 78)), ("auto", P(0, 60, 54, 56, 54, 100, 0, 112))],
+    "ordre": [et("brique", "murs", 14, rangs=5), et("acier", "toit", 3, rangs=2), et("moteur", "auto", 2, rangs=1)]}
+
 PLANS["hangar_tracteurs"] = {
     "zones": [("murs", TOUT), ("toit", P(56, 28, 104, 0, 156, 60, 98, 88)), ("tracteur", P(0, 84, 30, 70, 62, 78, 66, 128, 0, 128))],
     "ordre": [et("bois", "murs", 16, rangs=6), et("acier", "toit", 3, rangs=2), et("moteur", "tracteur", 2, rangs=1)]}

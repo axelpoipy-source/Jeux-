@@ -1412,12 +1412,12 @@
       "nom": "Imprimer un livre",
       "cout": {
         "papier": 4,
-        "galene": 1,
+        "plomb": 1,
         "cuir": 1
       },
       "produit": {
         "livre": 3,
-        "galene": 1
+        "plomb": 1
       },
       "duree": 6.0,
       "requiert": {

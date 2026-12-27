@@ -1,6 +1,7 @@
 {
   "note": "Ressources de la révolution industrielle (docs/industriel.md). Dessins : outils/assets_industrie.py puis outils/dessins_objets.py.",
   "ressources": {
+    "coton": {"nom": "coton", "description": "La bourre blanche d'un arbuste des pays chauds, venue par bateau et par caravane. Fil léger, frais en été, facile à laver.", "icone": "ui/ressources/coton.png", "au_sol": ["props/atelier/coton_0.png", "props/atelier/coton_1.png"], "dessin": "ui/objets/coton.png", "dessin_sac": "ui/objets/sac/coton.png"},
     "houille": {
       "nom": "houille",
       "icone": "ui/ressources/houille.png",

@@ -249,7 +249,7 @@
       "nom": "Sertir des vitraux",
       "cout": {
         "perles_verre": 3,
-        "galene": 1
+        "plomb": 1
       },
       "produit": {
         "vitrail": 2

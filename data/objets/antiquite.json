@@ -1450,7 +1450,7 @@
       },
       "portee_action_px": 8,
       "camp": {
-        "cite_effets": {"arrivees": 1.15},
+        "cite_effets": {"arrivees": 1.15, "prix": 1.05},
         "bonus_etat_jour": 1,
         "note": "On s'y retrouve pour débattre, juger et décider ensemble : la tribu se sent mieux."
       },
@@ -1787,7 +1787,7 @@
     {
       "id": "haut_fourneau",
       "nom": "haut fourneau",
-      "role": "Le fer y coule liquide : deux fois plus de métal, et des outils pour toute la cité.",
+      "role": "La fonte y coule, puis s'affine en fer : deux fois plus de métal, des outils pour la cité.",
       "tient_lieu_de": [
         "bas_fourneau"
       ],
@@ -1831,11 +1831,14 @@
               "charbon_bois": 3
             },
             "sortie": {
-              "fer": 2
+              "fonte": 2
             },
             "evenement": "fonte_haut_fourneau",
-            "note": "Soufflets hydrauliques : le fer coule liquide, deux fois plus de métal que le bas fourneau."
+            "assez": 4,
+            "sans_exces": true,
+            "note": "Soufflets poussés par la roue à eau : le métal coule liquide. C'est de la fonte, dure et cassante, qu'il faut encore affiner."
           },
+          {"entree": {"fonte": 2, "charbon_bois": 1}, "sortie": {"fer": 2}, "evenement": "fonte_affinee", "note": "Brassée au feu d'affinerie, la fonte perd ce qui la rend cassante : deux barres de fer, le double d'un bas fourneau."},
           {
             "entree": {
               "bois": 4

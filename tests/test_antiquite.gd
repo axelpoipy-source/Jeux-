@@ -270,7 +270,7 @@ func _process(_delta: float) -> bool:
 	var four2: Node = _poste("four_fondeur", depart + Vector2(100, 60))
 	for rid in ["cuivre", "cassiterite", "malachite"]:
 		etat.ajouter({rid: -etat.quantite(rid)})
-	etat.ajouter({"sable": 3, "bois": 4})
+	etat.ajouter({"sable": 3, "herbes": 2, "bois": 4})
 	four2.agir(mid)
 	verifier(etat.quantite("perles_verre") == 2 and _vus.has("perles_fondues"), "le four fond le sable en perles de verre")
 	# --- argent : galène, coupellation au four
@@ -480,8 +480,8 @@ func _process(_delta: float) -> bool:
 	verifier(tech.idee("imprimerie"), "le papier éclaire l'imprimerie (lunettes maîtrisées)")
 	etat.ajouter(donnees.technologies_par_id["imprimerie"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("imprimerie"), "l'imprimerie s'apprend")
-	etat.ajouter({"papier": 4, "galene": 1, "cuir": 1})
-	_partie.combiner({"papier": 4, "galene": 1, "cuir": 1}, true)
+	etat.ajouter({"papier": 4, "plomb": 1, "cuir": 1})
+	_partie.combiner({"papier": 4, "plomb": 1, "cuir": 1}, true)
 	verifier(etat.quantite("livre") == 3, "imprimer un livre")
 	_maitriser(tech, "imprimerie")
 	verifier(tech.age_atteint("ages_intermediaires"), "l'imprimerie fait entrer dans les âges intermédiaires")
