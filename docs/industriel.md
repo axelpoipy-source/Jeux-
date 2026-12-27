@@ -109,12 +109,18 @@ cité : le savoir avance un peu plus vite). Tous deux serviront surtout à l'ép
 Deux parties automatiques menées à la victoire ont montré une ère industrielle de dix minutes, puis des milliers de
 points de savoir inutiles. Réglé dans `data/technologies/branches.json` « points_savoir » :
 
-- prix des quatre dernières époques relevés (« prix_par_epoque » : 34, 54, 60, 130 au lieu de 24, 28, 32, 40) ;
+- prix des quatre dernières époques relevés (« prix_par_epoque » : 34, 64, 68, 130 au lieu de 24, 28, 32, 40) ;
 - après l'imprimerie, les scribes n'entassent plus : avec assez d'avance, ils travaillent ailleurs
   (« scribes_reserve_apres ») ;
 - la dynamo suit le télégraphe : un savoir de plus sur le chemin de l'électricité.
 
 Le Moyen Âge et les âges d'avant ne changent pas.
+
+Mesuré en rejouant la même ville (graine 7, reprise à 90 minutes, deux parties de chaque) : de la machine à vapeur à
+l'électricité, 10 minutes avant, 19 à 20 après ; l'électricité vient à 124-126 minutes au lieu de 113. Reprise à
+170 minutes, la ville de 40 000 habitants garde moins de 80 points en réserve (plus de 2 000 avant). Une petite cité
+gagne moins de points et va donc plus lentement : à surveiller. Pour revenir en arrière : « note_industrie » du même
+bloc.
 
 ## Et après
 
