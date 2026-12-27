@@ -344,12 +344,24 @@ func matieres_suivies() -> Array:
 	return uniques
 
 
+## Ce que trouvent « n » scribes ensemble. Les livres imprimés à la vapeur viennent aussi d'ailleurs : une petite
+## cité y comble une partie de son retard (branches.json « livres_d_ailleurs »), une grande n'y gagne rien.
+func _trouvent(n: float) -> float:
+	var seuls := sqrt(n)
+	var l: Dictionary = Technologies.conf().get("livres_d_ailleurs", {})
+	if l.is_empty() or not _maitrisee(str(l["savoir"])):
+		return seuls
+	# il faut des lecteurs : garder un seul scribe ne donne pas tout ce savoir
+	var lecteurs := minf(1.0, n / maxf(1.0, actifs() * float(l["lecteurs"])))
+	return seuls + float(l["part"]) * lecteurs * maxf(0.0, sqrt(float(l["scribes"])) - seuls)
+
+
 func _etudier(m: Dictionary, dj: float) -> void:
 	var n := int(m.get("scribe", 0))
 	if n <= 0 or Technologies.scribes_en_avance():
 		return
 	var c: Dictionary = Etat.cite
-	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * sqrt(float(n)) * regne.effet("savoir") * apport("savoir") * dj
+	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * _trouvent(float(n)) * regne.effet("savoir") * apport("savoir") * dj
 	if float(c["savoir"]) >= 1.0:
 		c["savoir"] = float(c["savoir"]) - 1.0
 		Technologies.gagner(1, "cite:scribes")

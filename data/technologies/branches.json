@@ -805,7 +805,8 @@
         {"icone": "ui/icone_carte.png", "texte": "Explorer une grotte, trouver un filon", "evenement": "grotte_exploree"},
         {"icone": "ui/mises_a_jour/nomades.png", "texte": "Accueillir quelqu'un dans la tribu", "evenement": "membre_recrute"},
         {"icone": "ui/icone_logement.png", "texte": "Voir naître un enfant", "evenement": "naissance"},
-        {"icone": "ui/icone_fabriquer.png", "texte": "S'exercer : récolter, chasser, fabriquer", "plein": "Dépense d'abord tes points : t'exercer n'en donne plus", "pratique": true}
+        {"icone": "ui/icone_fabriquer.png", "texte": "S'exercer : récolter, chasser, fabriquer", "plein": "Dépense d'abord tes points : t'exercer n'en donne plus", "pratique": true},
+        {"icone": "ui/ressources/livre.png", "texte": "Tes scribes lisent les livres d'ailleurs", "savoir": "machine_vapeur"}
       ]
     },
     "icone": "ui/point_savoir.png",
@@ -868,6 +869,8 @@
     "prix_par_epoque": [1, 2, 3, 5, 5, 6, 11, 17, 22, 34, 64, 68, 130],
     "pratique": 12,
     "pratique_reserve": 2,
+    "livres_d_ailleurs": {"savoir": "machine_vapeur", "scribes": 180, "part": 0.6, "lecteurs": 0.015},
+    "note_livres": "27/12 : les presses à vapeur font circuler les livres. Une fois « savoir » maîtrisé, une cité qui a moins de « scribes » scribes comble cette « part » de son retard sur ce que trouveraient autant de scribes ; une grande cité n'y gagne rien. Il faut au moins « lecteurs » scribes par personne au travail pour en profiter en entier. Mesuré avant : 90 à 110 minutes de la vapeur à l'électricité avec 1 100 à 2 100 habitants, 50 avec 5 400. « part » à 0 : comme avant.",
     "scribes_reserve_apres": "imprimerie",
     "note_scribes": "27/12 : une fois ce savoir maîtrisé, les scribes de la cité suivent aussi « pratique_reserve » : avec assez d'avance, ils n'ajoutent plus de points et prêtent leurs bras aux autres métiers. Vide : comme avant, sans limite (mesuré : 2 000 à 4 000 points inutiles en fin de partie).",
     "note_industrie": "27/12 : époques Temps modernes 24 → 34, Révolution industrielle 28 → 64, Ère moderne 32 → 68, Futur 40 → 130. Les remises « prix_savoir » cumulées divisent ces prix par quatre : un savoir industriel ne coûtait que 8 points et l'ère industrielle passait en dix minutes. Remettre 24, 28, 32, 40 pour revenir en arrière.",

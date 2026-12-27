@@ -11,6 +11,7 @@ class Papier extends Node:
 	var enceinte: Node = self
 	var fosses: Node = self
 	var eau := 0
+	var murs := {}
 
 	func eau_a(p: Vector2) -> int:
 		return eau if absf(p.x - 12.0) < 14.0 else 0
