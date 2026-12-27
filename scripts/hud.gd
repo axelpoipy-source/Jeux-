@@ -2998,6 +2998,9 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
 
 
+const ETINCELLES_MAX := 12          # au-delà, le prix d'un savoir s'écrit en chiffres
+
+
 ## Prix d'un savoir : une étincelle par point, claires pour ceux qu'on a, pâles pour ceux qui manquent.
 func _rangee_points(parent: Control, n: int) -> HBoxContainer:
 	var rangee := HBoxContainer.new()
@@ -3005,7 +3008,7 @@ func _rangee_points(parent: Control, n: int) -> HBoxContainer:
 	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
 	rangee.mouse_filter = Control.MOUSE_FILTER_PASS
 	rangee.tooltip_text = "Points de savoir : %d / %d" % [mini(Technologies.points, n), n]
-	for i in n:
+	for i in (n if n <= ETINCELLES_MAX else 1):
 		var ic := TextureRect.new()
 		ic.texture = Donnees.texture(str(Technologies.conf().get("icone", "ui/point_savoir.png")))
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -3014,6 +3017,9 @@ func _rangee_points(parent: Control, n: int) -> HBoxContainer:
 		if i >= Technologies.points:
 			ic.modulate = Color(1, 1, 1, 0.3)
 		rangee.add_child(ic)
+	if n > ETINCELLES_MAX:
+		var l := _ligne(rangee, "%d / %d" % [mini(Technologies.points, n), n], "ciel_4" if Technologies.points >= n else "ocre_rouge_4", 44)
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(rangee)
 	return rangee
 

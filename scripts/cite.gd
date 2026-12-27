@@ -330,7 +330,7 @@ func matieres_suivies() -> Array:
 
 func _etudier(m: Dictionary, dj: float) -> void:
 	var n := int(m.get("scribe", 0))
-	if n <= 0:
+	if n <= 0 or Technologies.scribes_en_avance():
 		return
 	var c: Dictionary = Etat.cite
 	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * sqrt(float(n)) * regne.effet("savoir") * apport("savoir") * dj
@@ -536,6 +536,8 @@ func _repartir() -> Dictionary:
 	var ouverts := []
 	for d in libres:
 		if d["id"] == "paysan" or d.get("par_atelier", false) and postes(d["id"]) == 0:
+			continue
+		if d.has("savoir") and Technologies.scribes_en_avance():      # ils prêtent leurs bras aux autres métiers
 			continue
 		ouverts.append(d)
 		parts += float(d.get("part", 0.0))

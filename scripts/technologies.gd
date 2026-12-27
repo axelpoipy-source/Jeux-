@@ -144,11 +144,20 @@ func reserve_pleine() -> bool:
 	var fois := float(conf().get("pratique_reserve", 0))
 	if fois <= 0.0:
 		return false
+	if not etats.is_empty() and etats.values().all(func(e): return e["etat"] == MAITRISEE):
+		return true                       # plus rien à apprendre
 	var cher := 0
 	for t in Donnees.technologies:
 		if etat(t["id"]) == ECLAIREE:
 			cher = maxi(cher, prix(t["id"]))
 	return cher > 0 and points >= cher * fois
+
+
+## Les scribes de la cité ont-ils assez d'avance ? À partir du savoir « scribes_reserve_apres », ils suivent la
+## même limite que l'exercice et travaillent ailleurs (scripts/cite.gd) : sans cela une grande ville entassait
+## des milliers de points, et tous les savoirs du futur s'apprenaient d'un coup.
+func scribes_en_avance() -> bool:
+	return etat(str(conf().get("scribes_reserve_apres", ""))) == MAITRISEE and reserve_pleine()
 
 
 ## Ajoute des points (découverte) ; « raison » sert à l'affichage (recette, evenement, membre).

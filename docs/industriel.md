@@ -33,7 +33,7 @@ Vérifier : `tests/test_chemin_de_fer.gd`, `tests/capture_chemin_de_fer.gd`, `te
 | Télégraphe | 1837 | pile électrique | | le bureau du télégraphe, les poteaux le long des rails |
 | Acier Bessemer | 1856 | fonte au coke | | l'aciérie, l'acier |
 | Puits de pétrole | 1859 | acier Bessemer | | le puits de pétrole, les foreurs, le pétrole des lampes |
-| Dynamo | 1871 | pile électrique | | la halle aux dynamos ; ouvre l'électricité, premier savoir de l'époque contemporaine |
+| Dynamo | 1871 | télégraphe | | la halle aux dynamos ; ouvre l'électricité, premier savoir de l'époque contemporaine |
 
 ## Bâtiments
 
@@ -103,6 +103,18 @@ cité : le savoir avance un peu plus vite). Tous deux serviront surtout à l'ép
   vapeur (27/12) : on n'atteint plus l'électricité sans être passé par l'imprimerie puis par la vapeur, et chaque savoir
   ne demande toujours que celui d'avant.
 - Le vapeur ne porte pas de canons : la guerre sur mer reste aux galions jusqu'aux navires de l'époque contemporaine.
+
+## Rythme (27/12)
+
+Deux parties automatiques menées à la victoire ont montré une ère industrielle de dix minutes, puis des milliers de
+points de savoir inutiles. Réglé dans `data/technologies/branches.json` « points_savoir » :
+
+- prix des quatre dernières époques relevés (« prix_par_epoque » : 34, 54, 60, 130 au lieu de 24, 28, 32, 40) ;
+- après l'imprimerie, les scribes n'entassent plus : avec assez d'avance, ils travaillent ailleurs
+  (« scribes_reserve_apres ») ;
+- la dynamo suit le télégraphe : un savoir de plus sur le chemin de l'électricité.
+
+Le Moyen Âge et les âges d'avant ne changent pas.
 
 ## Et après
 

@@ -865,9 +865,12 @@
       "faim_*",
       "soif_*"
     ],
-    "prix_par_epoque": [1, 2, 3, 5, 5, 6, 11, 17, 22, 24, 28, 32, 40],
+    "prix_par_epoque": [1, 2, 3, 5, 5, 6, 11, 17, 22, 34, 54, 60, 130],
     "pratique": 12,
     "pratique_reserve": 2,
+    "scribes_reserve_apres": "imprimerie",
+    "note_scribes": "27/12 : une fois ce savoir maîtrisé, les scribes de la cité suivent aussi « pratique_reserve » : avec assez d'avance, ils n'ajoutent plus de points et prêtent leurs bras aux autres métiers. Vide : comme avant, sans limite (mesuré : 2 000 à 4 000 points inutiles en fin de partie).",
+    "note_industrie": "27/12 : époques Temps modernes 24 → 34, Révolution industrielle 28 → 54, Ère moderne 32 → 60, Futur 40 → 130. Les remises « prix_savoir » cumulées divisent ces prix par quatre : un savoir industriel ne coûtait que 8 points et l'ère industrielle passait en dix minutes. Remettre 24, 28, 32, 40 pour revenir en arrière.",
     "note_reserve": "23/12 : s'exercer ne rapporte plus rien quand les points en attente valent ce nombre de fois le « ? » le plus cher (mesuré : 19 savoirs appris en 1 à 10 minutes après l'alphabet, grâce aux points entassés en cherchant le fer). Doit rester au moins à 1, sinon un savoir deviendrait inaccessible. 0 : pas de limite.",
     "croissance_par_savoirs": 3,
     "pratique_points_par_age": [1, 2, 3, 3, 4, 4],

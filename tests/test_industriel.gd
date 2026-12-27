@@ -162,6 +162,17 @@ func _cite(carte: Node, h: Node2D) -> void:
 	var garde: Array = cite.perils.protections().map(func(x): return x.get("nom", ""))
 	verifier("Hôpital" in garde and "Vaccination" in garde, "l'hôpital et le vaccin protègent des maladies (%s)" % ", ".join(garde))
 	avancer(cite, 2.0)
+	# avec assez d'avance, les scribes n'entassent plus de points : ils travaillent ailleurs
+	T.points = 0
+	cite._memo.clear()
+	verifier(int(cite.metiers().get("scribe", 0)) > 0, "des scribes étudient tant qu'il manque des points")
+	T.points = 100000
+	cite._memo.clear()
+	var gagnes: int = T.points
+	cite._etudier({"scribe": 400}, 30.0)
+	verifier(int(cite.metiers().get("scribe", 0)) == 0 and T.points == gagnes, "avec assez d'avance, ils prêtent leurs bras")
+	T.points = 0
+	cite._memo.clear()
 	verifier(cite.stock("petrole") > 0, "le pétrole des lampes (%d)" % cite.stock("petrole"))
 	verifier(cite.stock("houille") > 0, "la houille s'entasse (%d)" % cite.stock("houille"))
 	verifier(cite.stock("fer") > 0, "le fer coule (%d)" % cite.stock("fer"))
