@@ -547,7 +547,8 @@
         "encres": {
           "ciel_2": "alu_2",
           "ciel_3": "alu_2",
-          "terre_4": "calcaire_3"
+          "terre_4": "calcaire_3",
+          "fruit_2": "ocre_rouge_4"
         },
         "arbre_fond": "ui/arbre_moderne/mur.png",
         "arbre_paroi": {
@@ -668,7 +669,8 @@
         "encres": {
           "ciel_2": "ceram_3",
           "ciel_3": "ceram_3",
-          "terre_4": "ceram_2"
+          "terre_4": "ceram_2",
+          "fruit_2": "ocre_rouge_4"
         },
         "arbre_fond": "ui/arbre_futur/mur.png",
         "arbre_paroi": {

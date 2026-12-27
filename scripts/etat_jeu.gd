@@ -110,6 +110,7 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	au_camp = false
 	capacite_reserve = 0.0
 	portee_stock = ""
+	cite_sert = false
 	membres.clear()
 	prochain_id = 1
 	_attente_naissance = 0.0
@@ -1535,6 +1536,14 @@ var capacite_reserve := 0.0        # poids que tiennent les zones de stockage ; 
 ## Pour qui l'on compte : "" le joueur ; "tribu" un villageois ou un bâtiment, qui ne touche qu'à la
 ## réserve (au sac tant qu'il n'y a pas de réserve) ; "tout" les deux, où que soit le meneur.
 var portee_stock := ""
+## Quand on gouverne, ses ateliers prennent aussi les matières de la cité, après le sac et la réserve : vrai le
+## temps qu'une fenêtre où l'on fabrique est ouverte (hud._remplir). Une ville pleine de bois refusait
+## d'étayer sa houillère, faute de bois chez les dix membres de la tribu (longue partie du 27/12).
+var cite_sert := false
+
+
+func _dans_la_cite(id: String) -> int:
+	return int(cite.get("stock", {}).get(id, 0.0)) if cite_sert and portee_stock == "" else 0
 
 
 func quantite(id: String) -> int:
@@ -1542,8 +1551,8 @@ func quantite(id: String) -> int:
 		return maxi(quantite_sac(id), int(Donnees.creatif["quantite"]))
 	if portee_stock == "tribu" and capacite_reserve > 0.0:
 		return int(reserve.get(id, 0))
-	if portee_stock == "tout" or (portee_stock == "" and au_camp):
-		return int(inventaire.get(id, 0)) + int(reserve.get(id, 0))
+	if portee_stock == "tout" or (portee_stock == "" and (au_camp or cite_sert)):
+		return int(inventaire.get(id, 0)) + int(reserve.get(id, 0)) + _dans_la_cite(id)
 	return int(inventaire.get(id, 0))
 
 
@@ -1556,6 +1565,11 @@ func quantite_sac(id: String) -> int:
 func stock() -> Dictionary:
 	if portee_stock == "tribu" and capacite_reserve > 0.0:
 		return reserve
+	if portee_stock == "" and cite_sert:
+		var t := tout_le_stock().duplicate()
+		for id in cite.get("stock", {}):
+			t[id] = int(t.get(id, 0)) + _dans_la_cite(id)
+		return t
 	if portee_stock == "tout" or (portee_stock == "" and au_camp):
 		return tout_le_stock()
 	return inventaire
@@ -1627,12 +1641,14 @@ func retirer(cout: Dictionary) -> bool:
 	var lieux: Array = [inventaire, reserve] if portee_stock == "" else [reserve, inventaire]
 	if portee_stock == "tribu" and capacite_reserve > 0.0:
 		lieux = [reserve]
-	elif portee_stock != "tout" and not au_camp:
+	elif portee_stock != "tout" and not au_camp and not cite_sert:
 		lieux = [inventaire]
 	for id in pris:
 		var reste := int(pris[id])
 		for lieu in lieux:
 			reste -= _oter(lieu, id, reste)
+		if reste > 0 and _dans_la_cite(id) >= reste:
+			cite["stock"][id] = float(cite["stock"][id]) - reste
 	inventaire_change.emit()
 	return true
 
@@ -1677,7 +1693,8 @@ func ajouter(gain: Dictionary, ages: Dictionary = {}) -> void:
 		if not ressources_connues.has(id):
 			ressources_connues[id] = false      # une page de plus au livre des ressources
 		var vieux: Array = Conservation.plus_vieux(ages, id, n)
-		if portee_stock == "tribu" and capacite_reserve > 0.0:
+		# un atelier de la cité livre à la réserve : dans le sac du souverain, chantiers et fusées ne le trouvaient pas
+		if portee_stock == "tribu" and capacite_reserve > 0.0 or portee_stock == "" and cite_sert:
 			_entrer(reserve, id, n, vieux)
 			continue
 		var au_sac := mini(n, place_au_sac(id)) if au_camp else n

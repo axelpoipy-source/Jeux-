@@ -13,7 +13,7 @@
     {"id": "terre", "nom": "Terre", "image": "ui/espace/terre.png", "x": 50, "y": 48, "aide": "Tout ce qui tourne autour de nous."},
     {"id": "lune", "nom": "Lune", "image": "ui/espace/lune.png", "x": 122, "y": 34, "aide": "Trois jours de voyage, pas d'air, un ciel noir en plein midi."},
     {"id": "mars", "nom": "Mars", "images": ["ui/espace/mars_0.png", "ui/espace/mars_1.png", "ui/espace/mars_2.png", "ui/espace/mars_3.png"], "x": 198, "y": 62, "aide": "Un désert rouge et froid, qui a eu des rivières."},
-    {"id": "proxima", "nom": "Proxima", "image": "ui/espace/proxima.png", "x": 262, "y": 40, "aide": "Une autre étoile, une autre Terre peut-être. Quatre années de lumière."}
+    {"id": "proxima", "nom": "Proxima", "image": "ui/espace/proxima.png", "x": 262, "y": 40, "aide": "À quatre années de lumière, une autre Terre peut-être."}
   ],
   "missions": [
     {"id": "satellite_meteo", "nom": "Satellite météo", "icone": "ui/espace/icone_satellite.png", "astre": "terre", "technologie": "satellite", "cout": {"module": 1, "petrole": 6}, "jours": 0.3,

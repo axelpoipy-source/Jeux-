@@ -2334,6 +2334,7 @@ func fermer_panneau() -> void:
 		_panneau.queue_free()
 	_panneau = null
 	_panneau_nom = ""
+	Etat.cite_sert = false
 	_survoler_savoir("")
 	_retirer_croix()
 	_pauser(false)
@@ -2458,6 +2459,7 @@ func _rafraichir_panneau() -> void:
 func _remplir(arg) -> void:
 	if _panneau == null:       # fermée avant que son contenu, demandé en différé, ne soit refait
 		return
+	Etat.cite_sert = partie.gouverne() and _panneau_nom in ["poste", "fabriquer", "livre"]
 	_survoler_savoir("")
 	# la fenêtre des métiers se refait à chaque « + » : sa liste reste où elle en était
 	var garde := 0
@@ -2556,7 +2558,7 @@ func _remplir(arg) -> void:
 		if _panneau_nom in ELARGIES:
 			_panneau.scale *= minf(grossissement(_panneau.size), agrandi_au_doigt())
 		else:
-			_panneau.scale *= grossissement(_panneau.size) if _panneau_nom == "livre" else agrandi_au_doigt()
+			_panneau.scale *= grossissement(_panneau.size) if _panneau_nom == "livre" else _agrandi_sans_couper(_panneau.size)
 		if _panneau.scale.x > 1.0:
 			_panneau.theme = _theme_net(_panneau.scale.x)
 		vp /= _panneau.scale
@@ -2754,6 +2756,11 @@ func _remplir_arbre(boite: Control) -> void:
 func _poser_arbre(parent: Control, h: Dictionary, taille: Vector2) -> Control:
 	_arbre = ScArbre.new()
 	_arbre.habillage = h
+	if h.has("arbre_champ"):
+		var img := Donnees.texture(h["arbre_champ"]["image"]).get_image()
+		if img.is_compressed():
+			img.decompress()
+		_arbre.champ = img.get_pixelv(img.get_size() / 2)
 	_arbre.dessins = _dessins_debloque
 	_arbre.custom_minimum_size = taille
 	_arbre.agrandi = au_doigt(28) / 28.0
@@ -3617,6 +3624,14 @@ const BOUTON := 26.0
 ## Combien de fois ces fenêtres grossissent au doigt ; 1 à la souris.
 func agrandi_au_doigt() -> float:
 	return ceilf(au_doigt(BOUTON) / BOUTON * 20.0) / 20.0
+
+
+## Un atelier un rien trop haut (deux rangées de vignettes au métier à tisser) : sa fenêtre grossit un peu moins,
+## plutôt que de couper ses boutons du bas ; au-delà, elle défile.
+func _agrandi_sans_couper(taille: Vector2) -> float:
+	var k := agrandi_au_doigt()
+	var tient := (_taille_ecran().y - 2.0) / maxf(1.0, taille.y)
+	return tient if _panneau_nom == "poste" and tient < k and tient >= k * 0.96 else k
 
 
 ## Côté d'un bouton d'une fenêtre agrandie : la taille donnée à la souris, au moins BOUTON au doigt.

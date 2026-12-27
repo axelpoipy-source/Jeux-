@@ -199,7 +199,21 @@ func _jouer() -> void:
 	toucher(_partie.monde.get_canvas_transform() * (four.position - Vector2(0, 12)))
 	await images(3)
 	verifier(hud._panneau_nom == "poste", "toucher un four ouvre sa fenêtre (%s)" % hud._panneau_nom)
+	# ses ateliers se servent aussi chez la cité, et livrent à la réserve où la cité puise (longue partie du 27/12)
+	var t: Dictionary = four.offres()[0]
+	for id in t["entree"]:
+		_etat.inventaire.erase(id)
+		_etat.reserve.erase(id)
+		_etat.cite["stock"][id] = 50.0
+	var produit: String = t["sortie"].keys()[0]
+	var dans_le_sac: int = _etat.quantite_sac(produit)
+	var garde: int = int(_etat.reserve.get(produit, 0))
+	verifier(_etat.possede(t["entree"]) and four.transformer(t), "un four prend l'argile et le bois de la cité")
+	verifier(t["entree"].keys().all(func(id): return cite.stock(id) == 50 - int(t["entree"][id])), "et la cité les a donnés")
+	verifier(_etat.quantite_sac(produit) == dans_le_sac and int(_etat.reserve.get(produit, 0)) > garde, "ce qui sort va à la réserve")
 	hud.fermer_panneau()
+	await images(3)
+	verifier(not _etat.cite_sert and not _etat.possede(t["entree"]), "la fenêtre fermée, chacun retrouve ses affaires")
 
 	# décrets
 	verifier(regne.effet("savoir") >= float(regne.conf()["effets_regne"]["savoir"]) - 0.001, "une cité gouvernée apprend plus vite")

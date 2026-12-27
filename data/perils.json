@@ -19,7 +19,7 @@
       "fin": "L'eau se retire. Son limon rend les champs plus fertiles.",
       "fin_sans_champ": "L'eau se retire.",
       "fin_tenue": "La digue a tenu : l'eau n'a pas atteint les maisons.",
-      "aide": "L'eau couvre ce qui est bâti au bord de la rivière. Elle gâte des vivres et peut emporter le torchis ; la brique et la pierre tiennent bon.",
+      "aide": "L'eau couvre le bord de la rivière et gâte des vivres. Elle peut emporter le torchis ; brique et pierre tiennent bon.",
       "note": "eaux : codes de carte.eau_a (3 rivière, 4 grand fleuve). portee_u : au-delà, un bâtiment ne craint rien. etendue_u : jusqu'où l'eau s'étend, tirée à chaque crue. lots_min : pas de crue pour moins de bâtiments menacés.",
       "eaux": [3, 4],
       "portee_u": 140,
