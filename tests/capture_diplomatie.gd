@@ -239,10 +239,18 @@ func _armee(hud: Node, cite: Node, d: Node) -> void:
 		else:
 			ar.equiper(ar.unites()[-1]["k"], "arme", "arc")
 			ar.equiper(0, "tout", "mieux")
+		if n > 6:
+			for i in 5:                        # quelques batailles derrière eux
+				ar.apres_bataille(true, false, ar.unites().slice(0, 1 if i > 2 else 2))
+			d.etat().merge({"moral": 60.0, "metier": 0.4}, true)
 		ar.commander("bouclier", 4)
 		hud.ouvrir_armee()
 		await images(24)
 		await prendre("a_%s" % noms[n])
+		if n > 6:
+			hud._ouvrir("voisins", {"page": "armee", "y": 96})
+			await images(24)
+			await prendre("a_%s_anciens" % noms[n])
 		if n != 180:
 			hud._ouvrir("voisins", {"page": "armee", "k": ar.unites()[1]["k"], "place": "arme" if n == 6 else "bouclier"})
 			await images(24)
@@ -313,6 +321,12 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	d.armee.accorder()
 	d.armee.equiper(d.armee.unites()[-1]["k"], "arme", "arc")
 	d.armee.equiper(0, "tout", "mieux")
+	if "veterans" in OS.get_cmdline_user_args():
+		for i in 4:
+			d.armee.apres_bataille(true, false, d.armee.unites().slice(0, 1 + i))
+		for v in d.voisins().values():
+			v["batailles"] = 3
+		d.etat().merge({"moral": 60.0, "metier": 0.4}, true)
 	if "espions" in OS.get_cmdline_user_args():
 		await _espions(hud, d, rival)
 		return
@@ -634,6 +648,9 @@ func _film_loin(hud: Node, perils: Node, d: Node, x: Dictionary, petite: bool) -
 	if "brouillard" in OS.get_cmdline_user_args():
 		await _film_brouillard(hud, perils, c, champ, s)
 		return
+	if "siege" in OS.get_cmdline_user_args():
+		await _film_siege(hud, perils, d, x)
+		return
 	if "gloire" in OS.get_cmdline_user_args():
 		await _film_gloire(hud, perils, d, x)
 		return
@@ -908,6 +925,108 @@ func _presser_sur(_cam: Control, perils: Node, q: Control) -> void:
 	_pointer(p, false)
 
 
+## Le siège plus riche (« guerre film loin siege », idée 7) : échelles dressées, grimpées, renversées ; la catapulte.
+func _film_siege(hud: Node, perils: Node, d: Node, x: Dictionary) -> void:
+	var champ: Node = d.troupe.bataille
+	var c: RefCounted = champ.combat
+	var s: Dictionary = x["scene"]
+	var cam := hud.commandement as Control
+	var ici := Vector2(s["x"], s["y"])
+	var coeur := Vector2(s["vx"], s["vy"])
+	c.b["engins"] = ["echelles", "belier", "catapulte"]
+	x["siege"]["pense"] = 1.0e6
+	_glisse = 0.05
+	c.poser_le_camp(c.sol.pres(ici, 0))
+	_vers = ici
+	while not c.campe():
+		_allure = 4
+		await vivre_vite(perils)
+	cam._signature = ""
+	_allure = 1
+	await _vivre(perils, 20, true)
+	await _presser(cam, perils, "echelles")
+	await _vivre(perils, 30, true)
+	_allure = 5
+	while int(c.b["stock"]) == 0:
+		await _vivre(perils, 4, true)
+	_allure = 1
+	c.charpenter("catapulte")
+	c.b["chantier"]["u"] = 0.7
+	await _vivre(perils, 30, true)
+	# --- deux pans, à l'écart de la porte
+	var murs: Dictionary = _partie.monde.enceinte.murs
+	var pans := []
+	var liste: Array = murs.keys().filter(func(k): return not murs[k]["porte"] and not c.appui("m:" + str(k)).is_empty())
+	var note := func(k):                             # bien visible : on monte vers le haut de l'écran, sans arbres devant
+		var p: Vector2 = c.sol.carte.enceinte.centre_de(k)
+		return p.distance_to(ici) * 0.5 + (0.0 if c.appui("m:" + str(k))["n"].y > 0.5 else 260.0) + 25.0 * _partie.monde.autour(p + Vector2(0, 30), 70.0).filter(func(o): return str(o.def.get("categorie", "")) == "arbre").size()
+	liste.sort_custom(func(p, q): return note.call(p) < note.call(q))
+	for k in liste:
+		var p: Vector2 = c.sol.carte.enceinte.centre_de(k)
+		if pans.size() < 2 and pans.all(func(q): return q[1].distance_to(p) > 60.0 and q[1].distance_to(p) < 170.0):
+			pans.append(["m:" + str(k), p])
+	print("pans ", pans, " coeur ", coeur, " ici ", ici)
+	# on s'en approche d'abord, pour voir le mur
+	var restent: Array = c.camp(0).filter(func(h): return h["ty"] == "allie").slice(0, 6)      # de quoi finir la catapulte
+	var troupe: Array = c.camp(0).filter(func(h): return not h in restent)
+	c.ordonner(restent.map(func(h): return h["i"]), "tenir")
+	c.ordonner(troupe.map(func(h): return h["i"]), "aller", c.sol.pres(pans[0][1].lerp(pans[1][1], 0.5) + Vector2(0, 75), 0))
+	_allure = 4
+	for i in 60:
+		_vers = _lieu(troupe).lerp(pans[0][1], 0.5)
+		await _vivre(perils, 6, true)
+		if champ.connu(pans[0][1]) and _lieu(troupe).distance_to(pans[0][1]) < 120.0:
+			break
+	_allure = 1
+	var moities := [troupe.filter(func(h): return int(h["i"]) % 2 == 0), troupe.filter(func(h): return int(h["i"]) % 2 == 1)]
+	for q in pans:                                   # une échelle et la moitié des hommes à chaque pan
+		_vers = q[1] + Vector2(30, 45)
+		champ.choisis.clear()
+		for h in moities[pans.find(q)]:
+			champ.choisis[int(h["i"])] = true
+		await _vivre(perils, 30, true)
+		await _presser(cam, perils, "echelles")
+		await _vivre(perils, 12, true)
+		await _envoyer(hud, perils, q[1] + Vector2(0, -16), true)
+	_pointeur.hide()
+	_vers = pans[0][1].lerp(pans[1][1], 0.5) + Vector2(40, 45)
+	for i in 160:
+		_allure = 3 if c.b["echelles"].all(func(e): return float(e["u"]) <= 0.0) and i < 40 else 1
+		await _vivre(perils, 10, true)
+		if s["issue"] != "" or i > 45 and c.camp(0).filter(func(h): return c.sol.dedans(Vector2(h["x"], h["y"]))).size() >= 6:
+			break
+	print("dedans ", c.camp(0).filter(func(h): return c.sol.dedans(Vector2(h["x"], h["y"]))).size(), " ", c.b["tombes"], " échelles ", c.b["echelles"].size())
+	# --- la catapulte
+	var engin: Array = c.b["hommes"].filter(func(h): return h["ty"] == "catapulte")
+	if not engin.is_empty():
+		var m: Dictionary = c.sol.mur_pres_de(Vector2(engin[0]["x"], engin[0]["y"]), 900.0)
+		var p: Vector2 = c.sol.carte.enceinte.centre_de(m["k"])
+		c.ordonner([engin[0]["i"]], "abattre", Vector2.INF, 0, true, "m:" + str(m["k"]))
+		_vers = Vector2(engin[0]["x"], engin[0]["y"]).lerp(p, 0.35)
+		await _vivre(perils, 260, true)
+		_vers = p
+		await _vivre(perils, 260, true)
+	for h in c.camp(0):
+		champ.choisis[int(h["i"])] = true
+	cam._geste("charger")
+	for i in 100:
+		_vers = _lieu(c.camp(0).filter(func(h): return h["ty"] in ["lance", "epee", "allie"] and not h["fuit"]))
+		_allure = 3 if i > 12 else 1
+		await _vivre(perils, 8, true)
+		if s["issue"] != "":
+			break
+	_allure = 1
+	await _vivre(perils, 60, true)
+	print("issue ", s["issue"], " ", c.b["tombes"], " ", s["texte"])
+
+
+## Le temps passe sans qu'on le filme.
+func vivre_vite(perils: Node) -> void:
+	for i in 30:
+		perils.cite.diplomatie.compter(PAS / 30.0 * _allure)
+	await process_frame
+
+
 ## Leur porte la plus proche de p.
 func _porte(c: RefCounted, p: Vector2) -> Dictionary:
 	var murs: Dictionary = _partie.monde.enceinte.murs
@@ -975,6 +1094,7 @@ func _pointer(p: Vector2, appui: bool) -> void:
 				_pointeur.draw_polyline(f + PackedVector2Array([Vector2.ZERO]), Color.BLACK, 1.5)
 				if _pointeur.get_meta("appui"):
 					_pointeur.draw_arc(Vector2.ZERO, 12.0, 0, TAU, 30, Color(1, 1, 1, 0.9), 2.0))
+	_pointeur.show()
 	_pointeur.set_meta("appui", appui)
 	_pointeur.position = p
 	_pointeur.queue_redraw()
