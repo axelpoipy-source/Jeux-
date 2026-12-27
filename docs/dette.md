@@ -722,7 +722,8 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Sel : on fait bouillir l'eau de mer dans un moule d'argile perdu ; ni marais salants ni source salée à l'intérieur des terres (le marchand en vend).
 - Pressoir : un seul bâtiment pour l'huile et le vin, sans attendre la fermentation. L'huile en réserve ne s'use pas ; elle n'éclaire pas encore les lampes. Le vin sert à la cité et au commerce, il ne se boit pas.
 - Riz : il se sème à 96 unités d'une eau douce ou le long d'un canal, sans bassin inondé visible. Dessin par code.
-- Prêle, iris, pissenlit, lavande, mousses et lichens restent du décor : leur usage est vrai mais trop mince pour un objet de plus dans le sac.
+- Plantes ordinaires (Axel, 27/12) : herbes, fleurs, buissons, plantes d'eau et du désert donnent des fibres ou de l'herbe, jamais une ressource à elles (ni lavande à parfum, ni prêle à polir). L'amanite reste un décor : c'est un poison.
+- Viande crue (Axel, 27/12) : elle rend malade à chaque fois (« chance » de `data/alimentation.json` « cru »), quand la vraie chance est bien plus faible ; le poisson cru ne rend pas malade. Les vivres d'une armée ne comptent pas la viande crue à part.
 - Chien : tiré du dessin du loup, retouché (oreilles, robe) ; un seul loup nourri donne un chien, là où il a fallu des générations. Il avertit et rabat le gibier, il ne chasse pas seul. Aucun aboiement : pas d'enregistrement validé (le moment « aboie » est prêt et muet).
 - Poules : achetées au marchand, elles vivent dans leur poulailler et ne se promènent pas. Pas de coq ni de poussins.
 - Plumes : une perdrix, un pigeon, une outarde ou un ganga qui s'envole en laisse une fois sur trois. L'empennage reste facultatif, les flèches sans plumes existent toujours.

@@ -42,6 +42,8 @@ func _process(_d: float) -> bool:
 	p.hud.fermer_panneau()
 	_matieres()
 	_plantes()
+	_plantes_ordinaires()
+	_viande_crue()
 	_sel()
 	_pressoir()
 	_riz()
@@ -84,13 +86,86 @@ func _plantes() -> void:
 	for paire in [["papyrus_1", "papyrus"], ["roseau_plumet_1", "fibres"], ["vesse_loup_1", "amadou"], ["bois_flotte_1", "bois"],
 			["baobab_1", "pain_de_singe"], ["if_1", "perche"], ["frene_1", "perche"]]:
 		var d: Dictionary = p.monde.def_carte(paire[0])
-		verifier(d.get("ressource", {}).has(paire[1]) and d.get("action", "") != "", "%s donne %s" % paire)
+		verifier(d.get("ressource", {}).has(paire[1]) and d.get("action", "") != "" and d["plan"] == "jeu", "%s donne %s, et se touche" % paire)
 	verifier(p.monde.def_carte("baobab_1")["action"] == "cueillir", "un baobab ne s'abat pas : on cueille ses fruits")
 	verifier(p.monde.def_carte("dragonnier_1").has("entaille"), "le dragonnier s'entaille pour sa résine")
 	var o: Node = p.monde.placer_objet("baobab_1", p.humain.position + Vector2(60, 0))
 	o.agir(p.humain.membre_id)
 	verifier(is_instance_valid(o) and not o.is_queued_for_deletion() and E.quantite("pain_de_singe") >= 2, "le baobab reste debout, ses fruits au sac")
 	p.monde.retirer_objet(o)
+
+
+## Aucune plante de pur décor (Axel, 27/12) : toutes donnent des fibres ou de l'herbe, mais après le reste.
+func _plantes_ordinaires() -> void:
+	var muettes: Array = D.objets.keys().filter(func(id):
+		var d: Dictionary = D.objets[id]
+		return d.get("categorie", "") in ["herbe", "fleur", "buisson", "plante_desert", "plante_eau"] and (d["plan"] != "jeu" or d.get("ressource", {}).is_empty()))
+	verifier(muettes.is_empty(), "toute plante donne quelque chose %s" % str(muettes))
+	var ici: Vector2 = p.humain.position
+	for o in p.monde.autour(ici, 90.0):
+		p.monde.retirer_objet(o)
+	var fleur: Node = p.monde.placer_objet("lavande_1", ici + Vector2(8, 4))
+	verifier(fleur.est_interactif() and p.monde.objet_proche(ici, p.humain.portee) == fleur, "seule sous la main, la lavande se cueille")
+	verifier(p.hud._rien_d_utile() or p.hud._selection != fleur, "elle ne prive pas d'un repas")
+	var silex: Node = p.monde.placer_objet("silex_sol", ici + Vector2(-20, 4))
+	verifier(p.monde.objet_proche(ici, p.humain.portee) == silex, "un silex, même plus loin, passe avant elle")
+	verifier(p.monde.objet_a_ramasser(ici, 56.0, ["ramasser", "cueillir"], func(_o): return false) == silex, "main tenue aussi")
+	p.monde.retirer_objet(silex)
+	var avant: int = E.quantite("herbes")
+	fleur.agir(p.humain.membre_id)
+	verifier(E.quantite("herbes") == avant + 1, "la lavande donne de l'herbe")
+	verifier(load("res://scripts/repousse.gd").regle(D.objets["lavande_1"]).size() > 0, "elle revient ailleurs")
+	var iris: Node = p.monde.placer_objet("iris_1", ici + Vector2(8, 4))
+	avant = E.quantite("fibres")
+	iris.agir(p.humain.membre_id)
+	verifier(E.quantite("fibres") == avant + 2, "l'iris donne des fibres")
+
+
+## La viande crue rend malade (Axel, 27/12) ; cuite, non ; jamais à en mourir.
+func _viande_crue() -> void:
+	var m: Dictionary = E.membres[0]
+	var c: Dictionary = D.alimentation["cru"]
+	E.ajouter({"viande_crue": 6, "viande_cuite": 1, "tisane": 1})
+	E.manger(m["id"])
+	verifier(E.quantite("viande_crue") == 6 and not E.est_malade(m), "de soi-même, on mange autre chose que la viande crue")
+	E.manger(m["id"], "viande_crue")
+	verifier(E.est_malade(m), "la viande crue rend malade")
+	m["besoins"]["sante"] = 60.0
+	E._maladie(m, 20.0)
+	verifier(is_equal_approx(m["besoins"]["sante"], 55.0), "la santé baisse (%s)" % m["besoins"]["sante"])
+	E._maladie(m, 20.0)
+	m["besoins"]["sante"] = 16.0
+	E._maladie(m, 20.0)
+	verifier(m["besoins"]["sante"] == float(c["plancher"]), "jamais sous le plancher")
+	m["besoins"]["sante"] = 5.0
+	E._maladie(m, 1.0)
+	verifier(m["besoins"]["sante"] == 5.0, "ni remontée par la maladie")
+	E._maladie(m, 100.0)
+	verifier(not E.est_malade(m), "elle passe")
+	E.manger(m["id"], "viande_crue")
+	E.manger(m["id"], "tisane")
+	verifier(not E.est_malade(m), "une tisane guérit")
+	E.creatif = true
+	E.manger(m["id"], "viande_crue")
+	E.creatif = false
+	verifier(not E.est_malade(m), "rien en créatif")
+	# à l'aube, en tribu : la viande crue en dernier, et elle coûte un peu de l'état
+	E.gestion_tribu = true
+	var garde: Dictionary = E.inventaire.duplicate()
+	var etats := []
+	for vivres in [{"viande_cuite": 40, "viande_crue": 40}, {"viande_crue": 40}]:
+		E.inventaire.clear()
+		E.inventaire.merge(vivres)
+		E.etat_tribu = 50.0
+		E._bilan_journalier()
+		etats.append(E.etat_tribu)
+		if vivres.size() == 2:
+			verifier(E.quantite("viande_crue") == 40, "à l'aube, la viande crue reste tant qu'il y a autre chose")
+	verifier(etats[1] < etats[0], "une tribu qui mange cru va moins bien (%s)" % str(etats))
+	E.gestion_tribu = false
+	E.inventaire.clear()
+	E.inventaire.merge(garde)
+	m["besoins"]["sante"] = 100.0
 
 
 ## La rive la plus proche d'une eau voulue, sur la terre.

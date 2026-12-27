@@ -1110,6 +1110,11 @@ func _dessiner_besoins() -> void:
 			_icone(ressenti, Vector2(x + 2, 1), not ressenti.ends_with("rechauffe.png"))
 			_zones_jauges.append([Rect2(x + 1, 0, 12 * k, 16 * k), effet])
 			x += 12 * k
+		if Etat.est_malade(m):
+			var cru: Dictionary = Donnees.alimentation["cru"]
+			_icone(str(cru["icone"]), Vector2(x + 2, 1), true)
+			_zones_jauges.append([Rect2(x + 1, 0, 12 * k, 16 * k), str(cru["ressenti"])])
+			x += 12 * k
 	_dessiner_ciel(Vector2(x + 2, 1))
 
 
@@ -1553,9 +1558,14 @@ func _manger(id: String, c: Control) -> void:
 	icone_au_dessus(partie.humain, Donnees.icone_ressource(id))
 
 
+## Rien sous la main, ou seulement de l'herbe et des fleurs (« a_defaut ») : elles ne privent pas d'un repas.
+func _rien_d_utile() -> bool:
+	return not is_instance_valid(_selection) or "def" in _selection and _selection.def.get("a_defaut", false)
+
+
 ## Un vivre en main et rien à faire autour : le bouton d'action (et Espace) le mange.
 func _vivre_a_manger() -> bool:
-	return barre.visible and _selection == null and Etat.est_aliment(Etat.en_main()) and partie != null and partie.humain != null \
+	return barre.visible and _rien_d_utile() and Etat.est_aliment(Etat.en_main()) and partie != null and partie.humain != null \
 			and not partie.humain.occupe() and partie.humain.cible_objet == null
 
 

@@ -312,7 +312,7 @@ func convient(id: String, p: Vector2) -> bool:
 		var d: float = p.distance_to(q.position)
 		if q.cle == "" and (d < pres_du_camp + q.rayon_solide):
 			return false
-		if d < ecart + q.rayon_solide and (q.rayon_solide > 0.0 or q.def.has("action")):
+		if d < ecart + q.rayon_solide and (q.rayon_solide > 0.0 or q.def.has("action") and not q.def.get("a_defaut", false)):
 			return false
 		var autre := {"id": q.def["id"], "pos": q.position}
 		var l := float(q.def.get("sprite", {}).get("cadre", [0, 0])[0])

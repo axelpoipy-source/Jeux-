@@ -348,7 +348,7 @@
       "id": "cuisson",
       "rubrique": "feu",
       "titre": "Cuisson",
-      "texte": "La viande et le poisson cuits nourrissent mieux et se gardent plus longtemps. Touche le feu : sa fenêtre montre tout ce qu'on peut y faire.",
+      "texte": "La viande crue rend malade : la santé baisse un moment. Cuits, viande et poisson nourrissent mieux et se gardent plus longtemps. Touche le feu : sa fenêtre montre tout ce qu'on peut y faire.",
       "declencheurs": [
         "signal:repas_cuisine"
       ]

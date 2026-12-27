@@ -73,7 +73,7 @@ func _un_par_un() -> void:
 	var herbe := _poser("graminees_1", Vector2(20, 0))
 	var brin := _poser("graminees_1", Vector2(26, 4))
 	var roche := _poser("granit_1", Vector2(-30, 0))
-	verifier(not herbe.est_interactif() and not De.vise(roche), "sans le bâton, l'herbe est du décor et le rocher se casse au pic")
+	verifier(not De.vise(herbe) and not De.vise(roche), "sans le bâton, l'herbe se cueille et le rocher se casse au pic")
 	verifier(not De.s_enleve(_poser("bloc_granite", Vector2(0, 60))), "un gros bloc à miner ne se déchausse pas")
 	E.ajouter({"baton_fouir": 1, "biface": 1})
 	E.equiper("baton_fouir")
@@ -161,7 +161,7 @@ func _cercle() -> void:
 		var q: Vector2 = p.humain.position + Vector2.from_angle(k * 2.4) * (140.0 + k)
 		if m.eau_a(q) != 0 or not m.libre(q, 8.0) or not m.morceaux.has(m.morceau_de(q)):
 			continue
-		var l: Array = m.autour(q, 50.0).filter(func(o): return o.cle != "" and De.s_enleve(o) and not o.def.has("ressource"))
+		var l: Array = m.autour(q, 50.0).filter(func(o): return o.cle != "" and De.s_enleve(o) and (o.def.get("a_defaut", false) or not o.def.has("ressource")))
 		if l.size() >= 5 and m.detail_au_sol(q, 50.0, q) != Vector2.INF and not m.autour(q, 60.0).any(func(o): return o.rayon_solide > 0.0 and (not De.s_enleve(o) or o.def.get("categorie", "") == "fruitier")) \
 				and [0, 1, 2, 3, 4, 5, 6, 7].all(func(i): return m.eau_a(q + Vector2.from_angle(i * TAU / 8) * 60.0) == 0):
 			_centre = q

@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27y",
+      "date": "27 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/ressources/viande_crue.png",
+          "texte": "La viande crue te rend malade un moment : cuis-la sur un feu, ou bois une tisane pour guérir."
+        },
+        {
+          "icone": "ui/ressources/herbes.png",
+          "texte": "Fleurs, herbes, fougères, bruyère… toutes les plantes se cueillent et donnent de l'herbe."
+        },
+        {
+          "icone": "ui/ressources/fibres.png",
+          "texte": "Joncs, iris, aloès et palmiers nains donnent des fibres."
+        },
+        {
+          "icone": "ui/ressources/papyrus.png",
+          "texte": "Réparé : papyrus, lin sauvage et bois flotté se ramassent enfin quand tu les touches."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27x",
       "date": "27 décembre, après-midi",
       "notes": [

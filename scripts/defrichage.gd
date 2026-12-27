@@ -108,7 +108,7 @@ static func agir(o: Node) -> void:
 	var gain: Dictionary = _donne(o).duplicate()
 	var evenement := str(o.def.get("evenement", "")) if _mur(o) else ""
 	for q in carte.autour(o.position, float(conf().get("fauche_px", 16))):
-		if q != o and q.rayon_solide <= 0.0 and s_enleve(q) and not q.def.has("action") and _reglage(q).get("fauche", false):
+		if q != o and q.rayon_solide <= 0.0 and s_enleve(q) and (not q.def.has("action") or q.def.get("a_defaut", false)) and _reglage(q).get("fauche", false):
 			carte.retirer_objet(q)
 	carte.retirer_objet(o)
 	mettre_a_nu(carte, o.position, maxf(float(conf().get("fauche_px", 16)), o.rayon_solide + 8.0))
