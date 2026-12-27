@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27c",
+      "date": "27 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/bataille/echelles.png",
+          "texte": "Pendant un siège, fabrique des échelles et passe par-dessus leur rempart."
+        },
+        {
+          "icone": "ui/bataille/echelles.png",
+          "texte": "Gare : ils accourent pour renverser tes échelles. Dresse-en deux à la fois !"
+        },
+        {
+          "icone": "ui/bataille/charger.png",
+          "texte": "Une fois dedans, tes hommes ouvrent la porte de l'intérieur."
+        },
+        {
+          "icone": "ui/bataille/catapulte.png",
+          "texte": "Nouveau savoir : la catapulte brise les murs de très loin."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27b",
       "date": "27 décembre, nuit",
       "notes": [
