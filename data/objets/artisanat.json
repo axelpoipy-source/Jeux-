@@ -408,7 +408,6 @@
     {
       "id": "lin_sauvage",
       "nom": "lin sauvage",
-      "categorie": "fleur",
       "plan": "decor",
       "sprite": {
         "feuille": "sprites/props/lin_sauvage_1.png",

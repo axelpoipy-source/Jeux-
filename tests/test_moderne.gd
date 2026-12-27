@@ -117,7 +117,7 @@ func _jouer() -> void:
 	etat.reserve["petrole"] = 5
 	c.compter(1.0)
 	cite._memo.clear()
-	verifier(c.etat()["a_sec"].is_empty() and int(etat.reserve["petrole"]) < 5 and cite.regne.jours_de(x) == apres, "le plein fait, il redécolle")
+	verifier(c.etat()["a_sec"].is_empty() and int(etat.reserve.get("petrole", 0)) < 5 and cite.regne.jours_de(x) == apres, "le plein fait, il redécolle")
 	etat.reserve["petrole"] = 0
 
 	# une partie d'avant se recharge sans la clé « courant »

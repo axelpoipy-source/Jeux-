@@ -191,6 +191,9 @@ func _un_par_un() -> void:
 	c.choix = "lentille_sauvage"
 	c.semer(_m)
 	verifier(str(c.cases[_m]["c"]) == "lentille" and _vus.has("champ_legumes_construit"), "le savoir des légumineuses ouvre les lentilles")
+	T.etats["tissage"]["etat"] = "maitrisee"
+	E.ajouter({"lin": 2})
+	verifier(C.culture_de("lin") == "lin" and "lin" in C.graines(), "le tissage ouvre les champs de lin")
 	# l'hiver
 	var avant: float = E.temps_jeu
 	E.temps_jeu = float(D.population["tribu"]["duree_jour_s"]) * 25.0
