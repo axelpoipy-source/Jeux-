@@ -551,6 +551,10 @@ static func _foule(liste: Array, p: Vector2, portee: float, plein := 1.0) -> flo
 	return minf(1.0, v / plein)
 
 
+static func _le_plus_proche(liste: Array, p: Vector2, portee: float) -> float:
+	return liste.reduce(func(v, n): return maxf(v, _foule([n], p, portee)), 0.0)
+
+
 ## Ce qui se passe dans la cité, vu d'où l'on regarde : la crue, l'eau contre les murs, la mêlée, une troupe en marche.
 func _scene(quoi: String, portee: float) -> float:
 	var cite = _carte().get("cite") if _carte() != null else null
@@ -572,6 +576,10 @@ func _scene(quoi: String, portee: float) -> float:
 			return 0.0 if Etat.est_nuit() else cite.chantier_proche(ici, portee)
 		"navire":
 			return _foule(cite.marine.flotte.en_route(), ici, portee)
+		"vapeur":                                                # sa machine, tant que les roues tournent
+			return _foule(cite.marine.flotte.en_route().filter(func(n): return n.a_vapeur()), ici, portee)
+		"train":                                                 # le bruit monte avec l'allure
+			return cite.voies.en_marche().reduce(func(v, t): return maxf(v, sqrt(t[0]) * _le_plus_proche(t[1], ici, portee)), 0.0)
 		"attelage":
 			return _foule(cite.diplomatie.caravanes.convois.attelages(true), ici, portee)
 		"sabots":

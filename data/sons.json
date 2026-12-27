@@ -1077,6 +1077,18 @@
       ],
       "bus": "Bruits",
       "portee_px": 900
+    },
+    "train_part": {
+      "fichiers": [
+        "monde/train_part.ogg"
+      ],
+      "volume_db": -7,
+      "hauteur": [
+        0.98,
+        1.02
+      ],
+      "bus": "Bruits",
+      "portee_px": 520
     }
   },
   "interface": {
@@ -1657,6 +1669,24 @@
         "interieur"
       ],
       "fondu_s": 3
+    },
+    {
+      "id": "train_roule",
+      "fichier": "monde/train_roule.ogg",
+      "volume_db": -10,
+      "regle": "scene",
+      "scene": "train",
+      "portee_px": 320,
+      "fondu_s": 1.8
+    },
+    {
+      "id": "vapeur_roues",
+      "fichier": "monde/vapeur_roues.ogg",
+      "volume_db": -11,
+      "regle": "scene",
+      "scene": "vapeur",
+      "portee_px": 260,
+      "fondu_s": 2.5
     }
   ],
   "fondu_s": 1.5,
@@ -2099,6 +2129,12 @@
       ],
       "ecart_s": 30.0,
       "partout": true
+    },
+    "train_part": {
+      "sons": [
+        "train_part"
+      ],
+      "ecart_s": 90.0
     }
   },
   "gestes_sur": {
