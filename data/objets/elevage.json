@@ -1,5 +1,5 @@
 {
-  "note": "Bêtes d'élevage (Axel, 24/12). Le bloc « elevage » : ancêtre sauvage (« de »), noms, lait par jour, butin, dessins des petits et des robes. Les blocs « sprite », « sprite_petit », « robes » sont écrits par outils/assets_elevage.py.",
+  "note": "Bêtes d'élevage (Axel, 24/12). Le bloc « elevage » : ancêtre sauvage (« de »), noms, lait par jour, butin, dessins des petits et des robes. Les blocs « sprite », « sprite_petit », « robes » sont écrits par outils/assets_elevage.py. trait : adulte, elle tire une charrette (« attelage » du cycle_jour). confier : ce qu'elle devient, menée à ce bâtiment.",
   "objets": [
     {
       "id": "chevre",
@@ -1049,13 +1049,905 @@
               }
             }
           }
-        ]
+        ],
+        "trait": true
       },
       "epuisement": {
         "apres_usages": 1,
         "disparait": true
       },
       "evenement": "bete_traite",
+      "priorite_action": -1
+    },
+    {
+      "id": "mouton",
+      "nom": "mouton",
+      "plan": "jeu",
+      "categorie": "betail",
+      "sprite": {
+        "feuille": "sprites/elevage/mouton_blanc.png",
+        "cadre": [
+          30,
+          30
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 9,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 9,
+            "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/elevage/mouton_blanc_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/elevage/mouton_blanc_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 12,
+        "pause_s": [
+          2.5,
+          8.0
+        ]
+      },
+      "action": "soigner",
+      "libelle_action": "S'occuper de la bête",
+      "duree_usage": 2.0,
+      "portee_action_px": 14,
+      "elevage": {
+        "de": "mouflon",
+        "nom_sauvage": "mouflon apprivoisé",
+        "nom_petit": "agneau",
+        "butin": {
+          "viande_crue": 4,
+          "peau": 1,
+          "os": 1,
+          "graisse": 1
+        },
+        "toison": {
+          "laine": 3
+        },
+        "robes": [
+          {
+            "feuille": "sprites/elevage/mouton_blanc.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/mouton_blanc_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/mouton_blanc_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/mouton_tete_noire.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/mouton_tete_noire_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/mouton_tete_noire_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/mouton_brun.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/mouton_brun_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/mouton_brun_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "sprite_petit": {
+          "feuille": "sprites/elevage/mouton_petit_blanc.png",
+          "cadre": [
+            20,
+            20
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 8,
+              "fps": 4
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 9,
+              "fps": 10
+            },
+            "fuite": {
+              "ligne": 2,
+              "frames": 9,
+              "fps": 14
+            }
+          },
+          "directions": {
+            "face": {
+              "feuille": "sprites/elevage/mouton_petit_blanc_face.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 1,
+                  "fps": 4
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "fuite": {
+                  "ligne": 2,
+                  "frames": 9,
+                  "fps": 14
+                }
+              }
+            },
+            "dos": {
+              "feuille": "sprites/elevage/mouton_petit_blanc_dos.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 1,
+                  "fps": 4
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "fuite": {
+                  "ligne": 2,
+                  "frames": 9,
+                  "fps": 14
+                }
+              }
+            }
+          }
+        },
+        "robes_petit": [
+          {
+            "feuille": "sprites/elevage/mouton_petit_blanc.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/mouton_petit_blanc_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/mouton_petit_blanc_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/mouton_petit_tete_noire.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/mouton_petit_tete_noire_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/mouton_petit_tete_noire_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/mouton_petit_brun.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/mouton_petit_brun_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/mouton_petit_brun_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 1,
+        "disparait": true
+      },
+      "evenement": "bete_tondue",
+      "priorite_action": -1
+    },
+    {
+      "id": "cheval_domestique",
+      "nom": "cheval",
+      "plan": "jeu",
+      "categorie": "betail",
+      "sprite": {
+        "feuille": "sprites/elevage/cheval_domestique_bai.png",
+        "cadre": [
+          52,
+          52
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 9,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 9,
+            "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/elevage/cheval_domestique_bai_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/elevage/cheval_domestique_bai_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 8,
+        "pause_s": [
+          2.5,
+          8.0
+        ]
+      },
+      "action": "soigner",
+      "libelle_action": "S'occuper de la bête",
+      "duree_usage": 2.0,
+      "portee_action_px": 14,
+      "elevage": {
+        "de": "cheval",
+        "nom_sauvage": "cheval apprivoisé",
+        "nom_petit": "poulain",
+        "butin": {
+          "viande_crue": 6,
+          "peau": 2,
+          "os": 2
+        },
+        "robes": [
+          {
+            "feuille": "sprites/elevage/cheval_domestique_bai.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/cheval_domestique_bai_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/cheval_domestique_bai_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/cheval_domestique_gris.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/cheval_domestique_gris_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/cheval_domestique_gris_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/cheval_domestique_alezan.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/cheval_domestique_alezan_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/cheval_domestique_alezan_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "sprite_petit": {
+          "feuille": "sprites/elevage/cheval_domestique_petit_bai.png",
+          "cadre": [
+            32,
+            32
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 8,
+              "fps": 4
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 9,
+              "fps": 10
+            },
+            "fuite": {
+              "ligne": 2,
+              "frames": 9,
+              "fps": 14
+            }
+          },
+          "directions": {
+            "face": {
+              "feuille": "sprites/elevage/cheval_domestique_petit_bai_face.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 1,
+                  "fps": 4
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "fuite": {
+                  "ligne": 2,
+                  "frames": 9,
+                  "fps": 14
+                }
+              }
+            },
+            "dos": {
+              "feuille": "sprites/elevage/cheval_domestique_petit_bai_dos.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 1,
+                  "fps": 4
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "fuite": {
+                  "ligne": 2,
+                  "frames": 9,
+                  "fps": 14
+                }
+              }
+            }
+          }
+        },
+        "robes_petit": [
+          {
+            "feuille": "sprites/elevage/cheval_domestique_petit_bai.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/cheval_domestique_petit_bai_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/cheval_domestique_petit_bai_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/cheval_domestique_petit_gris.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/cheval_domestique_petit_gris_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/cheval_domestique_petit_gris_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/cheval_domestique_petit_alezan.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/cheval_domestique_petit_alezan_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/cheval_domestique_petit_alezan_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "trait": true,
+        "confier": {
+          "batiment": "ecurie",
+          "donne": {
+            "cheval": 1
+          }
+        }
+      },
+      "epuisement": {
+        "apres_usages": 1,
+        "disparait": true
+      },
+      "evenement": "cheval_confie",
       "priorite_action": -1
     }
   ]

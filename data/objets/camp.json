@@ -1082,7 +1082,7 @@
             "entree": {
               "cuivre": 2,
               "cassiterite": 1,
-              "bois": 2
+              "charbon_bois": 1
             },
             "sortie": {
               "bronze": 2
@@ -1099,7 +1099,7 @@
           {
             "entree": {
               "malachite": 2,
-              "bois": 2
+              "charbon_bois": 1
             },
             "sortie": {
               "cuivre": 2
@@ -1116,7 +1116,7 @@
             "entree": {
               "cuivre": 2,
               "cassiterite": 1,
-              "bois": 3
+              "charbon_bois": 2
             },
             "sortie": {
               "bronze": 1
@@ -1133,7 +1133,7 @@
           {
             "entree": {
               "malachite": 2,
-              "bois": 3
+              "charbon_bois": 2
             },
             "sortie": {
               "cuivre": 1
@@ -1162,7 +1162,7 @@
             "entree": {
               "galene": 3,
               "os": 1,
-              "bois": 4
+              "charbon_bois": 3
             },
             "sortie": {
               "argent": 1
@@ -1176,9 +1176,21 @@
               ]
             },
             "note": "Coupellation : le plomb fondu sur une coupelle de cendre d'os s'oxyde et boit la cendre, la goutte d'argent reste."
+          },
+          {
+            "entree": {
+              "bois": 4
+            },
+            "sortie": {
+              "charbon_bois": 3
+            },
+            "evenement": "charbon_cuit",
+            "assez": 8,
+            "sans_exces": true,
+            "note": "Du bois couvert de terre au pied du four : il cuit sans flamme et devient charbon, plus chaud que toute bûche."
           }
         ],
-        "note": "Chaque geste fait la première transformation possible avec le stock ; une transformation peut exiger un savoir (« requiert »). L'alliage passe avant la fonte : le cuivre fondu sert au bronze."
+        "note": "Chaque geste fait la première transformation possible avec le stock ; une transformation peut exiger un savoir (« requiert »). L'alliage passe avant la fonte : le cuivre fondu sert au bronze. « sans_exces » : un villageois s'arrête une fois « assez » atteint (le charbon de bois ne mange pas toute la réserve de bois)."
       },
       "action": "travailler",
       "libelle_action": "Fondre le métal",

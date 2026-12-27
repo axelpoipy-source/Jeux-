@@ -111,13 +111,13 @@ func _jouer() -> void:
 
 	# --- les ateliers : manuscrit, drap, salpêtre dans la fenêtre de leur bâtiment
 	E.inventaire.clear()
-	for x2 in [["monastere", {"cuir": 1, "ocre": 1}, "manuscrit", 1], ["draperie", {"fibres": 4}, "drap", 1], ["nitriere", {"herbes": 2, "argile": 1, "bois": 1}, "salpetre", 2]]:
+	for x2 in [["monastere", {"cuir": 1, "ocre": 1}, "manuscrit", 1], ["draperie", {"laine": 3}, "drap", 1], ["nitriere", {"herbes": 2, "argile": 1, "bois": 1}, "salpetre", 2]]:
 		var o: Node = k.placer_objet(x2[0], h.position + Vector2(90, 60))
 		E.ajouter(x2[1])
 		o.agir(E.membres[0]["id"])
 		verifier(E.quantite(x2[2]) == x2[3] and x2[1].keys().all(func(i): return E.quantite(i) == 0), "%s donne : %s" % [x2[0], x2[2]])
-	E.ajouter({"salpetre": 1, "soufre": 1, "bois": 1})
-	p.combiner({"salpetre": 3, "soufre": 1, "bois": 1}, true)
+	E.ajouter({"salpetre": 1, "soufre": 1, "charbon_bois": 1})
+	p.combiner({"salpetre": 3, "soufre": 1, "charbon_bois": 1}, true)
 	verifier(E.quantite("poudre_noire") == 3, "salpêtre, soufre et charbon : de la poudre")
 	verifier(int(D.recettes.filter(func(r): return r["id"] == "forger_bombarde")[0]["cout"]["poudre_noire"]) == 3, "une fournée charge la bombarde")
 	var malade: Dictionary = E.membres[0]

@@ -118,9 +118,17 @@ Le Moyen Âge et les âges d'avant ne changent pas.
 
 Mesuré en rejouant la même ville (graine 7, reprise à 90 minutes, deux parties de chaque) : de la machine à vapeur à
 l'électricité, 10 minutes avant, 19 à 20 après ; l'électricité vient à 124-126 minutes au lieu de 113. Reprise à
-170 minutes, la ville de 40 000 habitants garde moins de 80 points en réserve (plus de 2 000 avant). Une petite cité
-gagne moins de points et va donc plus lentement : à surveiller. Pour revenir en arrière : « note_industrie » du même
-bloc.
+170 minutes, la ville de 40 000 habitants garde moins de 80 points en réserve (plus de 2 000 avant).
+Pour revenir en arrière : « note_industrie » du même bloc.
+
+### Petites cités (27/12)
+
+Mesuré ensuite : une cité de 1 100 à 2 100 habitants mettait 93 à plus de 106 minutes de la vapeur à l'électricité,
+presque tous ses points venant de quelques scribes. Dès la machine à vapeur, les livres imprimés circulent
+(« livres_d_ailleurs » dans `branches.json`, `cite._trouvent`) : une cité qui a peu de scribes comble une part de son
+retard, une très grande n'y gagne rien, et plus de scribes trouvent toujours plus. Après : 53 et 70 minutes. Une cité de
+4 400 habitants passe de 55 à 47 minutes ; à 6 000, rien ne change jusqu'à la dynamo.
+« part » règle l'aide (0 : comme avant ; 0,9 effaçait tout avantage des grandes villes).
 
 ## Et après
 

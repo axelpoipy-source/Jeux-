@@ -129,7 +129,7 @@ func _process(_delta: float) -> bool:
 	verifier(not fe.epuise and fe.sprite.animation.begins_with("cassiterite"), "les crues ont rapporté du gravier stannifère")
 
 	# --- on ne brûle pas les étapes : le bronze attend son parent, la fonte du cuivre
-	etat.ajouter({"cuivre": 4, "cassiterite": 2, "bois": 20, "argile": 5, "malachite": 2, "cordelette": 2})
+	etat.ajouter({"cuivre": 4, "cassiterite": 2, "bois": 20, "charbon_bois": 6, "argile": 5, "malachite": 2, "cordelette": 2})
 	verifier(tech.epoque("bronze") == tech.epoque("fonte_cuivre") + 1, "le bronze ouvre l'âge du bronze, après le Néolithique")
 	tech.etats["fonte_cuivre"]["etat"] = "eclairee"
 	var r: Dictionary = tech.peut_apprendre("bronze")
@@ -156,6 +156,18 @@ func _process(_delta: float) -> bool:
 	four.agir(etat.membres[0]["id"])
 	verifier(etat.quantite("bronze") == 1 and etat.quantite("cuivre") == avant - 2, "le four allie cuivre et étain en bronze")
 	verifier(_vus.has("bronze_allie"), "l'alliage compte pour l'apprentissage")
+
+	# --- le métal demande du charbon de bois (rapport des vrais usages, 27/12), qui se cuit au même four
+	var sac: Dictionary = etat.inventaire.duplicate()
+	etat.inventaire.merge({"cuivre": 0, "cassiterite": 0, "malachite": 2, "charbon_bois": 0, "bois": 12, "sable": 0}, true)
+	var c0: int = etat.quantite("cuivre")
+	four.agir(etat.membres[0]["id"])
+	verifier(etat.quantite("cuivre") == c0 and etat.quantite("charbon_bois") == 3 and etat.quantite("bois") == 8, "sans charbon, le four cuit d'abord le bois à l'étouffée")
+	four.agir(etat.membres[0]["id"])
+	verifier(etat.quantite("cuivre") > c0, "avec du charbon, la pierre verte coule en cuivre")
+	etat.inventaire.merge({"charbon_bois": 8, "malachite": 0, "cuivre": 0}, true)
+	verifier(not four.verifier(false)["ok"] and four.verifier(true)["ok"], "huit charbons d'avance : les villageois s'arrêtent, le joueur peut continuer")
+	etat.inventaire = sac
 
 	# --- on coule une hache dans un moule d'argile
 	var res: Dictionary = _partie.combiner({"bronze": 1, "argile": 1, "bois": 1}, true)

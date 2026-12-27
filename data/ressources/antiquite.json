@@ -898,6 +898,17 @@
       "dessin_sac": "ui/objets/sac/cuirasse_bronze.png",
       "icone": "ui/ressources/cuirasse_bronze.png"
     },
+    "cheval": {
+      "nom": "cheval",
+      "description": "Un cheval né ou apprivoisé chez nous, qui attend à l'écurie. On le dresse pour la guerre, ou on l'attelle par deux à un char.",
+      "au_sol": [
+        "props/atelier/cheval_0.png",
+        "props/atelier/cheval_1.png"
+      ],
+      "dessin": "ui/objets/cheval.png",
+      "dessin_sac": "ui/objets/sac/cheval.png",
+      "icone": "ui/ressources/cheval.png"
+    },
     "cheval_selle": {
       "nom": "cheval de guerre",
       "description": "Dressé à l'écurie, un mors en bouche et un tapis sur le dos : pas encore d'étriers, on le tient des genoux. Il se donne à un soldat depuis la caserne.",
@@ -919,6 +930,17 @@
       "dessin": "ui/objets/char_guerre.png",
       "dessin_sac": "ui/objets/sac/char_guerre.png",
       "icone": "ui/ressources/char_guerre.png"
+    },
+    "charbon_bois": {
+      "nom": "charbon de bois",
+      "icone": "ui/ressources/charbon_bois.png",
+      "description": "Du bois cuit à l'étouffée, sous la terre. Il brûle bien plus chaud que le bois : sans lui, pas de métal.",
+      "au_sol": [
+        "props/atelier/charbon_bois_0.png",
+        "props/atelier/charbon_bois_1.png"
+      ],
+      "dessin": "ui/objets/charbon_bois.png",
+      "dessin_sac": "ui/objets/sac/charbon_bois.png"
     }
   }
 }

@@ -107,9 +107,9 @@ func _jouer() -> void:
 	# l'enclos fini
 	_enclos(c0 + Vector2i(-5, -6), 11, 6, true)
 	var coin: Vector2 = E.centre_de(c0 + Vector2i(-5, -6))
-	for l in [["chevre", 40, 40], ["chevre", 90, 75], ["cochon", 150, 45], ["cochon", 170, 80], ["vache", 60, 88]]:
+	for l in [["chevre", 40, 40], ["chevre", 90, 75], ["cochon", 150, 45], ["cochon", 170, 80], ["vache", 60, 88], ["mouton", 25, 70], ["mouton", 45, 60], ["cheval_domestique", 115, 45]]:
 		_bete(l[0], coin + Vector2(l[1], l[2]))
-	for l in [["chevre", 65, 58], ["cochon", 128, 70], ["vache", 105, 84]]:
+	for l in [["chevre", 65, 58], ["cochon", 128, 70], ["vache", 105, 84], ["mouton", 35, 90], ["cheval_domestique", 145, 90]]:
 		_bete(l[0], coin + Vector2(l[1], l[2]), {"petit": true})
 	var menee := _bete("chevre", h.position + Vector2(-22, 6), {"suit": h.membre_id, "ne": false})
 	await _images(50)
@@ -128,4 +128,15 @@ func _jouer() -> void:
 	await _photo("4_fenetre_menee")
 	hud.fermer_panneau()
 	paused = false
+	# le mouton prêt à tondre, le cheval et son écurie
+	_c.placer_objet("ecurie", h.position + Vector2(160, 60))
+	for l in [["mouton", "6_mouton"], ["cheval_domestique", "7_cheval"]]:
+		var x: Node = _el.betes(_c).filter(func(q): return q.def["id"] == l[0] and not q.etat["petit"])[0]
+		x.etat["toison"] = 2
+		x.queue_redraw()
+		hud.ouvrir_bete(x)
+		await _images(20)
+		await _photo(l[1])
+		hud.fermer_panneau()
+		paused = false
 	quit()

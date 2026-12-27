@@ -143,6 +143,57 @@ func _jouer() -> void:
 	_jours(1)
 	_v(_p.camp.taches_possibles().any(func(t): return t["id"] == "eleveur") and _p.camp.convient(laitiere, _p.camp.tache_def("eleveur")) and laitiere.verifier(false)["ok"], "un villageois éleveur peut la traire")
 
+	# ---------------------------------------------------------------- le mouton et sa laine (vrais usages, 27/12)
+	var mouton := _apprivoiser("mouflon", chevre.position + Vector2(-10, 0))
+	_v(mouton != null and mouton.def["id"] == "mouton" and mouton.nom_affiche() == "mouflon apprivoisé", "le mouflon apprivoisé est un mouton")
+	_el.faire(mouton, "rester", h.membre_id)
+	_v(not _el.tonte_possible(mouton), "sa laine n'est pas encore poussée")
+	_jours(int(_el.conf("jour")["tonte_jours"]))
+	mouton._joie = 0.0
+	_v(_el.tonte_possible(mouton) and mouton.verifier(false)["ok"] and mouton._signe() == "ui/ressources/laine.png", "nourri quelques jours, il a une toison, qu'un villageois peut prendre")
+	_p.agir_sur(mouton)
+	await process_frame
+	await process_frame
+	var pm: Node = _p.hud._panneau
+	_v(pm != null and pm.find_child("Tondre", true, false) != null and pm.find_child("Traire", true, false) == null, "sa fenêtre propose de prendre la laine")
+	_p.hud.fermer_panneau()
+	paused = false
+	var pelotes: int = _e.quantite("laine")
+	_el.faire(mouton, "tondre", h.membre_id)
+	_v(_e.quantite("laine") == pelotes + 3 and not _el.tonte_possible(mouton), "trois laines, puis elle repousse")
+	_v(load("res://scripts/pistes.gd").sources("laine").any(func(s): return s["action"] == "tondre"), "le livre sait d'où vient la laine")
+	_c.retirer_objet(mouton)
+
+	# ---------------------------------------------------------------- le cheval : écurie, charrette
+	_e.ajouter({"herbes": 10})
+	_e.equiper("herbes")
+	var sauvage := _sauvage("cheval", h.position + Vector2(20, 0))
+	_v(not _el.nourrissable(sauvage), "avant la roue, le cheval ne se laisse pas approcher")
+	_savoir(["roue"])
+	_v(_el.nourrissable(sauvage), "ensuite, il vient manger dans la main")
+	_c.retirer_objet(sauvage)
+	var cheval := _apprivoiser("cheval", chevre.position + Vector2(-10, 0))
+	_v(cheval != null and cheval.def["id"] == "cheval_domestique" and cheval.nom_affiche() == "cheval apprivoisé", "apprivoisé, il est à nous")
+	var foyer: Node = _c.placer_objet("feu_tribu", h.position + Vector2(60, 60)) if _p.camp.feu() == null else null
+	var charrette: Node = _c.placer_objet("charrette", h.position + Vector2(120, 60))
+	_el.faire(cheval, "rester", h.membre_id)
+	var bois: int = _e.quantite("bois")
+	_p.camp._produire()
+	_v(_e.quantite("bois") == bois + 3, "attelée, la charrette ramène trois bois (%d)" % (_e.quantite("bois") - bois))
+	_v(not _el.confiable(cheval), "sans écurie, on ne le confie à personne")
+	var ecurie: Node = _c.placer_objet("ecurie", h.position + Vector2(-160, 60))
+	_v(_el.confiable(cheval), "l'écurie bâtie, il peut la rejoindre")
+	_el.faire(cheval, "confier", h.membre_id)
+	await process_frame
+	_v(root.get_node("Etat").tout_le_stock().get("cheval", 0) == 1 and not is_instance_valid(cheval), "il est à l'écurie, prêt à être dressé")
+	bois = _e.quantite("bois")
+	_p.camp._produire()
+	_v(_e.quantite("bois") == bois + 1, "sans bête, la charrette se pousse à bras : un seul bois")
+	_c.retirer_objet(charrette)
+	_c.retirer_objet(ecurie)
+	if foyer != null:
+		_c.retirer_objet(foyer)
+
 	# ---------------------------------------------------------------- sauvegarde
 	var d: Dictionary = laitiere.vers_dict()
 	var copie: Node = _c.placer_objet(laitiere.def["id"], laitiere.position)

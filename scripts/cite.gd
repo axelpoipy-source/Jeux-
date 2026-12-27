@@ -239,28 +239,40 @@ func _produire(m: Dictionary, dj: float) -> void:
 	var s: Dictionary = Etat.cite["stock"]
 	var plafond := float(stock_max())
 	for d in conf()["metiers"]:
-		if not d.has("produit"):
+		var produit := _rapporte(d)
+		if produit.is_empty():
 			continue
 		var n := int(m.get(d["id"], 0))
 		if d.get("par_atelier", false):
 			n = mini(n, postes(d["id"]))
 		var part: float = n * dj * regne.effet("matieres") * apport("matieres") * apport(str(d["id"]))
 		var utile := false            # une matière au moins a encore de la place
-		for id in d["produit"]:
+		for id in produit:
 			utile = utile or float(s.get(id, 0.0)) < plafond
 		if part <= 0.0 or not utile:
 			continue
 		for id in d.get("consomme", {}):
 			part = minf(part, float(s.get(id, 0.0)) / float(d["consomme"][id]))
 		for id in d.get("consomme", {}):
-			s[id] = float(s[id]) - part * float(d["consomme"][id])
-		for id in d["produit"]:
-			s[id] = maxf(float(s.get(id, 0.0)), minf(plafond, float(s.get(id, 0.0)) + part * float(d["produit"][id])))
+			s[id] = float(s.get(id, 0.0)) - part * float(d["consomme"][id])
+		for id in produit:
+			s[id] = maxf(float(s.get(id, 0.0)), minf(plafond, float(s.get(id, 0.0)) + part * float(produit[id])))
 	_fabriquer(int(m.get("artisan", 0)), dj, plafond)
 	# les habitants usent les biens des ateliers
 	for id in conf()["biens"]["liste"]:
 		if s.has(id):
 			s[id] = maxf(0.0, float(s[id]) - population() * float(conf()["biens"]["liste"][id]["par_habitant_jour"]) * dj)
+
+
+## Tout ce qu'un métier rapporte par personne et par journée : ce qu'il produit, et ce qui vient « en_plus »
+## (les peaux des bêtes des paysans, le minerai de fer des carriers une fois le fer connu).
+func _rapporte(d: Dictionary) -> Dictionary:
+	var res: Dictionary = d.get("produit", {}).duplicate()
+	for e in d.get("en_plus", []):
+		if not e.has("technologie") or _maitrisee(e["technologie"]):
+			for id in e["produit"]:
+				res[id] = float(res.get(id, 0.0)) + float(e["produit"][id])
+	return res
 
 
 ## Les postes d'artisan de chaque sorte d'atelier fini : [{"fabrique", "postes"}].
@@ -300,7 +312,7 @@ func _fabriquer(n: int, dj: float, plafond: float) -> void:
 			if id == "vivres":
 				c["vivres"] = float(c["vivres"]) - part * float(d["consomme"][id])
 			else:
-				s[id] = float(s[id]) - part * float(d["consomme"][id])
+				s[id] = float(s.get(id, 0.0)) - part * float(d["consomme"][id])
 		for id in d["produit"]:
 			var fait: float = part * float(d["produit"][id])
 			if not pour_nous:
@@ -328,12 +340,24 @@ func matieres_suivies() -> Array:
 	return uniques
 
 
+## Ce que trouvent « n » scribes ensemble. Les livres imprimés à la vapeur viennent aussi d'ailleurs : une petite
+## cité y comble une partie de son retard (branches.json « livres_d_ailleurs »), une grande n'y gagne rien.
+func _trouvent(n: float) -> float:
+	var seuls := sqrt(n)
+	var l: Dictionary = Technologies.conf().get("livres_d_ailleurs", {})
+	if l.is_empty() or not _maitrisee(str(l["savoir"])):
+		return seuls
+	# il faut des lecteurs : garder un seul scribe ne donne pas tout ce savoir
+	var lecteurs := minf(1.0, n / maxf(1.0, actifs() * float(l["lecteurs"])))
+	return seuls + float(l["part"]) * lecteurs * maxf(0.0, sqrt(float(l["scribes"])) - seuls)
+
+
 func _etudier(m: Dictionary, dj: float) -> void:
 	var n := int(m.get("scribe", 0))
 	if n <= 0 or Technologies.scribes_en_avance():
 		return
 	var c: Dictionary = Etat.cite
-	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * sqrt(float(n)) * regne.effet("savoir") * apport("savoir") * dj
+	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * _trouvent(float(n)) * regne.effet("savoir") * apport("savoir") * dj
 	if float(c["savoir"]) >= 1.0:
 		c["savoir"] = float(c["savoir"]) - 1.0
 		Technologies.gagner(1, "cite:scribes")
@@ -619,7 +643,7 @@ func _mieux(l: Dictionary) -> String:
 	if connus.is_empty():
 		return ""
 	if q.get("melange", false):
-		return str(l["r"]) if bati(l) else str(l["v"]) if en_chantier(l) else _atelier_qui_manque(q, l, connus.map(func(b): return str(b["recette"])))
+		return _releve(q, str(l["r"])) if bati(l) else str(l["v"]) if en_chantier(l) else _atelier_qui_manque(q, l, connus.map(func(b): return str(b["recette"])))
 	# une maison de briques attend des artisans : sans eux, on bâtit encore en torchis
 	for b in connus:
 		if b["recette"] == l["r"] or _matieres(l["t"], b["recette"]).all(_fournie):
@@ -627,10 +651,19 @@ func _mieux(l: Dictionary) -> String:
 	return ""
 
 
+## L'atelier qui a pris la place de celui-ci depuis qu'on sait mieux faire (« releve » : la forge après la
+## pierre taillée), ou lui-même.
+func _releve(q: Dictionary, recette: String) -> String:
+	for b in q["batiments"]:
+		if b["recette"] == recette and b.has("releve") and _maitrisee(str(_batiment(q["id"], b["releve"])["technologie"])):
+			return str(b["releve"])
+	return recette
+
+
 ## L'atelier que deviendra cette parcelle : le premier du « tour » de ce quartier qu'on n'a pas encore, les
 ## parcelles libres se servant dans l'ordre. Ainsi une vieille cité sans tanneur en bâtit un d'abord.
 func _atelier_qui_manque(q: Dictionary, parcelle: Dictionary, connus: Array) -> String:
-	var tour: Array = q["tour"].filter(func(r): return r in connus)
+	var tour: Array = q["tour"].filter(func(r): return r in connus).map(func(r): return _releve(q, r))
 	if tour.is_empty():
 		return str(connus[0])
 	var la := {}
@@ -639,7 +672,7 @@ func _atelier_qui_manque(q: Dictionary, parcelle: Dictionary, connus: Array) -> 
 		if l["t"] != q["id"]:
 			continue
 		if bati(l) or en_chantier(l):
-			var r := str(l["r"] if bati(l) else l["v"])
+			var r := _releve(q, str(l["r"] if bati(l) else l["v"]))
 			la[r] = int(la.get(r, 0)) + 1
 		elif int(l["k"]) < int(parcelle["k"]):
 			avant += 1

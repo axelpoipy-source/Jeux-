@@ -452,7 +452,7 @@ func _verifier_poste(meneur := true) -> Dictionary:
 	var manque := {}
 	var outil := ""
 	for t in connues:
-		if _peut_faire(t):
+		if _peut_faire(t) and (meneur or not _de_trop(t)):
 			return {"ok": true, "raison": ""}
 		if outil == "":
 			outil = Etat.outil_recette_manquant(t)
@@ -507,7 +507,7 @@ func _travailler(acteur_id := -1) -> void:
 		return
 	# un villageois ne dépense pas l'or de la tribu chez les marchands
 	var gardes: Array = Donnees.commerce.get("reserves_au_joueur", []) if def["camp"].get("choix", false) else []
-	var possibles := connues.filter(func(t): return _peut_faire(t) \
+	var possibles := connues.filter(func(t): return _peut_faire(t) and not _de_trop(t) \
 			and not t.get("entree", {}).keys().any(func(r): return r in gardes))
 	for t in possibles:
 		if not _en_a_assez(t):
@@ -525,6 +525,12 @@ func _en_a_assez(t: Dictionary) -> bool:
 		if Etat.disponible(str(id)) < int(t["assez"]):
 			return false
 	return true
+
+
+## Une réserve que les villageois ne dépassent pas (« sans_exces » : le charbon de bois, qui viderait sinon la
+## réserve de bois). Le joueur, lui, en fait tant qu'il veut dans la fenêtre du four.
+func _de_trop(t: Dictionary) -> bool:
+	return t.get("sans_exces", false) and _en_a_assez(t)
 
 
 ## Bâtiment de production ou de transformation que le joueur fait marcher dans sa fenêtre

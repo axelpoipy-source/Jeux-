@@ -534,7 +534,7 @@
     {
       "id": "charrette",
       "nom": "charrette",
-      "role": "Elle ramène du bois, aide les bûcherons de la cité et charge plus les caravanes.",
+      "role": "Elle ramène du bois, bien plus tirée par une bête ; elle aide bûcherons et caravanes.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -560,15 +560,18 @@
         "cite_effets": {"bucheron": 1.25, "caravane": 1.25},
         "cycle_jour": {
           "produit": {
+            "bois": 1
+          },
+          "attelage": {
             "bois": 2
           }
         },
-        "note": "Chaque jour, la charrette ramène deux charges de bois de la forêt."
+        "note": "Chaque jour, poussée à bras, la charrette ramène une charge de bois ; une vache ou un cheval adulte à nous en tire deux de plus (« attelage » : une bête « trait » par charrette)."
       },
       "action": "examiner",
       "libelle_action": "Regarder la charrette",
       "duree_usage": 1.0,
-      "description": "Deux roues pleines, un essieu, une caisse : la charrette ramène chaque jour du bois de la forêt, bien plus qu'on n'en porterait à bras."
+      "description": "Deux roues pleines, un essieu, une caisse : la charrette ramène chaque jour du bois de la forêt. Poussée à bras, elle ne va pas loin ; une vache ou un cheval de ton enclos la tire trois fois mieux."
     },
     {
       "id": "canal",
@@ -849,9 +852,58 @@
       "evenement": "bain_pris"
     },
     {
+      "id": "forge",
+      "nom": "forge",
+      "role": "Le fer y est chauffé et martelé : deux outils par barre.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/forge.png",
+        "cadre": [
+          68,
+          74
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "fer": 1,
+              "charbon_bois": 1
+            },
+            "sortie": {
+              "outillage": 2
+            },
+            "evenement": "outil_forge",
+            "assez": 8,
+            "sans_exces": true,
+            "note": "Une barre rougie au charbon, l'enclume et le marteau : haches, faucilles, clous."
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Forger des outils",
+      "duree_usage": 5.0,
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 50,
+        "energie": 0.6,
+        "scintillement": 0.18
+      }
+    },
+    {
       "id": "bas_fourneau",
       "nom": "bas fourneau",
-      "role": "On y chauffe le minerai rouge avec beaucoup de bois pour en tirer du fer.",
+      "role": "On y chauffe le minerai rouge au charbon de bois pour en tirer du fer.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -875,12 +927,24 @@
           {
             "entree": {
               "hematite": 3,
-              "bois": 6
+              "charbon_bois": 4
             },
             "sortie": {
               "fer": 1
             },
             "evenement": "fer_reduit"
+          },
+          {
+            "entree": {
+              "bois": 4
+            },
+            "sortie": {
+              "charbon_bois": 3
+            },
+            "evenement": "charbon_cuit",
+            "assez": 8,
+            "sans_exces": true,
+            "note": "Du bois couvert de terre au pied du four : il cuit sans flamme et devient charbon, plus chaud que toute bûche."
           }
         ],
         "note": "Le fer ne coule pas : il se réduit en une loupe spongieuse qu'on martèle ensuite."
@@ -1649,13 +1713,25 @@
           {
             "entree": {
               "hematite": 3,
-              "bois": 4
+              "charbon_bois": 3
             },
             "sortie": {
               "fer": 2
             },
             "evenement": "fonte_haut_fourneau",
             "note": "Soufflets hydrauliques : le fer coule liquide, deux fois plus de métal que le bas fourneau."
+          },
+          {
+            "entree": {
+              "bois": 4
+            },
+            "sortie": {
+              "charbon_bois": 3
+            },
+            "evenement": "charbon_cuit",
+            "assez": 8,
+            "sans_exces": true,
+            "note": "Du bois couvert de terre au pied du four : il cuit sans flamme et devient charbon, plus chaud que toute bûche."
           }
         ]
       },
