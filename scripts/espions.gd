@@ -229,7 +229,8 @@ func _veiller(dj: float) -> void:
 		_dire("rumeur")
 		diplo.change.emit()
 	var rng: RandomNumberGenerator = diplo._hasard(["guet", int(i["k"]), roundi(float(i["t"]) * 360.0)])
-	if i["dit"] and guet() > 0 and rng.randf() < guet() * float(conf()["guet"]["trouve_jour"]) * dj:
+	var yeux: float = guet() + diplo.tours().size() * float(Donnees.combat["tours"]["guet"])      # du haut d'une tour, on voit rôder
+	if i["dit"] and yeux > 0.0 and rng.randf() < yeux * float(conf()["guet"]["trouve_jour"]) * dj:
 		_prendre("guet")
 	elif float(i["t"]) >= float(i["agit"]):
 		_agir(i)

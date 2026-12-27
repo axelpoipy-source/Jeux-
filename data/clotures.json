@@ -3,6 +3,7 @@
   "pas_u": 20,
   "epaisseur_u": 3,
   "porte_ouvre_u": 34, "porte_s": 0.55,
+  "devant_porte_u": 34,
   "note_porte": "La porte s'ouvre d'elle-même pour les gens à moins de porte_ouvre_u, jamais pour une bête, et se referme derrière eux, en porte_s secondes. brins_abimes, vues_siege : ce que les coups en font (outils/assets_siege.py).",
   "rayon_en_plus_u": 90,
   "note_rayon": "La palissade entoure les bâtiments : elle peut aller rayon_en_plus_u plus loin qu'eux autour du feu.",
@@ -90,6 +91,48 @@
         "sec": "Pas encore d'eau : un bout doit toucher une rivière ou un lac",
         "rien": "Trace d'abord ton canal",
         "assoiffe": "Il attend l'eau : amène-lui un canal"
+      }
+    },
+    "fosse_defense": {
+      "note": "Fossé (idée 5 de la guerre, 26/12) : tenu par scripts/fosses.gd. piege : ce qu'il fait à l'assaillant (data/combat.json « terrain »). tour : à quelle distance de la palissade on propose de le creuser ; derrière elle, assez loin pour qu'on le voie.",
+      "au_sol": true,
+      "piege": "fosse",
+      "section": "fosse_defense",
+      "porte": "fosse_defense",
+      "recette": "creuser_fosse_defense",
+      "recette_porte": "creuser_fosse_defense",
+      "haut_u": 0,
+      "defense": false,
+      "rayon_en_plus_u": 200,
+      "dessins": "sprites/camp/fosse_defense.png",
+      "tour": {
+        "famille": "fosse_defense",
+        "cotes_u": 36,
+        "derriere_u": 70,
+        "devant_u": 34,
+        "rayon_min_u": 10
+      },
+      "textes": {
+        "aide": "Creuse devant ta palissade. Laisse un passage : l'ennemi ira par là",
+        "rien": "Trace d'abord ton fossé",
+        "sans_tour": "Il faut d'abord une palissade à entourer"
+      }
+    },
+    "pieux_croises": {
+      "note": "Pieux croisés : l'assaillant s'y blesse. Ils se tracent où l'on veut, sans tour proposé.",
+      "au_sol": true,
+      "piege": "pointes",
+      "section": "pieux_croises",
+      "porte": "pieux_croises",
+      "recette": "planter_pieux_croises",
+      "recette_porte": "planter_pieux_croises",
+      "haut_u": 0,
+      "defense": false,
+      "rayon_en_plus_u": 200,
+      "dessins": "sprites/camp/pieux_croises.png",
+      "textes": {
+        "aide": "Croise des pieux là où l'ennemi arrivera",
+        "rien": "Trace d'abord ta ligne de pieux"
       }
     }
   },

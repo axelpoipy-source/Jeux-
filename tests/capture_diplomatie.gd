@@ -304,6 +304,11 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	d.etat()["demande"] = {}
 	d.voisin(rival)["treve"] = 0.0
 	d.voisin(rival)["perdus"] = 0.0
+	if "cavalerie" in OS.get_cmdline_user_args():      # chars et cavaliers dans les deux camps
+		root.get_node("Etat").reserve.merge({"cheval_selle": 5, "char_guerre": 3}, true)
+		for id in ["roue", "char_guerre", "cavalerie"]:
+			root.get_node("Technologies").etats[id]["etat"] = "maitrisee"
+			cite.carte.vivant.maitrises[id] = 0.0
 	_stock(30)                             # chacun ce qu'il y a dans l'entrepôt : lances, épées, arcs, boucliers
 	d.armee.accorder()
 	d.armee.equiper(d.armee.unites()[-1]["k"], "arme", "arc")
@@ -318,6 +323,8 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 		print("pas d'attaque possible")
 		return
 	perils.commencer("attaque")
+	if "defenses" in OS.get_cmdline_user_args():
+		await _fortifier(perils.actif())
 	aller(perils.lieu())
 	hud._ouvrir("perils", null)
 	await images(24)
@@ -350,6 +357,7 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 	var film := "film" in OS.get_cmdline_user_args()
 	var champ: Node = d.troupe.bataille
 	var a: Dictionary = perils.actif()
+	var rapide := "cavalier" if "cavalerie" in OS.get_cmdline_user_args() else "epee"      # qui court après les pillards
 	a["n"] = 30
 	d.voisin(a["v"]).merge({"arme": 1.5, "temperament": "fier"}, true)
 	var debut: float = d._entree(a) - (9.0 if film else 4.0)
@@ -382,9 +390,9 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 		cam.choisir_sorte("lance")
 		cam.choisir_sorte("arc")
 		await _envoyer(hud, perils, front - axe * 45.0, film)
-	if not miens.call("epee").is_empty():
+	if not miens.call(rapide).is_empty():
 		champ.choisis.clear()
-		cam.choisir_sorte("epee")
+		cam.choisir_sorte(rapide)
 		await _envoyer(hud, perils, front + axe.orthogonal() * 130.0, film)
 	await _vivre(perils, 60, film)
 	var pris := 0
@@ -396,11 +404,11 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 		if perils.actif().is_empty() or champ.combat == null:
 			break
 		var pillards: Array = champ.combat.camp(1).filter(func(h): return h["g"] == "raid")
-		var epees: Array = miens.call("epee")
+		var epees: Array = miens.call(rapide)
 		if garde < 0 and i > 150 and not pillards.is_empty() and not epees.is_empty() and (_lieu(pillards).distance_to(_lieu(epees)) < 260.0 or i > 420):
 			garde = i
 			champ.choisis.clear()
-			cam.choisir_sorte("epee")
+			cam.choisir_sorte(rapide)
 			_vers = Vector2.INF
 			await _regarder(perils, _lieu(pillards).lerp(_lieu(epees), 0.4), film)
 			if not pillards.is_empty() and champ.combat.homme(int(pillards[0]["i"])) != {}:
@@ -413,7 +421,7 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 			elif f != Vector2.INF:
 				_vers = f if champ.au_contact() else front + axe * 60.0
 		if garde >= 0 and pillards.is_empty() and i % 60 == 0 and not champ.au_contact() and str(a["issue"]) == "":
-			for ty in ["lance", "epee", "arc"]:
+			for ty in ["lance", rapide, "arc"]:
 				champ.choisis.merge(miens.call(ty).reduce(func(s, h): return s.merged({int(h["i"]): true}), {}))
 			cam._geste("charger")
 		if not film and i in [200, 330, 420, 520, 640]:
@@ -427,6 +435,34 @@ func _commander(hud: Node, perils: Node, d: Node) -> void:
 	if not film:
 		await prendre("8_fin")
 	print("issue ", a["issue"], " ", a.get("bat", {}).get("tombes"), " ", a.get("texte", ""))
+
+
+## Une tour de chaque côté, un fossé en travers de la route avec son passage, et des pieux derrière.
+func _fortifier(a: Dictionary) -> void:
+	var En: GDScript = load("res://scripts/enceinte.gd")
+	var carte: Node = _partie.monde
+	var front := Vector2(float(a["x"]), float(a["y"]))
+	var axe := Vector2(float(a["dx"]), float(a["dy"]))
+	var cote := axe.orthogonal()
+	for e in [["fosse_defense", 115.0, 260.0, 30.0], ["pieux_croises", 78.0, 150.0, 44.0]]:
+		var vus := {}
+		var pas := 12.0 / maxf(absf(cote.x), absf(cote.y))      # une case à la fois sur le grand axe : le tracé file droit
+		for n in range(-int(e[2] / pas), int(e[2] / pas) + 1):
+			var i := n * pas
+			var k: Vector2i = En.case_de(front + axe * float(e[1]) + cote * i)
+			if absf(i) < float(e[3]) or vus.has(k) or not carte.fosses.posable(k, true, e[0])["ok"]:
+				continue
+			vus[k] = true
+			carte.placer_objet(e[0], En.centre_de(k))
+			carte.fosses.plantee(En.centre_de(k))
+	for s in [-1.0, 1.0]:
+		var p: Vector2 = (front - axe * 30.0 + cote * s * 120.0).round()
+		if carte.eau_a(p) == 0:
+			for o in carte.autour(p, 40.0):
+				if o.rayon_solide > 0.0 and not o in carte.places:
+					carte.retirer_objet(o)
+			carte.placer_objet("tour_guet", p)
+	await images(6)
 
 
 func _espions(hud: Node, d: Node, rival: String) -> void:
