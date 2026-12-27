@@ -616,6 +616,15 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les dessins sont calculés (`outils/assets_industrie.py`), sans PixelLab, dont le crédit est épuisé.
 - Les machines des usines ne se voient pas de l'intérieur : on n'y entre pas.
 
+## Époque industrielle, chemin de fer et fin du siècle (27/12)
+
+- La locomotive et le vapeur à roues n'ont pas encore leur bruit : on n'entend que les machines des usines.
+- Les roues du vapeur ne tournent pas image par image : c'est l'eau brassée derrière elles qui montre le mouvement.
+- Un train n'embarque personne et ne s'arrête pas aux obstacles : bêtes et gens s'écartent ou passent derrière.
+- Les wagons gardent leur chargement dessiné, quelle que soit la matière que la voie dessert.
+- Tous les savoirs ont un seul parent : le puits de pétrole suit l'acier, la dynamo suit la pile seule.
+- Le charbon d'un vapeur est payé une fois, à sa construction, pas à chaque voyage.
+
 ## Revue des sons (26/12)
 
 - Les 17 sons remplacés ou ajoutés ont été jugés par deux agents sur la page de leur auteur et l'analyse du signal, jamais à l'oreille : l'écoute d'Axel reste le dernier mot.

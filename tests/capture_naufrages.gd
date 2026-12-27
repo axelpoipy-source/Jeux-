@@ -1,11 +1,11 @@
 extends SceneTree
 ## Les naufrages, en images ou en film (scripts/naufrage.gd) : chaque navire sombre au large, sur la vraie carte.
-## Usage : xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 --fixed-fps 24 -s tests/capture_naufrages.gd -- dossier [film] [numéro de façon] [époque]
+## Usage : xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 --fixed-fps 24 -s tests/capture_naufrages.gd -- dossier [film] [numéro de façon] [groupe=3]
 ## Sans « film » : cinq images par groupe. Avec : toutes les images, numérotées, à monter par ffmpeg (24 par seconde).
 
-const GROUPES := [["barque", "marchand", "triere"], ["cogue", "nef"], ["caraque", "galion"]]
+const GROUPES := [["barque", "marchand", "triere"], ["cogue", "nef"], ["caraque", "galion"], ["vapeur"]]
 const PLACES := {"barque": Vector2(-190, 70), "marchand": Vector2(-60, -60), "triere": Vector2(130, 60),
-	"cogue": Vector2(-130, 0), "nef": Vector2(130, 10), "caraque": Vector2(-150, 0), "galion": Vector2(140, 20)}
+	"cogue": Vector2(-130, 0), "nef": Vector2(130, 10), "caraque": Vector2(-150, 0), "galion": Vector2(140, 20), "vapeur": Vector2(0, 20)}
 
 var _partie: Node
 
@@ -27,9 +27,12 @@ func _jouer() -> void:
 	var dossier: String = args[0] if args.size() > 0 else "/tmp"
 	var film := "film" in args
 	var tour := 0
+	var seul := -1
 	for a in args:
 		if a.is_valid_int():
 			tour = int(a)
+		elif a.begins_with("groupe="):
+			seul = int(a.trim_prefix("groupe="))
 	var etat := root.get_node("Etat")
 	var tech := root.get_node("Technologies")
 	await images(3)
@@ -52,7 +55,9 @@ func _jouer() -> void:
 	print("au large : ", mer)
 	var n := 0
 	for g in GROUPES.size():
-		var savoirs: Array = ["bronze", "fer", "alphabet"] if g == 0 else ["charrue_lourde"]
+		if seul >= 0 and g != seul:
+			continue
+		var savoirs: Array = [["bronze", "fer", "alphabet"], ["charrue_lourde"], ["charrue_lourde"], ["machine_vapeur"]][g]
 		for id in savoirs:
 			if tech.etats.has(id):
 				tech.etats[id]["etat"] = "maitrisee"
@@ -67,6 +72,12 @@ func _jouer() -> void:
 			navires[t] = b
 			b.montrer({"p": mer + PLACES[t], "cap": 0.5, "arret": true}, 0.0, true)
 		await images(40)
+		if g == 3:                            # le vapeur fait route : ses roues battent, sa fumée reste derrière lui
+			for i in 150:
+				navires["vapeur"].montrer({"p": mer + Vector2(-150 + i * 1.4, -40 + i * 0.5), "cap": 0.34}, 1.0 / 24.0)
+				await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("%s/vapeur_en_mer.png" % dossier)
 		var duree: float = Naufrage_.duree()
 		var pas := 1.0 / 24.0 if film else duree / 6.0
 		var i := 0

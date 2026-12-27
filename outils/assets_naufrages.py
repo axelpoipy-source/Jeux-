@@ -33,6 +33,7 @@ FACONS = {
     "nef": {"chavire": 5, "brise": 4, "proue": 3},
     "caraque": {"brise": 5, "poupe": 4, "chavire": 3},
     "galion": {"brise": 4, "proue": 5, "chavire": 3},
+    "vapeur": {"poupe": 5, "brise": 4, "chavire": 3},
 }
 
 

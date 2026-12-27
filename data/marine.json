@@ -27,7 +27,10 @@
       "canons": {"n": 10, "force": 14, "cout": {"bronze": 6, "bois": 4, "poudre_noire": 4}}},
     {"id": "galion", "nom": "Galion de guerre", "genre": "guerre", "technologie": "canons_de_bord", "aide": "Deux ponts de sabords. Armé, il fait taire n'importe quelle flotte.",
       "cout": {"bois": 150, "voile": 5, "cordelette": 12, "fer": 8}, "jours": 1.2, "equipage": 20, "vitesse_u_s": 58, "soute": 50, "troupe": 60, "force": 24, "long_u": 230, "large_u": 68,
-      "canons": {"n": 28, "force": 40, "cout": {"bronze": 14, "bois": 8, "poudre_noire": 8}}}
+      "canons": {"n": 28, "force": 40, "cout": {"bronze": 14, "bois": 8, "poudre_noire": 8}}},
+    {"id": "vapeur", "nom": "Vapeur à roues", "genre": "commerce", "technologie": "navire_vapeur", "aide": "Il avance sans vent, droit et vite, la cale pleine. Il part avec son charbon.",
+      "cout": {"bois": 70, "fer": 18, "houille": 12, "voile": 1, "cordelette": 6}, "jours": 1.0, "equipage": 16, "vitesse_u_s": 84, "soute": 260, "troupe": 40, "force": 6, "long_u": 212, "large_u": 72,
+      "fumee": {"x_u": 14, "haut_u": 80, "tous_les_s": 0.13, "vie_s": 3.2, "teinte": "gris_5"}, "roues": {"x_u": -8, "y_u": 30}}
   ],
   "canons": {"technologie": "canons_de_bord", "nom": "Armer de canons", "icone": "ui/marine/canon.png"},
   "peche": {
@@ -37,7 +40,7 @@
   "voyage": {
     "note": "Les envois « par la mer » (scripts/caravanes.gd, porteur « mer »). navires_max : navires d'une même caravane. ecart_u : entre deux navires en file. equipage_min : part des marins qu'il faut pour lever l'ancre. visites : le navire des voisins qui viennent commercer, selon les savoirs, et la part des visites faites par la mer quand la route existe aussi.",
     "navires_max": 3, "ecart_u": 190, "equipage_min": 0.5,
-    "visites": {"part": 0.5, "charge_max": 60, "types": [{"technologie": "canons_de_bord", "t": "caraque"}, {"technologie": "cogue", "t": "cogue"}, {"t": "marchand"}]}
+    "visites": {"part": 0.5, "charge_max": 60, "types": [{"technologie": "navire_vapeur", "t": "vapeur"}, {"technologie": "canons_de_bord", "t": "caraque"}, {"technologie": "cogue", "t": "cogue"}, {"t": "marchand"}]}
   },
   "guerre": {
     "note": "Un voisin hostile vient par la mer dès que technologie est maîtrisée (part : quand la route lui est ouverte aussi). types : ses navires selon les savoirs ; un navire pour un_pour guerriers, navires_max au plus. Il s'ancre à loin_u du ponton. salve_s : entre deux bordées. bombarde_s : le temps que nos canons tirent sur la ville attaquée. coule : chance de perdre un navire de guerre dans une défaite, jamais le dernier. pirates : le navire qui arrête nos marchands.",

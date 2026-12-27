@@ -132,6 +132,7 @@
     "navire_lance_marchand": {"objet": "port", "action": "lancer_navire"},
     "navire_lance_triere": {"objet": "port", "action": "lancer_navire"},
     "navire_lance_cogue": {"objet": "port", "action": "lancer_navire"},
+    "navire_lance_vapeur": {"objet": "port", "action": "lancer_navire"},
     "navire_arme": {"objet": "port", "action": "armer_navire"}
   }
 }

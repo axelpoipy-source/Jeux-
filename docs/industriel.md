@@ -10,7 +10,9 @@ Réglages, sans code : `data/technologies/temps_modernes.json` et `industriel.js
 « mineur » et « fondeur », « refonte »), `data/fiches/`. Dessins : `outils/assets_industrie.py` (puis
 `dessins_objets.py`, `assets_chantiers.py`, `assets_perils.py`, `emprises.py`).
 Interface : `outils/assets_victorien.py` ; tenues : `outils/assets_tenues_epoque.py`, `assets_vetements.py`.
-Vérifier : `tests/test_industriel.gd`, `tests/capture_industriel.gd` (falaise, ville, fenetres).
+Fin du siècle : `outils/assets_fin_industrie.py` (bâtiments, appelé par `assets_industrie.py`), `outils/assets_train.py`
+(rails, trains), vapeur à roues dans `outils/assets_marine.py` et `assets_naufrages.py`.
+Vérifier : `tests/test_chemin_de_fer.gd`, `tests/capture_chemin_de_fer.gd`, `tests/test_industriel.gd`, `tests/capture_industriel.gd` (falaise, ville, fenetres).
 
 ## Savoirs, dans l'ordre de l'arbre
 
@@ -24,6 +26,14 @@ Vérifier : `tests/test_industriel.gd`, `tests/capture_industriel.gd` (falaise, 
 | Pompe à feu | 1712 | houillère | | la pompe à feu : les mineurs rapportent moitié plus |
 | Machine à vapeur | 1769 | pompe à feu | bâtir une pompe à feu | l'âge industriel : usines, ateliers de machines, maisons ouvrières |
 | Métier à tisser mécanique | 1785 | machine à vapeur | | la filature |
+| Vaccination | 1796 | méthode expérimentale | | l'hôpital ; les maladies frappent moins fort |
+| Pile électrique | 1800 | méthode expérimentale | | le cabinet de physique |
+| Navire à vapeur | 1807 | machine à vapeur | | le vapeur à roues, au port |
+| Chemin de fer | 1830 | machine à vapeur | | la gare, les rails tirés du doigt, les trains |
+| Télégraphe | 1837 | pile électrique | | le bureau du télégraphe, les poteaux le long des rails |
+| Acier Bessemer | 1856 | fonte au coke | | l'aciérie, l'acier |
+| Puits de pétrole | 1859 | acier Bessemer | | le puits de pétrole, les foreurs, le pétrole des lampes |
+| Dynamo | 1871 | pile électrique | | la halle aux dynamos ; ouvre l'électricité, premier savoir de l'époque contemporaine |
 
 ## Bâtiments
 
@@ -35,6 +45,13 @@ Vérifier : `tests/test_industriel.gd`, `tests/capture_industriel.gd` (falaise, 
 | Haut fourneau au coke | le joueur | 12 fondeurs ; 3 hématites et 2 houilles donnent 4 fers |
 | Atelier de machines | rue d'usines | 18 artisans, de l'outillage |
 | Filature | rue d'usines | 24 artisans, de l'étoffe |
+| Gare | le joueur | les trains partent d'ici, vers un arrêt au bout des rails : +50 % à ce que la voie dessert |
+| Hôpital | le joueur | plus de nouveaux venus (× 1,12), état de la tribu + 1 par jour, maladies moins graves |
+| Cabinet de physique | le joueur | scribes × 1,2 |
+| Bureau du télégraphe | le joueur | caravanes × 1,12, défense × 1,12, chantiers × 1,05 |
+| Aciérie | rue d'usines, ou le joueur | 2 fers et 1 houille donnent 2 aciers |
+| Puits de pétrole | le joueur | 8 foreurs ; à la main, 1 bois donne 3 pétroles |
+| Halle aux dynamos | le joueur | matières × 1,12, chantiers × 1,1 ; lumière blanche la nuit |
 | Maison ouvrière (7 dessins) | rue de maisons | 40 habitants ; remplace peu à peu les colombages |
 
 Les cheminées fument de jour (`flammes.json` « fumee_usine ») ; la fumée prend la lumière du moment.
@@ -51,12 +68,27 @@ Les cheminées fument de jour (`flammes.json` « fumee_usine ») ; la fumée pre
 - **À coudre soi-même** au métier à tisser, après le métier mécanique, avec moins de fibres qu'avant : chemise et
   gilet (corps), redingote (épaules), haut-de-forme (tête).
 
+## Chemin de fer
+
+Depuis la vue du ciel, au-dessus du bouton « Route » : on pose le doigt près de la gare et on tire les rails jusqu'à
+la houillère, au haut fourneau, au puits de pétrole ou à un village voisin. Les terrassiers posent la voie peu à peu et dégagent les arbres ; un
+train part dès qu'elle est finie, avec sa fumée et ses wagons. Ce que la voie dessert rapporte moitié plus. Une voie
+franchit l'eau sur un pont déjà bâti. Réglages : `data/cite.json` « voie_ferree », logique
+`scripts/voies_ferrees.gd`. Une fois le bureau du télégraphe bâti, des poteaux et leurs fils suivent les rails.
+
+## Vapeur à roues
+
+Un navire marchand de plus au port : 260 de cale (la caraque : 140), le plus rapide de tous, 70 bois, 18 fers et
+12 houilles. Ses roues battent l'eau, sa cheminée fume en route. Il a ses trois naufrages, et les voisins viennent
+commercer avec le leur.
+
 ## Matière
 
 La **houille** se casse dans les falaises à lits noirs des collines et des montagnes, reconnues après le haut
 fourneau (`rencontres.groupes` « filon_houille », dernier de la liste : les anciens mondes gardent leur décor en
 place). Une expédition aux mines en rapporte aussi. Le coke n'est pas une matière à part : il se fait dans les fours
-accolés au haut fourneau.
+accolés au haut fourneau. L'**acier** sort de l'aciérie ; le **pétrole** du puits, il éclaire les maisons (bien de la
+cité : le savoir avance un peu plus vite). Tous deux serviront surtout à l'époque contemporaine.
 
 ## Choix faits à la place d'Axel
 
@@ -65,8 +97,12 @@ accolés au haut fourneau.
 - Les maisons ouvrières logent 40 personnes, pour que la ville grandisse sans s'étaler sans fin.
 - Les villes voisines s'industrialisent aussi, un peu après le joueur.
 - Pas encore de pollution, de grèves ni de travail des enfants dans les règles ; les fiches en parlent.
+- Les rails se tirent du doigt, jamais proposés ni tracés d'avance, comme les routes.
+- Pas d'éclairage au gaz : l'époque contemporaine a ses réverbères électriques, deux éclairages publics se gêneraient.
+- Le vaccin et la pile partent de la méthode expérimentale : on peut les apprendre sans attendre les usines.
+- Le vapeur ne porte pas de canons : la guerre sur mer reste aux galions jusqu'aux navires de l'époque contemporaine.
 
-## Suite prévue
+## Et après
 
-1. Chemin de fer à tracer du doigt, acier Bessemer, pile électrique, télégraphe, vaccination, puits de pétrole, dynamo,
-   navire à vapeur, éclairage au gaz. La dynamo mène à l'électricité, premier savoir de l'ère contemporaine.
+La dynamo ouvre l'électricité (`docs/moderne.md`). Restent possibles ici, sans urgence : cuirassé, pont métallique,
+grands magasins, photographie.

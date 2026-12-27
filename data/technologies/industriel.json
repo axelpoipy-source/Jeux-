@@ -183,6 +183,50 @@
       "il_y_a_ans": 241
     },
     {
+      "id": "navire_vapeur",
+      "nom": "Navire à vapeur",
+      "age": "industriel",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "atelier_machines_construit",
+        "houille_remontee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Une machine fait tourner une roue. Et si cette roue battait l'eau, au flanc d'un navire ? Plus besoin d'attendre le vent.",
+      "prerequis": [
+        "machine_vapeur"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fer": 10,
+          "houille": 6
+        },
+        "temps_chercheur": 300,
+        "objectifs": [
+          {
+            "id": "vapeur_lance",
+            "libelle": "Lancer un vapeur à roues",
+            "evenement": "navire_lance_vapeur",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {},
+        "note": "Le vapeur à roues : la plus grande cale, et le plus rapide des navires."
+      },
+      "message_maitrise": "Au port, mets en chantier un vapeur à roues : il porte presque deux caraques, sans attendre le vent.",
+      "fiche_savoir": "fiches/navire_vapeur.md",
+      "il_y_a_ans": 219
+    },
+    {
       "id": "chemin_de_fer",
       "nom": "Chemin de fer",
       "age": "industriel",

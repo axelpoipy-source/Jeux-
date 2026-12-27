@@ -87,6 +87,7 @@ func _arbre() -> void:
 	verifier(apprendre("machine_vapeur"), "la pompe à feu bâtie, la machine à vapeur s'apprend")
 	verifier(T.age_atteint("industriel"), "la révolution industrielle commence")
 	verifier(apprendre("metier_mecanique"), "le métier mécanique suit")
+	verifier(apprendre("navire_vapeur"), "la machine à vapeur mène aussi au navire")
 	verifier(apprendre("vaccination") and apprendre("pile_electrique"), "la méthode mène au vaccin et à la pile")
 	verifier(apprendre("telegraphe") and apprendre("dynamo"), "la pile, au télégraphe et à la dynamo")
 	verifier(not T.peut_apprendre("puits_petrole")["ok"] and apprendre("acier_bessemer") and apprendre("puits_petrole"), "la fonte mène à l'acier, l'acier au puits de pétrole")
