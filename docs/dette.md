@@ -542,7 +542,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - Un seul habit se voit à la fois sur le personnage (celui qui couvre le mieux le climat), plus le couvre-chef. La gourde, le collier et la hotte ne se voient que dans la fenêtre du sac.
 - Au Moyen Âge, le bonnet peint sur les personnages dépasse un peu sous les lunettes.
-- La laine n'est pas une ressource : les étoffes se tissent avec des peaux ou des fibres, en attendant l'élevage.
+- Mouton et laine (27/12) : le mouflon et le mouton sont tirés de la feuille du bouquetin, par code (`outils/assets_elevage.py`), et le mouton n'a pas encore de cri (il en faut un validé par deux agents). La laine s'arrache tous les deux jours, bien plus vite qu'en vrai (une fois l'an). Le mouflon prend la place d'une harde de bouquetins sur deux (objet « cousin »), sans règle de peuplement à lui, pour que les mondes commencés gardent leurs bêtes.
 - Les villageois ne boivent pas à une gourde ; ils portent ce que le joueur leur laisse.
 - Objets et couvre-chefs dessinés par code (`outils/assets_vetements.py`), faute de crédit PixelLab.
 
@@ -611,7 +611,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Moyen Âge complété (26/12)
 
 - Bâtiments dessinés par code (`outils/assets_moyen_age.py`) : le crédit PixelLab était épuisé. À comparer avec PixelLab en janvier.
-- Le bois tient lieu de charbon de bois dans la poudre, comme au four à fondre ; les fibres tiennent lieu de laine et de lin dans le drap.
+- Les fibres tiennent lieu de lin ; le drap, lui, est de laine depuis le 27/12.
 - Le soufre n'a pas de gisement sur la carte : marchands et expédition « Soufrières du volcan » seulement.
 - La bombarde ne tire pas dans les batailles : elle compte dans la défense de la cité (`cite_effets` « defense »).
 - L'hôtel-Dieu ne montre pas de malades alités ; son effet passe par `perils.json` « protege ».
@@ -654,7 +654,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Défenses et cavalerie (26/12)
 
-- Les chevaux de guerre se dressent à l'écurie contre du grain : on n'apprivoise pas encore un cheval sauvage pour cela.
+- Un cheval confié à l'écurie devient une ressource de la réserve : on ne l'y voit pas et il n'en ressort que dressé. Sous la cité, les paysans en élèvent quelques-uns sans qu'on voie leurs troupeaux. Le cheval d'élevage est le cheval PixelLab reteint, et il n'a pas de selle hors de la guerre.
+- La charrette ne montre pas la bête qui la tire ; il suffit d'une vache ou d'un cheval adulte à nous, où qu'il soit.
 - Le cocher d'un char n'est pas compté comme un soldat, et un char vaut un homme au combat ; son cheval ne mange pas.
 - Un cheval ou un char est une chose de la réserve comme une autre : rien n'empêche de le reprendre dans son sac s'il y tient.
 - Les gardes devant la caserne sont toujours à pied, même s'ils ont une monture.
@@ -698,3 +699,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les chances annoncées viennent d'un rapport de forces (nombre, armes, rempart, engins), réglé sur plusieurs dizaines de batailles rejouées à la fois au calcul et sur la carte. Elles ignorent le terrain, l'ordre de bataille et la sorte de troupe : on gagne parfois un peu mieux ou un peu moins bien que ce qu'on annonce.
 - Une figure vaut plusieurs hommes et ne tombe qu'entière ; à la fin, un tiers des coups reçus par celles qui tiennent debout (`data/combat.json` « coup » « usure ») se compte en hommes perdus. Le nombre affiché pendant la bataille ne les montre pas encore.
 - Un défenseur vaut un cinquième de plus dans ses murs, un char ou un cavalier un tiers de moins dans les ruelles d'une place forte.
+
+## Vrais usages (27/12)
+
+Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par sujet : chacun s'annule seul.
+
+- Charbon de bois : il se cuit au pied du four où il sert, sans meule à bâtir ni charbonnier. Le verre, la chaux et les poteries restent au feu de bois, comme à l'époque.
+- Forge de la cité : les barres de fer ne sont pas comptées, l'atelier part du minerai des carriers et réduit et forge d'un même geste. Avant le fer, les outils de la cité restent en pierre, comme ils l'étaient en grande partie à l'âge du bronze.

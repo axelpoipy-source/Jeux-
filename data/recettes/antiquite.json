@@ -144,7 +144,8 @@
       "id": "monter_char_guerre",
       "nom": "Atteler un char de guerre",
       "cout": {
-        "cereales": 16,
+        "cheval": 2,
+        "cereales": 4,
         "bois": 8,
         "bronze": 2,
         "cuir": 2
@@ -168,7 +169,8 @@
       "id": "dresser_cheval_guerre",
       "nom": "Dresser un cheval de guerre",
       "cout": {
-        "cereales": 12,
+        "cheval": 1,
+        "cereales": 4,
         "cuir": 2,
         "cordelette": 2
       },
@@ -800,6 +802,28 @@
       "evenement": "bas_fourneau_construit"
     },
     {
+      "id": "batir_forge",
+      "nom": "Bâtir une forge",
+      "cout": {
+        "pierre": 10,
+        "bois": 8,
+        "argile": 4
+      },
+      "place_objet": "forge",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "fer",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "forge_construite"
+    },
+    {
       "id": "tisser_voile",
       "nom": "Tisser une voile",
       "cout": {
@@ -1344,8 +1368,7 @@
       "id": "tisser_tunique_laine",
       "nom": "Tisser une tunique de laine",
       "cout": {
-        "fibres": 4,
-        "peau": 1
+        "laine": 3
       },
       "produit": {
         "tunique_laine": 1
@@ -1361,18 +1384,16 @@
       "pres_de": "metier_tisser",
       "decouverte": {
         "ressources": [
-          "peau",
-          "fibres"
+          "laine"
         ],
-        "message": "La laine des peaux se file comme les fibres : des habits à tisser au métier. C'est noté dans le livre."
+        "message": "La laine du mouton se file et se tisse au métier : des habits chauds. C'est noté dans le livre."
       }
     },
     {
       "id": "feutrer_bonnet_laine",
       "nom": "Feutrer un bonnet de laine",
       "cout": {
-        "fibres": 2,
-        "peau": 1
+        "laine": 2
       },
       "produit": {
         "bonnet_laine": 1
@@ -1391,8 +1412,7 @@
       "id": "tisser_manteau_laine",
       "nom": "Tisser un manteau de laine",
       "cout": {
-        "fibres": 4,
-        "peau": 2,
+        "laine": 4,
         "bronze": 1
       },
       "produit": {
@@ -1431,8 +1451,8 @@
       "id": "tisser_tunique_carreaux",
       "nom": "Tisser une tunique à carreaux et des braies",
       "cout": {
-        "fibres": 6,
-        "peau": 1,
+        "laine": 4,
+        "fibres": 2,
         "cuir": 1
       },
       "produit": {
@@ -1452,8 +1472,7 @@
       "id": "feutrer_petase",
       "nom": "Feutrer un pétase",
       "cout": {
-        "fibres": 2,
-        "peau": 1,
+        "laine": 2,
         "cordelette": 1
       },
       "produit": {
@@ -1492,8 +1511,7 @@
       "id": "tisser_manteau_drape",
       "nom": "Tisser un manteau drapé",
       "cout": {
-        "fibres": 6,
-        "peau": 1
+        "laine": 5
       },
       "produit": {
         "manteau_drape": 1
@@ -1532,8 +1550,7 @@
       "id": "tisser_chaperon",
       "nom": "Tisser un chaperon",
       "cout": {
-        "fibres": 4,
-        "peau": 1,
+        "laine": 3,
         "ocre": 1
       },
       "produit": {
@@ -1553,8 +1570,8 @@
       "id": "tisser_cotte",
       "nom": "Tisser une cotte",
       "cout": {
-        "fibres": 8,
-        "peau": 1
+        "laine": 4,
+        "fibres": 3
       },
       "produit": {
         "cotte": 1
@@ -1573,7 +1590,7 @@
       "id": "doubler_manteau",
       "nom": "Doubler un manteau de fourrure",
       "cout": {
-        "fibres": 6,
+        "laine": 4,
         "peau": 3
       },
       "produit": {

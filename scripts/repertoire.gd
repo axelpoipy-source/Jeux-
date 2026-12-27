@@ -195,7 +195,9 @@ static func facons(res: String) -> Array:
 		for q in Donnees.cite["quartiers"]:
 			for b in q["batiments"]:
 				if b.get("fabrique", {}).get("produit", {}).has(res):
-					var ouvre := str(q.get("technologie", ""))
+					var ouvre := str(q.get("technologie", ""))      # le quartier d'abord, puis l'atelier lui-même (la forge attend le fer)
+					if Technologies.etat(ouvre) == Technologies.MAITRISEE and b.has("technologie"):
+						ouvre = str(b["technologie"])
 					autres.append({"genre": "camp", "objet": str(_recette(b["recette"])["place_objet"]), "nom": str(Donnees.cite["biens"]["nom"]),
 						"entree": _par_atelier(b)["entree"], "chaque_jour": true,
 						"savoir": ouvre if Technologies.etat(ouvre) != Technologies.MAITRISEE else ""})

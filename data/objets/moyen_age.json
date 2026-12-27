@@ -117,7 +117,7 @@
         "transformations": [
           {
             "entree": {
-              "fibres": 4
+              "laine": 3
             },
             "sortie": {
               "drap": 1

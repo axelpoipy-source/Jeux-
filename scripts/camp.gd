@@ -309,6 +309,7 @@ func _sur_aube() -> void:
 
 func _produire() -> void:
 	var gain := {}
+	var de_trait: int = Elevage.betes(partie.monde).filter(func(b): return b.def["elevage"].get("trait", false) and not b.etat["petit"]).size() if partie.monde != null else 0
 	for o in batiments():
 		var cy: Dictionary = o.def["camp"].get("cycle_jour", {})
 		if cy.is_empty():
@@ -321,6 +322,10 @@ func _produire() -> void:
 		Etat.retirer(cons)
 		for id in cy.get("produit", {}):
 			gain[id] = int(gain.get(id, 0)) + int(cy["produit"][id])
+		if cy.has("attelage") and de_trait > 0:      # une bête à nous tire cette charrette
+			de_trait -= 1
+			for id in cy["attelage"]:
+				gain[id] = int(gain.get(id, 0)) + int(cy["attelage"][id])
 	if not gain.is_empty():
 		Etat.ajouter(gain)
 		Etat.dire("Le camp a produit : " + Donnees.texte_cout(gain))
@@ -1299,7 +1304,7 @@ func taches_possibles() -> Array:
 			continue
 		if c.has("ids") and "chantier" in c["ids"] and chantiers().is_empty():
 			continue
-		if c.get("betail", false) and not (Technologies.est_debloque("traire") and Elevage.betes(partie.monde).size() > 0):
+		if c.get("betail", false) and not Elevage.betes(partie.monde).any(func(b): return b.def["elevage"].has("toison") or Technologies.est_debloque("traire")):
 			continue
 		res.append(t)
 	return res

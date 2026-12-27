@@ -1,7 +1,7 @@
 {
   "note": "Élevage (demande d'Axel, 24/12 : « apprivoiser les animaux, les emmener dans un enclos qu'on peut faire nous avec des petites palissades »). Joué par scripts/elevage.gd (règles) et scripts/bete_elevee.gd (la bête) ; bêtes d'élevage : data/objets/elevage.json ; dessins : outils/assets_elevage.py. Clôtures et enclos fermé : data/clotures.json.",
   "apprivoiser": {
-    "note": "De quoi manger en main, une bête sauvage laisse approcher. douceur : part de sa distance de fuite qui lui reste (sauf si l'on court). repas : bouchées avant qu'elle ne te suive. mache_s : le temps qu'elle mange, elle n'en reprend pas avant.",
+    "note": "De quoi manger en main, une bête sauvage laisse approcher. douceur : part de sa distance de fuite qui lui reste (sauf si l'on court). repas : bouchées avant qu'elle ne te suive. mache_s : le temps qu'elle mange, elle n'en reprend pas avant. especes : technologie, le savoir sans lequel elle ne se laisse pas approcher (le cheval vient bien après la chèvre).",
     "debloque": "apprivoiser",
     "douceur": 0.2,
     "portee_px": 14,
@@ -42,6 +42,26 @@
         "cereales",
         "legumes"
       ]
+    },
+    "mouflon": {
+      "devient": "mouton",
+      "repas": 3,
+      "aime": [
+        "herbes",
+        "feuilles",
+        "cereales",
+        "legumes"
+      ]
+    },
+    "cheval": {
+      "devient": "cheval_domestique",
+      "technologie": "roue",
+      "repas": 5,
+      "aime": [
+        "herbes",
+        "cereales",
+        "legumes"
+      ]
     }
   },
   "suivre": {
@@ -56,7 +76,7 @@
     "dedans_px": 70
   },
   "jour": {
-    "note": "Chaque jour. cases_par_bete : place (cases de clôture) où l'herbe suffit à nourrir une bête, hors « sans_herbe » ; sinon la réserve du camp la nourrit (une bouchée de ce qu'elle aime). faim_max : jours sans manger avant qu'elle ne s'échappe. sauvage_jours : jours laissée hors d'un enclos avant qu'elle ne reparte. porte_jours : attente d'un petit (femelle et mâle nourris, même enclos). place_min : cases par bête sans quoi aucun petit ne naît. grandit_jours : avant l'âge adulte.",
+    "note": "Chaque jour. cases_par_bete : place (cases de clôture) où l'herbe suffit à nourrir une bête, hors « sans_herbe » ; sinon la réserve du camp la nourrit (une bouchée de ce qu'elle aime). faim_max : jours sans manger avant qu'elle ne s'échappe. sauvage_jours : jours laissée hors d'un enclos avant qu'elle ne reparte. porte_jours : attente d'un petit (femelle et mâle nourris, même enclos). place_min : cases par bête sans quoi aucun petit ne naît. grandit_jours : avant l'âge adulte. tonte_jours : jours nourrie avant que sa laine ne soit bonne à prendre.",
     "cases_par_bete": 5,
     "sans_herbe": [
       "hiver"
@@ -66,13 +86,16 @@
     "porte_jours": 2,
     "place_min": 2,
     "grandit_jours": 3,
-    "betes_max": 40
+    "betes_max": 40,
+    "tonte_jours": 2
   },
   "evenements": [
     "bete_apprivoisee",
     "bete_enclos",
     "petit_ne",
-    "bete_traite"
+    "bete_traite",
+    "bete_tondue",
+    "cheval_confie"
   ],
   "textes": {
     "suit": "Te suit",
@@ -86,9 +109,13 @@
     "suivre": "Suis-moi",
     "rester": "Reste ici",
     "traire": "Traire",
+    "tondre": "Prendre la laine",
+    "confier": "À l'écurie",
+    "confie": "Il rejoint l'écurie : prêt à être dressé",
     "abattre": "Abattre",
     "sur": "Toucher encore",
     "pas_de_lait": "Du lait demain, si elle mange bien",
+    "pas_de_laine": "Sa laine repousse : encore un jour ou deux",
     "partie": "Une bête est repartie : il lui fallait un enclos",
     "echappee": "Une bête affamée s'est échappée",
     "ne": "Un petit est né dans l'enclos",

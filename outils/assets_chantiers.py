@@ -606,6 +606,13 @@ PLANS["chateau_fort"] = {
               et("pierre", "mur", 20, rangs=6), et("bois", None, 3, caches=poutres((106, 80, 192, 80), (106, 130, 192, 130), (180, 160, 250, 170))),
               et("pierre", "donjon", 14, rangs=7), et("bois", "cour", 3, rangs=1), et("pierre", "toits", 6, rangs=3), et("fer", "herse", 3, rangs=3)]}
 
+PLANS["forge"] = {
+    "zones": [("sol", TOUT), ("mur", P(42, 60, 126, 78, 126, 116, 104, 118, 42, 90)), ("enclume", P(46, 92, 72, 92, 72, 122, 46, 122)),
+              ("cuve", R(70, 106, 96, 134)), ("toit", P(36, 52, 58, 30, 128, 66, 106, 92)), ("chem", R(54, 0, 84, 50))],
+    "ordre": [et("pierre", "sol", 3, rangs=2), et("pierre", "mur", 5, rangs=3),
+              et("bois", None, 5, caches=poutres((48, 90, 48, 54), (108, 118, 108, 86), (40, 52, 106, 86), (58, 34, 124, 66), (106, 86, 124, 66), w=5)),
+              et("pierre", "chem", 2, rangs=2), et("argile", "toit", 4, rangs=2), et("bois", ["enclume"]), et("bois", "cuve", 2, rangs=2)]}
+
 PLANS["draperie"] = {
     "zones": [("sol", TOUT), ("mur", P(24, 56, 98, 56, 128, 46, 160, 66, 160, 110, 100, 128, 30, 110)), ("toit", P(26, 0, 60, 0, 130, 44, 104, 96, 24, 68)),
               ("chem", R(110, 12, 138, 54)), ("etal", P(8, 84, 78, 72, 78, 124, 8, 118)), ("draps", P(98, 100, 176, 84, 176, 128, 114, 148, 98, 146))],

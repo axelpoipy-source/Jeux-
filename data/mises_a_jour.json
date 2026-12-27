@@ -2,6 +2,32 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27q",
+      "date": "27 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/laine.png",
+          "texte": "Le mouflon s'apprivoise : mouton à l'enclos, il te donne sa laine pour tisser des habits chauds."
+        },
+        {
+          "icone": "ui/ressources/cheval.png",
+          "texte": "Apprivoise un cheval sauvage dès la roue et mène-le à l'écurie : cavaliers et chars en ont besoin."
+        },
+        {
+          "icone": "ui/ressources/roue.png",
+          "texte": "Une vache ou un cheval à toi tire la charrette : trois bois par jour au lieu d'un."
+        },
+        {
+          "icone": "ui/ressources/charbon_bois.png",
+          "texte": "Le métal se fond au charbon de bois, que tu cuis au même four à partir du bois."
+        },
+        {
+          "icone": "ui/ressources/outillage.png",
+          "texte": "Dès le fer, ta cité forge ses outils, et ses tanneurs travaillent les peaux des bêtes."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27p",
       "date": "27 décembre, midi",
       "notes": [

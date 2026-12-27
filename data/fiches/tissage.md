@@ -6,4 +6,6 @@ Les plus anciennes étoffes tissées connues viennent de la grotte de Nahal Hema
 
 **Pourquoi tisser ?** Une étoffe tissée croise deux séries de fils à angle droit : la chaîne, tendue, et la trame, passée dessus-dessous. Chaque fil retient les autres par frottement. Le tissu est souple, léger, et laisse passer l'air et la sueur bien mieux qu'une peau.
 
+La laine vient plus tard. Les premiers moutons avaient surtout du poil ; il a fallu des milliers d'années de choix pour obtenir une vraie toison. Elle se répand il y a 5 000 à 6 000 ans : chaude même mouillée, facile à teindre et à feutrer, elle habille ensuite l'Europe jusqu'à nos jours.
+
 Le métier change les fibres en vêtements légers, pour les climats chauds.
