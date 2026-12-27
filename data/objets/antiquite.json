@@ -849,8 +849,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/poulailler.png",
         "cadre": [
-          58,
-          48
+          42,
+          46
         ],
         "animations": {
           "statique": {

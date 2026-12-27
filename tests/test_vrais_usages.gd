@@ -226,6 +226,6 @@ func _ateliers() -> void:
 	verifier(hf.any(func(t): return t["sortie"].has("fonte")) and hf.any(func(t): return t["entree"].has("fonte") and t["sortie"].has("fer")), "la fonte coule, puis s'affine en fer")
 	verifier(fait.call("four_fondeur").any(func(t): return t["sortie"].has("plomb")), "la galène donne du plomb")
 	verifier(fait.call("four_fondeur").any(func(t): return t["sortie"].has("perles_verre") and t["entree"].has("herbes")), "le verre demande de la cendre d'herbes")
-	verifier(D.recette("imprimer_livre")["produit"].get("plomb", 0) == 1, "les lettres de plomb resservent")
+	verifier(D.recettes.any(func(r): return r["id"] == "imprimer_livre" and r["produit"].get("plomb", 0) == 1), "les lettres de plomb resservent")
 	verifier(D.commerce["etals"].values().any(func(e): return e.any(func(o): return o["sortie"].has("coton"))), "le coton vient des caravanes")
 	verifier(D.objets["garage"]["camp"]["courant"].has("carburant"), "l'automobile boit du pétrole")

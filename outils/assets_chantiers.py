@@ -680,8 +680,8 @@ PLANS["pressoir"] = {
     "ordre": [et("pierre", "sol", 1), et("pierre", ["meule", "socle"]), et("pierre", "mur", 4, rangs=4), et("fibres", "cabas", 4, rangs=4), et("bois", "levier", 6, rangs=1), et("pierre", ["poids"]), et("pot", ["jarres"])]}
 
 PLANS["poulailler"] = {
-    "zones": [("sol", TOUT), ("pieds", P(36, 50, 74, 66, 74, 81, 66, 81, 36, 68)), ("cage", P(33, 40, 71, 58, 97, 38, 97, 60, 71, 72, 33, 54)), ("echelle", P(46, 60, 57, 63, 45, 85, 39, 84)),
-              ("toit", P(24, 37, 60, 1, 106, 24, 71, 60)), ("poule_1", P(24, 66, 46, 66, 46, 86, 24, 86)), ("poule_2", P(83, 54, 105, 54, 105, 74, 83, 74)), ("poule_3", P(59, 73, 78, 73, 78, 92, 59, 92))],
+    "zones": [("sol", TOUT), ("pieds", P(13, 51, 51, 67, 51, 82, 43, 82, 13, 69)), ("cage", P(10, 41, 48, 59, 74, 39, 74, 61, 48, 73, 10, 55)), ("echelle", P(23, 61, 34, 64, 22, 86, 16, 85)),
+              ("toit", P(1, 38, 37, 2, 83, 25, 48, 61)), ("poule_1", P(1, 67, 23, 67, 23, 87, 1, 87)), ("poule_2", P(60, 55, 82, 55, 82, 75, 60, 75)), ("poule_3", P(36, 74, 55, 74, 55, 93, 36, 93))],
     "ordre": [et("bois", ["sol", "pieds"], 2), et("bois", "cage", 3, rangs=3), et("bois", "echelle", 1), et("fibres", "toit", 4, rangs=4),
               et("poule", [("poule_1", "poule_3"), "poule_2"], 2)]}
 

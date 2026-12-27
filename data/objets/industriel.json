@@ -311,7 +311,6 @@
       "camp": {
         "tache": "artisan",
         "transformations": [
-          {"entree": {"coton": 2, "houille": 1}, "sortie": {"tissu": 4}, "evenement": "etoffe_filature", "note": "Le coton vient de loin, mais son fil ne casse pas : les métiers ne s'arrêtent plus."},
           {
             "entree": {
               "lin": 2,
@@ -323,7 +322,8 @@
             },
             "evenement": "etoffe_filature",
             "note": "Un seul arbre qui tourne, et tous les métiers battent ensemble."
-          }
+          },
+          {"entree": {"coton": 2, "houille": 1}, "sortie": {"tissu": 4}, "evenement": "etoffe_filature", "note": "Le coton vient de loin, mais son fil ne casse pas : les métiers ne s'arrêtent plus."}
         ]
       },
       "flammes": [

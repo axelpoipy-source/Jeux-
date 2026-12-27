@@ -447,7 +447,7 @@ def _lingots(teintes, g, places, L=30, l=9, h=9):
 
 def fonte():
     """Des gueuses de fonte, sombres et grenues, telles qu'elles sortent du sable."""
-    return _lingots(((62, 60, 66), (92, 90, 98), (116, 112, 116)), 3, ((-10, -8, 0), (-10, 3, 0), (-10, 14, 0), (-7, -2, 9), (-7, 9, 9)))
+    return _lingots(((96, 74, 64), (134, 124, 120), (170, 160, 152)), 3, ((-10, -8, 0), (-10, 3, 0), (-10, 14, 0), (-7, -2, 9), (-7, 9, 9)))
 
 
 def plomb():
@@ -477,14 +477,13 @@ def poulailler():
     t = Iso(148, 116, 62, 70)
     bois = B.planches((132, 94, 64), 5, 3)
     clayon = lambda a, b: np.array((168, 128, 82.)) * np.where((np.floor(a / 3) + np.floor(b / 2.2)) % 2 == 0, 1.0, 0.76)[..., None] * (1 - 0.3 * (np.floor(b / 2.2 + 0.5) % 1))[..., None]
-    t.boite(-8, 52, -2, 50, 0, 1, uni((146, 122, 90)), Y.terre(6, (150, 126, 94)))
     for u, v in ((4, 4), (34, 4), (4, 24), (34, 24)):
         t.boite(u, u + 3, v, v + 3, 1, 14, bois, bois)
     t.boite(2, 39, 2, 29, 14, 32, clayon, bois)
     t.boite(16, 25, 28.4, 29.6, 14, 25, uni((52, 38, 36)), bois)
     M.pente_v(t, -2, 36, -2, 43, 46, 17, couverture("chaume", 5), 1.0)
-    for k in range(7):
-        t.boite(17 + 0.2 * k, 24, 30 + k * 2.2, 31.2 + k * 2.2, 13 - k * 2.0, 14 - k * 2.0, bois, bois)
+    for k in range(14):                                  # la planche à barreaux
+        t.boite(17, 24, 30 + k * 1.1, 31.2 + k * 1.1, 12 - k, 14 - k, bois, uni((150, 112, 74) if k % 3 else (92, 64, 46)))
     x, y = t.cx, t.cy
     _poule(t, x - 26, y + 34, 0.72, (172, 104, 62))
     _poule(t, x + 34, y + 22, 0.72, (226, 210, 180), sens=-1)

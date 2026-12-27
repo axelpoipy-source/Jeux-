@@ -1222,7 +1222,6 @@
             },
             "note": "Du sable, et la cendre des herbes brûlées qui le fait fondre : du verre, en perles."
           },
-          {"entree": {"galene": 1, "charbon_bois": 1}, "sortie": {"plomb": 1}, "evenement": "plomb_fondu", "assez": 2, "sans_exces": true, "requiert": {"technologie": "fer", "etats": ["maitrisee"]}, "note": "La galène grillée puis fondue laisse couler un métal gris et mou : le plomb."},
           {
             "entree": {
               "galene": 3,
@@ -1242,6 +1241,7 @@
             },
             "note": "Coupellation : le plomb fondu sur une coupelle de cendre d'os s'oxyde et boit la cendre, la goutte d'argent reste."
           },
+          {"entree": {"galene": 1, "charbon_bois": 1}, "sortie": {"plomb": 1}, "evenement": "plomb_fondu", "assez": 2, "sans_exces": true, "requiert": {"technologie": "fer", "etats": ["maitrisee"]}, "note": "La galène grillée puis fondue laisse couler un métal gris et mou : le plomb."},
           {
             "entree": {
               "bois": 4

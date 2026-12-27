@@ -470,10 +470,14 @@ func _process(_delta: float) -> bool:
 	etat.ajouter(donnees.technologies_par_id["haut_fourneau"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("haut_fourneau"), "le haut fourneau s'apprend")
 	var hf: Node = _poste("haut_fourneau", depart + Vector2(200, -60))
-	etat.ajouter({"hematite": 3, "charbon_bois": 3})
+	etat.ajouter({"hematite": 3, "charbon_bois": 4})
 	var fer0: int = etat.quantite("fer")
 	hf.agir(mid)
-	verifier(etat.quantite("fer") == fer0 + 2, "le haut fourneau coule deux fois plus de fer")
+	verifier(etat.quantite("fonte") == 2, "le haut fourneau coule de la fonte")
+	for essai in 3:                       # on coule tant qu'il manque de la fonte, puis on l'affine
+		if etat.quantite("fer") == fer0:
+			hf.agir(mid)
+	verifier(etat.quantite("fer") == fer0 + 2, "affinée, elle donne deux fois plus de fer")
 	_maitriser(tech, "haut_fourneau")
 	verifier(not tech.age_atteint("ages_intermediaires"), "les âges intermédiaires attendent l'imprimerie")
 	etat.signaler("papier_fabrique")
