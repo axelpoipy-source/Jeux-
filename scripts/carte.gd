@@ -1852,6 +1852,13 @@ func objet_id_proche(id: String, p: Vector2, r: float, eteints := false) -> Node
 	# par identifiant d'abord, sinon par équivalence déclarée ou par catégorie : le grand feu de la tribu
 	# et le foyer d'une hutte sont de la catégorie feu_camp et cuisent comme lui. La portée se compte du
 	# bord de l'objet.
+	if id in ["point_eau", "eau_mer"]:       # l'eau de la carte n'est pas un objet : on regarde la rive
+		var eau := eau_proche(p, minf(r, 64.0))
+		if eau.is_empty() or (eau["type"] == 2) != (id == "eau_mer"):
+			return null
+		var rive: Node2D = _eau_salee if id == "eau_mer" else _eau_douce
+		rive.position = eau["pos"]
+		return rive
 	var meilleur: Node = null
 	var note := INF
 	for o in autour(p, r + 24.0):

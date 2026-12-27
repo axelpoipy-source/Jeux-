@@ -6,4 +6,6 @@ Des traces de graisse de lait ont été retrouvées dans des poteries d'Anatolie
 
 **Un lait difficile à digérer.** À cette époque, presque aucun adulte ne digérait le sucre du lait, le lactose. On le buvait sans doute en petite quantité, ou caillé : les microbes qui font cailler le lait mangent une bonne part du lactose. La capacité de boire du lait à l'âge adulte ne s'est répandue que des milliers d'années plus tard.
 
-Une femelle nourrie, dans son enclos, donne du lait chaque jour. Il se gâte vite.
+**Le fromage.** Des pots percés de petits trous, vieux d'environ 7 500 ans, ont été trouvés en Pologne avec de la graisse de lait : des passoires à fromage.
+
+Une femelle nourrie, dans son enclos, donne du lait chaque jour. Il se gâte vite ; en fromage, il se garde des semaines.

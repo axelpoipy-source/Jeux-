@@ -691,6 +691,54 @@
       "il_y_a_ans": 5000
     },
     {
+      "id": "pressoir",
+      "nom": "Huile et vin",
+      "age": "antiquite",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "fruits_cueillis",
+        "baies_cueillies"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Une olive écrasée laisse un filet doré sur les doigts, et le raisin oublié dans la jarre pétille. Et si l'on en pressait un plein panier ?",
+      "prerequis": [
+        "irrigation"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 150,
+        "objectifs": [
+          {
+            "id": "pressoir_construit",
+            "libelle": "Bâtir un pressoir",
+            "evenement": "pressoir_construit",
+            "quantite": 1
+          },
+          {
+            "id": "pressee",
+            "libelle": "Presser de l'huile ou du vin",
+            "evenement": "pressee_faite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_pressoir"
+        ],
+        "modificateurs": {},
+        "note": "Au pressoir, trois olives donnent une huile, trois raisins un vin. En réserve, l'huile relève les prix des caravanes et le vin attire du monde."
+      },
+      "fiche_savoir": "fiches/pressoir.md",
+      "il_y_a_ans": 5000
+    },
+    {
       "id": "araire",
       "nom": "Araire",
       "age": "antiquite",

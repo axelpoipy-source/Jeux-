@@ -719,3 +719,7 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Lin : les tiges servent aussi de graines à semer ; ni rouissage ni teillage visibles. Il pousse là où fleurissaient quatre touffes de fleurs bleues sur cinq (« cousin »). Le tissage mécanique mêle lin et laine, le coton n'est pas dans le jeu.
 - Moteurs : le tracteur et l'avion boivent du pétrole brut (« carburant » de `camp.courant`), sans raffinerie.
 - Jarres d'eau : elles sont supposées remplies chaque jour à la rivière, sans corvée d'eau visible.
+- Sel : on fait bouillir l'eau de mer dans un moule d'argile perdu ; ni marais salants ni source salée à l'intérieur des terres (le marchand en vend).
+- Pressoir : un seul bâtiment pour l'huile et le vin, sans attendre la fermentation. L'huile en réserve ne s'use pas ; elle n'éclaire pas encore les lampes. Le vin sert à la cité et au commerce, il ne se boit pas.
+- Riz : il se sème à 96 unités d'une eau douce ou le long d'un canal, sans bassin inondé visible. Dessin par code.
+- Prêle, iris, pissenlit, lavande, mousses et lichens restent du décor : leur usage est vrai mais trop mince pour un objet de plus dans le sac.

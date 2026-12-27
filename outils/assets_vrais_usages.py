@@ -206,7 +206,179 @@ def lin():
     return Y._objet(t)
 
 
-BATIMENTS = {"forge": forge, "tombe_ocre": tombe_ocre, "jarres_eau": jarres_eau}
+def _amphore(t, x0, pied, h, r, teinte, g, anses=True):
+    """Une amphore debout : pied en pointe, épaule ronde, col étroit et deux anses. Rend la place de l'embouchure."""
+    z = (pied - t.y) / h
+    larg = r * np.interp(z, (0, 0.06, 0.3, 0.58, 0.74, 0.8, 0.95, 1.0), (0.2, 0.36, 0.84, 1.0, 0.56, 0.34, 0.32, 0.46))
+    if anses:
+        for s in (-1, 1):
+            for seg in ((x0 + s * r * 0.3, pied - h * 0.93, x0 + s * r * 0.78, pied - h * 0.87), (x0 + s * r * 0.78, pied - h * 0.87, x0 + s * r * 0.74, pied - h * 0.68)):
+                poser(t, M._segment(t.x, t.y, seg) < 1.5, np.array(teinte, float) * (1.1 if s < 0 else 0.8) * np.ones(t.x.shape)[..., None])
+    corps = (z >= 0) & (z <= 1) & (np.abs(t.x - x0) < larg)
+    u = (t.x - x0) / np.maximum(larg, 1)
+    poser(t, corps, np.array(teinte, float) * (1.08 - 0.42 * np.clip(u + 0.3, -0.2, 1.3) ** 2 + 0.1 * _bruit(np.floor(t.x / 2), np.floor(t.y / 2), g))[..., None])
+    for zb in (0.66, 0.7):
+        t.c[corps & (np.abs(z - zb + 0.02 * u * u) < 0.014) & (np.abs(u) < 0.92)] = np.array(teinte) * 0.55
+    return x0, pied - h
+
+
+def huile():
+    """Une amphore d'huile, sa coupelle pleine d'un filet doré, trois olives et leurs feuilles."""
+    t = Iso(58, 60, 0, 0)
+    _amphore(t, 22, 55, 50, 13, (196, 128, 84), 3)
+    poser(t, np.hypot((t.x - 43) / 12, (t.y - 48) / 7) < 1, np.array((166, 102, 70.)) * (1.0 - 0.02 * (t.y - 44))[..., None])
+    poser(t, np.hypot((t.x - 43) / 10, (t.y - 45.4) / 4.4) < 1, np.array((206, 168, 62.)) * (0.94 + 0.3 * (t.x + t.y < 86))[..., None])
+    for i, (x, y) in enumerate(((31, 56), (37, 57), (50, 56))):
+        poser(t, np.hypot((t.x - x) / 3.4, (t.y - y) / 2.8) < 1, np.array(((92, 108, 62), (74, 66, 82), (108, 122, 70))[i], float) * (1.0 + 0.4 * (t.x + t.y < x + y - 2))[..., None])
+    poser(t, np.hypot((t.x - 44 - (t.y - 55) * 0.9) / 5.4, (t.y - 55) / 1.8) < 1, np.array((112, 134, 96.)) * np.ones(t.x.shape)[..., None])
+    return Y._objet(t)
+
+
+def vin():
+    """Une amphore de vin bouchée de cire, un gobelet plein et une grappe."""
+    t = Iso(60, 60, 0, 0)
+    x, y = _amphore(t, 21, 55, 48, 13, (170, 100, 72), 7)
+    poser(t, np.hypot((t.x - x) / 5.4, (t.y - y) / 3.2) < 1, np.array((120, 46, 48.)) * np.ones(t.x.shape)[..., None])
+    z = (56 - t.y) / 17
+    larg = np.interp(z, (0, 0.12, 0.3, 1), (6, 3.2, 5.5, 8))
+    poser(t, (z >= 0) & (z <= 1) & (np.abs(t.x - 41) < larg), np.array((198, 134, 90.)) * (1.06 - 0.03 * (t.x - 36))[..., None])
+    poser(t, np.hypot((t.x - 41) / 8, (t.y - 39) / 3) < 1, np.array((208, 146, 100.)) * np.ones(t.x.shape)[..., None])
+    poser(t, np.hypot((t.x - 41) / 6.4, (t.y - 39.4) / 2.1) < 1, np.array((112, 36, 58.)) * np.ones(t.x.shape)[..., None])
+    for i, (gx, gy) in enumerate(((50, 46), (54, 47), (48, 50), (52, 50), (56, 51), (50, 54), (54, 54.5), (52, 57))):
+        poser(t, np.hypot(t.x - gx, t.y - gy) < 2.7, np.array(((104, 62, 108), (86, 50, 94))[i % 2], float) * (1.0 + 0.5 * (t.x + t.y < gx + gy - 2))[..., None])
+    return Y._objet(t)
+
+
+def fromage():
+    """Une tomme entamée, sa croûte dorée, la part coupée devant, sur une claie de jonc."""
+    t = Iso(64, 46, 0, 0)
+    poser(t, np.hypot((t.x - 32) / 30, (t.y - 33) / 12) < 1, np.array((176, 146, 92.)) * np.where(np.floor((t.x + t.y * 2) / 4) % 2 == 0, 1.0, 0.8)[..., None])
+    haut = np.hypot((t.x - 29) / 21, (t.y - 17) / 9.5) < 1
+    flanc = (np.abs(t.x - 29) < 21) & (t.y >= 17) & (np.hypot((t.x - 29) / 21, (t.y - 30) / 9.5) < 1) | (np.abs(t.x - 29) < 21) & (t.y >= 17) & (t.y < 30)
+    poser(t, flanc, np.array((198, 150, 84.)) * (1.06 - 0.012 * (t.x - 8) + 0.16 * _bruit(np.floor(t.x / 2), np.floor(t.y / 2), 5))[..., None])
+    poser(t, haut, np.array((222, 184, 118.)) * (0.95 + 0.12 * _bruit(np.floor(t.x / 2), np.floor(t.y / 2), 6))[..., None])
+    a = np.arctan2((t.y - 17) / 9.5, (t.x - 29) / 21)
+    part = (a > 0.12) & (a < 1.0)
+    pate = np.array((240, 220, 168.))
+    vide = part & (haut | flanc) & (t.x > 29)
+    poser(t, vide & (t.y < 17 + (t.x - 29) * 0.62 + 12), pate * (0.94 + 0.1 * (_bruit(np.floor(t.x / 2), np.floor(t.y / 2), 9) > 0.8))[..., None])
+    for x, y, r in ((36, 25, 1.5), (41, 29, 1.2), (34, 31, 1.1)):
+        t.c[np.hypot(t.x - x, t.y - y) < r] = (206, 176, 118)
+    poser(t, B._polygone(t, [(40, 36), (60, 31), (57, 41), (44, 43)]), pate * np.ones(t.x.shape)[..., None])
+    poser(t, B._polygone(t, [(58, 30), (62, 32), (59, 42), (56, 41)]), np.array((190, 142, 80.)) * np.ones(t.x.shape)[..., None])
+    return Y._objet(t)
+
+
+def sel():
+    """Le pain de sel démoulé, blanc et grenu, son moule de terre cassé en deux et le tas qui s'égrène (briquetage)."""
+    t = Iso(60, 48, 0, 0)
+    tas = (t.y > 45 - 15 * np.exp(-((t.x - 38) / 13) ** 2) - 1.5 * np.sin(t.x * 0.9)) & (t.y < 45) & (np.abs(t.x - 36) < 23)
+    B._vol(t, tas, (222, 222, 226), 3, 0.7)
+    z = (43 - t.y) / 38
+    pain = (z > 0) & (z < 1) & (np.abs(t.x - 20) < np.interp(z, (0, 1), (11, 5.5)))
+    B._vol(t, pain, (234, 232, 230), 5, 0.8)
+    t.c[pain & (_bruit(np.floor(t.x / 2), np.floor(t.y / 2), 6) > 0.8)] = (196, 202, 214)
+    for k, (pts) in enumerate(([(2, 44), (4, 30), (11, 27), (13, 34), (16, 45)], [(44, 45), (47, 34), (57, 31), (58, 40), (55, 46)])):
+        m = B._polygone(t, pts)
+        poser(t, m, np.array((184, 104, 72.)) * (0.86 + 0.3 * _bruit(np.floor(t.x / 2), np.floor(t.y / 2), 8 + k))[..., None])
+    grains = (t.y > 42) & (t.y < 47) & (_bruit(np.floor(t.x / 2), np.floor(t.y / 2), 12) > 0.82)
+    poser(t, grains, np.array((226, 226, 230.)) * np.ones(t.x.shape)[..., None], None)
+    return Y._objet(t)
+
+
+def papyrus():
+    """Une botte de tiges coupées, vertes et triangulaires, liée ; les ombelles dépassent en plumeaux."""
+    t = Iso(56, 60, 0, 0)
+    for i in range(11):
+        f = (i - 5) / 5.0
+        x1, y1 = 28 + f * 17, 17 + 8 * f * f + (i % 3) * 2
+        for k in range(13):
+            a = -np.pi / 2 + f * 0.7 + (k - 6) * 0.19
+            poser(t, M._segment(t.x, t.y, (x1, y1, x1 + 10 * np.cos(a), y1 + 10 * np.sin(a))) < 0.62, np.array(((132, 152, 74), (164, 176, 96))[k % 2], float) * np.ones(t.x.shape)[..., None], None)
+        poser(t, M._segment(t.x, t.y, (28 + f * 8, 57 - 3 * f * f, x1, y1)) < 1.7, np.array(((96, 132, 70), (122, 156, 84), (80, 112, 62))[i % 3], float) * np.ones(t.x.shape)[..., None])
+        t.c[np.hypot(t.x - 28 - f * 8, t.y - 56 + 3 * f * f) < 1.5] = (220, 216, 172)
+    poser(t, (np.abs(t.y - 42) < 2.6) & (np.abs(t.x - 28) < 12), np.array((156, 112, 70.)) * np.where(np.floor(t.x + t.y) % 3 == 0, 1.3, 0.9)[..., None])
+    return Y._objet(t)
+
+
+def rouleau_papyrus():
+    """Un rouleau déplié à demi : les fibres croisées, des colonnes d'encre noire et une ligne rouge, le calame posé."""
+    t = Iso(66, 44, 0, 0)
+    for x0 in (9, 57):
+        poser(t, (np.abs(t.x - x0) < 6.5) & (t.y > 6) & (t.y < 38), np.array((196, 164, 106.)) * (1.18 - 0.09 * np.abs(t.x - x0 + 2))[..., None])
+        poser(t, np.hypot((t.x - x0) / 6.5, (t.y - 6) / 2.8) < 1, np.array((226, 200, 146.)) * np.where(np.floor(np.hypot((t.x - x0) / 1.0, (t.y - 6) / 0.43) / 1.7) % 2 == 0, 1.0, 0.66)[..., None])
+    page = (t.x > 15) & (t.x < 51) & (t.y > 8 + 1.5 * np.sin((t.x - 15) / 36 * np.pi)) & (t.y < 36 + 1.5 * np.sin((t.x - 15) / 36 * np.pi))
+    poser(t, page, np.array((224, 200, 150.)) * (0.96 + 0.05 * (np.floor(t.x) % 3 == 0) - 0.05 * (np.floor(t.y) % 4 == 0))[..., None])
+    for c, x0 in enumerate((19, 31, 42)):
+        for y in range(13, 34, 3):
+            l = 8 - (3 if y > 29 else (y * 7 + c) % 3)
+            t.c[(t.x >= x0) & (t.x < x0 + l) & (np.floor(t.y) == y) & (_bruit(np.floor(t.x / 2), y, c) > 0.18)] = (154, 58, 44) if y == 13 else (58, 46, 48)
+    poser(t, M._segment(t.x, t.y, (24, 42, 56, 33)) < 1.2, np.array((126, 96, 58.)) * np.ones(t.x.shape)[..., None])
+    return Y._objet(t)
+
+
+def pain_de_singe():
+    """Le fruit du baobab : une gousse de velours brun-vert, une autre ouverte sur sa pulpe blanche et ses graines."""
+    t = Iso(60, 50, 0, 0)
+    d = np.array(((0.86, 0.5), (-0.5, 0.86)))
+    p = (t.x - 21) * d[0, 0] + (t.y - 19) * d[0, 1]
+    q = (t.x - 21) * d[1, 0] + (t.y - 19) * d[1, 1]
+    B._vol(t, np.hypot(p / 20, q / 11) < 1, (138, 130, 84), 4, 0.8)
+    poser(t, M._segment(t.x, t.y, (4, 9, 1, 3)) < 1.3, np.array((112, 82, 58.)) * np.ones(t.x.shape)[..., None])
+    B._vol(t, np.hypot((t.x - 41) / 16, (t.y - 36) / 11) < 1, (116, 104, 70), 6, 0.6)
+    poser(t, np.hypot((t.x - 41) / 13, (t.y - 34.5) / 8) < 1, np.array((236, 224, 200.)) * (0.94 + 0.1 * _bruit(np.floor(t.x / 2), np.floor(t.y / 2), 7))[..., None])
+    for x, y in ((34, 33), (39, 37), (43, 32), (47, 36), (38, 30), (50, 32), (43, 39)):
+        poser(t, np.hypot((t.x - x) / 2.4, (t.y - y) / 1.8) < 1, np.array((104, 62, 48.)) * (1 + 0.4 * (t.x + t.y < x + y - 1))[..., None])
+    return Y._objet(t)
+
+
+def perche():
+    """Trois longues perches droites, écorcées, le fil du bois visible ; un nœud, les bouts clairs."""
+    t = Iso(64, 58, 0, 0)
+    for i, (x0, y0, x1, y1) in enumerate(((5, 53, 50, 5), (12, 55, 57, 9), (21, 55, 61, 17))):
+        d = M._segment(t.x, t.y, (x0, y0, x1, y1))
+        cote = ((t.x - x0) * (y1 - y0) - (t.y - y0) * (x1 - x0)) / np.hypot(x1 - x0, y1 - y0)
+        poser(t, d < 2.8, np.array(((206, 160, 104), (184, 136, 86), (214, 174, 120))[i], float) * (1.0 - 0.09 * np.clip(cote * -1, -2.8, 2.8) + 0.1 * (_bruit(np.floor((t.x - t.y) / 9), i, 3) > 0.6))[..., None])
+        poser(t, np.hypot(t.x - x0, t.y - y0) < 2.5, np.array((232, 204, 152.)) * np.ones(t.x.shape)[..., None])
+    t.c[np.hypot(t.x - 33, t.y - 33) < 1.6] = (128, 86, 56)
+    return Y._objet(t)
+
+
+def pressoir():
+    """Le pressoir à levier : le grand tronc calé dans le mur, chargé de pierres au bout, écrase une pile de cabas
+    sur sa pierre à rigole ; le jus coule dans une jarre enterrée. Un auvent de perches, une meule à olives."""
+    t = Iso(180, 130, 76, 70)
+    bois, sombre = B.planches((132, 94, 64), 5, 3), B.planches((106, 74, 52), 5, 3)
+    t.boite(-4, 66, -4, 48, 0, 2, uni((150, 132, 110)), Y.terre(6, (146, 124, 100)))
+    t.boite(0, 7, 2, 36, 2, 40, pierres((168, 156, 142), 6), uni((180, 168, 152)))             # le mur où se cale le tronc
+    Y.tour(t, 28, 20, 13, 2, 8, pierres((176, 166, 152), 5))                                  # la pierre à rigole
+    Y.dessus_rond(t, 28, 20, 13, 8, uni((192, 182, 166)))
+    Y.dessus_rond(t, 28, 20, 11, 8.1, uni((120, 64, 66)))
+    for k in range(5):                                                                          # les cabas de jonc tressé
+        Y.tour(t, 28, 20, 9, 8 + k * 3, 11 + k * 3, uni(((176, 146, 88), (154, 124, 74))[k % 2]))
+    Y.dessus_rond(t, 28, 20, 9, 23, uni((184, 152, 94)))
+    Y.tour(t, 28, 20, 7, 23, 26, bois)
+    Y.dessus_rond(t, 28, 20, 7, 26, uni((156, 114, 78)))
+    t.boite(5, 74, 17, 23, 26, 32, bois, bois)                                                  # le levier
+    for u in (58, 67):                                                                          # les pierres qui le tirent
+        t.boite(u, u + 1.4, 22, 23.4, 14, 26, uni((206, 178, 128)), uni((206, 178, 128)))
+        t.boite(u - 3, u + 4, 17, 24, 6, 15, pierres((150, 146, 142), 9), uni((166, 160, 154)))
+    Y.tour(t, 42, 36, 6, 2, 5, uni((186, 116, 78)))                                            # la jarre enterrée
+    Y.dessus_rond(t, 42, 36, 6, 5, uni((198, 128, 88)))
+    Y.dessus_rond(t, 42, 36, 4.2, 5.1, uni((198, 160, 66)))
+    t.boite(35, 42, 27, 30, 6, 7.6, uni((176, 166, 152)), uni((192, 182, 166)))
+    Y.tour(t, 12, 42, 7, 2, 6, pierres((160, 152, 146), 4))                                    # la meule à olives
+    Y.dessus_rond(t, 12, 42, 7, 6, uni((178, 170, 160)))
+    Y.dessus_rond(t, 12, 42, 5, 6.1, uni((84, 78, 74)))
+    x, y = t.cx + 58 - 44, t.cy + 51 - 2
+    _amphore(t, x, y, 26, 7, (190, 120, 80), 4)
+    _amphore(t, x + 13, y + 2, 24, 6.6, (170, 102, 72), 5)
+    return t
+
+
+BATIMENTS = {"forge": forge, "tombe_ocre": tombe_ocre, "jarres_eau": jarres_eau, "pressoir": pressoir}
+
+
 def cheval():
     """Un cheval sans harnais : le premier dessin de la bête née à l'enclos (outils/assets_elevage.py)."""
     im = Image.open(os.path.join(ASSETS, "sprites/elevage/cheval_domestique_bai.png")).convert("RGBA")
@@ -216,7 +388,9 @@ def cheval():
     return CV.permis(im.crop(im.getbbox()))
 
 
-OBJETS = {"laine": laine, "charbon_bois": charbon_bois, "cheval": cheval, "pyrite": pyrite, "lin": lin}
+OBJETS = {"laine": laine, "charbon_bois": charbon_bois, "cheval": cheval, "pyrite": pyrite, "lin": lin,
+          "huile": huile, "vin": vin, "fromage": fromage, "sel": sel, "papyrus": papyrus, "rouleau_papyrus": rouleau_papyrus,
+          "pain_de_singe": pain_de_singe, "perche": perche}
 
 
 def main(noms):

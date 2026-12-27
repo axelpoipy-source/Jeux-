@@ -761,6 +761,59 @@
       "description": "Le roi reçoit la règle et la mesure ; dessous, des colonnes de signes disent à chacun ce qu'il doit et ce qui lui est dû."
     },
     {
+      "id": "pressoir",
+      "nom": "pressoir",
+      "role": "On y presse l'huile des olives et le vin du raisin ; la cité vend mieux au loin.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/pressoir.png",
+        "cadre": [
+          64,
+          50
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "cite_effets": {
+          "prix": 1.04
+        },
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "olive": 3
+            },
+            "sortie": {
+              "huile": 1
+            },
+            "evenement": "pressee_faite",
+            "note": "Les olives broyées, étalées dans des cabas de jonc, puis écrasées sous le tronc."
+          },
+          {
+            "entree": {
+              "raisin_sauvage": 3
+            },
+            "sortie": {
+              "vin": 1
+            },
+            "evenement": "pressee_faite",
+            "note": "Le raisin foulé, son jus mis en jarre : il fermente tout seul."
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Presser olives et raisin",
+      "duree_usage": 4.0
+    },
+    {
       "id": "four_pain",
       "nom": "four à pain",
       "role": "On y cuit la farine en pain : il nourrit mieux que le grain, la cité aussi en profite.",

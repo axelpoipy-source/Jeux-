@@ -996,6 +996,23 @@
       ],
       "dessin": "ui/objets/legumes.png",
       "dessin_sac": "ui/objets/sac/legumes.png"
+    },
+    "pain_de_singe": {
+      "nom": "pain de singe",
+      "famille": "fruits",
+      "aliment": {
+        "nourriture": 14,
+        "sante": 4
+      },
+      "description": "Le fruit du baobab : une pulpe blanche, sèche et acidulée. Il se garde longtemps dans sa coque.",
+      "perissable": false,
+      "icone": "ui/ressources/pain_de_singe.png",
+      "au_sol": [
+        "props/atelier/pain_de_singe_0.png",
+        "props/atelier/pain_de_singe_1.png"
+      ],
+      "dessin": "ui/objets/pain_de_singe.png",
+      "dessin_sac": "ui/objets/sac/pain_de_singe.png"
     }
   }
 }

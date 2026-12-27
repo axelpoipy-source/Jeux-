@@ -111,6 +111,11 @@
         "message_outil": "Il faut un pot de terre cuite pour faire bouillir."
       },
       "evenement": "plat_mijote"
-    }
+    },
+    {"id": "bouillir_sel", "nom": "Faire bouillir l'eau de mer", "pres_de": "eau_mer", "cout": {"argile": 1, "bois": 2}, "produit": {"sel": 3}, "duree": 5.0, "requiert": {"technologie": "sel", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "sel_recolte"},
+    {"id": "saler_viande", "nom": "Saler la viande", "cout": {"viande_crue": 3, "sel": 1}, "produit": {"viande_sechee": 3}, "duree": 3.0, "requiert": {"technologie": "sel", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "viande_salee"},
+    {"id": "cailler_fromage", "nom": "Faire du fromage", "cout": {"lait": 3}, "produit": {"fromage": 2}, "duree": 4.0, "requiert": {"technologie": "traite", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "fromage_fait", "decouverte": {"ressources": ["lait"], "message": "Le lait oublié a caillé : égoutté dans un pot percé, il ferait un fromage. L'idée est notée dans Fabriquer."}},
+    {"id": "rotir_graisse", "nom": "Rôtir la viande dans sa graisse", "pres_de": "feu_camp", "cout": {"viande_crue": 2, "graisse": 1}, "produit": {"viande_cuite": 3}, "duree": 3.0, "requiert": {"technologie": "maitrise_feu", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "viande_cuite"},
+    {"id": "frire_poisson", "nom": "Cuire le poisson à l'huile", "pres_de": "feu_camp", "cout": {"poisson_cru": 2, "huile": 1}, "produit": {"poisson_grille": 4}, "duree": 3.0, "requiert": {"technologie": "pressoir", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "poisson_a_l_huile"}
   ]
 }

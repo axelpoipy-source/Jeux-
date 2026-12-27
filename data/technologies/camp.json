@@ -452,7 +452,7 @@
       },
       "effets": {
         "debloque": [
-          "traire"
+          "traire", "cailler_fromage"
         ],
         "modificateurs": {}
       },

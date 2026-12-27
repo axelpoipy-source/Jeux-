@@ -40,7 +40,7 @@
     "houe": "Il te faut une houe en main",
     "batir": "Un champ pousse là"
   },
-  "note_cultures": "graines : ce qu'on peut semer pour cette culture, le meilleur d'abord ; recolte : ce qu'elle donne ; premier_semis, recolte_faite : évènements ; ancien : le bâtiment « champ » posé d'une seule pièce avant le 24/12, devenu une parcelle de ces cultures.",
+  "note_cultures": "pres_d_eau_u : ne se sème qu'à cette distance d'une eau douce, ou le long d'un canal ; graines : ce qu'on peut semer pour cette culture, le meilleur d'abord ; recolte : ce qu'elle donne ; premier_semis, recolte_faite : évènements ; ancien : le bâtiment « champ » posé d'une seule pièce avant le 24/12, devenu une parcelle de ces cultures.",
   "cultures": {
     "ble": {"nom": "Blé", "recolte": "ble_amidonnier", "graines": ["ble_amidonnier", "engrain_sauvage", "cereales"], "premier_semis": "champ_construit", "recolte_faite": "cereales_cultivees"},
     "orge": {"nom": "Orge", "recolte": "orge", "graines": ["orge", "orge_sauvage"], "premier_semis": "champ_construit", "recolte_faite": "cereales_cultivees"},
@@ -50,6 +50,7 @@
     "lentille": {"nom": "Lentilles", "recolte": "lentille", "graines": ["lentille", "lentille_sauvage", "legumineuses"], "savoir": "legumineuses", "premier_semis": "champ_legumes_construit", "recolte_faite": "legumineuses_cultivees"},
     "pois": {"nom": "Pois", "recolte": "pois", "graines": ["pois", "pois_sauvage"], "savoir": "legumineuses", "premier_semis": "champ_legumes_construit", "recolte_faite": "legumineuses_cultivees"},
     "pois_chiche": {"nom": "Pois chiches", "recolte": "pois_chiche_sauvage", "graines": ["pois_chiche_sauvage"], "savoir": "legumineuses", "premier_semis": "champ_legumes_construit", "recolte_faite": "legumineuses_cultivees"},
+    "riz": {"nom": "Riz", "recolte": "riz_sauvage", "graines": ["riz_sauvage"], "pres_d_eau_u": 96, "premier_semis": "champ_construit", "recolte_faite": "cereales_cultivees"},
     "lin": {"nom": "Lin", "recolte": "lin", "graines": ["lin"], "savoir": "tissage", "premier_semis": "champ_lin_construit", "recolte_faite": "lin_cultive"}
   },
   "anciens": {
