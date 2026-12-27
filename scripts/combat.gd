@@ -1247,6 +1247,11 @@ func _force(h: Dictionary, e: Dictionary) -> float:
 	var f := pow(r, 0.6) * float(Bataille.type(h["ty"]).get("contre", {}).get(e["ty"], 1.0))
 	if int(h["c"]) == 1:                        # affamés par un siège
 		f *= 1.0 - float(b.get("faim", 0.0)) * float(conf()["loin"]["faim_force"])
+	if chez() == 1 and sol.dedans(lieu(h)):     # dans la place : ils la connaissent, et une monture n'a plus de champ
+		if int(h["c"]) == 1:
+			f *= float(conf()["loin"]["chez_eux"])
+		elif type(h["ty"]).get("monte", false):
+			f *= float(conf()["montures"]["ruelles"])
 	f *= _rng.randf_range(float(c_coup()["hasard"][0]), float(c_coup()["hasard"][1])) * float(fo["attaque"]) / float(fe["defense"])
 	if int(h["c"]) == 0:
 		f *= float(c_coup()["chez_soi"])
@@ -1789,6 +1794,16 @@ func _finir(issue: String, battus: int) -> void:
 	for h in b["hommes"]:
 		if int(h["c"]) == battus and not h["fuit"]:
 			_debander(h)
+
+
+## Ce que la bataille coûte vraiment à un camp : ceux qui sont tombés, et une part de ceux qui tiennent debout mais
+## ont pris des coups (une figure vaut jusqu'à dix hommes : elle ne tombe qu'entière). Les engins ne comptent pas.
+func pertes(c: int) -> float:
+	var n: float = float(b["soldats"]) if c == 0 else float(b["tombes"][1])
+	for h in b["hommes"]:
+		if int(h["c"]) == c and h["ty"] in SOLDATS:
+			n += float(h["p"]) * clampf(1.0 - float(h["v"]), 0.0, 1.0) * float(conf()["coup"]["usure"])
+	return n
 
 
 ## Ce qu'il reste d'un camp, de 0 à 1.

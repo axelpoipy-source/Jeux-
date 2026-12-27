@@ -66,7 +66,7 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   laissé libre, il vole des vivres ou renseigne les siens. Pris, on le renvoie, on le rend contre rançon, ou on tente
   d'en faire un agent double, qui sert d'espion chez les siens et affaiblit leur prochaine attaque.
 - **Campagnes** : piller (on rapporte des vivres et leur spécialité) ou soumettre (plus difficile ; ils paient chaque
-  jour, et peuvent se révolter). La fenêtre dit les forces et les chances avant de partir. Les autres voisins jugent.
+  jour, et peuvent se révolter). La fenêtre dit les forces et les chances avant de partir, bélier et catapulte compris dès qu'on sait les charpenter. Les autres voisins jugent.
 - **Mener une campagne** (Axel, 25/12 : « un système bien plus complexe et stratégique ») : avant de partir, des éclaireurs
   disent combien ils sont ; sans eux, le nombre reste flou, leur ligne se cache et l'armée peut tomber dans une
   embuscade. On choisit sa marche (de jour, de nuit pour surprendre, forcée pour aller vite), ses jours de vivres et ses

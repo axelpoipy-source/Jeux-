@@ -239,6 +239,15 @@ func _le_nombre(c: RefCounted) -> void:
 			s += c._force(h, e)
 		forces.append(s / 60.0)
 	verifier(forces[1] < forces[0] * 0.6, "contre cinq fois plus d'hommes, on frappe bien moins fort (%.2f, %.2f)" % forces)
+	var x: Dictionary = c.camp(0).filter(func(q): return q["ty"] in Combat.SOLDATS)[0]      # les coups reçus se comptent aussi (27/12)
+	var garde := [x["v"], x["p"]]
+	x["p"] = 7.0
+	x["v"] = 1.0
+	var frais: float = c.pertes(0)
+	x["v"] = 0.2
+	verifier(c.pertes(0) > frais + 1.0, "ceux qui tiennent debout, blessés, comptent dans les pertes (%.1f, %.1f)" % [frais, c.pertes(0)])
+	x["v"] = garde[0]
+	x["p"] = garde[1]
 
 
 ## Une rivière à gué passe sous un rempart : il entoure quand même la place, et c'est par là qu'on entre.

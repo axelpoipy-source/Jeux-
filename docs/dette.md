@@ -691,3 +691,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les terres ne bougent pas quand la cité grandit, et un village voisin né plus tard peut s'élever tout près.
 - Dessins par code (`outils/assets_territoires.py`), à refaire avec PixelLab. Aucun bruit à elles.
 - Équilibre réglé par calcul, pas en longue partie.
+
+## Équilibre des grandes batailles (27/12)
+
+- Les chances annoncées viennent d'un rapport de forces (nombre, armes, rempart, engins), réglé sur plusieurs dizaines de batailles rejouées à la fois au calcul et sur la carte. Elles ignorent le terrain, l'ordre de bataille et la sorte de troupe : des chars menés à la main font un peu mieux que ce qu'on annonce, des lances nues un peu moins bien.
+- Une figure vaut plusieurs hommes et ne tombe qu'entière ; à la fin, un tiers des coups reçus par celles qui tiennent debout (`data/combat.json` « coup » « usure ») se compte en hommes perdus. Le nombre affiché pendant la bataille ne les montre pas encore.
+- Un défenseur vaut un cinquième de plus dans ses murs, un char ou un cavalier un tiers de moins dans les ruelles d'une place forte.

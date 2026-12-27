@@ -6,7 +6,7 @@
     "epee": {"nom": "Épées et haches", "icone": "ui/bataille/epee.png", "aide": "Rapides : elles contournent et taillent les archers", "contre": {"lance": 0.85, "arc": 1.6, "peuple": 1.25}, "vite": 1.5},
     "arc": {"nom": "Archers", "icone": "ui/bataille/arc.png", "aide": "À placer derrière : ils craignent le corps à corps", "contre": {}, "melee": 0.4, "tir": 0.85, "fleches_s": 60, "vite": 1.2},
     "cavalier": {"nom": "Cavaliers", "icone": "ui/bataille/cavalier.png", "aide": "Très rapides, terribles pour les archers ; les lances les arrêtent", "contre": {"arc": 1.7, "peuple": 1.4, "epee": 0.9, "lance": 0.8, "allie": 0.8}, "vite": 2.4},
-    "char": {"nom": "Chars de guerre", "icone": "ui/bataille/char.png", "aide": "Leurs javelines d'abord, puis la charge ; perdus dans un bois ou un fossé", "contre": {"arc": 1.5, "peuple": 1.4, "epee": 0.95, "lance": 0.85, "allie": 0.85}, "vite": 2.0},
+    "char": {"nom": "Chars de guerre", "icone": "ui/bataille/char.png", "aide": "Leurs javelines d'abord, puis la charge ; perdus dans un bois ou un fossé", "contre": {"arc": 1.5, "peuple": 1.4, "epee": 0.95, "lance": 0.85, "allie": 0.85}, "melee": 1.15, "vite": 2.0},
     "allie": {"nom": "Alliés", "icone": "ui/bataille/allie.png", "aide": "Leurs lances sont avec toi", "contre": {"epee": 1.3, "cavalier": 1.4, "char": 1.4}, "hampe": true, "vite": 1.0},
     "peuple": {"nom": "Peuple levé", "icone": "ui/bataille/peuple.png", "aide": "Vite effrayé : garde-le en réserve", "contre": {}, "vite": 1.0, "moral": -18, "effroi": 0.3}
   },
@@ -74,7 +74,7 @@
     "moraux": [{"min": 0, "nom": "Prêts à fuir"}, {"min": 30, "nom": "Inquiets"}, {"min": 50, "nom": "Confiants"}, {"min": 75, "nom": "Ardents"}],
     "metiers": [{"min": 0.0, "nom": "Novices"}, {"min": 0.7, "nom": "Exercés"}, {"min": 1.5, "nom": "Adroits"}, {"min": 2.3, "nom": "Maîtres d'armes"}]
   },
-  "campagne": {"note": "Arrivée chez l'ennemi, l'armée se range pendant prepare_s : le temps de donner ses ordres. nettete : à quel point le rapport des forces décide, dans l'estimation donnée avant de partir.", "prepare_s": 45, "nettete": 6},
+  "campagne": {"note": "Arrivée chez l'ennemi, l'armée se range pendant prepare_s : le temps de donner ses ordres. nettete : à quel point le rapport des forces décide, dans l'estimation donnée avant de partir.", "prepare_s": 45, "nettete": 5},
   "tableau": {"image": "cinematique/pl_cite.png", "coin": [470, 230]},
   "textes": {
     "titre": "Bataille", "court_avant": "Dans %d s : place tes troupes", "court": "On se bat : donne tes ordres", "contre": "Bataille contre %s", "preparer": "Ils arrivent dans %d s : place tes troupes", "prepare_campagne": "La bataille commence dans %d s : place tes troupes",
