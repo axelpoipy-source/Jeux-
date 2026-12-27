@@ -16,6 +16,7 @@ import numpy as np
 from PIL import Image
 
 import assets_age_bronze as B
+import assets_cavalerie as CV
 import assets_maisons_medievales as M
 import assets_moyen_age as Y
 import dessins_objets as DO
@@ -111,7 +112,7 @@ def cheval():
     c = json.load(open(os.path.join(ASSETS, "../data/objets/elevage.json"), encoding="utf-8"))
     cadre = next(o for o in c["objets"] if o["id"] == "cheval_domestique")["sprite"]["cadre"]
     im = im.crop((0, 0, cadre[0] * 2, cadre[1] * 2))
-    return im.crop(im.getbbox())
+    return CV.permis(im.crop(im.getbbox()))
 
 
 OBJETS = {"laine": laine, "charbon_bois": charbon_bois, "cheval": cheval}
@@ -138,11 +139,14 @@ def main(noms):
                            ("ui/ressources/%s.png", DO.centrer(DO.reduire(p, DO.ICONE), DO.ICONE))):
                 x.save(os.path.join(ASSETS, rel % nom))
                 ecrits.append(rel % nom)
-    for f in (AQ.PAL_PL, AQ.AB.PAL_ANTIQ):               # déclarées aux palettes de l'âge (tests/test_assets.gd)
+    palettes = [AQ.PAL_PL, AQ.AB.PAL_ANTIQ]              # déclarées aux palettes de l'âge (tests/test_assets.gd)
+    if any("cheval" in x for x in ecrits):
+        palettes.append(os.path.join(CV.PALETTES, "prehistoire_pixellab.json"))
+    for f in palettes:
         d = json.load(open(f, encoding="utf-8"))
         d["assets"] += [x for x in ecrits if x not in d["assets"]]
         with open(f, "w", encoding="utf-8") as sortie:
-            sortie.write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+            sortie.write(json.dumps(d, ensure_ascii=False, indent=1 if "prehistoire" in f else 2) + "\n")
 
 
 def image(f):
