@@ -2,6 +2,54 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27b",
+      "date": "27 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/armee/rang_3.png",
+          "texte": "Tes soldats prennent du rang au feu : aguerris, vétérans, puis vieille garde."
+        },
+        {
+          "icone": "ui/armee/rang_2.png",
+          "texte": "Leur panache se voit dans la mêlée."
+        },
+        {
+          "icone": "ui/armee/rang_1.png",
+          "texte": "Une escouade de vétérans gagne un surnom, comme Les Sangliers."
+        },
+        {
+          "icone": "ui/bataille/tenir.png",
+          "texte": "L'exercice au camp sert aussi pendant les batailles sur la carte."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-27a",
+      "date": "27 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Creuse un fossé et plante des pieux croisés : l'assaillant s'y ralentit et s'y blesse."
+        },
+        {
+          "icone": "ui/campagne/journal.png",
+          "texte": "Bâtis des tours de guet : elles voient loin, tirent seules et repèrent les espions."
+        },
+        {
+          "icone": "ui/bataille/cavalier.png",
+          "texte": "Une écurie te donne des chars de guerre, puis des cavaliers, à confier à tes soldats."
+        },
+        {
+          "icone": "ui/bataille/char.png",
+          "texte": "Lance une charge sur les archers, mais méfie-toi des lances qui l'attendent."
+        },
+        {
+          "icone": "ui/mises_a_jour/telephone.png",
+          "texte": "À la fin d'une bataille, le message tient enfin en entier sur l'écran du téléphone."
+        }
+      ]
+    },
+    {
       "id": "2026-12-26e",
       "date": "26 décembre, nuit",
       "notes": [

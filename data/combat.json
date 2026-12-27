@@ -8,19 +8,36 @@
     "cherche_u": 1100, "place": 7, "foule_u": 24, "fleches": 0.25
   },
   "belier": {"note": "Charpenté au campement par ouvriers hommes en pose_s secondes, max à la fois. images : la feuille a une ligne par vue (profil, face, dos) et quatre images (repos, tiré, lancé, roues tournées).", "ouvriers": 6, "pose_s": 24, "max": 2, "feuille": "sprites/guerre/belier.png", "cadre": [152, 100], "pied": [76, 80]},
+  "montures": {
+    "note": "Chevaux et chars (idée 4, Axel, 26/12), dessinés par outils/assets_cavalerie.py, montrés par scripts/monte.gd. trait : dans un bois, une bête va moins vite encore (bois) ; peur : elle hésite devant des pieux et s'y blesse davantage (pointes) ; heurt : ce que sa charge lui coûte contre une lance qui attend ; percee : combien de voisins sa charge bouscule, et pour quelle part. sortes : combien de chevaux et d'hommes ; places [x, y] devant les roues, du plus loin au plus près (ordre). galop_u_s : au-delà, il galope. foulee_u : le sol par image. fuite_u : où s'en va un cheval sans maître. robes : la teinte de chaque bête.",
+    "images": {"cadre": [52, 52], "repos": [8, 1], "trot": [8, 8], "galop": [4, 4]},
+    "galop_u_s": 48, "foulee_u": 6.5, "hanche_u": 12, "fuite_u": 260, "jambes_cachees": ["cheval_selle"],
+    "bois": 0.6, "pointes": 1.9, "heurt": 0.2, "percee": {"n": 2, "u": 30, "part": 0.45},
+    "tapis": {"": "sable_3", "ocre_rouge": "garance_2", "ocre_jaune": "sable_2", "gris": "gris_4", "blanchi": "ciel_4"},
+    "robes": [[1.0, 1.0, 1.0], [0.72, 0.64, 0.62], [0.9, 0.8, 0.72], [1.0, 0.93, 0.86], [0.55, 0.52, 0.55]],
+    "sortes": {
+      "cheval_selle": {"chevaux": 1, "hommes": 1, "rayon_u": 14},
+      "char_guerre": {"chevaux": 2, "hommes": 2, "char": "char_guerre", "rayon_u": 22, "places": {
+        "profil": {"ordre": ["chevaux", "hommes", "char"], "chevaux": [[31, -5], [28, 1]], "char": [-14, 0], "hommes": [[-17, -8], [-9, -9]]},
+        "face": {"ordre": ["hommes", "char", "chevaux"], "chevaux": [[-9, 12], [9, 12]], "char": [0, -10], "hommes": [[-5, -19], [6, -18]]},
+        "dos": {"ordre": ["chevaux", "char", "hommes"], "chevaux": [[-9, -20], [9, -20]], "char": [0, 2], "hommes": [[-5, -7], [6, -8]]}}}
+    }
+  },
   "discretion": {
     "note": "Une escarmouche (Axel, 25/12 : « l'escarmouche, elle est pas discrète du tout »). Les guetteurs font leur ronde (allure ronde, halte_s à chaque point) et voient à vue_u dans un angle de « angle » degrés, à peine dans leur dos (dos). accroupi, bois, nuit, torche : ce que cela change à la distance où l'on se voit ; pas : l'allure à pas de loup. L'alarme monte en alerte_s, s'oublie en oubli_s ; la fumée la donne au bout de fumee_s. surprend : un guetteur frappé hors de son regard tombe sans crier. feu_u : d'où l'on peut lancer l'ordre du feu ; feu_s : le temps de l'allumer ; autour_u : où l'on se met autour du champ ; gagne_u_s : à quelle vitesse il s'étend.",
     "guetteurs": 2, "vue_u": 150, "angle": 100, "dos": 0.3, "accroupi": 0.55, "bois": 0.7, "nuit": 0.7, "torche": 1.35, "pas": 0.62, "ronde": 0.5, "halte_s": 3, "alerte_s": 1.8, "oubli_s": 6, "fumee_s": 9, "surprend": 0.35,
     "feu_u": 130, "feu_s": 4, "autour_u": [52, 30], "gagne_u_s": 4.5, "lueur": {"couleur": "feu_2", "rayon_px": 26, "energie": 0.5}
   },
   "types": {
-    "_doc": "allonge : à quelle distance on frappe ; coup_s : entre deux coups ; degat : part de vie ôtée à force égale ; portee : l'arc ; fleches : son carquois ; premier : 0 devant, 1 derrière, dans une formation ; pv : points de vie (degat est une part de pv_type) ; batir : ce qu'un coup ôte à un mur, une porte ou un toit ; fleches_u : la part des flèches qui passent.",
+    "_doc": "allonge : à quelle distance on frappe ; coup_s : entre deux coups ; degat : part de vie ôtée à force égale ; portee : l'arc ; fleches : son carquois ; premier : 0 devant, 1 derrière, dans une formation ; pv : points de vie (degat est une part de pv_type) ; batir : ce qu'un coup ôte à un mur, une porte ou un toit ; fleches_u : la part des flèches qui passent ; monte : à cheval ou sur un char (« montures ») ; place_u : la place qu'il lui faut ; elan, elan_u : sa charge à lui ; trait : ce qu'il lance.",
     "lance": {"pv": 60, "batir": 1.6, "allonge": 25, "coup_s": 1.55, "degat": 0.062, "vite": 34, "premier": 0, "hampe": true},
     "allie": {"pv": 60, "batir": 1.6, "allonge": 25, "coup_s": 1.55, "degat": 0.062, "vite": 34, "premier": 0, "hampe": true},
     "epee": {"pv": 70, "batir": 2.0, "allonge": 20, "coup_s": 1.2, "degat": 0.062, "vite": 43, "premier": 0},
     "arc": {"pv": 45, "batir": 0.9, "allonge": 20, "coup_s": 1.6, "degat": 0.035, "vite": 38, "premier": 1, "portee": 135, "tir_s": 2.7, "tir": 0.085, "fleches": 26},
     "belier": {"pv": 420, "batir": 42, "allonge": 34, "de_face_u": 25, "coup_s": 2.9, "degat": 0, "vite": 21, "premier": 1, "fleches_u": 0.12, "nom": "Bélier", "aide": "Lent, mais il enfonce portes et remparts. Les flèches ne lui font presque rien", "icone": "ui/bataille/belier.png"},
     "chef": {"pv": 190, "batir": 2.0, "allonge": 21, "coup_s": 1.15, "degat": 0.085, "vite": 40, "premier": 1, "nom": "Chef de guerre", "aide": "Il porte l'étendard : près de lui, on tient bon", "icone": "ui/bataille/chef.png"},
+    "cavalier": {"pv": 78, "batir": 0.7, "allonge": 25, "coup_s": 1.6, "degat": 0.052, "vite": 66, "premier": 0, "monte": true, "place_u": 27, "elan": 2.1, "elan_u": 80, "fleches_u": 1.25},
+    "char": {"pv": 125, "batir": 0.7, "allonge": 28, "coup_s": 1.8, "degat": 0.06, "vite": 60, "premier": 0, "monte": true, "place_u": 38, "elan": 2.4, "elan_u": 100, "fleches_u": 0.9, "portee": 105, "tir_s": 2.6, "tir": 0.075, "fleches": 4, "trait": "sagaie"},
     "peuple": {"pv": 45, "batir": 1.4, "allonge": 21, "coup_s": 1.6, "degat": 0.05, "vite": 35, "premier": 1}
   },
   "coup": {
@@ -69,8 +86,12 @@
     "note": "Le terrain compte (idée 1, Axel, 26/12). vite : l'allure. bois : une case en est quand arbres arbres poussent à moins d'arbre_u ; qui s'y tient sans bouger pendant immobile_s ne se voit qu'à cache_u, et son premier coup vaut embuscade fois (moral : ce que l'ennemi y perd à moins de peur_u) ; il attend que l'ennemi soit à bond_u ; fleches : la part des traits qui passent entre les troncs. tertre : une butte devant leurs murs ; d'en haut, portee et vue plus longues, force en plus contre qui est en bas, et les flèches passent mieux au-dessus du rempart (mur) ; rayon : sa moitié ; haut_u : de combien on y monte ; nombre, au_mur_u : combien, et à quelle distance de leur rempart. gue : dans l'eau peu profonde, on avance mal, on frappe mal, sans élan.",
     "bois": {"nom": "Sous bois : cachés tant qu'ils ne bougent pas", "icone": "ui/bataille/t_bois_petit.png", "vite": 0.85, "fleches": 0.5, "arbre_u": 40, "arbres": 2, "cache_u": 62, "bond_u": 78, "immobile_s": 1.4, "embuscade": 1.7, "moral": -12, "peur_u": 90, "memoire_s": 5},
     "tertre": {"nom": "Sur la butte : ils tirent et voient plus loin", "icone": "ui/bataille/t_collines_petit.png", "vite": 0.92, "portee": 1.3, "vue": 1.3, "force": 0.18, "mur": 2.4, "rayon": [76, 44], "haut_u": 11, "gene": 3, "nombre": 2, "au_mur_u": [105, 170], "images": {"herbe": "sprites/guerre/tertre_herbe.png", "sec": "sprites/guerre/tertre_sec.png", "neige": "sprites/guerre/tertre_neige.png"}, "pays": {"desert": "sec", "savane": "sec", "toundra": "neige"}},
-    "gue": {"nom": "Dans l'eau : lents et gênés", "icone": "ui/bataille/t_eau_petit.png", "vite": 0.55, "force": 0.78}
+    "gue": {"nom": "Dans l'eau : lents et gênés", "icone": "ui/bataille/t_eau_petit.png", "vite": 0.55, "force": 0.78},
+    "_doc_pieges": "fosse, pointes : ce qu'on a creusé ou hérissé (scripts/fosses.gd) ; seul qui n'est pas chez lui en souffre. blesse : la part de vie qu'y laisse qui y entre, repit_s : pas deux fois en si peu de temps ; detour : combien il préfère passer ailleurs.",
+    "fosse": {"vite": 0.4, "force": 0.7, "detour": 3.0},
+    "pointes": {"vite": 0.45, "force": 0.8, "blesse": 0.24, "repit_s": 6, "detour": 4.0}
   },
+  "tours": {"note": "Les archers des tours de guet (objets à « camp.tour » : portee_u, haut_u). coup_s : entre deux flèches ; degat : part de vie d'une flèche ; max : combien prennent part au combat ; vue : ce que voit la tour, fois la vue d'un homme. defense : ce que chacune ajoute à la force de la cité quand on la compare à l'ennemi, et chaque case de fossé ou de pieux, jusqu'à defense_max. guet : autant de veilleurs contre les espions.", "coup_s": 2.4, "degat": 0.3, "max": 6, "vue": 1.5, "defense": 0.05, "defense_case": 0.003, "defense_max": 0.35, "guet": 0.5},
   "chef": {
     "note": "Le chef de guerre (idée 2, Axel, 26/12) : il se révèle quand la cité a soldats_min soldats, porte l'étendard, et suit l'armée en campagne (jamais une escarmouche). aura_u : près de lui, on perd moins courage (tient : la part gardée) et l'on en reprend (moral_s). Il ne meurt pas : tombé, on le porte à l'abri (soin_jours), mais tous les siens perdent courage (chute) et ceux d'en face en gagnent (abattu). Le leur est de même force. pouvoirs : ce qu'il peut ordonner ; attente_s : avant de recommencer ; seul : ce qu'il fait sans qu'on le lui dise. rangs : ses victoires font grandir son aura.",
     "soldats_min": 5, "eux_min": 6, "eux_force": 1.0, "aura_u": 105, "tient": 0.55, "moral_s": 1.4, "chute": -20, "abattu": 9, "soin_jours": 2.0, "renfort": 0.07,
@@ -120,7 +141,7 @@
   },
   "textes": {
     "tous": "Tous", "retour": "Cité", "aide_retour": "Rendre la main à tes hommes et revenir à la cité",
-    "avant": "Ils arrivent dans %d s", "eux": "%d", "choisis": "%d hommes choisis",
+    "avant": "Ils arrivent dans %d s", "eux": "%d", "choisi": "1 homme choisi", "choisis": "%d hommes choisis",
     "aide_souris": "Encadre tes hommes, puis clic droit : où aller, ou qui attaquer",
     "aide_doigt": "Touche une troupe, puis l'endroit où l'envoyer ou l'ennemi à attaquer",
     "raid": "Des pillards contournent la bataille pour brûler la cité !", "feu": "Ils ont mis le feu !", "mur": "Ils enfoncent la palissade !", "mur_eux": "Tes hommes enfoncent leur rempart !",
@@ -130,7 +151,7 @@
     "aide_camp": "Où dresser le campement ?", "aide_sans_camp": "Pose d'abord ton campement : sans lui, pas de siège", "aide_siege": "Le siège tient. Affame-les, somme-les, ou donne l'assaut",
     "aide_noir": "Avance : tu ne vois que ce que voient tes hommes", "aide_petite": "Glisse-toi près d'un champ, hors du regard des guetteurs, puis mets le feu", "aide_vus": "L'alarme est donnée ! Brûle ce que tu peux, puis rentre", "aide_feu": "Assez près : mets le feu !", "aide_belier": "Charpente un bélier, puis touche leur porte pour l'enfoncer",
     "trop_loin_feu": "Approche tes hommes d'un champ ou d'un toit", "chantier": "On charpente le bélier au campement...", "belier": "Le bélier est prêt : touche-le, puis touche la porte", "pas_de_camp": "Il faut d'abord dresser le campement", "assez_de_beliers": "Tu as déjà tes béliers",
-    "relevee": "Tes gens relèvent la palissade.", "porte_tombe": "La porte est enfoncée !", "section_tombe": "Un pan de rempart s'écroule !", "toit_tombe": "Un bâtiment s'effondre", "fumee": "La fumée vous trahit : leur patrouille arrive !", "feu_pris": "Le feu prend !", "pv": "%s : %d / %d", "repere": "Leur méfiance", "aide_leve": "On se retire !", "vers_eux": "Rejoindre", "embuscade": "Embuscade ! Ils ne les ont pas vus venir", "embuscade_eux": "Une embuscade ! Ils étaient cachés dans les arbres", "eux_vus": "%d+", "eux_caches": "?",
+    "relevee": "Tes gens relèvent la palissade.", "porte_tombe": "La porte est enfoncée !", "section_tombe": "Un pan de rempart s'écroule !", "toit_tombe": "Un bâtiment s'effondre", "fumee": "La fumée vous trahit : leur patrouille arrive !", "feu_pris": "Le feu prend !", "pv": "%s : %d / %d", "repere": "Leur méfiance", "aide_leve": "On se retire !", "vers_eux": "Rejoindre", "pointes": "Ils se jettent sur tes pieux !", "embuscade": "Embuscade ! Ils ne les ont pas vus venir", "embuscade_eux": "Une embuscade ! Ils étaient cachés dans les arbres", "eux_vus": "%d+", "eux_caches": "?",
     "faim": "Leurs vivres", "rempart": "Leur rempart", "sac": "Nos vivres", "moral": "Notre moral"
   }
 }

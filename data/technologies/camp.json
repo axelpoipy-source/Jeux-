@@ -543,6 +543,49 @@
       "il_y_a_ans": 7000
     },
     {
+      "id": "fosse_defense",
+      "nom": "Fossé et pieux croisés",
+      "age": "prehistoire",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "palissade_construite",
+        "attaque_subie"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Des pieux, on finit par les atteindre. Un fossé devant, des pointes au bord, et celui qui court sur nous n'arrive plus en courant...",
+      "prerequis": [
+        "palissade"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 120,
+        "objectifs": [
+          {
+            "id": "fosse_creuse",
+            "libelle": "Creuser un fossé devant la palissade",
+            "evenement": "fosse_creuse",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "fosse_defense",
+          "pieux_croises"
+        ],
+        "modificateurs": {},
+        "note": "Le fossé ralentit l'assaillant, les pieux croisés le blessent."
+      },
+      "fiche_savoir": "fiches/fosse_defense.md",
+      "il_y_a_ans": 6900
+    },
+    {
       "id": "megalithes",
       "nom": "Mégalithes",
       "age": "prehistoire",

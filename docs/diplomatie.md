@@ -82,6 +82,20 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   travaillent, des bêtes s'ils élèvent (vers un enclos fermé, sinon viande et peaux) et, une fois par voisin et par
   geste, des points de savoir. La fenêtre le montre avant le départ. Un pays pillé met six jours à se relever.
 
+- **Défenses de la cité** (idée 5, 26/12) : fossé et pieux croisés (savoir après la palissade) se tracent du doigt, ou
+  font d'eux-mêmes le tour d'une palissade en laissant un passage devant ses portes ; l'assaillant ralentit dans l'un,
+  se blesse sur les autres, et préfère passer par le trou qu'on lui laisse. Les nôtres ont leurs planches. Les tours de
+  guet (savoir après la caserne) tirent toutes seules, six au plus, voient plus loin et aident à trouver les espions.
+- **Vétérans** (idée 6, 26/12) : un soldat qui revient d'une bataille gagne parfois un rang (aguerri, vétéran, vieille
+  garde) : il vaut plus, tient mieux, et porte une plume, un cimier ou un grand panache. Les blessés gardent leur rang ;
+  une unité à moitié faite de vétérans gagne un surnom ; restés au camp, ils accélèrent les exercices, qui comptent
+  désormais aussi dans les batailles sur la carte. Un voisin déjà combattu a ses anciens.
+- **Chars et cavaliers** (idée 4, 26/12) : bâtir une écurie, y atteler un char ou y dresser un cheval contre du grain,
+  puis le donner à un soldat depuis la caserne, comme une arme (cinquième place : la monture ; un archer reste à pied).
+  Les chars lancent quatre javelines puis chargent ; les cavaliers tombent vite sur archers et pillards. Une charge
+  bouscule aussi les voisins ; des lances qui l'attendent la brisent et blessent la bête. Bois, fossés et pieux les
+  gênent plus que les hommes. Les voisins s'y mettent un jour et demi après nous.
+
 ## Garde-fous
 
 - Une attaque vient seulement d'un voisin en guerre ou très hostile, après une trêve, et sa troupe est plafonnée
@@ -94,17 +108,21 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 ## Histoire
 
 - Armée et casernes, il y a 4 300 ans : Sargon d'Akkad dit nourrir 5 400 hommes chaque jour, l'une des premières troupes permanentes.
+- Fossés et enceintes, il y a 6 900 ans : les villages du Néolithique européen s'entourent de fossés et de palissades.
+- Char de guerre, il y a 4 000 ans : les tombes de Sintachta, au sud de l'Oural. Cavalerie, il y a 2 900 ans : l'armée assyrienne.
 - Traités, il y a 4 350 ans : l'accord entre Ebla et Abarsal, l'un des plus anciens traités écrits connus.
 
 ## Où c'est écrit
 
 - `scripts/diplomatie.gd` : relations, envois, campagnes, attaques (état `Etat.cite["diplomatie"]`).
-- `data/armee.json`, `scripts/armee.gd`, `scripts/fenetre_armee.gd` : l'équipement ; dessins `outils/assets_armes.py`.
+- `data/armee.json`, `scripts/armee.gd`, `scripts/fenetre_armee.gd` : l'équipement ; dessins `outils/assets_armes.py`. Rangs des anciens : « rangs », dessins `outils/assets_veterans.py`.
 - `scripts/troupe.gd` : les soldats qu'on voit ; `scripts/combat.gd`, `sol_combat.gd`, `champ_de_bataille.gd` et `commandement.gd` : la bataille devant la cité, réglée par `data/combat.json` ; `scripts/fenetre_voisins.gd` : les fenêtres.
 - `data/bataille.json`, `scripts/bataille.gd` (les règles, sans dessin, sur un simple dictionnaire), `scripts/fenetre_bataille.gd`, dessins `outils/assets_bataille.py` : la bataille qu'on dirige ; `troupe.gd` la montre aux mêmes places, `diplomatie.gd` la lance (`batailles`, `diriger`).
 - `data/campagne.json`, `scripts/campagne.gd` (`diplomatie.guerre`), `scripts/fenetre_campagne.gd`, dessins `outils/assets_campagne.py` : éclaireurs, marches, vivres, siège, paix.
 - `scripts/brouillard.gd` (qui voit quoi), `voile_de_guerre.gd` (la nappe) : réglages `data/combat.json` « brouillard ».
 - `scripts/chef_de_guerre.gd`, `gloire.gd`, `fenetre_victoire.gd`, dessins `outils/assets_gloire.py` : le chef, le butin au choix, le triomphe, les trophées ; `sol_combat.gd` : bois, buttes, gués.
+- `scripts/fosses.gd`, dessins `outils/assets_defenses.py` : fossés et pieux ; tours : `data/combat.json` « tours ».
+- `scripts/monte.gd`, `data/montures.json`, dessins `outils/assets_cavalerie.py` : chars et cavaliers ; réglages `data/combat.json` « montures » et « types ».
 - `scripts/theatre.gd`, `campement.gd`, dessins `outils/assets_campement.py` : la guerre chez l'ennemi, sur la carte ; réglages `data/combat.json`.
 - `data/espionnage.json`, `scripts/espions.gd`, `intrus.gd`, `fenetre_espions.gd` : espions, guet, prisonnier.
 - `outils/assets_guerre.py` : caserne et boucliers portés.

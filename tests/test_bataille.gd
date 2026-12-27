@@ -197,6 +197,38 @@ func _armee(etat: Node, cite: Node) -> void:
 	cite.fixer("soldat", 24)
 	e["soldats"] = 24.0
 	ar.accorder()
+	# --- les anciens : un rang se gagne au feu, se garde, et se voit
+	verifier(ar.unites().all(func(u): return Ar.grades(u) == 0), "personne n'a encore de rang")
+	ar._servir(ar.unites(), "bouclier")          # les archers rendent les boucliers des tombés
+	var seche: float = ar.force(ar.unites())
+	for i in 6:
+		ar.apres_bataille(true, false, ar.unites())
+	var montes: int = ar.unites().reduce(func(s, u): return s + Ar.grades(u), 0)
+	verifier(montes >= 20 and Ar.hommes(ar.unites()) == 24 and ar.force(ar.unites()) > seche + 1.0, "six victoires font des anciens (%d sur 24)" % montes)
+	verifier(ar.unites().any(func(u): return u.has("surnom") and ar.nom(u) == u["surnom"]), "une escouade de vétérans porte un nom")
+	g = Ar.gens(ar.unites())
+	somme = g.values().reduce(func(s, x): return s + x["f"], 0.0)
+	verifier(absf(somme - ar.force(ar.unites())) < 0.05, "leur force compte aussi au loin")
+	var un: Dictionary = ar.tenues(1)[0]
+	verifier(int(un["rang"]) >= 2 and un["cran"] > 0.0 and d.soldat_de(un, 1.0)["v"] > 1.0 and d.soldat_de(un, 1.0)["h"]["panache"] != "", "le premier rang tient mieux, et cela se voit")
+	verifier(ar.instructeurs() > 0.5, "ils apprennent leur métier aux jeunes")
+	var partis := {"n": 9, "unites": ar.partir(9)}
+	verifier(partis["unites"].reduce(func(s, u): return s + Ar.grades(u), 0) + ar.unites().reduce(func(s, u): return s + Ar.grades(u), 0) == montes, "en partant, ils emportent leur rang")
+	ar.rentrer(partis)
+	verifier(ar.unites().reduce(func(s, u): return s + Ar.grades(u), 0) == montes and Ar.hommes(ar.unites()) == 24, "et le rapportent")
+	d._tomber(8, ar.unites(), true)
+	var restent: int = ar.unites().reduce(func(s, u): return s + Ar.grades(u), 0)
+	for x in e["blesses"]:
+		x["jour"] = 0.0
+	cite.fixer("soldat", 24)
+	ar._tenir(0.0)
+	ar.accorder()
+	verifier(ar.unites().reduce(func(s, u): return s + Ar.grades(u), 0) > restent and not e.has("revenus"), "guéris, ils retrouvent leur rang")
+	for u in ar.unites():                     # la suite du test part d'une armée neuve
+		u.erase("rg")
+		u.erase("surnom")
+	e["soldats"] = 24.0
+	ar.accorder()
 
 
 ## Loin d'ici : l'armée arrive, se range, attend tes ordres (devant la cité : tests/test_bataille_reelle.gd).

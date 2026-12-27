@@ -256,7 +256,7 @@ func _montrer(voulus: Dictionary) -> void:
 		if not _gens.has(cle):
 			var o: Node2D
 			if v["qui"].has("outil"):
-				o = Troupe.Soldat.new()
+				o = load("res://scripts/monte.gd").new() if str(v["qui"].get("monture", "")) != "" else Troupe.Soldat.new()
 				caravanes.cite.carte.objets.add_child(o)
 				o.configurer(hash([Etat.graine, "convoi", cle]), v, 40.0)
 			else:

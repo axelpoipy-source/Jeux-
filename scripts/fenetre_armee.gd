@@ -49,19 +49,19 @@ func _tous(boite: Control, arg: Dictionary) -> void:
 			pourquoi = str(v["sans_caserne"])
 		hud._ligne(boite, pourquoi, "ciel_3", LARGEUR).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	else:
-		_tenir(boite)
 		var defile := Defile.new()
 		defile.name = "Unites"
 		var liste := VBoxContainer.new()
 		liste.add_theme_constant_override("separation", 3)
 		defile.add_child(liste)
 		boite.add_child(defile)
+		_tenir(liste)                         # tout défile : au téléphone, il reste de la place pour les unités
 		_chef(liste)
 		if unites.size() > 1:
 			_unite(liste, {"k": 0, "n": Armee.hommes(unites)}, unites)
 		for u in unites:
 			_unite(liste, u, [u])
-		var haut: float = hud.place_fenetre().y - 184.0
+		var haut: float = hud.place_fenetre().y - 140.0
 		defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(liste.get_child_count() * (HAUT + 3.0), haut))
 		defile.suivre(int(arg.get("y", 0)), func(y): arg["y"] = y)
 	var pied := HBoxContainer.new()
@@ -173,8 +173,28 @@ func _unite(liste: Control, u: Dictionary, de: Array) -> void:
 	f.add_theme_constant_override("separation", 2)
 	l.get_child(-1).add_child(f)
 	f.add_child(Puissance.new(Armee.force(de) / maxi(1, n)))
+	_anciens(f, de, n)
 	for p in Donnees.armee["places"]:
 		_place(l, u, de, p, n)
+
+
+## La phalère du plus haut rang de l'unité, et combien d'anciens elle compte.
+func _anciens(l: Control, de: Array, n: int) -> void:
+	var dit := []
+	var haut := 0
+	var tous := 0
+	for r in range(1, Armee.rangs().size()):
+		var k: int = de.reduce(func(s, u): return s + Armee.grades(u, r), 0)
+		if k > 0:
+			haut = r
+			tous += k
+			dit.append(str(t["anciens"]) % [Armee.rangs()[r]["nom"], k])
+	if haut == 0:
+		return
+	var im := _image(l, str(Armee.rangs()[haut]["icone"]) + "_petit.png", 12.0, "\n".join(dit))
+	im.name = "Anciens"
+	if n > 1:
+		_petit(_mot(l, str(tous), "sable_3")).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 ## Un nom et sa ligne en dessous, assez claire pour le cuir et le bronze des rangées.
@@ -388,6 +408,8 @@ class Montres extends Control:
 		for i in range(tenues.size() - 1, -1, -1):
 			var s := Troupe.Soldat.new()
 			var p := Vector2(13 + i * 10.0, 36 - (i % 2) * 2.0)
+			if tenues.any(func(h): return int(h.get("rang", 0)) > 0):      # la place de leurs panaches
+				p.y += 6.0
 			add_child(s)
 			s.configurer(hash([graine, i]), {"p": p, "de": p, "blason": 0, "geste": "", "vers": Vector2.DOWN}.merged(Troupe.habits(tenues[i])), 0.0)
 			s.modulate.a = 1.0

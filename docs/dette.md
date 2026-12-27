@@ -631,3 +631,19 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le blizzard et le cheval au pas viennent de prises qui se répètent déjà (14,5 s et 6,5 s).
 - Les cornes, tambours et cris propres à chaque peuple n'existent pas : un seul cor et une seule acclamation pour tous.
 - Époques industrielle, moderne et future : six sons de plus, jugés de la même façon. La filature n'a pas ses métiers à tisser (aucun enregistrement libre) : on entend la machine à vapeur qui les mène. La fonderie d'aluminium et l'usine d'engrais partagent le bruit de l'atelier de machines, le haut fourneau au coke celui des fours. Restent muets, faute de prise audible au téléphone : le centre de calcul, l'usine de puces, le champ solaire, la fusion.
+
+## Défenses et cavalerie (26/12)
+
+- Les chevaux de guerre se dressent à l'écurie contre du grain : on n'apprivoise pas encore un cheval sauvage pour cela.
+- Le cocher d'un char n'est pas compté comme un soldat, et un char vaut un homme au combat ; son cheval ne mange pas.
+- Un cheval ou un char est une chose de la réserve comme une autre : rien n'empêche de le reprendre dans son sac s'il y tient.
+- Les gardes devant la caserne sont toujours à pied, même s'ils ont une monture.
+- Les cavaliers restent dans la mêlée après leur charge ; pour charger de nouveau, le joueur doit les faire reculer.
+- Équilibre réglé par des mêlées de six contre six (`tests/test_bataille_reelle.gd`), jamais en longue partie.
+- Fossé, tour, écurie et selles sont dessinés par code sur le cheval PixelLab ; à reprendre avec PixelLab.
+
+## Vétérans (27/12)
+
+- Les rangs montent au hasard tiré de la graine, pas d'après ce que chacun a fait dans la bataille.
+- Dans la bataille de campagne en fenêtre, les anciens d'en face ne comptent pas ; sur la carte, oui.
+- Une unité dissoute ou refaite peut perdre son surnom.

@@ -783,7 +783,11 @@ func fabriquer(r: Dictionary) -> void:
 
 func _terminer_recette(r: Dictionary) -> void:
 	if r.has("produit"):
+		var portee: String = Etat.portee_stock
+		if r.get("a_la_reserve", false) and Etat.capacite_reserve > 0.0:      # un cheval ne va pas dans un sac
+			Etat.portee_stock = "tribu"
 		Etat.ajouter(r["produit"])
+		Etat.portee_stock = portee
 		Etat.prendre_en_main_neuf(r["produit"])
 		Etat.dire("+ " + Donnees.texte_cout(r["produit"]))
 	if r.has("pres_d_eau"):
