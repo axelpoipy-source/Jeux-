@@ -1,6 +1,6 @@
 extends SceneTree
 ## Entrer chez soi et s'y installer (Axel, 23/12 : « rentrer à l'intérieur et construire comme si c'était
-## ma maison ») : les sept habitations s'ouvrent au toucher ou en marchant dans la porte ; on y marche sans
+## ma maison ») : les huit habitations s'ouvrent au toucher ou en marchant dans la porte ; on y marche sans
 ## traverser les murs ; un meuble se pose, se déplace, se reprend, garde sa place dans la sauvegarde,
 ## suit une amélioration et n'est jamais perdu quand le bâtiment disparaît ; on y est à l'abri.
 ## Le temps se compte en secondes de jeu.
@@ -94,7 +94,7 @@ func _process(delta: float) -> bool:
 		0:
 			_partie.hud.fermer_panneau()
 			_ids = _don.interieurs["batiments"].keys()
-			verifier(_ids.size() == 7, "sept habitations ont un intérieur")
+			verifier(_ids.size() == 8, "huit habitations ont un intérieur")
 			_suivante()
 		1:
 			# chacune : on y entre en la touchant

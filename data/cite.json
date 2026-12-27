@@ -23,7 +23,8 @@
       {"technologie": "lois_ecrites", "habitants": 800},
       {"technologie": "alphabet", "habitants": 1500},
       {"technologie": "eau_courante", "habitants": 3000},
-      {"technologie": "thermes", "habitants": 6000}
+      {"technologie": "thermes", "habitants": 6000},
+      {"technologie": "machine_vapeur", "habitants": 9000}
     ],
     "_doc_plafond": "Taille qu'une cité peut tenir, d'après l'histoire : gros bourg avant l'écriture, puis il faut tenir des comptes, des lois, et amener l'eau. Le plus grand des savoirs maîtrisés compte."
   },
@@ -42,11 +43,13 @@
     "sans_champ": 1.2
   },
   "metiers": [
-    {"id": "paysan", "nom": "Paysans", "icone": "ui/branche_agriculture.png", "aide": "Nourrissent la cité. Il leur faut des champs.", "rations": 3.4, "rations_selon_savoirs": {"irrigation": 1.25, "araire": 1.25, "fer": 1.15, "charrue_lourde": 1.25, "assolement_triennal": 1.25}, "arrose": 0.25, "note_arrose": "En plus, si un canal passe au bord de tous les champs de la cité."},
+    {"id": "paysan", "nom": "Paysans", "icone": "ui/branche_agriculture.png", "aide": "Nourrissent la cité. Il leur faut des champs.", "rations": 3.4, "rations_selon_savoirs": {"irrigation": 1.25, "araire": 1.25, "fer": 1.15, "charrue_lourde": 1.25, "assolement_triennal": 1.25, "assolement_quadriennal": 1.25}, "arrose": 0.25, "note_arrose": "En plus, si un canal passe au bord de tous les champs de la cité."},
     {"id": "batisseur", "nom": "Bâtisseurs", "icone": "ui/branche_outils.png", "aide": "Montent les maisons et les grands bâtiments.", "gestes": 30, "part": 0.3},
     {"id": "bucheron", "nom": "Bûcherons", "icone": "ui/ressources/bois.png", "aide": "Rapportent le bois et les herbes des toits.", "produit": {"bois": 10, "herbes": 5}, "part": 0.25},
     {"id": "carrier", "nom": "Carriers", "icone": "ui/ressources/pierre.png", "aide": "Rapportent de la pierre et de l'argile.", "produit": {"argile": 10, "pierre": 4}, "part": 0.25},
     {"id": "artisan", "nom": "Artisans", "icone": "ui/ressources/pot.png", "aide": "Briques, pots, étoffe, outils et cuir : chaque atelier fait ce qu'il montre.", "technologie": "briques", "part": 0.25, "part_ateliers": 0.1, "par_atelier": true},
+    {"id": "mineur", "nom": "Mineurs", "icone": "ui/ressources/houille.png", "aide": "Remontent la houille et le minerai de fer. Il leur faut une houillère.", "technologie": "houillere", "produit": {"houille": 8, "hematite": 4}, "part": 0.08, "par_atelier": true},
+    {"id": "fondeur", "nom": "Fondeurs", "icone": "ui/ressources/fer.png", "aide": "Coulent le fer. Il leur faut un haut fourneau au coke, de la houille et du minerai.", "technologie": "fonte_coke", "consomme": {"hematite": 3, "houille": 2}, "produit": {"fer": 4}, "part": 0.08, "par_atelier": true},
     {"id": "scribe", "nom": "Scribes", "icone": "ui/point_savoir.png", "aide": "Gagnent des points de savoir.", "technologie": "ecriture", "savoir": 0.5, "part": 0.05},
     {"id": "soldat", "nom": "Soldats", "icone": "ui/voisins/soldat.png", "aide": "Défendent la cité. Il leur faut une caserne.", "technologie": "armee", "part": 0.1, "par_atelier": true},
     {"id": "marin", "nom": "Marins", "icone": "ui/marine/ancre.png", "aide": "Équipages des navires. Il leur faut un port.", "technologie": "port", "part": 0.1, "par_atelier": true}
@@ -72,6 +75,8 @@
        "ecart_hasard_u": 1, "couleur": "ciel_4",
       "_doc_batiments": "Le premier dont le savoir est maîtrisé est bâti ; quand un meilleur est appris, les maisons sont refaites une à une. cout : remplace celui de la recette quand la cité ne peut pas fournir une ressource. places : sinon celles du bâtiment (bloc « camp »). dessins : les allures d'une maison finie, tirées de la graine (outils/assets_age_bronze.py, maison_cite), pour qu'une rue ne répète pas la même. pas_avant_u : l'écart des quartiers tracés avant le 24/12, dont les ruelles restent à leur place.",
       "batiments": [
+        {"recette": "batir_maison_ouvriere", "technologie": "machine_vapeur", "places": 40,
+          "dessins": ["sprites/industrie/maison_ouvriere.png", "sprites/industrie/maison_ouvriere_1.png", "sprites/industrie/maison_ouvriere_2.png", "sprites/industrie/maison_ouvriere_3.png", "sprites/industrie/maison_ouvriere_4.png", "sprites/industrie/maison_ouvriere_5.png", "sprites/industrie/maison_ouvriere_6.png"]},
         {"recette": "batir_maison_colombages", "technologie": "charrue_lourde", "places_selon_savoirs": {"geometrie": 16, "beton": 30},
           "dessins": ["sprites/medieval/maison_colombages.png", "sprites/medieval/maison_medievale_1.png", "sprites/medieval/maison_medievale_2.png", "sprites/medieval/maison_medievale_3.png", "sprites/medieval/maison_medievale_4.png", "sprites/medieval/maison_medievale_5.png", "sprites/medieval/maison_medievale_6.png"]},
         {"recette": "batir_maison_briques", "technologie": "briques", "places_selon_savoirs": {"geometrie": 16, "beton": 30},
@@ -93,13 +98,24 @@
     {
       "id": "ateliers", "nom": "Ateliers", "icone": "ui/icone_fabriquer.png", "technologie": "briques", "aide": "Dessine une rue d'artisans : chaque atelier en fait travailler 6.",
       "pas_u": [56, 64], "allee_u": 18, "rue": true, "rue_tous": 4, "boite": {"large": 1.0, "haut": 0.85, "devant_u": 10}, "trace": {"ilot": [2, 4], "retrait_u": 8}, "ecart_hasard_u": 4, "couleur": "sable_3", "melange": true,
-      "tour": ["batir_four_potier", "batir_cadre_tanner", "batir_four_potier", "batir_metier_tisser", "batir_four_potier", "batir_aire_taille"],
+      "tour": ["batir_four_potier", "batir_cadre_tanner", "batir_four_potier", "batir_metier_tisser", "batir_four_potier", "batir_aire_taille", "batir_draperie"],
       "note_fabrique": "Chaque atelier fait ce qu'il montre (Axel, 24/12) : « fabrique », par artisan et par journée. « a_la_reserve » : pour la tribu, jusqu'à « assez » ; le reste entre aux matières de la cité, sert à ses habitants (« biens ») et se vend par caravane. Un atelier sur deux est un four : la ville est en briques.",
       "batiments": [
         {"recette": "batir_four_potier", "technologie": "poterie", "postes": {"artisan": 6}, "fabrique": {"consomme": {"argile": 9, "bois": 2.5}, "produit": {"brique": 14, "pot": 1}}},
         {"recette": "batir_cadre_tanner", "technologie": "travail_peaux", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}, "fabrique": {"consomme": {"vivres": 1, "bois": 0.5}, "produit": {"cuir": 0.5}, "a_la_reserve": true, "assez": 10}},
         {"recette": "batir_metier_tisser", "technologie": "tissage", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}, "fabrique": {"consomme": {"herbes": 2}, "produit": {"tissu": 1.5}}},
-        {"recette": "batir_aire_taille", "technologie": "taille_silex", "postes": {"artisan": 6}, "fabrique": {"consomme": {"pierre": 1, "bois": 1}, "produit": {"outillage": 1.5}}}
+        {"recette": "batir_aire_taille", "technologie": "taille_silex", "postes": {"artisan": 6}, "fabrique": {"consomme": {"pierre": 1, "bois": 1}, "produit": {"outillage": 1.5}}},
+        {"recette": "batir_draperie", "technologie": "metier_pedales", "cout": {"bois": 10, "argile": 4, "pierre": 4}, "postes": {"artisan": 6}, "dessins": ["sprites/medieval/draperie.png", "sprites/medieval/draperie_2.png"], "fabrique": {"consomme": {"herbes": 3}, "produit": {"drap": 1.5}}}
+      ]
+    },
+    {
+      "id": "usines", "nom": "Usines", "icone": "ui/icone_usine.png", "technologie": "machine_vapeur", "aide": "Dessine une rue d'usines : chacune fait travailler 18 à 24 artisans. Il leur faut du fer et de la houille.",
+      "pas_u": [150, 104], "allee_u": 20, "rue": true, "boite": {"large": 0.96, "haut": 0.5, "devant_u": 12}, "trace": {"ilot": [1, 2], "retrait_u": 8}, "ecart_hasard_u": 4, "couleur": "ocre_rouge_3", "melange": true, "attend_matieres": true,
+      "note": "docs/industriel.md. attend_matieres : on n'ouvre le chantier que si la cité se procure tout ce qu'il demande (le fer des fondeurs), pour ne pas retenir les bâtisseurs. fumees : pied de la fumée au sommet de la cheminée, en unités depuis le pied du dessin.",
+      "tour": ["batir_atelier_machines", "batir_filature"],
+      "batiments": [
+        {"recette": "batir_atelier_machines", "technologie": "machine_vapeur", "postes": {"artisan": 18}, "fabrique": {"consomme": {"fer": 0.4, "houille": 0.5}, "produit": {"outillage": 6}}, "fumees": [[8.5, -123.2]]},
+        {"recette": "batir_filature", "technologie": "metier_mecanique", "postes": {"artisan": 24}, "fabrique": {"consomme": {"herbes": 3, "houille": 0.5}, "produit": {"tissu": 5}}, "fumees": [[0.5, -156.5]]}
       ]
     }
   ],
@@ -108,6 +124,7 @@
     "note": "Ce que font les ateliers sert aux habitants : par_habitant_jour s'use chaque journée, et tant qu'il en reste, « effets » (mêmes mots que data/regne.json) s'applique à la cité.",
     "liste": {
       "pot": {"par_habitant_jour": 0.004, "effets": {"recolte": 1.06}},
+      "drap": {"par_habitant_jour": 0.005, "effets": {"arrivees": 1.08}},
       "tissu": {"par_habitant_jour": 0.008, "effets": {"arrivees": 1.1}},
       "outillage": {"par_habitant_jour": 0.008, "effets": {"chantier": 1.1, "matieres": 1.06}}
     }
@@ -119,7 +136,7 @@
     "part_grands": 0.7,
     "abattis_u": 12,
     "abattis_devant_u": 48,
-    "refonte": {"de": ["batir_maison_briques"], "jours": 5, "note": "Une maison de cette liste loge déjà aussi bien que la suivante : on la refait sans hâte, pour que la ville change sous les yeux du joueur. jours : durée pour refaire toute la ville, en journées de jeu (5 = environ une demi-heure). Critique du 24/12, remarque 6."}
+    "refonte": {"de": ["batir_maison_briques", "batir_maison_colombages"], "jours": 5, "note": "Une maison de cette liste loge déjà aussi bien que la suivante : on la refait sans hâte, pour que la ville change sous les yeux du joueur. jours : durée pour refaire toute la ville, en journées de jeu (5 = environ une demi-heure). Critique du 24/12, remarque 6."}
   },
   "lots_max": 420,
   "obstacles": {"note": "Ce que les habitants ne rasent pas pour bâtir : les grottes, les flancs de montagne et leurs filons. Arbres, buissons et pierres, eux, laissent la place.", "categories": ["grotte", "flanc_mine", "flanc_cuivre", "flanc_etain", "habitat"]},

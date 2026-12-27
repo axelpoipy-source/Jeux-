@@ -142,7 +142,7 @@ func _jouer() -> void:
 
 	# --- les ateliers de la cité
 	var cite: Node = k.cite
-	for id in ["poterie", "tissage", "taille_silex", "briques"]:
+	for id in ["poterie", "tissage", "taille_silex", "briques", "metier_pedales"]:
 		T.etats[id]["etat"] = "maitrisee"
 	if not cite.existe():
 		cite.fonder()
@@ -155,7 +155,7 @@ func _jouer() -> void:
 	for i in tour.size():
 		c["lots"][i]["r"] = tour[i]
 	cite._memo.clear()
-	verifier(cite.fabriques().size() == 4, "quatre sortes d'ateliers au travail")
+	verifier(cite.fabriques().size() == 5, "cinq sortes d'ateliers au travail")
 	c["population"] = 300.0
 	c["vivres"] = 2000.0
 	for id in ["bois", "argile", "pierre", "herbes"]:
@@ -164,8 +164,8 @@ func _jouer() -> void:
 	E.inventaire.erase("cuir")
 	for i in 60:
 		cite._memo.clear()
-		cite._fabriquer(36, 1.0 / 60.0, 200.0)
-	verifier(["brique", "pot", "tissu", "outillage"].all(func(id): return float(c["stock"].get(id, 0.0)) >= 1.0), "en un jour : briques, pots, étoffe, outils %s" % [c["stock"]])
+		cite._fabriquer(42, 1.0 / 60.0, 200.0)
+	verifier(["brique", "pot", "tissu", "outillage", "drap"].all(func(id): return float(c["stock"].get(id, 0.0)) >= 1.0), "en un jour : briques, pots, étoffe, outils, drap %s" % [c["stock"]])
 	verifier(int(E.tout_le_stock().get("cuir", 0)) == 3, "et le tanneur apporte du cuir à la réserve (%d)" % int(E.tout_le_stock().get("cuir", 0)))
 	cite._memo.clear()
 	verifier(cite.apport("arrivees") > 1.0, "l'étoffe attire des familles")

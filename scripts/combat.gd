@@ -902,7 +902,10 @@ func _finir_le_coup(h: Dictionary, w: Dictionary, ici: Vector2, t: float) -> voi
 func _force(h: Dictionary, e: Dictionary) -> float:
 	var fo := Bataille.formation(str(h["fo"]))
 	var fe := Bataille.formation(str(e["fo"]))
-	var f := pow(float(h["f"]) / maxf(0.1, float(e["f"])), 0.6) * float(Bataille.type(h["ty"]).get("contre", {}).get(e["ty"], 1.0))
+	var r := float(h["f"]) / maxf(0.1, float(e["f"]))
+	if int(h["c"]) != int(e["c"]):              # château fort et bombarde soutiennent les nôtres, chez eux (cite.apport « defense »)
+		r *= pow(float(b.get("rempart", 1.0)), 1.0 if int(h["c"]) == 0 else -1.0)
+	var f := pow(r, 0.6) * float(Bataille.type(h["ty"]).get("contre", {}).get(e["ty"], 1.0))
 	if int(h["c"]) == 1:                        # affamés par un siège
 		f *= 1.0 - float(b.get("faim", 0.0)) * float(conf()["loin"]["faim_force"])
 	f *= _rng.randf_range(float(c_coup()["hasard"][0]), float(c_coup()["hasard"][1])) * float(fo["attaque"]) / float(fe["defense"])

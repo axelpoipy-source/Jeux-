@@ -584,6 +584,42 @@
       ]
     },
     {
+      "id": "chateau_fort",
+      "technologie": "chateau_fort",
+      "note": "Un château garde le pays.",
+      "batiments": [
+        {
+          "id": "voisin_chateau_fort",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.55
+    },
+    {
+      "id": "cathedrale",
+      "technologie": "cathedrale",
+      "note": "Une cathédrale domine les toits.",
+      "batiments": [
+        {
+          "id": "voisin_cathedrale",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.8
+    },
+    {
+      "id": "halle",
+      "technologie": "foires",
+      "note": "Une halle pour les foires.",
+      "batiments": [
+        {
+          "id": "voisin_halle",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.45
+    },
+    {
       "id": "moulin_vent",
       "technologie": "moulin_vent",
       "note": "Un moulin à vent.",
@@ -618,11 +654,61 @@
         }
       ],
       "importance_min": 0.75
+    },
+    {
+      "id": "haut_fourneau_coke",
+      "technologie": "fonte_coke",
+      "note": "Le fourneau au coke, plus haut que l'ancien.",
+      "batiments": [
+        {
+          "id": "voisin_haut_fourneau_coke",
+          "nombre": 1,
+          "remplace": "voisin_haut_fourneau"
+        }
+      ],
+      "importance_min": 0.75
+    },
+    {
+      "id": "maisons_ouvrieres",
+      "technologie": "machine_vapeur",
+      "note": "Les premières rangées de brique et d'ardoise remplacent les pans de bois.",
+      "batiments": [
+        {
+          "id": "voisin_maison_ouvriere",
+          "nombre": 3,
+          "remplace": "voisin_maison_colombages"
+        }
+      ]
+    },
+    {
+      "id": "maisons_ouvrieres_partout",
+      "technologie": "machine_vapeur",
+      "note": "Puis toute la ville est rebâtie.",
+      "batiments": [
+        {
+          "id": "voisin_maison_ouvriere",
+          "nombre": 99,
+          "remplace": "voisin_maison_colombages"
+        }
+      ]
+    },
+    {
+      "id": "filature",
+      "technologie": "metier_mecanique",
+      "note": "Une filature et sa cheminée.",
+      "batiments": [
+        {
+          "id": "voisin_filature",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.5
     }
   ],
   "calculs_par_seconde": 1,
   "note_calculs": "Places d'établissements calculées par seconde de jeu au plus (le reste attend la seconde suivante) : le calcul est étalé pour que le jeu ne saccade pas, les plus proches d'abord.",
   "monuments": [
+    "voisin_cathedrale",
     "voisin_agora",
     "voisin_thermes",
     "voisin_horloge",

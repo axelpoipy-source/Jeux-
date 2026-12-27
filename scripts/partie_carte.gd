@@ -1371,6 +1371,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 			Chasse.attaquer(o, h)
 		return
 	var anim: String = Defrichage.GESTE if Defrichage.vise(o) else h.anim_geste(o.def)
+	Sons.annoncer(h, o.def)
 	if Etat.invite:
 		# marchands : la fenêtre s'ouvre ici ; tout autre geste se fait dans le monde de l'hôte
 		if o.def.get("camp") is Dictionary and o.def["camp"].get("choix", false) and not o.offres().is_empty():

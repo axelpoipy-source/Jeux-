@@ -7,6 +7,7 @@ visible, et dessus une surface de travail au contour naturel, qui a ses plis, se
 - bronze   : toile de lin froissée, galon de laine et franges, sur la terre battue d'une maison ;
 - fer      : épais plateau de chêne encore bordé d'écorce, sur le sol noirci d'une forge ;
 - classique: dalle de marbre veiné aux bords ébréchés, frise de vagues, sur un dallage où l'herbe pousse ;
+- industriel : tablier de cuir riveté, sur un sol d'atelier jonché de limaille et de copeaux.
 - medieval : peau de vélin au rinceau peint, sur un pavé de galets jonché de paille.
 
 Chaque époque a aussi son cadre d'écran (tresse, chaîne, rameau d'olivier, vigne) et ses écuelles, où sont
@@ -32,7 +33,8 @@ from atelier_sols import UN, Sol, dalles, marche
 pp = ap.pp
 W, H = ap.PEAU_W, ap.PEAU_H
 PALETTES = ("antiquite", "antiquite_pixellab", "prehistoire_pixellab", "cinematique_pixellab")
-DOSSIERS = {"bronze": "antiquite", "fer": "fer", "classique": "classique", "medieval": "medieval"}
+DOSSIERS = {"bronze": "antiquite", "fer": "fer", "classique": "classique", "medieval": "medieval",
+            "industriel": "industriel"}
 Y, X = np.mgrid[0:H, 0:W].astype(float)
 U0, V0 = X - W / 2, Y - H / 2
 TRAME = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16
@@ -527,6 +529,67 @@ def velin():
     return poser(px, plein | envers, (34, 28, 26), .9)
 
 
+# ------------------------------------------------------------------ époque industrielle
+def sol_industriel():
+    """Sol d'un atelier de mécanique : terre battue et cendrée, huile, limaille, copeaux de laiton et sciure."""
+    s = Sol(66)
+    huile, sciure = marche(s.bruit(1, 150), .6, .74), marche(s.bruit(2, 130), .52, .8)
+    s.fond(((86, 72, 60), 1), ((66, 58, 54), marche(s.bruit(3, 190), .4, .72)), ((108, 92, 74), marche(s.bruit(3, 190), .36, .1) * .7),
+           ((150, 122, 84), sciure * .5), ((40, 34, 36), huile * .72), relief=.24, grain=.07)
+    s.eclairer(9 * s.bruit(4, 90) + 4 * s.bruit(5, 24), .1)
+    s.gravier(1500, [(104, 96, 90), (74, 66, 62), (126, 112, 98)], 1 - huile * .8, 3)
+    s.gravier(700, [(36, 32, 36), (52, 46, 48)], None, 4)                          # escarbilles
+    s.gravier(520, [(150, 150, 152), (184, 175, 162)], marche(s.bruit(6, 110), .5, .8), 2)      # limaille
+    s.brindilles(900, [(178, 146, 84), (204, 174, 108), (146, 118, 68)], sciure * .9 + .02, (4, 10))
+    s.brindilles(260, [(196, 154, 76), (227, 199, 126), (154, 112, 52)], marche(s.bruit(7, 100), .55, .8), (5, 9))      # copeaux de laiton
+    return s.image(.4)
+
+
+def tablier():
+    """Grand tablier de cuir d'un mécanicien, étalé : bords coupés à la main, surpiqûre, rivets, taches d'huile."""
+    u = U0 + onde(91, 230, 8) + onde(92, 60, 2.2)
+    v = V0 + onde(93, 210, 8) + onde(94, 64, 2.4)
+    qu = np.clip(np.abs(u) / 316, 0, 1)
+    ev = 184 - 12 * np.cos(u / 118) * (1 - qu) - 10 * qu ** 3 - np.abs(v)
+    eu = 316 - 10 * np.cos(v / 80) - np.abs(u)
+    coin = 58 - np.hypot(np.clip(58 - eu, 0, None), np.clip(58 - ev, 0, None))
+    e = np.minimum(np.minimum(eu, ev), coin) + onde(95, 12, .8)
+    plein = e > 0
+    relief = 9 * bruit(H, W, 96, 160) + 2.5 * bruit(H, W, 97, 40)
+    for p in ((-300, -90, -60, -20, 3), (290, 120, 60, 40, 3.2), (-120, 170, -70, 40, 2.6), (150, -170, 90, -50, 2.6), (-280, 130, -160, 70, 2.4)):
+        pli(relief, *p, large=8)
+    relief += 2.6 * (1 - np.exp(-np.clip(e, 0, 99) / 4))
+    relief -= 1.8 * np.exp(-((e - 13) / 2.2) ** 2)                                  # le cuir se creuse sous la couture
+    rng = np.random.RandomState(17)
+    px = degrade(bruit(H, W, 98, 150) * .7 + bruit(H, W, 99, 24) * .3,
+                 [(.15, (112, 72, 46)), (.5, (134, 90, 58)), (.85, (156, 108, 72))])
+    grain = bruit(H, W, 100, 5) - .5
+    px *= (1 + .11 * grain + .03 * rng.normal(0, 1, (H, W)))[..., None]
+    use = marche(bruit(H, W, 101, 90), .56, .82)[..., None] * .3                    # le cuir pâlit là où l'on travaille
+    px = px * (1 - use) + np.array((184, 140, 98)) * use
+    for cx, cy, r in ((-210, 88, 26), (186, -92, 20), (244, 66, 15), (-96, -118, 17), (40, 128, 22)):      # huile
+        d = np.hypot(U0 - cx, (V0 - cy) * 1.2) + onde(102, 26, 10) + onde(103, 8, 2)
+        m = (np.clip((r - d) / 7, 0, 1) * .5)[..., None]
+        px = px * (1 - m) + np.array((54, 38, 34)) * m
+    for _ in range(46):                                                             # griffures d'outils
+        cx, cy, t, n = rng.uniform(-270, 270), rng.uniform(-140, 140), rng.uniform(-1.3, 1.3), rng.randint(8, 30)
+        for i in range(n):
+            iy, ix = int(cy + H / 2 + math.sin(t) * i), int(cx + W / 2 + math.cos(t) * i)
+            px[iy, ix] *= .8
+            px[iy + 1, ix] *= 1.1
+    tour = np.arctan2(v / 184, u / 316) * 250                                       # abscisse le long du bord
+    fil = (np.abs(e - 13) < 1.1) & (np.mod(tour, 7) < 4.6)
+    px[fil] = (216, 190, 140)
+    px[(e > 0) & (e < 2.4)] *= .72
+    px *= eclairage(relief, .42)[..., None]
+    for cx, cy in ((-292, -158), (292, -158), (-292, 158), (292, 158), (0, -168), (0, 164)):      # rivets et leur rosette
+        d = np.hypot(U0 - cx, V0 - cy)
+        lum = 1 - ((U0 - cx) * .6 + (V0 - cy) * .8) / 9
+        px[d < 9] = teinte((98, 60, 40), np.ones((H, W)))[d < 9]
+        px[d < 6.5] = np.clip(teinte((176, 134, 66), np.clip(lum, .5, 1.4)), 0, 255)[d < 6.5]
+    return poser(px, plein, (28, 24, 26), 1.1)
+
+
 # ------------------------------------------------------------------ cadres d'écran (9 tranches, marge 24)
 M, PER = 24, 240                      # la marge, et ce qui se répète entre deux coins
 K = 5
@@ -694,6 +757,36 @@ def cadre_medieval():
     return _cadre(tige, coin)
 
 
+def cadre_industriel():
+    """Tuyaux de laiton boulonnés, une vanne rouge de loin en loin, coudes aux angles."""
+    noir, rouge = (31, 25, 23), [(94, 24, 32), (154, 36, 48), (200, 52, 60)]
+
+    def manchon(d, k, x, l=8):
+        for i, c in enumerate(BRONZE):
+            d.rounded_rectangle([(x - l / 2 + i * .3) * k, (4.6 + i * 1.1) * k, (x + l / 2 - i * .5) * k, (19.4 - i * 2) * k], radius=k, fill=c)
+
+    def tige(d, k):
+        _trait(d, k, [(-4, 12), (PER + 4, 12)], [noir] + BRONZE[1:], 11)
+        for x in (18, 78, 162, 222):
+            manchon(d, k, x)
+        x = 120
+        manchon(d, k, x, 14)
+        d.rectangle([(x - 1.6) * k, 3 * k, (x + 1.6) * k, 12 * k], fill=BRONZE[2])
+        for i, c in enumerate(rouge):
+            d.ellipse([(x - 11 + i) * k, (1 + i * .6) * k, (x + 11 - i * 1.6) * k, (9 - i) * k], fill=c)
+        for dx in (-5.4, 5.4):
+            d.ellipse([(x + dx - 3) * k, 3 * k, (x + dx + 3) * k, 7 * k], fill=BRONZE[0])
+        _disque(d, k, x, 5, 2.4, BRONZE)
+
+    def coin(d, k):
+        for i in range(10):
+            a = i / 10 * math.tau
+            _disque(d, k, 12 + 9 * math.cos(a), 12 + 9 * math.sin(a), 2.2, [noir] + BRONZE[2:])
+        _disque(d, k, 12, 12, 10, [noir] + FER[1:])
+        _disque(d, k, 12, 12, 5, BRONZE)
+    return _cadre(tige, coin)
+
+
 # ------------------------------------------------------------------ écuelles (à la place des cases)
 def ecuelle(sorte, n):
     """Ce qui porte une chose du stock, vu de dessus : corbeille, écuelle de bois, coupe de terre cuite, étain."""
@@ -705,7 +798,8 @@ def ecuelle(sorte, n):
     r = (np.hypot(x, y) + onde_ * n / 40) / (n / 2 - .6)
     lum = -(x * .6 + y * .8) / (n / 2)                                  # +1 en haut à gauche
     tons = {"bronze": ((196, 164, 108), (112, 84, 52), (74, 54, 38)), "fer": ((150, 112, 74), (98, 68, 46), (60, 42, 32)),
-            "classique": ((184, 112, 78), (128, 74, 52), (84, 48, 38)), "medieval": ((158, 152, 144), (104, 100, 98), (64, 60, 62))}[sorte]
+            "classique": ((184, 112, 78), (128, 74, 52), (84, 48, 38)), "medieval": ((158, 152, 144), (104, 100, 98), (64, 60, 62)),
+            "industriel": ((203, 191, 159), (63, 79, 122), (38, 48, 77))}[sorte]
     rebord = r > .84
     px = np.empty(r.shape + (3,))
     px[:] = np.array(tons[1], float) * .74
@@ -717,6 +811,9 @@ def ecuelle(sorte, n):
         px *= (1 + .1 * np.sin(y * 2.2 + 1.5 * np.sin(x / 5)))[..., None]
     elif sorte == "classique":                                          # filet noir des potiers
         px[(r > .74) & (r < .8)] = (58, 38, 36)
+    elif sorte == "industriel":                                         # fer émaillé : l'émail a sauté au bord
+        px[(r > .84) & (np.sin(an * 3 + n) > .93)] = (58, 56, 60)
+        px[(r > .8) & (r < .84)] = (38, 48, 77)
     else:
         px[(r > .8) & (r < .84)] = (70, 66, 68)
     px[r > .95] = tons[2]
@@ -727,7 +824,8 @@ def ecuelle(sorte, n):
 
 # ------------------------------------------------------------------
 EPOQUES = {"bronze": (sol_bronze, toile, cadre_bronze), "fer": (sol_fer, plateau, cadre_fer),
-           "classique": (sol_classique, marbre, cadre_classique), "medieval": (sol_medieval, velin, cadre_medieval)}
+           "classique": (sol_classique, marbre, cadre_classique), "medieval": (sol_medieval, velin, cadre_medieval),
+           "industriel": (sol_industriel, tablier, cadre_industriel)}
 
 
 def faire(tache):

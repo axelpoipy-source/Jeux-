@@ -87,6 +87,12 @@
       "message_perdu": "Les rognons d'hématite sont trop petits : ils partent avec les gravats rouges.",
       "procedes": []
     },
+    "houille": {
+      "ressource": "houille",
+      "nom_visible": "falaise à lits noirs",
+      "message_perdu": "Le lit de houille est trop mince : il s'émiette avec le grès.",
+      "procedes": []
+    },
     "or": {
       "ressource": "pepite_or",
       "message_perdu": "Les paillettes d'or sont trop fines : elles partent avec les éclats de quartz.",

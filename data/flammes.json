@@ -16,6 +16,17 @@
     "clarte": [0.8, 0.92]
   },
   "types": {
+    "fumee_usine": {
+      "note": "Fumée d'une cheminée d'usine (outils/assets_industrie.py). a_la_lumiere : elle ne brille pas d'elle-même, la nuit l'assombrit.",
+      "feuille": "sprites/industrie/fumee_usine.png",
+      "cadre": [
+        76,
+        56
+      ],
+      "frames": 24,
+      "fps": 7,
+      "a_la_lumiere": true
+    },
     "foyer": {
       "feuille": "sprites/feu/flammes_foyer.png",
       "cadre": [

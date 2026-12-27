@@ -16,7 +16,7 @@
   "becher_selon_savoirs": {"araire": 0.6, "charrue_lourde": 0.4},
   "note_rendement": "Grains récoltés par case, selon le plus avancé des savoirs maîtrisés, plus « arrosage » si un canal passe à portée (data/clotures.json, famille canal, arrose_u).",
   "rendement": 2,
-  "rendement_selon_savoirs": {"araire": 3, "charrue_lourde": 4, "assolement_triennal": 5},
+  "rendement_selon_savoirs": {"araire": 3, "charrue_lourde": 4, "assolement_triennal": 5, "assolement_quadriennal": 6},
   "arrosage": {"note": "Ce que l'eau d'un canal change (Axel, 24/12) : grains en plus par case, pousse plus courte, terre foncée.", "grains": 2, "pousse": 0.7, "teinte": "a8a09cff"},
   "terrains_interdits": ["eau_profonde", "eau", "sable", "rive", "roche", "neige", "sol_grotte", "roche_grotte"],
   "rayon_tenu": 40,
