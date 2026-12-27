@@ -248,6 +248,149 @@
         ]
       },
       "pres_de": "metier_tisser"
+    },
+    {
+      "id": "batir_hopital",
+      "nom": "Bâtir un hôpital",
+      "cout": {
+        "pierre": 14,
+        "brique": 22,
+        "bois": 6
+      },
+      "place_objet": "hopital",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 20
+      },
+      "requiert": {
+        "technologie": "vaccination",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "hopital_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_cabinet_physique",
+      "nom": "Bâtir un cabinet de physique",
+      "cout": {
+        "pierre": 18,
+        "bois": 4,
+        "cuivre": 4
+      },
+      "place_objet": "cabinet_physique",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "pile_electrique",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "cabinet_physique_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_bureau_telegraphe",
+      "nom": "Bâtir un bureau du télégraphe",
+      "cout": {
+        "pierre": 2,
+        "brique": 14,
+        "bois": 5,
+        "cuivre": 4
+      },
+      "place_objet": "bureau_telegraphe",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 14
+      },
+      "requiert": {
+        "technologie": "telegraphe",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "bureau_telegraphe_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_acierie",
+      "nom": "Bâtir une aciérie",
+      "cout": {
+        "pierre": 4,
+        "brique": 26,
+        "fer": 10
+      },
+      "place_objet": "acierie",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 20
+      },
+      "requiert": {
+        "technologie": "acier_bessemer",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "acierie_construite"
+    },
+    {
+      "id": "batir_puits_petrole",
+      "nom": "Forer un puits de pétrole",
+      "cout": {
+        "bois": 20,
+        "acier": 4
+      },
+      "place_objet": "puits_petrole",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 18
+      },
+      "requiert": {
+        "technologie": "puits_petrole",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "puits_petrole_construit"
+    },
+    {
+      "id": "batir_halle_dynamos",
+      "nom": "Bâtir une halle aux dynamos",
+      "cout": {
+        "pierre": 4,
+        "brique": 22,
+        "acier": 6,
+        "cuivre": 6
+      },
+      "place_objet": "halle_dynamos",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 20
+      },
+      "requiert": {
+        "technologie": "dynamo",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "halle_dynamos_construite",
+      "unique": true
     }
   ]
 }

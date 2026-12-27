@@ -18,6 +18,7 @@ from PIL import Image
 from scipy import ndimage as nd
 
 import assets_age_bronze as B
+import assets_fin_industrie as S
 import assets_maisons_medievales as M
 from assets_age_bronze import AQ, ASSETS, Iso, _bruit, briques, planches, uni
 
@@ -671,9 +672,10 @@ def accorder_objets():
         w, h = Image.open(os.path.join(ASSETS, o["sprite"]["feuille"])).size
         n = max(a["frames"] for a in o["sprite"]["animations"].values())
         o["sprite"]["cadre"] = [w // n // 2, h // 2]
-        f = {"pompe_a_feu": pompe_a_feu, "haut_fourneau_coke": haut_fourneau_coke, "filature": filature, "atelier_machines": atelier_machines}.get(o["id"])
+        f = {"pompe_a_feu": pompe_a_feu, "haut_fourneau_coke": haut_fourneau_coke, "filature": filature, "atelier_machines": atelier_machines,
+             "acierie": S.acierie, "puits_petrole": S.puits_petrole, "halle_dynamos": S.halle_dynamos}.get(o["id"])
         if f:
-            ims = [pompe_a_feu(k / 8.0)[0] for k in range(8)] if f is pompe_a_feu else [f()[0]]
+            ims = [f(k / 8.0)[0] for k in range(8)] if n == 8 else [f()[0]]
             x, y = sommet(ims, f()[1])
             o["flammes"] = [{"type": "fumee_usine", "x": x, "y": y}]
             print(o["id"], "fumée en", x, y)
@@ -700,6 +702,8 @@ GRANDS = {
     "atelier_machines": lambda: serrer([atelier_machines()[0]])[0][0],
     "gare": lambda: serrer([gare()])[0][0],
 }
+for _nom, (_f, _n) in S.GRANDS.items():                      # la seconde moitié de l'âge (outils/assets_fin_industrie.py)
+    GRANDS[_nom] = lambda f=_f, n=_n: planche_images(serrer([(lambda r: r[0] if isinstance(r, tuple) else r)(f(k / 8.0) if n > 1 else f()) for k in range(n)])[0])
 DESSINS = {**MAISONS, **GRANDS}
 
 
@@ -747,7 +751,7 @@ def pieces():
             c = np.where(brille[..., None], np.array(teinte, float) * eclat, c)
             t._poser(m, c)
         res[nom] = M.peindre(t)
-    return res
+    return {**res, **S.pieces()}
 
 
 def icone_usine():
@@ -812,9 +816,10 @@ def main():
         ecrire(im.transpose(Image.FLIP_LEFT_RIGHT), "props/atelier/%s_1.png" % nom, faits)
     ecrire(fumee_usine(), DOSSIER + "/fumee_usine.png", faits)
     ecrire(icone_usine(), "ui/icone_usine.png", faits)
+    ecrire(S.poteau_seul(), "sprites/industriel/poteau_telegraphe.png", faits)
     accorder_objets()
     # tirées de la pièce de l'atelier par outils/dessins_objets.py
-    faits += [r for r in ("ui/objets/houille.png", "ui/objets/sac/houille.png", "ui/ressources/houille.png") if os.path.exists(os.path.join(ASSETS, r))]
+    faits += [r for q in ("houille", "acier", "petrole") for r in ("ui/objets/%s.png" % q, "ui/objets/sac/%s.png" % q, "ui/ressources/%s.png" % q) if os.path.exists(os.path.join(ASSETS, r))]
     for f in (AQ.PAL_PL, AQ.AB.PAL_ANTIQ):               # déclarées aux palettes de l'âge (tests/test_assets.gd)
         d = json.load(open(f, encoding="utf-8"))
         d["assets"] = sorted(set(d["assets"]) | set(faits))
@@ -829,7 +834,7 @@ def planche(sortie, noms):
     ims = []
     for n in noms:
         im = DESSINS[n]()
-        ims.append(im.crop((0, 0, im.width // 8, im.height)) if n == "pompe_a_feu" else im)
+        ims.append(im.crop((0, 0, im.width // 8, im.height)) if n in ("pompe_a_feu", "puits_petrole") else im)
     larg = sum(i.width + 60 for i in ims)
     haut = max(i.height for i in ims) + 16
     p = Image.new("RGB", (larg, haut), (104, 122, 74))

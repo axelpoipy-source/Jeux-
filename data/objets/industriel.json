@@ -523,6 +523,255 @@
       "libelle_action": "Regarder",
       "duree_usage": 1.0,
       "description": "Une horloge, des malles, des gens qui attendent. Leurs rails pourraient rejoindre les tiens."
+    },
+    {
+      "id": "hopital",
+      "nom": "hôpital",
+      "role": "On y vaccine toute la ville : les maladies reculent, les familles arrivent.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/hopital.png",
+        "cadre": [
+          108,
+          102
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "examiner",
+      "libelle_action": "Visiter les salles",
+      "duree_usage": 2.0,
+      "camp": {
+        "cite_effets": {
+          "arrivees": 1.12
+        },
+        "bonus_etat_jour": 1,
+        "note": "Une piqûre au bras, et la variole passe son chemin."
+      },
+      "description": "De grandes salles claires, des lits bien rangés, de l'eau et du savon à chaque porte."
+    },
+    {
+      "id": "cabinet_physique",
+      "nom": "cabinet de physique",
+      "role": "Piles, aimants et bocaux : les scribes de la cité trouvent un cinquième plus vite.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/cabinet_physique.png",
+        "cadre": [
+          88,
+          86
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "examiner",
+      "libelle_action": "Toucher la pile",
+      "duree_usage": 2.0,
+      "camp": {
+        "cite_effets": {
+          "savoir": 1.2
+        },
+        "note": "Cuivre, drap mouillé, zinc, et l'on recommence : la colonne de disques pique le bout des doigts."
+      },
+      "description": "Une colonne de disques de cuivre et de zinc. Aux deux bouts du fil, une étincelle claque."
+    },
+    {
+      "id": "bureau_telegraphe",
+      "nom": "bureau du télégraphe",
+      "role": "Les nouvelles vont vite : on vend mieux au loin, et l'ennemi est vu venir.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/bureau_telegraphe.png",
+        "cadre": [
+          78,
+          78
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "examiner",
+      "libelle_action": "Écouter le manipulateur",
+      "duree_usage": 2.0,
+      "camp": {
+        "cite_effets": {
+          "prix": 1.12,
+          "defense": 1.12,
+          "chantier": 1.05
+        },
+        "note": "Trait, point, trait : la commande est passée avant que le marchand ait chargé son chariot."
+      },
+      "description": "Tac, tac-tac, tac. À cent lieues de là, quelqu'un écrit ce que tu viens de dire."
+    },
+    {
+      "id": "acierie",
+      "nom": "aciérie",
+      "role": "L'air soufflé dans la fonte en fait de l'acier, à la fois dur et souple.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/acierie.png",
+        "cadre": [
+          112,
+          150
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "travailler",
+      "libelle_action": "Basculer le convertisseur",
+      "duree_usage": 5.0,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "fer": 2,
+              "houille": 1
+            },
+            "sortie": {
+              "acier": 2
+            },
+            "evenement": "acier_coule",
+            "note": "Une gerbe d'étincelles monte à la voûte, puis la flamme blanchit : l'acier est prêt."
+          }
+        ]
+      },
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 70,
+        "energie": 0.6,
+        "scintillement": 0.14
+      },
+      "flammes": [
+        {
+          "type": "fumee_usine",
+          "x": 1.5,
+          "y": -142.5
+        }
+      ]
+    },
+    {
+      "id": "puits_petrole",
+      "nom": "puits de pétrole",
+      "role": "Le balancier remonte l'huile de roche : huit foreurs en remplissent des tonneaux.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/puits_petrole.png",
+        "cadre": [
+          108,
+          138
+        ],
+        "animations": {
+          "tourne": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 5
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "travailler",
+      "libelle_action": "Remplir un tonneau",
+      "duree_usage": 5.0,
+      "camp": {
+        "cite_postes": {
+          "petrolier": 8
+        },
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "bois": 1
+            },
+            "sortie": {
+              "petrole": 3
+            },
+            "evenement": "petrole_tire",
+            "note": "Un tonneau de planches neuves, et l'huile noire coule dedans."
+          }
+        ]
+      },
+      "flammes": [
+        {
+          "type": "fumee_usine",
+          "x": 32.5,
+          "y": -62.5
+        }
+      ]
+    },
+    {
+      "id": "halle_dynamos",
+      "nom": "halle aux dynamos",
+      "role": "Ses lampes à arc éclairent les ateliers : la ville travaille aussi le soir.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/industrie/halle_dynamos.png",
+        "cadre": [
+          108,
+          148
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "examiner",
+      "libelle_action": "Regarder tourner les dynamos",
+      "duree_usage": 2.0,
+      "camp": {
+        "cite_effets": {
+          "matieres": 1.12,
+          "chantier": 1.1
+        },
+        "note": "Entre deux charbons, une lumière blanche, si vive qu'on ne peut pas la regarder."
+      },
+      "description": "Les bobines de cuivre tournent entre leurs aimants. Il n'y a ni flamme ni fumée, et pourtant la lumière est là.",
+      "lumiere": {
+        "couleur": "neige_1",
+        "rayon_px": 120,
+        "energie": 0.8,
+        "scintillement": 0.02
+      },
+      "flammes": [
+        {
+          "type": "fumee_usine",
+          "x": 0.5,
+          "y": -140.0
+        }
+      ]
     }
   ]
 }

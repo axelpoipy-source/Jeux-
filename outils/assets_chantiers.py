@@ -710,6 +710,93 @@ PLANS["gare"] = {
               et("fer", ["reverbere"])]}
 
 
+# la seconde moitié de l'âge (outils/assets_fin_industrie.py) : polygones donnés au sol (u, v) et en hauteur (z),
+# depuis l'origine de chaque dessin
+def au_sol(cx, cy):
+    return lambda *pts: [k for u, v, z in pts for k in (cx + u - v, cy + (u + v) / 2 - z)]
+
+
+def _halle(cx, cy, U, V, H, haut, avant=(), derriere=()):
+    """Zones communes d'une halle : socle, deux murs, toit ; « avant » : ce qui se pose devant ; « derriere » : ce que le toit cache."""
+    q = au_sol(cx, cy)
+    return [("socle", TOUT), *(derriere or [("toit", R(0, -20, 400, cy))]),
+            ("mur_g", P(*q((0, V, 5), (U, V, 5), (U, V, H), (0, V, H)))),
+            ("mur_d", P(*q((U, V, 5), (U, 0, 5), (U, 0, H), (U, V / 2, H + haut), (U, V, H)))),
+            ("toit", P(*q((-3, V + 3, H - 4), (U + 3, V + 3, H - 4), (U + 3, V / 2, H + haut + 4), (-3, V / 2, H + haut + 4))))] + list(avant)
+
+
+def _fermes(cx, cy, U, V, H, haut, n=3):
+    """Charpente nue d'une halle : une ferme par travée, puis la panne faîtière."""
+    q = au_sol(cx, cy)
+    res = [[perche(*q((U * (k + 0.5) / n, V, H), (U * (k + 0.5) / n, V / 2, H + haut)), w=5)] for k in range(n)]
+    return res + [[perche(*q((0, V / 2, H + haut), (U, V / 2, H + haut)), w=6)]]
+
+
+PLANS["acierie"] = {
+    "zones": _halle(79, 175, 136, 70, 64, 26, [
+        ("lanterne", P(*au_sol(79, 175)((14, 44, 82), (122, 44, 82), (122, 26, 100), (14, 26, 100)))),
+                ("baie", P(*au_sol(79, 175)((38, 70, 0), (98, 70, 0), (98, 70, 62), (38, 70, 62)))),
+        ("lingots", P(*au_sol(79, 175)((102, 106, 0), (138, 106, 0), (138, 82, 0), (138, 82, 16), (102, 82, 16), (102, 106, 8))))],
+        derriere=[("chem", R(98, -4, 134, 190)), ("chem2", R(134, 40, 174, 190))]),
+    "ordre": [et("pierre", "socle", 4, rangs=1),
+              et("brique", "mur_d", 6, rangs=3), et("brique", "mur_g", 10, rangs=3),
+              et("fer", None, 3, caches=_fermes(79, 175, 136, 70, 64, 26, 2)),
+              et("brique", "chem2", 4, rangs=4), et("brique", "chem", 6, rangs=6),
+              et("fer", "toit", 4, rangs=1), et("fer", ["lanterne", "baie", "lingots"])]}
+
+PLANS["hopital"] = {
+    "zones": _halle(67, 97, 140, 58, 76, 26, [
+        ("avant", P(*au_sol(67, 97)((46, 67, 0), (96, 67, 0), (96, 58, 0), (96, 58, 86), (71, 67, 102), (46, 67, 86)))),
+        ("perron", P(*au_sol(67, 97)((48, 84, 0), (94, 84, 0), (94, 67, 0), (94, 67, 9), (48, 67, 9)))),
+        ("porte", P(*au_sol(67, 97)((59, 67, 4), (83, 67, 4), (83, 67, 46), (59, 67, 46))))]),
+    "ordre": [et("pierre", "socle", 5, rangs=1),
+              et("brique", "mur_d", 7, rangs=4), et("brique", "mur_g", 15, rangs=4),
+              et("bois", [None, None, None, None, None, "porte"], caches=_fermes(67, 97, 140, 58, 76, 26, 4) + [[]]),
+              et("pierre", "toit", 4, rangs=1), et("pierre", "avant", 4, rangs=4), et("pierre", ["perron"])]}
+
+PLANS["cabinet_physique"] = {
+    "zones": _halle(76, 86, 88, 66, 58, 22, [
+        ("verriere", P(*au_sol(76, 86)((38, 66, 8), (82, 66, 8), (82, 66, 50), (38, 66, 50)))),
+        ("lanterne", P(*au_sol(76, 86)((22, 43, 72), (64, 43, 72), (64, 23, 92), (22, 23, 92)))),
+        ("paratonnerre", R(112, 0, 132, 60)),
+        ("porte", P(*au_sol(76, 86)((7, 76, 0), (31, 76, 0), (31, 66, 46), (7, 66, 46))))]),
+    "ordre": [et("pierre", "socle", 3, rangs=1),
+              et("pierre", "mur_d", 5, rangs=3), et("pierre", "mur_g", 6, rangs=3),
+              et("bois", [None, None, None, "porte"], caches=_fermes(76, 86, 88, 66, 58, 22, 2) + [[]]),
+              et("pierre", "toit", 4, rangs=1),
+              et("cuivre", ["lanterne", None, "verriere", "paratonnerre"], caches=[[], [perche(*au_sol(76, 86)((38, 66, 28), (82, 66, 28)), w=3)], [], []])]}
+
+PLANS["bureau_telegraphe"] = {
+    "zones": _halle(63, 78, 76, 54, 56, 24, [
+        ("guichet", P(*au_sol(63, 78)((30, 68, 36), (72, 68, 36), (72, 54, 52), (72, 54, 10), (30, 54, 10), (30, 54, 52)))),
+        ("porte", P(*au_sol(63, 78)((5, 64, 0), (29, 64, 0), (29, 54, 47), (5, 54, 47)))),
+        ("poteau", R(118, 48, 156, 156)), ("fils", R(100, 4, 156, 48))]),
+    "ordre": [et("pierre", "socle", 2, rangs=1),
+              et("brique", "mur_d", 4, rangs=2), et("brique", "mur_g", 7, rangs=3),
+              et("bois", [None, None, None, "porte", "poteau"], caches=_fermes(63, 78, 76, 54, 56, 24, 2) + [[], []]),
+              et("brique", "toit", 3, rangs=1), et("cuivre", "guichet", 2, rangs=1), et("cuivre", "fils", 2, rangs=2)]}
+
+PLANS["puits_petrole"] = {
+    "zones": [("sol", TOUT), ("tour", P(18, 176, 68, 0, 96, 0, 148, 196, 82, 226)),
+              ("machine", P(130, 160, 160, 126, 216, 150, 216, 224, 178, 240, 130, 206)),
+              ("tube", R(74, 178, 90, 232)), ("volant", E(152, 212, 17, 24)), ("cuve", P(8, 176, 50, 176, 50, 222, 8, 222)),
+              ("tonneaux", R(44, 206, 76, 244))],
+    "ordre": [et("bois", "sol", 2, rangs=1), et("bois", "tour", 11, rangs=9), et("acier", "tube", 2, rangs=2),
+              et("bois", "machine", 5, rangs=2), et("acier", "volant", 2, rangs=1), et("bois", ["cuve", "tonneaux"])]}
+
+PLANS["halle_dynamos"] = {
+    "zones": _halle(77, 188, 128, 68, 60, 24, [
+        ("baie1", P(*au_sol(77, 188)((3, 68, 4), (43, 68, 4), (43, 68, 54), (3, 68, 54)))),
+        ("baie2", P(*au_sol(77, 188)((85, 68, 4), (125, 68, 4), (125, 68, 54), (85, 68, 54)))),
+        ("lampe1", R(4, 148, 32, 262)), ("lampe2", R(90, 190, 122, 300))],
+        derriere=[("chem", R(92, -4, 128, 190))]),
+    "ordre": [et("pierre", "socle", 4, rangs=1),
+              et("brique", "mur_d", 6, rangs=3), et("brique", "mur_g", 10, rangs=3),
+              et("acier", None, 3, caches=_fermes(77, 188, 128, 68, 60, 24, 2)),
+              et("brique", "chem", 6, rangs=6), et("acier", "toit", 3, rangs=1),
+              et("cuivre", "baie1", 2, rangs=1), et("cuivre", "baie2", 2, rangs=1), et("cuivre", ["lampe1", "lampe2"])]}
+
+
 # ------------------------------------------------------------------ découpe le long des traits
 def etendre(depart, dans, art):
     """Étend les germes (>= 0) à tout le masque « dans », en suivant les couleurs : deux pixels

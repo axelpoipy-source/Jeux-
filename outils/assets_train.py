@@ -335,13 +335,8 @@ def icone():
 
 
 def declarer(noms):
-    for f in ("antiquite", "prehistoire_pixellab"):          # tests/test_assets.gd
-        chemin = os.path.join(RACINE, "data/palettes/%s.json" % f)
-        brut = open(chemin, encoding="utf-8").read()
-        d = json.loads(brut)
-        d["assets"] = sorted(set(d["assets"]) | set(noms)) if f != "antiquite" else d["assets"] + [n for n in noms if n not in d["assets"]]
-        with open(chemin, "w", encoding="utf-8") as g:
-            g.write(json.dumps(d, ensure_ascii=False, indent=1 if brut[2:4] != "  " else 2) + "\n")
+    """Aux mêmes palettes que les navires : l'âge, et celles des gens qu'on y voit (tests/test_assets.gd)."""
+    M.declarer(noms)
 
 
 def main():
