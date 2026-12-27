@@ -47,7 +47,7 @@
     "sans_champ": 1.2
   },
   "metiers": [
-    {"id": "paysan", "nom": "Paysans", "icone": "ui/branche_agriculture.png", "aide": "Nourrissent la cité. Il leur faut des champs.", "rations": 3.4, "rations_selon_savoirs": {"irrigation": 1.25, "araire": 1.25, "fer": 1.15, "charrue_lourde": 1.25, "assolement_triennal": 1.25, "assolement_quadriennal": 1.25}, "arrose": 0.25, "note_arrose": "En plus, si un canal passe au bord de tous les champs de la cité."},
+    {"id": "paysan", "nom": "Paysans", "icone": "ui/branche_agriculture.png", "aide": "Nourrissent la cité. Il leur faut des champs. Leurs bêtes donnent des peaux.", "en_plus": [{"produit": {"peau": 0.25}}], "rations": 3.4, "rations_selon_savoirs": {"irrigation": 1.25, "araire": 1.25, "fer": 1.15, "charrue_lourde": 1.25, "assolement_triennal": 1.25, "assolement_quadriennal": 1.25}, "arrose": 0.25, "note_arrose": "En plus, si un canal passe au bord de tous les champs de la cité."},
     {"id": "batisseur", "nom": "Bâtisseurs", "icone": "ui/branche_outils.png", "aide": "Montent les maisons et les grands bâtiments.", "gestes": 30, "part": 0.3},
     {"id": "bucheron", "nom": "Bûcherons", "icone": "ui/ressources/bois.png", "aide": "Rapportent le bois et les herbes des toits.", "produit": {"bois": 10, "herbes": 5}, "part": 0.25},
     {"id": "carrier", "nom": "Carriers", "icone": "ui/ressources/pierre.png", "aide": "Rapportent pierre et argile, puis le minerai des forges.", "produit": {"argile": 10, "pierre": 4}, "en_plus": [{"technologie": "fer", "produit": {"hematite": 0.5}}], "note_en_plus": "en_plus : rapporté en petite quantité, sans l'afficher dans la barre de la cité ; « technologie » : une fois ce savoir maîtrisé. Le minerai rouge va à la forge.", "part": 0.25},
@@ -111,7 +111,7 @@
       "note_fabrique": "Chaque atelier fait ce qu'il montre (Axel, 24/12) : « fabrique », par artisan et par journée. « a_la_reserve » : pour la tribu, jusqu'à « assez » ; le reste entre aux matières de la cité, sert à ses habitants (« biens ») et se vend par caravane. Un atelier sur deux est un four : la ville est en briques. « releve » : ce savoir venu, un autre atelier prend sa place dans le tour, et les anciens se refont sans hâte (la forge après la pierre taillée, 27/12).",
       "batiments": [
         {"recette": "batir_four_potier", "technologie": "poterie", "postes": {"artisan": 6}, "fabrique": {"consomme": {"argile": 9, "bois": 2.5}, "produit": {"brique": 14, "pot": 1}}},
-        {"recette": "batir_cadre_tanner", "technologie": "travail_peaux", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}, "fabrique": {"consomme": {"vivres": 1, "bois": 0.5}, "produit": {"cuir": 0.5}, "a_la_reserve": true, "assez": 10}},
+        {"recette": "batir_cadre_tanner", "technologie": "travail_peaux", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}, "fabrique": {"consomme": {"peau": 0.5, "bois": 0.5}, "produit": {"cuir": 0.5}, "a_la_reserve": true, "assez": 10}},
         {"recette": "batir_metier_tisser", "technologie": "tissage", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}, "fabrique": {"consomme": {"herbes": 2}, "produit": {"tissu": 1.5}}},
         {"recette": "batir_aire_taille", "technologie": "taille_silex", "releve": "batir_forge", "postes": {"artisan": 6}, "fabrique": {"consomme": {"pierre": 1, "bois": 1}, "produit": {"outillage": 1.5}}},
         {"recette": "batir_forge", "technologie": "fer", "postes": {"artisan": 6}, "fabrique": {"consomme": {"hematite": 0.5, "bois": 1}, "produit": {"outillage": 1.5}}},

@@ -158,7 +158,7 @@ func _jouer() -> void:
 	verifier(cite.fabriques().size() == 5, "cinq sortes d'ateliers au travail")
 	c["population"] = 300.0
 	c["vivres"] = 2000.0
-	for id in ["bois", "argile", "pierre", "herbes"]:
+	for id in ["bois", "argile", "pierre", "herbes", "peau"]:
 		c["stock"][id] = 150.0
 	E.reserve.erase("cuir")
 	E.inventaire.erase("cuir")
@@ -167,6 +167,10 @@ func _jouer() -> void:
 		cite._fabriquer(42, 1.0 / 60.0, 200.0)
 	verifier(["brique", "pot", "tissu", "outillage", "drap"].all(func(id): return float(c["stock"].get(id, 0.0)) >= 1.0), "en un jour : briques, pots, étoffe, outils, drap %s" % [c["stock"]])
 	verifier(int(E.tout_le_stock().get("cuir", 0)) == 3, "et le tanneur apporte du cuir à la réserve (%d)" % int(E.tout_le_stock().get("cuir", 0)))
+	verifier(is_equal_approx(float(c["vivres"]), 2000.0) and float(c["stock"]["peau"]) < 148.0, "le cuir se fait avec des peaux, plus avec des vivres (%s)" % c["stock"]["peau"])
+	c["stock"]["peau"] = 0.0
+	cite._produire({"paysan": 40}, 1.0)
+	verifier(float(c["stock"]["peau"]) > 5.0 and not c["stock"].has("hematite"), "les bêtes des paysans donnent les peaux (%s)" % c["stock"]["peau"])
 	# les vrais usages (rapport du 27/12) : dès le fer, la forge prend la place de la pierre taillée
 	T.etats["fer"]["etat"] = "maitrisee"
 	cite._memo.clear()
