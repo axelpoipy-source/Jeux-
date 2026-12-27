@@ -36,6 +36,7 @@
     "traire": "traire",
     "lancer_navire": "lancer un navire",
     "tirer_des_rails": "tirer des rails",
+    "assieger": "assiéger",
     "armer_navire": "armer un navire"
   },
   "objets": {
@@ -134,6 +135,7 @@
     "navire_lance_triere": {"objet": "port", "action": "lancer_navire"},
     "navire_lance_cogue": {"objet": "port", "action": "lancer_navire"},
     "navire_lance_vapeur": {"objet": "port", "action": "lancer_navire"},
+    "catapulte_batie": {"objet": "voisin_feu", "action": "assieger"},
     "voie_ferree_construite": {"objet": "gare", "action": "tirer_des_rails"},
     "navire_arme": {"objet": "port", "action": "armer_navire"}
   }
