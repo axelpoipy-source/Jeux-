@@ -7,6 +7,7 @@ extends RefCounted
 ## village), "dx", "dy" (vers le dehors), "r" (jusqu'où il s'étend), "t", "issue", "texte", "bat"}. Tant qu'on ne l'a
 ## pas rejointe, l'armée se débrouille seule (scripts/campagne.gd). Réglages : data/combat.json « loin », « campement ».
 
+const ENGINS := ["echelles", "belier", "catapulte"]      # ce qu'on construit au campement (data/combat.json)
 const NUMERO := 1000000                       # les batailles d'ici et de là-bas n'ont jamais le même numéro
 
 var diplo: Node
@@ -121,7 +122,7 @@ func ranger(s: Dictionary, sol: SolCombat) -> void:
 	var canons: float = diplo.caravanes.porteurs[x.get("par", "route")].force(x)
 	s["bat"].merge({"chez": 1, "mode": "escarmouche" if petite(x) else "campagne", "pluie": diplo.il_pleut(),
 		"abris": [[venue.x, venue.y], [s["vx"], s["vy"]]], "venue": [venue.x, venue.y], "entree": 0.0, "venus": true, "rayon": 260.0, "brules_max": [99, 99],
-		"vu": not petite(x), "nuit": Etat.est_nuit(),
+		"vu": not petite(x), "nuit": Etat.est_nuit(), "engins": ENGINS.filter(func(e): return not Donnees.combat[e].has("technologie") or diplo._maitrisee(str(Donnees.combat[e]["technologie"]))),
 		"tertres": _buttes(s, sol), "mur": float(siege["mur"]), "sape": (float(conf()["belier"]) if diplo.guerre.belier() else 1.0) * (1.0 + canons / 12.0)}, true)
 
 

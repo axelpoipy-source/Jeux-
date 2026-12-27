@@ -86,6 +86,13 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   font d'eux-mêmes le tour d'une palissade en laissant un passage devant ses portes ; l'assaillant ralentit dans l'un,
   se blesse sur les autres, et préfère passer par le trou qu'on lui laisse. Les nôtres ont leurs planches. Les tours de
   guet (savoir après la caserne) tirent toutes seules, six au plus, voient plus loin et aident à trouver les espions.
+- **Siège plus riche** (idée 7, 27/12) : au campement, on fabrique des **échelles** (deux par lot, quatre au plus) et, avec le
+  savoir « Catapulte » (après la géométrie, il y a 2 425 ans), une **catapulte**. Une échelle : le bouton, puis un pan du rempart ;
+  deux hommes la portent et la dressent, les autres montent un par un (ni chevaux, ni engins). Trois des leurs accourent pour la
+  renverser, sauf si l'un des nôtres tient déjà le haut : on gagne à en dresser deux à la fois, loin l'une de l'autre, sous le
+  couvert des archers. Une fois dedans, toucher la porte fait ôter sa barre, neuf fois plus vite que de la défoncer. La catapulte
+  tire de très loin sur ce qu'on lui montre, par-dessus tout, et ne sait pas se défendre. Réglages : `data/combat.json`
+  « echelles », « catapulte », « ouvrages » « barre » ; code : `combat.gd`, `echelle_de_siege.gd`, `belier.gd` (les deux engins).
 - **Vétérans** (idée 6, 26/12) : un soldat qui revient d'une bataille gagne parfois un rang (aguerri, vétéran, vieille
   garde) : il vaut plus, tient mieux, et porte une plume, un cimier ou un grand panache. Les blessés gardent leur rang ;
   une unité à moitié faite de vétérans gagne un surnom ; restés au camp, ils accélèrent les exercices, qui comptent

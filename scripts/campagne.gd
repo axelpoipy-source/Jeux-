@@ -218,7 +218,7 @@ func _assieger(x: Dictionary, v: Dictionary, dj: float) -> void:
 	var s: Dictionary = x["siege"]
 	s["t"] = float(s["t"]) + dj
 	s["faim"] = minf(1.0, float(s["faim"]) + dj / float(c["tient_jours"].get(v["stade"], 1.0)))
-	s["mur"] = maxf(0.0, float(s["mur"]) - dj / float(c["belier"]["jours"] if belier() else c["breche_jours"]))
+	s["mur"] = maxf(0.0, float(s["mur"]) - dj / float(c["catapulte"]["jours"] if diplo._maitrisee(str(c["catapulte"]["technologie"])) else c["belier"]["jours"] if belier() else c["breche_jours"]))
 	if float(s["sortie"]) >= 0.0 and float(s["faim"]) >= float(s["sortie"]):
 		s["sortie"] = -1.0
 		x["sortie"] = true
