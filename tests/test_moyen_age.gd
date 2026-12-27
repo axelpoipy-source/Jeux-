@@ -116,8 +116,8 @@ func _jouer() -> void:
 		E.ajouter(x2[1])
 		o.agir(E.membres[0]["id"])
 		verifier(E.quantite(x2[2]) == x2[3] and x2[1].keys().all(func(i): return E.quantite(i) == 0), "%s donne : %s" % [x2[0], x2[2]])
-	E.ajouter({"salpetre": 1, "soufre": 1, "bois": 1})
-	p.combiner({"salpetre": 3, "soufre": 1, "bois": 1}, true)
+	E.ajouter({"salpetre": 1, "soufre": 1, "charbon_bois": 1})
+	p.combiner({"salpetre": 3, "soufre": 1, "charbon_bois": 1}, true)
 	verifier(E.quantite("poudre_noire") == 3, "salpêtre, soufre et charbon : de la poudre")
 	verifier(int(D.recettes.filter(func(r): return r["id"] == "forger_bombarde")[0]["cout"]["poudre_noire"]) == 3, "une fournée charge la bombarde")
 	var malade: Dictionary = E.membres[0]

@@ -851,7 +851,7 @@
     {
       "id": "bas_fourneau",
       "nom": "bas fourneau",
-      "role": "On y chauffe le minerai rouge avec beaucoup de bois pour en tirer du fer.",
+      "role": "On y chauffe le minerai rouge au charbon de bois pour en tirer du fer.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -875,12 +875,24 @@
           {
             "entree": {
               "hematite": 3,
-              "bois": 6
+              "charbon_bois": 4
             },
             "sortie": {
               "fer": 1
             },
             "evenement": "fer_reduit"
+          },
+          {
+            "entree": {
+              "bois": 4
+            },
+            "sortie": {
+              "charbon_bois": 3
+            },
+            "evenement": "charbon_cuit",
+            "assez": 8,
+            "sans_exces": true,
+            "note": "Du bois couvert de terre au pied du four : il cuit sans flamme et devient charbon, plus chaud que toute bûche."
           }
         ],
         "note": "Le fer ne coule pas : il se réduit en une loupe spongieuse qu'on martèle ensuite."
@@ -1649,13 +1661,25 @@
           {
             "entree": {
               "hematite": 3,
-              "bois": 4
+              "charbon_bois": 3
             },
             "sortie": {
               "fer": 2
             },
             "evenement": "fonte_haut_fourneau",
             "note": "Soufflets hydrauliques : le fer coule liquide, deux fois plus de métal que le bas fourneau."
+          },
+          {
+            "entree": {
+              "bois": 4
+            },
+            "sortie": {
+              "charbon_bois": 3
+            },
+            "evenement": "charbon_cuit",
+            "assez": 8,
+            "sans_exces": true,
+            "note": "Du bois couvert de terre au pied du four : il cuit sans flamme et devient charbon, plus chaud que toute bûche."
           }
         ]
       },

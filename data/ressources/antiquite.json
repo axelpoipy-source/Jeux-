@@ -919,6 +919,17 @@
       "dessin": "ui/objets/char_guerre.png",
       "dessin_sac": "ui/objets/sac/char_guerre.png",
       "icone": "ui/ressources/char_guerre.png"
+    },
+    "charbon_bois": {
+      "nom": "charbon de bois",
+      "icone": "ui/ressources/charbon_bois.png",
+      "description": "Du bois cuit à l'étouffée, sous la terre. Il brûle bien plus chaud que le bois : sans lui, pas de métal.",
+      "au_sol": [
+        "props/atelier/charbon_bois_0.png",
+        "props/atelier/charbon_bois_1.png"
+      ],
+      "dessin": "ui/objets/charbon_bois.png",
+      "dessin_sac": "ui/objets/sac/charbon_bois.png"
     }
   }
 }

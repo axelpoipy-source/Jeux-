@@ -96,7 +96,7 @@ func _controler() -> void:
 
 	# --- briques : le four de potier les cuit, la maison loge dix personnes
 	var four: Node = _partie.monde.placer_objet("four_potier", ici + Vector2(-70, 20))
-	etat.ajouter({"argile": 20, "bois": 60})
+	etat.ajouter({"argile": 20, "bois": 60, "charbon_bois": 8})
 	verifier(not four.offres().any(func(t): return t["sortie"].has("brique")), "avant le savoir, le four ne cuit pas de briques")
 	verifier(tech.commencer("briques"), "les briques cuites suivent le bronze")
 	var cuisson: Array = four.offres().filter(func(t): return t["sortie"].has("brique"))

@@ -611,7 +611,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Moyen Âge complété (26/12)
 
 - Bâtiments dessinés par code (`outils/assets_moyen_age.py`) : le crédit PixelLab était épuisé. À comparer avec PixelLab en janvier.
-- Le bois tient lieu de charbon de bois dans la poudre, comme au four à fondre ; les fibres tiennent lieu de laine et de lin dans le drap.
+- Les fibres tiennent lieu de laine et de lin dans le drap.
 - Le soufre n'a pas de gisement sur la carte : marchands et expédition « Soufrières du volcan » seulement.
 - La bombarde ne tire pas dans les batailles : elle compte dans la défense de la cité (`cite_effets` « defense »).
 - L'hôtel-Dieu ne montre pas de malades alités ; son effet passe par `perils.json` « protege ».
@@ -698,3 +698,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les chances annoncées viennent d'un rapport de forces (nombre, armes, rempart, engins), réglé sur plusieurs dizaines de batailles rejouées à la fois au calcul et sur la carte. Elles ignorent le terrain, l'ordre de bataille et la sorte de troupe : on gagne parfois un peu mieux ou un peu moins bien que ce qu'on annonce.
 - Une figure vaut plusieurs hommes et ne tombe qu'entière ; à la fin, un tiers des coups reçus par celles qui tiennent debout (`data/combat.json` « coup » « usure ») se compte en hommes perdus. Le nombre affiché pendant la bataille ne les montre pas encore.
 - Un défenseur vaut un cinquième de plus dans ses murs, un char ou un cavalier un tiers de moins dans les ruelles d'une place forte.
+
+## Vrais usages (27/12)
+
+Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par sujet : chacun s'annule seul.
+
+- Charbon de bois : il se cuit au pied du four où il sert, sans meule à bâtir ni charbonnier. Le verre, la chaux et les poteries restent au feu de bois, comme à l'époque.
