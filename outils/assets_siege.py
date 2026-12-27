@@ -8,7 +8,7 @@ porte, que les murailles elles ont des points de vie ») :
   l'ouverture, fendue, éventrée, trois images de sa chute, ce qu'il en reste à terre.
 - sprites/guerre/belier.png : le bélier couvert sur ses roues ; une ligne par vue (profil, face, dos), et par ligne
   quatre images : au repos, tronc tiré en arrière, tronc lancé, roues tournées.
-- sprites/guerre/echelle.png (portée, puis dressée : quatre pas), catapulte.png, mêmes lignes ; pierre.png : elle vole ;
+- sprites/guerre/echelle.png (portée, puis dressée : quatre pas), catapulte.png, bombarde.png, mêmes lignes ; pierre.png : elle vole ;
 - ui/bataille/belier.png, echelles.png, catapulte.png, torche.png, discret.png et leurs versions _petit.
 
 Usage : python3 outils/assets_siege.py [planche.png]
@@ -382,6 +382,88 @@ def feuille_catapulte():
     return f
 
 
+def bombarde(etat, tour):
+    """Un tube de barres de fer cerclées, sur un affût de chêne à quatre petites roues pleines. x : l'avant.
+    etat : 0 chargée, 1 la mèche brûle, 2 le coup est parti (le tube a reculé)."""
+    sc = R.Scene()
+    b1, b2 = (126, 90, 62), (148, 108, 70)
+    recul = -5 if etat == 2 else 0
+    for y in (-13, 13):
+        sc.plus(boite((-3, y, 13), (39, 3.2, 4.2)), bois(b1, axe=0, large=8))
+        for x in (-28, 22):
+            sc.plus(cone((x, y * 1.34, 8), (x, y * 1.48, 8), 7.6), uni((104, 74, 50), 1))
+            sc.plus(coupe(cone((x, y * 1.38, 8), (x, y * 1.62, 8), 6.4), ((x, y * 1.58, 0), (0, math.copysign(1, y), 0))), bois(b1, axe=0, large=5))
+            a = math.radians(tour)
+            sc.plus(cone((x - 5.6 * math.cos(a), y * 1.62, 8 - 5.6 * math.sin(a)), (x + 5.6 * math.cos(a), y * 1.62, 8 + 5.6 * math.sin(a)), 1.0), uni((92, 64, 44)))
+    for x in (-34, -10, 14, 32):
+        sc.plus(boite((x, 0, 14), (3.4, 15, 3)), bois(b2, axe=1, large=8))
+    sc.plus(boite((-39, 0, 24), (3, 13, 14)), bois(b2, axe=2, large=7))           # le heurtoir, qui retient le recul
+    for y in (-8, 8):
+        sc.plus(cone((-54, y * 1.2, 8), (-40, y, 30), 2.0), bois(b1, axe=0, large=9))
+    fer, clair = (100, 98, 110), (132, 130, 142)
+    z = lambda x: 27 + (x + 36) * 0.10
+    p = lambda x: (x + recul, 0, z(x))
+    sc.plus(R.tube(p(-34), p(-8), 7.4), uni(fer, 2))                               # la chambre, plus étroite
+    sc.plus(R.moins(R.tube(p(-8), p(48), 11.4), R.tube(p(14), p(60), 7.6)), uni(fer, 2))
+    for x in (-33, -25, -17):
+        sc.plus(R.tube(p(x - 1.6), p(x + 1.6), 9.0), uni(clair, 2))
+    for x in (-6, 4, 14, 24, 34):
+        sc.plus(R.tube(p(x - 1.6), p(x + 1.6), 13.0), uni(clair, 2))
+    sc.plus(R.moins(R.tube(p(44), p(49), 13.8), R.tube(p(14), p(60), 7.6)), uni(clair, 2))
+    sc.plus(R.tube(p(12), p(15), 10), uni((34, 28, 36)))                           # le fond noir du tube
+    if etat < 2:
+        sc.plus(boule(p(43), (7.2, 7.2, 7.2)), uni((170, 164, 152), 3))            # le boulet de pierre
+    if etat == 1:
+        x, _, h = p(-22)
+        sc.plus(boule((x, 0, h + 11.5), (2.6, 2.6, 3.4)), uni((248, 190, 92)))
+    return sc
+
+
+COUPS = ((0, 0), (1, 0), (2, 0), (0, 45))
+
+
+def feuille_bombarde():
+    cadre, pied = (152, 124), (76, 92)
+    f = Image.new("RGBA", (cadre[0] * 4, cadre[1] * 3), (0, 0, 0, 0))
+    for l, yaw in enumerate((0, 90, -90)):
+        for k, (e, r) in enumerate(COUPS):
+            f.paste(R.rendre(bombarde(e, r), cadre, ((0, 0, 0), pied), yaw=yaw, pitch=32), (k * cadre[0], l * cadre[1]))
+    return f
+
+
+def fumee_bombarde():
+    """Le nuage de poudre : sept images, il enfle, puis se troue et s'éclaircit. Volutes rondes, blanc cassé."""
+    import random
+    cote, n = 112, 7
+    f = Image.new("RGBA", (cote * n, cote), (0, 0, 0, 0))
+    rng = random.Random(1420)
+    volutes = [(rng.uniform(0, math.tau), rng.uniform(0.1, 1.0), rng.uniform(0.7, 1.25)) for _ in range(15)]
+    volutes.sort(key=lambda v: math.sin(v[0]) * v[1])                              # les plus basses devant
+    tons = [(112, 108, 116), (150, 146, 150), (186, 182, 180), (214, 210, 204), (234, 230, 222)]
+    yy, xx = np.mgrid[0:cote, 0:cote]
+    for k in range(n):
+        u = k / (n - 1)
+        large, rayon = lerp(8, 30, u ** 0.5), lerp(12, 20, min(1, u * 2)) * (1 - 0.5 * max(0, u - 0.5))
+        h = np.full((cote, cote), -1.0)
+        for a, d, r in volutes:
+            x, y, q = 56 + math.cos(a) * d * large, 56 + math.sin(a) * d * large * 0.8, rayon * r
+            z = 1 - ((xx - x) ** 2 + (yy - y) ** 2) / (q * q)
+            lum = np.sqrt(np.maximum(z, 0)) * 0.42 - ((xx - x) * 0.45 + (yy - y) * 0.75) / q * 0.5 + 0.3
+            h = np.where(z > 0, np.maximum(lum, 0.01), h)
+        trou = R.bruit(np.stack([xx.ravel(), yy.ravel(), np.full(xx.size, 7.0 * k)], 1).astype(np.float32), 9.0, 3).reshape(cote, cote)
+        plein = (h > 0) & (trou > max(0.0, u - 0.35) * 0.95)
+        i = np.clip((h * 5.2).astype(int), 0, 4)
+        im = np.zeros((cote, cote, 4), np.uint8)
+        im[..., :3] = np.array(tons, np.uint8)[i]
+        im[..., 3] = plein * 255
+        f.paste(Image.fromarray(im), (k * cote, 0))
+    return R.pp.quantifier(f)
+
+
+def icone_bombarde(cote):
+    return R.rendre(bombarde(0, 0), (cote, cote), ((0, 0, 22), (cote / 2, cote / 2)), yaw=32, pitch=26, echelle=0.44 * cote / 48)
+
+
 def pierre():
     """La pierre qui vole, taillée ronde : quatre faces, elle tourne."""
     f = Image.new("RGBA", (64, 16), (0, 0, 0, 0))
@@ -470,8 +552,10 @@ def main():
     garder(feuille_belier(), "sprites/guerre/belier.png")
     garder(feuille_echelle(), "sprites/guerre/echelle.png")
     garder(feuille_catapulte(), "sprites/guerre/catapulte.png")
+    garder(feuille_bombarde(), "sprites/guerre/bombarde.png")
+    garder(fumee_bombarde(), "sprites/guerre/fumee_bombarde.png")
     garder(pierre(), "sprites/guerre/pierre.png")
-    for nom, f in (("belier", icone_belier), ("echelles", icone_echelle), ("catapulte", icone_catapulte), ("torche", icone_torche), ("discret", icone_discret)):
+    for nom, f in (("belier", icone_belier), ("echelles", icone_echelle), ("catapulte", icone_catapulte), ("bombarde", icone_bombarde), ("torche", icone_torche), ("discret", icone_discret)):
         garder(f(48), "ui/bataille/%s.png" % nom)
         garder(f(32), "ui/bataille/%s_petit.png" % nom)
     chemin = os.path.join(A.__file__ and os.path.dirname(os.path.abspath(A.__file__)), "..", "data", "palettes", "antiquite.json")

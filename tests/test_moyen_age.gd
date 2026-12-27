@@ -94,7 +94,7 @@ func _jouer() -> void:
 	E.cite["population"] = 400.0
 	var nue: float = cite.diplomatie.rapport_de_defense(a)
 	cite._memo.clear()
-	verifier(is_equal_approx(cite.diplomatie.rapport_de_defense(a), nue * 1.5 * 1.25), "château et bombarde défendent la cité")
+	verifier(is_equal_approx(cite.diplomatie.rapport_de_defense(a), nue * 1.5 * 1.25), "château et vieille bombarde défendent la cité")
 
 	var Combat_: GDScript = load("res://scripts/combat.gd")
 	var sol: RefCounted = load("res://scripts/sol_combat.gd").new(cite.carte, cite.centre(), 200.0)
@@ -119,7 +119,7 @@ func _jouer() -> void:
 	E.ajouter({"salpetre": 1, "soufre": 1, "charbon_bois": 1})
 	p.combiner({"salpetre": 3, "soufre": 1, "charbon_bois": 1}, true)
 	verifier(E.quantite("poudre_noire") == 3, "salpêtre, soufre et charbon : de la poudre")
-	verifier(int(D.recettes.filter(func(r): return r["id"] == "forger_bombarde")[0]["cout"]["poudre_noire"]) == 3, "une fournée charge la bombarde")
+	verifier(int(D.combat["bombarde"]["cout"]["poudre_noire"]) == 3, "une fournée charge la bombarde d'un siège")
 	var malade: Dictionary = E.membres[0]
 	malade["besoins"]["sante"] = 40.0
 	k.placer_objet("hotel_dieu", h.position + Vector2(-90, 60)).agir(E.membres[0]["id"])

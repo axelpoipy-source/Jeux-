@@ -352,7 +352,7 @@
     {
       "id": "bombarde",
       "nom": "bombarde",
-      "role": "Un tube de fer qui lance des boulets de pierre : elle aide à défendre la cité.",
+      "role": "Forgée avant les sièges à la poudre, elle garde encore la cité.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {

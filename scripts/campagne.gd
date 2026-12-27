@@ -10,6 +10,8 @@ var diplo: Node
 var espions: Espions                          # les nôtres chez eux, les leurs chez nous
 var theatre: Theatre                          # la même guerre, quand le joueur rejoint son armée
 
+const ENGINS := ["belier", "catapulte", "bombarde"]      # ce qui ouvre une brèche (data/campagne.json « siege »)
+
 
 func _init(d: Node) -> void:
 	diplo = d
@@ -218,7 +220,7 @@ func _assieger(x: Dictionary, v: Dictionary, dj: float) -> void:
 	var s: Dictionary = x["siege"]
 	s["t"] = float(s["t"]) + dj
 	s["faim"] = minf(1.0, float(s["faim"]) + dj / float(c["tient_jours"].get(v["stade"], 1.0)))
-	s["mur"] = maxf(0.0, float(s["mur"]) - dj / float(c["catapulte"]["jours"] if diplo._maitrisee(str(c["catapulte"]["technologie"])) else c["belier"]["jours"] if belier() else c["breche_jours"]))
+	s["mur"] = maxf(0.0, float(s["mur"]) - dj / _breche_jours(x))
 	if float(s["sortie"]) >= 0.0 and float(s["faim"]) >= float(s["sortie"]):
 		s["sortie"] = -1.0
 		x["sortie"] = true
@@ -233,6 +235,29 @@ func _assieger(x: Dictionary, v: Dictionary, dj: float) -> void:
 			_se_rendre(x, v)
 
 
+## Le temps d'ouvrir une brèche avec le meilleur engin qu'on sache faire. Sans le joueur, l'armée emporte sa poudre d'elle-même.
+func _breche_jours(x: Dictionary) -> float:
+	var c: Dictionary = conf()["siege"]
+	var s: Dictionary = x["siege"]
+	if not s.has("poudre") and not x.get("scene", {}).get("joint", false):
+		s["poudre"] = sait("bombarde")
+		if s["poudre"]:
+			theatre.fournir("bombarde", {})
+	var j := float(c["breche_jours"])
+	for engin in ENGINS:
+		if sait(engin) or engin == "bombarde" and s.get("poudre", false):
+			j = minf(j, float(c[engin]["jours"]))
+	return j
+
+
+## Sait-on construire cet engin, et a-t-on de quoi (la poudre d'une bombarde) ?
+func sait(engin: String) -> bool:
+	if not diplo._maitrisee(str(conf()["siege"][engin]["technologie"])):
+		return false
+	var cout: Dictionary = Donnees.combat[engin].get("cout", {})
+	return Etat.creatif or cout.keys().all(func(m): return diplo.cite.perils.a_de_quoi(m) >= int(cout[m]))
+
+
 func belier() -> bool:
 	return diplo._maitrisee(str(conf()["siege"]["belier"]["technologie"]))
 
@@ -241,8 +266,8 @@ func belier() -> bool:
 func tient_encore() -> float:
 	var c: Dictionary = conf()["siege"]
 	var u := float(c["tient"])
-	for engin in ["belier", "catapulte"]:
-		if diplo._maitrisee(str(c[engin]["technologie"])):
+	for engin in ENGINS:
+		if sait(engin):
 			u *= float(c[engin]["tient"])
 	return u
 

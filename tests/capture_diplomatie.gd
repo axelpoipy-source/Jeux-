@@ -4,6 +4,7 @@ extends SceneTree
 ## « armee » : la fenêtre d'équipement et les gardes équipés.
 ## « film » (avec « guerre » et --fixed-fps 30) : la bataille entière, une image par vue, à monter avec ffmpeg.
 ## « guerre film loin gloire » : une butte, une embuscade, le chef, puis le butin, le triomphe et le trophée.
+## « guerre film loin bombarde » : la bombarde assemblée au campement, puis ses coups.
 ## « campagne » : le départ, le siège, la paix, et la ligne ennemie qu'on ne connaît pas.
 ## « guerre espions » : le nôtre chez eux, l'inconnu en ville, le guet, le prisonnier.
 ## « film terres » : la carte, une borne à planter, une autre à prendre.
@@ -794,6 +795,9 @@ func _film_loin(hud: Node, perils: Node, d: Node, x: Dictionary, petite: bool) -
 	if "siege" in OS.get_cmdline_user_args():
 		await _film_siege(hud, perils, d, x)
 		return
+	if "bombarde" in OS.get_cmdline_user_args():
+		await _film_bombarde(hud, perils, d, x)
+		return
 	if "gloire" in OS.get_cmdline_user_args():
 		await _film_gloire(hud, perils, d, x)
 		return
@@ -1076,7 +1080,7 @@ func _film_siege(hud: Node, perils: Node, d: Node, x: Dictionary) -> void:
 	var cam := hud.commandement as Control
 	var ici := Vector2(s["x"], s["y"])
 	var coeur := Vector2(s["vx"], s["vy"])
-	c.b["engins"] = ["echelles", "belier", "catapulte"]
+	c.b["engins"] = ["echelles", "belier", "catapulte", "bombarde"]
 	x["siege"]["pense"] = 1.0e6
 	_glisse = 0.05
 	c.poser_le_camp(c.sol.pres(ici, 0))
@@ -1161,6 +1165,43 @@ func _film_siege(hud: Node, perils: Node, d: Node, x: Dictionary) -> void:
 	_allure = 1
 	await _vivre(perils, 60, true)
 	print("issue ", s["issue"], " ", c.b["tombes"], " ", s["texte"])
+
+
+## La bombarde (« guerre film loin bombarde ») : on l'assemble au campement, puis deux coups contre leur rempart.
+func _film_bombarde(hud: Node, perils: Node, d: Node, x: Dictionary) -> void:
+	var c: RefCounted = d.troupe.bataille.combat
+	var s: Dictionary = x["scene"]
+	var ici := Vector2(s["x"], s["y"])
+	c.b["engins"] = ["echelles", "belier", "catapulte", "bombarde"]
+	x["siege"]["pense"] = 1.0e6
+	_glisse = 0.1
+	c.poser_le_camp(c.sol.pres(ici, 0))
+	_vers = ici
+	while not c.campe():
+		_allure = 4
+		await vivre_vite(perils)
+	hud.commandement._signature = ""
+	_allure = 1
+	await _vivre(perils, 30, true)
+	c.charpenter("bombarde")
+	c.b["chantier"]["u"] = 0.9
+	while c.engins("bombarde") == 0:
+		await _vivre(perils, 10, true)
+	await _vivre(perils, 60, true)
+	var engin: Dictionary = c.b["hommes"].filter(func(h): return h["ty"] == "bombarde")[0]
+	var m: Dictionary = c.sol.mur_pres_de(Vector2(engin["x"], engin["y"]), 900.0)
+	var p: Vector2 = c.sol.carte.enceinte.centre_de(m["k"])
+	c.ordonner([engin["i"]], "abattre", Vector2.INF, 0, true, "m:" + str(m["k"]))
+	_allure = 4
+	for i in 60:
+		_vers = Vector2(engin["x"], engin["y"]).lerp(p, 0.3)
+		if float(c.vif(int(engin["i"]))["coup"]) >= 0.0:
+			break
+		await _vivre(perils, 4, true)
+	_allure = 1
+	await _vivre(perils, 110, true)
+	_vers = p.lerp(Vector2(engin["x"], engin["y"]), 0.2)
+	await _vivre(perils, 420, true)
 
 
 ## Le temps passe sans qu'on le filme.

@@ -133,6 +133,7 @@
     "alliance_juree": "voisin_feu",
     "borne_posee": "caserne",
     "catapulte_batie": "caserne",
+    "bombarde_batie": "caserne",
     "bete_apprivoisee": {"objet": "sanglier", "action": "nourrir"},
     "bete_traite": {"objet": "chevre", "action": "traire", "lieux": ["camp"]},
     "poulain_ne": {"objet": "ecurie", "action": "travailler", "lieux": ["camp"]},
@@ -145,6 +146,7 @@
     "navire_lance_vapeur": {"objet": "port", "action": "lancer_navire"},
     "voie_ferree_construite": "gare",
     "catapulte_batie": {"objet": "voisin_feu", "action": "assieger"},
+    "bombarde_batie": {"objet": "voisin_feu", "action": "assieger"},
     "navire_arme": {"objet": "port", "action": "armer_navire"}
   }
 }

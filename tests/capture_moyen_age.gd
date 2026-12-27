@@ -4,7 +4,7 @@ extends SceneTree
 ##   xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_moyen_age.gd -- dossier [tactile]
 
 const BATIS := [["cathedrale", -190, -110], ["chateau_fort", 20, -120], ["monastere", 220, -100], ["universite", -210, 50],
-	["hotel_de_ville", -70, 40], ["halle", 70, 40], ["hotel_dieu", 225, 50], ["draperie", -160, 145], ["nitriere", -50, 140], ["bombarde", 40, 130],
+	["hotel_de_ville", -70, 40], ["halle", 70, 40], ["hotel_dieu", 225, 50], ["draperie", -160, 145], ["nitriere", -50, 140],
 	["maison_colombages", 120, 145], ["maison_colombages", 215, 145]]
 const FENETRES := ["poste:monastere", "poste:draperie", "poste:nitriere", "savoir:poudre_noire", "savoir:cathedrale", "b:batir_chateau_fort", "b:batir_hotel_dieu",
 	"r:poudre_noire", "r:soufre", "r:drap", "r:manuscrit", "camp", "arbre", "livre", "expeditions"]
