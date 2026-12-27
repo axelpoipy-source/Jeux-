@@ -133,7 +133,7 @@ func preparer(a: Dictionary, tout: bool) -> void:
 			diplo.guerre.theatre.ranger(a, sol)
 		else:
 			diplo.ranger_la_defense(a)
-	sol.entourer(c_de(a) if a.get("loin", false) else diplo.cite.centre())
+	sol.entourer(c_de(a) if a.get("loin", false) else diplo.cite.centre(), diplo.guerre.theatre.pieux(diplo.campagne()) if a.get("loin", false) else [])
 	combat = Combat.new(a["bat"], sol)
 	ouvrages.brancher(combat)
 	_dresser_les_buttes(a)

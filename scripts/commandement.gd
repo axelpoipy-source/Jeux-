@@ -481,6 +481,8 @@ func _conseil(champ: Node2D, a: Dictionary) -> String:
 		return "aide_vus" if not champ.combat.a_couvert() else "aide_noir" if not champ.combat.brulables().any(func(q): return champ.connu(q["p"])) else "aide_feu" if not champ.combat.a_portee_de_torche(_ids(champ)).is_empty() else "aide_petite"
 	if champ.diplo.campagne().has("terre"):          # une borne n'a pas de rempart à assiéger
 		return "aide_borne"
+	if champ.combat.campe() and champ.sol.gue_ouvert != Vector2.INF and not champ.combat.au_contact():
+		return "aide_gue"
 	return "aide_belier" if champ.combat.campe() and champ.combat.beliers() == 0 and int(champ.combat.b["stock"]) == 0 and champ.combat.b["echelles"].is_empty() and champ.combat.b["chantier"].is_empty() else "aide_siege" if champ.combat.campe() else "aide_sans_camp" if champ.combat.b["camp"].is_empty() else "aide_doigt" if hud._barre_tactile else "aide_souris"
 
 

@@ -15,7 +15,9 @@ var chez := 0                                 # le camp qui est chez lui : les p
 var ferme := true                             # ses portes sont closes à l'autre
 var _dedans: Dictionary = {}                  # les cases qu'entourent les murs de qui est chez lui
 var perce := false                            # une brèche mène de dehors au cœur de la place
+var gue_ouvert := Vector2.INF                 # le gué par où une rivière traverse leur rempart, s'il y en a un
 var _coeur := Vector2.INF
+var _venue := Vector2.ZERO                    # d'où l'on vient : le gué le plus proche est le bon
 var releve := false                           # tout a été vu au moins une fois
 var tertres: Array = []                       # les buttes : [leur milieu]
 var _bois := PackedByteArray()                # combien d'arbres ombragent chaque case
@@ -23,6 +25,7 @@ var _bois := PackedByteArray()                # combien d'arbres ombragent chaqu
 
 func _init(c: Node, milieu: Vector2, demi: float) -> void:
 	carte = c
+	_venue = milieu
 	pas = float(Donnees.combat["cases_u"])
 	cadre = Rect2((milieu - Vector2(demi, demi) * Vector2(1.0, 0.85)).snapped(Vector2(pas, pas)), Vector2(demi * 2.0, demi * 1.7).snapped(Vector2(pas, pas)))
 	taille = Vector2i(cadre.size / pas)
@@ -143,6 +146,13 @@ func bout(a: Vector2, b: Vector2, camp: int) -> Vector2:
 	return a if k.is_empty() else centre(k[-1])
 
 
+## Où paraît celui qui vient de p pour se battre en front : au plus près de chez lui, mais là d'où l'on peut y aller. Une
+## caserne hors du champ de bataille, ou de l'autre côté de l'eau, y laisserait ses hommes plantés toute la bataille.
+func d_ou_venir(p: Vector2, front: Vector2, camp: int) -> Vector2:
+	finir()
+	return bout(front, p, camp)
+
+
 ## Le mur le plus proche de p : {"k", "e"} (scripts/enceinte.gd), ou rien.
 func mur_pres_de(p: Vector2, r: float) -> Dictionary:
 	var mieux := {}
@@ -164,14 +174,28 @@ func percer(m: Dictionary) -> void:
 	perce = perce or _entame(la)
 
 
-## Ce que les murs entourent autour de c, tels qu'ils sont maintenant : une brèche n'y change rien ensuite.
-func entourer(c: Vector2) -> void:
-	_dedans.clear()
+## Ce que les murs entourent autour de c, tels qu'ils sont maintenant : une brèche n'y change rien ensuite. pieux : les
+## sections du rempart d'un village, qu'une rivière à gué laisse ouvert (rien ne se plante dans l'eau) ; il entoure
+## quand même la place, et l'on y entre par ce gué.
+func entourer(c: Vector2, pieux := []) -> void:
 	_coeur = c
 	perce = false
+	gue_ouvert = Vector2.INF
 	if not ferme:
+		_dedans.clear()
 		return
 	var sur: bool = carte.enceinte.enclos_de(c, true).get("ferme", false)      # il se ferme peut-être hors de cette grille
+	if _remplir(c, sur, PackedVector2Array()) or pieux.size() < 12:
+		return
+	var tour := Geometry2D.convex_hull(PackedVector2Array(pieux))
+	if Geometry2D.is_point_in_polygon(c, tour):
+		_remplir(c, true, tour)
+		perce = gue_ouvert != Vector2.INF
+
+
+## Emplit _dedans depuis c. tour : ne pas en sortir, et noter le gué par où l'on serait sorti. Faux si le mur est ouvert.
+func _remplir(c: Vector2, sur: bool, tour: PackedVector2Array) -> bool:
+	_dedans.clear()
 	var file := [case_de(c)]
 	_dedans[file[0]] = true
 	while not file.is_empty():
@@ -184,9 +208,14 @@ func entourer(c: Vector2) -> void:
 				if sur:
 					continue
 				_dedans.clear()                       # le mur est ouvert : il n'entoure rien
-				return
+				return false
+			if not tour.is_empty() and not Geometry2D.is_point_in_polygon(centre(q), tour):
+				if carte.eau_a(centre(q)) != 0 and (gue_ouvert == Vector2.INF or centre(q).distance_to(_venue) < gue_ouvert.distance_to(_venue)):
+					gue_ouvert = centre(q)
+				continue
 			_dedans[q] = true
 			file.append(q)
+	return true
 
 
 func dedans(p: Vector2) -> bool:

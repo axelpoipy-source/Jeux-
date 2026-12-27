@@ -118,6 +118,11 @@ func _batiments(x: Dictionary) -> Array:
 	return diplo.cite.carte.vivant.batiments(str(x.get("v", ""))) if not x.has("terre") else []
 
 
+## Les pieux de leur rempart, [] autour d'une borne.
+func pieux(x: Dictionary) -> Array:
+	return diplo.cite.carte.vivant.pieux(str(x["v"])) if not x.has("terre") else []
+
+
 func _etendue(x: Dictionary, d: Vector2) -> float:
 	return diplo.cite.carte.vivant.etendue(str(x["v"]), d) if not x.has("terre") else float(conf()["borne_u"])
 
@@ -128,7 +133,7 @@ func ranger(s: Dictionary, sol: SolCombat) -> void:
 	var x: Dictionary = diplo.campagne()
 	var siege: Dictionary = x["siege"]
 	var venue: Vector2 = sol.pres(Vector2(float(s["x"]), float(s["y"])) + Vector2(float(s["dx"]), float(s["dy"])) * 70.0, 0)
-	sol.entourer(Vector2(float(s["vx"]), float(s["vy"])))
+	sol.entourer(Vector2(float(s["vx"]), float(s["vy"])), pieux(x))
 	var canons: float = diplo.caravanes.porteurs[x.get("par", "route")].force(x)
 	s["bat"].merge({"chez": 1, "mode": "escarmouche" if petite(x) else "campagne", "pluie": diplo.il_pleut(),
 		"abris": [[venue.x, venue.y], [s["vx"], s["vy"]]], "venue": [venue.x, venue.y], "entree": 0.0, "venus": true, "rayon": 260.0, "brules_max": [99, 99],
