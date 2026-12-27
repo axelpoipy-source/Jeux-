@@ -181,6 +181,8 @@ func _cite(carte: Node, h: Node2D) -> void:
 	for l in usines:
 		sortes[l["r"]] = true
 	verifier(sortes.size() >= 2 and (usines.size() < 3 or sortes.has("batir_acierie")), "ateliers, filatures et aciéries se partagent la rue (%s)" % [sortes.keys()])
+	cite._annoncer_les_batis()
+	verifier(sortes.keys().all(func(r): return E.evenements_vus.has(cite._recettes[r]["evenement"])), "l'arbre sait que la cité a bâti ces usines : l'aciérie ouvre le béton armé")
 	verifier(usines.all(func(l): return cite._noeuds[int(l["k"])].has_node("fumees")), "leurs cheminées fument")
 	E.cite["stock"]["tissu"] = 0.0
 	E.cite["stock"]["outillage"] = 0.0
