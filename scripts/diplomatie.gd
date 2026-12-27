@@ -642,7 +642,7 @@ func _ranger_au_loin(x: Dictionary) -> Dictionary:
 	var gens := Armee.gens(x.get("unites", []))
 	if int(x.get("allies", 0)) > 0:
 		gens["allie"] = {"n": int(x["allies"]), "f": float(x["allies"]), "b": int(x["allies"]) * 0.8}
-	Bataille.ranger(b["camps"][0], gens, armee.ardeur() + float(Campagne.marche(str(x.get("allure", "jour")))["moral"]))
+	Bataille.ranger(b["camps"][0], gens, armee.ardeur() + Armee.cran(x.get("unites", [])) + float(Campagne.marche(str(x.get("allure", "jour")))["moral"]))
 	guerre.preparer(b, x, v)
 	_ranger_eux(b, v, guerre.hommes(x, roundi(guerriers(v) * float(action(x["id"])["difficulte"]))), ["campagne", int(x["k"])])
 	guerre.decourager(b, x)
@@ -675,7 +675,8 @@ func solder(x: Dictionary, issue: String, tombes: int, eux := -1.0) -> String:
 	var gagne := issue in ["gagne", "rendu"]
 	var blesses := _tomber(tombes, x.get("unites", []), gagne)
 	if issue != "leve" or tombes > 0:
-		armee.apres_bataille(gagne, issue == "leve")
+		armee.apres_bataille(gagne, issue == "leve", x.get("unites", []))
+		v["batailles"] = int(v.get("batailles", 0)) + 1
 	else:
 		armee._moral(float(Campagne.conf()["siege"]["lever"]))
 	x["n"] = int(x["n"]) - tombes
@@ -1101,6 +1102,7 @@ func faire_entrer_les_notres(a: Dictionary, combat: Combat) -> void:
 	if portes.is_empty():
 		portes = [cite.centre()]
 	var liste: Array = armee.tenues(montres)
+	combat.b["metier"] = armee.metier()
 	for i in liste.size():
 		_entrer_un(combat, 0, soldat_de(liste[i], float(n) / montres), portes[i % portes.size()], armee.ardeur(), i)
 	if chef.au_camp():
@@ -1114,7 +1116,7 @@ func faire_entrer_les_notres(a: Dictionary, combat: Combat) -> void:
 ## Un de nos soldats tel qu'il entre dans la bataille : h, ce qu'il porte (armee.tenues) ; p, combien il en représente.
 static func soldat_de(h: Dictionary, p: float) -> Dictionary:
 	return {"ty": Armee.sorte(h), "f": Armee.valeur(h), "b": h["bouclier"] != "", "p": p,
-		"h": {"blason": 0}.merged(Troupe.habits(h))}
+		"v": float(Armee.rangs()[int(h.get("rang", 0))]["pv"]), "cran": float(h.get("cran", 0.0)), "h": {"blason": 0}.merged(Troupe.habits(h))}
 
 
 ## Le peuple levé et les alliés, dès qu'on les appelle.
@@ -1210,6 +1212,14 @@ func guerriers_de(v: Dictionary, n: int, p: float, rng: RandomNumberGenerator) -
 				"monture": Armee.pieces_de("monture").filter(func(id): return Armee.piece(id)["sorte"] == ty)[0]}}, forme])
 			continue
 		res.append([{"ty": ty, "f": f, "b": ty != "arc", "p": p, "h": {"blason": int(v.get("blason", 1)), "outil": str(outils[ty][i % outils[ty].size()]), "bouclier": ty != "arc"}}, forme])
+	# ceux qui nous ont déjà combattus ont aussi leurs anciens
+	var part := minf(float(Armee.conf()["leurs_anciens"]["max"]), int(v.get("batailles", 0)) * float(Armee.conf()["leurs_anciens"]["par_bataille"]))
+	for g in res:
+		if part > 0.0 and rng.randf() < part:
+			var rang := 2 if rng.randf() < part else 1
+			var r: Dictionary = Armee.rangs()[rang]
+			g[0].merge({"f": float(g[0]["f"]) + float(r["force"]), "v": float(r["pv"]), "cran": float(r["moral"])}, true)
+			g[0]["h"]["panache"] = str(r["panache"])
 	return res
 
 
@@ -1293,8 +1303,10 @@ func _commander(hommes: String, quoi: String) -> bool:
 		"discret":
 			champ.combat.b["discret"] = not champ.combat.b["discret"]
 			return true
-		"belier":
-			return champ.combat.charpenter()
+		"belier", "catapulte", "echelles":
+			return champ.combat.charpenter(mots[0])
+		"dresser":
+			return champ.combat.dresser(ids, quoi.substr(8))
 		"chef":
 			return champ.combat.user_du_pouvoir(0, mots[1])
 		"tenir", "charger":
@@ -1313,7 +1325,8 @@ func _trancher(a: Dictionary) -> void:
 	v["treve"] = jour() + float(c["treve_jours"])
 	var tombes := mini(au_camp(), roundi(float(a["bat"]["soldats"])))
 	var blesses := _tomber(tombes, armee.unites(), gagne)
-	armee.apres_bataille(gagne)
+	armee.apres_bataille(gagne, false, armee.unites())
+	v["batailles"] = int(v.get("batailles", 0)) + 1
 	if chef.au_camp():
 		chef.apres(gagne, a["bat"]["chef_tombe"][0])
 	if gagne:
