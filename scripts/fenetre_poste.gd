@@ -35,7 +35,8 @@ func construire(h: Node, p: Node) -> void:
 	_conf = Donnees.camp.get("fenetre_poste", {})
 	_choix = int(p.get_meta("choix_fenetre", 0))
 	_rng.seed = int(p.get_instance_id())   # étincelles seulement : rien qui touche au monde
-	add_theme_constant_override("separation", 4)
+	var serre: bool = hud.pour_agrandir(1.0) > 1.0      # au téléphone, chaque unité de hauteur compte
+	add_theme_constant_override("separation", 2 if serre else 4)
 	var nom := str(p.def.get("nom", "Atelier"))
 	hud._titre(self, nom.left(1).to_upper() + nom.substr(1))
 	if not p.has_meta("choix_fenetre"):
@@ -72,7 +73,10 @@ func construire(h: Node, p: Node) -> void:
 	_batiment.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_batiment.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var tb := FabriqueSprites.taille(p.def["sprite"])
-	var k := clampf(float(_conf.get("hauteur_batiment", 46)) / tb.y, 0.5, 2.0)
+	var haut := float(_conf.get("hauteur_batiment", 46))
+	if serre and _options().size() > int(_conf.get("choix_par_rang", 11)):
+		haut *= 0.7      # deux rangées de vignettes : le bâtiment leur laisse la place
+	var k := clampf(haut / tb.y, 0.35, 2.0)
 	_batiment.custom_minimum_size = (tb * k).round()
 	_batiment.tooltip_text = nom
 	centre.add_child(_batiment)

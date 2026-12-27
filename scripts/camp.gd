@@ -653,7 +653,7 @@ func _faucher(rect: Rect2) -> void:
 		if is_instance_valid(o) and _se_pousse(o) and rect.has_point(o.position):
 			_pousser(o, rect)
 	for o in carte._tous():
-		if o is ObjetCarte and is_instance_valid(o) and o.rayon_solide <= 0.0 and not (o in carte.places) \
+		if is_instance_valid(o) and o is ObjetCarte and o.rayon_solide <= 0.0 and not (o in carte.places) \
 				and not o.def.has("comportement") and rect.has_point(o.position):
 			carte.retirer_objet(o)
 
@@ -684,15 +684,49 @@ func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
 	var libre := is_nan(pres_de.x)
 	var centre: Vector2 = z[0] if libre else pres_de
 	var d := maxf(z[1], 12.0) + emprise(r["place_objet"]) * 0.5 if libre else 0.0
-	var dmax: float = minf(z[2] if libre else z[2] + centre.distance_to(z[0]), float(conf()["placement"]["cherche_px"]))
+	# une grande ville serrée n'a plus de place en son milieu : on cherche jusqu'à ses faubourgs
+	var dmax: float = minf(z[2] if libre else z[2] + centre.distance_to(z[0]), maxf(float(conf()["placement"]["cherche_px"]), rayon_cite()))
+	var pris := _pris_par_la_cite(centre, dmax + 120.0)
 	while d <= dmax:
 		var n := maxi(8, int(TAU * d / 14.0)) if d > 0.0 else 1
 		for k in n:
 			var p: Vector2 = (centre + Vector2(cos(TAU * k / n), sin(TAU * k / n) * 0.8) * d).round()
-			if place_valide(r, p)["ok"]:
+			if not _touche_une_case(pris, rect_de(r["place_objet"], p)) and place_valide(r, p)["ok"]:
 				return p
 		d += 10.0
 	return Vector2(NAN, NAN)
+
+
+const CASE_PRISE := 48.0
+
+
+## Ce que la cité occupe autour de là, rangé par cases {case: [rectangles]} : dans une ville serrée, la recherche
+## essaie des milliers d'endroits, et relire chaque lot à chaque essai figeait le jeu plusieurs secondes.
+func _pris_par_la_cite(centre: Vector2, rayon: float) -> Dictionary:
+	var c: Node = partie.monde.cite if partie != null and partie.monde != null else null
+	if c == null or not c.existe():
+		return {}
+	var res := {}
+	for q in c.occupes(Rect2(centre, Vector2.ZERO).grow(rayon)):
+		var a: Vector2 = (q.position / CASE_PRISE).floor()
+		var b: Vector2 = (q.end / CASE_PRISE).floor()
+		for x in range(int(a.x), int(b.x) + 1):
+			for y in range(int(a.y), int(b.y) + 1):
+				res.get_or_add(Vector2i(x, y), []).append(q)
+	return res
+
+
+func _touche_une_case(pris: Dictionary, r: Rect2) -> bool:
+	if pris.is_empty():
+		return false
+	var a := (r.position / CASE_PRISE).floor()
+	var b := (r.end / CASE_PRISE).floor()
+	for x in range(int(a.x), int(b.x) + 1):
+		for y in range(int(a.y), int(b.y) + 1):
+			for q in pris.get(Vector2i(x, y), []):
+				if q.intersects(r):
+					return true
+	return false
 
 
 ## Pose le plan fantôme du bâtiment (rien n'est payé) ; chaque geste « bâtir » y dépose ensuite

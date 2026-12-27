@@ -207,6 +207,7 @@ func _jouer() -> void:
 	verifier(_etat.membres.size() == tribu and _etat.cite["population"] == habitants + 1.0, "une grande tribu donne ses enfants à la cité")
 
 	_abri_de_la_tribu(cite)
+	_place_dans_la_ville(cite)
 
 	# un mois : la cité tient, sans jamais dépasser ses savoirs
 	avancer(cite, 12.0)
@@ -634,3 +635,20 @@ func _abri_de_la_tribu(cite: Node) -> void:
 	_etat.cite["stock"]["bois"] = bois
 	_etat.climat_camp = climat
 	camp._maj_effets()
+
+
+## Choisir un grand bâtiment au cœur de la ville (27/12) : la place proposée ne mord sur rien, et vient vite.
+func _place_dans_la_ville(cite: Node) -> void:
+	var camp: Node = _partie.camp
+	for id in ["batir_caserne", "batir_cathedrale"]:
+		var r: Dictionary = camp.recette(id)
+		if r.is_empty():
+			continue
+		var t := Time.get_ticks_msec()
+		var p: Vector2 = camp.proposer_place(r, camp.feu().position)
+		t = Time.get_ticks_msec() - t
+		verifier(not is_nan(p.x), "%s : une place se trouve en pleine ville" % id)
+		verifier(t < 1500, "%s : la place vient sans figer le jeu (%d ms)" % [id, t])
+		if not is_nan(p.x):
+			var rect: Rect2 = camp.rect_de(r["place_objet"], p)
+			verifier(not cite.occupes(rect.grow(200.0)).any(func(q): return q.intersects(rect)), "%s : elle ne mord sur aucune maison" % id)

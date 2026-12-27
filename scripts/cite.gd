@@ -915,6 +915,11 @@ func occupe(r: Rect2) -> bool:
 	return lots().any(func(l): return zone_de(l).intersects(r)) or _voies(r).any(func(v): return v.intersects(r))
 
 
+## Les rectangles qu'« occupe » regarde, dans toute une région.
+func occupes(region: Rect2) -> Array:
+	return lots().map(zone_de).filter(func(z): return z.intersects(region)) + _voies(region)
+
+
 ## Tout ce qui interdit de bâtir dans une région : bâtiments, grottes, filons, places, rues et routes.
 func obstacles(region: Rect2, sauf := 0) -> Array:
 	return batiments(region, sauf) + _voies(region)

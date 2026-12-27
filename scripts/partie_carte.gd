@@ -1954,7 +1954,14 @@ func _point_de_pose(r: Dictionary) -> Vector2:
 
 func _terminer_recette(r: Dictionary) -> void:
 	if r.has("produit"):
+		var servait := Etat.cite_sert
+		var portee: String = Etat.portee_stock
+		Etat.cite_sert = gouverne()      # on gouverne : à la réserve, où la cité puise
+		if r.get("a_la_reserve", false) and Etat.capacite_reserve > 0.0:      # un cheval ne va pas dans un sac
+			Etat.portee_stock = "tribu"
 		Etat.ajouter(r["produit"])
+		Etat.portee_stock = portee
+		Etat.cite_sert = servait
 		Etat.prendre_en_main_neuf(r["produit"])
 		Etat.dire("+ " + Donnees.texte_cout(r["produit"]))
 	if r.has("place_objet"):

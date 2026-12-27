@@ -27,6 +27,7 @@ const SEUIL_GLISSE := 5.0       # au-delà, l'appui déplace la vue au lieu de t
 
 var habillage: Dictionary = {}    # ages[].interface : médaillon, encres, traits
 var agrandi := 1.0                # au doigt sur un petit écran, l'arbre s'ouvre à un cran plus proche
+var champ := Color(0, 0, 0, 0)    # teinte unie du fond, quand l'habillage en a un (« arbre_champ »)
 var limites := Rect2()           # tout l'arbre, noms compris
 
 var _pos: Dictionary = {}       # id -> Vector2 (centre de la bulle)
@@ -259,7 +260,7 @@ func point_d_interet() -> Vector2:
 func recentrer() -> void:
 	# le tronc reste au milieu : on ne suit le savoir de côté que s'il sortirait de la vue
 	var p := point_d_interet()
-	var bord := maxf(0.0, size.x / 2 / _zoom - COLONNE / 2)
+	var bord := maxf(0.0, size.x / 2 / _zoom - COLONNE / 2 - 8.0)
 	_viser(Vector2(signf(p.x) * maxf(0.0, absf(p.x) - bord), p.y))
 
 
@@ -471,6 +472,10 @@ func _draw() -> void:
 	# les traits et les médaillons à l'échelle de la vue…
 	var visible_ici := Rect2(a_l_arbre(Vector2.ZERO), size / _zoom).grow(COLONNE)
 	draw_set_transform(_origine(), 0.0, Vector2(_zoom, _zoom))
+	if champ.a > 0.0:
+		for id in _pos:
+			if visible_ici.has_point(_pos[id]):
+				_degager(id)
 	for id in _pos:
 		_dessiner_lien(id)
 	for id in _pos:
@@ -487,6 +492,17 @@ func _draw() -> void:
 		_ecrire(a["nom"], Vector2(0, a["y"] + 4), 11, _c("encre" if a["ouvert"] else "esquisse", "ciel_4"))
 		if not a["ouvert"]:
 			_ecrire("?", Vector2(0, a["y"] + BANDEAU / 2 + R + 9), 16, _c("esquisse", "ciel_2"))
+
+
+## Un savoir posé sur un motif du bord (gratte-ciel, antenne) : la teinte du fond revient derrière lui, en bord
+## fondu, pour que son nom se lise. Ailleurs, elle se confond avec le fond.
+func _degager(id: String) -> void:
+	var large := 0.0
+	for l in _noms[id]:
+		large = maxf(large, largeur(l))
+	var r := Rect2(_pos[id] - Vector2(maxf(large / 2, R), R), Vector2(maxf(large, R * 2), R + _dessous(id)))
+	for k in [8.0, 5.0, 2.0]:
+		draw_rect(r.grow(k), Color(champ, 0.5))
 
 
 ## Texte centré sur un point de l'arbre (ligne de base).
