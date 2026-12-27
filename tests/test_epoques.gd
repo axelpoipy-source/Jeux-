@@ -24,9 +24,31 @@ func eclairer(id: String) -> void:
 	T.etats[id]["etat"] = "eclairee"
 
 
+## Tout ce qu'il faut savoir avant « id » : ses parents, et le savoir de chaque geste exigé.
+func _exiges(id: String) -> Array:
+	var res := []
+	var a_voir := [id]
+	while not a_voir.is_empty():
+		var t: Dictionary = D.technologies_par_id[a_voir.pop_back()]
+		var suite: Array = t.get("prerequis", []).duplicate()
+		for ev in t.get("decouverte_aussi", []):
+			for autre in D.technologies:
+				if autre.get("apprentissage", {}).get("objectifs", []).any(func(o): return str(o["evenement"]) == str(ev)):
+					suite.append(autre["id"])
+		for s in suite:
+			if not s in res:
+				res.append(s)
+				a_voir.append(s)
+	return res
+
+
 ## Les savoirs d'une partie menée droit vers « id » avec l'arbre d'avant le 27/12.
 func _lignee_d_avant(id: String) -> Array:
-	var avant := {"imprimerie": "papier", "houillere": "haut_fourneau", "pile_electrique": "methode_scientifique"}
+	var avant := {"imprimerie": "papier", "houillere": "haut_fourneau", "pile_electrique": "methode_scientifique",
+		"moteur_explosion": "puits_petrole", "beton_arme": "acier_bessemer", "antibiotiques": "vaccination",
+		"fission_nucleaire": "electricite", "satellite": "aviation", "internet": "beton_arme",
+		"circuit_ferme": "engrais_synthese", "villes_jardins": "internet", "propulsion_fusion": "ordinateur",
+		"terraformation": "circuit_ferme", "vaisseau_colonie": "base_martienne"}
 	var res := []
 	while id != "":
 		res.append(id)
@@ -111,8 +133,22 @@ func _initialize() -> void:
 	var entrees: Array = ["bronze", "imprimerie", "machine_vapeur", "electricite"].map(func(x): return chemin.find(x))
 	verifier(not -1 in entrees and entrees[0] < entrees[1] and entrees[1] < entrees[2] and entrees[2] < entrees[3], "l'électricité passe par le bronze, l'imprimerie puis la vapeur %s" % [chemin])
 
+	# ni ensuite (27/12 : satellite, Lune et internet s'apprenaient sans électricité, radio ni ordinateur)
+	for t in D.technologies:
+		if not t.get("age", "") in ["moderne", "futurisme"]:
+			continue
+		var exiges := _exiges(t["id"])
+		var manque: Array = ["bronze", "imprimerie", "machine_vapeur", "electricite"] + (["fusee_reutilisable"] if t["age"] == "futurisme" else [])
+		manque = manque.filter(func(x): return x != t["id"] and not x in exiges)
+		verifier(manque.is_empty() and not t["id"] in exiges, "%s ne s'apprend pas sans l'entrée de son âge %s" % [t["nom"], manque])
+	for suite in [["electricite", "radio", "transistor", "ordinateur", "internet"], ["moteur_explosion", "aviation", "transistor", "satellite", "alunissage"],
+			["ordinateur", "alunissage", "fusee_reutilisable", "base_lunaire", "base_martienne", "vaisseau_colonie"],
+			["fission_nucleaire", "fusion", "propulsion_fusion", "vaisseau_colonie"]]:
+		var dernier: String = suite[-1]
+		verifier(suite.slice(0, -1).all(func(x): return x in _exiges(dernier)), "%s vient après %s" % [dernier, suite.slice(0, -1)])
+
 	# une partie commencée avec l'ancien arbre ne se bloque pas : le savoir acquis reste, la suite se rouvre
-	for cas in ["papier", "methode_scientifique", "pile_electrique", "houillere", "electricite", "vaisseau_colonie"]:
+	for cas in ["papier", "methode_scientifique", "pile_electrique", "houillere", "electricite", "internet", "alunissage", "villes_jardins", "propulsion_fusion", "vaisseau_colonie"]:
 		T.reinitialiser()
 		for id in _lignee_d_avant(cas):
 			maitriser(id)
