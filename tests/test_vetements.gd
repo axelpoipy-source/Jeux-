@@ -76,6 +76,8 @@ func _donnees() -> void:
 			continue
 		if D.espionnage["chez_nous"]["coiffe"] == id:      # celui de l'espion ne se porte pas
 			continue
+		if id.begins_with("panache_"):      # gagné au feu par une escouade (data/armee.json), jamais fabriqué
+			continue
 		var tete: bool = str(D.ressources[id].get("se_porte", "")) == "tete" or D.armee["pieces"].get(id, {}).get("place", "") in ["tete", "corps"]
 		verifier(tete and D.texture(str(D.coiffes["coiffes"][id])) != null, "%s se voit sur la tête" % id)
 
