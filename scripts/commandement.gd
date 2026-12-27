@@ -390,12 +390,12 @@ func _batir_loin() -> void:
 		l.alignment = BoxContainer.ALIGNMENT_CENTER
 		_jauges["repere"].custom_minimum_size.x = 80
 	else:
-		var jauges := GridContainer.new()          # à gauche les nôtres, à droite les leurs
-		jauges.columns = 2
+		var jauges := GridContainer.new()          # les nôtres, puis les leurs
+		jauges.columns = 4
 		jauges.add_theme_constant_override("h_separation", 5)
 		jauges.add_theme_constant_override("v_separation", 0)
 		col.add_child(jauges)
-		for g in [["sac", "ui/campagne/sac_petit.png"], ["faim", "ui/campagne/faim_petit.png"], ["moral", "ui/bataille/moral_petit.png"], ["rempart", "ui/bataille/t_mur_petit.png"]]:
+		for g in [["sac", "ui/campagne/sac_petit.png"], ["moral", "ui/bataille/moral_petit.png"], ["faim", "ui/campagne/faim_petit.png"], ["rempart", "ui/bataille/t_mur_petit.png"]]:
 			if g[0] == "rempart" and not _diplo().voisin(a["v"]).get("mur", false):
 				continue
 			_jauge(g[0], g[1], jauges)
@@ -438,13 +438,18 @@ func _remplir_loin(champ: Node2D, a: Dictionary) -> void:
 		_boutons_loin["discret"].set_pressed_no_signal(champ.combat.b["discret"])
 		_boutons_loin["discret"].disabled = not champ.combat.a_couvert()
 		_jauges["repere"].u = float(champ.combat.b["repere"])
+	var campe: bool = champ.combat.campe()          # on campe d'abord ; ensuite seulement on construit
+	if _boutons_loin.has("camp") and _boutons_loin["camp"].visible == campe:
+		_boutons_loin["camp"].visible = not campe
+		_loin.reset_size.call_deferred()
 	for id in Theatre.ENGINS:
 		if not _boutons_loin.has(id):
 			continue
+		_boutons_loin[id].visible = campe
 		var k: Dictionary = champ.combat.b["chantier"]
 		var pret: int = int(champ.combat.b["stock"]) if id == "echelles" else 0
 		_boutons_loin[id].disabled = pret == 0 and not champ.combat.constructible(id)
-		_boutons_loin[id].text = "%d %%" % int(float(k["u"]) * 100.0) if not k.is_empty() and k.get("quoi", "belier") == id else str(conf()["loin"].filter(func(q): return q["id"] == id)[0]["nom"]) + (" ×%d" % pret if pret > 0 else "")
+		_boutons_loin[id].text = "%d %%" % int(float(k["u"]) * 100.0) if not k.is_empty() and k.get("quoi", "belier") == id else "× %d" % pret if pret > 0 else str(conf()["loin"].filter(func(q): return q["id"] == id)[0]["nom"])
 	if _boutons_loin.has("echelles"):
 		_boutons_loin["echelles"].set_pressed_no_signal(_dresser)
 	if _boutons_loin.has("feu"):

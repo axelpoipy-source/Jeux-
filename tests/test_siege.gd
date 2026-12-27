@@ -62,6 +62,7 @@ func _echelles(d: Node, x: Dictionary, champ: Node2D, c: RefCounted) -> void:
 		for h in eux:
 			h.merge({"x": la.x, "y": la.y, "ox": la.x, "oy": la.y, "v": 1.0, "m": 100.0}, true)
 		await vivre(d, 1.0)
+	c.b["echelles"][0]["libre"] = 1.0e9           # personne n'y monte encore
 	verifier(float(c.b["echelles"][0]["u"]) >= 1.0 and champ._echelles.size() == 1, "elle se dresse contre le mur")
 	for i in 25:
 		if c.b["echelles"].is_empty():

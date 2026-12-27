@@ -567,6 +567,10 @@ func _dessiner() -> void:
 		return
 	_dessiner_les_regards()
 	ouvrages.dessiner(_dessus, combat)
+	for e in combat.b["echelles"]:            # on la redresse ; ou bien ils la repoussent
+		var u := 1.0 - float(e["pousse"]) if float(e["u"]) >= 1.0 else float(e["u"])
+		if u > 0.0 and u < 0.97:
+			Ouvrages._jauge(_dessus, combat._pied(e) + Vector2(0, -66), u, 26.0)
 	_dessiner_les_cris()
 	var fond := Donnees.couleur("nuit_1")
 	for i in gens:
