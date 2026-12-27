@@ -407,6 +407,9 @@ func parole() -> String:
 		f = "vivres"
 	if f == "" and population() + maxi(4, population() / 10) >= places() and not _lots_a_batir("maisons"):
 		f = "place"
+	# une petite cité pleine manque toujours de maisons : le conseil sur le chef passe devant
+	if f == "place" and population() >= int(regne.conf()["habitants_min"]) and regne.attente() != "":
+		return regne.attente()
 	if f in ["place", "vivres", "famine"] and lots().size() >= int(conf()["lots_max"]):
 		f = "pleine"
 	if f == "" and not manque.is_empty():
