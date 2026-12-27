@@ -2,6 +2,54 @@
   "_doc": "Âges intermédiaires (Moyen Âge, Renaissance) : savoirs dans l'ordre réel avant l'imprimerie, qui ouvre l'âge (docs/moyen-age.md).",
   "technologies": [
     {
+      "id": "monastere",
+      "nom": "Monastère et copistes",
+      "age": "ages_intermediaires",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "farine_moulue_moulin",
+        "ostracon_ecrit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Rome est tombée, ses livres pourrissent. Et si des hommes vivaient ensemble, à l'écart, pour prier, cultiver et les recopier ?",
+      "prerequis": [
+        "moulin_eau"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "monastere_construit",
+            "libelle": "Bâtir un monastère",
+            "evenement": "monastere_construit",
+            "quantite": 1
+          },
+          {
+            "id": "manuscrit_copie",
+            "libelle": "Copier un manuscrit",
+            "evenement": "manuscrit_copie",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_monastere"
+        ],
+        "modificateurs": {},
+        "note": "Les moines copient des manuscrits ; les scribes de la cité apprennent plus vite."
+      },
+      "fiche_savoir": "fiches/monastere.md",
+      "il_y_a_ans": 1497
+    },
+    {
       "id": "charrue_lourde",
       "nom": "Charrue lourde à versoir",
       "age": "ages_intermediaires",
@@ -17,7 +65,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "L'araire gratte à peine les terres lourdes du nord : un coutre et un soc de fer, un versoir qui retourne la motte, et tout change.",
-      "prerequis": ["moulin_eau"],
+      "prerequis": [
+        "moulin_eau"
+      ],
       "apprentissage": {
         "cout": {
           "fer": 2,
@@ -52,7 +102,15 @@
         "titre": "Le Moyen Âge",
         "texte": "Le soc de fer retourne les terres lourdes : autour des moulins, les villages se multiplient.",
         "icone": "ui/ressources/soc.png",
-        "tableau": {"image": "cinematique/pl_champs.png", "zone": [500, 200, 520, 124]}
+        "tableau": {
+          "image": "cinematique/pl_champs.png",
+          "zone": [
+            500,
+            200,
+            520,
+            124
+          ]
+        }
       }
     },
     {
@@ -113,7 +171,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Le joug étrangle le cheval qui tire. Un collier rembourré, posé sur les épaules, et il traîne quatre fois plus lourd.",
-      "prerequis": ["charrue_lourde"],
+      "prerequis": [
+        "charrue_lourde"
+      ],
       "apprentissage": {
         "cout": {
           "cuir": 3,
@@ -141,10 +201,10 @@
       "il_y_a_ans": 1100
     },
     {
-      "id": "moulin_vent",
-      "nom": "Moulin à vent",
+      "id": "chateau_fort",
+      "nom": "Château fort",
       "age": "ages_intermediaires",
-      "branche": "agriculture",
+      "branche": "habitat",
       "etats": [
         "cachee",
         "eclairee",
@@ -152,34 +212,212 @@
         "maitrisee"
       ],
       "eclairee_par": [
-        "farine_moulue_moulin"
+        "cereales_cultivees"
       ],
       "eclairee_si_prerequis": true,
-      "message_eclairement": "Là où aucune rivière ne coule, le vent souffle encore : des ailes de toile pourraient tourner la meule.",
-      "prerequis": ["moulin_eau"],
+      "message_eclairement": "Les greniers sont pleins, et les pillards le savent. Une tour de pierre sur la hauteur, et tout le pays pourrait s'y réfugier.",
+      "prerequis": [
+        "charrue_lourde"
+      ],
       "apprentissage": {
-        "cout": {
-          "bois": 8,
-          "voile": 1
-        },
-        "temps_chercheur": 260,
+        "cout": {},
+        "temps_chercheur": 240,
         "objectifs": [
           {
-            "id": "moulin_vent_construit",
-            "libelle": "Bâtir un moulin à vent",
-            "evenement": "moulin_vent_construit",
+            "id": "chateau_fort_construit",
+            "libelle": "Bâtir un château fort",
+            "evenement": "chateau_fort_construit",
             "quantite": 1
           }
         ]
       },
       "effets": {
         "debloque": [
-          "batir_moulin_vent"
+          "batir_chateau_fort"
         ],
-        "modificateurs": {}
+        "modificateurs": {},
+        "note": "Le château rend les défenseurs de la cité bien plus forts."
       },
-      "fiche_savoir": "fiches/moulin_vent.md",
-      "il_y_a_ans": 830
+      "fiche_savoir": "fiches/chateau_fort.md",
+      "il_y_a_ans": 1030
+    },
+    {
+      "id": "metier_pedales",
+      "nom": "Métier à tisser à pédales",
+      "age": "ages_intermediaires",
+      "branche": "vetements",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "vetement_leger_taille",
+        "cereales_cultivees"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Les moutons paissent la terre au repos : la laine ne manque plus, mais tisser est si long. Et si les pieds croisaient les fils ?",
+      "prerequis": [
+        "assolement_triennal"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "draperie_construit",
+            "libelle": "Bâtir une draperie",
+            "evenement": "draperie_construit",
+            "quantite": 1
+          },
+          {
+            "id": "drap_tisse",
+            "libelle": "Tisser une pièce de drap",
+            "evenement": "drap_tisse",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_draperie"
+        ],
+        "modificateurs": {},
+        "note": "La draperie fait du drap, que les foires s'arrachent ; la cité bâtit les siennes dans ses rues d'artisans."
+      },
+      "fiche_savoir": "fiches/metier_pedales.md",
+      "il_y_a_ans": 1000
+    },
+    {
+      "id": "charte_communale",
+      "nom": "Charte communale",
+      "age": "ages_intermediaires",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "chateau_fort_construit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le seigneur a son donjon. Les marchands et les artisans, eux, jurent de s'entraider : et s'ils se gouvernaient eux-mêmes ?",
+      "prerequis": [
+        "chateau_fort"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "hotel_de_ville_construit",
+            "libelle": "Bâtir un hôtel de ville",
+            "evenement": "hotel_de_ville_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_hotel_de_ville"
+        ],
+        "modificateurs": {},
+        "note": "L'hôtel de ville attire des familles et presse les chantiers."
+      },
+      "fiche_savoir": "fiches/charte_communale.md",
+      "il_y_a_ans": 946
+    },
+    {
+      "id": "universite",
+      "nom": "Université",
+      "age": "ages_intermediaires",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "manuscrit_copie"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Les copistes ont sauvé les livres. Des maîtres pourraient maintenant les lire tout haut, et des étudiants leur répondre.",
+      "prerequis": [
+        "monastere"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "universite_construit",
+            "libelle": "Bâtir une université",
+            "evenement": "universite_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_universite"
+        ],
+        "modificateurs": {},
+        "note": "Les scribes de la cité apprennent bien plus vite."
+      },
+      "fiche_savoir": "fiches/universite.md",
+      "il_y_a_ans": 938
+    },
+    {
+      "id": "cathedrale",
+      "nom": "Art gothique",
+      "age": "ages_intermediaires",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "collier_cousu"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Les chevaux tirent des blocs énormes. Si la voûte s'appuyait dehors, sur des arcs, les murs pourraient n'être que lumière.",
+      "prerequis": [
+        "collier_epaule"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "vitrail_serti",
+            "libelle": "Sertir un vitrail",
+            "evenement": "vitrail_serti",
+            "quantite": 1
+          },
+          {
+            "id": "cathedrale_construit",
+            "libelle": "Bâtir une cathédrale",
+            "evenement": "cathedrale_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "sertir_vitrail",
+          "batir_cathedrale"
+        ],
+        "modificateurs": {},
+        "note": "La cathédrale attire des familles de très loin et réjouit toute la tribu."
+      },
+      "fiche_savoir": "fiches/cathedrale.md",
+      "il_y_a_ans": 882
     },
     {
       "id": "papier",
@@ -198,7 +436,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Des chiffons de lin pilés dans l'eau par les maillets du moulin, une pâte étalée sur un tamis : une feuille mince, bien moins chère que le parchemin.",
-      "prerequis": ["moulin_eau"],
+      "prerequis": [
+        "moulin_eau"
+      ],
       "apprentissage": {
         "cout": {
           "fibres": 4,
@@ -226,6 +466,48 @@
       "il_y_a_ans": 876
     },
     {
+      "id": "foires",
+      "nom": "Foires et lettres de change",
+      "age": "ages_intermediaires",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "echange_conclu",
+        "paye_en_pieces"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Les marchands viennent de Flandre et d'Italie. Un marché couvert, des dates fixes, un papier signé à la place de l'or…",
+      "prerequis": [
+        "charte_communale"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "halle_construit",
+            "libelle": "Bâtir une halle",
+            "evenement": "halle_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_halle"
+        ],
+        "modificateurs": {},
+        "note": "À la halle, la cité vend plus cher et charge mieux ses caravanes."
+      },
+      "fiche_savoir": "fiches/foires.md",
+      "il_y_a_ans": 850
+    },
+    {
       "id": "boussole",
       "nom": "Boussole",
       "age": "ages_intermediaires",
@@ -242,7 +524,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Une aiguille de fer frottée à la pierre d'aimant, posée sur un brin de paille dans l'eau, se tourne toujours vers le nord.",
-      "prerequis": ["astronomie"],
+      "prerequis": [
+        "astronomie"
+      ],
       "apprentissage": {
         "cout": {
           "fer": 1,
@@ -266,6 +550,49 @@
       },
       "fiche_savoir": "fiches/boussole.md",
       "il_y_a_ans": 836
+    },
+    {
+      "id": "moulin_vent",
+      "nom": "Moulin à vent",
+      "age": "ages_intermediaires",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "farine_moulue_moulin"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Là où aucune rivière ne coule, le vent souffle encore : des ailes de toile pourraient tourner la meule.",
+      "prerequis": [
+        "moulin_eau"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 8,
+          "voile": 1
+        },
+        "temps_chercheur": 260,
+        "objectifs": [
+          {
+            "id": "moulin_vent_construit",
+            "libelle": "Bâtir un moulin à vent",
+            "evenement": "moulin_vent_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_moulin_vent"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/moulin_vent.md",
+      "il_y_a_ans": 830
     },
     {
       "id": "cogue",
@@ -307,6 +634,55 @@
       "il_y_a_ans": 800
     },
     {
+      "id": "poudre_noire",
+      "nom": "Poudre noire",
+      "age": "ages_intermediaires",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "universite_construit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Un livre venu d'Orient parle d'un sel blanc qui fait gronder le feu. Il faudrait du salpêtre, du soufre et du charbon.",
+      "prerequis": [
+        "universite"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "salpetre_recolte",
+            "libelle": "Récolter du salpêtre",
+            "evenement": "salpetre_recolte",
+            "quantite": 1
+          },
+          {
+            "id": "poudre_melangee",
+            "libelle": "Mélanger de la poudre noire",
+            "evenement": "poudre_melangee",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_nitriere",
+          "moudre_poudre",
+          "forger_bombarde"
+        ],
+        "modificateurs": {},
+        "note": "Le salpêtre pousse à la nitrière, le soufre s'achète aux marchands. La bombarde défend la cité, et la poudre arme les navires."
+      },
+      "fiche_savoir": "fiches/poudre_noire.md",
+      "il_y_a_ans": 759
+    },
+    {
       "id": "lunettes",
       "nom": "Lunettes (Pise)",
       "age": "ages_intermediaires",
@@ -323,7 +699,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Le vieux moine ne lit plus ses manuscrits : deux verres bombés, bien polis, et les lettres redeviennent nettes.",
-      "prerequis": ["papier"],
+      "prerequis": [
+        "papier"
+      ],
       "apprentissage": {
         "cout": {
           "perles_verre": 2,
@@ -351,6 +729,48 @@
       "il_y_a_ans": 740
     },
     {
+      "id": "hotel_dieu",
+      "nom": "Hôtel-Dieu et quarantaine",
+      "age": "ages_intermediaires",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "universite_construit",
+        "tisane_preparee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Les maîtres savent soigner, mais les malades meurent seuls chez eux. Une grande salle, des lits, de l'eau claire : on pourrait les veiller.",
+      "prerequis": [
+        "universite"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "hotel_dieu_construit",
+            "libelle": "Bâtir un hôtel-Dieu",
+            "evenement": "hotel_dieu_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_hotel_dieu"
+        ],
+        "modificateurs": {},
+        "note": "Bien moins de malades et de morts quand la peste frappe la cité."
+      },
+      "fiche_savoir": "fiches/hotel_dieu.md",
+      "il_y_a_ans": 733
+    },
+    {
       "id": "horloge",
       "nom": "Horloge mécanique",
       "age": "ages_intermediaires",
@@ -368,7 +788,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Un poids qui descend, une roue dentée retenue dent par dent : l'heure pourrait se compter sans soleil ni sablier.",
-      "prerequis": ["moulin_eau"],
+      "prerequis": [
+        "moulin_eau"
+      ],
       "apprentissage": {
         "cout": {
           "fer": 3,
@@ -409,7 +831,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Avec les soufflets mus par la roue du moulin, le feu monte si haut que le fer coule liquide comme le bronze.",
-      "prerequis": ["moulin_eau"],
+      "prerequis": [
+        "moulin_eau"
+      ],
       "apprentissage": {
         "cout": {
           "hematite": 4,
@@ -435,45 +859,6 @@
       "il_y_a_ans": 700
     },
     {
-      "id": "canons_de_bord",
-      "nom": "Canons de bord",
-      "age": "ages_intermediaires",
-      "branche": "voyage",
-      "etats": [
-        "cachee",
-        "eclairee",
-        "en_apprentissage",
-        "maitrisee"
-      ],
-      "eclairee_par": [
-        "fonte_haut_fourneau"
-      ],
-      "eclairee_si_prerequis": true,
-      "message_eclairement": "On sait couler le métal en grandes pièces, et la poudre noire lance un boulet au loin. Et si l'on ouvrait des sabords dans le flanc des navires ?",
-      "prerequis": [
-        "haut_fourneau"
-      ],
-      "apprentissage": {
-        "cout": {},
-        "temps_chercheur": 260,
-        "objectifs": [
-          {
-            "id": "navire_arme",
-            "libelle": "Armer un navire de canons",
-            "evenement": "navire_arme",
-            "quantite": 1
-          }
-        ]
-      },
-      "effets": {
-        "debloque": [],
-        "modificateurs": {},
-        "note": "Caraque et galion, à trois mâts. Des canons sur les côtés, si tu les armes."
-      },
-      "fiche_savoir": "fiches/canons_de_bord.md",
-      "il_y_a_ans": 525
-    },
-    {
       "id": "imprimerie",
       "nom": "Imprimerie à caractères mobiles (Gutenberg)",
       "age": "ages_intermediaires",
@@ -489,7 +874,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Des lettres de métal fondues une à une, rangées en lignes, encrées et pressées sur le papier : cent livres au lieu d'un seul.",
-      "prerequis": ["papier"],
+      "prerequis": [
+        "papier"
+      ],
       "apprentissage": {
         "cout": {
           "papier": 4,
@@ -515,6 +902,46 @@
       },
       "fiche_savoir": "fiches/imprimerie.md",
       "il_y_a_ans": 576
+    },
+    {
+      "id": "canons_de_bord",
+      "nom": "Canons de bord",
+      "age": "ages_intermediaires",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "poudre_melangee",
+        "fonte_haut_fourneau"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "La poudre noire lance un boulet au loin, et l'on sait couler le métal en grandes pièces. Et si l'on ouvrait des sabords dans le flanc des navires ?",
+      "prerequis": [
+        "poudre_noire"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 260,
+        "objectifs": [
+          {
+            "id": "navire_arme",
+            "libelle": "Armer un navire de canons",
+            "evenement": "navire_arme",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {},
+        "note": "Caraque et galion, à trois mâts. Des canons sur les côtés, si tu les armes."
+      },
+      "fiche_savoir": "fiches/canons_de_bord.md",
+      "il_y_a_ans": 525
     }
   ]
 }

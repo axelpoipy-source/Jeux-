@@ -2,7 +2,7 @@ extends SceneTree
 ## Images de ce qui se porte à chaque époque (demande d'Axel, 24/12) : la fenêtre du sac, puis le personnage
 ## et les siens dehors, vêtus de leur temps, la gourde au bout de la barre du bas.
 ## Usage (avec un affichage, ex. xvfb-run) :
-##   godot --path . --resolution 1920x1080 -s tests/capture_vetements.gd -- dossier prehistoire|bronze|fer|classique|moyen_age [tactile]
+##   godot --path . --resolution 1920x1080 -s tests/capture_vetements.gd -- dossier prehistoire|bronze|fer|classique|moyen_age|industriel [tactile]
 
 const TENUES := {
 	"prehistoire": ["", ["bonnet_fourrure", "chapeau_tresse"], ["gourde_peau", "gourde_terre", "collier"], ["vetement_chaud", "vetement_leger"], ["cape_fourrure"], ["panier"]],
@@ -10,6 +10,7 @@ const TENUES := {
 	"fer": ["fer", ["chapka", "bonnet_laine"], ["gourde_terre", "bijou_or"], ["tunique_carreaux", "tunique_laine"], ["manteau_laine"], ["panier"]],
 	"classique": ["alphabet", ["petase", "chapka"], ["gourde_terre", "bijou_or"], ["chiton", "tunique_laine"], ["manteau_drape"], ["panier"]],
 	"moyen_age": ["charrue_lourde", ["chaperon", "lunettes", "petase"], ["gourde_cuir", "bijou_or"], ["cotte", "chiton"], ["manteau_fourrure", "manteau_drape"], ["hotte", "panier"]],
+	"industriel": ["machine_vapeur", ["haut_de_forme", "lunettes"], ["gourde_cuir", "bijou_or"], ["chemise_gilet", "cotte"], ["redingote", "manteau_fourrure"], ["hotte", "panier"]],
 }
 
 var _args: PackedStringArray

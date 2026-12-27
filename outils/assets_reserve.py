@@ -303,10 +303,26 @@ def rebut_medieval(t):
     _os(t, (11, 9), (20, 5))
 
 
+def rebut_industriel(t):
+    """Seau de tôle cabossé, plein de copeaux, d'un os et d'un chiffon."""
+    t.ellipse(14, 25, 10, 2.4, "terre_1")
+    t.poly([(5, 11), (23, 11), (20, 26), (8, 26)], "gris_4")
+    t.poly([(16, 11), (23, 11), (20, 26), (15, 26)], "gris_3")
+    t.ligne((8, 13), (10, 24), "gris_5")
+    for y in (15, 23):
+        t.ligne((6 + (y - 11) // 6, y), (22 - (y - 11) // 6, y), "gris_2")
+    t.ellipse(14, 11, 9, 3, "gris_1")
+    t.ellipse(10, 10, 3.4, 2.2, "sable_2")
+    t.ellipse(16, 10, 3.6, 2, "ocre_rouge_2")
+    t.ligne((8, 8), (12, 6), "sable_3")
+    _os(t, (13, 9), (21, 4))
+
+
 def icones():
     for chemin, dessin, c in (("ui/poids.png", ic_poids, 20),  ("ui/reserve_vider.png", ic_vider, 24), ("ui/reserve_ouvrir.png", ic_ouvrir, 24),
                               ("ui/poser_a_terre.png", ic_poser, 24), ("ui/rebut.png", rebut_prehistoire, 28),
-                              ("ui/antiquite/rebut.png", rebut_antiquite, 28), ("ui/medieval/rebut.png", rebut_medieval, 28)):
+                              ("ui/antiquite/rebut.png", rebut_antiquite, 28), ("ui/medieval/rebut.png", rebut_medieval, 28),
+                              ("ui/industriel/rebut.png", rebut_industriel, 28)):
         t = Toile(P, c, c)
         dessin(t)
         t.contour()

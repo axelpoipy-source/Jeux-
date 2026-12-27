@@ -622,6 +622,7 @@ AGES = {
     "fer": ("nuit_1", "gris_3", "gris_5", "lin_4", "lin_3", "lin_2", "garance_2"),
     "classique": ("peau_2", "roux_4", "peau_5", "ciel_4", "lin_4", "lin_2", "peau_4"),
     "medieval": ("brun_1", "bronze_2", "bronze_4", "lin_4", "sable_3", "lin_2", "garance_2"),
+    "industriel": ("brun_1", "bronze_3", "bronze_5", "lin_4", "lin_3", "lin_2", "guede_3"),
 }
 
 

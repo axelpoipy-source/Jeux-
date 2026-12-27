@@ -506,9 +506,63 @@ def hotte():
     return d.fini()
 
 
+# ------------------------------------------------------------------ l'âge industriel
+def chemise_gilet():
+    """Chemise de coton blanc, gilet de drap boutonné, foulard noué : l'habit de l'ouvrier."""
+    d = Dessin(82, 76, 21)
+    cx = 41
+    corps = _habit(d, (28, 10), (18, 68), "blanchi", 0.05 * np.sin(d.x * 0.9 + d.y * 0.2) + d.tissage(0.025), clair=0.10)
+    gilet = d.forme([(cx - 13, 7), (cx - 3, 30), (cx, 33), (cx + 3, 30), (cx + 13, 7), (cx + 17, 11), (cx + 14, 24), (cx + 16, 58),
+                     (cx + 8, 56), (cx, 63), (cx - 8, 56), (cx - 16, 58), (cx - 14, 24), (cx - 17, 11)], False) & corps
+    d.peindre(gilet, "guede", 8, d.tissage(0.03) + 0.04 * np.sin(d.x * 1.1), 0.0)
+    d.peindre(d.forme([(cx - 0.8, 33), (cx + 0.8, 33), (cx + 0.8, 62), (cx - 0.8, 62)], False), "guede", 1, 0, -0.3, trait=False)
+    for y in (36, 42, 48, 54):
+        d.peindre(d.rond(cx + 3, y, 1.4, 1.4), "bronze", 1.5, 0, 0.15)
+    for x in (cx - 9, cx + 9):
+        d.peindre(d.forme([(x - 4, 45), (x + 4, 45), (x + 4, 47), (x - 4, 47)], False), "guede", 1, 0, -0.25, trait=False)
+    d.peindre(d.corde([(cx + 4, 42), (cx + 7, 48), (cx + 11, 46)], 1.2), "or", 1, 0.2 * np.sin(d.x * 2.4), 0.1, trait=False)
+    _encolure(d, 7.0, 5.0, "blanchi")
+    d.peindre(d.corde([(cx - 8, 9), (cx, 14), (cx + 8, 9)], 4.0), "garance", 3, 0.10 * np.sin(d.x * 1.9))
+    d.peindre(d.forme([(cx - 1, 13), (cx + 5, 21), (cx + 1, 24), (cx - 2, 17)]), "garance", 3)
+    d.peindre(d.forme([(cx + 1, 13), (cx - 5, 20), (cx - 2, 23), (cx + 2, 17)]), "garance", 3, 0, -0.08)
+    return d.fini()
+
+
+def redingote():
+    """Long manteau de drap noir, cintré, à revers et deux rangs de boutons."""
+    d = Dessin(82, 86, 22)
+    cx = 41
+    plis = d.plis((d.x - cx) / (1 + np.clip(d.y - 42, 0, 44) * 0.018), 8.4, 0.13) * np.clip((d.y - 44) / 12, 0, 1)
+    corps = _habit(d, (29, 11), (24, 80), "nuit", plis + d.tissage(0.03), taille=13, clair=0.10)
+    d.peindre(d.forme([(cx - 6, 7), (cx + 6, 7), (cx + 1, 30), (cx - 1, 30)], False), "blanchi", 4, 0, 0.06)
+    d.peindre(d.forme([(cx - 2.5, 9), (cx + 2.5, 9), (cx + 2, 24), (cx, 27), (cx - 2, 24)], False), "garance", 2)
+    for s in (-1, 1):
+        X = lambda v: cx + s * v
+        d.peindre(d.forme([(X(5), 6), (X(10), 5), (X(16), 13), (X(12), 17), (X(13), 21), (X(1), 36), (X(2), 26)], False), "nuit", 5, d.tissage(0.02), 0.20 if s < 0 else 0.12)
+        for y in (38, 45, 52):
+            d.peindre(d.rond(X(6), y, 1.6, 1.6), "bronze", 1.5, 0, 0.12)
+        d.peindre(d.forme([(X(12), 57), (X(20), 57), (X(20), 60), (X(12), 60)], False), "nuit", 2, 0, 0.16)
+    d.peindre(corps & (np.abs(d.x - cx) < 0.8) & (d.y > 36), "nuit", 1, 0, -0.4, trait=False)
+    return d.fini()
+
+
+def haut_de_forme():
+    """Chapeau de soie haut et luisant, ruban sombre."""
+    d = Dessin(74, 74, 23)
+    cx = 37
+    d.peindre(d.forme([(3, 56), (12, 51), (cx, 49), (62, 51), (71, 56), (60, 65), (cx, 68), (14, 65)]), "nuit", 5, 0, 0.06)
+    d.peindre(d.rond(cx + 1, 58, 22, 6), "nuit", 3, 0, -0.35, trait=False, bord=1)
+    fut = d.forme([(17, 58), (18, 36), (14, 11), (cx, 13), (60, 11), (56, 36), (57, 58), (cx, 63)], False)
+    reflet = 0.30 * np.exp(-((d.x - 27) / 3.0) ** 2) + 0.12 * np.exp(-((d.x - 49) / 2.4) ** 2)
+    d.peindre(fut, "nuit", 13, reflet, -0.02)
+    d.peindre(d.rond(cx, 11, 23, 5.5), "nuit", 4, 0, 0.12)
+    d.peindre(d.forme([(17, 50), (cx, 55), (57, 50), (57, 58), (cx, 63.5), (17, 58)], False), "garance", 4, 0, -0.10)
+    return d.fini()
+
+
 OBJETS = {f.__name__: f for f in (bonnet_fourrure, chapeau_tresse, bonnet_laine, chapka, petase, chaperon, gourde_peau, gourde_terre,
                                   gourde_cuir, tunique_laine, tunique_carreaux, chiton, cotte, manteau_laine, manteau_drape,
-                                  manteau_fourrure, hotte)}
+                                  manteau_fourrure, hotte, chemise_gilet, redingote, haut_de_forme)}
 
 
 # ------------------------------------------------------------------ portées, image par image
@@ -629,6 +683,15 @@ def porter_lunettes(d, v):
         d.peindre(d.forme([(g + 9, y - 1), (r - 4, y - 1), (r - 4, y), (g + 9, y)], False), "cuir_sombre", 1)
 
 
+def porter_haut_de_forme(d, v):
+    m, y = _aile(d, v, "nuit", 0, 4.0, 3.2, 4.0)
+    g, r, t, f = _tete(v)
+    fut = d.forme([(m - 8.6, y), (m - 8.4, t - 4), (m - 8.8, t - 8), (m + 8.8, t - 8), (m + 8.4, t - 4), (m + 8.6, y), (m, y + 1.8)], False)
+    d.peindre(fut, "nuit", 6, 0.32 * np.exp(-((d.x - m + 4) / 1.3) ** 2), 0.0)
+    d.peindre(d.rond(m, t - 8, 8.8, 1.8), "nuit", 2, 0, 0.14)
+    d.peindre(d.forme([(m - 8.7, y - 3), (m, y - 1.2), (m + 8.7, y - 3), (m + 8.7, y), (m, y + 2), (m - 8.7, y)], False), "garance", 2, 0, -0.08, trait=False)
+
+
 def porter_couronne(d, v):
     """La couronne du souverain : un cercle d'or fin posé sur les cheveux, trois grands fleurons, deux petits."""
     g, r, t, f = _tete(v)
@@ -706,7 +769,7 @@ def piece(im):
 
 def planche():
     k = 3
-    o = Image.new("RGB", (6 * 250, 3 * 260), (150, 110, 75))
+    o = Image.new("RGB", (6 * 250, 4 * 260), (150, 110, 75))
     for i, (n, f) in enumerate(OBJETS.items()):
         im = f()
         im = im.resize((im.width * k, im.height * k), 0)

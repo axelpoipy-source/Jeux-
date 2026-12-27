@@ -1036,6 +1036,7 @@ func rapport_de_defense(a: Dictionary) -> float:
 	if palissade():
 		f *= float(conf()["armee"]["palissade"])
 	f *= 1.0 + defenses()
+	f *= cite.apport("defense")            # château fort, bombarde
 	if a.get("par", "") == "mer":           # nos navires de guerre les reçoivent devant le port
 		f += cite.marine.force_au_port()
 	return f / maxf(1.0, int(a["n"]) * float(voisin(a["v"]).get("arme", 1.0)))
@@ -1087,7 +1088,7 @@ func ranger_la_defense(a: Dictionary) -> void:
 	b["tours"] = pres.slice(0, int(Donnees.combat["tours"]["max"])).map(func(o):
 		var t: Dictionary = o.def["camp"]["tour"]
 		return {"x": o.position.x, "y": o.position.y, "portee": float(t["portee_u"]), "haut": float(t["haut_u"]), "pret": 0.0})
-	b.merge({"pluie": il_pleut(), "abris": [[cite.centre().x, cite.centre().y], [loin.x, loin.y]], "entree": 0.0, "leves": {"milice": false, "allies": false},
+	b.merge({"pluie": il_pleut(), "rempart": cite.apport("defense"), "abris": [[cite.centre().x, cite.centre().y], [loin.x, loin.y]], "entree": 0.0, "leves": {"milice": false, "allies": false},
 		"brules_max": [int(c["champs_max"]), mini(int(c["maisons_max"]), int(maisons * float(c["maisons_part"])))]}, true)
 
 

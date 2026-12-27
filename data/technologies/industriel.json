@@ -1,0 +1,186 @@
+{
+  "_doc": "Révolution industrielle : de la fonte au coke à la machine à vapeur, savoir d'entrée de l'âge (docs/industriel.md). Suite prévue : chemin de fer, acier, télégraphe, pétrole, dynamo.",
+  "technologies": [
+    {
+      "id": "fonte_coke",
+      "nom": "Fonte au coke",
+      "age": "industriel",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "houille_remontee",
+        "houillere_construite"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "La houille crue gâte le fer. Mais cuite à l'étouffée, comme on cuit le bois en charbon, elle devient du coke, et la fonte coule.",
+      "prerequis": [
+        "houillere"
+      ],
+      "apprentissage": {
+        "cout": {
+          "houille": 4,
+          "hematite": 4
+        },
+        "temps_chercheur": 280,
+        "objectifs": [
+          {
+            "id": "fonte_au_coke",
+            "libelle": "Couler de la fonte au coke",
+            "evenement": "fonte_au_coke",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_haut_fourneau_coke"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/fonte_coke.md",
+      "il_y_a_ans": 317
+    },
+    {
+      "id": "pompe_a_feu",
+      "nom": "Pompe à feu",
+      "age": "industriel",
+      "branche": "mines",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "houille_remontee",
+        "houillere_construite"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "L'eau noie les galeries plus vite que les chevaux ne la remontent. La vapeur qui soulève un couvercle pourrait-elle lever une pompe ?",
+      "prerequis": [
+        "houillere"
+      ],
+      "apprentissage": {
+        "cout": {
+          "houille": 4,
+          "fer": 3
+        },
+        "temps_chercheur": 280,
+        "objectifs": [
+          {
+            "id": "pompe_a_feu_construite",
+            "libelle": "Bâtir une pompe à feu",
+            "evenement": "pompe_a_feu_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_pompe_a_feu"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/pompe_a_feu.md",
+      "il_y_a_ans": 314
+    },
+    {
+      "id": "machine_vapeur",
+      "decouverte_aussi": [
+        "pompe_a_feu_construite"
+      ],
+      "a_faire_aussi": "Bâtis d'abord une pompe à feu",
+      "nom": "Machine à vapeur",
+      "age": "industriel",
+      "branche": "outils",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "pompe_a_feu_construite"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "La pompe à feu refroidit son cylindre à chaque coup, et mange une montagne de houille. Et si la vapeur se refroidissait à côté ?",
+      "prerequis": [
+        "pompe_a_feu"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fer": 6,
+          "houille": 6
+        },
+        "temps_chercheur": 320,
+        "objectifs": [
+          {
+            "id": "atelier_machines_construit",
+            "libelle": "Bâtir un atelier de machines",
+            "evenement": "atelier_machines_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_atelier_machines",
+          "batir_maison_ouvriere"
+        ],
+        "modificateurs": {}
+      },
+      "message_maitrise": "Dans la cité, un nouveau quartier se dessine : les usines.",
+      "fiche_savoir": "fiches/machine_vapeur.md",
+      "il_y_a_ans": 257
+    },
+    {
+      "id": "metier_mecanique",
+      "nom": "Métier à tisser mécanique",
+      "age": "industriel",
+      "branche": "vetements",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "atelier_machines_construit",
+        "pompe_a_feu_construite"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Un seul arbre qui tourne, cent courroies, cent métiers : la vapeur pourrait lancer la navette à la place du tisserand.",
+      "prerequis": [
+        "machine_vapeur"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fer": 4,
+          "tissu": 2
+        },
+        "temps_chercheur": 280,
+        "objectifs": [
+          {
+            "id": "filature_construite",
+            "libelle": "Bâtir une filature",
+            "evenement": "filature_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_filature"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/metier_mecanique.md",
+      "il_y_a_ans": 241
+    }
+  ]
+}

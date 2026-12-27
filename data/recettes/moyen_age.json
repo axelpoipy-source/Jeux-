@@ -1,0 +1,289 @@
+{
+  "note": "Recettes du Moyen Âge (docs/moyen-age.md). Le salpêtre, le drap et le manuscrit se font dans la fenêtre de leur bâtiment (data/objets/moyen_age.json, transformations) ; le soufre vient des marchands et des expéditions.",
+  "recettes": [
+    {
+      "id": "batir_monastere",
+      "nom": "Bâtir un monastère",
+      "cout": {
+        "pierre": 22,
+        "bois": 10,
+        "mortier": 4
+      },
+      "place_objet": "monastere",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "monastere",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "monastere_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_chateau_fort",
+      "nom": "Bâtir un château fort",
+      "cout": {
+        "pierre": 40,
+        "bois": 10,
+        "fer": 3
+      },
+      "place_objet": "chateau_fort",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 22
+      },
+      "requiert": {
+        "technologie": "chateau_fort",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "chateau_fort_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_draperie",
+      "nom": "Bâtir une draperie",
+      "cout": {
+        "bois": 12,
+        "argile": 5,
+        "pierre": 4
+      },
+      "place_objet": "draperie",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 8
+      },
+      "requiert": {
+        "technologie": "metier_pedales",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "draperie_construit"
+    },
+    {
+      "id": "batir_hotel_de_ville",
+      "nom": "Bâtir un hôtel de ville",
+      "cout": {
+        "pierre": 26,
+        "bois": 10,
+        "bronze": 2
+      },
+      "place_objet": "hotel_de_ville",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 18
+      },
+      "requiert": {
+        "technologie": "charte_communale",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "hotel_de_ville_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_universite",
+      "nom": "Bâtir une université",
+      "cout": {
+        "pierre": 24,
+        "bois": 10,
+        "manuscrit": 2
+      },
+      "place_objet": "universite",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "universite",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "universite_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_cathedrale",
+      "nom": "Bâtir une cathédrale",
+      "cout": {
+        "pierre": 46,
+        "bois": 12,
+        "mortier": 8,
+        "vitrail": 4
+      },
+      "place_objet": "cathedrale",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 26
+      },
+      "requiert": {
+        "technologie": "cathedrale",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "cathedrale_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_halle",
+      "nom": "Bâtir une halle",
+      "cout": {
+        "bois": 22,
+        "brique": 12,
+        "pierre": 6
+      },
+      "place_objet": "halle",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 14
+      },
+      "requiert": {
+        "technologie": "foires",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "halle_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_hotel_dieu",
+      "nom": "Bâtir un hôtel-Dieu",
+      "cout": {
+        "pierre": 18,
+        "brique": 12,
+        "bois": 10,
+        "drap": 2
+      },
+      "place_objet": "hotel_dieu",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "hotel_dieu",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "hotel_dieu_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_nitriere",
+      "nom": "Dresser une nitrière",
+      "cout": {
+        "bois": 6,
+        "herbes": 5,
+        "argile": 4
+      },
+      "place_objet": "nitriere",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "poudre_noire",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "nitriere_construit",
+      "unique": true
+    },
+    {
+      "id": "forger_bombarde",
+      "nom": "Forger une bombarde",
+      "cout": {
+        "fer": 6,
+        "bois": 4,
+        "pierre": 3,
+        "poudre_noire": 3
+      },
+      "place_objet": "bombarde",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 8
+      },
+      "requiert": {
+        "technologie": "poudre_noire",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "bombarde_construit",
+      "unique": true
+    },
+    {
+      "id": "sertir_vitrail",
+      "nom": "Sertir des vitraux",
+      "cout": {
+        "perles_verre": 3,
+        "galene": 1
+      },
+      "produit": {
+        "vitrail": 2
+      },
+      "duree": 6.0,
+      "pres_de": "four_fondeur",
+      "requiert": {
+        "technologie": "cathedrale",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "vitrail_serti"
+    },
+    {
+      "id": "moudre_poudre",
+      "nom": "Mélanger la poudre noire",
+      "cout": {
+        "salpetre": 3,
+        "soufre": 1,
+        "bois": 1
+      },
+      "produit": {
+        "poudre_noire": 3
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "poudre_noire",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "poudre_melangee"
+    }
+  ]
+}

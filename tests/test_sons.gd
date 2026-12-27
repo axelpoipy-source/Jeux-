@@ -43,7 +43,8 @@ func _initialize() -> void:
 	var p: Dictionary = d.get("pas", {})
 	refs.append_array([p.get("ramer", ""), p.get("eau", ""), p.get("defaut", "")])
 	refs.append_array(p.get("biomes", {}).values())
-	refs.append_array(d.get("evenements", {}).values())
+	for e in d.get("evenements", {}).values():      # un son, ou un moment qui a les siens
+		refs.append_array(d["moments"].get(e["moment"], {}).get("sons", [str(e["moment"])]) if e is Dictionary else [e])
 	refs.append_array(d.get("jingles", {}).values())
 	var c: Dictionary = d.get("cris", {})
 	refs.append_array(c.get("especes", {}).values())
