@@ -1202,6 +1202,7 @@ func _vivre(delta: float) -> void:
 		if repousse_restante <= 0.0:
 			epuise = false
 			usages = 0
+			minage_reste.clear()
 			visible = true
 			if sprite:
 				sprite.play(sprite.sprite_frames.get_animation_names()[0])
@@ -2890,6 +2891,8 @@ func vers_dict() -> Dictionary:
 		d["contenu"] = contenu.duplicate()
 		if not garde.is_empty():
 			d["garde"] = garde.duplicate(true)
+	if not minage_reste.is_empty():
+		d["minage_reste"] = minage_reste.duplicate()
 	if piece >= 0:
 		d["piece"] = piece
 	if not pont.is_empty():
@@ -2910,6 +2913,7 @@ func depuis_dict(d: Dictionary) -> void:
 		eteint = not eteint
 		_maj_eteint()
 	chantier = d.get("chantier", {}).duplicate(true)
+	minage_reste = d.get("minage_reste", {}).duplicate()
 	piece = int(d.get("piece", -1))
 	pont = d.get("pont", []).duplicate()
 	if not pont.is_empty():

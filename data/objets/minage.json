@@ -852,6 +852,7 @@
       "minage": {
         "pierre_par_coup": 0,
         "minerai_par_coup": 2,
+        "premier_coup_sur": true,
         "outils": [
           {
             "ressource": "batee",

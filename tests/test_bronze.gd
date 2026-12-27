@@ -109,7 +109,15 @@ func _process(_delta: float) -> bool:
 	etat.equiper("batee")
 	verifier(fe.verifier()["ok"], "batée en main, on peut laver le gravier")
 	verifier(load("res://scripts/heros_carte.gd").anim_geste(fe.def) == "laver", "on lave accroupi au bord de l'eau")
-	for i in 3:
+	fe.gisement["teneur"] = 0.3         # le plus pauvre : le premier lavage ne donnait rien, sans un mot
+	fe.agir(etat.membres[0]["id"])
+	verifier(etat.quantite("cassiterite") == 1, "le premier lavage donne toujours de l'étain")
+	var garde: Dictionary = JSON.parse_string(JSON.stringify(fe.vers_dict()))
+	var reste := float(fe.minage_reste["cassiterite"])
+	fe.minage_reste = {}
+	fe.depuis_dict(garde)
+	verifier(is_equal_approx(float(fe.minage_reste.get("cassiterite", 0.0)), reste) and reste < 0.0, "avancé sur les suivants, et gardé quand on s'éloigne (%.1f)" % reste)
+	for i in 2:
 		fe.agir(etat.membres[0]["id"])
 	verifier(etat.quantite("cassiterite") > 0, "on lave de la cassitérite (%d)" % etat.quantite("cassiterite"))
 	verifier(tech.idee("bronze"), "la cassitérite éclaire le bronze")
