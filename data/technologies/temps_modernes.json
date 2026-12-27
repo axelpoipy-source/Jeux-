@@ -21,7 +21,7 @@
       "eclairee_si_prerequis": true,
       "message_eclairement": "Cette pierre noire et légère tache les doigts… et elle brûle, plus longtemps et plus fort que le bois.",
       "prerequis": [
-        "haut_fourneau"
+        "imprimerie"
       ],
       "apprentissage": {
         "cout": {
@@ -174,7 +174,7 @@
       "id": "vaccination",
       "nom": "Vaccination",
       "age": "industriel",
-      "branche": "soins",
+      "branche": "art",
       "etats": [
         "cachee",
         "eclairee",
@@ -226,12 +226,13 @@
         "maitrisee"
       ],
       "eclairee_par": [
-        "observatoire_construit"
+        "observatoire_construit",
+        "atelier_machines_construit"
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Deux métaux différents sur la langue, et l'on sent un picotement. Et si l'on en empilait des dizaines ?",
       "prerequis": [
-        "methode_scientifique"
+        "machine_vapeur"
       ],
       "apprentissage": {
         "cout": {
