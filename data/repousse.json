@@ -14,9 +14,10 @@
   "part_geste": 0.35,
   "note_geste": "Durée du geste qui prend tout d'un coup : celle d'une cueillette, plus part_geste de celle-ci pour chaque cueillette de plus.",
   "fondu_s": 0.25,
-  "d_un_coup": ["fruitier"],
+  "d_un_coup": ["fruitier", "baobab_1", "baobab_2"],
   "regles": [
     {"ids": ["lin_sauvage"], "jours": [2, 4]},
+    {"categories": ["plante_eau", "bois_mort"], "jours": [2, 4]},
     {"ids": ["silex_sol", "pyrite_sol"], "jours": [2, 5]},
     {"ids": ["branches_sol"], "jours": [1, 3]},
     {"ids": ["andouiller_sol"], "jours": [4, 8]},
@@ -27,7 +28,7 @@
     {"ids": ["ocre_sol"], "jours": [2, 4]},
     {"categories": ["baies", "buisson"], "jours": [1, 2]},
     {"categories": ["champignon", "grain", "legume"], "jours": [1, 2]},
-    {"categories": ["arbre"], "jours": [8, 14]},
+    {"categories": ["arbre"], "actions": ["abattre"], "jours": [8, 14]},
     {"categories": ["rocher"], "actions": ["ramasser"], "jours": [2, 5]},
     {"categories": ["rocher", "bloc_mine", "craie_mine"], "jours": [10, 18]}
   ]

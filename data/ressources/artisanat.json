@@ -584,6 +584,42 @@
       ],
       "dessin": "ui/objets/kit_allumage.png",
       "dessin_sac": "ui/objets/sac/kit_allumage.png"
+    },
+    "perche": {
+      "nom": "belle perche",
+      "description": "Une longue tige droite et souple d'if ou de frêne : le meilleur bois pour un arc et pour des hampes.",
+      "icone": "ui/ressources/perche.png",
+      "au_sol": [
+        "props/atelier/perche_0.png",
+        "props/atelier/perche_1.png"
+      ],
+      "dessin": "ui/objets/perche.png",
+      "dessin_sac": "ui/objets/sac/perche.png"
+    },
+    "papyrus": {
+      "nom": "papyrus",
+      "description": "Tiges vertes à trois pans, coupées au bord de l'eau. On en tire des feuilles pour écrire et de bonnes cordes.",
+      "icone": "ui/ressources/papyrus.png",
+      "au_sol": [
+        "props/atelier/papyrus_0.png",
+        "props/atelier/papyrus_1.png"
+      ],
+      "dessin": "ui/objets/papyrus.png",
+      "dessin_sac": "ui/objets/sac/papyrus.png"
+    },
+    "rouleau_papyrus": {
+      "nom": "rouleau de papyrus",
+      "description": "Des lanières de tige croisées, battues et séchées : un rouleau léger, couvert d'encre. Il instruit la cité.",
+      "cite_effets": {
+        "savoir": 1.06
+      },
+      "icone": "ui/ressources/rouleau_papyrus.png",
+      "au_sol": [
+        "props/atelier/rouleau_papyrus_0.png",
+        "props/atelier/rouleau_papyrus_1.png"
+      ],
+      "dessin": "ui/objets/rouleau_papyrus.png",
+      "dessin_sac": "ui/objets/sac/rouleau_papyrus.png"
     }
   }
 }

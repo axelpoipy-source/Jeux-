@@ -332,7 +332,8 @@
    },
    "ressource": {
     "bois": 4,
-    "feuilles": 2
+    "feuilles": 2,
+    "perche": 1
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -375,7 +376,8 @@
    },
    "ressource": {
     "bois": 4,
-    "feuilles": 2
+    "feuilles": 2,
+    "perche": 1
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -418,7 +420,8 @@
    },
    "ressource": {
     "bois": 4,
-    "feuilles": 2
+    "feuilles": 2,
+    "perche": 1
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -560,7 +563,7 @@
   },
   {
    "id": "saule_1",
-   "nom": "saule pleureur",
+   "nom": "saule blanc",
    "categorie": "arbre",
    "espece": "saule",
    "biomes": [
@@ -584,7 +587,7 @@
     }
    },
    "action": "abattre",
-   "libelle_action": "Abattre le saule pleureur",
+   "libelle_action": "Abattre le saule blanc",
    "duree_usage": 4.2,
    "requiert": {
     "debloque": "abattre",
@@ -602,7 +605,7 @@
   },
   {
    "id": "saule_2",
-   "nom": "saule pleureur",
+   "nom": "saule blanc",
    "categorie": "arbre",
    "espece": "saule",
    "biomes": [
@@ -626,7 +629,7 @@
     }
    },
    "action": "abattre",
-   "libelle_action": "Abattre le saule pleureur",
+   "libelle_action": "Abattre le saule blanc",
    "duree_usage": 4.2,
    "requiert": {
     "debloque": "abattre",
@@ -644,7 +647,7 @@
   },
   {
    "id": "saule_3",
-   "nom": "saule pleureur",
+   "nom": "saule blanc",
    "categorie": "arbre",
    "espece": "saule",
    "biomes": [
@@ -668,7 +671,7 @@
     }
    },
    "action": "abattre",
-   "libelle_action": "Abattre le saule pleureur",
+   "libelle_action": "Abattre le saule blanc",
    "duree_usage": 4.2,
    "requiert": {
     "debloque": "abattre",
@@ -1736,21 +1739,17 @@
      }
     }
    },
-   "action": "abattre",
-   "libelle_action": "Abattre le baobab",
-   "duree_usage": 5.4,
-   "requiert": {
-    "debloque": "abattre",
-    "message": "Il faudrait un outil tranchant."
-   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir le pain de singe",
+   "duree_usage": 2.0,
    "ressource": {
-    "bois": 6,
-    "feuilles": 2
+    "pain_de_singe": 2,
+    "fibres": 1
    },
-   "evenement": "arbre_abattu",
+   "evenement": "fruits_cueillis",
    "epuisement": {
-    "apres_usages": 1,
-    "trace": "souche"
+    "apres_usages": 2,
+    "repousse_s": 420
    }
   },
   {
@@ -1776,21 +1775,17 @@
      }
     }
    },
-   "action": "abattre",
-   "libelle_action": "Abattre le baobab",
-   "duree_usage": 5.4,
-   "requiert": {
-    "debloque": "abattre",
-    "message": "Il faudrait un outil tranchant."
-   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir le pain de singe",
+   "duree_usage": 2.0,
    "ressource": {
-    "bois": 6,
-    "feuilles": 2
+    "pain_de_singe": 2,
+    "fibres": 1
    },
-   "evenement": "arbre_abattu",
+   "evenement": "fruits_cueillis",
    "epuisement": {
-    "apres_usages": 1,
-    "trace": "souche"
+    "apres_usages": 2,
+    "repousse_s": 420
    }
   },
   {
@@ -1831,7 +1826,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler pour le sang-dragon",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine.png",
+     "cadre": [
+      6,
+      10
+     ],
+     "x": 1,
+     "y": 12,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "dragonnier_2",
@@ -1871,7 +1922,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler pour le sang-dragon",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine.png",
+     "cadre": [
+      6,
+      10
+     ],
+     "x": 1,
+     "y": 12,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "cedre_1",
@@ -2288,7 +2395,8 @@
    },
    "ressource": {
     "bois": 3,
-    "feuilles": 2
+    "feuilles": 2,
+    "perche": 1
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -2329,7 +2437,8 @@
    },
    "ressource": {
     "bois": 3,
-    "feuilles": 2
+    "feuilles": 2,
+    "perche": 1
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -2499,7 +2608,7 @@
   },
   {
    "id": "saule_tetard_1",
-   "nom": "saule têtard",
+   "nom": "vieux saule creux",
    "categorie": "arbre",
    "espece": "saule_tetard",
    "biomes": [
@@ -2522,7 +2631,7 @@
     }
    },
    "action": "abattre",
-   "libelle_action": "Abattre le saule têtard",
+   "libelle_action": "Abattre le vieux saule creux",
    "duree_usage": 4.2,
    "requiert": {
     "debloque": "abattre",
@@ -2540,7 +2649,7 @@
   },
   {
    "id": "saule_tetard_2",
-   "nom": "saule têtard",
+   "nom": "vieux saule creux",
    "categorie": "arbre",
    "espece": "saule_tetard",
    "biomes": [
@@ -2563,7 +2672,7 @@
     }
    },
    "action": "abattre",
-   "libelle_action": "Abattre le saule têtard",
+   "libelle_action": "Abattre le vieux saule creux",
    "duree_usage": 4.2,
    "requiert": {
     "debloque": "abattre",
@@ -6539,7 +6648,7 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir le raisin du vigne sauvage",
+   "libelle_action": "Cueillir le raisin de la vigne sauvage",
    "duree_usage": 1.5,
    "ressource": {
     "raisin_sauvage": 1
@@ -6593,7 +6702,7 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir le raisin du vigne sauvage",
+   "libelle_action": "Cueillir le raisin de la vigne sauvage",
    "duree_usage": 1.5,
    "ressource": {
     "raisin_sauvage": 1
@@ -11456,6 +11565,17 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir la vesse-de-loup",
+   "duree_usage": 1.0,
+   "ressource": {
+    "amadou": 1
+   },
+   "evenement": "amadou_cueilli",
+   "epuisement": {
+    "apres_usages": 1,
+    "repousse_s": 360
    }
   },
   {
@@ -11531,6 +11651,17 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Couper le papyrus",
+   "duree_usage": 1.6,
+   "ressource": {
+    "papyrus": 2
+   },
+   "evenement": "papyrus_coupe",
+   "epuisement": {
+    "apres_usages": 1,
+    "repousse_s": 360
    }
   },
   {
@@ -11556,6 +11687,17 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Couper le papyrus",
+   "duree_usage": 1.6,
+   "ressource": {
+    "papyrus": 2
+   },
+   "evenement": "papyrus_coupe",
+   "epuisement": {
+    "apres_usages": 1,
+    "repousse_s": 360
    }
   },
   {
@@ -11633,6 +11775,17 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Couper les roseaux",
+   "duree_usage": 1.4,
+   "ressource": {
+    "fibres": 2
+   },
+   "evenement": "fibres_cueillies",
+   "epuisement": {
+    "apres_usages": 1,
+    "repousse_s": 360
    }
   },
   {
@@ -11658,6 +11811,17 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Couper les roseaux",
+   "duree_usage": 1.4,
+   "ressource": {
+    "fibres": 2
+   },
+   "evenement": "fibres_cueillies",
+   "epuisement": {
+    "apres_usages": 1,
+    "repousse_s": 360
    }
   },
   {
@@ -12414,6 +12578,17 @@
       "fps": 1
      }
     }
+   },
+   "action": "ramasser",
+   "libelle_action": "Ramasser le bois flotté",
+   "duree_usage": 1.0,
+   "ressource": {
+    "bois": 1
+   },
+   "evenement": "bois_ramasse",
+   "epuisement": {
+    "apres_usages": 1,
+    "repousse_s": 360
    }
   },
   {
@@ -12438,6 +12613,17 @@
       "fps": 1
      }
     }
+   },
+   "action": "ramasser",
+   "libelle_action": "Ramasser le bois flotté",
+   "duree_usage": 1.0,
+   "ressource": {
+    "bois": 1
+   },
+   "evenement": "bois_ramasse",
+   "epuisement": {
+    "apres_usages": 1,
+    "repousse_s": 360
    }
   },
   {
@@ -14008,7 +14194,7 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir le raisin du vigne sauvage",
+   "libelle_action": "Cueillir le raisin de la vigne sauvage",
    "duree_usage": 1.5,
    "ressource": {
     "raisin_sauvage": 1
@@ -14054,6 +14240,17 @@
       "fps": 1
      }
     }
+   },
+   "action": "ramasser",
+   "libelle_action": "Ramasser le bois flotté",
+   "duree_usage": 1.0,
+   "ressource": {
+    "bois": 1
+   },
+   "evenement": "bois_ramasse",
+   "epuisement": {
+    "apres_usages": 1,
+    "repousse_s": 360
    }
   },
   {
@@ -14977,6 +15174,17 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir la vesse-de-loup",
+   "duree_usage": 1.0,
+   "ressource": {
+    "amadou": 1
+   },
+   "evenement": "amadou_cueilli",
+   "epuisement": {
+    "apres_usages": 1,
+    "repousse_s": 360
    }
   },
   {
@@ -15004,6 +15212,17 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir la vesse-de-loup",
+   "duree_usage": 1.0,
+   "ressource": {
+    "amadou": 1
+   },
+   "evenement": "amadou_cueilli",
+   "epuisement": {
+    "apres_usages": 1,
+    "repousse_s": 360
    }
   },
   {
@@ -17052,6 +17271,17 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Couper le papyrus",
+   "duree_usage": 1.6,
+   "ressource": {
+    "papyrus": 2
+   },
+   "evenement": "papyrus_coupe",
+   "epuisement": {
+    "apres_usages": 1,
+    "repousse_s": 360
    }
   },
   {
@@ -17103,6 +17333,17 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Couper les roseaux",
+   "duree_usage": 1.4,
+   "ressource": {
+    "fibres": 2
+   },
+   "evenement": "fibres_cueillies",
+   "epuisement": {
+    "apres_usages": 1,
+    "repousse_s": 360
    }
   },
   {

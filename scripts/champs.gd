@@ -302,13 +302,13 @@ static func graines() -> Array:
 
 
 ## La graine à semer : celle qu'on tient, sinon celle qu'on a choisie, sinon la plus abondante. Un
-## villageois ressème ce qui poussait là.
-func graine(meneur := true, avant := "") -> String:
+## villageois ressème ce qui poussait là. ici : la case, pour laisser le riz au bord de l'eau.
+func graine(meneur := true, avant := "", ici = null) -> String:
 	if meneur:
 		var tenue := Etat.en_main()
 		if culture_de(tenue) != "" and connue(culture_de(tenue)):
 			return tenue
-	var liste := graines()
+	var liste := graines().filter(func(g): return ici == null or au_bord(culture_de(g), ici))
 	if meneur and (choix in liste or culture_de(choix) != "" and Etat.quantite(choix) > 0):
 		return choix
 	for g in liste:
@@ -317,21 +317,31 @@ func graine(meneur := true, avant := "") -> String:
 	return str(liste[0]) if not liste.is_empty() else ""
 
 
-func peut_semer(meneur := true, avant := "") -> Dictionary:
+## Cette culture a-t-elle l'eau qu'il lui faut sur cette case (« pres_d_eau_u ») : une eau douce proche, ou un canal ?
+func au_bord(id: String, c: Vector2i) -> bool:
+	var r := float(culture(id).get("pres_d_eau_u", 0.0))
+	if r <= 0.0 or Etat.creatif or arrosee(c):
+		return true
+	return range(12).any(func(k): return carte.eau_a(centre(c) + Vector2.from_angle(TAU * k / 12.0) * r) in [1, 3, 4] \
+		or carte.eau_a(centre(c) + Vector2.from_angle(TAU * k / 12.0) * r * 0.5) in [1, 3, 4])
+
+
+func peut_semer(meneur := true, avant := "", ici = null) -> Dictionary:
 	if morte_saison() and not Etat.creatif:
 		return _non("hiver")
-	if graine(meneur, avant) != "":
-		return {"ok": true, "raison": ""}
-	return _non("riz" if Donnees.famille(Etat.en_main()) == "cereales" and culture_de(Etat.en_main()) == "" else "graine")
+	var g := graine(meneur, avant, ici)
+	if g != "":
+		return {"ok": true, "raison": ""} if ici == null or au_bord(culture_de(g), ici) else _non("riz")
+	return _non("riz" if ici != null and graine(meneur, avant) != "" else "graine")
 
 
 func semer(c: Vector2i, meneur := true) -> void:
 	if not vide(c):
 		return
 	var avant := str(cases[c]["av"])
-	if not peut_semer(meneur, avant)["ok"]:
+	if not peut_semer(meneur, avant, c)["ok"]:
 		return
-	var g := graine(meneur, avant)
+	var g := graine(meneur, avant, c)
 	# une poignée de grains couvre plusieurs cases
 	if int(poignees.get(g, 0)) <= 0:
 		if not Etat.retirer({g: 1}):
@@ -483,7 +493,7 @@ func pour_villageois(h: Node2D, milieu: Vector2, r: float) -> Node:
 				var res = carte.camp.reservations.get(o)
 				if h.evite(o) or res != null and int(res) != h.membre_id:
 					continue
-			if action == "semer" and not peut_semer(false, str(cases[c]["av"]))["ok"]:
+			if action == "semer" and not peut_semer(false, str(cases[c]["av"]), c)["ok"]:
 				continue
 			note = d
 			meilleure = c

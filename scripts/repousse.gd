@@ -52,7 +52,7 @@ static func _chercher_regle(id: String, cat: String, action: String) -> Dictiona
 ## Se récolte-t-il en un seul geste ? Un arbre s'abat et un rocher se casse, coup après coup.
 static func d_un_coup(def: Dictionary) -> bool:
 	return str(def.get("action", "")) in ["ramasser", "cueillir"] \
-		and (str(def.get("categorie", "")) in conf().get("d_un_coup", []) or not regle(def).is_empty())
+		and (str(def.get("categorie", "")) in conf().get("d_un_coup", []) or str(def.get("id", "")) in conf().get("d_un_coup", []) or not regle(def).is_empty())
 
 
 static func origine(cle: String) -> String:

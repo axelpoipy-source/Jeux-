@@ -186,7 +186,9 @@
       "bas_fourneau": {"fenetre": "Touche le bas fourneau"},
       "metier_tisser": {"fenetre": "Touche le métier à tisser"},
       "grotte": {"texte": "Rapproche-toi d'une grotte", "atelier": true},
-      "point_eau": {"texte": "Rapproche-toi de l'eau", "atelier": true}
+      "point_eau": {"texte": "Rapproche-toi de l'eau", "atelier": true},
+      "eau_mer": {"texte": "Rapproche-toi de la mer", "atelier": true},
+      "pressoir": {"fenetre": "Touche le pressoir"}
     },
     "texte_savoir": "Il faut d'abord apprendre : %s",
     "note_phrase": "texte_trop_loin : dit au-dessus de l'endroit touché quand l'objet est hors d'atteinte. texte_bloque : le chemin vers l'objet est barré. texte_savoir : il manque un savoir déjà entrevu (« ? ») ; encore caché, l'objet garde son indice. phrase : les petites phrases sans cadre posées sur la carte (demande d'Axel, 22/12 : des mots plutôt que des signes obscurs), une seule à la fois. duree_s + duree_par_lettre_s x longueur : temps à l'écran avant de s'effacer en fondu_s ; lettres_par_ligne : au-delà, la phrase se coupe en deux lignes ; taille_pc / taille_tactile : taille des lettres.",

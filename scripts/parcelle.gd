@@ -31,7 +31,7 @@ func _verifier(meneur: bool) -> Dictionary:
 				return Champs._non("houe")
 			return carte.champs.bechable(case)
 		"semer":
-			return carte.champs.peut_semer(meneur, str(carte.champs.cases[case]["av"]))
+			return carte.champs.peut_semer(meneur, str(carte.champs.cases[case]["av"]), case)
 	return {"ok": true, "raison": ""}
 
 

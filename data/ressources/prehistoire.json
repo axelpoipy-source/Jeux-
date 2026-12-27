@@ -64,7 +64,8 @@
     "viande_crue": {
       "nom": "viande crue",
       "aliment": {
-        "nourriture": 8
+        "nourriture": 8,
+        "sante": -2
       },
       "icone": "ui/ressources/viande_crue.png",
       "au_sol": [

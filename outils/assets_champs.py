@@ -151,6 +151,13 @@ def epi(t, x, y, genre, p, rng):
             q = x + s * k * k * 0.03
             t.pt(q, y - k, p[4] if k % 2 else p[3]); t.pt(q + s, y - k, p[3] if k % 2 else p[2])
         t.pt(x + s * 4, y - 11, p[3])
+    elif genre == "riz":                     # une panicule fine qui retombe, grains en gouttes
+        for k in range(12):
+            a = k / 11
+            q, r = x + s * k * 0.62, y - 5 * math.sin(a * 2.4) + a * a * 5
+            t.pt(q, r, p[3])
+            if k % 2:
+                t.pt(q, r + 1, p[4]); t.pt(q + s, r + 2, p[5])
     elif genre == "sorgho":                  # grosse tête dense
         for k in range(11):
             r = 2.6 * math.sin((k + 1) / 12 * math.pi) + 0.6
@@ -276,6 +283,7 @@ C = {
     "avoine": dict(f=cereale, haut=25, pieds=5, tiges=2, epi="avoine", vert=VERT_GRIS, sec=PALE),
     "seigle": dict(f=cereale, haut=28, pieds=6, tiges=2, epi="seigle", vert=VERT_GRIS, sec=PAILLE),
     "sorgho": dict(f=cereale, haut=29, pieds=4, tiges=1, epi="sorgho", vert=VERT, sec=ROUX),
+    "riz": dict(f=cereale, haut=22, pieds=7, tiges=2, epi="riz", vert=VERT, sec=OR),
     "lentille": dict(f=legume, haut=12, large=5, pieds=4, gousse=2, vert=VERT, sec=PAILLE, fleur=rvb("dbdcd2")[0]),
     "pois": dict(f=legume, haut=21, large=6, pieds=3, gousse=4, vert=VERT, sec=OR, fleur=rvb("e2dabf")[0]),
     "pois_chiche": dict(f=legume, haut=15, large=6, pieds=3, gousse=3, vert=VERT_GRIS, sec=PAILLE, fleur=rvb("b9b3a4")[0]),

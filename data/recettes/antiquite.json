@@ -580,6 +580,30 @@
       "evenement": "disque_fabrique"
     },
     {
+      "id": "batir_pressoir",
+      "nom": "Bâtir un pressoir",
+      "cout": {
+        "pierre": 8,
+        "bois": 6,
+        "fibres": 4,
+        "pot": 1
+      },
+      "place_objet": "pressoir",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 8
+      },
+      "requiert": {
+        "technologie": "pressoir",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "pressoir_construit"
+    },
+    {
       "id": "batir_four_pain",
       "nom": "Bâtir un four à pain",
       "cout": {

@@ -117,6 +117,49 @@
       },
       "fiche_savoir": "fiches/galette.md",
       "il_y_a_ans": 14400
+    },
+    {
+      "id": "sel",
+      "nom": "Sel",
+      "age": "prehistoire",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "bord_mer",
+        "viande_sechee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Une flaque d'eau de mer a séché sur la roche : il en reste une croûte blanche qui pique la langue. Et si on la faisait bouillir dans un pot ?",
+      "prerequis": [
+        "poterie"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 110,
+        "objectifs": [
+          {
+            "id": "sel_recolte",
+            "libelle": "Faire bouillir de l'eau de mer",
+            "evenement": "sel_recolte",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "bouillir_sel",
+          "saler_viande"
+        ],
+        "modificateurs": {},
+        "note": "Au bord de la mer, un moule d'argile et du bois donnent du sel. Il garde la viande sans feu, et les marchands en vendent."
+      },
+      "fiche_savoir": "fiches/sel.md",
+      "il_y_a_ans": 8000
     }
   ]
 }

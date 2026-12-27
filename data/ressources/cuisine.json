@@ -86,6 +86,60 @@
       ],
       "dessin": "ui/objets/lait.png",
       "dessin_sac": "ui/objets/sac/lait.png"
+    },
+    "sel": {
+      "nom": "sel",
+      "description": "L'eau de mer bouillie dans des pots de terre laisse ce pain blanc. La viande salée se garde sans feu ni fumée.",
+      "icone": "ui/ressources/sel.png",
+      "au_sol": [
+        "props/atelier/sel_0.png",
+        "props/atelier/sel_1.png"
+      ],
+      "dessin": "ui/objets/sel.png",
+      "dessin_sac": "ui/objets/sac/sel.png"
+    },
+    "fromage": {
+      "nom": "fromage",
+      "aliment": {
+        "nourriture": 30,
+        "sante": 2
+      },
+      "description": "Lait caillé, égoutté dans un pot percé, puis séché. Presque tout le monde le digère, et il se garde des semaines.",
+      "icone": "ui/ressources/fromage.png",
+      "au_sol": [
+        "props/atelier/fromage_0.png",
+        "props/atelier/fromage_1.png"
+      ],
+      "dessin": "ui/objets/fromage.png",
+      "dessin_sac": "ui/objets/sac/fromage.png"
+    },
+    "huile": {
+      "nom": "huile d'olive",
+      "description": "Olives broyées puis pressées. Elle cuit, éclaire, soigne la peau, et voyage en amphores.",
+      "cite_effets": {
+        "prix": 1.05
+      },
+      "icone": "ui/ressources/huile.png",
+      "au_sol": [
+        "props/atelier/huile_0.png",
+        "props/atelier/huile_1.png"
+      ],
+      "dessin": "ui/objets/huile.png",
+      "dessin_sac": "ui/objets/sac/huile.png"
+    },
+    "vin": {
+      "nom": "vin",
+      "description": "Le jus du raisin foulé fermente tout seul dans la jarre. On le boit coupé d'eau, aux fêtes et entre hôtes.",
+      "cite_effets": {
+        "arrivees": 1.05
+      },
+      "icone": "ui/ressources/vin.png",
+      "au_sol": [
+        "props/atelier/vin_0.png",
+        "props/atelier/vin_1.png"
+      ],
+      "dessin": "ui/objets/vin.png",
+      "dessin_sac": "ui/objets/sac/vin.png"
     }
   }
 }
