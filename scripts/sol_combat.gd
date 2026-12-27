@@ -57,6 +57,9 @@ func relever(n: int) -> void:
 		var mouille := 5.0 if carte.eau_a(p) != 0 and not carte.sur_pont(p) else 1.0      # on passe à gué s'il le faut, pas par plaisir
 		_g[0].set_point_weight_scale(k, mouille)
 		_g[1].set_point_weight_scale(k, mouille)
+		var piege_: String = carte.fosses.piege(p)
+		if piege_ != "":                       # l'assaillant préfère le passage laissé libre
+			_g[1 - chez].set_point_weight_scale(k, float(Donnees.combat["terrain"][piege_]["detour"]))
 		_i += 1
 		if _i >= tout:
 			_i = 0
@@ -256,7 +259,7 @@ func bois(p: Vector2) -> bool:
 
 ## De l'eau où l'on a pied.
 func gue(p: Vector2) -> bool:
-	return cadre.has_point(p) and _g[0].get_point_weight_scale(case_de(p)) > 1.0
+	return cadre.has_point(p) and _g[chez].get_point_weight_scale(case_de(p)) > 1.0
 
 
 ## Sur une butte : 0 en bas, 1 en haut, et la pente entre les deux.
@@ -268,9 +271,15 @@ func hauteur(p: Vector2) -> float:
 	return h
 
 
-## « bois », « tertre », « gue » ou « » : ce que ce lieu a de particulier pour qui s'y bat.
-func lieu(p: Vector2) -> String:
-	return "gue" if gue(p) else "tertre" if hauteur(p) > 0.4 else "bois" if bois(p) else ""
+## « fosse » ou « pointes » sous les pieds de qui n'est pas chez lui, sinon « ».
+func piege(p: Vector2, camp: int) -> String:
+	return "" if camp == chez else carte.fosses.piege(p)
+
+
+## « bois », « tertre », « gue », « fosse », « pointes » ou « » : ce que ce lieu a de particulier pour qui s'y bat.
+func lieu(p: Vector2, camp := -1) -> String:
+	var trou := piege(p, camp) if camp >= 0 else ""
+	return trou if trou != "" else "gue" if gue(p) else "tertre" if hauteur(p) > 0.4 else "bois" if bois(p) else ""
 
 
 ## Quelque chose vient de changer là : on revoit ces cases tout de suite.

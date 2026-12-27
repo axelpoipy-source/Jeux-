@@ -175,7 +175,7 @@
     "arrets": {
       "gare": {"apport": {"arrivees": 1.12}},
       "houillere": {"apport": {"mineur": 1.5}},
-      "haut_fourneau_coke": {"apport": {"fondeur": 1.5}},
+      "haut_fourneau_coke": {"apport": {"fondeur": 1.5}}, "puits_petrole": {"apport": {"petrolier": 1.5}},
       "voisin": {"apport": {"arrivees": 1.15, "prix": 1.1}}
     },
     "telegraphe": {"note": "Une fois ce bureau bâti, des poteaux se dressent au nord des voies finies. fils_u : départ de chaque fil depuis le pied du poteau ; fleche_u : son creux.", "bureau": "bureau_telegraphe", "dessin": "sprites/industriel/poteau_telegraphe.png", "pas_u": 120, "ecart_u": 21, "fils_u": [[-5.5, -46], [5.5, -44], [-4.5, -41.5], [4.5, -40]], "fleche_u": 3.5, "couleur": "gris_1"},
@@ -194,7 +194,7 @@
     },
     "textes": {
       "tracer": "Glisse d'une gare à un arrêt pour poser les rails", "matieres": "%d fer et %d bois", "arret": "les rails s'arrêtent : %s", "courte": "Trop court pour une voie ferrée",
-      "a_relier": "Relie la gare à une houillère, un haut fourneau ou un voisin", "train_dessus": "Un train de commerce est encore sur la ligne."
+      "a_relier": "Relie la gare à une houillère, un haut fourneau, un puits de pétrole ou un voisin", "train_dessus": "Un train de commerce est encore sur la ligne."
     }
   },
   "vue": {

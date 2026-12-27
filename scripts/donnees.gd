@@ -81,6 +81,7 @@ var marine: Dictionary = {}         # data/marine.json : port, navires, pêche e
 var marine_naufrages: Dictionary = {} # data/marine_naufrages.json : leurs façons de couler (outils/assets_naufrages.py)
 var trains: Dictionary = {}          # data/trains_planches.json : voitures, voie et vapeur, découpées (outils/assets_train.py)
 var marine_planches: Dictionary = {} # data/marine_planches.json : les caps de chaque navire, découpés (outils/assets_marine.py)
+var montures: Dictionary = {}       # data/montures.json : où s'assoit un cavalier, image par image
 var caravanes: Dictionary = {}      # data/caravanes.json : caravanes de commerce et de guerre sur les routes
 var courant: Dictionary = {}        # data/courant.json : l'électricité de la cité
 var espace: Dictionary = {}         # data/espace.json : missions, colonies et victoire
@@ -234,6 +235,7 @@ func charger() -> void:
 	campagne = _lire(RACINE + "campagne.json")
 	espionnage = _lire(RACINE + "espionnage.json")
 	caravanes = _lire(RACINE + "caravanes.json")
+	montures = _lire(RACINE + "montures.json")
 	elevage = _lire(RACINE + "elevage.json")
 	clotures = _lire(RACINE + "clotures.json")
 	chantiers = _lire(RACINE + "chantiers.json").get("batiments", {})

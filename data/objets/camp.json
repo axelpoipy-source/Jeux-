@@ -891,6 +891,60 @@
       "camp": {}
     },
     {
+      "id": "fosse_defense",
+      "nom": "fossé",
+      "role": "L'assaillant qui y descend n'avance plus et frappe mal. Tes gens ont leurs planches.",
+      "plan": "fond",
+      "categorie": "cloture",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/camp/fosse_defense_bout.png",
+        "cadre": [
+          60,
+          18
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "cloture": {
+        "famille": "fosse_defense",
+        "role": "section"
+      },
+      "camp": {}
+    },
+    {
+      "id": "pieux_croises",
+      "nom": "pieux croisés",
+      "role": "L'assaillant s'y blesse, et les chevaux n'osent pas s'y jeter.",
+      "plan": "fond",
+      "categorie": "cloture",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/camp/pieux_croises_bout.png",
+        "cadre": [
+          60,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "cloture": {
+        "famille": "pieux_croises",
+        "role": "section"
+      },
+      "camp": {}
+    },
+    {
       "id": "barriere",
       "nom": "barrière",
       "role": "Fermée tout autour, elle garde les bêtes apprivoisées : elles y mangent, y ont des petits.",

@@ -118,7 +118,7 @@ func casernes() -> Array:
 
 ## Ce qu'un des nôtres montre de son équipement (scripts/armee.gd).
 static func habits(h: Dictionary) -> Dictionary:
-	return {"outil": h["arme"], "bouclier": h["bouclier"] != "", "casque": h["tete"], "cuirasse": h["corps"]}
+	return {"outil": h["arme"], "bouclier": h["bouclier"] != "", "casque": h["tete"], "cuirasse": h["corps"], "monture": h.get("monture", "")}
 
 
 func _gardes(res: Dictionary) -> void:
@@ -354,6 +354,14 @@ class Soldat extends Node2D:
 
 	## Dans l'eau d'un gué, il s'enfonce jusqu'aux genoux, comme tout le monde (scripts/dans_l_eau.gd).
 	func _patauger(delta: float) -> void:
+		if _voulu.get("assis", false):               # en selle ou dans un char : ses jambes sont dessinées avec la monture
+			if _fond >= 0.0:
+				_fond = -0.01
+				var ma := sprite.material as ShaderMaterial
+				if ma != null and _voulu.get("monture", "") in Donnees.combat["montures"]["jambes_cachees"]:
+					ma.set_shader_parameter("eau", Color(0, 0, 0, 0))
+					ma.set_shader_parameter("coupe", -float(Donnees.combat["montures"]["hanche_u"]))
+			return
 		var but: float = float(Donnees.carte["patauger"]["genoux_px"]) if _voulu.get("eau", false) else 0.0
 		if _fond == but:
 			return
@@ -365,6 +373,8 @@ class Soldat extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
+		if _voulu.get("assis", false):
+			return
 		var o := Donnees.couleur("nuit_1")
 		o.a = 0.28
 		if _fond > 0.5:                             # l'écume autour de ses jambes
@@ -388,7 +398,7 @@ class Soldat extends Node2D:
 	func _process(delta: float) -> void:
 		if _voulu.has("allure"):          # il suit une colonne (scripts/convois.gd) : on lui dit où il est
 			_patauger(delta)
-			position = _voulu["p"] + Vector2(0, roundf(_fond))
+			position = _voulu["p"] + Vector2(0, maxf(0.0, roundf(_fond)))
 			sprite.speed_scale = clampf(float(_voulu["allure"]) / _cadence, 0.6, 2.0)
 			_pare = maxf(0.0, _pare - delta * 2.5)
 			if _voulu.has("part"):        # un coup, à l'image près (scripts/champ_de_bataille.gd)
@@ -455,12 +465,12 @@ class Soldat extends Node2D:
 	func _se_rejouir() -> void:
 		if not _crie:
 			_crie = true
-			Sons.moment("victoire", position)
+			Sons.moment("victoire", global_position)
 		sprite.position.y = -roundf(4.0 * maxf(0.0, sin(horloge * 6.0 + position.y * 0.05)))
 
 	## Un coup arrive sur lui : il pare, ou il encaisse.
 	func encaisser(issue: String, arme: String) -> void:
-		Sons.moment({"pare": "coup_pare", "touche": "coup_porte"}.get(issue, "coup_vide"), position, arme)
+		Sons.moment({"pare": "coup_pare", "touche": "coup_porte"}.get(issue, "coup_vide"), global_position, arme)
 		if issue == "pare":
 			_pare = 1.0
 			_eclat(false, (_voulu["vers"] as Vector2) * 7.0 + Vector2(0, -14))

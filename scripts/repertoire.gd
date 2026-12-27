@@ -324,6 +324,8 @@ static func usages(objet: String) -> Array:
 				res[-1]["entree"] = b
 		else:
 			_usage(res, "courant_demande")
+	if c.has("tour"):
+		_usage(res, "tour")
 	if c.has("vitesse_pres_du_camp"):
 		_usage(res, "vitesse")
 	if int(c.get("bonus_etat_jour", 0)) > 0:

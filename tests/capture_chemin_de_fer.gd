@@ -155,6 +155,11 @@ func _jouer(args: Array) -> void:
 	hud._arbre.aller_a_l_age("industriel")
 	await images(40)
 	await prendre("arbre")
+	for k in 2:
+		hud._arbre.zoomer(-1)
+	hud._arbre.aller_a_l_age("industriel")
+	await images(40)
+	await prendre("arbre_entier")
 	E.effacer_sauvegarde()
 	quit()
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Port et navires (demande d'Axel du 24/12, docs/marine.md) : barque de pêche, navire marchand et trière de
-l'Antiquité, cogue et nef du Moyen Âge, caraque et galion aux canons sur le côté ; entrepôt du port ; icônes.
+l'Antiquité, cogue et nef du Moyen Âge, caraque et galion aux canons sur le côté, vapeur à roues de
+l'époque industrielle ; entrepôt du port ; icônes.
 
 PixelLab étant épuisé, chaque navire est un petit modèle en volume (coque galbée, ponts, mâts, voiles, rames,
 canons) peint point par point dans la palette de l'Antiquité, vu du même angle que le jeu, sous seize caps.
@@ -832,6 +833,120 @@ def _trois_mats(serree, guerre, arme):
     return v
 
 
+# ------------------------------------------------------------------ la vapeur (outils/assets_industrie.py, docs/industriel.md)
+TOLE = gamme("brun_1", "brun_1", "gris_1", "gris_2", "gris_2", "gris_3")          # cheminée et capots de fer noirci
+BLANC = gamme("lin_2", "lin_3", "lin_4", "lin_4", "lin_4", "neige_1")
+ROUES_X, ROUES_R, ROUES_Z, CHEMINEE_X, CHEMINEE_H = -8.0, 21.0, 12.0, 14.0, 78.0
+
+
+def _roue(vol, cote, y0, y1):
+    """Une roue à aubes sous son tambour, à demi dans l'eau : le bas des aubes dépasse du capot peint."""
+    x0, r, z0 = ROUES_X, ROUES_R, ROUES_Z
+    for i in range(14):
+        a = 2 * math.pi * i / 14
+        x, z = x0 + r * 0.94 * math.cos(a), z0 + r * 0.94 * math.sin(a)
+        if z < -0.5:
+            continue
+        vol.barre((x0, cote * y0, z0), (x, cote * y0, z), 0.45, GARANCE, 0.0, 4)
+        vol.barre((x0, cote * (y1 - 1.0), z0), (x, cote * (y1 - 1.0), z), 0.45, GARANCE, 0.6, 4)
+        k = 0.8
+        vol.surface(lambda u, v: (x0 + (x - x0) * (k + (1.03 - k) * v), cote * (y0 + (y1 - y0) * u), z0 + (z - z0) * (k + (1.03 - k) * v)), 44, 20, GARANCE, lambda u, v: 0.4 + 0 * u, 4)
+    # le tambour : un demi-disque peint, ses rayons ajourés et sa bordure dorée
+    R = r + 2.4
+    arc = lambda u: math.pi * u
+    vol.surface(lambda u, v: (x0 + R * np.cos(arc(u)), cote * (y0 + (y1 + 0.8 - y0) * v), z0 + R * np.sin(arc(u))), 260, 60, BLANC,
+                lambda u, v: -0.7 * ((u * 78) % 3.2 < 0.5), 4)
+
+    def face(u, v):
+        q = R * np.sqrt(v)
+        return x0 + q * np.cos(arc(u)), cote * (y1 + 0.8) + 0 * u, z0 + q * np.sin(arc(u))
+    vol.surface(face, 260, 170, BLANC, lambda u, v: -0.5 * (np.abs((u * 12) % 1 - 0.5) > 0.42), 4)
+    for q0, q1, g in ((0.95, 1.0, OCRE), (0.40, 0.45, OCRE), (0.0, 0.14, OCRE)):
+        vol.surface(lambda u, v: (x0 + R * (q0 + (q1 - q0) * v) * np.cos(arc(u)), cote * (y1 + 1.1) + 0 * u, z0 + R * (q0 + (q1 - q0) * v) * np.sin(arc(u))), 240, 14, g, lambda u, v: 0.6 + 0 * u, 4)
+    for i in range(1, 12):                       # les fentes par où l'eau s'échappe
+        a = math.pi * i / 12
+        for w in (-0.045, 0.045):
+            vol.barre((x0 + R * 0.55 * math.cos(a + w), cote * (y1 + 1.1), z0 + R * 0.55 * math.sin(a + w)), (x0 + R * 0.87 * math.cos(a + w * 0.7), cote * (y1 + 1.1), z0 + R * 0.87 * math.sin(a + w * 0.7)), 0.4, NUIT, 0, 4)
+    # le pont volant devant et derrière le tambour
+    for s in (-1, 1):
+        a, b = x0 + s * R, x0 + s * (R + 15)
+        vol.surface(lambda u, v: (a + (b - a) * u, cote * (y0 - 4 + (y1 - y0 + 4) * v * (1 - u)), z0 + 1.6 + 0 * u), 60, 60, PONT, lambda u, v: -0.9 * ((v * 16) % 3 < 0.5), 1)
+
+
+def vapeur(serree):
+    """Le vapeur à roues : coque noire à liseré, deux roues à aubes, une haute cheminée, des voiles d'appoint."""
+    v = Volume()
+    c = Coque(196, 44, 24, 8, 5, 2.6, 2.6, 0.35, 0.16, POIX, ((0.60, 0.66, OCRE), (0.80, 0.97, BLANC)), 0.08)
+    c.poser(v, 0.74)
+    L, zp = c.L / 2, c.h * 0.74
+    for s in (-1, 1):
+        _roue(v, s, 20.5, 33.0)
+    # la machine : verrière au milieu du pont, bielles et balancier sous leur chevalet
+    v.boite(-24, 6, -9, 9, zp - 1, zp + 7, BOIS, 0.2, 1, PONT)
+    v.boite(-21, 3, -6.5, 6.5, zp + 7, zp + 9.5, GUEDE, 1.2, 1)
+    for k in range(5):
+        v.barre((-21 + 6 * k, -6.8, zp + 9.8), (-21 + 6 * k, 6.8, zp + 9.8), 0.4, BLANC, 0.4, 1)
+    for s in (-1, 1):
+        v.barre((-16, s * 4, zp + 9), (-9, 0, zp + 27), 0.8, TOLE, 0.6, 1)
+        v.barre((-2, s * 4, zp + 9), (-9, 0, zp + 27), 0.8, TOLE, 0.6, 1)
+    v.barre((-22, 0, zp + 24), (4, 0, zp + 31), 1.3, TOLE, 1.0, 1)
+    v.barre((-22, 0, zp + 24), (-19, 0, zp + 8), 0.6, BRONZE, 0.6, 1)
+    v.barre((4, 0, zp + 31), (1, 0, zp + 8), 0.6, BRONZE, 0.6, 1)
+    # la passerelle d'un tambour à l'autre : le capitaine y commande
+    v.boite(-34, -28, -31, 31, zp + 15, zp + 16.2, BOIS, 0.6, 1, PONT)
+    for x in (-34.4, -27.6):
+        v.barre((x, -31, zp + 21.5), (x, 31, zp + 21.5), 0.35, BLANC, 0.4, 1)
+        for k in range(9):
+            y = -31 + 62 * k / 8
+            v.barre((x, y, zp + 16), (x, y, zp + 21.5), 0.3, BLANC, 0, 1)
+    for y in (-12, 12):
+        v.barre((-31, y, zp), (-31, y, zp + 15), 0.8, BOIS, 0.2, 1)
+    # le salon arrière et ses fenêtres
+    v.boite(-L + 16, -44, -12.5, 12.5, zp, zp + 13, BLANC, 0.0, 1, PONT)
+    v.boite(-L + 14.5, -42.5, -14, 14, zp + 13, zp + 14.4, BOIS, 0.6, 1, PONT)
+    for s in (-1, 1):
+        for k in range(5):
+            x = -L + 20 + 7.0 * k
+            v.surface(lambda a, b: (x + 3.6 * a, s * 12.9 + 0 * a, zp + 4.5 + 5 * b), 16, 22, GUEDE, lambda a, b: np.where((a < 0.12) | (a > 0.88) | (np.abs(b - 0.5) < 0.07), -2.0, 1.0), 1)
+    # la cheminée haubanée, sa couronne et son collier rouge
+    x, h = CHEMINEE_X, CHEMINEE_H
+    v.boite(x - 7, x + 7, -7, 7, zp - 1, zp + 6, TOLE, 0.4, 1)
+    v.barre((x, 0, zp + 5), (x, 0, h), 4.4, TOLE, 0.5, 1, 4.0)
+    v.barre((x, 0, h - 14), (x, 0, h - 8), 4.35, GARANCE, 0.4, 1, 4.3)
+    v.barre((x, 0, h - 1.6), (x, 0, h + 0.6), 5.1, TOLE, 1.0, 1, 5.4)
+    v.barre((x, 0, h + 0.6), (x, 0, h + 0.9), 3.9, NUIT, 0, 1)
+    v.barre((x - 6, 0, zp + 5), (x - 6, 0, h - 16), 0.7, BRONZE, 0.6, 1)      # le tuyau du sifflet
+    for s in (-1, 1):
+        for dx in (-16, 16):
+            v.barre((x, 0, h - 16), (x + dx, s * 19, c.h), 0.2, CORDE, -0.6, 1)
+    # charbon et ballots devant, canot sur ses bossoirs
+    for (a, b) in ((28, -8), (28, 1), (37, -4), (30, 9)):
+        ballot(v, a, b, zp, 8, 8, 6, LIN if b != 1 else OCRE)
+    tonneau(v, 40, 6, zp)
+    tonneau(v, 44, 1, zp)
+    for s in (-1, 1):
+        x0 = -58.0
+        v.surface(lambda u, w: (x0 + 22 * u, s * 23.5 + 3.4 * np.sin(math.pi * u) ** 0.6 * np.cos(math.pi * w), c.h + 12 - 4.2 * np.sin(math.pi * u) ** 0.5 * np.sin(math.pi * w)), 90, 50, BLANC, None, 1)
+        v.surface(lambda u, w: (x0 + 22 * u, s * 23.5 + 2.8 * np.sin(math.pi * u) ** 0.6 * (w * 2 - 1), c.h + 11.2 + 0 * u), 80, 30, BOIS, None, 1)
+        for q in (3, 19):
+            v.barre((x0 + q, s * 18, c.h - 1), (x0 + q, s * 23.5, c.h + 18), 0.45, TOLE, 0.6, 1)
+    # deux mâts, des voiles pour économiser le charbon
+    for k, (x, h, l) in enumerate(((56, 96, 48), (-52, 88, 0))):
+        mat(v, x, zp, h, 1.4)
+        if l:
+            voile_carree(v, x, h - 14, 46, l, 7, LIN, None, serree=serree)
+        voile_latine(v, x - 4, zp + 18, 34, 40, 0, LIN, serree)
+        pavillon(v, x, h + 3, GARANCE if k else GUEDE, 12, 5)
+        haubans(v, x, h - 14, c, 0.5 + (x - 5) / c.L, 0.5 + (x + 7) / c.L, 3)
+    v.barre((L - 10, 0, 32), (L + 22, 0, 43), 1.2, BOIS, 0.2, 2, 0.7)
+    v.barre((56, 0, 88), (L + 19, 0, 42), 0.24, CORDE, -0.6, 2)
+    marin(v, -31, 5, zp + 16.2, 2, "tient")
+    marin(v, 48, -8, zp, 0, "debout", -0.9)
+    marin(v, -L + 9, 2, zp, 5, "tient")
+    marin(v, 22, 12, zp, 3, "marche")
+    return v
+
+
 NAVIRES = {
     "barque": lambda s: barque(s),
     "marchand": lambda s: marchand(s),
@@ -842,6 +957,7 @@ NAVIRES = {
     "caraque_canons": lambda s: _trois_mats(s, False, True),
     "galion": lambda s: _trois_mats(s, True, False),
     "galion_canons": lambda s: _trois_mats(s, True, True),
+    "vapeur": vapeur,
 }
 
 

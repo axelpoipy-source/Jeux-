@@ -31,6 +31,7 @@ var champs: Champs = null               # la terre bêchée et ce qui y pousse (
 var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
 var enceinte: Enceinte = null           # palissades et clôtures (scripts/enceinte.gd)
 var canaux: Canaux = null               # canaux de pierre et leur eau (scripts/canaux.gd)
+var fosses: Fosses = null               # fossés et pieux croisés devant la palissade (scripts/fosses.gd)
 var maraude: Node = null                # la bête qui vole la nuit dans la réserve (scripts/maraude.gd)
 var _poses_solides: Array = []          # parmi les objets posés, ceux qui barrent le passage
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
@@ -109,6 +110,9 @@ func construire(graine: int) -> void:
 	canaux = Canaux.new()
 	canaux.configurer(self)
 	add_child(canaux)
+	fosses = Fosses.new()
+	fosses.configurer(self)
+	add_child(fosses)
 	champs = Champs.new()
 	champs.preparer(self)
 	add_child(champs)
@@ -1952,7 +1956,7 @@ func est_protege(p: Vector2) -> bool:
 
 ## Qui tient cette famille de clôtures : les murs, ou ce qui est couché au sol.
 func clotures(famille: String) -> Enceinte:
-	return canaux if Enceinte.famille(famille).get("au_sol", false) else enceinte
+	return canaux if canaux.tient(famille) else fosses if fosses.tient(famille) else enceinte
 
 
 func placer_objet(id: String, p: Vector2) -> Node:
@@ -1962,6 +1966,7 @@ func placer_objet(id: String, p: Vector2) -> Node:
 		_poses_solides.append(o)
 	enceinte.a_refaire()
 	canaux.a_refaire()
+	fosses.a_refaire()
 	_sentiers_a_refaire()
 	return o
 
@@ -2007,6 +2012,7 @@ func enlever(o: Node) -> void:
 	_poses_solides.erase(o)
 	enceinte.a_refaire()
 	canaux.a_refaire()
+	fosses.a_refaire()
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
 		e["solides"].erase(o)

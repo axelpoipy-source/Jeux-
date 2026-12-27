@@ -8,12 +8,13 @@
   "_doc_paliers": "Jusqu'à tant de soldats, on les équipe un par un ; au-delà, par groupes de « taille ». redescend : on ne revient au palier d'avant que sous cette part de « jusqu_a », pour que les groupes ne changent pas à chaque mort.",
   "redescend": 0.7,
   "mains_nues": 0.45,
-  "_doc_pieces": "force : ce que vaut un homme avec cette arme (mains_nues sans rien), ou ce qu'ajoute une protection. deux_mains : pas de bouclier. avec : ce que l'homme emporte en plus. a_la_main : un outil du camp, jamais pris tout seul par « Au mieux ».",
+  "_doc_pieces": "force : ce que vaut un homme avec cette arme (mains_nues sans rien), ou ce qu'ajoute une protection. deux_mains : pas de bouclier. avec : ce que l'homme emporte en plus. sorte : la troupe qu'en font ceux qui la montent (data/bataille.json « types ») ; un archer reste à pied. a_la_main : un outil du camp, jamais pris tout seul par « Au mieux ».",
   "places": [
     {"id": "arme", "nom": "Arme", "vide": "ui/armee/vide_arme.png"},
     {"id": "bouclier", "nom": "Bouclier", "vide": "ui/armee/vide_bouclier.png"},
     {"id": "tete", "nom": "Casque", "vide": "ui/armee/vide_tete.png"},
-    {"id": "corps", "nom": "Cuirasse", "vide": "ui/armee/vide_corps.png"}
+    {"id": "corps", "nom": "Cuirasse", "vide": "ui/armee/vide_corps.png"},
+    {"id": "monture", "nom": "Monture", "vide": "ui/armee/vide_monture.png"}
   ],
   "pieces": {
     "epieu": {"place": "arme", "force": 0.75},
@@ -29,7 +30,9 @@
     "casque_bronze": {"place": "tete", "force": 0.1},
     "casque_fer": {"place": "tete", "force": 0.15},
     "cuirasse_cuir": {"place": "corps", "force": 0.12},
-    "cuirasse_bronze": {"place": "corps", "force": 0.22}
+    "cuirasse_bronze": {"place": "corps", "force": 0.22},
+    "cheval_selle": {"place": "monture", "force": 0.5, "sorte": "cavalier"},
+    "char_guerre": {"place": "monture", "force": 0.75, "sorte": "char"}
   },
   "commandes": {
     "note": "Les artisans de la cité fabriquent ce qu'on leur commande, avec les matières de la réserve et de la cité, si le bâtiment de la recette existe. par_artisan_jour : pièces par artisan et par jour ; ils le font en plus de leurs briques. sans_atelier : autant que tant d'artisans quand la cité n'en a pas encore.",
@@ -61,7 +64,7 @@
     "equiper": "Équiper",
     "choisir": "%s : %s",
     "tous": "Toute l'armée",
-    "deux_mains": "Un archer a les deux mains prises : pas de bouclier",
+    "deux_mains": "Un archer a les deux mains prises : ni bouclier, ni monture",
     "apprendre": "Il faut le savoir « %s »",
     "premier": "Un soldat est prêt, mais il n'a pas d'arme : équipe-le depuis la caserne.",
     "livre": "Les artisans ont livré : %s × %d"

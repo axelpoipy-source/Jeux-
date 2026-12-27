@@ -626,6 +626,15 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les dessins sont calculés (`outils/assets_industrie.py`), sans PixelLab, dont le crédit est épuisé.
 - Les machines des usines ne se voient pas de l'intérieur : on n'y entre pas.
 
+## Époque industrielle, chemin de fer et fin du siècle (27/12)
+
+- La locomotive et le vapeur à roues n'ont pas encore leur bruit : on n'entend que les machines des usines.
+- Les roues du vapeur ne tournent pas image par image : c'est l'eau brassée derrière elles qui montre le mouvement.
+- Un train n'embarque personne et ne s'arrête pas aux obstacles : bêtes et gens s'écartent ou passent derrière.
+- Les wagons gardent leur chargement dessiné, quelle que soit la matière que la voie dessert.
+- Tous les savoirs ont un seul parent : le puits de pétrole suit l'acier, la dynamo suit la pile seule.
+- Le charbon d'un vapeur est payé une fois, à sa construction, pas à chaque voyage.
+
 ## Revue des sons (26/12)
 
 - Les 17 sons remplacés ou ajoutés ont été jugés par deux agents sur la page de leur auteur et l'analyse du signal, jamais à l'oreille : l'écoute d'Axel reste le dernier mot.
@@ -640,3 +649,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le blizzard et le cheval au pas viennent de prises qui se répètent déjà (14,5 s et 6,5 s).
 - Les cornes, tambours et cris propres à chaque peuple n'existent pas : un seul cor et une seule acclamation pour tous.
 - Époques industrielle, moderne et future : six sons de plus, jugés de la même façon. La filature n'a pas ses métiers à tisser (aucun enregistrement libre) : on entend la machine à vapeur qui les mène. La fonderie d'aluminium et l'usine d'engrais partagent le bruit de l'atelier de machines, le haut fourneau au coke celui des fours. Restent muets, faute de prise audible au téléphone : le centre de calcul, l'usine de puces, le champ solaire, la fusion.
+
+## Défenses et cavalerie (26/12)
+
+- Les chevaux de guerre se dressent à l'écurie contre du grain : on n'apprivoise pas encore un cheval sauvage pour cela.
+- Le cocher d'un char n'est pas compté comme un soldat, et un char vaut un homme au combat ; son cheval ne mange pas.
+- Un cheval ou un char est une chose de la réserve comme une autre : rien n'empêche de le reprendre dans son sac s'il y tient.
+- Les gardes devant la caserne sont toujours à pied, même s'ils ont une monture.
+- Les cavaliers restent dans la mêlée après leur charge ; pour charger de nouveau, le joueur doit les faire reculer.
+- Équilibre réglé par des mêlées de six contre six (`tests/test_bataille_reelle.gd`), jamais en longue partie.
+- Fossé, tour, écurie et selles sont dessinés par code sur le cheval PixelLab ; à reprendre avec PixelLab.

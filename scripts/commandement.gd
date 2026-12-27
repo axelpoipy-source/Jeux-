@@ -262,7 +262,7 @@ func _remplir(champ: Node2D) -> void:
 	var nouvelle: bool = float(champ.combat.b["t"]) < _annonce_fin and a.get("texte", "") == ""
 	_aide.add_theme_color_override("font_color", Donnees.couleur("peau_5" if nouvelle else "sable_3"))
 	_aide.text = _annonce if nouvelle else str(a["texte"]) if a.get("texte", "") != "" else str(t["avant"]) % ceili(reste) if choisis == 0 and not champ.au_contact() and reste > 0.0 \
-			else str(t["aide_doigt" if hud._barre_tactile else "aide_souris"]) if choisis == 0 or not champ.combat.b["commande"] else str(t["choisis"]) % choisis
+			else str(t["aide_doigt" if hud._barre_tactile else "aide_souris"]) if choisis == 0 or not champ.combat.b["commande"] else str(t["choisi"]) if choisis == 1 else str(t["choisis"]) % choisis
 	var q: Dictionary = champ.combat.ouvrage(champ.ouvrages.vise) if champ.ouvrages.vise != "" else {}
 	if not q.is_empty() and not nouvelle:                 # la vie de ce qu'on attaque, en chiffres
 		_aide.text = str(t["pv"]) % [q["nom"], ceili(champ.combat.pv(champ.ouvrages.vise) * float(q["max"])), int(q["max"])]
@@ -270,9 +270,25 @@ func _remplir(champ: Node2D) -> void:
 		_remplir_loin(champ, a)
 		if not nouvelle and a.get("texte", "") == "" and (choisis == 0 or _poser or Theatre.petite(_diplo().campagne())):
 			_aide.text = str(t[_conseil(champ, a)])
+	_aide.text = _a_la_ligne(_aide.text)
 	_tete.find_child("Ecu0", true, false).texture = Donnees.texture("ui/voisins/blason_0.png")
 	_tete.find_child("Ecu1", true, false).texture = Donnees.texture("ui/voisins/blason_%d.png" % int(_diplo().voisin(a["v"]).get("blason", 1)))
 	_placer()
+
+
+## Un long message (l'issue d'une bataille) passe à la ligne au lieu de sortir de l'écran.
+func _a_la_ligne(texte: String) -> String:
+	var large := maxf(hud.place_en_haut().size.x - 16.0, 160.0)
+	var police := _aide.get_theme_font("font")
+	var taille := _aide.get_theme_font_size("font_size")
+	var lignes: Array[String] = [""]
+	for mot in texte.replace(" × ", "\u00a0×\u00a0").split(" "):
+		var essai := mot if lignes[-1] == "" else lignes[-1] + " " + mot
+		if lignes[-1] != "" and police.get_string_size(essai, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > large:
+			lignes.append(mot)
+		else:
+			lignes[-1] = essai
+	return "\n".join(lignes)
 
 
 func _dire_les_sols(champ: Node2D) -> void:
@@ -299,7 +315,7 @@ func _batir(sortes: Array) -> void:
 	_pouvoirs.clear()
 	_cadre_btn = null
 	_habiller(_barre)
-	for ty in ["belier", "lance", "epee", "arc", "allie", "peuple"]:
+	for ty in ["belier", "lance", "epee", "arc", "cavalier", "char", "allie", "peuple"]:
 		if ty in sortes:
 			var d: Dictionary = Bataille.type(ty) if ty != "belier" else Combat.type(ty)
 			_sortes[ty] = _bouton(str(d["icone"]), "", "%s. %s" % [d["nom"], d["aide"]], func(): choisir_sorte(ty), true)

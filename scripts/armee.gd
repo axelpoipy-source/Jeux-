@@ -301,11 +301,24 @@ func _choisir(n: int) -> Array:
 	return res
 
 
+## La sorte de troupe qu'il fait (data/bataille.json « types ») : sa monture d'abord, puis son arme.
+static func sorte(h: Dictionary) -> String:
+	return str(piece(str(h.get("monture", ""))).get("sorte", Bataille.conf()["types_des_armes"].get(h["arme"], "lance")))
+
+
 ## Ces unités par sorte de troupe, pour la bataille : {type: {"n", "f" force totale, "b" boucliers}}.
 static func gens(liste: Array) -> Dictionary:
 	var res := {}
 	for u in liste:
 		var n := int(u["n"])
+		if _porte(u, "monture") > 0:              # des cavaliers dans l'unité : homme par homme
+			for i in n:
+				var h := homme(u, i)
+				var m: Dictionary = res.get_or_add(sorte(h), {"n": 0, "f": 0.0, "b": 0.0})
+				m["n"] = int(m["n"]) + 1
+				m["f"] = float(m["f"]) + valeur(h)
+				m["b"] = float(m["b"]) + (1.0 if h["bouclier"] != "" else 0.0)
+			continue
 		var armes: Dictionary = u["eq"].get("arme", {})
 		var nus: int = n - armes.values().reduce(func(s, x): return s + int(x), 0)
 		var bou: int = u["eq"].get("bouclier", {}).values().reduce(func(s, x): return s + int(x), 0)
@@ -548,6 +561,7 @@ func equiper(k: int, place: String, id: String) -> bool:
 		_servir(vises, p)
 	if place == "arme":                       # un arc de plus, un bouclier de trop ; un arc de moins, une main libre
 		_servir(vises, "bouclier")
+		_servir(vises, "monture")
 	diplo.change.emit()
 	return not vises.is_empty()
 
@@ -555,7 +569,7 @@ func equiper(k: int, place: String, id: String) -> bool:
 ## Combien d'hommes de l'unité peuvent porter quelque chose à cette place.
 static func capacite(u: Dictionary, place: String) -> int:
 	var n := int(u["n"])
-	if place == "bouclier":
+	if place in ["bouclier", "monture"]:
 		for id in u["eq"].get("arme", {}):
 			if piece(id).get("deux_mains", false):
 				n -= int(u["eq"]["arme"][id])
