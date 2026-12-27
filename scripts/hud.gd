@@ -3995,6 +3995,10 @@ func _remplir_carte(boite: Control) -> void:
 		oeil.disabled = a.epingles.is_empty()
 	accorder.call()
 	vue.epingles_changees.connect(accorder)
+	if vue._terres() != null:                  # les terres entre les cités (scripts/fenetre_terres.gd)
+		var terres: Button = bouton.call("Terres", func(): _ouvrir("voisins", {"page": "terres"}))
+		terres.icon = Donnees.texture("ui/territoires/terres_petit.png")
+		terres.tooltip_text = str(Donnees.territoires["textes"]["titre"])
 
 
 # ------------------------------------------------------------------ campement

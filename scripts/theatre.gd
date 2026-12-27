@@ -39,10 +39,10 @@ func possible() -> bool:
 ## L'armée est en vue du village : la carte se charge autour, et il se bâtit.
 func eveiller(x: Dictionary) -> void:
 	var carte: Node = diplo.cite.carte
-	if carte.vivant == null or carte.vivant.theatre == str(x["v"]) or Etat.invite:
+	var v: Dictionary = diplo.but(str(x.get("terre", x["v"])))
+	if carte.vivant == null or Etat.invite or carte.theatre == Vector2(float(v["x"]), float(v["y"])):
 		return
-	var v: Dictionary = diplo.voisin(x["v"])
-	carte.vivant.theatre = str(x["v"])
+	carte.vivant.theatre = str(x["v"]) if not x.has("terre") else ""      # autour d'une borne, aucun village
 	carte.theatre = Vector2(float(v["x"]), float(v["y"]))
 	if not x.has("scene"):
 		x["scene"] = {"k": NUMERO + int(x["k"]), "v": x["v"], "loin": true, "joint": false, "x": v["x"], "y": v["y"], "vx": v["x"], "vy": v["y"],
@@ -52,7 +52,7 @@ func eveiller(x: Dictionary) -> void:
 ## Plus rien ne se passe là-bas.
 func endormir() -> void:
 	var carte: Node = diplo.cite.carte
-	if carte.vivant != null and carte.vivant.theatre != "":
+	if carte.vivant != null and not is_nan(carte.theatre.x):
 		carte.vivant.delaisser()
 		carte.theatre = Vector2(NAN, NAN)
 
@@ -68,8 +68,9 @@ func rejoindre() -> bool:
 		return true
 	var carte: Node = diplo.cite.carte
 	carte.suivre(carte.point_vu(), true)
-	carte.vivant.batir(str(x["v"]))
-	carte.vivant.vider_les_rues(str(x["v"]))
+	if not x.has("terre"):
+		carte.vivant.batir(str(x["v"]))
+		carte.vivant.vider_les_rues(str(x["v"]))
 	var siege: Dictionary = x["siege"]
 	s["ouvert"] = x.get("surpris", false) or siege.get("trahi", false)
 	var f := _arrivee(x, Vector2(float(s["vx"]), float(s["vy"])))
@@ -91,10 +92,10 @@ func _arrivee(x: Dictionary, c: Vector2) -> Array:
 		vers = c.direction_to(pts[i])
 	var mieux := [c + vers * 340.0, vers, 130.0]
 	var note := -INF
-	var champs: Array = diplo.cite.carte.vivant.batiments(str(x["v"])).filter(func(o): return str(o.def["id"]) in conf()["champs"])
+	var champs: Array = _batiments(x).filter(func(o): return str(o.def["id"]) in conf()["champs"])
 	for i in 24:
 		var d := vers.rotated((1 if i % 2 == 0 else -1) * ceilf(i / 2.0) * TAU / 24.0)
-		var r: float = diplo.cite.carte.vivant.etendue(str(x["v"]), d)
+		var r := _etendue(x, d)
 		var loin := r + float(conf()["ecart_u"])
 		var m := c + d * loin
 		while loin < r + 400.0 and champs.any(func(o): return o.position.distance_to(m) < float(conf()["champ_raid_u" if petite(x) else "champ_u"])):
@@ -110,6 +111,15 @@ func _arrivee(x: Dictionary, c: Vector2) -> Array:
 			note = n
 			mieux = [m.round(), d, r]
 	return mieux
+
+
+## Ce qu'ils ont bâti là, et jusqu'où ; une terre n'a que sa borne et quelques tentes.
+func _batiments(x: Dictionary) -> Array:
+	return diplo.cite.carte.vivant.batiments(str(x.get("v", ""))) if not x.has("terre") else []
+
+
+func _etendue(x: Dictionary, d: Vector2) -> float:
+	return diplo.cite.carte.vivant.etendue(str(x["v"]), d) if not x.has("terre") else float(conf()["borne_u"])
 
 
 # ------------------------------------------------------------------ le champ de bataille
@@ -138,7 +148,7 @@ func _buttes(s: Dictionary, sol: SolCombat) -> Array:
 		if res.size() >= int(c["nombre"]) or petite(diplo.campagne()):
 			break
 		var d := Vector2(float(s["dx"]), float(s["dy"])).rotated(rng.randf_range(-1.25, 1.25))
-		var p := (coeur + d * (float(carte.vivant.etendue(str(s["v"]), d)) + rng.randf_range(float(c["au_mur_u"][0]), float(c["au_mur_u"][1])))).round()
+		var p := (coeur + d * (_etendue(diplo.campagne(), d) + rng.randf_range(float(c["au_mur_u"][0]), float(c["au_mur_u"][1])))).round()
 		var libre: bool = res.all(func(q): return Vector2(q[0], q[1]).distance_to(p) > r.x * 2.4) and carte.autour(p, r.x + 20.0).all(func(o): return not str(o.def["id"]) in conf()["champs"] and not str(o.def.get("categorie", "")) in ["roche", "filon"])
 		var gene := 0
 		for y in 5:
@@ -218,7 +228,7 @@ func _poster(liste: Array, combat: Combat, c: Vector2, d: Vector2) -> void:
 ## Ce qui brûle, chez eux : les champs, et les toits.
 func a_bruler() -> Array:
 	var res := []
-	var liste: Array = diplo.cite.carte.vivant.batiments(str(scene().get("v", "")))
+	var liste: Array = _batiments(diplo.campagne())
 	for i in liste.size():
 		var o: Node2D = liste[i]
 		var champ: bool = str(o.def["id"]) in conf()["champs"]
@@ -228,7 +238,7 @@ func a_bruler() -> Array:
 
 
 func bruler(k: int) -> void:
-	var liste: Array = diplo.cite.carte.vivant.batiments(str(scene().get("v", "")))
+	var liste: Array = _batiments(diplo.campagne())
 	if k < liste.size() and is_instance_valid(liste[k]):
 		if not str(liste[k].def["id"]) in conf()["champs"]:
 			detruire(k, "brulee")
@@ -238,7 +248,7 @@ func bruler(k: int) -> void:
 
 ## Un bâtiment s'écroule : il en reste une ruine, jusqu'à ce qu'ils rebâtissent.
 func detruire(k: int, comment := "boue") -> void:
-	var liste: Array = diplo.cite.carte.vivant.batiments(str(scene().get("v", "")))
+	var liste: Array = _batiments(diplo.campagne())
 	if k >= liste.size() or not is_instance_valid(liste[k]) or liste[k].has_meta("ruine"):
 		return
 	var o: Node2D = liste[k]

@@ -87,6 +87,9 @@ func configurer(h: CanvasLayer) -> void:
 	var g: Dictionary = Donnees.regne["textes"]
 	_bouton(rangee, "expeditions", "ui/branche_voyage.png", g["expeditions"], g["aide_expeditions"], func(): choisir(""); hud.basculer("expeditions"))
 	_bouton(rangee, "regne", "ui/couronne.png", g["gouverner"], g["aide_gouverner"], func(): choisir(""); hud.basculer("regne"))
+	var te: Dictionary = Territoires.conf()["textes"]
+	_bouton(rangee, "terre", "ui/territoires/terres.png", te["titre"], te["aide_terres"], func(): hud._ouvrir("voisins", {"page": "terres", "terre": partie.terre_vue}))
+	_bouton(rangee, "cite", te["icone_cite"], te["cite"], te["aide_cite"], func(): partie.regarder_terre(""))
 	_bouton(rangee, "retour", c["icone_retour"], t["retour"], t["aide_retour"], func(): partie.fermer_vue_haute())
 
 
@@ -134,8 +137,24 @@ func montrer(oui: bool) -> void:
 		_maj()
 
 
+## On regarde une terre lointaine, ou de nouveau la cité : la barre n'offre que ce qui se fait là.
+func changer_de_lieu() -> void:
+	_montrer_boutons()
+	_barre.reset_size()
+	_placer()
+
+
 ## Un quartier se montre dès qu'on sait à quoi il sert (les ateliers avec les briques) ; gouverner et les expéditions viennent avec la troisième étape ; « Marcher » s'en va alors.
 func _montrer_boutons() -> void:
+	for b in _boutons.values():
+		b.visible = true
+	if partie.terre_vue != "":
+		for id in _boutons:
+			_boutons[id].visible = id in ["terre", "cite"]
+			_boutons[id].custom_minimum_size.x = 42.0
+		return
+	_boutons["terre"].visible = false
+	_boutons["cite"].visible = false
 	var g: bool = partie.gouverne()
 	_boutons["regne"].visible = g
 	_boutons["expeditions"].visible = g
@@ -185,7 +204,7 @@ func _process(delta: float) -> void:
 		return
 	_barre.visible = hud._panneau == null and partie.placement.is_empty() and not hud.trace.actif and not hud.commandement.actif
 	# la carte du guide garde le haut de l'écran ; avec un outil en main, sa phrase se lit dessous
-	_tete.visible = hud._panneau == null and not hud.commandement.actif and (outil != "" or not _guide_parle()) and not hud._bandeau_lu()
+	_tete.visible = partie.terre_vue == "" and hud._panneau == null and not hud.commandement.actif and (outil != "" or not _guide_parle()) and not hud._bandeau_lu()
 	_ouverte_s += delta
 	if _ouverte_s < float(Donnees.cite["vue"]["cadrage_s"]):   # ensuite la terre ne bouge plus toute seule
 		_mesurer_decalage()

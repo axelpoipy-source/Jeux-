@@ -598,6 +598,16 @@ func partir(n: int) -> Array:
 	return partis
 
 
+## n hommes quittent cette troupe et forment une unité à eux (la garde d'une terre prise).
+func detacher(liste: Array, n: int) -> Array:
+	if liste.is_empty() or n <= 0:
+		return []
+	var u := {"k": liste[0]["k"], "n": 0, "eq": {}, "veut": liste[0].get("veut", {}).duplicate()}
+	for h in _retirer(liste, n):
+		_ajouter_homme(u, h)
+	return [u]
+
+
 func rentrer(x: Dictionary) -> void:
 	for u in x.get("unites", []):
 		if unite(int(u["k"])).is_empty():

@@ -138,7 +138,7 @@ func preparer(a: Dictionary, tout: bool) -> void:
 	ouvrages.brancher(combat)
 	_dresser_les_buttes(a)
 	combat.brume = Brouillard.new(sol, str(a["bat"]["connu"]), [] if a.get("loin", false) else [diplo.cite.centre(), diplo.cite.rayon() + float(Brouillard.conf()["ville_u"])],
-		a.get("loin", false) and diplo.guerre.connu(diplo.voisin(a["v"])), diplo.guerre.espions.places_connues(str(a["v"])) if a.get("loin", false) else [])
+		a.get("loin", false) and diplo.guerre.connu(diplo.voisin(a["v"])), diplo.guerre.espions.places_connues(str(a["v"])) if a.get("loin", false) and not diplo.campagne().has("terre") else [])
 	_reel = float(combat.b["t"])
 	combat.cibles = diplo.guerre.theatre.a_bruler if a.get("loin", false) else _a_bruler
 	combat.bruler = diplo.guerre.theatre.bruler if a.get("loin", false) else _brule

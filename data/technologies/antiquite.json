@@ -461,6 +461,51 @@
       "il_y_a_ans": 4350
     },
     {
+      "id": "bornes",
+      "nom": "Bornes et frontières",
+      "age": "antiquite",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "caserne_batie",
+        "envoye_revenu",
+        "tablette_gravee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Où finissent tes champs, où commencent les leurs ? Une pierre dressée, gravée et jurée, le dirait à tous, même en ton absence.",
+      "prerequis": [
+        "ecriture"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "borne_posee",
+            "libelle": "Planter ta borne sur une terre",
+            "evenement": "borne_posee",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {},
+        "note": "Des terres à tenir entre les cités : bois, pierre, argile et vivres chaque jour, tant que tu les gardes."
+      },
+      "fiche_savoir": "fiches/bornes.md",
+      "il_y_a_ans": 4575,
+      "decouverte_aussi": [
+        "caserne_batie"
+      ],
+      "a_faire_aussi": "Bâtis d'abord une caserne"
+    },
+    {
       "id": "poids_mesures",
       "nom": "Poids et mesures",
       "age": "antiquite",
@@ -1241,7 +1286,15 @@
         "titre": "L'âge du fer",
         "texte": "Le fer rougi cède sous le marteau : la tribu entre dans l'âge du fer.",
         "icone": "ui/ressources/fer.png",
-        "tableau": {"image": "cinematique/pl_cite.png", "zone": [300, 280, 520, 124]}
+        "tableau": {
+          "image": "cinematique/pl_cite.png",
+          "zone": [
+            300,
+            280,
+            520,
+            124
+          ]
+        }
       }
     },
     {
@@ -1349,7 +1402,15 @@
         "titre": "L'Antiquité classique",
         "texte": "Une vingtaine de lettres suffisent à tout écrire : le temps des cités grecques et de Rome commence.",
         "icone": "ui/ressources/ostracon.png",
-        "tableau": {"image": "cinematique/pl_cite_jour.png", "zone": [330, 90, 520, 124]}
+        "tableau": {
+          "image": "cinematique/pl_cite_jour.png",
+          "zone": [
+            330,
+            90,
+            520,
+            124
+          ]
+        }
       }
     },
     {

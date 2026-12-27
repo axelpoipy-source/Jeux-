@@ -1473,6 +1473,7 @@ func relacher() -> void:
 
 # ------------------------------------------------------------------ la cité vue d'en haut
 var _zoom_a_pied := 0.0
+var terre_vue := ""                 # la terre lointaine qu'on regarde d'en haut, ou "" : la cité
 
 
 ## Regarder la cité d'en haut, « comme un dieu » (demande d'Axel du 23/12) : la caméra quitte le
@@ -1550,6 +1551,7 @@ func fermer_vue_haute() -> void:
 		return
 	annuler_placement()
 	vue_haute = false
+	terre_vue = ""
 	monde.regard = Vector2(NAN, NAN)
 	monde.cite.montrer_plans(false)
 	joystick.visible = true
@@ -1564,6 +1566,20 @@ func _cible_haute() -> Vector2:
 	return monde.regard + Vector2(0, hud.vue_cite.decalage() / _zoom)
 
 
+## Regarder d'en haut une terre que l'on tient (scripts/territoires.gd), loin de la cité ; "" ramène au-dessus d'elle.
+func regarder_terre(cle: String) -> void:
+	ouvrir_vue_haute()
+	if not vue_haute:
+		return
+	terre_vue = cle
+	var p: Vector2 = Territoires.lieu(monde.cite.diplomatie.terres.terre(cle)) if cle != "" else monde.cite.milieu()
+	hud.vue_cite.choisir("")
+	hud.vue_cite.changer_de_lieu()
+	deplacer_regard(p - monde.regard, true)
+	monde.suivre(monde.regard, true)
+	_cadrer()
+
+
 ## Déplace le regard, sans s'éloigner de la cité.
 func deplacer_regard(d: Vector2, d_un_coup := false) -> void:
 	var c: Vector2 = monde.cite.centre()
@@ -1572,6 +1588,9 @@ func deplacer_regard(d: Vector2, d_un_coup := false) -> void:
 	if not ailleurs.is_empty():         # chez l'ennemi, avec notre armée
 		c = ailleurs[0]
 		r = ailleurs[1]
+	elif terre_vue != "":
+		c = Territoires.lieu(monde.cite.diplomatie.terres.terre(terre_vue))
+		r = float(Territoires.conf()["place"]["regard_u"])
 	monde.regard = c + (monde.regard + d - c).limit_length(r)
 	if d_un_coup:                       # la terre reste sous le doigt qui la tire
 		_cam = _cible_haute()

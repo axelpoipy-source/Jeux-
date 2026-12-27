@@ -657,3 +657,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Sans le joueur sur place, la catapulte ne fait que raccourcir le siège (`data/campagne.json`), les échelles ne comptent pas.
 - Aucun bruit à elles : la catapulte reprend celui d'un tir et du bélier. Dessins par code (`outils/assets_siege.py`), à refaire avec PixelLab.
 - Équilibre réglé en simulation, pas en longue partie.
+
+## Territoires (27/12)
+
+- Un litige sur une de nos bornes se règle au calcul (nombre, armes, avantage de tenir la place) : on y porte du renfort, on ne le joue pas sur la carte. Prendre la borne d'un voisin, si.
+- Les gens du hameau ne se voient pas : une borne, un étendard, des tentes et trois gardes au plus, quel qu'en soit le nombre.
+- Ce que rapporte une terre arrive tout seul à l'entrepôt, sans convoi à voir ni à piller.
+- La teinte de la carte du monde est une influence calculée par la distance ; elle ne suit pas les rivières.
+- Les terres ne bougent pas quand la cité grandit, et un village voisin né plus tard peut s'élever tout près.
+- Dessins par code (`outils/assets_territoires.py`), à refaire avec PixelLab. Aucun bruit à elles.
+- Équilibre réglé par calcul, pas en longue partie.

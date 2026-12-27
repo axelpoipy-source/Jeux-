@@ -16,6 +16,7 @@ var troupe: Node2D = null
 var armee: Armee = null               # ce que portent les soldats (scripts/armee.gd)
 var guerre: Campagne = null            # éclaireurs, marches, sièges, conditions de paix (scripts/campagne.gd)
 var chef: ChefDeGuerre = null          # il porte l'étendard (scripts/chef_de_guerre.gd)
+var terres: Territoires = null        # les terres entre les cités (scripts/territoires.gd)
 var gloire: Gloire = null              # ce que rapporte une victoire (scripts/gloire.gd)
 var caravanes: Node = null            # les chemins, les ponts, le commerce par la route (scripts/caravanes.gd)
 var _a_scruter: Array = []            # territoires où chercher les voisins, du plus proche au plus loin
@@ -30,6 +31,7 @@ func configurer(c: Node2D, p: Node) -> void:
 	guerre = Campagne.new(self)
 	chef = ChefDeGuerre.new(self)
 	gloire = Gloire.new(self)
+	terres = Territoires.new(self)
 	troupe = Troupe.new()
 	cite.add_child(troupe)
 	troupe.configurer(self)
@@ -92,6 +94,7 @@ func compter(dj: float) -> void:
 	armee.compter(dj)
 	chef.compter()
 	_chercher_des_voisins()
+	terres.compter(dj)
 	var cles: Array = voisins().keys()
 	if cles.is_empty():
 		return
@@ -117,6 +120,15 @@ func voisins() -> Dictionary:
 
 func voisin(cle: String) -> Dictionary:
 	return voisins().get(cle, {})
+
+
+## Là où mène un chemin : un voisin, ou une terre à tenir. Les deux ont « x », « y » et « route ».
+func but(cle: String) -> Dictionary:
+	return terres.terre(cle) if Territoires.est(cle) else voisin(cle)
+
+
+func buts() -> Array:
+	return voisins().keys() + (terres.terres().keys() if terres.ouvertes() else [])
 
 
 ## Les établissements qu'on a vus, ceux qu'une route relie, puis, de temps en temps, le plus proche dont un
@@ -417,6 +429,8 @@ func actions(v: Dictionary) -> Array:
 			return _maitrisee("armee") and not v["alliance"]
 		if a["id"] == "eclaireurs":
 			return _maitrisee("armee") and not guerre.connu(v)
+		if a["id"] == "terre" and terres.de(str(voisins().find_key(v))).is_empty():
+			return false
 		if a["id"] in ["cadeau", "commerce", "alliance", "tribut", "caravane"] and v["guerre"]:
 			return false
 		if a.get("soldats", false):
@@ -429,7 +443,7 @@ func refus(cle: String, id: String) -> String:
 	var v := voisin(cle)
 	var a := action(id)
 	var t: Dictionary = conf()["refus"]
-	if v.is_empty() or a.is_empty():
+	if v.is_empty() or a.is_empty() or id == "terre" and terres.de(cle).is_empty():
 		return str(t["deja"])
 	if a.has("technologie") and not _maitrisee(a["technologie"]):
 		return str(t["savoir"]) % str(Donnees.technologies_par_id[a["technologie"]]["nom"])
@@ -473,14 +487,24 @@ func agir(cle: String, id: String, n := 0, o := {}) -> bool:
 			Etat.pour_hote.emit("diplomatie", [cle, id, n], false)
 			return true
 		return guerre.espions.ordonner(cle, id.trim_prefix("espion:"), n)
+	if Territoires.est(cle):                            # une terre : y envoyer du monde, ou rappeler la garde
+		if Etat.invite:
+			Etat.pour_hote.emit("diplomatie", [cle, id, n], false)
+			return true
+		return terres.ordonner(cle, id, n)
 	if id.begins_with("butin:"):                        # ce que l'armée victorieuse doit ramener
 		return gloire.choisir(cle, id.trim_prefix("butin:"))
 	if refus(cle, id) != "" or id == "paix" and guerre.refus_de_paix(voisin(cle), str(o.get("terme", ""))) != "":
 		return false
 	var a := action(id)
 	var par := str(o.get("par", "route"))
+	var vers := cle                                     # où l'on marche : chez eux, ou sur une terre qu'ils tiennent
+	if id == "terre":
+		vers = str(o.get("terre", ""))
+		if not vers in terres.de(cle):
+			vers = str(terres.de(cle)[0])
 	if a.get("campagne", false) and (n < soldats_min(id) or n > mini(au_camp(), soldats_max(id)) \
-			or not par in caravanes.moyens(cle) or caravanes.porteurs[par].refus(cle) != "" or n > caravanes.porteurs[par].troupe_max()):
+			or not par in caravanes.moyens(vers) or caravanes.porteurs[par].refus(vers) != "" or n > caravanes.porteurs[par].troupe_max()):
 		return false
 	if Etat.invite:
 		if o.is_empty():
@@ -507,7 +531,9 @@ func agir(cle: String, id: String, n := 0, o := {}) -> bool:
 	if a.get("campagne", false):
 		x["n"] = n
 		x["unites"] = armee.partir(n)
-		x.merge(caravanes.voyage(cle, par, {"soldats": n}), true)
+		x.merge(caravanes.voyage(vers, par, {"soldats": n}), true)
+		if vers != cle:
+			x["terre"] = vers
 		guerre.partir(x, o)
 		chef.partir(x)
 		if not v["guerre"]:                    # attaquer un voisin en paix inquiète tous les autres
@@ -526,6 +552,8 @@ func agir(cle: String, id: String, n := 0, o := {}) -> bool:
 
 func _avancer_les_envois(dt: float) -> void:
 	for x in etat()["envois"].duplicate():
+		if x["id"] == "garde":                         # elle reste là-bas (scripts/territoires.gd)
+			continue
 		if x.has("par") and not caravanes.suivre(x, dt):
 			continue
 		x["t"] = float(x["t"]) + dt
@@ -544,10 +572,12 @@ func _avancer_les_envois(dt: float) -> void:
 					caravanes.vendre(x)
 			elif x.has("n"):
 				_bataille(x)
+			elif x.has("terre"):
+				terres.arriver(x)
 			else:
 				_porter(x)
 			change.emit()
-		if float(x["t"]) >= float(x["d"]) * 2.0 or x.has("fait") and int(x.get("n", 1)) <= 0:
+		if x["id"] != "garde" and float(x["t"]) >= float(x["d"]) * 2.0 or x.has("fait") and int(x.get("n", 1)) <= 0:
 			etat()["envois"].erase(x)
 			armee.rentrer(x)
 			if x.has("n"):
@@ -558,7 +588,7 @@ func _avancer_les_envois(dt: float) -> void:
 			elif x.has("n") and int(x["n"]) > 0:
 				if not _rapporter(x):
 					cite.prevenir(str(conf()["messages"]["rentres_vides"]))
-			elif not x.has("n") and x["id"] != "espion":
+			elif not x.has("n") and not x["id"] in ["espion", "borner", "releve"]:
 				Etat.signaler("envoye_revenu")
 			change.emit()
 
@@ -615,7 +645,7 @@ func chance(v: Dictionary, id: String, n: int, renfort := 0.0, x := {}) -> float
 
 
 func rapport(v: Dictionary, id: String, n: int, renfort := 0.0, x := {}) -> float:
-	var eux := guerriers(v) * float(v["arme"]) * (float(conf()["armee"]["palissade"]) if v["mur"] else 1.0)
+	var eux := guerriers(v) * float(v["arme"]) * (float(conf()["armee"]["palissade"]) if v["mur"] and id != "terre" else 1.0)
 	var nous: float = armee.force(x["unites"]) if x.has("unites") else armee.force_des(n)
 	return (nous * chef.renfort(x) + renfort) / maxf(1.0, eux * float(action(id)["difficulte"]))
 
@@ -635,7 +665,7 @@ func _se_battre_au_loin(x: Dictionary, dt: float) -> bool:
 func _ranger_au_loin(x: Dictionary) -> Dictionary:
 	var v := voisin(x["v"])
 	var t: Dictionary = Bataille.conf()["terrains"]
-	var b := Bataille.nouvelle(int(x["k"]), str(t["pays"].get(v.get("pays", ""), "plaine")), [false, false], 1 if v.get("mur", false) else -1, il_pleut())
+	var b := Bataille.nouvelle(int(x["k"]), str(t["pays"].get(v.get("pays", ""), "plaine")), [false, false], 1 if v.get("mur", false) and not x.has("terre") else -1, il_pleut())
 	b["monte"] = 0
 	b["camps"][0]["canons"] = caravanes.porteurs[x.get("par", "route")].force(x)
 	b["camps"][0]["metier"] = armee.metier()
@@ -700,6 +730,11 @@ func solder(x: Dictionary, issue: String, tombes: int, eux := -1.0) -> String:
 ## La ville est prise, ou s'est rendue : ce qu'on en tire.
 func vainqueurs(x: Dictionary) -> void:
 	var v := voisin(x["v"])
+	if x.has("terre"):                             # une borne à la place de l'autre, et leurs armes
+		terres.conquerir(x)
+		x["pris"] = butin(v, "terre", 0).merged({"armes": Gloire.armes(v, float(x.get("battus", 0.0)))})
+		Etat.signaler("campagne_gagnee")
+		return
 	x["pris"] = butin(v, str(x["id"]), int(x["n"]))
 	x["pris"].merge({"armes": Gloire.armes(v, float(x.get("battus", guerriers(v)))), "choix": ""})      # une place qui se rend dépose les armes
 	gloire.pendre(str(x["v"]))
@@ -717,7 +752,7 @@ func vainqueurs(x: Dictionary) -> void:
 ## Ce que n soldats victorieux ramèneraient de chez ce voisin : {"vivres", "metal", "metal_n", "bete", "betes",
 ## "specialite", "savoir"}. Un pays qu'on vient de piller n'a pas eu le temps de se relever.
 func butin(v: Dictionary, id: String, n: int) -> Dictionary:
-	if id == "escarmouche":                  # on brûle, on ne prend rien
+	if id in ["escarmouche", "terre"]:       # on brûle ou l'on reste, on ne prend rien
 		return {"vivres": 0, "metal": "", "metal_n": 0, "bete": "", "betes": 0, "specialite": 0.0, "savoir": 0}
 	var c: Dictionary = conf()["campagne"]["butin"]
 	var hab := float(v["habitants"]) * clampf((jour() - float(v.get("pille", -1.0e6))) / float(c["refait_jours"]), float(c["reste"]), 1.0)
@@ -753,6 +788,8 @@ func _rapporter(x: Dictionary) -> bool:
 	if not p.get("armes", {}).is_empty():
 		dit.append(Gloire.dire(p["armes"]))
 	_recevoir(voisin(x["v"]), float(p["specialite"]))
+	if dit.is_empty():
+		return false
 	_dire("rentres", ", ".join(dit))
 	if int(p["betes"]) > 0:
 		_ramener_les_betes(str(p["bete"]), int(p["betes"]), int(x["k"]))

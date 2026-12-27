@@ -25,6 +25,8 @@ func remplir(boite: Control, arg) -> void:
 		FenetreArmee.new(hud).montrer(boite, arg)
 	elif arg is Dictionary and arg.get("page", "") == "guet":
 		FenetreEspions.new(hud).veiller(boite)
+	elif arg is Dictionary and arg.get("page", "") == "terres":
+		FenetreTerres.new(hud).montrer(boite, str(arg.get("terre", "")), arg)
 	elif arg is Dictionary and arg.get("page", "") == "journal":
 		FenetreEspions.new(hud).lire(boite, str(arg.get("v", "")))
 	elif arg is Dictionary and not diplo.voisin(str(arg.get("v", ""))).is_empty():
@@ -325,11 +327,15 @@ func _liste(boite: Control) -> void:
 		for cle in cles:
 			_carte(liste, cle)
 		defile.custom_minimum_size = Vector2(LARGEUR + 8.0, minf(cles.size() * 45.0, hud.place_fenetre().y - 128.0))
+	var pied := HBoxContainer.new()
+	pied.alignment = BoxContainer.ALIGNMENT_CENTER
+	pied.add_theme_constant_override("separation", 6)
+	boite.add_child(pied)
 	if hud.partie.gouverne():
-		var pied := HBoxContainer.new()
-		pied.alignment = BoxContainer.ALIGNMENT_CENTER
-		boite.add_child(pied)
 		_bouton(pied, str(v["expeditions"]), 100, func(): hud.basculer("expeditions"))
+	if diplo.terres.ouvertes():
+		_bouton(pied, str(Donnees.territoires["textes"]["titre"]), 100, func(): _aller({"page": "terres"})).name = "Terres"
+	pied.visible = pied.get_child_count() > 0
 
 
 func _carte(liste: Control, cle: String) -> void:

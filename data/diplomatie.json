@@ -55,7 +55,8 @@
     {"id": "espion", "nom": "Envoyer un espion", "aide": "Il vit chez eux, voit tout, et sabote si tu le demandes.", "icone": "ui/campagne/espion.png", "technologie": "armee", "cout": {"bois": 8, "argile": 8}},
     {"id": "escarmouche", "nom": "Escarmouche", "aide": "Quelques hommes brûlent leurs champs.", "icone": "ui/campagne/escarmouche.png", "soldats": true, "campagne": true, "difficulte": 1.0, "soldats_min": 3, "soldats_max": 12},
     {"id": "piller", "nom": "Piller", "aide": "Leurs greniers, puis on rentre.", "icone": "ui/voisins/piller.png", "soldats": true, "campagne": true, "difficulte": 1.0},
-    {"id": "soumettre", "nom": "Soumettre", "aide": "Vaincus, ils paient chaque jour. Plus difficile.", "icone": "ui/voisins/soumettre.png", "soldats": true, "campagne": true, "difficulte": 1.45}
+    {"id": "soumettre", "nom": "Soumettre", "aide": "Vaincus, ils paient chaque jour. Plus difficile.", "icone": "ui/voisins/soumettre.png", "soldats": true, "campagne": true, "difficulte": 1.45},
+    {"id": "terre", "nom": "Prendre une terre", "aide": "Ta borne à la place de la leur, et une garde.", "icone": "ui/territoires/litige.png", "soldats": true, "campagne": true, "difficulte": 0.35}
   ],
   "armee": {
     "note": "formation_jour : soldats formés par jour et par place de caserne (Axel, 24/12 : « former les soldats plus lentement », une caserne en fait 6 par jour). arme : ce que chaque savoir ajoute à la force d'un soldat. voisins : le même, par palier atteint chez eux. palissade : force ajoutée au défenseur.",
@@ -195,6 +196,7 @@
     "paix_non": "%s refuse la paix.",
     "depart": "Tes soldats partent vers %s.",
     "gagne_piller": "Victoire ! Les greniers de %s sont à toi. Morts : %d, blessés : %d.",
+    "gagne_terre": "Victoire ! Ta borne remplace celle de %s. Morts : %d, blessés : %d.",
     "gagne_soumettre": "%s se soumet et paiera tribut. Morts : %d, blessés : %d.",
     "perdu": "Défaite devant %s. Morts : %d, blessés : %d.",
     "rentres": "Tes soldats reviennent chargés : %s.",

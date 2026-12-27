@@ -34,7 +34,9 @@ var _calque: Node2D = null          # symboles et routes ; se déplace avec la c
 var _semes: Dictionary = {}         # morceau -> son dessin de symboles, au zoom courant
 var _traces: Node2D = null          # routes
 var _planche: Texture2D = null
+var _pays: ColorRect = null          # les terres de chacun (assets/shaders/territoires.gdshader)
 const FOND := preload("res://assets/shaders/carte_monde.gdshader")
+const PAYS := preload("res://assets/shaders/territoires.gdshader")
 
 
 func preparer(a: Atlas, h: Node, p: Node) -> void:
@@ -135,9 +137,43 @@ func _monter_atelier() -> void:
 		mat.set_shader_parameter("cases", ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8)))
 	_sol.material = mat
 	_atelier.add_child(_sol)
+	_teindre_les_pays(parts)
 	_calque = Node2D.new()
 	_atelier.add_child(_calque)
 	_planche = ImageTexture.create_from_image(Donnees.image_art(str(Donnees.symboles_carte["feuille"])))
+
+
+## Les terres entre les cités, et qui les tient (scripts/territoires.gd) ; null hors d'une cité ou sous terre.
+func _terres() -> Territoires:
+	if partie == null or _region >= 0 or partie.monde.get("cite") == null or not partie.monde.cite.existe():
+		return null
+	var t: Territoires = partie.monde.cite.diplomatie.terres
+	return t if t != null and t.ouvertes() else null
+
+
+## Un calque de plus sur le sol et ce qui y est semé : la teinture de chaque cité, là où elle pèse.
+func _teindre_les_pays(parts: Array) -> void:
+	var t := _terres()
+	if t == null or _tex == null:
+		return
+	var c: Dictionary = Territoires.conf()["influence"]
+	var mat := ShaderMaterial.new()
+	mat.shader = PAYS
+	mat.set_shader_parameter("cases", _tex)
+	mat.set_shader_parameter("parts", parts)
+	mat.set_shader_parameter("encre", Donnees.couleur(str(c["encre"])))
+	mat.set_shader_parameter("couleurs", PackedColorArray(c["couleurs"].map(func(x): return Donnees.couleur(str(x)))))
+	var l: Array[Vector4] = []
+	for s in t.sources():
+		var p: Vector2 = s[0] / atlas.case_u - Vector2(_coin)
+		l.append(Vector4(p.x, p.y, float(s[1]) / atlas.case_u, float(s[2])))
+	mat.set_shader_parameter("nombre", l.size())
+	l.resize(24)
+	mat.set_shader_parameter("sources", l)
+	_pays = ColorRect.new()
+	_pays.material = mat
+	_pays.z_index = 3999               # par-dessus les arbres semés, sous les routes
+	_atelier.add_child(_pays)
 
 
 ## Pixels fins par case, au zoom courant.
@@ -160,6 +196,11 @@ func _peindre() -> void:
 	mat.set_shader_parameter("coin", coin)
 	mat.set_shader_parameter("px", f)
 	_calque.position = coin
+	if _pays != null:
+		_pays.size = Vector2(toile)
+		_pays.material.set_shader_parameter("toile", Vector2(toile))
+		_pays.material.set_shader_parameter("coin", coin)
+		_pays.material.set_shader_parameter("px", f)
 	if _tex:
 		var cote := atlas.n * f
 		# un morceau de plus en bas : la cime d'un mont dépasse du sien
@@ -262,6 +303,7 @@ func _draw() -> void:
 		var mq: Dictionary = atlas.marques[cle]
 		var ic := str(mq["icone"])
 		_repere(_texture(ic if ic.ends_with(".png") else "", ic, t_ic), Vector2(mq["x"], mq["y"]) / cu, false, mq.get("au_bord", false))
+	_montrer_les_terres(cu)
 	# ce que la tribu a bâti, le feu de la tribu en dernier (par-dessus)
 	var conf_places: Dictionary = Donnees.atlas.get("places", {}).duplicate()
 	if _zoom_i >= int(Donnees.atlas.get("places_de_pres_zoom", 3)):
@@ -292,6 +334,32 @@ func _draw() -> void:
 			draw_line(v - d, v + d, _encre, 1.5)
 	# filet d'encre autour de la peau
 	draw_rect(Rect2(Vector2(0.5, 0.5), size - Vector2.ONE), _encre, false, 1.0)
+
+
+## Chaque terre : ce qu'elle donne, et le blason de qui la tient ; les villages voisins portent le leur.
+func _montrer_les_terres(cu: float) -> void:
+	var t := _terres()
+	if t == null:
+		return
+	for v in t.diplo.voisins().values():
+		_repere(Donnees.texture("ui/voisins/blason_%d_petit.png" % int(v["blason"])), Vector2(float(v["x"]), float(v["y"]) - 90.0) / cu)
+	for cle in t.terres():
+		var x: Dictionary = t.terre(cle)
+		var p := Territoires.lieu(x)
+		var b := t.blason(x)
+		_repere(Donnees.texture(FenetreVoisins.petite(str(Territoires.sorte(x)["icone"]))), p / cu, true, false, 1.0 if b >= 0 else 0.8)
+		if t.litige().get("terre", "") == cle:
+			_repere(Donnees.texture("ui/territoires/litige_petit.png"), p / cu - Vector2(0, 8.0 / _zoom()))
+
+
+## La terre sous ce point de la vue, ou "".
+func terre_a(p: Vector2) -> String:
+	var t := _terres()
+	for cle in t.terres() if t != null else {}:
+		var q := Territoires.lieu(t.terre(cle))
+		if _a_l_ecran(q / atlas.case_u).distance_to(p) < (16.0 if hud._barre_tactile else 11.0):
+			return cle
+	return ""
 
 
 ## Pose un repère : sa base sur le point (centré s'il est rond), s'il est dans la vue.
@@ -563,6 +631,9 @@ func _toucher(p: Vector2) -> void:
 		_fermer_bulle()
 		return
 	var cle := epingle_a(p)
+	if cle == "" and terre_a(p) != "":
+		hud._ouvrir("voisins", {"page": "terres", "terre": terre_a(p)})
+		return
 	if cle != "":
 		var ep: Dictionary = atlas.epingles[cle]
 		_choisir(Vector2(ep["x"], ep["y"]), cle)
