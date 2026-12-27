@@ -143,6 +143,27 @@ func _jouer() -> void:
 	_jours(1)
 	_v(_p.camp.taches_possibles().any(func(t): return t["id"] == "eleveur") and _p.camp.convient(laitiere, _p.camp.tache_def("eleveur")) and laitiere.verifier(false)["ok"], "un villageois éleveur peut la traire")
 
+	# ---------------------------------------------------------------- le mouton et sa laine (vrais usages, 27/12)
+	var mouton := _apprivoiser("mouflon", chevre.position + Vector2(-10, 0))
+	_v(mouton != null and mouton.def["id"] == "mouton" and mouton.nom_affiche() == "mouflon apprivoisé", "le mouflon apprivoisé est un mouton")
+	_el.faire(mouton, "rester", h.membre_id)
+	_v(not _el.tonte_possible(mouton), "sa laine n'est pas encore poussée")
+	_jours(int(_el.conf("jour")["tonte_jours"]))
+	mouton._joie = 0.0
+	_v(_el.tonte_possible(mouton) and mouton.verifier(false)["ok"] and mouton._signe() == "ui/ressources/laine.png", "nourri quelques jours, il a une toison, qu'un villageois peut prendre")
+	_p.agir_sur(mouton)
+	await process_frame
+	await process_frame
+	var pm: Node = _p.hud._panneau
+	_v(pm != null and pm.find_child("Tondre", true, false) != null and pm.find_child("Traire", true, false) == null, "sa fenêtre propose de prendre la laine")
+	_p.hud.fermer_panneau()
+	paused = false
+	var pelotes: int = _e.quantite("laine")
+	_el.faire(mouton, "tondre", h.membre_id)
+	_v(_e.quantite("laine") == pelotes + 3 and not _el.tonte_possible(mouton), "trois laines, puis elle repousse")
+	_v(load("res://scripts/pistes.gd").sources("laine").any(func(s): return s["action"] == "tondre"), "le livre sait d'où vient la laine")
+	_c.retirer_objet(mouton)
+
 	# ---------------------------------------------------------------- sauvegarde
 	var d: Dictionary = laitiere.vers_dict()
 	var copie: Node = _c.placer_objet(laitiere.def["id"], laitiere.position)

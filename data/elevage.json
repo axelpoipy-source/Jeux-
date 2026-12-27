@@ -42,6 +42,16 @@
         "cereales",
         "legumes"
       ]
+    },
+    "mouflon": {
+      "devient": "mouton",
+      "repas": 3,
+      "aime": [
+        "herbes",
+        "feuilles",
+        "cereales",
+        "legumes"
+      ]
     }
   },
   "suivre": {
@@ -56,7 +66,7 @@
     "dedans_px": 70
   },
   "jour": {
-    "note": "Chaque jour. cases_par_bete : place (cases de clôture) où l'herbe suffit à nourrir une bête, hors « sans_herbe » ; sinon la réserve du camp la nourrit (une bouchée de ce qu'elle aime). faim_max : jours sans manger avant qu'elle ne s'échappe. sauvage_jours : jours laissée hors d'un enclos avant qu'elle ne reparte. porte_jours : attente d'un petit (femelle et mâle nourris, même enclos). place_min : cases par bête sans quoi aucun petit ne naît. grandit_jours : avant l'âge adulte.",
+    "note": "Chaque jour. cases_par_bete : place (cases de clôture) où l'herbe suffit à nourrir une bête, hors « sans_herbe » ; sinon la réserve du camp la nourrit (une bouchée de ce qu'elle aime). faim_max : jours sans manger avant qu'elle ne s'échappe. sauvage_jours : jours laissée hors d'un enclos avant qu'elle ne reparte. porte_jours : attente d'un petit (femelle et mâle nourris, même enclos). place_min : cases par bête sans quoi aucun petit ne naît. grandit_jours : avant l'âge adulte. tonte_jours : jours nourrie avant que sa laine ne soit bonne à prendre.",
     "cases_par_bete": 5,
     "sans_herbe": [
       "hiver"
@@ -66,13 +76,15 @@
     "porte_jours": 2,
     "place_min": 2,
     "grandit_jours": 3,
-    "betes_max": 40
+    "betes_max": 40,
+    "tonte_jours": 2
   },
   "evenements": [
     "bete_apprivoisee",
     "bete_enclos",
     "petit_ne",
-    "bete_traite"
+    "bete_traite",
+    "bete_tondue"
   ],
   "textes": {
     "suit": "Te suit",
@@ -86,9 +98,11 @@
     "suivre": "Suis-moi",
     "rester": "Reste ici",
     "traire": "Traire",
+    "tondre": "Prendre la laine",
     "abattre": "Abattre",
     "sur": "Toucher encore",
     "pas_de_lait": "Du lait demain, si elle mange bien",
+    "pas_de_laine": "Sa laine repousse : encore un jour ou deux",
     "partie": "Une bête est repartie : il lui fallait un enclos",
     "echappee": "Une bête affamée s'est échappée",
     "ne": "Un petit est né dans l'enclos",

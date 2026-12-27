@@ -4,8 +4,9 @@ extends "res://scripts/objet_carte.gd"
 ## ancêtre sauvage ; ses petits, eux, sont chèvres, cochons ou vaches, chacun sa robe.
 
 ## n : numéro ; suit : membre qu'elle suit (-1 : personne) ; ne : née à l'enclos ; petit, age (jours) ; faim,
-## sauvage : jours sans manger, sans enclos ; porte : jours d'attente d'un petit ; lait : ce qu'elle donne ce jour.
-var etat := {"n": 0, "femelle": true, "suit": -1, "ne": true, "petit": false, "age": 0, "faim": 0, "sauvage": 0, "porte": 0, "lait": 0, "jour": 0}
+## sauvage : jours sans manger, sans enclos ; porte : jours d'attente d'un petit ; lait : ce qu'elle donne ce jour ;
+## toison : jours de laine poussée.
+var etat := {"n": 0, "femelle": true, "suit": -1, "ne": true, "petit": false, "age": 0, "faim": 0, "sauvage": 0, "porte": 0, "lait": 0, "toison": 0, "jour": 0}
 var passe_portes := false        # menée, elle passe les portes des clôtures ; seule, jamais
 var _def_base: Dictionary = {}
 var _en_enclos := false
@@ -85,12 +86,13 @@ func montrer_joie() -> void:
 func verifier(meneur := true) -> Dictionary:
 	if abattue:
 		return super.verifier(meneur)
-	# le meneur ouvre sa fenêtre (Partie.agir_sur) ; un villageois éleveur vient la traire
-	return {"ok": meneur or Elevage.traite_possible(self), "raison": ""}
+	# le meneur ouvre sa fenêtre (Partie.agir_sur) ; un villageois éleveur vient la traire ou prendre sa laine
+	return {"ok": meneur or Elevage.traite_possible(self) or Elevage.tonte_possible(self), "raison": ""}
 
 
 func donne() -> Dictionary:
-	return _butin if abattue else _def_base.get("elevage", {}).get("lait", {})
+	var el: Dictionary = _def_base.get("elevage", {})
+	return _butin if abattue else el.get("lait", el.get("toison", {}))
 
 
 func _agir(acteur_id: int, meneur: bool) -> void:
@@ -98,6 +100,7 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		super._agir(acteur_id, meneur)
 	elif not meneur:
 		Elevage.traire(self)
+		Elevage.tondre(self)
 
 
 ## Elle tombe et se dépèce comme une bête chassée ; un petit, ou une bête maigre, donne moins.
@@ -192,6 +195,8 @@ func _signe() -> String:
 		return "ui/besoin_nourriture.png"
 	if Elevage.traite_possible(self):
 		return "ui/ressources/lait.png"
+	if Elevage.tonte_possible(self):
+		return "ui/ressources/laine.png"
 	if int(etat["sauvage"]) > 0:
 		return "ui/icone_barriere.png"
 	return ""

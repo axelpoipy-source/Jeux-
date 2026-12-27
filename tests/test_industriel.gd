@@ -127,7 +127,7 @@ func _cite(carte: Node, h: Node2D) -> void:
 	verifier(cite.postes("mineur") == 0 and int(cite.metiers().get("mineur", 0)) == 0, "sans houillère, pas de mineur")
 
 	E.cite["population"] = 600.0
-	for id in ["bois", "argile", "pierre", "herbes"]:
+	for id in ["bois", "argile", "pierre", "herbes", "laine"]:
 		E.cite["stock"][id] = 200.0
 	# une usine sans fer n'ouvre pas son chantier
 	E.cite["stock"].erase("fer")
@@ -183,7 +183,7 @@ func _cite(carte: Node, h: Node2D) -> void:
 	var n: int = Aide.tracer(cite, "usines", site) if site.has_area() else 0
 	verifier(n >= 2, "une rue d'usines : %d places" % n)
 	for i in 40:
-		for id in ["brique", "bois", "pierre", "fer", "herbes"]:
+		for id in ["brique", "bois", "pierre", "fer", "herbes", "laine"]:
 			E.cite["stock"][id] = 200.0
 		avancer(cite, 0.25)
 	var usines: Array = cite.lots().filter(func(l): return l["t"] == "usines" and cite.bati(l))

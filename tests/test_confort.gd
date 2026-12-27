@@ -158,7 +158,7 @@ func _jouer() -> void:
 	verifier(cite.fabriques().size() == 5, "cinq sortes d'ateliers au travail")
 	c["population"] = 300.0
 	c["vivres"] = 2000.0
-	for id in ["bois", "argile", "pierre", "herbes", "peau"]:
+	for id in ["bois", "argile", "pierre", "herbes", "peau", "laine"]:
 		c["stock"][id] = 150.0
 	E.reserve.erase("cuir")
 	E.inventaire.erase("cuir")

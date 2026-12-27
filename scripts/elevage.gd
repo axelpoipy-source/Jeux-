@@ -151,6 +151,11 @@ static func traite_possible(o: Node) -> bool:
 	return int(o.etat.get("lait", 0)) > 0 and Technologies.est_debloque("traire")
 
 
+## Sa laine est-elle bonne à prendre (« toison ») ?
+static func tonte_possible(o: Node) -> bool:
+	return o.def.get("elevage", {}).has("toison") and not o.etat["petit"] and int(o.etat["toison"]) >= int(conf("jour")["tonte_jours"])
+
+
 ## Appelé chaque seconde (scripts/camp.gd) : les jours passent, un à un, même après un long sommeil.
 static func suivre(carte: Node) -> void:
 	if Etat.invite:
@@ -193,6 +198,8 @@ static func _jour(carte: Node, l: Array) -> void:
 			e["faim"] = 0 if mange else int(e["faim"]) + 1
 			e["sauvage"] = int(e["sauvage"]) + 1 if dehors and int(e["suit"]) < 0 and not Etat.creatif else 0
 			e["lait"] = 0
+			if mange and not e["petit"]:
+				e["toison"] = mini(int(e["toison"]) + 1, int(c["tonte_jours"]))
 			if mange and not dehors and e["femelle"] and not e["petit"]:
 				for id in b.def["elevage"].get("lait", {}):
 					e["lait"] = int(b.def["elevage"]["lait"][id])
@@ -251,7 +258,7 @@ static func _repartir(carte: Node, b: Node, pourquoi: String) -> void:
 
 
 # ------------------------------------------------------------------ ce qu'on fait d'elle
-## geste : « suivre », « rester », « traire », « abattre » (Hud, ou un invité par son hôte). acteur : le membre.
+## geste : « suivre », « rester », « traire », « tondre », « abattre » (Hud, ou un invité par son hôte). acteur : le membre.
 static func faire(o: Node, geste: String, acteur: int) -> void:
 	if not is_instance_valid(o) or not o.def.has("elevage") or o.abattue:
 		return
@@ -265,6 +272,8 @@ static func faire(o: Node, geste: String, acteur: int) -> void:
 			o.rester()
 		"traire":
 			traire(o)
+		"tondre":
+			tondre(o)
 		"abattre":
 			o.abattre()
 
@@ -275,11 +284,22 @@ static func traire(o: Node) -> void:
 	var gain := {}
 	for id in o.def["elevage"].get("lait", {}):
 		gain[id] = int(o.etat["lait"])
+	if _prendre(o, gain, "traire", "bete_traite"):
+		o.etat["lait"] = 0
+
+
+## La toison des premiers moutons s'arrachait à la main, quand elle muait.
+static func tondre(o: Node) -> void:
+	if tonte_possible(o) and _prendre(o, o.def["elevage"]["toison"], "tondre", "bete_tondue"):
+		o.etat["toison"] = 0
+
+
+static func _prendre(o: Node, gain: Dictionary, geste: String, evenement: String) -> bool:
 	if not Etat.peut_porter(gain):
 		Etat.sac_plein.emit()
-		return
-	o.etat["lait"] = 0
-	Sons.moment("traire", o.position)
+		return false
+	Sons.moment(geste, o.position)
 	o.queue_redraw()
 	Etat.ajouter(gain)
-	Etat.signaler("bete_traite")
+	Etat.signaler(evenement)
+	return true

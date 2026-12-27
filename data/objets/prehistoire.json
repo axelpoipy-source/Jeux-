@@ -297,6 +297,127 @@
         "taille": "moyen",
         "poids_kg": 80,
         "robustesse": 3
+      },
+      "cousin": {
+        "id": "mouflon",
+        "part": 0.5
+      }
+    },
+    {
+      "id": "mouflon",
+      "nom": "mouflon",
+      "plan": "jeu",
+      "sprite": {
+        "_doc": "Tiré du bouquetin par outils/assets_elevage.py, profil vers l'est.",
+        "feuille": "sprites/mouflon.png",
+        "cadre": [
+          36,
+          36
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 9,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 9,
+            "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/mouflon_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/mouflon_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 12,
+        "rayon_px": 64,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 100,
+          "fuite_px": 56,
+          "vitesse_fuite_px_s": 80,
+          "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            3,
+            8
+          ],
+          "ecart_px": 18
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le mouflon",
+      "duree_usage": 3.5,
+      "requiert": {
+        "debloque": "chasser",
+        "message": "Trop vif pour des mains nues."
+      },
+      "ressource": {
+        "viande_crue": 4,
+        "peau": 1,
+        "os": 1,
+        "laine": 2
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96,
+      "chasse": {
+        "taille": "moyen",
+        "poids_kg": 45,
+        "robustesse": 3
       }
     },
     {

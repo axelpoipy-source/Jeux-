@@ -39,7 +39,11 @@ func remplir(boite: Control) -> void:
 		_bouton(bas, "Rester", "ui/icone_barriere.png", "rester")
 	else:
 		_bouton(bas, "Suivre", "ui/icone_mener.png", "suivre")
-	if bete.donne().size() > 0 and e["femelle"] and not e["petit"] and Technologies.est_debloque("traire"):
+	if bete.def["elevage"].has("toison") and not e["petit"]:
+		var t := _bouton(bas, "Tondre", Donnees.icone_ressource(str(bete.def["elevage"]["toison"].keys()[0])), "tondre")
+		t.disabled = not Elevage.tonte_possible(bete)
+		hud.expliquer(t, func(): return Elevage.texte("pas_de_laine"))
+	if bete.def["elevage"].has("lait") and e["femelle"] and not e["petit"] and Technologies.est_debloque("traire"):
 		var b := _bouton(bas, "Traire", Donnees.icone_ressource(str(bete.donne().keys()[0])), "traire")
 		b.disabled = not Elevage.traite_possible(bete)
 		hud.expliquer(b, func(): return Elevage.texte("pas_de_lait"))

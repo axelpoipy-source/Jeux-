@@ -254,7 +254,7 @@ func _produire(m: Dictionary, dj: float) -> void:
 		for id in d.get("consomme", {}):
 			part = minf(part, float(s.get(id, 0.0)) / float(d["consomme"][id]))
 		for id in d.get("consomme", {}):
-			s[id] = float(s[id]) - part * float(d["consomme"][id])
+			s[id] = float(s.get(id, 0.0)) - part * float(d["consomme"][id])
 		for id in produit:
 			s[id] = maxf(float(s.get(id, 0.0)), minf(plafond, float(s.get(id, 0.0)) + part * float(produit[id])))
 	_fabriquer(int(m.get("artisan", 0)), dj, plafond)
@@ -312,7 +312,7 @@ func _fabriquer(n: int, dj: float, plafond: float) -> void:
 			if id == "vivres":
 				c["vivres"] = float(c["vivres"]) - part * float(d["consomme"][id])
 			else:
-				s[id] = float(s[id]) - part * float(d["consomme"][id])
+				s[id] = float(s.get(id, 0.0)) - part * float(d["consomme"][id])
 		for id in d["produit"]:
 			var fait: float = part * float(d["produit"][id])
 			if not pour_nous:

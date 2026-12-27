@@ -114,8 +114,10 @@ static func _indexer() -> void:
 	for r in Donnees.peuplement:
 		for e in r.get("objets", []):
 			var id := str(e.get("id", ""))
-			_poses[id] = true
-			lieux_regles[id] = lieux_regles.get(id, []) + r.get("biomes", [])
+			for q in [id, str(Donnees.objets.get(id, {}).get("cousin", {}).get("id", ""))]:      # le mouflon vit où vit le bouquetin
+				if q != "":
+					_poses[q] = true
+					lieux_regles[q] = lieux_regles.get(q, []) + r.get("biomes", [])
 	for id in Donnees.carte.get("peuplement", {}).get("exclus", []):
 		_poses.erase(id)
 	var en_plus: Dictionary = Donnees.pistes.get("objets", {})
@@ -170,7 +172,9 @@ static func _indexer() -> void:
 	var au_camp := {}
 	for id in Donnees.objets:
 		var d: Dictionary = Donnees.objets[id]
-		# le lait d'une bête qu'on élève (scripts/elevage.gd)
+		# le lait et la laine d'une bête qu'on élève (scripts/elevage.gd)
+		for r in d.get("elevage", {}).get("toison", {}):
+			au_camp.get_or_add(r, {})[id] = {"objet": id, "nom": str(d["nom"]), "action": "tondre", "lieux": ["camp"], "savoir": "elevage"}
 		for r in d.get("elevage", {}).get("lait", {}):
 			au_camp.get_or_add(r, {})[id] = {"objet": id, "nom": str(d["nom"]), "action": "traire", "lieux": ["camp"], "savoir": "traite"}
 		var cp = d.get("camp", {})

@@ -1299,7 +1299,7 @@ func taches_possibles() -> Array:
 			continue
 		if c.has("ids") and "chantier" in c["ids"] and chantiers().is_empty():
 			continue
-		if c.get("betail", false) and not (Technologies.est_debloque("traire") and Elevage.betes(partie.monde).size() > 0):
+		if c.get("betail", false) and not Elevage.betes(partie.monde).any(func(b): return b.def["elevage"].has("toison") or Technologies.est_debloque("traire")):
 			continue
 		res.append(t)
 	return res

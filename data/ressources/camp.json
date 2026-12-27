@@ -24,6 +24,17 @@
       ],
       "dessin": "ui/objets/cuivre.png",
       "dessin_sac": "ui/objets/sac/cuivre.png"
+    },
+    "laine": {
+      "nom": "laine",
+      "icone": "ui/ressources/laine.png",
+      "description": "La toison d'un mouton, qu'on arrache au printemps puis qu'on file. Chaude même mouillée : tout le Moyen Âge s'en habille.",
+      "au_sol": [
+        "props/atelier/laine_0.png",
+        "props/atelier/laine_1.png"
+      ],
+      "dessin": "ui/objets/laine.png",
+      "dessin_sac": "ui/objets/sac/laine.png"
     }
   }
 }

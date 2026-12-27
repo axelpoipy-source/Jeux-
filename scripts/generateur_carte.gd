@@ -796,6 +796,16 @@ func _tirer(rng: RandomNumberGenerator, objets: Array) -> String:
 	return objets[-1]["id"]
 
 
+## Une espèce voisine partage la règle d'une autre (objet « cousin » : le mouflon, une harde de bouquetins sur
+## deux). On la choisit après coup, sans aucun tirage : ni le nombre, ni la place, ni la clé de rien ne change
+## dans un monde déjà joué.
+func _cousin(id: String, cx: int, cy: int) -> String:
+	var c: Dictionary = Donnees.objets[id].get("cousin", {})
+	if c.is_empty() or posmod(hash([graine, "cousin", id, cx, cy]), 1000) >= 1000.0 * float(c["part"]):
+		return id
+	return str(c["id"])
+
+
 func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArray, eau: PackedByteArray,
 		rive: PackedByteArray, biomes: Array) -> Array:
 	var p: Dictionary = conf.get("peuplement", {})
@@ -870,7 +880,9 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 							var betes := _placer_betes(id, pos, rng, res, cx, cy, biome_zone)
 							if betes.is_empty():
 								break
+							var vrai := _cousin(id, cx, cy)
 							for b in betes:
+								b["id"] = vrai
 								poses.append(b["pos"])
 							res.append_array(betes)
 							break

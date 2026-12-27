@@ -542,7 +542,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - Un seul habit se voit à la fois sur le personnage (celui qui couvre le mieux le climat), plus le couvre-chef. La gourde, le collier et la hotte ne se voient que dans la fenêtre du sac.
 - Au Moyen Âge, le bonnet peint sur les personnages dépasse un peu sous les lunettes.
-- La laine n'est pas une ressource : les étoffes se tissent avec des peaux ou des fibres, en attendant l'élevage.
+- Mouton et laine (27/12) : le mouflon et le mouton sont tirés de la feuille du bouquetin, par code (`outils/assets_elevage.py`), et le mouton n'a pas encore de cri (il en faut un validé par deux agents). La laine s'arrache tous les deux jours, bien plus vite qu'en vrai (une fois l'an). Le mouflon prend la place d'une harde de bouquetins sur deux (objet « cousin »), sans règle de peuplement à lui, pour que les mondes commencés gardent leurs bêtes.
 - Les villageois ne boivent pas à une gourde ; ils portent ce que le joueur leur laisse.
 - Objets et couvre-chefs dessinés par code (`outils/assets_vetements.py`), faute de crédit PixelLab.
 
@@ -611,7 +611,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Moyen Âge complété (26/12)
 
 - Bâtiments dessinés par code (`outils/assets_moyen_age.py`) : le crédit PixelLab était épuisé. À comparer avec PixelLab en janvier.
-- Les fibres tiennent lieu de laine et de lin dans le drap.
+- Les fibres tiennent lieu de lin ; le drap, lui, est de laine depuis le 27/12.
 - Le soufre n'a pas de gisement sur la carte : marchands et expédition « Soufrières du volcan » seulement.
 - La bombarde ne tire pas dans les batailles : elle compte dans la défense de la cité (`cite_effets` « defense »).
 - L'hôtel-Dieu ne montre pas de malades alités ; son effet passe par `perils.json` « protege ».
