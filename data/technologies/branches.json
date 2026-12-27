@@ -159,6 +159,11 @@
           "savoir": "fer",
           "note": "Étape à l'intérieur d'un âge : une fois ce savoir maîtrisé, ces clés remplacent celles de « interface » (outils/assets_antiquite.py, habillage_fer). Âge du fer (Hallstatt, La Tène) : fer forgé, laine teinte à la garance, triskèle.",
           "interface": {
+            "encres": {
+              "ciel_2": "lin_3",
+              "ciel_3": "lin_4",
+              "fruit_2": "ocre_rouge_4"
+            },
             "fenetre_panneau": "ui/fer/fenetre_fer.png",
             "fenetre_frise": "ui/fer/frise_fer.png",
             "fenetre_bouton": "ui/fer/bouton_fer.png",
@@ -419,7 +424,8 @@
         "encres": {
           "ciel_2": "lin_3",
           "ciel_3": "lin_3",
-          "terre_4": "lin_2"
+          "terre_4": "lin_2",
+          "fruit_2": "ocre_rouge_4"
         },
         "arbre_fond": "ui/arbre_industriel/mur.png",
         "arbre_paroi": {

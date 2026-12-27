@@ -3341,6 +3341,25 @@ func _case_sac(icone: Texture2D, nombre: int, choisie: bool, taille: float, acti
 	return b
 
 
+## Pose une case sur la plaque claire de l'âge (branches.json, « fenetre_socle ») : la houille ou le fer,
+## sombres, s'y détachent. Son chiffre passe à l'encre. Un âge sans plaque garde sa case cousue.
+func poser_sur_socle(b: Button, choisie := false) -> void:
+	var h := _habillage()
+	if not h.has("fenetre_socle"):
+		return
+	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var s := StyleBoxTexture.new()
+		s.texture = Donnees.texture(h["fenetre_socle_choisi" if choisie else "fenetre_socle"])
+		s.set_texture_margin_all(6)
+		s.set_content_margin_all(2)
+		s.modulate_color = b.get_theme_stylebox(etat).modulate_color
+		b.add_theme_stylebox_override(etat, s)
+	for l in b.get_children():
+		if l is Label:
+			l.add_theme_color_override("font_color", Donnees.couleur("brun_1"))
+			l.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+
+
 ## Ordre du sac : outils, puis vivres, vêtements, matériaux ; par nom dans chaque groupe.
 func _ordre_sac(a: String, b: String) -> bool:
 	var ga := _groupe_sac(a)
@@ -4319,12 +4338,17 @@ func _vignette(parent: Control) -> TextureRect:
 
 
 ## Ce qui n'est pas encore possible garde son dessin entier et porte ce signe ; le toucher dit pourquoi.
-func _signe_empeche(fond: Control) -> void:
+func _signe_empeche(fond: Control, cote := 0.0) -> void:
 	var s := TextureRect.new()
 	s.name = "Empeche"
 	s.texture = Donnees.texture("ui/empeche.png")
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	s.position = Vector2(3, fond.get_combined_minimum_size().y - s.texture.get_size().y - 3)
+	var taille := s.texture.get_size()
+	if cote > 0.0:      # petite vignette : un signe plus petit, le dessin reste devant
+		taille = Vector2(cote, cote)
+		s.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		s.size = taille
+	s.position = Vector2(3, fond.get_combined_minimum_size().y - taille.y - 3)
 	fond.add_child(s)
 
 
