@@ -47,6 +47,8 @@ func remplir(boite: Control) -> void:
 		var b := _bouton(bas, "Traire", Donnees.icone_ressource(str(bete.donne().keys()[0])), "traire")
 		b.disabled = not Elevage.traite_possible(bete)
 		hud.expliquer(b, func(): return Elevage.texte("pas_de_lait"))
+	if Elevage.confiable(bete):
+		_bouton(bas, "Confier", Donnees.icone_ressource(str(bete.def["elevage"]["confier"]["donne"].keys()[0])), "confier")
 	_abattre(bas)
 
 

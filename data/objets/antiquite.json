@@ -534,7 +534,7 @@
     {
       "id": "charrette",
       "nom": "charrette",
-      "role": "Elle ramène du bois, aide les bûcherons de la cité et charge plus les caravanes.",
+      "role": "Elle ramène du bois, bien plus tirée par une bête ; elle aide bûcherons et caravanes.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -560,15 +560,18 @@
         "cite_effets": {"bucheron": 1.25, "caravane": 1.25},
         "cycle_jour": {
           "produit": {
+            "bois": 1
+          },
+          "attelage": {
             "bois": 2
           }
         },
-        "note": "Chaque jour, la charrette ramène deux charges de bois de la forêt."
+        "note": "Chaque jour, poussée à bras, la charrette ramène une charge de bois ; une vache ou un cheval adulte à nous en tire deux de plus (« attelage » : une bête « trait » par charrette)."
       },
       "action": "examiner",
       "libelle_action": "Regarder la charrette",
       "duree_usage": 1.0,
-      "description": "Deux roues pleines, un essieu, une caisse : la charrette ramène chaque jour du bois de la forêt, bien plus qu'on n'en porterait à bras."
+      "description": "Deux roues pleines, un essieu, une caisse : la charrette ramène chaque jour du bois de la forêt. Poussée à bras, elle ne va pas loin ; une vache ou un cheval de ton enclos la tire trois fois mieux."
     },
     {
       "id": "canal",

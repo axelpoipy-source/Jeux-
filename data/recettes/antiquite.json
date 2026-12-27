@@ -144,7 +144,8 @@
       "id": "monter_char_guerre",
       "nom": "Atteler un char de guerre",
       "cout": {
-        "cereales": 16,
+        "cheval": 2,
+        "cereales": 4,
         "bois": 8,
         "bronze": 2,
         "cuir": 2
@@ -168,7 +169,8 @@
       "id": "dresser_cheval_guerre",
       "nom": "Dresser un cheval de guerre",
       "cout": {
-        "cereales": 12,
+        "cheval": 1,
+        "cereales": 4,
         "cuir": 2,
         "cordelette": 2
       },

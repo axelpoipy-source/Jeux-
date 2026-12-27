@@ -105,7 +105,16 @@ def charbon_bois():
 
 
 BATIMENTS = {"forge": forge}
-OBJETS = {"laine": laine, "charbon_bois": charbon_bois}
+def cheval():
+    """Un cheval sans harnais : le premier dessin de la bête née à l'enclos (outils/assets_elevage.py)."""
+    im = Image.open(os.path.join(ASSETS, "sprites/elevage/cheval_domestique_bai.png")).convert("RGBA")
+    c = json.load(open(os.path.join(ASSETS, "../data/objets/elevage.json"), encoding="utf-8"))
+    cadre = next(o for o in c["objets"] if o["id"] == "cheval_domestique")["sprite"]["cadre"]
+    im = im.crop((0, 0, cadre[0] * 2, cadre[1] * 2))
+    return im.crop(im.getbbox())
+
+
+OBJETS = {"laine": laine, "charbon_bois": charbon_bois, "cheval": cheval}
 
 
 def main(noms):

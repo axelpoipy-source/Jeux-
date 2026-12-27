@@ -1,7 +1,7 @@
 {
   "note": "Élevage (demande d'Axel, 24/12 : « apprivoiser les animaux, les emmener dans un enclos qu'on peut faire nous avec des petites palissades »). Joué par scripts/elevage.gd (règles) et scripts/bete_elevee.gd (la bête) ; bêtes d'élevage : data/objets/elevage.json ; dessins : outils/assets_elevage.py. Clôtures et enclos fermé : data/clotures.json.",
   "apprivoiser": {
-    "note": "De quoi manger en main, une bête sauvage laisse approcher. douceur : part de sa distance de fuite qui lui reste (sauf si l'on court). repas : bouchées avant qu'elle ne te suive. mache_s : le temps qu'elle mange, elle n'en reprend pas avant.",
+    "note": "De quoi manger en main, une bête sauvage laisse approcher. douceur : part de sa distance de fuite qui lui reste (sauf si l'on court). repas : bouchées avant qu'elle ne te suive. mache_s : le temps qu'elle mange, elle n'en reprend pas avant. especes : technologie, le savoir sans lequel elle ne se laisse pas approcher (le cheval vient bien après la chèvre).",
     "debloque": "apprivoiser",
     "douceur": 0.2,
     "portee_px": 14,
@@ -52,6 +52,16 @@
         "cereales",
         "legumes"
       ]
+    },
+    "cheval": {
+      "devient": "cheval_domestique",
+      "technologie": "roue",
+      "repas": 5,
+      "aime": [
+        "herbes",
+        "cereales",
+        "legumes"
+      ]
     }
   },
   "suivre": {
@@ -84,7 +94,8 @@
     "bete_enclos",
     "petit_ne",
     "bete_traite",
-    "bete_tondue"
+    "bete_tondue",
+    "cheval_confie"
   ],
   "textes": {
     "suit": "Te suit",
@@ -99,6 +110,8 @@
     "rester": "Reste ici",
     "traire": "Traire",
     "tondre": "Prendre la laine",
+    "confier": "À l'écurie",
+    "confie": "Il rejoint l'écurie : prêt à être dressé",
     "abattre": "Abattre",
     "sur": "Toucher encore",
     "pas_de_lait": "Du lait demain, si elle mange bien",

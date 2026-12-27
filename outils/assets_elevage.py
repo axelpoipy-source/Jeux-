@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Bêtes d'élevage (Axel, 24/12 : « l'élevage d'animaux ») : la chèvre, le cochon, la vache et le mouton nés à
-l'enclos, et leurs petits, tirés des feuilles de leur ancêtre sauvage (bouquetin, sanglier, aurochs, mouflon).
+"""Bêtes d'élevage (Axel, 24/12 : « l'élevage d'animaux ») : la chèvre, le cochon, la vache, le mouton et le cheval
+nés à l'enclos, et leurs petits, tirés des feuilles de leur ancêtre sauvage (bouquetin, sanglier, aurochs, mouflon, cheval).
 Le mouflon lui-même est tiré du bouquetin (« mouflon ») : robe rousse, selle claire, cornes enroulées. Comme dans la réalité, la bête
 domestique est plus petite que la sauvage et sa robe est plus claire et plus variée ; mêmes poses, mêmes pieds posés.
 Écrit sprites/elevage/<bête>_<robe>[_face|_dos].png et les blocs « sprite » de data/objets/elevage.json.
@@ -43,6 +43,10 @@ BETES = {
         "brun": ["1b1a24", "2e2020", "3d2620", "553423", "7c5e46", "a87656"]},
         "laine": {"blanc": ["7e6860", "b9a994", "ddd0b8", "f2ead8"], "tete_noire": ["7e6860", "b59c80", "d4c19d", "e8d8c0"],
                   "brun": ["3d2620", "5e3a2c", "7c5e46", "a08060"]}},
+    "cheval_domestique": {"de": "cheval", "taille": 0.98, "petit": 0.6, "robes": {
+        "bai": ["1b1a24", "2e2020", "553423", "7c4a30", "a0643e", "c9956a"],
+        "gris": ["1b1a24", "2e2c2d", "5a5654", "8a8480", "b9b3a4", "e2dccc"],
+        "alezan": ["291c25", "4a2a22", "6e3e2a", "95593a", "b8784c", "dcab7c"]}},
 }
 
 

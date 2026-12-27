@@ -654,7 +654,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Défenses et cavalerie (26/12)
 
-- Les chevaux de guerre se dressent à l'écurie contre du grain : on n'apprivoise pas encore un cheval sauvage pour cela.
+- Un cheval confié à l'écurie devient une ressource de la réserve : on ne l'y voit pas et il n'en ressort que dressé. Sous la cité, les paysans en élèvent quelques-uns sans qu'on voie leurs troupeaux. Le cheval d'élevage est le cheval PixelLab reteint, et il n'a pas de selle hors de la guerre.
+- La charrette ne montre pas la bête qui la tire ; il suffit d'une vache ou d'un cheval adulte à nous, où qu'il soit.
 - Le cocher d'un char n'est pas compté comme un soldat, et un char vaut un homme au combat ; son cheval ne mange pas.
 - Un cheval ou un char est une chose de la réserve comme une autre : rien n'empêche de le reprendre dans son sac s'il y tient.
 - Les gardes devant la caserne sont toujours à pied, même s'ils ont une monture.

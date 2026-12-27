@@ -1250,6 +1250,11 @@
     "props/atelier/laine_1.png",
     "ui/objets/laine.png",
     "ui/objets/sac/laine.png",
-    "ui/ressources/laine.png"
+    "ui/ressources/laine.png",
+    "props/atelier/cheval_0.png",
+    "props/atelier/cheval_1.png",
+    "ui/objets/cheval.png",
+    "ui/objets/sac/cheval.png",
+    "ui/ressources/cheval.png"
   ]
 }

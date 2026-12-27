@@ -27,7 +27,9 @@ static func aime(e: Dictionary, id: String) -> bool:
 # ------------------------------------------------------------------ apprivoiser
 ## Le meneur tient-il de quoi nourrir cette bête sauvage (et sait-il s'y prendre) ?
 static func nourrissable(o: Node) -> bool:
+	var savoir := str(espece(o.def).get("technologie", ""))
 	return "confiance" in o and not o.abattue and not o.epuise and aime(espece(o.def), Etat.en_main()) \
+		and (savoir == "" or Technologies.etat(savoir) == Technologies.MAITRISEE) \
 		and Technologies.est_debloque(str(conf("apprivoiser")["debloque"]))
 
 
@@ -258,7 +260,7 @@ static func _repartir(carte: Node, b: Node, pourquoi: String) -> void:
 
 
 # ------------------------------------------------------------------ ce qu'on fait d'elle
-## geste : « suivre », « rester », « traire », « tondre », « abattre » (Hud, ou un invité par son hôte). acteur : le membre.
+## geste : « suivre », « rester », « traire », « tondre », « confier », « abattre » (Hud, ou un invité par son hôte). acteur : le membre.
 static func faire(o: Node, geste: String, acteur: int) -> void:
 	if not is_instance_valid(o) or not o.def.has("elevage") or o.abattue:
 		return
@@ -274,6 +276,8 @@ static func faire(o: Node, geste: String, acteur: int) -> void:
 			traire(o)
 		"tondre":
 			tondre(o)
+		"confier":
+			confier(o)
 		"abattre":
 			o.abattre()
 
@@ -303,3 +307,22 @@ static func _prendre(o: Node, gain: Dictionary, geste: String, evenement: String
 	Etat.ajouter(gain)
 	Etat.signaler(evenement)
 	return true
+
+
+## La bête peut-elle rejoindre un bâtiment à nous (« confier » : le cheval et son écurie) ?
+static func confiable(o: Node) -> bool:
+	var c: Dictionary = o.def.get("elevage", {}).get("confier", {})
+	return not c.is_empty() and not o.etat["petit"] and o.carte.places.any(func(b): return b.def["id"] == c["batiment"])
+
+
+static func confier(o: Node) -> void:
+	if not confiable(o):
+		return
+	var gain: Dictionary = o.def["elevage"]["confier"]["donne"]
+	var evenement := str(o.def["evenement"])
+	o.carte.retirer_objet(o)
+	Chasse._pour_la_tribu(func():      # à la réserve, pas dans un sac
+		Etat.ajouter(gain)
+		return true)
+	Etat.dire(texte("confie"))
+	Etat.signaler(evenement)

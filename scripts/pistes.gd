@@ -175,6 +175,8 @@ static func _indexer() -> void:
 		# le lait et la laine d'une bête qu'on élève (scripts/elevage.gd)
 		for r in d.get("elevage", {}).get("toison", {}):
 			au_camp.get_or_add(r, {})[id] = {"objet": id, "nom": str(d["nom"]), "action": "tondre", "lieux": ["camp"], "savoir": "elevage"}
+		for r in d.get("elevage", {}).get("confier", {}).get("donne", {}):
+			au_camp.get_or_add(r, {})[id] = {"objet": id, "nom": str(d["nom"]), "action": "confier", "lieux": ["camp"], "savoir": "roue"}
 		for r in d.get("elevage", {}).get("lait", {}):
 			au_camp.get_or_add(r, {})[id] = {"objet": id, "nom": str(d["nom"]), "action": "traire", "lieux": ["camp"], "savoir": "traite"}
 		var cp = d.get("camp", {})
