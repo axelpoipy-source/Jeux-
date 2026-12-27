@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27v",
+      "date": "27 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/bataille/bombarde.png",
+          "texte": "La bombarde part en siège : assemble-la au campement avec 3 poudres noires."
+        },
+        {
+          "icone": "ui/bataille/bombarde_petit.png",
+          "texte": "Lente à recharger, mais chaque boulet abat un pan de leur rempart."
+        },
+        {
+          "icone": "ui/ressources/poudre_noire.png",
+          "texte": "Les chances annoncées avant une bataille comptent ta bombarde, si tu as la poudre."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27u",
       "date": "27 décembre, après-midi",
       "notes": [
