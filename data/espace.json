@@ -27,7 +27,7 @@
     {"id": "mine_lune", "nom": "Mine sur la Lune", "icone": "ui/espace/icone_mine_lunaire.png", "astre": "lune", "technologie": "fusee_reutilisable", "apres": ["alunissage"], "cout": {"module": 3, "petrole": 8}, "jours": 0.5,
       "aide": "Des robots creusent, une fusée fait la navette.", "par_jour": {"roche_lunaire": 4}, "evenement": "mine_lune_ouverte"},
     {"id": "base_lunaire", "nom": "Base lunaire", "icone": "ui/espace/icone_base_lunaire.png", "astre": "lune", "technologie": "base_lunaire", "apres": ["mine_lune"], "cout": {"module": 6, "beton_arme": 4, "petrole": 10}, "jours": 0.6, "gens": 40,
-      "aide": "Les premiers à regarder se lever la Terre.", "habitants": 40, "places": 400, "effets": {"savoir": 1.2}, "evenement": "base_lunaire_posee"},
+      "aide": "Les premiers à voir se lever la Terre. Ils creusent aussi.", "habitants": 40, "places": 400, "par_jour": {"roche_lunaire": 6}, "effets": {"savoir": 1.2}, "evenement": "base_lunaire_posee"},
     {"id": "sonde_mars", "nom": "Robot sur Mars", "icone": "ui/espace/icone_robot.png", "astre": "mars", "technologie": "fusee_reutilisable", "cout": {"module": 1, "puce": 4, "petrole": 8}, "jours": 0.7,
       "aide": "Il roule, il fore, et il trouve de la glace.", "evenement": "sonde_mars_posee"},
     {"id": "base_martienne", "nom": "Base martienne", "icone": "ui/espace/icone_base_martienne.png", "astre": "mars", "technologie": "base_martienne", "apres": ["sonde_mars", "base_lunaire"], "cout": {"module": 8, "beton_arme": 6, "petrole": 14}, "jours": 1.0, "gens": 100,

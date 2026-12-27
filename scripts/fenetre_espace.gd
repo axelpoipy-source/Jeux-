@@ -216,5 +216,9 @@ func _chiffres(boite: Control, paires: Array) -> void:
 	l.add_theme_constant_override("separation", 2)
 	boite.add_child(l)
 	for p in paires:
+		if l.get_child_count() > 0:      # un peu d'air entre un nombre et l'image suivante
+			var air := Control.new()
+			air.custom_minimum_size.x = 2.0
+			l.add_child(air)
 		_image(l, p[0], 11.0)
 		_a_l_encre(_petit(_mot(l, p[1]))).size_flags_vertical = Control.SIZE_SHRINK_CENTER

@@ -103,6 +103,8 @@ func _jouer() -> void:
 	var roches := int(etat.tout_le_stock().get("roche_lunaire", 0))
 	e.compter(1.0)
 	verifier(int(etat.tout_le_stock().get("roche_lunaire", 0)) >= roches + 3, "la mine de la Lune livre chaque jour")
+	var par_jour := func(id): return int(root.get_node("Donnees").espace["missions"].filter(func(m): return m["id"] == id)[0].get("par_jour", {}).get("roche_lunaire", 0))
+	verifier(par_jour.call("base_lunaire") > par_jour.call("mine_lune"), "la base lunaire creuse plus que la mine : Mars et l'arche n'attendent pas des heures")
 
 	# la victoire
 	for i in 40:

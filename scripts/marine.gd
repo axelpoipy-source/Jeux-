@@ -263,22 +263,24 @@ static func proposer(camp: Node, r: Dictionary, de: Vector2) -> Vector2:
 	var essais := 0
 	var d := 160.0
 	while d <= float(c["loin_max_u"]):
-		var n := int(TAU * d / 90.0)
+		var n := int(TAU * d / maxf(90.0, d * 0.09))      # au loin, une rive en vaut une autre : on regarde moins serré
 		for i in n:
 			var eau := (de + Vector2.from_angle(TAU * i / n) * d).round()
 			if not carte.eau_bloque(eau) or not _grande_eau(carte, eau, eaux):
 				continue
+			var ici := 0
 			for k in 12:
 				for e in [110.0, 150.0]:
 					var p: Vector2 = (eau + Vector2.from_angle(PI * 1.5 + PI * (k / 2 + 1) / 6.0 * (1 if k % 2 == 0 else -1)) * e).round()
-					if carte.eau_a(p) != 0 or ponton(carte, p).is_empty():
+					if ici >= int(c["essais_rive"]) or carte.eau_a(p) != 0 or camp.dans_l_eau(r, p) or ponton(carte, p).is_empty():
 						continue
 					essais += 1
+					ici += 1
 					if camp.place_valide(r, p)["ok"]:
 						return p
 					if essais > int(c["essais_max"]):
 						return Vector2(NAN, NAN)
-		d += 70.0
+		d += clampf(d * 0.06, 70.0, 110.0)
 	return Vector2(NAN, NAN)
 
 
