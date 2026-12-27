@@ -4,6 +4,8 @@ Demande d'Axel (26/12) : l'époque contemporaine, le futur, jusqu'à la victoire
 
 L'âge s'ouvre par **l'électricité** (Edison, 1882), dont le seul parent est la **dynamo**, dernier savoir de l'époque industrielle (`docs/industriel.md`). Il attend son matériau : la **chalcopyrite**, le minerai de cuivre des grandes mines, rapportée par une expédition.
 
+**On ne brûle aucune étape** (27/12) : tout savoir de l'ère moderne découle de l'électricité, tout savoir du futur de la fusée réutilisable. Un savoir n'a qu'un parent ; quand il lui en faudrait deux (le satellite : le transistor et l'avion), le second est un geste à avoir fait (`decouverte_aussi`). Vérifié par `tests/test_epoques.gd`.
+
 ## Tranche 1 : la ville électrique
 
 ### Savoirs, dans l'ordre de l'arbre
@@ -11,13 +13,13 @@ L'âge s'ouvre par **l'électricité** (Edison, 1882), dont le seul parent est l
 | Savoir | Il y a | Vient de | Ce qu'il apporte |
 |---|---|---|---|
 | Électricité distribuée | 144 ans | dynamo | câble, centrale électrique, courant dans la ville, réverbères |
-| Moteur à explosion | 140 ans | puits de pétrole | moteur, hangar à tracteurs (récoltes) |
+| Moteur à explosion | 140 ans | électricité, et un puits de pétrole creusé | moteur, hangar à tracteurs (récoltes) |
 | Aluminium | 140 ans | électricité | expédition « Terres rouges du sud » (bauxite), fonderie |
-| Béton armé | 134 ans | acier Bessemer | béton armé, immeubles |
+| Béton armé | 134 ans | électricité, et une aciérie bâtie | béton armé, immeubles |
 | Radio | 130 ans | électricité | maison de la radio (arrivées, chantiers, moral) |
 | Aviation | 123 ans | moteur à explosion | aérodrome (expéditions une fois et demie plus rapides) |
 | Engrais de synthèse | 113 ans | électricité | usine d'engrais (récoltes) |
-| Antibiotiques | 98 ans | vaccination | laboratoire (protège des maladies, moral) |
+| Antibiotiques | 98 ans | engrais de synthèse, et un hôpital bâti | laboratoire (protège des maladies, moral) |
 
 ### Bâtiments
 
@@ -48,13 +50,13 @@ Chalcopyrite, bauxite, câble, béton armé, aluminium, moteur.
 
 | Savoir | Il y a | Vient de | Ce qu'il apporte |
 |---|---|---|---|
-| Énergie nucléaire | 84 ans | électricité | centrale nucléaire (16 000 habitants) |
+| Énergie nucléaire | 84 ans | aluminium | centrale nucléaire (16 000 habitants) |
 | Transistor | 79 ans | radio | usine de puces |
 | Panneaux solaires | 72 ans | transistor | champ solaire (1 500 habitants, rien à brûler) |
-| Satellite | 69 ans | aviation | centre spatial, modules, satellite météo (récoltes) |
+| Satellite | 69 ans | transistor, et un aérodrome ouvert | centre spatial, modules, satellite météo (récoltes) |
 | Marcher sur la Lune | 57 ans | satellite | mission Apollo, roches lunaires |
 | Micro-ordinateur | 55 ans | transistor | centre de calcul (savoir), télescope spatial |
-| Internet et la Toile | 35 ans | béton armé | constellation de satellites (arrivées, prix, savoir) |
+| Internet et la Toile | 35 ans | micro-ordinateur | constellation de satellites (arrivées, prix, savoir) |
 
 Bâtiments : centrale nucléaire, usine de puces, champ solaire, centre spatial, centre de calcul. Objets : uranium (expédition « Roches jaunes du nord »), puce, module spatial, roche lunaire.
 
@@ -64,15 +66,15 @@ On entre dans le futur par la **fusée réutilisable**, qui attend son matériau
 
 | Savoir | Quand | Vient de | Ce qu'il apporte |
 |---|---|---|---|
-| Fusée réutilisable | il y a 11 ans | marcher sur la Lune | la fusée revient se poser ; mine sur la Lune, robot sur Mars |
-| Ferme en circuit fermé | dans 8 ans | engrais de synthèse | ferme verticale (récoltes), serres martiennes |
+| Fusée réutilisable | il y a 11 ans | marcher sur la Lune, et un centre de calcul bâti | la fusée revient se poser ; mine sur la Lune, robot sur Mars |
+| Ferme en circuit fermé | dans 8 ans | fusée réutilisable | ferme verticale (récoltes), serres martiennes |
 | Base sur la Lune | dans 10 ans | fusée réutilisable | base lunaire (400 habitants) |
-| Tours-jardins | dans 14 ans | internet | tours-jardins (240 habitants), cité jusqu'à 60 000 |
+| Tours-jardins | dans 14 ans | circuit fermé | tours-jardins (240 habitants), cité jusqu'à 60 000 |
 | Base sur Mars | dans 20 ans | base sur la Lune | base martienne |
-| Fusion nucléaire | dans 25 ans | énergie nucléaire | centrale à fusion (60 000 habitants), un soleil sur Mars |
-| Moteur à fusion | dans 60 ans | micro-ordinateur | sonde vers Proxima |
-| Terraformation | dans 120 ans | circuit fermé | verdir Mars |
-| Vaisseau-colonie | dans 150 ans | base sur Mars | l'arche des étoiles |
+| Fusion nucléaire | dans 25 ans | énergie nucléaire, et une mine sur la Lune | centrale à fusion (60 000 habitants), un soleil sur Mars |
+| Moteur à fusion | dans 60 ans | fusion nucléaire | sonde vers Proxima |
+| Terraformation | dans 120 ans | base sur Mars | verdir Mars |
+| Vaisseau-colonie | dans 150 ans | moteur à fusion, et une base sur Mars | l'arche des étoiles |
 
 Bâtiments : ferme verticale, centrale à fusion, tour-jardin (quatre allures, on y entre).
 

@@ -233,6 +233,7 @@ func _rafraichir(cle: String) -> void:
 	var g := hab * float(c["guerriers"]) * float(temperament(v)["guerriers"])
 	if e["paliers"].has("caserne"):
 		g *= float(c["caserne"])
+	g = _lever_moins(g)
 	if v["vassal"]:
 		g *= float(conf()["armee"]["vassal"])
 	var arme := 1.0
@@ -246,6 +247,14 @@ func _rafraichir(cle: String) -> void:
 	v["troupeau"] = str(b["betes"].get(s["biome"], b["betes"]["autre"])) if e["paliers"].has(str(b["palier_betes"])) else ""
 	v.merge({"habitants": roundi(hab), "guerriers_max": maxi(int(c["guerriers_min"]), roundi(g)), "stade": e["stade"]["id"], "arme": arme,
 		"mur": e["paliers"].has(str(conf()["armee"]["palier_palissade"])), "pays": s["biome"], "specialite": sp["id"], "specialite_n": int(sp["n"])}, true)
+
+
+## Passé « seuil », une ville ne met plus tout le monde sous les armes : face à une cité de dix mille habitants,
+## ses voisins alignaient plus de mille guerriers, contre trente soldats par caserne.
+func _lever_moins(g: float) -> float:
+	var f: Dictionary = conf()["taille"]["frein"]
+	var seuil := float(f["seuil"])
+	return g if g <= seuil else seuil * pow(g / seuil, float(f["puissance"]))
 
 
 func guerriers(v: Dictionary) -> int:

@@ -688,12 +688,13 @@ func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
 	var dmax: float = minf(z[2] if libre else z[2] + centre.distance_to(z[0]), maxf(float(conf()["placement"]["cherche_px"]), rayon_cite()))
 	var pris := _pris_par_la_cite(centre, dmax + 120.0)
 	while d <= dmax:
-		var n := maxi(8, int(TAU * d / 14.0)) if d > 0.0 else 1
+		# loin du centre, on regarde de moins en moins serré : une ville de dix mille habitants se parcourt aussi vite
+		var n := maxi(8, int(TAU * d / clampf(d * 0.05, 14.0, 40.0))) if d > 0.0 else 1
 		for k in n:
 			var p: Vector2 = (centre + Vector2(cos(TAU * k / n), sin(TAU * k / n) * 0.8) * d).round()
 			if not _touche_une_case(pris, rect_de(r["place_objet"], p)) and place_valide(r, p)["ok"]:
 				return p
-		d += 10.0
+		d += clampf(d * 0.03, 10.0, 24.0)
 	return Vector2(NAN, NAN)
 
 
