@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27i",
+      "date": "27 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/mises_a_jour/telephone.png",
+          "texte": "Au téléphone, les fenêtres de l'ère moderne et du futur sont nettes."
+        },
+        {
+          "icone": "ui/mises_a_jour/village.png",
+          "texte": "Poser un grand bâtiment dans une grande ville ne fige plus le jeu."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Les ateliers du règne puisent leurs matières dans la cité."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27h",
       "date": "27 décembre, nuit",
       "notes": [
