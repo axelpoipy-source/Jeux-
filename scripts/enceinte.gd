@@ -730,8 +730,8 @@ func _case_libre(p: Vector2) -> Vector2i:
 ## Peut-on planter une section de cette famille en k ? {"ok", "raison"}. libre : le mode créatif, partout.
 func posable(k: Vector2i, partout := false, f := "") -> Dictionary:
 	var p := centre_de(k)
-	if carte.eau_a(p) != 0:      # jamais dans l'eau, gué compris (Axel, 24/12)
-		return {"ok": false, "raison": str(conf()["textes"]["eau"])}
+	if not _tient_ici(p, f):
+		return {"ok": false, "raison": str(famille(f).get("textes", {}).get("eau", conf()["textes"]["eau"]))}
 	if carte.roche_bloque(p) or carte.sous_terre(p):
 		return {"ok": false, "raison": ""}
 	if not partout:
@@ -747,6 +747,76 @@ func posable(k: Vector2i, partout := false, f := "") -> Dictionary:
 		if q.intersects(pied):
 			return {"ok": false, "raison": ""}
 	return {"ok": true, "raison": ""}
+
+
+## Jamais dans l'eau, gué compris (Axel, 24/12), sauf la grille, qui ne tient que là : un gué sans pont (27/12).
+func _tient_ici(p: Vector2, f: String) -> bool:
+	return a_gue(case_de(p)) if famille(f).get("dans_l_eau", false) else carte.eau_a(p) == 0
+
+
+var _gues: Dictionary = {}       # case -> eau peu profonde ou non : l'eau ne bouge pas
+
+
+## Une case d'eau peu profonde où l'on passe à pied : c'est par là qu'une enceinte reste ouverte.
+func a_gue(k: Vector2i) -> bool:
+	if not _gues.has(k):
+		_gues[k] = carte.eau_a(centre_de(k)) != 0
+	return _gues[k] and not barrage(k) and not carte.sur_pont(centre_de(k))
+
+
+## Les cases d'eau à barrer pour relier entre eux, ou à l'eau profonde, les bouts de ce rempart.
+func passages_d_eau(f: String, partout := false) -> Array:
+	a_jour()
+	var murailles := (murs.keys() + plans.keys()).filter(func(k): return famille(a(k)["famille"]).get("defense", false))
+	return gues_a_barrer(f, murailles, _existe, func(k): return posable(k, partout, f)["ok"])
+
+
+## La même chose pour n'importe quel tracé (existe), là où pose(case) le permet.
+func gues_a_barrer(f: String, murailles: Array, existe: Callable, pose: Callable) -> Array:
+	var loin := int(famille(f)["trou_max"])
+	var res := {}
+	for k in murailles:
+		var voisines := HUIT.filter(func(d): return existe.call(k + d)).size()
+		if voisines > 3 or not HUIT.any(func(d): return a_gue(k + d)) or liens(k, existe).filter(func(d): return existe.call(k + d)).size() > 1 or HUIT.any(func(d): return res.has(k + d)):
+			continue
+		for q in _traversee(k, loin, existe, pose):
+			res[q] = true
+	return res.keys()
+
+
+## Le plus court passage à gué de la section k à l'autre bout du rempart (une section qui n'y tient pas déjà), ou à
+## l'eau profonde. [] : il n'y a rien à barrer.
+func _traversee(k: Vector2i, loin: int, existe: Callable, pose: Callable) -> Array:
+	var siens := {k: true}           # ce qui tient à k par la terre, à quelques cases : ce n'est pas l'autre rive
+	var pile := [k]
+	while not pile.is_empty() and siens.size() < 12:
+		var s: Vector2i = pile.pop_front()
+		for d in HUIT:
+			if existe.call(s + d) and not siens.has(s + d):
+				siens[s + d] = true
+				pile.append(s + d)
+	var vient := {}
+	var pas_a := {k: 0}
+	var file := [k]
+	var i := 0
+	while i < file.size():
+		var c: Vector2i = file[i]
+		i += 1
+		if c != k and HUIT.any(func(d): return existe.call(c + d) and not siens.has(c + d) or QUATRE.has(d) and barrage(c + d)):
+			var chemin := []
+			while c != k:
+				chemin.append(c)
+				c = vient[c]
+			return chemin
+		if pas_a[c] >= loin:
+			continue
+		for d in QUATRE + HUIT:
+			var v: Vector2i = c + d
+			if not vient.has(v) and v != k and not existe.call(v) and a_gue(v) and pose.call(v):
+				vient[v] = c
+				pas_a[v] = pas_a[c] + 1
+				file.append(v)
+	return []
 
 
 ## Jusqu'où l'on peut clore : [centre, rayon]. Une famille peut aller plus loin (son « rayon_en_plus_u »).

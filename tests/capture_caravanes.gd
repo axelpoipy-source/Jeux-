@@ -1,7 +1,7 @@
 extends SceneTree
 ## Images des caravanes (data/caravanes.json) : la fenêtre du départ, le pont qui manque, la caravane sur la route
 ## et sur un pont, la colonne de guerre, les brigands, une caravane qui nous arrive.
-## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_caravanes.gd -- dossier [tactile] [fenetres [savoir=imprimerie] | route | guerre]
+## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_caravanes.gd -- dossier [tactile] [fenetres [savoir=imprimerie] | route | guerre | traversee [graine=n]]
 ## Chaque partie peut tourner seule, les trois en même temps.
 
 const PAS := 1.0 / 360.0
@@ -19,6 +19,9 @@ func _initialize() -> void:
 	if args.size() > 0:
 		_dossier = args[0]
 	_tactile = "tactile" in args
+	for a in args:
+		if a.begins_with("graine="):
+			_graine = int(a.trim_prefix("graine="))
 	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://capture_caravanes_%s.json" % "_".join(args.slice(1))
 	_partie = load("res://scenes/carte.tscn").instantiate()
 	root.add_child(_partie)
@@ -149,6 +152,8 @@ func _jouer() -> void:
 		await _route(hud, d, par_l_eau)
 	elif "guerre" in args:
 		await _en_guerre(hud, d, par_l_eau)
+	elif "traversee" in args:
+		await _sans_pont(hud, d)
 	etat.effacer_sauvegarde()
 	quit()
 
@@ -245,3 +250,55 @@ func _en_guerre(hud: Node, d: Node, cle: String) -> void:
 	var x: Dictionary = d.caravanes.envois()[-1]
 	await _voir(hud, d, x, float(d.caravanes.itineraire(cle)["longueur"]) * 0.6, "9_guerre", 25.0)
 	await _voir(hud, d, x, _pont(d, x) + 150.0, "10_guerre_pont")
+
+
+## Un voisin sans pont vient quand même (Axel, 27/12) : à gué, et sur des radeaux si l'eau est profonde.
+func _sans_pont(hud: Node, d: Node) -> void:
+	var c: Node = d.caravanes
+	var eau: Node = c.porteurs["eau"]
+	var faits := {}
+	for cle in d.voisins():
+		if not eau.peut_venir(cle):
+			continue
+		for x in d.voisins():
+			d.voisin(x)["relation"] = -60.0 if x == cle else 30.0
+		d.voisin(cle).merge({"treve": 0.0, "perdus": 0.0, "guerriers_max": 60, "alliance": false}, true)
+		var a := {"id": "attaque", "k": 900 + faits.size() + c.get_child_count(), "t": 0.0, "issue": ""}
+		d.preparer_attaque(a)
+		c.convois._traits.clear()
+		var x: Dictionary = c.convois._troupe_ennemie(a)
+		var tr: Array = c.convois.trait_de(x)
+		var long := float(tr[1][-1])
+		for genre in ["gue", "radeau"]:
+			var s := 60.0
+			while not faits.has(genre) and s < long:
+				var ou: Vector2 = c.point_a(tr[0], tr[1], s)
+				var dedans: bool = _partie.monde.eau_a(ou) != 0 and not _partie.monde.sur_pont(ou)
+				if dedans and eau.profond(ou) == (genre == "radeau"):
+					# le milieu de cette eau
+					var fin := s
+					while fin < long and _partie.monde.eau_a(c.point_a(tr[0], tr[1], fin)) != 0:
+						fin += 8.0
+					if genre == "gue" or fin - s > 60.0:
+						faits[genre] = true
+						_partie.monde.cite.perils.etat()["actif"] = {}
+						var vu := x.duplicate(true)
+						vu["k"] = "photo_" + genre
+						vu["id"] = "essai"
+						d.etat()["envois"].append(vu)
+						vu["t"] = float(vu["d"]) * (1.0 - maxf(0.0, (s + fin) / 2.0 - 50.0) / long)
+						c.convois._traits[vu["k"]] = tr
+						var milieu: Vector2 = c.point_a(tr[0], tr[1], (s + fin) / 2.0)
+						_partie.humain.position = _partie.monde.au_sec(milieu + Vector2(-50, 40), 260.0)
+						hud.fermer_panneau()
+						_partie._zoom_cible = 1.5
+						for i in 60:
+							c.convois._temps[vu["k"]] = vu["t"]
+							await process_frame
+						_calme(hud)
+						await images(4)
+						await prendre("11_" + genre)
+						d.etat()["envois"].erase(vu)
+					break
+				s += 8.0
+	print("vus : ", faits.keys())

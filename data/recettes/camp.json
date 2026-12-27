@@ -471,6 +471,23 @@
       "evenement": "palissade_construite"
     },
     {
+      "id": "batir_grille_eau",
+      "nom": "Barrer la rivière d'une grille",
+      "cout": {
+        "bois": 2
+      },
+      "place_objet": "grille_eau",
+      "camp": true,
+      "camp_seulement": true,
+      "requiert": {
+        "technologie": "palissade",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
       "id": "batir_porte_pieux",
       "nom": "Poser une porte",
       "cout": {

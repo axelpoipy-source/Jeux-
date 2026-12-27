@@ -37,6 +37,33 @@
       "seuil_px": 24,
       "defense": true
     },
+    "grille_eau": {
+      "note": "Grille d'eau (Axel, 27/12 : « un bâtiment à part des remparts qui se relie avec le reste ») : de gros pieux espacés dans le lit d'une rivière à gué. dans_l_eau : elle ne tient que là, et reste la seule clôture qu'on y plante. sans_porte : personne ne la passe, l'eau si ; l'enceinte doit avoir sa porte ailleurs. trou_max : l'outil propose de barrer les passages d'eau de tant de cases au plus entre deux bouts de rempart. Dessins : outils/assets_grille.py.",
+      "dans_l_eau": true,
+      "sans_porte": true,
+      "trou_max": 24,
+      "section": "grille_eau",
+      "porte": "grille_eau",
+      "recette": "batir_grille_eau",
+      "recette_porte": "batir_grille_eau",
+      "haut_u": 42,
+      "brins": "sprites/camp/grille_eau_brins.png",
+      "brins_abimes": "sprites/camp/grille_eau_brins_abimes.png",
+      "brin_px": [
+        14,
+        104
+      ],
+      "defense": true,
+      "textes": {
+        "aide": "Barre la rivière d'une rive à l'autre, entre deux bouts de rempart",
+        "fermee": "La rivière est barrée : l'enceinte est fermée",
+        "ouverte": "Il reste une ouverture : l'ennemi passerait",
+        "sans_porte": "Mets d'abord une porte à ta palissade",
+        "eau": "La grille se plante dans l'eau peu profonde",
+        "rien": "Trace d'abord ta grille dans l'eau",
+        "sans_tour": "Aucune rivière à gué ne coupe ton rempart"
+      }
+    },
     "barriere": {
       "section": "barriere",
       "porte": "porte_barriere",
@@ -179,6 +206,7 @@
     "aide_gomme": "Passe sur ce que tu veux enlever.",
     "fermee": "Enceinte fermée : les bêtes restent dehors",
     "ouverte": "Il reste une ouverture : les bêtes passent",
+    "ouverte_eau": "La rivière reste ouverte : il y faut une grille d'eau",
     "sans_porte": "Il faut une porte",
     "porte_droite": "La porte va sur un bout bien droit",
     "trop_loin": "Trop loin du feu de la tribu.",

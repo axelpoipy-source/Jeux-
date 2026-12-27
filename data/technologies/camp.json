@@ -535,7 +535,8 @@
       "effets": {
         "debloque": [
           "pieux",
-          "porte_pieux"
+          "porte_pieux",
+          "grille_eau"
         ],
         "modificateurs": {}
       },

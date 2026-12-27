@@ -519,7 +519,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les passants de la cité font le détour par une porte (`enceinte.detour`) ; sans aucune porte, ils restent de leur côté.
 - Les marchands attendent devant la porte d'une palissade fermée (`enceinte.devant_les_portes`), et la route y mène. Une caravane déjà installée au camp quand le tour se ferme finit sa journée dedans.
 - La bête affamée ne se montre que chez l'hôte ; un invité ne la voit pas, il lit seulement ce qu'elle a pris. Les bêtes qui volent (loup, hyène) reprennent les dessins existants et n'ont pas de son à elles.
-- Rien ne se plante dans l'eau, gué compris (Axel, 24/12) : une rivière qu'on passe à pied et qui traverse le camp empêche de fermer le tour. L'eau profonde, elle, ferme l'enceinte.
+- Rien ne se plante dans l'eau, gué compris (Axel, 24/12), sauf la grille d'eau (Axel, 27/12), qui ferme le tour où passe une rivière à gué. L'eau profonde, elle, ferme l'enceinte.
 - Une palissade ne s'use pas, ne brûle pas et ne s'escalade pas. Les assaillants l'abattent (25/12) ; après la bataille, nos gens la relèvent d'un coup et sans bois.
 - Chaque section est un objet de la carte : un tour compte 30 à 60 sections, plusieurs milliers ralentiraient le jeu.
 - Le tour proposé suit les bâtiments du camp ; quand la cité grandit au-delà, le joueur retrace lui-même un tour plus large.
@@ -667,8 +667,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - Les rangs montent au hasard tiré de la graine, pas d'après ce que chacun a fait dans la bataille.
 - Dans la bataille de campagne en fenêtre, les anciens d'en face ne comptent pas ; sur la carte, oui.
-- Un voisin que ni pont ni route ne relie à la cité ne l'attaque jamais, même en guerre (il ne passe pas l'eau) : une cité isolée ne connaît pas la guerre chez elle.
-- Une rivière à gué laisse un trou dans le rempart d'une ville voisine ; une grille de pieux dans le gué la fermerait, à dessiner si Axel le veut.
 - Le bilan d'une attaque ne compte pas les habitants levés qui sont tombés.
 - Un assaut où l'ennemi domine sans conclure s'arrête à « duree_s » et compte comme repoussé.
 - Une unité dissoute ou refaite peut perdre son surnom.
@@ -698,3 +696,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les chances annoncées viennent d'un rapport de forces (nombre, armes, rempart, engins), réglé sur plusieurs dizaines de batailles rejouées à la fois au calcul et sur la carte. Elles ignorent le terrain, l'ordre de bataille et la sorte de troupe : on gagne parfois un peu mieux ou un peu moins bien que ce qu'on annonce.
 - Une figure vaut plusieurs hommes et ne tombe qu'entière ; à la fin, un tiers des coups reçus par celles qui tiennent debout (`data/combat.json` « coup » « usure ») se compte en hommes perdus. Le nombre affiché pendant la bataille ne les montre pas encore.
 - Un défenseur vaut un cinquième de plus dans ses murs, un char ou un cavalier un tiers de moins dans les ruelles d'une place forte.
+
+## Grille d'eau, voisins qui passent l'eau (27/12)
+
+- La grille ne s'ouvre pas : ni barque ni bête ne la passe, et l'eau n'y gagne ni ne perd rien (une crue la traverse sans l'abîmer).
+- Sous un pont, elle ne se pose pas : on la trace juste à côté.
+- Le rempart d'une ville voisine se barre d'une grille si la rivière à gué fait 24 cases de large au plus ; au-delà il reste ouvert, comme avant (un sur vingt environ).
+- Une troupe sans pont vient sans chars ni béliers. Ses radeaux paraissent au bord de l'eau et disparaissent sur l'autre rive ; on ne peut pas les attaquer pendant qu'elle passe.
+- Seule l'attaque de la cité passe ainsi l'eau : leurs marchands, nos caravanes et nos armées attendent toujours un pont.
+- Fréquence réglée par calcul : contre un voisin hostile, une attaque tous les vingt jours environ s'il passe l'eau, quinze s'il a un pont.
+- Dessin par code (`outils/assets_grille.py`), à refaire avec PixelLab. Aucun bruit à elle.

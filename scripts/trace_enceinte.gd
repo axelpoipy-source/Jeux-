@@ -56,6 +56,11 @@ func _au_sol() -> bool:
 	return Enceinte.famille(famille).get("au_sol", false)
 
 
+## La grille d'eau : ni porte, ni tour, elle barre les passages à gué du rempart.
+func _sans_porte() -> bool:
+	return Enceinte.famille(famille).get("sans_porte", false)
+
+
 ## Le tour proposé : autour du village pour une palissade, autour de la palissade pour un fossé.
 func _propose_un_tour() -> bool:
 	return not _enclos() or Enceinte.famille(famille).has("tour")
@@ -153,7 +158,7 @@ func commencer(f: String) -> void:
 		var z := enceinte().zone(famille)
 		_zone.montrer([z[0], 0.0, z[1]], z[0])
 	boutons["tour"].visible = _propose_un_tour()
-	if _propose_un_tour() and enceinte().murs.is_empty() and enceinte().plans.is_empty():
+	if _propose_un_tour() and (_sans_porte() or enceinte().murs.is_empty() and enceinte().plans.is_empty()):
 		proposer(false)
 	if not p.vue_haute:
 		_zoom_avant = p._zoom_cible
@@ -172,6 +177,7 @@ func arreter() -> void:
 	_barre.visible = false
 	for n in [_calque, _zone]:
 		if is_instance_valid(n):
+			n.hide()
 			n.queue_free()
 	var p: Node = hud.partie
 	if not is_nan(p.regard_trace.x):
@@ -242,6 +248,12 @@ func proposer(a_la_demande: bool) -> void:
 		_retenir()
 		_choisir_gomme(false)
 	var en := enceinte()
+	if _sans_porte():
+		neuf = {}
+		for k in en.passages_d_eau(famille, _partout()):
+			neuf[k] = "section"
+		_finir_proposition(a_la_demande)
+		return
 	var camp: Node = hud.partie.camp
 	var rects := []
 	for o in camp.batiments():
@@ -262,6 +274,10 @@ func proposer(a_la_demande: bool) -> void:
 	for k in en.portes_pour(liste, existe):
 		if neuf.has(k):
 			neuf[k] = "porte"
+	_finir_proposition(a_la_demande)
+
+
+func _finir_proposition(a_la_demande: bool) -> void:
 	_propose = true
 	_refus = {}
 	_changer()
@@ -353,7 +369,7 @@ func _toucher(p: Vector2) -> void:
 	elif k == Vector2i.MAX:
 		_trait = []
 		_ajouter(Enceinte.case_de(p))
-	elif _au_sol():
+	elif _au_sol() or _sans_porte():
 		pass
 	elif _porte(k):
 		_remettre(k, "section")
@@ -387,7 +403,7 @@ func _changer() -> void:
 		pass
 	elif not neuf.is_empty() or not enceinte().murs.is_empty() or not enceinte().plans.is_empty():
 		var bord := _bord()
-		_etat = "ouverte" if bord.is_empty() else "fermee" if bord.any(_porte) else "sans_porte"
+		_etat = _ouverte() if bord.is_empty() else "fermee" if bord.any(_porte) else "sans_porte"
 	for e in _prix.get_children():
 		e.queue_free()
 	var cout := prix()
@@ -395,6 +411,14 @@ func _changer() -> void:
 		hud._rangee_ressources(_prix, cout, "ciel_4")
 	boutons["reprendre"].disabled = _passe.is_empty()
 	boutons["confirmer"].modulate.a = 1.0 if not neuf.is_empty() and _etat != "sans_porte" else 0.45
+
+
+## S'il ne manque que de barrer une rivière à gué, on le dit : c'est l'affaire de la grille.
+func _ouverte() -> String:
+	if _enclos() or _sans_porte():
+		return "ouverte"
+	var en := enceinte()
+	return "ouverte" if en.fermerait(_centre(), func(k): return existe(k) or en.a_gue(k)).is_empty() else "ouverte_eau"
 
 
 func prix() -> Dictionary:
@@ -409,7 +433,7 @@ func prix() -> Dictionary:
 
 ## Un tour qu'on vient de fermer à la main reçoit sa porte : on ne s'enferme jamais.
 func _donner_une_porte() -> void:
-	if _au_sol():
+	if _au_sol() or _sans_porte():
 		return
 	var bord := _bord()
 	if bord.is_empty() or bord.any(_porte):

@@ -183,8 +183,8 @@ func percer(m: Dictionary) -> void:
 
 
 ## Ce que les murs entourent autour de c, tels qu'ils sont maintenant : une brèche n'y change rien ensuite. pieux : les
-## sections du rempart d'un village, qu'une rivière à gué laisse ouvert (rien ne se plante dans l'eau) ; il entoure
-## quand même la place, et l'on y entre par ce gué.
+## sections du rempart d'un village, qu'une rivière à gué trop large pour une grille laisse ouvert ; il entoure quand
+## même la place, et l'on y entre par ce gué.
 func entourer(c: Vector2, pieux := []) -> void:
 	_coeur = c
 	perce = false

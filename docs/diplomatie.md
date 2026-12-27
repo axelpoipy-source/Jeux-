@@ -75,7 +75,12 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 - **Négocier la paix** : trêve, paix simple, paix contre des vivres, réparations ou soumission. Plus on demande, moins ils
   acceptent ; leurs pertes, notre force et la faim les font céder. Las de la guerre, ils peuvent la demander eux-mêmes.
 - **Être attaqué** : c'est un danger de la cité comme les autres (`data/perils.json` « attaque »), jamais en même temps
-  qu'un autre, annoncé 75 secondes avant. Gestes : lever le peuple, appeler les alliés, payer. Une palissade renforce.
+  qu'un autre, annoncé 75 secondes avant. Gestes : lever le peuple, appeler les alliés, payer. Une palissade renforce. Un voisin
+  sans pont ni route vient quand même, à gué ou sur des radeaux, moins souvent et sans chars (27/12).
+- **Barrer la rivière** (Axel, 27/12) : une rivière à gué laisse un rempart ouvert. La grille d'eau, une construction à
+  part, se trace dans l'eau peu profonde entre deux bouts de rempart et s'y raccorde ; l'eau passe, personne d'autre.
+  L'outil propose de lui-même les passages à barrer. Les villes voisines en ont aussi : on l'abat comme un rempart,
+  un peu plus vite.
 
 - **Coût et butin** (remarque 14 du rapport, validée par Axel le 24/12) : une caserne forme 6 soldats par jour ; une
   défaite qui en tue 18 se paie trois jours, et leurs armes. Une victoire rapporte des vivres, le meilleur métal qu'ils

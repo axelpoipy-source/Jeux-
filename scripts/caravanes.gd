@@ -6,7 +6,7 @@ extends Node
 ## Ce qu'on voit : scripts/convois.gd. Réglages : data/caravanes.json.
 ##
 ## Un envoi a un moyen, « par » : "route" (ici) ou un autre qui s'inscrit dans porteurs, "mer" par exemple.
-## Celui de la mer : scripts/marine.gd ; celui du rail, « fer » : scripts/voies_ferrees.gd. Un porteur répond à : propose(cle) -> bool ; itineraire(cle) -> {"etat", "pts", "longueur", "gues"} ;
+## Celui de la mer : scripts/marine.gd ; la troupe ennemie qui passe l'eau sans pont, « eau » : scripts/traversee.gd ; celui du rail, « fer » : scripts/voies_ferrees.gd. Un porteur répond à : propose(cle) -> bool ; itineraire(cle) -> {"etat", "pts", "longueur", "gues"} ;
 ## refus(cle) -> String ("" : on peut partir) ; peut_venir(cle) -> bool, dans l'autre sens ; vitesse(o) -> float ; charge(n) -> int, ce que portent n
 ## chars ou navires ; nombre_max() -> int, combien peuvent partir ; troupe_max() -> int, combien de soldats ;
 ## equiper(cle, o) -> Dictionary, ce qui s'ajoute à l'envoi (o : « chars » ou « soldats ») ; force(x) -> float, ce que
@@ -41,6 +41,10 @@ func configurer(d: Node) -> void:
 	diplo = d
 	cite = d.cite
 	porteurs["route"] = self
+	var eau := Traversee.new()
+	eau.route = self
+	add_child(eau)
+	porteurs["eau"] = eau
 	convois = Convois.new()
 	cite.add_child(convois)
 	convois.configurer(self)
@@ -248,7 +252,7 @@ func charge(n: int) -> int:
 	return int(n * float(_selon_savoir(conf()["attelages"]["commerce"])["charge"]) * cite.apport("caravane"))
 
 
-## Un voisin peut-il marcher jusqu'à nous ? (pour l'attaque, scripts/diplomatie.gd)
+## Un voisin peut-il marcher jusqu'à nous à pied sec ? (pour l'attaque, scripts/diplomatie.gd)
 func peut_venir(cle: String) -> bool:
 	return itineraire(cle)["etat"] == "pret"
 

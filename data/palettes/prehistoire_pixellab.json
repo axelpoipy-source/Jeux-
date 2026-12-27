@@ -2798,6 +2798,9 @@
   "sprites/marine/equipages/vapeur_serree_futur.png",
   "sprites/marine/equipages/vapeur_serree_moderne.png",
   "ui/marine/gens/grand_vapeur_futur.png",
-  "ui/marine/gens/grand_vapeur_moderne.png"
+  "ui/marine/gens/grand_vapeur_moderne.png",
+  "sprites/camp/grille_eau.png",
+  "sprites/camp/grille_eau_brins.png",
+  "sprites/camp/grille_eau_brins_abimes.png"
  ]
 }
