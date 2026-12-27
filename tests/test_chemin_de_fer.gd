@@ -148,10 +148,23 @@ func _jouer() -> void:
 		v._process(0.05)
 		if v._navette["etape"] == 1 and v._navette["v"] > 20.0:
 			break
+	var sons: Node = root.get_node("Sons")
+	verifier(sons._moments.has("train_part"), "on l'a entendu quitter la gare")
+	var loco: Node2D = v._trains.values()[0][0]
+	var oreille := func(p: Vector2): return v.en_marche().reduce(func(x, t): return maxf(x, sqrt(t[0]) * sons._le_plus_proche(t[1], p, 320.0)), 0.0)
+	verifier(oreille.call(loco.position) > 0.5 and oreille.call(loco.position + Vector2(0, 2000)) == 0.0, "il s'entend rouler de près, plus du tout au loin")
+	verifier(sons._scene("train", 1e5) > 0.0 and sons._scene("vapeur", 1e5) == 0.0, "l'ambiance le suit, et aucun vapeur ne passe")
+	var bateau: Node2D = load("res://scripts/navire.gd").new()
+	bateau.type = "vapeur"
+	var vapeur: bool = bateau.a_vapeur()
+	bateau.type = "cogue"
+	verifier(vapeur and not bateau.a_vapeur(), "seul le vapeur à roues a une machine")
+	bateau.free()
 	h.position = v.place(v._navette["pts"], v._navette["cumul"], v._navette["s"] + 90.0)
 	for i in 160:
 		v._process(0.05)
 	verifier(v._navette["v"] == 0.0 and v._navette["etape"] == 1 and v.place(v._navette["pts"], v._navette["cumul"], v._navette["s"]).distance_to(h.position) > 5.0, "il s'arrête devant qui se tient sur la voie")
+	verifier(v.en_marche().is_empty(), "arrêté, il se tait")
 	h.position = c
 
 	# --- le commerce

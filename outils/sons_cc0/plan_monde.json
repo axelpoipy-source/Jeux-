@@ -1203,6 +1203,89 @@
      "raison": "Vraie foule qui acclame, voix superposées sans mot ni musique, montée et descente progressives sur 9 s ; les « wou » sont un peu actuels mais noyés."
     }
    ]
+  },
+  "train_roule": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     578759,
+     13.3,
+     14.6
+    ]
+   ],
+   "duree": 12.4,
+   "haut": 120,
+   "croise": 2.0,
+   "marge": 0,
+   "avis": [
+    {
+     "accord": true,
+     "raison": "Vrai train à vapeur (la « Molly » de Bad Doberan) pris au passage : grondement continu et claquements de roues par paires, niveau stable, couture sans saut, 12,4 s suffisent, bon niveau au téléphone."
+    },
+    {
+     "accord": true,
+     "raison": "Vraie prise d'un train à vapeur en ligne ; le spectre montre le roulement grave et les doubles coups de joints de rail (tous les 0,5 à 0,7 s) typiques, sans sifflet ni tonalité étrangère, niveau régulier (3 dB d'écart sur une seconde) et couture sans saut ni clic."
+    }
+   ]
+  },
+  "train_part": {
+   "genre": "extrait",
+   "db": -25,
+   "prises": [
+    [
+     438756,
+     44.6,
+     12.4
+    ]
+   ],
+   "haut": 120,
+   "fondus": [
+    1.2,
+    5.0
+   ],
+   "volume_db": -7,
+   "hauteur": [
+    0.98,
+    1.02
+   ],
+   "portee_px": 520,
+   "avis": [
+    {
+     "accord": true,
+     "raison": "La page décrit exactement la scène (locomotive à vapeur qui démarre, cloche) et le spectre le confirme : bouffées à large bande qui s'accélèrent (environ 1,1 s puis 0,5 s d'écart), coups de cloche aux partiels inharmoniques fixes, pas de sifflet ni de voix repérables, aucune saturation, montée et longue descente en fondu."
+    },
+    {
+     "accord": true,
+     "raison": "La page décrit un vrai train à vapeur qui s'ébranle, cloche puis halètements, et le spectre le confirme : bouffées à large bande qui se rapprochent peu à peu, partiels inharmoniques de cloche (516, 1120, 1730, 2490 Hz), ni sifflet ni voix repérables, aucune saturation, départ et fin en fondu, bon niveau au téléphone."
+    }
+   ]
+  },
+  "vapeur_roues": {
+   "genre": "boucle",
+   "db": -27,
+   "prises": [
+    [
+     587171,
+     0.1,
+     9.25
+    ]
+   ],
+   "duree": 8.28,
+   "haut": 150,
+   "croise": 0.9,
+   "marge": 0,
+   "bas": 6000,
+   "avis": [
+    {
+     "accord": true,
+     "raison": "Vraie machine d'un vapeur à aubes (Meissen, 1885) : souffles de vapeur réguliers toutes les 1,03 s, la boucle tombe sur 8 battements et la couture garde le rythme et le niveau ; à garder bas car le souffle aigu (4 à 6 kHz) est présent."
+    },
+    {
+     "accord": true,
+     "raison": "Vraie machine à vapeur d'un bateau à aubes de 1885, plausible pour l'usage ; bouffées régulières d'environ 1,03 s conservées à la couture (1,04 s), niveau stable, ni voix ni choc ; à tenir bas, car la prise vient de la salle des machines et souffle beaucoup."
+    }
+   ]
   }
  },
  "jeu": {
@@ -1369,6 +1452,12 @@
     ],
     "ecart_s": 30.0,
     "partout": true
+   },
+   "train_part": {
+    "sons": [
+     "train_part"
+    ],
+    "ecart_s": 90.0
    }
   },
   "ambiances": [
@@ -1603,6 +1692,22 @@
      "interieur"
     ],
     "fondu_s": 3
+   },
+   {
+    "id": "train_roule",
+    "volume_db": -10,
+    "regle": "scene",
+    "scene": "train",
+    "portee_px": 320,
+    "fondu_s": 1.8
+   },
+   {
+    "id": "vapeur_roues",
+    "volume_db": -11,
+    "regle": "scene",
+    "scene": "vapeur",
+    "portee_px": 260,
+    "fondu_s": 2.5
    }
   ],
   "gestes_sur": {

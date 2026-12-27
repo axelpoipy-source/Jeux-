@@ -85,6 +85,10 @@ func montrer(v: Dictionary, delta: float, d_un_coup := false) -> void:
 	queue_redraw()
 
 
+func a_vapeur() -> bool:
+	return Marine.type(type).has("fumee")
+
+
 ## La cheminée d'un vapeur (« fumee » de son type) souffle tant qu'il avance ; la fumée reste en arrière.
 func _fumer(delta: float) -> void:
 	var c: Dictionary = Marine.type(type).get("fumee", {})

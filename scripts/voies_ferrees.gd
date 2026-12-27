@@ -15,6 +15,7 @@ var _empreinte := 0
 var _t := 0.0
 var _navette: Dictionary = {}          # le train qui va et vient : {"vers", "s", "v", "etape", "halte", "n"}
 var _trains: Dictionary = {}           # clé -> Array de Wagon
+var _allures: Dictionary = {}          # clé -> part de la pleine vitesse (0 à quai), pour l'oreille
 var _cumuls: Dictionary = {}           # numéro d'envoi -> distances au sol de son chemin
 var _envois: Array = []                # les trains de commerce en route
 var _vapeur: Vapeur = null
@@ -434,6 +435,7 @@ func _ranger(voulus: Dictionary) -> void:
 			for w in _trains[k]:
 				w.partir()
 			_trains.erase(k)
+			_allures.erase(k)
 			_cumuls.erase(str(k).trim_prefix("e"))
 	if voulus.is_empty():
 		_vapeur.rien()
@@ -442,6 +444,10 @@ func _ranger(voulus: Dictionary) -> void:
 	var loin := float(conf()["train"]["autour_u"])
 	for k in voulus:
 		var v: Dictionary = voulus[k]
+		var allure := clampf(float(v["v"]) / float(conf()["train"]["vitesse_u_s"]), 0.0, 1.0)
+		if allure > 0.0 and float(_allures.get(k, 1.0)) <= 0.0:      # il quitte le quai
+			Sons.moment("train_part", place(v["pts"], v["cumul"], v["s"]))
+		_allures[k] = allure
 		if not _trains.has(k):
 			_trains[k] = []
 		while _trains[k].size() < v["rame"].size():
@@ -461,6 +467,11 @@ func _ranger(voulus: Dictionary) -> void:
 				w.montrer(v["rame"][i], p, a, ici * v["sens"])
 				if i == 0:
 					_vapeur.souffler(k, w, float(v["v"]))
+
+
+## Les voitures qui roulent, à l'oreille (scripts/sons.gd) : allure (0 à 1) -> ses voitures à l'écran.
+func en_marche() -> Array:
+	return _trains.keys().filter(func(k): return float(_allures.get(k, 0.0)) > 0.02).map(func(k): return [float(_allures[k]), _trains[k]])
 
 
 # ------------------------------------------------------------------ commercer par le rail
