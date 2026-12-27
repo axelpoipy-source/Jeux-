@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27n",
+      "date": "27 décembre, matin",
+      "notes": [
+        {
+          "icone": "ui/bataille/epee.png",
+          "texte": "En bataille, le nombre compte : une petite troupe ne bat plus une armée."
+        },
+        {
+          "icone": "ui/bataille/belier.png",
+          "texte": "Ton bélier se fraie un chemin parmi tes soldats."
+        },
+        {
+          "icone": "ui/voisins/soldat.png",
+          "texte": "Les soldats de toutes tes casernes viennent défendre la cité."
+        },
+        {
+          "icone": "ui/mises_a_jour/fleuve.png",
+          "texte": "Les grandes villes voisines ont un rempart complet ; une rivière à gué peut y mener."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27m",
       "date": "27 décembre, matin",
       "notes": [
