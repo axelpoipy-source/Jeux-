@@ -139,4 +139,26 @@ func _jouer() -> void:
 		await _photo(l[1])
 		hud.fermer_panneau()
 		paused = false
+	# l'écurie et ses poulains, la charrette attelée
+	for o in _el.betes(_c):
+		_c.retirer_objet(o)
+	for o in _c.places.duplicate():
+		if o.def["id"] in ["ecurie", "barriere", "porte_barriere"]:
+			_c.retirer_objet(o)
+	e.inventaire["cheval"] = 4
+	e.inventaire["herbes"] = 30
+	var ec: Node = _c.placer_objet("ecurie", h.position + Vector2(-70, -45))
+	ec.suivi["petits"] = [1, 0]
+	load("res://scripts/ecuries.gd").montrer(ec)
+	for x in [["vache", 95, -70], ["cheval_domestique", 95, -5]]:
+		var ch: Node = _c.placer_objet("charrette", h.position + Vector2(x[1], x[2]))
+		_bete(x[0], ch.position + Vector2(-20, 0))
+		ch.agir(h.membre_id)
+	await _images(30)
+	await _photo("8_ecurie")
+	hud.ouvrir_poste(ec)
+	await _images(20)
+	await _photo("9_fenetre_ecurie")
+	hud.fermer_panneau()
+	paused = false
 	quit()

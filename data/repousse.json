@@ -16,7 +16,7 @@
   "fondu_s": 0.25,
   "d_un_coup": ["fruitier"],
   "regles": [
-    {"ids": ["silex_sol"], "jours": [2, 5]},
+    {"ids": ["silex_sol", "pyrite_sol"], "jours": [2, 5]},
     {"ids": ["branches_sol"], "jours": [1, 3]},
     {"ids": ["andouiller_sol"], "jours": [4, 8]},
     {"ids": ["feuilles_mortes", "feuilles_chene", "feuilles_hetre", "feuilles_bouleau", "feuilles_saule", "feuilles_merisier", "feuilles_savane"], "jours": [1, 2]},

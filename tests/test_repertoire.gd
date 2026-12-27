@@ -210,7 +210,7 @@ func _jouer() -> void:
 		verifier(debordent.is_empty(), "aucune page ne déborde du livre (%s)" % [debordent])
 
 	for li in T.conf()["gagner"]["lignes"]:
-		verifier(li.get("pratique", false) or T.points_evenement(li["evenement"], true) > 0, "points : « %s » en rapporte bien" % li["texte"])
+		verifier(li.get("pratique", false) or li.has("savoir") or T.points_evenement(li["evenement"], true) > 0, "points : « %s » en rapporte bien" % li["texte"])
 	hud._ouvrir("points")
 	await _attendre(4)
 	verifier(hud._panneau != null, "la fenêtre des points s'ouvre")

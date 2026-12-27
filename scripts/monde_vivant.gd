@@ -533,6 +533,11 @@ func _clore(s: Dictionary, section: String, poses: Array, b: Dictionary) -> void
 		var p := Enceinte.centre_de(k)
 		_reserver(b, Rect2(p - Vector2(12, 10), Vector2(24, 20)))
 		_murs_dus.append([b, porte if k in portes else section, p])
+	# une rivière à gué qui passe sous leur rempart s'y barre d'une grille, comme chez nous (Axel, 27/12)
+	for k in en.gues_a_barrer("grille_eau", cases, existe, func(_k): return true):
+		var p := Enceinte.centre_de(k)
+		_reserver(b, Rect2(p - Vector2(12, 10), Vector2(24, 20)))
+		_murs_dus.append([b, "voisin_grille_eau", p])
 	_faucher(b)
 
 

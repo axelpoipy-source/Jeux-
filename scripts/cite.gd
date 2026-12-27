@@ -184,6 +184,10 @@ func apport(cle: String) -> float:
 		var a_nous: Dictionary = Etat.tout_le_stock()
 		for id in a_nous:
 			f *= float(Donnees.ressources.get(id, {}).get("cite_effets", {}).get(cle, 1.0))
+		for o in partie.monde.places:      # le disque et le plan servent autant posés chez soi
+			if o.def.has("cite_effets") and not vus.has(o.def["id"]):
+				vus[o.def["id"]] = true
+				f *= float(o.def["cite_effets"].get(cle, 1.0))
 		for id in conf()["biens"]["liste"]:
 			if stock(id) >= 1:
 				f *= float(conf()["biens"]["liste"][id]["effets"].get(cle, 1.0))

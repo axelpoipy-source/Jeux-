@@ -90,6 +90,21 @@ func _jouer() -> void:
 	p.camp._maj_effets()
 	verifier(un == 3 and E.camp_effets["bonus_etat_jour"] == un, "deux menhirs ne valent pas mieux qu'un")
 
+	# --- la tombe, la musique, les jarres (vrais usages, 27/12)
+	k.placer_objet("tombe_ocre", h.position + Vector2(-150, 0))
+	p.camp._maj_effets()
+	verifier(E.camp_effets["bonus_etat_jour"] == un + 1, "une tombe à l'ocre : la tribu se souvient")
+	var flute: Node = k.placer_objet("flute_os", h.position + Vector2(-60, 90))
+	E.etat_tribu = 50.0
+	flute.agir(E.membres[0]["id"])
+	verifier(E.etat_tribu == 54.0, "un air de flûte réjouit la tribu (%.1f)" % E.etat_tribu)
+	flute.agir(E.membres[0]["id"])
+	verifier(E.etat_tribu == 54.0, "mais une seule fois par jour")
+	var bu: bool = E.camp_effets["eau_potable"]
+	k.placer_objet("jarres_eau", h.position + Vector2(-110, 100))
+	p.camp._maj_effets()
+	verifier(not bu and E.camp_effets["eau_potable"], "les pots gardent l'eau : on boit au camp")
+
 	# --- la maison meublée
 	var maison: Node = k.placer_objet("maison_torchis", h.position + Vector2(140, 90))
 	var rang: int = p.interieurs.ouvrir(maison)

@@ -6,4 +6,6 @@ Il y a environ 6 500 ans, en Bretagne, des communautés paysannes ont dressé de
 
 **Comment déplacer une pierre si lourde ?** Sur des rondins, sur un chemin de bois graissé, tirée par des dizaines de personnes avec des cordes : le frottement diminue, et la force de chacun s'additionne. Pour la dresser, on la fait glisser dans une fosse, puis on la redresse avec des leviers et des cordes, en calant au fur et à mesure.
 
+À la même époque, on enterre les morts importants sous une butte de terre et de pierres, le tumulus : à Barnenez ou à Saint-Michel de Carnac, elle cache de vraies chambres.
+
 Un menhir demande toute une tribu ; il la rend fière, et plus unie.

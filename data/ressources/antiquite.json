@@ -353,7 +353,7 @@
     "ostracon": {
       "nom": "ostracon",
       "icone": "ui/ressources/ostracon.png",
-      "description": "Tesson de poterie gravé de lettres : le papier du pauvre, pour un compte, un nom, un vote.",
+      "description": "Le tesson d'un pot cassé, gravé de lettres : le papier du pauvre, pour un compte, un nom, un vote.",
       "au_sol": [
         "props/atelier/ostracon_0.png",
         "props/atelier/ostracon_1.png"
@@ -370,7 +370,10 @@
         "props/atelier/plan_geometre_1.png"
       ],
       "dessin": "ui/objets/plan_geometre.png",
-      "dessin_sac": "ui/objets/sac/plan_geometre.png"
+      "dessin_sac": "ui/objets/sac/plan_geometre.png",
+      "cite_effets": {
+        "chantier": 1.05
+      }
     },
     "chaux": {
       "nom": "chaux",
@@ -479,13 +482,16 @@
     "livre": {
       "nom": "livre imprimé",
       "icone": "ui/ressources/livre.png",
-      "description": "Feuilles imprimées, cousues dans une reliure de cuir. Les marchands le paient très cher.",
+      "description": "Des feuilles imprimées cousues sous le cuir. Les lettres de plomb resservent, le livre ne coûte presque rien : il instruit toute la cité.",
       "au_sol": [
         "props/atelier/livre_0.png",
         "props/atelier/livre_1.png"
       ],
       "dessin": "ui/objets/livre.png",
-      "dessin_sac": "ui/objets/sac/livre.png"
+      "dessin_sac": "ui/objets/sac/livre.png",
+      "cite_effets": {
+        "savoir": 1.1
+      }
     },
     "araire": {
       "cite_effets": {
@@ -518,13 +524,16 @@
     "disque_ciel": {
       "nom": "disque du ciel",
       "icone": "ui/ressources/disque_ciel.png",
-      "description": "Le soleil, la lune et sept étoiles, en or sur du bronze. Pose-le chez toi : toute la tribu en est fière.",
+      "description": "Le soleil, la lune et sept étoiles, en or sur du bronze : il dit quand semer. Pose-le chez toi, il annonce l'hiver.",
       "au_sol": [
         "props/atelier/disque_ciel_0.png",
         "props/atelier/disque_ciel_1.png"
       ],
       "dessin": "ui/objets/disque_ciel.png",
-      "dessin_sac": "ui/objets/sac/disque_ciel.png"
+      "dessin_sac": "ui/objets/sac/disque_ciel.png",
+      "cite_effets": {
+        "recolte": 1.05
+      }
     },
     "bonnet_laine": {
       "nom": "bonnet de laine",
@@ -720,7 +729,7 @@
     "seau": {
       "nom": "seau",
       "nom_pluriel": "seaux",
-      "description": "Douelles de bois cerclées. Un par villageois pour éteindre un incendie.",
+      "description": "Douelles de bois cerclées. Un par villageois pour éteindre un incendie ; à la traite, on perd moins de lait.",
       "au_sol": [
         "props/atelier/seau_0.png",
         "props/atelier/seau_1.png"

@@ -708,7 +708,8 @@
       {"objet": "branches_sol", "nombre": 3, "distance_px": [40, 150]},
       {"objet": "souche_amadouvier", "nombre": 1, "distance_px": [60, 170], "ecart_px": 16},
       {"objet": "feuilles_mortes", "nombre": 4, "distance_px": [40, 150]},
-      {"objet": "galets_2", "nombre": 1, "distance_px": [50, 170]}
+      {"objet": "galets_2", "nombre": 1, "distance_px": [50, 170]},
+      {"objet": "pyrite_sol", "nombre": 2, "distance_px": [50, 170]}
     ]
   },
   "rares": {
@@ -720,7 +721,7 @@
     "pierres": ["rocher", "termitiere", "carcasse", "bois_mort"],
     "plantes": ["arbre", "fruitier", "buisson", "baies", "plante_desert"],
     "troncs": ["arbre", "fruitier"],
-    "au_sol": ["silex_sol", "branches_sol", "feuilles_mortes", "souche_amadouvier"],
+    "au_sol": ["silex_sol", "pyrite_sol", "branches_sol", "feuilles_mortes", "souche_amadouvier"],
     "couvre_max": 0.08,
     "cache_max": 0.5,
     "base_arbre": 0.7,
@@ -906,7 +907,7 @@
       "marais": {"calcaire": 2, "granite": 1},
       "cote": {"calcaire": 2, "granite": 1}
     },
-    "silex": {"especes": ["silex_sol"], "socles": ["calcaire"], "types_regle": ["plage"]}
+    "silex": {"especes": ["silex_sol", "pyrite_sol"], "socles": ["calcaire"], "types_regle": ["plage"]}
   },
   "peuplement": {
     "note": "On reprend les règles de data/peuplement/ (biomes, chance, grappe, objets pondérés). Une règle s'applique par zone de zone_cases x zone_cases cases ; « berge » ne vaut que près de l'eau, « crete » et « falaise » que sur les hauteurs. exclus, exclus_categories : objets qui n'ont pas encore leur version vue de dessus (oiseaux en vol, poissons, plans de cadrage). solides : catégories et actions qui bloquent le passage (rayon = part de la largeur du sprite). ecart_grands : un élément plus large que largeur_min (arbre, grand rocher) garde autour de lui facteur x sa largeur libre d'autres grands éléments, pour des bois où l'on circule.",
@@ -1198,7 +1199,7 @@
     "bouche_haut_px": 34,
     "seuil_px": 20,
     "ecart_px": 20,
-    "cedent": ["arbre", "fruitier", "buisson", "baies", "herbe", "fleur", "champignon", "grain", "legume", "plante_desert", "plante_eau", "bois_mort", "rocher", "carcasse", "silex_sol", "branches_sol", "feuilles_mortes", "souche_amadouvier"],
+    "cedent": ["arbre", "fruitier", "buisson", "baies", "herbe", "fleur", "champignon", "grain", "legume", "plante_desert", "plante_eau", "bois_mort", "rocher", "carcasse", "silex_sol", "pyrite_sol", "branches_sol", "feuilles_mortes", "souche_amadouvier"],
     "par_espece": {
       "ours": {
         "biomes": ["foret", "montagne"],

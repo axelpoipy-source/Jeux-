@@ -132,6 +132,8 @@ func _tirer() -> void:
 	for p in conf()["perils"]:
 		var w := float(p["poids"].get(saison, 0.0)) * (0.3 if p["id"] == e["dernier"] else 1.0)
 		if w > 0.0 and possible(p["id"]):
+			if p["id"] == "attaque":
+				w *= cite.diplomatie.envie()
 			poids[p["id"]] = w
 			total += w
 	var x := rng.randf() * total
@@ -181,6 +183,8 @@ func commencer(id: String) -> void:
 			cite.diplomatie.preparer_attaque(a)
 			if a["par"] == "mer":
 				texte = str(Marine.conf()["guerre"]["alerte"])
+			elif a["par"] == "eau":
+				texte = cite.diplomatie.caravanes.porteurs["eau"].alerte(a["v"])
 	e["actif"] = a
 	_effets.clear()
 	cite.prevenir(texte)

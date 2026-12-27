@@ -1131,7 +1131,7 @@
         "modificateurs": {}
       },
       "fiche_savoir": "fiches/argent.md",
-      "il_y_a_ans": 5000
+      "il_y_a_ans": 5300
     },
     {
       "id": "verre",
@@ -1397,7 +1397,7 @@
         }
       },
       "fiche_savoir": "fiches/alphabet.md",
-      "il_y_a_ans": 2800,
+      "il_y_a_ans": 3050,
       "celebration": {
         "titre": "L'Antiquité classique",
         "texte": "Une vingtaine de lettres suffisent à tout écrire : le temps des cités grecques et de Rome commence.",
@@ -1552,7 +1552,7 @@
         "modificateurs": {}
       },
       "fiche_savoir": "fiches/beton.md",
-      "il_y_a_ans": 2300
+      "il_y_a_ans": 2350
     },
     {
       "id": "astronomie",
@@ -1642,7 +1642,7 @@
         "modificateurs": {}
       },
       "fiche_savoir": "fiches/eau_courante.md",
-      "il_y_a_ans": 2150,
+      "il_y_a_ans": 2340,
       "ancien_id": "aqueduc"
     },
     {
@@ -1689,7 +1689,7 @@
         }
       },
       "fiche_savoir": "fiches/philosophie.md",
-      "il_y_a_ans": 2450
+      "il_y_a_ans": 2600
     },
     {
       "id": "medecine",

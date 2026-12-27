@@ -367,6 +367,16 @@
       "description": "Des pieux plantés serrés : le village se protège."
     },
     {
+      "id": "voisin_grille_eau",
+      "comme": "grille_eau",
+      "nom": "grille d'eau des voisins",
+      "sans": [
+        "camp",
+        "role"
+      ],
+      "description": "De gros pieux dans le lit de la rivière : l'eau passe, personne d'autre."
+    },
+    {
       "id": "voisin_menhir",
       "comme": "menhir",
       "nom": "pierre dressée des voisins",

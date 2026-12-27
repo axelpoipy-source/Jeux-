@@ -81,6 +81,7 @@ func _verifier_depart() -> void:
 	print("autour du départ : ", vus)
 	var g: int = E.graine
 	verifier(int(vus.get("silex_sol", 0)) >= 4, "graine %d : des silex à portée" % g)
+	verifier(int(vus.get("pyrite_sol", 0)) >= 1, "graine %d : de la pyrite à portée" % g)
 	verifier(int(vus.get("galets", 0)) >= 2, "graine %d : des galets à portée" % g)
 	verifier(int(vus.get("souche_amadouvier", 0)) >= 1, "graine %d : une souche à amadou à portée" % g)
 	verifier(int(vus.get("feuilles_mortes", 0)) >= 1, "graine %d : des feuilles sèches à portée" % g)
@@ -165,7 +166,7 @@ func _jouer() -> void:
 	var mf := _etat("maitrise_feu")
 	if not E.evenements_vus.has("feu_allume"):
 		if not E.possede({"kit_allumage": 1}):
-			if not _besoin("amadou", 1) and not _besoin("silex", 2):
+			if not _besoin("amadou", 1) and not _besoin("silex", 1) and not _besoin("pyrite", 1):
 				_fabriquer("monter_kit_allumage")
 			return
 		if not E.possede({"allume_feu": 1}):

@@ -8,7 +8,8 @@ Demande d'Axel (24/12) : sur les routes entre les villes, envoyer et recevoir de
 - Un visage souriant marque ce que ce voisin cherche (payé moitié plus cher) ; sa propre spécialité s'y vend à moitié prix. Une bonne entente améliore les prix.
 - S'il manque un pont, la fenêtre le dit et « Montrer où » pose une croix sur la carte. Un gué ne suffit pas à un char.
 - Piller ou soumettre un voisin suit la même route : l'armée non plus ne passe pas l'eau sans pont.
-- Les voisins bien disposés envoient aussi leurs caravanes ; les ennemis ne peuvent attaquer que s'ils ont un passage. Un pont ouvre donc le commerce et la guerre à la fois.
+- Les voisins bien disposés envoient aussi leurs caravanes ; un pont ouvre donc leur commerce.
+- Un ennemi, lui, vient même sans pont ni route (Axel, 27/12 : « il doit pouvoir venir ») : à gué, ou sur des radeaux si l'eau est profonde (alors les trois quarts de sa troupe), toujours sans chars ni béliers. Une cité que seuls de tels voisins menacent est attaquée deux fois moins volontiers. C'est le moyen « eau » (`scripts/traversee.gd`, `data/caravanes.json` « traversee »).
 
 ## Le voyage
 

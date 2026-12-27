@@ -104,8 +104,8 @@ func _jouer() -> void:
 			await agir_sur_type("arbre")
 	verifier(E.quantite("bois") >= 16, "16 bois réunis (%d)" % E.quantite("bois"))
 
-	# allumer : un kit d'allumage (2 silex + amadou) et un allume-feu (feuilles + amadou) par feu
-	E.ajouter({"amadou": 3, "feuilles": 4, "silex": 2})
+	# allumer : un kit d'allumage (silex, pyrite, amadou) et un allume-feu (feuilles + amadou) par feu
+	E.ajouter({"amadou": 3, "feuilles": 4, "silex": 1, "pyrite": 1})
 	await recette("monter_kit_allumage")
 	verifier(E.quantite("kit_allumage") == 1, "kit d'allumage monté")
 	await recette("preparer_allume_feu")

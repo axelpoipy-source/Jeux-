@@ -1985,6 +1985,8 @@ func retirer_objet(o: Node) -> void:
 	# une habitation qui disparaît rend ce qu'elle contenait, et ses occupants ressortent
 	if o is ObjetCarte and o.piece >= 0 and interieurs != null and not Etat.invite:
 		interieurs.vider(o)
+	if o is ObjetCarte:
+		Ecuries.quitter(o)
 	if o is ObjetCarte:      # (un reflet de l'eau n'a pas de clé)
 		if o.cle != "" and Repousse.numero(o.cle) == 0:
 			retires[o.cle] = true

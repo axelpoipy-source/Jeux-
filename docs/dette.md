@@ -96,8 +96,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le radeau, la pirogue et la malachite n'ont pas encore d'usage (navigation et bronze à venir). Le pot sert de creuset au four de fondeur, mais pas encore à stocker l'eau ou à cuire une bouillie.
 - Les clés « debloque » des savoirs sont pour la plupart de simples libellés : seules « abattre », « chasser » et « chasse_distance » sont lues par le jeu ; les recettes sont liées à leur savoir par « requiert ».
 - Le lion des cavernes ne vit plus en savane (félin des steppes froides) : la savane n'a plus que la hyène comme prédateur, en attendant un lion de savane dessiné.
-- Rites funéraires : le tumulus réconforte la tribu (bonus d'état du jour) mais le deuil ne pèse pas encore sur le bonheur (pas de bonheur dans les besoins).
-- Kit d'allumage : en vrai, l'étincelle vient du silex frappé contre de la pyrite (kit d'Ötzi : silex, pyrite, amadou) ; le jeu se contente de deux silex, faute de pyrite à miner.
+- Rites funéraires : la tombe à l'ocre et le tumulus réconfortent la tribu (bonus d'état du jour) mais le deuil ne pèse pas encore sur le bonheur (pas de bonheur dans les besoins).
 - Arbre des savoirs : habillages de la préhistoire (peau blanchie, médaillons d'os) et de l'âge du bronze (lin, médaillons de bronze, 18/12) ; les âges suivants reprennent le dernier habillage déclaré. Le coût affiché à droite d'un savoir éclairé suppose qu'il n'a pas encore de branche fille visible, ce qui est vrai par construction (un savoir n'est deviné qu'après la maîtrise de son parent).
 
 ## Cueillette : baies, fruits, grains et légumes (18/12)
@@ -519,7 +518,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les passants de la cité font le détour par une porte (`enceinte.detour`) ; sans aucune porte, ils restent de leur côté.
 - Les marchands attendent devant la porte d'une palissade fermée (`enceinte.devant_les_portes`), et la route y mène. Une caravane déjà installée au camp quand le tour se ferme finit sa journée dedans.
 - La bête affamée ne se montre que chez l'hôte ; un invité ne la voit pas, il lit seulement ce qu'elle a pris. Les bêtes qui volent (loup, hyène) reprennent les dessins existants et n'ont pas de son à elles.
-- Rien ne se plante dans l'eau, gué compris (Axel, 24/12) : une rivière qu'on passe à pied et qui traverse le camp empêche de fermer le tour. L'eau profonde, elle, ferme l'enceinte.
+- Rien ne se plante dans l'eau, gué compris (Axel, 24/12), sauf la grille d'eau (Axel, 27/12), qui ferme le tour où passe une rivière à gué. L'eau profonde, elle, ferme l'enceinte.
 - Une palissade ne s'use pas, ne brûle pas et ne s'escalade pas. Les assaillants l'abattent (25/12) ; après la bataille, nos gens la relèvent d'un coup et sans bois.
 - Chaque section est un objet de la carte : un tour compte 30 à 60 sections, plusieurs milliers ralentiraient le jeu.
 - Le tour proposé suit les bâtiments du camp ; quand la cité grandit au-delà, le joueur retrace lui-même un tour plus large.
@@ -655,7 +654,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Défenses et cavalerie (26/12)
 
 - Un cheval confié à l'écurie devient une ressource de la réserve : on ne l'y voit pas et il n'en ressort que dressé. Sous la cité, les paysans en élèvent quelques-uns sans qu'on voie leurs troupeaux. Le cheval d'élevage est le cheval PixelLab reteint, et il n'a pas de selle hors de la guerre.
-- La charrette ne montre pas la bête qui la tire ; il suffit d'une vache ou d'un cheval adulte à nous, où qu'il soit.
+- La bête attelée à la charrette ne mange plus et reste sur place avec elle. Les chevaux d'une écurie sont comptés dans la réserve : un seul se montre devant, avec deux poulains au plus.
 - Le cocher d'un char n'est pas compté comme un soldat, et un char vaut un homme au combat ; son cheval ne mange pas.
 - Un cheval ou un char est une chose de la réserve comme une autre : rien n'empêche de le reprendre dans son sac s'il y tient.
 - Les gardes devant la caserne sont toujours à pied, même s'ils ont une monture.
@@ -668,8 +667,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - Les rangs montent au hasard tiré de la graine, pas d'après ce que chacun a fait dans la bataille.
 - Dans la bataille de campagne en fenêtre, les anciens d'en face ne comptent pas ; sur la carte, oui.
-- Un voisin que ni pont ni route ne relie à la cité ne l'attaque jamais, même en guerre (il ne passe pas l'eau) : une cité isolée ne connaît pas la guerre chez elle.
-- Une rivière à gué laisse un trou dans le rempart d'une ville voisine ; une grille de pieux dans le gué la fermerait, à dessiner si Axel le veut.
 - Le bilan d'une attaque ne compte pas les habitants levés qui sont tombés.
 - Un assaut où l'ennemi domine sans conclure s'arrête à « duree_s » et compte comme repoussé.
 - Une unité dissoute ou refaite peut perdre son surnom.
@@ -700,9 +697,23 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Une figure vaut plusieurs hommes et ne tombe qu'entière ; à la fin, un tiers des coups reçus par celles qui tiennent debout (`data/combat.json` « coup » « usure ») se compte en hommes perdus. Le nombre affiché pendant la bataille ne les montre pas encore.
 - Un défenseur vaut un cinquième de plus dans ses murs, un char ou un cavalier un tiers de moins dans les ruelles d'une place forte.
 
+## Grille d'eau, voisins qui passent l'eau (27/12)
+
+- La grille ne s'ouvre pas : ni barque ni bête ne la passe, et l'eau n'y gagne ni ne perd rien (une crue la traverse sans l'abîmer).
+- Sous un pont, elle ne se pose pas : on la trace juste à côté.
+- Le rempart d'une ville voisine se barre d'une grille si la rivière à gué fait 24 cases de large au plus ; au-delà il reste ouvert, comme avant (un sur vingt environ).
+- Une troupe sans pont vient sans chars ni béliers. Ses radeaux paraissent au bord de l'eau et disparaissent sur l'autre rive ; on ne peut pas les attaquer pendant qu'elle passe.
+- Seule l'attaque de la cité passe ainsi l'eau : leurs marchands, nos caravanes et nos armées attendent toujours un pont.
+- Fréquence réglée par calcul : contre un voisin hostile, une attaque tous les vingt jours environ s'il passe l'eau, quinze s'il a un pont.
+- Dessin par code (`outils/assets_grille.py`), à refaire avec PixelLab. Aucun bruit à elle.
+
 ## Vrais usages (27/12)
 
 Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par sujet : chacun s'annule seul.
 
 - Charbon de bois : il se cuit au pied du four où il sert, sans meule à bâtir ni charbonnier. Le verre, la chaux et les poteries restent au feu de bois, comme à l'époque.
 - Forge de la cité : les barres de fer ne sont pas comptées, l'atelier part du minerai des carriers et réduit et forge d'un même geste. Avant le fer, les outils de la cité restent en pierre, comme ils l'étaient en grande partie à l'âge du bronze.
+- Pyrite : posée au départ, puis un rognon de silex sur quatre en est une (« cousin »), sans filon à elle. Les kits déjà montés servent toujours.
+- Orfèvrerie : le savoir demande le bronze, donc la date des tombes d'Ur (4 600 ans) ; la fiche dit que l'or de Varna est deux mille ans plus ancien.
+- Imprimerie : une galène entre et ressort (les lettres resservent), comme le pot de la tisane ; ni presse à encrer ni usure des caractères.
+- Jarres d'eau : elles sont supposées remplies chaque jour à la rivière, sans corvée d'eau visible.

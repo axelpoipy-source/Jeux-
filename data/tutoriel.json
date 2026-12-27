@@ -72,7 +72,7 @@
         "indispensable": true,
         "icone": "ui/ressources/kit_allumage.png",
         "objectif": "Monte un kit d'allumage",
-        "explication": "Le feu va tout changer. Deux silex frappés au-dessus de l'amadou, ce champignon sec des vieilles souches, font jaillir l'étincelle.",
+        "explication": "Le feu va tout changer. Ramasse une pyrite, la pierre aux cubes dorés : frappée par un silex, elle jette l'étincelle sur l'amadou, ce champignon sec des vieilles souches.",
         "condition": {
           "evenement": "kit_allumage_monte"
         }

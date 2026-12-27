@@ -35,6 +35,44 @@
       "evenement": "silex_ramasse",
       "epuisement": {
         "apres_usages": 1
+      },
+      "cousin": {
+        "id": "pyrite_sol",
+        "part": 0.25
+      }
+    },
+    {
+      "id": "pyrite_sol",
+      "nom": "pyrite",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/props/pyrite_sol_1.png",
+        "cadre": [
+          16,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        },
+        "variantes": [
+          "sprites/props/pyrite_sol_1.png",
+          "sprites/props/pyrite_sol_2.png",
+          "sprites/props/pyrite_sol_3.png"
+        ]
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser la pyrite",
+      "duree_usage": 0.8,
+      "ressource": {
+        "pyrite": 1
+      },
+      "evenement": "pyrite_ramassee",
+      "epuisement": {
+        "apres_usages": 1
       }
     },
     {

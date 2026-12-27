@@ -32,7 +32,7 @@ func _process(delta: float) -> void:
 	_couler(liste, delta)
 	var voulus := {}
 	for x in liste:
-		if x["par"] == "route" and x["pts"].size() > 2:
+		if x["par"] in ["route", "eau"] and x["pts"].size() > 2:
 			_placer(x, voulus)
 	_montrer(voulus)
 	for m in caravanes.porteurs:
@@ -89,7 +89,7 @@ func tete(x: Dictionary) -> Array:
 
 ## La troupe qui marche sur la cité, le temps qu'elle est sur la route (scripts/troupe.gd la montre ensuite).
 func _troupe_ennemie(a: Dictionary) -> Dictionary:
-	if a["par"] != "route":                    # par la mer : scripts/flotte.gd
+	if not a["par"] in ["route", "eau"]:       # par la mer : scripts/flotte.gd
 		return {}
 	var diplo: Node = caravanes.diplo
 	var p: Dictionary = diplo.cite.perils.decl("attaque")
@@ -154,6 +154,8 @@ func _placer(x: Dictionary, voulus: Dictionary) -> void:
 		var v := {"p": p + d.orthogonal() * float(m.get("cote", 0.0)), "vers": d, "allure": allure, "s": s, "qui": m}
 		v["de"] = v["p"]
 		var cle := "%s:%s" % [str(x["k"]), str(m["cle"])]
+		if x["par"] == "eau":
+			_passer_l_eau(cle, p, v, voulus)
 		if m.has("outil"):
 			v.merge(m)
 			v["geste"] = "lancer" if x.has("assaut") else ""
@@ -162,6 +164,23 @@ func _placer(x: Dictionary, voulus: Dictionary) -> void:
 			_atteler(cle, m, v, tr, tt, voulus)
 	if x.has("assaut"):
 		_brigands(x, ici, tr, tt, voulus)
+
+
+## Sans pont : dans l'eau jusqu'aux genoux à un gué ; en eau profonde, chaque rang de deux sur son radeau.
+func _passer_l_eau(cle: String, p: Vector2, v: Dictionary, voulus: Dictionary) -> void:
+	var carte: Node = caravanes.cite.carte
+	if carte.eau_a(p) == 0 or carte.sur_pont(p):
+		return
+	if not caravanes.porteurs["eau"].profond(p):
+		v["eau"] = true
+		return
+	var c := Traversee.conf()
+	var cote := signf(float(v["qui"].get("cote", 0.0)))
+	v["p"] = p + Vector2(cote * float(c["cote_u"]), 0)
+	v["de"] = v["p"]
+	v["allure"] = 0.0
+	if cote >= 0.0:
+		voulus[cle + ":radeau"] = {"p": p - Vector2(0, 1), "qui": {"coque": c["embarcation"]}, "vers": v["vers"], "allure": 0.0}
 
 
 ## La bête attelée marche devant l'essieu ; vu de face ou de dos, le char est juste derrière elle.
@@ -176,6 +195,8 @@ func _rang(x: Dictionary) -> Array:
 	var c := conf()
 	var e := float(c["ecart_u"])
 	var ch := float(c["ecart_char_u"])
+	if x["par"] == "eau":
+		e = float(Traversee.conf()["rang_u"])
 	var at: Dictionary = Donnees.caravanes["attelages"]
 	var diplo: Node = caravanes.diplo
 	var res := []
@@ -186,7 +207,7 @@ func _rang(x: Dictionary) -> Array:
 		var habits := _habits(n, x, ennemi)
 		var machines := {}
 		for g in at["guerre"]:
-			if diplo._maitrisee(g["technologie"]):
+			if x["par"] != "eau" and diplo._maitrisee(g["technologie"]):      # ni chars ni béliers sur un radeau
 				machines = g
 				break
 		if not machines.is_empty() and str(machines["chars"][0]) == "char_guerre":
@@ -260,12 +281,25 @@ func _montrer(voulus: Dictionary) -> void:
 				o = load("res://scripts/monte.gd").new() if str(v["qui"].get("monture", "")) != "" else Troupe.Soldat.new()
 				caravanes.cite.carte.objets.add_child(o)
 				o.configurer(hash([Etat.graine, "convoi", cle]), v, 40.0)
+			elif v["qui"].has("coque"):
+				o = Radeau.new()
+				caravanes.cite.carte.objets.add_child(o)
+				o.montrer(str(v["qui"]["coque"]), false, false)
 			else:
 				o = Marcheur.new()
 				caravanes.cite.carte.objets.add_child(o)
 				o.configurer(v["qui"])
 			_gens[cle] = o
 		_gens[cle].vouloir(v)
+
+
+# ------------------------------------------------------------------ deux hommes sur leurs rondins
+class Radeau extends "res://scripts/dans_l_eau.gd".Coque:
+	func vouloir(v: Dictionary) -> void:
+		position = v["p"]
+
+	func partir() -> void:
+		queue_free()
 
 
 # ------------------------------------------------------------------ une bête, un marchand ou un char
