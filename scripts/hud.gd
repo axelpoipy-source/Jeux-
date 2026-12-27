@@ -3216,6 +3216,8 @@ func _remplir_points(boite: Control) -> void:
 	var g: Dictionary = Technologies.conf().get("gagner", {})
 	_titre(boite, str(g.get("titre", "Points de savoir")))
 	for li in g.get("lignes", []):
+		if li.has("savoir") and Technologies.etat(str(li["savoir"])) != Technologies.MAITRISEE:
+			continue
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 6)
 		boite.add_child(r)
@@ -3244,7 +3246,7 @@ func _remplir_points(boite: Control) -> void:
 				j.add_theme_stylebox_override(e[0], st)
 			j.tooltip_text = "%d / %d" % [Technologies.pratique, tous]
 			col.add_child(j)
-		else:
+		elif li.has("evenement"):
 			n = Technologies.points_evenement(str(li["evenement"]), true)
 		var gain := HBoxContainer.new()
 		gain.add_theme_constant_override("separation", 1)

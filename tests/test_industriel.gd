@@ -162,6 +162,22 @@ func _cite(carte: Node, h: Node2D) -> void:
 	var garde: Array = cite.perils.protections().map(func(x): return x.get("nom", ""))
 	verifier("Hôpital" in garde and "Vaccination" in garde, "l'hôpital et le vaccin protègent des maladies (%s)" % ", ".join(garde))
 	avancer(cite, 2.0)
+	# les livres d'ailleurs : une petite cité rattrape son retard, une grande n'y gagne rien
+	var livres: Dictionary = T.conf()["livres_d_ailleurs"]
+	var vapeur: String = T.etats["machine_vapeur"]["etat"]
+	var pop_avant = E.cite["population"]
+	E.cite["population"] = 1500.0
+	cite._memo.clear()
+	T.etats["machine_vapeur"]["etat"] = "eclairee"
+	verifier(is_equal_approx(cite._trouvent(49.0), 7.0), "avant la vapeur, les scribes ne comptent que sur eux")
+	T.etats["machine_vapeur"]["etat"] = "maitrisee"
+	verifier(cite._trouvent(49.0) > 7.0 * 1.4, "après, les livres d'ailleurs aident une petite cité (%.1f)" % cite._trouvent(49.0))
+	verifier(cite._trouvent(49.0) < cite._trouvent(100.0), "plus de scribes trouvent toujours plus")
+	verifier(cite._trouvent(1.0) < cite._trouvent(49.0) * 0.5, "un seul scribe ne suffit pas à tout lire")
+	verifier(is_equal_approx(cite._trouvent(float(livres["scribes"]) * 4.0), sqrt(float(livres["scribes"])) * 2.0), "une grande cité n'y gagne rien")
+	T.etats["machine_vapeur"]["etat"] = vapeur
+	E.cite["population"] = pop_avant
+	cite._memo.clear()
 	# avec assez d'avance, les scribes n'entassent plus de points : ils travaillent ailleurs
 	T.points = 0
 	cite._memo.clear()
