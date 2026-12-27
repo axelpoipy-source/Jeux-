@@ -150,6 +150,12 @@ Choisis par deux agents d'accord (règle d'Axel du 26/12 : naturel, réaliste, f
 | monde/cheval_pas | G38-10-Horse Walks on Pavement.wav | craigsmith | https://freesound.org/s/437103/ |
 | monde/navire | Sailing boat, bow wave (close perspective) | Pfannkuchn | https://freesound.org/s/360631/ |
 | monde/mise_a_l_eau | Sailing boat, bow wave (close perspective) | Pfannkuchn | https://freesound.org/s/360631/ |
+| monde/machine_vapeur | Running ship steam engine | derplayer | https://freesound.org/s/587171/ |
+| monde/atelier_machines | factory2.wav | viertelnachvier | https://freesound.org/s/249637/ |
+| monde/centrale | Diesel Power Generator.flac | qubodup | https://freesound.org/s/189896/ |
+| monde/tracteur | engine big truck diesel combine steady or idle.flac | kyles | https://freesound.org/s/637514/ |
+| monde/fusee_decolle | shuttlelaunch.wav | klangfabrik | https://freesound.org/s/220127/ |
+| monde/fusee_revient | shuttlelaunch.wav | klangfabrik | https://freesound.org/s/220127/ |
 | monde/acclamation | Crowd Cheering | SoundsExciting | https://freesound.org/s/365132/ |
 
 ## Voix du conteur (cinématique d'ouverture)

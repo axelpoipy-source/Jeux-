@@ -7,6 +7,7 @@ Usage : python3 outils/sons_cc0/monde.py preparer <travail>    (fiches, extraits
         python3 outils/sons_cc0/monde.py integrer <travail>    (copie les sons acceptés, data/sons.json, SOURCES.md)"""
 import json, os, shutil, sys
 import numpy as np
+from scipy.signal import butter, sosfiltfilt
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 from dangers import RACINE, SONS, fiche
@@ -27,12 +28,21 @@ def adoucir_cretes(x, ecart_db=14.0):
     return np.tanh(x / seuil) * seuil
 
 
+def sans_raie(x, raie):
+    """Coupe une bande étroite, [fréquence, largeur] en hertz."""
+    f, large = raie
+    return sosfiltfilt(butter(2, [f - large / 2, f + large / 2], "bandstop", fs=SR, output="sos"), x)
+
+
 def extrait(s, prise, pool):
     ident, debut, duree = prise
     x = lire(os.path.join(pool, f"{ident}.mp3"), debut, duree)
     x = passe_bas(passe_haut(x, s.get("haut", 90)), s.get("bas", 8000))
     if s["genre"] == "boucle":
-        x = boucle(x, s.get("duree", 24.0), min(2.5, len(x) / SR / 4))
+        for raie in s.get("raies", []):         # un sifflement tenu qui ressortirait au téléphone
+            x = sans_raie(x, raie)
+        # une machine qui bat : « croise » et « marge » laissent la boucle durer un nombre entier de coups
+        x = boucle(x, s.get("duree", 24.0), s.get("croise", min(2.5, len(x) / SR / 4)), s.get("marge", 1.0))
     else:
         a, b = s.get("fondus", [0.03, 0.4])
         x = fondus(x, max(DEBUT, a), min(max(FIN, b), len(x) / SR / 2))
