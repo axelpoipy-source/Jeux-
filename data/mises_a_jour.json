@@ -20,6 +20,10 @@
         {
           "icone": "ui/ressources/haut_de_forme.png",
           "texte": "Gilets, casquettes et hauts-de-forme ; fenêtres et arbre des savoirs à l'allure de l'époque."
+        },
+        {
+          "icone": "ui/reglages/bruits.png",
+          "texte": "Machines à vapeur et usines ont leur bruit."
         }
       ]
     },
