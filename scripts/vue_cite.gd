@@ -493,6 +493,11 @@ func decalage() -> float:
 	return _decalage
 
 
+## Où commence la barre du bas ; le bas de l'écran quand elle n'est pas montrée.
+func haut_de_la_barre() -> float:
+	return _barre.position.y if _barre.is_visible_in_tree() else hud._taille_ecran().y
+
+
 func _mesurer_decalage() -> void:
 	var haut := _bas_du_guide() if _guide_parle() else _tete.position.y + _tete.size.y
 	var e: float = hud._taille_ecran().y

@@ -3788,6 +3788,7 @@
       }
     },
     "message_activation": "Vous mangez ensemble : le panier compte les jours de vivres du camp",
+    "deces": {"froid": "est mort{e} de froid", "chaleur": "est mort{e} de chaleur", "toit": "est mort{e} d'épuisement, sans toit"},
     "message_deces": "La tribu dépérit : %s n'a pas survécu à la nuit.",
     "camp_objet": "feu_tribu",
     "evenement_camp": "feu_tribu_allume"

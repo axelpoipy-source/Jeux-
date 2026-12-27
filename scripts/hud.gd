@@ -1806,7 +1806,10 @@ func _placer_phrase() -> void:
 		p = partie.monde.get_canvas_transform() * _phrase_ou / float(Donnees.ECHELLE_ART)
 	var t := _phrase.size
 	var pos := p - Vector2(t.x / 2, t.y)
-	_phrase.position = pos.clamp(Vector2(2, 2), _taille_ecran() - t - Vector2(2, 2)).round()
+	var bas := _taille_ecran().y
+	if _panneau == null:
+		bas = minf(bas, vue_cite.haut_de_la_barre())      # jamais par-dessus les boutons de la cité
+	_phrase.position = pos.clamp(Vector2(2, 2), Vector2(_taille_ecran().x, bas) - t - Vector2(2, 2)).round()
 
 
 func _elever_icone(parent: Node2D, p: Vector2, t: Texture2D) -> Sprite2D:

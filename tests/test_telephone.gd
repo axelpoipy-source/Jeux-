@@ -166,6 +166,13 @@ func _fenetres() -> void:
 	await garder("tribu")
 	p.ouvrir_vue_haute()
 	await images(3)
+	hud.fermer_panneau()
+	await images(2)
+	hud._phrase_sur = null
+	hud._phrase_ou = p.monde.get_canvas_transform().affine_inverse() * (hud._taille_ecran() * float(root.get_node("Donnees").ECHELLE_ART))
+	hud._dire_phrase("Un messager arrive d'Arune : une cité voisine s'est fait connaître.")
+	verifier(hud.vue_cite._barre.is_visible_in_tree() and hud._phrase.position.y + hud._phrase.size.y <= hud.vue_cite._barre.position.y,
+			"un message ne couvre pas les boutons de la cité")
 	f = await ouvrir("metiers")
 	tout_au_doigt(f.find_children("*", "Button", true, false), "− et + des métiers")
 	await garder("metiers")
