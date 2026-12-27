@@ -35,6 +35,7 @@ var _memo: Dictionary = {}         # comptes déjà faits depuis la dernière se
 
 
 var routes: Node2D = null              # les routes pavées (scripts/routes_cite.gd)
+var voies: Node2D = null               # les voies ferrées et leurs trains (scripts/voies_ferrees.gd)
 var _boites: Dictionary = {}           # quartier -> [largeur, hauteur, devant] d'un de ses bâtiments
 
 
@@ -57,6 +58,9 @@ func configurer(c: Node2D, p: Node) -> void:
 	routes = preload("res://scripts/routes_cite.gd").new()
 	add_child(routes)
 	routes.configurer(self)
+	voies = preload("res://scripts/voies_ferrees.gd").new()
+	add_child(voies)
+	voies.configurer(self)
 	marine = Marine.new()
 	add_child(marine)
 	marine.configurer(self, partie)
@@ -172,7 +176,7 @@ func apport(cle: String) -> float:
 		for id in conf()["biens"]["liste"]:
 			if stock(id) >= 1:
 				f *= float(conf()["biens"]["liste"][id]["effets"].get(cle, 1.0))
-		_memo["apport:" + cle] = f
+		_memo["apport:" + cle] = f * voies.apport(cle)
 	return _memo["apport:" + cle]
 
 
@@ -655,15 +659,22 @@ func _batir(travail: float) -> void:
 		_credit -= 1.0
 		_tour += 1
 		var grands: bool = _tour % 10 < int(10.0 * float(conf()["chantiers"]["part_grands"]))
-		if _tour % int(conf()["route"]["un_tour_sur"]) == 0 and routes.avancer(_puiser):
-			routes.montrer()
+		if _tour % int(conf()["route"]["un_tour_sur"]) == 0 and _poser_un_chemin():
 			continue
 		if not ((_poser_sur_un_grand() or _poser_sur_un_lot()) if grands else (_poser_sur_un_lot() or _poser_sur_un_grand())):
-			if routes.avancer(_puiser):          # rien d'autre à bâtir : tout le monde à la route
-				routes.montrer()
+			if _poser_un_chemin():               # rien d'autre à bâtir : tout le monde à la route
 				continue
 			_credit = 0.0
 			return
+
+
+## Quelques pas de route ou de voie ferrée.
+func _poser_un_chemin() -> bool:
+	for r in [routes, voies]:
+		if r.avancer(_puiser):
+			r.montrer()
+			return true
+	return false
 
 
 ## Une pièce d'un grand bâtiment dont le joueur a posé le plan : matières de la cité, sinon de la tribu.
@@ -885,10 +896,11 @@ func _voies(region: Rect2, sauf := -1) -> Array:
 		for p in trait_de(q):
 			if g.has_point(p):
 				res.append(Rect2(p, Vector2.ZERO).grow(demi))
-	for r in routes.toutes():
-		for p in trait_de(r):
-			if g.has_point(p):
-				res.append(Rect2(p, Vector2.ZERO).grow(float(routes.conf()["demi_u"])))
+	for t in [routes, voies]:
+		for r in t.toutes():
+			for p in trait_de(r):
+				if g.has_point(p):
+					res.append(Rect2(p, Vector2.ZERO).grow(float(t.conf()["demi_u"])))
 	return res
 
 
@@ -1095,6 +1107,8 @@ func _parcelle_libre(z: Rect2, gene: Array) -> bool:
 func tracer(type: String, rue: PackedVector2Array) -> int:
 	if type == "route":
 		return routes.tracer(rue)
+	if type == "voie_ferree":
+		return voies.tracer(rue)
 	if not existe() or quartier(type).is_empty() or rue.is_empty():
 		return 0
 	var plan := decouper(type, rue, obstacles(_cadre_de(rue).grow(120.0)))
@@ -1222,6 +1236,7 @@ func montrer_lots(changes: Array, partis: Array) -> void:
 	for q in rues:
 		_refaire_rues(q)
 	routes.montrer()
+	voies.montrer()
 	_apres_changement(-1)
 
 
@@ -1260,6 +1275,7 @@ func fonder() -> void:
 func _tout_redessiner() -> void:
 	routes.reprendre_les_dalles()
 	routes.montrer()
+	voies.montrer()
 	for l in lots():
 		if bati(l) or en_chantier(l):
 			_indexer(l)
@@ -1612,7 +1628,7 @@ func reserve(p: Vector2) -> bool:
 
 ## Ce point est-il dans un quartier tracé, bâti ou non ?
 func dans_un_quartier(p: Vector2) -> bool:
-	if not routes.sous(p).is_empty():
+	if not routes.sous(p).is_empty() or not voies.sous(p).is_empty():
 		return true
 	for q in Etat.cite.get("quartiers", []):
 		if q.has("pts"):                 # une rue dessinée : ses terrains, et elle-même

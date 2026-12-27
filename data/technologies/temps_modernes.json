@@ -169,6 +169,93 @@
       },
       "fiche_savoir": "fiches/assolement_quadriennal.md",
       "il_y_a_ans": 296
+    },
+    {
+      "id": "vaccination",
+      "nom": "Vaccination",
+      "age": "industriel",
+      "branche": "soins",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "observatoire_construit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Les filles de ferme qui ont eu la petite maladie des vaches n'attrapent jamais la variole. Hasard, ou protection ?",
+      "prerequis": [
+        "methode_scientifique"
+      ],
+      "apprentissage": {
+        "cout": {
+          "tissu": 2,
+          "herbes": 6
+        },
+        "temps_chercheur": 300,
+        "objectifs": [
+          {
+            "id": "hopital_construit",
+            "libelle": "Bâtir un hôpital",
+            "evenement": "hopital_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_hopital"
+        ],
+        "modificateurs": {}
+      },
+      "message_maitrise": "La variole recule : les maladies feront bien moins de morts dans la cité.",
+      "fiche_savoir": "fiches/vaccination.md",
+      "il_y_a_ans": 230
+    },
+    {
+      "id": "pile_electrique",
+      "nom": "Pile électrique",
+      "age": "industriel",
+      "branche": "outils",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "observatoire_construit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Deux métaux différents sur la langue, et l'on sent un picotement. Et si l'on en empilait des dizaines ?",
+      "prerequis": [
+        "methode_scientifique"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cuivre": 4,
+          "tissu": 1
+        },
+        "temps_chercheur": 300,
+        "objectifs": [
+          {
+            "id": "cabinet_physique_construit",
+            "libelle": "Bâtir un cabinet de physique",
+            "evenement": "cabinet_physique_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_cabinet_physique"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/pile_electrique.md",
+      "il_y_a_ans": 226
     }
   ]
 }

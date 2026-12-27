@@ -30,8 +30,13 @@ func pavee() -> bool:
 	return Technologies.etat(conf()["technologie"]) == Technologies.MAITRISEE
 
 
+## Où elles sont rangées dans Etat.cite.
+func cle() -> String:
+	return "routes"
+
+
 func toutes() -> Array:
-	return Etat.cite.get("routes", [])
+	return Etat.cite.get(cle(), [])
 
 
 func finie(r: Dictionary) -> bool:
@@ -144,18 +149,18 @@ func tracer(brut: PackedVector2Array) -> int:
 	if pts.size() < int(conf()["points_min"]):
 		return 0
 	if Etat.invite:
-		Etat.pour_hote.emit("tracer", ["route", brut], false)
+		Etat.pour_hote.emit("tracer", [str(conf()["id"]), brut], false)
 		return pts.size()
 	var plat := []
 	for p in pts:
 		plat.append_array([p.x, p.y])
-	if not Etat.cite.has("routes"):
-		Etat.cite["routes"] = []
+	if not Etat.cite.has(cle()):
+		Etat.cite[cle()] = []
 	var k := int(Etat.cite["prochain"])
 	Etat.cite["prochain"] = k + 1
-	Etat.cite["routes"].append({"k": k, "pts": plat, "fait": 0})
+	Etat.cite[cle()].append({"k": k, "pts": plat, "fait": 0})
 	if not pavee():
-		Etat.cite["routes"][-1]["terre"] = true
+		Etat.cite[cle()][-1]["terre"] = true
 	if Etat.creatif:
 		while avancer(func(_id): return true):
 			pass

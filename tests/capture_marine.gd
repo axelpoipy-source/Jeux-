@@ -10,7 +10,7 @@ const Aide := preload("res://tests/aide_cite.gd")
 var _partie: Node
 var _dossier := "/tmp"
 var _tactile := false
-var _graine := 7
+var _graine := 3
 
 
 func _initialize() -> void:
@@ -85,7 +85,7 @@ func _jouer() -> void:
 	etat.gestion_tribu = true
 	etat.temps_jeu = 360.0 * 60.0 + 100.0
 	etat.etat_tribu = 100.0
-	maitriser(["agriculture", "poterie", "maison_torchis", "hutte_herbes", "grenier", "puits", "bronze", "lance_bronze", "ecriture", "commerce_etain", "armee", "traites", "voile", "port", "navire_marchand", "trireme", "boussole", "cogue", "haut_fourneau", "canons_de_bord"])
+	maitriser(["agriculture", "poterie", "maison_torchis", "hutte_herbes", "grenier", "puits", "bronze", "lance_bronze", "ecriture", "commerce_etain", "armee", "traites", "voile", "port", "navire_marchand", "trireme", "boussole", "cogue", "haut_fourneau", "canons_de_bord", "machine_vapeur", "navire_vapeur"])
 	hud._maj_age()
 	var cite: Node = _partie.monde.cite
 	await images(3)
@@ -154,8 +154,8 @@ func _jouer() -> void:
 		if t["id"] == "clair" and absf(etat.heure() - 0.5) < 0.1:
 			break
 		etat.temps_jeu += 45.0
-	etat.reserve.merge({"voile": 90, "cordelette": 200, "bronze": 90, "fer": 90}, true)
-	for id in ["barque", "barque", "marchand", "triere", "caraque", "galion", "cogue", "barque"]:
+	etat.reserve.merge({"voile": 90, "cordelette": 200, "bronze": 90, "fer": 90, "houille": 30}, true)
+	for id in ["barque", "barque", "marchand", "triere", "caraque", "galion", "vapeur", "cogue", "barque"]:
 		if not m.ordonner("construire", 0, id):
 			print("refus ", id, " : ", m.refus(id))
 	for n in m.navires().slice(0, -1):

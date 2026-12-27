@@ -50,6 +50,7 @@
     {"id": "artisan", "nom": "Artisans", "icone": "ui/ressources/pot.png", "aide": "Briques, pots, étoffe, outils et cuir : chaque atelier fait ce qu'il montre.", "technologie": "briques", "part": 0.25, "part_ateliers": 0.1, "par_atelier": true},
     {"id": "mineur", "nom": "Mineurs", "icone": "ui/ressources/houille.png", "aide": "Remontent la houille et le minerai de fer. Il leur faut une houillère.", "technologie": "houillere", "produit": {"houille": 8, "hematite": 4}, "part": 0.08, "par_atelier": true},
     {"id": "fondeur", "nom": "Fondeurs", "icone": "ui/ressources/fer.png", "aide": "Coulent le fer. Il leur faut un haut fourneau au coke, de la houille et du minerai.", "technologie": "fonte_coke", "consomme": {"hematite": 3, "houille": 2}, "produit": {"fer": 4}, "part": 0.08, "par_atelier": true},
+    {"id": "petrolier", "nom": "Foreurs", "icone": "ui/ressources/petrole.png", "aide": "Tirent le pétrole des lampes. Il leur faut un puits de pétrole.", "technologie": "puits_petrole", "produit": {"petrole": 5}, "part": 0.05, "par_atelier": true},
     {"id": "scribe", "nom": "Scribes", "icone": "ui/point_savoir.png", "aide": "Gagnent des points de savoir.", "technologie": "ecriture", "savoir": 0.5, "part": 0.05},
     {"id": "soldat", "nom": "Soldats", "icone": "ui/voisins/soldat.png", "aide": "Défendent la cité. Il leur faut une caserne.", "technologie": "armee", "part": 0.1, "par_atelier": true},
     {"id": "marin", "nom": "Marins", "icone": "ui/marine/ancre.png", "aide": "Équipages des navires. Il leur faut un port.", "technologie": "port", "part": 0.1, "par_atelier": true}
@@ -112,10 +113,11 @@
       "id": "usines", "nom": "Usines", "icone": "ui/icone_usine.png", "technologie": "machine_vapeur", "aide": "Dessine une rue d'usines : chacune fait travailler 18 à 24 artisans. Il leur faut du fer et de la houille.",
       "pas_u": [150, 104], "allee_u": 20, "rue": true, "boite": {"large": 0.96, "haut": 0.5, "devant_u": 12}, "trace": {"ilot": [1, 2], "retrait_u": 8}, "ecart_hasard_u": 4, "couleur": "ocre_rouge_3", "melange": true, "attend_matieres": true,
       "note": "docs/industriel.md. attend_matieres : on n'ouvre le chantier que si la cité se procure tout ce qu'il demande (le fer des fondeurs), pour ne pas retenir les bâtisseurs. fumees : pied de la fumée au sommet de la cheminée, en unités depuis le pied du dessin.",
-      "tour": ["batir_atelier_machines", "batir_filature"],
+      "tour": ["batir_atelier_machines", "batir_filature", "batir_acierie"],
       "batiments": [
         {"recette": "batir_atelier_machines", "technologie": "machine_vapeur", "postes": {"artisan": 18}, "fabrique": {"consomme": {"fer": 0.4, "houille": 0.5}, "produit": {"outillage": 6}}, "fumees": [[8.5, -123.2]]},
-        {"recette": "batir_filature", "technologie": "metier_mecanique", "postes": {"artisan": 24}, "fabrique": {"consomme": {"herbes": 3, "houille": 0.5}, "produit": {"tissu": 5}}, "fumees": [[0.5, -156.5]]}
+        {"recette": "batir_filature", "technologie": "metier_mecanique", "postes": {"artisan": 24}, "fabrique": {"consomme": {"herbes": 3, "houille": 0.5}, "produit": {"tissu": 5}}, "fumees": [[0.5, -156.5]]},
+        {"recette": "batir_acierie", "technologie": "acier_bessemer", "postes": {"artisan": 18}, "fabrique": {"consomme": {"fer": 1, "houille": 0.5}, "produit": {"acier": 1}}, "fumees": [[1.5, -142.5]]}
       ]
     }
   ],
@@ -126,6 +128,7 @@
       "pot": {"par_habitant_jour": 0.004, "effets": {"recolte": 1.06}},
       "drap": {"par_habitant_jour": 0.005, "effets": {"arrivees": 1.08}},
       "tissu": {"par_habitant_jour": 0.008, "effets": {"arrivees": 1.1}},
+      "petrole": {"par_habitant_jour": 0.004, "effets": {"savoir": 1.1}},
       "outillage": {"par_habitant_jour": 0.008, "effets": {"chantier": 1.1, "matieres": 1.06}}
     }
   },
@@ -155,6 +158,38 @@
     "technologie": "voie_pavee", "recette": "batir_voie_pavee", "evenement": "voie_construite", "matiere": "pierre", "points_par_pierre": 2, "un_tour_sur": 4,
     "aimant_u": 34, "village_u": 90, "demi_u": 10, "max_u": 2600, "points_min": 5, "detour_u": 90, "vitesse": 1.3, "marchands_des_u": 300,
     "terre": {"note": "Avant les voies pavées, un simple chemin de terre, pour relier un port : aucune pierre. Il se pave tout seul quand on sait le faire et que rien d'autre ne presse.", "technologie": "port", "points_par_tour": 4}
+  },
+  "voie_ferree": {
+    "note": "La voie ferrée se tire du doigt comme une route (scripts/voies_ferrees.gd), d'un arrêt à un autre : les bâtisseurs posent points_par_troncon points de 12 unités pour « matieres ». arrets : les bâtiments devant lesquels un train s'arrête, et ce que la ligne ajoute à la cité quand elle les relie à la gare (« apport », mêmes mots que cite_effets, une fois par sorte ; voisin : un village). degage_u : arbres et rochers abattus de part et d'autre, puis au sud, où une ramure cacherait le train. quai_u : la voie passe devant le pied du bâtiment. aiguillage_u : le bout d'une ligne qui en touche une autre s'y raccorde. adoucir : passes de lissage des virages.",
+    "id": "voie_ferree", "nom": "Voie ferrée", "icone": "ui/icone_voie_ferree.png", "aide": "Tire des rails d'une gare à une houillère, à un haut fourneau ou à un village voisin : un train y roule.",
+    "technologie": "chemin_de_fer", "evenement": "voie_ferree_construite", "matieres": {"fer": 1, "bois": 1}, "points_par_troncon": 4,
+    "aimant_u": 40, "village_u": 110, "degage_u": [20, 78],
+    "aimant_u": 40, "village_u": 110, "quai_u": 17, "demi_u": 13, "max_u": 3600, "points_min": 12, "detour_u": 140, "aiguillage_u": 14, "adoucir": 14,
+    "depart": "gare",
+    "arrets": {
+      "gare": {"apport": {"arrivees": 1.12}},
+      "houillere": {"apport": {"mineur": 1.5}},
+      "haut_fourneau_coke": {"apport": {"fondeur": 1.5}}, "puits_petrole": {"apport": {"petrolier": 1.5}},
+      "voisin": {"apport": {"arrivees": 1.15, "prix": 1.1}}
+    },
+    "telegraphe": {"note": "Une fois ce bureau bâti, des poteaux se dressent au nord des voies finies. fils_u : départ de chaque fil depuis le pied du poteau ; fleche_u : son creux.", "bureau": "bureau_telegraphe", "dessin": "sprites/industriel/poteau_telegraphe.png", "pas_u": 120, "ecart_u": 21, "fils_u": [[-5.5, -46], [5.5, -44], [-4.5, -41.5], [4.5, -40]], "fleche_u": 3.5, "couleur": "gris_1"},
+    "train": {
+      "note": "Un train par réseau va de la gare à chaque arrêt à tour de rôle, avec la rame de cet arrêt ; il attend halte_s à quai et s'arrête si quelqu'un est sur la voie. charge : ce que porte un wagon de commerce (un chariot bâché : 40). cheminee_u : sa bouche, en avant et au-dessus du milieu de la locomotive. bouffee_s : d'une bouffée à l'autre, à l'arrêt puis lancé.",
+      "vitesse_u_s": 64, "commerce_u_s": 85, "freine_u_s2": 26, "halte_s": 7, "charge": 90, "wagons_max": 6, "autour_u": 1100,
+      "rames": {
+        "houillere": ["locomotive", "tender", "houille", "houille", "houille"],
+        "haut_fourneau_coke": ["locomotive", "tender", "houille", "houille", "couvert"],
+        "gare": ["locomotive", "tender", "voiture", "voiture"],
+        "voisin": ["locomotive", "tender", "voiture", "voiture", "couvert"],
+        "commerce": ["locomotive", "tender"]
+      },
+      "marchandises": "couvert",
+      "cheminee_u": [26, 38], "bouffee_s": [1.3, 0.24], "bouffee_vie_s": 2.4
+    },
+    "textes": {
+      "tracer": "Glisse d'une gare à un arrêt pour poser les rails", "matieres": "%d fer et %d bois", "arret": "les rails s'arrêtent : %s", "courte": "Trop court pour une voie ferrée",
+      "a_relier": "Relie la gare à une houillère, un haut fourneau, un puits de pétrole ou un voisin", "train_dessus": "Un train de commerce est encore sur la ligne."
+    }
   },
   "vue": {
     "note": "La vue d'en haut : zoom d'arrivée, vitesse de déplacement (part de la largeur visible par seconde), distance permise au-delà du bord de la cité.",

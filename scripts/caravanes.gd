@@ -6,7 +6,7 @@ extends Node
 ## Ce qu'on voit : scripts/convois.gd. Réglages : data/caravanes.json.
 ##
 ## Un envoi a un moyen, « par » : "route" (ici) ou un autre qui s'inscrit dans porteurs, "mer" par exemple.
-## Celui de la mer : scripts/marine.gd. Un porteur répond à : propose(cle) -> bool ; itineraire(cle) -> {"etat", "pts", "longueur", "gues"} ;
+## Celui de la mer : scripts/marine.gd ; celui du rail, « fer » : scripts/voies_ferrees.gd. Un porteur répond à : propose(cle) -> bool ; itineraire(cle) -> {"etat", "pts", "longueur", "gues"} ;
 ## refus(cle) -> String ("" : on peut partir) ; peut_venir(cle) -> bool, dans l'autre sens ; vitesse(o) -> float ; charge(n) -> int, ce que portent n
 ## chars ou navires ; nombre_max() -> int, combien peuvent partir ; troupe_max() -> int, combien de soldats ;
 ## equiper(cle, o) -> Dictionary, ce qui s'ajoute à l'envoi (o : « chars » ou « soldats ») ; force(x) -> float, ce que
@@ -426,7 +426,7 @@ func refus_marche(cle: String) -> String:
 ## Le danger de la route, aller et retour, de 0 à 1.
 func danger(cle: String, par: String, escorte: int) -> float:
 	var c: Dictionary = conf()["embuscade"]
-	if Etat.creatif:
+	if Etat.creatif or conf()["moyens"][par].get("sur", false):
 		return 0.0
 	var p := 2.0 * float(porteurs[par].itineraire(cle)["longueur"]) / 1000.0 * float(c["par_1000_u"])
 	if diplo.voisins().values().any(func(v): return v["guerre"]):
