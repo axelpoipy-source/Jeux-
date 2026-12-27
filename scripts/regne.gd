@@ -33,6 +33,19 @@ func savoir_acquis() -> bool:
 	return Technologies.etat(str(conf()["savoir"])) == Technologies.MAITRISEE
 
 
+## Ce qui manque encore pour régner, une fois l'un des deux acquis : assez d'habitants, ou le savoir. Il est à côté du
+## chemin de l'imprimerie : sans ce mot, une ville de 4 000 habitants passait devant (partie de zéro, 27/12).
+func attente() -> String:
+	if en_place() or Etat.creatif:
+		return ""
+	var t: Dictionary = conf()["textes"]
+	if savoir_acquis():
+		return str(t["presque"]) % int(conf()["habitants_min"])
+	if cite.population() >= int(conf()["habitants_min"]) and Technologies.etat(str(conf()["savoir"])) == Technologies.ECLAIREE:
+		return str(t["sans_savoir"]) % str(Donnees.technologies_par_id[conf()["savoir"]]["nom"])
+	return ""
+
+
 ## Le règne commence une fois le savoir acquis et la ville assez grande, le personnage au grand air
 ## (ni sous terre ni dans une habitation) et l'écran libre ; jamais en mode créatif, où l'on garde son
 ## personnage.

@@ -156,6 +156,13 @@ func _jouer() -> void:
 
 	# le Moyen Âge : on gouverne
 	h.position += Vector2(700, 0)
+	var peuple: float = _etat.cite["population"]
+	var savoir: String = regne.conf()["savoir"]
+	_tech.etats[savoir]["etat"] = "eclairee"
+	verifier(regne.attente() == "", "un village n'attend pas de chef")
+	_etat.cite["population"] = 4000.0
+	verifier("Charrue" in regne.attente(), "une grande ville sans chef dit quel savoir il lui faut : %s" % regne.attente())
+	_etat.cite["population"] = peuple
 	_tech.etats[root.get_node("Donnees").regne["savoir"]]["etat"] = "maitrisee"
 	await seconde()
 	verifier(not regne.en_place(), "le savoir seul ne suffit pas : il faut une vraie ville (%d habitants)" % cite.population())
