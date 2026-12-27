@@ -71,6 +71,7 @@ func _monde(carte: Node) -> void:
 
 func _arbre() -> void:
 	maitriser("haut_fourneau")
+	maitriser("imprimerie")
 	maitriser("lunettes")
 	maitriser("assolement_triennal")
 	maitriser("briques")              # sans elles, ni artisans ni murs d'usine
@@ -88,7 +89,7 @@ func _arbre() -> void:
 	verifier(T.age_atteint("industriel"), "la révolution industrielle commence")
 	verifier(apprendre("metier_mecanique"), "le métier mécanique suit")
 	verifier(apprendre("navire_vapeur"), "la machine à vapeur mène aussi au navire")
-	verifier(apprendre("vaccination") and apprendre("pile_electrique"), "la méthode mène au vaccin et à la pile")
+	verifier(apprendre("vaccination") and apprendre("pile_electrique"), "la méthode mène au vaccin, la vapeur à la pile")
 	verifier(apprendre("telegraphe") and apprendre("dynamo"), "la pile, au télégraphe et à la dynamo")
 	verifier(not T.peut_apprendre("puits_petrole")["ok"] and apprendre("acier_bessemer") and apprendre("puits_petrole"), "la fonte mène à l'acier, l'acier au puits de pétrole")
 	# les bâtiments travaillent aussi de la main du joueur

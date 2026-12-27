@@ -18,7 +18,7 @@ Vérifier : `tests/test_chemin_de_fer.gd`, `tests/capture_chemin_de_fer.gd`, `te
 
 | Savoir | Date | Vient de | Ce qu'il faut en plus | Ce qu'il apporte |
 |---|---|---|---|---|
-| Houillère | vers 1600 | haut fourneau | trouver la houille | la mine, les mineurs |
+| Houillère | vers 1600 | imprimerie | trouver la houille | la mine, les mineurs |
 | Lunette astronomique | 1609 | lunettes | | l'observatoire |
 | Méthode expérimentale | vers 1660 | lunette astronomique | | tous les savoirs coûtent 15 % de moins |
 | Assolement de quatre ans | vers 1730 | assolement de trois ans | | la terre ne se repose plus : un quart de récolte en plus |
@@ -27,7 +27,7 @@ Vérifier : `tests/test_chemin_de_fer.gd`, `tests/capture_chemin_de_fer.gd`, `te
 | Machine à vapeur | 1769 | pompe à feu | bâtir une pompe à feu | l'âge industriel : usines, ateliers de machines, maisons ouvrières |
 | Métier à tisser mécanique | 1785 | machine à vapeur | | la filature |
 | Vaccination | 1796 | méthode expérimentale | | l'hôpital ; les maladies frappent moins fort |
-| Pile électrique | 1800 | méthode expérimentale | | le cabinet de physique |
+| Pile électrique | 1800 | machine à vapeur | | le cabinet de physique |
 | Navire à vapeur | 1807 | machine à vapeur | | le vapeur à roues, au port |
 | Chemin de fer | 1830 | machine à vapeur | | la gare, les rails tirés du doigt, les trains |
 | Télégraphe | 1837 | pile électrique | | le bureau du télégraphe, les poteaux le long des rails |
@@ -99,7 +99,9 @@ cité : le savoir avance un peu plus vite). Tous deux serviront surtout à l'ép
 - Pas encore de pollution, de grèves ni de travail des enfants dans les règles ; les fiches en parlent.
 - Les rails se tirent du doigt, jamais proposés ni tracés d'avance, comme les routes.
 - Pas d'éclairage au gaz : l'époque contemporaine a ses réverbères électriques, deux éclairages publics se gêneraient.
-- Le vaccin et la pile partent de la méthode expérimentale : on peut les apprendre sans attendre les usines.
+- Le vaccin part de la méthode expérimentale : on peut l'apprendre sans attendre les usines. La pile, elle, suit la machine à
+  vapeur (27/12) : on n'atteint plus l'électricité sans être passé par l'imprimerie puis par la vapeur, et chaque savoir
+  ne demande toujours que celui d'avant.
 - Le vapeur ne porte pas de canons : la guerre sur mer reste aux galions jusqu'aux navires de l'époque contemporaine.
 
 ## Et après

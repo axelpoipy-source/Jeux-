@@ -860,6 +860,11 @@
     },
     {
       "id": "imprimerie",
+      "decouverte_aussi": [
+        "papier_fabrique"
+      ],
+      "a_faire_aussi": "Fabrique d'abord du papier de chiffons",
+      "_doc_prerequis": "27/12, « on ne brûle pas les étapes » : fille du haut fourneau (le métal coulé des lettres), et le papier reste exigé comme geste. L'imprimerie est ainsi sur le chemin de la houille, donc de la vapeur et de l'électricité (tests/test_epoques.gd).",
       "nom": "Imprimerie à caractères mobiles (Gutenberg)",
       "age": "ages_intermediaires",
       "branche": "art",
@@ -875,7 +880,7 @@
       "eclairee_si_prerequis": true,
       "message_eclairement": "Des lettres de métal fondues une à une, rangées en lignes, encrées et pressées sur le papier : cent livres au lieu d'un seul.",
       "prerequis": [
-        "papier"
+        "haut_fourneau"
       ],
       "apprentissage": {
         "cout": {

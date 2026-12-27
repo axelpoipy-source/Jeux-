@@ -633,6 +633,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un train n'embarque personne et ne s'arrête pas aux obstacles : bêtes et gens s'écartent ou passent derrière.
 - Les wagons gardent leur chargement dessiné, quelle que soit la matière que la voie dessert.
 - Tous les savoirs ont un seul parent : le puits de pétrole suit l'acier, la dynamo suit la pile seule.
+- L'imprimerie suit le haut fourneau et la pile suit la machine à vapeur (27/12) pour qu'on ne saute aucune entrée d'âge jusqu'à l'électricité ; en vrai, l'imprimerie doit autant au papier (exigé comme geste) et la pile rien à la vapeur.
+- Quelques savoirs de l'ère moderne (béton armé, moteur, avion, antibiotiques) peuvent encore s'apprendre un peu avant l'électricité ; la fusée, elle, attend du câble, donc l'électricité.
 - Le charbon d'un vapeur est payé une fois, à sa construction, pas à chaque voyage.
 
 ## Revue des sons (26/12)

@@ -24,6 +24,37 @@ func eclairer(id: String) -> void:
 	T.etats[id]["etat"] = "eclairee"
 
 
+## Les savoirs d'une partie menée droit vers « id » avec l'arbre d'avant le 27/12.
+func _lignee_d_avant(id: String) -> Array:
+	var avant := {"imprimerie": "papier", "houillere": "haut_fourneau", "pile_electrique": "methode_scientifique"}
+	var res := []
+	while id != "":
+		res.append(id)
+		var pere: Array = D.technologies_par_id[id].get("prerequis", [])
+		id = avant.get(id, str(pere[0]) if not pere.is_empty() else "")
+	return res
+
+
+## Apprend tout ce qui s'ouvre, gestes et trouvailles faits, jusqu'à ce que plus rien ne bouge.
+func _tout_s_apprend() -> bool:
+	for t in D.technologies:
+		var idees = t.get("eclairee_par", [])
+		for ev in t.get("decouverte_aussi", []) + (idees if idees is Array else [idees]):
+			E.evenements_vus[str(ev)] = true
+	var bouge := true
+	while bouge:
+		bouge = false
+		for t in D.technologies:
+			T.points = 9999
+			if T.peut_apprendre(t["id"])["ok"]:
+				T.maitriser(t["id"])
+				bouge = true
+	var reste: Array = D.technologies.filter(func(t): return T.etat(t["id"]) != "maitrisee").map(func(t): return t["id"])
+	if not reste.is_empty():
+		print("  reste : ", reste)
+	return reste.is_empty()
+
+
 func _initialize() -> void:
 	E = root.get_node("Etat")
 	T = root.get_node("Technologies")
@@ -61,6 +92,28 @@ func _initialize() -> void:
 			var pere: Array = D.technologies_par_id[id].get("prerequis", [])
 			id = str(pere[0]) if not pere.is_empty() else ""
 		verifier("alphabet" in lignee and not ("orfevrerie" in lignee or "argent" in lignee), "%s vient après l'alphabet, sans or ni argent" % t["nom"])
+
+	# pas de raccourci : l'électricité passe par toutes les entrées d'âge, dans l'ordre (27/12 : on y arrivait
+	# sans imprimerie ni machine à vapeur)
+	var chemin := []
+	var pas := "electricite"
+	while pas != "":
+		chemin.push_front(pas)
+		var avant: Array = D.technologies_par_id[pas].get("prerequis", [])
+		pas = str(avant[0]) if not avant.is_empty() else ""
+	var entrees: Array = ["bronze", "imprimerie", "machine_vapeur", "electricite"].map(func(x): return chemin.find(x))
+	verifier(not -1 in entrees and entrees[0] < entrees[1] and entrees[1] < entrees[2] and entrees[2] < entrees[3], "l'électricité passe par le bronze, l'imprimerie puis la vapeur %s" % [chemin])
+
+	# une partie commencée avec l'ancien arbre ne se bloque pas : le savoir acquis reste, la suite se rouvre
+	for cas in ["papier", "methode_scientifique", "pile_electrique", "houillere", "electricite", "vaisseau_colonie"]:
+		T.reinitialiser()
+		for id in _lignee_d_avant(cas):
+			maitriser(id)
+		T.depuis_dict(T.vers_dict())
+		verifier(T.etat(cas) == "maitrisee", "ancienne partie : « %s » reste acquis" % cas)
+		verifier(_tout_s_apprend(), "ancienne partie arrêtée à « %s » : tout l'arbre reste atteignable" % cas)
+	T.reinitialiser()
+	E.evenements_vus.clear()
 
 	# le pont de rondins (5 800 ans) ne s'apprend pas juste après la taille du silex :
 	# il attend son parent, la pierre polie (la hache qui abat les troncs)
