@@ -70,7 +70,7 @@
   "hasard": {"butin": [0.8, 1.25], "perte_chance": 0.12, "perte_gens": [1, 2]},
   "part_partie_max": 0.25,
   "textes": {
-    "presque": "À %d habitants, la cité demandera un chef", "promener": "Se promener", "aide_promener": "Marcher dans ta ville. Le bouton Bâtiments te ramène en haut.", "promenade": "Bâtiments : revenir gouverner d'en haut", "gouverner": "Gouverner", "aide_gouverner": "Le souverain, sa lignée et les décrets",
+    "presque": "À %d habitants, la cité demandera un chef", "sans_savoir": "Une si grande cité attend un chef : apprends « %s »", "promener": "Se promener", "aide_promener": "Marcher dans ta ville. Le bouton Bâtiments te ramène en haut.", "promenade": "Bâtiments : revenir gouverner d'en haut", "gouverner": "Gouverner", "aide_gouverner": "Le souverain, sa lignée et les décrets",
     "expeditions": "Expéditions", "aide_expeditions": "Envoyer des habitants chercher au loin",
     "regne": "%s ans, règne depuis %d ans", "regne_un": "%s ans, règne depuis 1 an", "regne_debut": "%s ans, règne qui commence",
     "declin": "Ses forces baissent : la succession approche",

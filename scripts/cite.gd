@@ -423,8 +423,8 @@ func parole() -> String:
 					return str(b["plafond_geste"]) % (geste.left(1).to_lower() + geste.substr(1))
 				return str(b[f]) % str(t["nom"])
 		return str(b["plafond_atteint"])
-	if f == "" and regne.savoir_acquis() and not regne.en_place():
-		return str(regne.conf()["textes"]["presque"]) % int(regne.conf()["habitants_min"])
+	if f == "" and regne.attente() != "":
+		return regne.attente()
 	return str(b[f if f != "" else "bien"])
 
 

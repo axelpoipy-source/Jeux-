@@ -165,7 +165,7 @@ static func coup(o: Node) -> Dictionary:
 		var brut := float(m.get("minerai_par_coup", 1)) * teneur
 		# « tout_outil » : minerai en croûte à la surface, que n'importe quel outil détache
 		if mi.get("tout_outil", false) or teneur >= float(ou.get("teneur_min", 1.0)):
-			_cumuler(o, gain, mi.get("ressource", mid), brut * float(ou.get("rendement_minerai", 0.5)))
+			_cumuler(o, gain, mi.get("ressource", mid), brut * float(ou.get("rendement_minerai", 0.5)), m.get("premier_coup_sur", false))
 		else:
 			var pr := _procede(mi, teneur)
 			if not pr.is_empty():
@@ -188,7 +188,13 @@ static func coup(o: Node) -> Dictionary:
 	return gain
 
 
-static func _cumuler(o: Node, gain: Dictionary, res: String, qte: float) -> void:
+## d_abord : le tout premier coup en donne au moins un, avancé sur les suivants (« premier_coup_sur » : des graviers qui
+## ne rendaient rien, sans un mot, passaient pour vides et l'âge du bronze n'arrivait jamais).
+static func _cumuler(o: Node, gain: Dictionary, res: String, qte: float, d_abord := false) -> void:
+	if d_abord and qte > 0.0 and qte < 1.0 and not o.minage_reste.has(res):
+		o.minage_reste[res] = qte - 1.0
+		gain[res] = int(gain.get(res, 0)) + 1
+		return
 	var total := float(o.minage_reste.get(res, 0.0)) + qte
 	var entier := int(floor(total + 0.0001))
 	o.minage_reste[res] = total - entier
