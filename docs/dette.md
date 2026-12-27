@@ -641,3 +641,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les cavaliers restent dans la mêlée après leur charge ; pour charger de nouveau, le joueur doit les faire reculer.
 - Équilibre réglé par des mêlées de six contre six (`tests/test_bataille_reelle.gd`), jamais en longue partie.
 - Fossé, tour, écurie et selles sont dessinés par code sur le cheval PixelLab ; à reprendre avec PixelLab.
+
+## Vétérans (27/12)
+
+- Les rangs montent au hasard tiré de la graine, pas d'après ce que chacun a fait dans la bataille.
+- Dans la bataille de campagne en fenêtre, les anciens d'en face ne comptent pas ; sur la carte, oui.
+- Une unité dissoute ou refaite peut perdre son surnom.

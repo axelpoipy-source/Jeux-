@@ -4,12 +4,14 @@ extends RefCounted
 ## réserve. Peu nombreux, on les équipe un par un ; au-delà, par escouades puis par bataillons entiers.
 ## Contenu : data/armee.json. État : etat()["unites"] pour ceux qui sont là, x["unites"] pour un envoi parti
 ## (scripts/diplomatie.gd). Une unité : {"k", "n" hommes, "eq": {place: {pièce: combien}}, "veut": {place: pièce}}.
+## Les gradés sont comptés dans « rg » : {"1" aguerris, "2" vétérans, "3" vieille garde} ; « surnom » : le nom gagné au feu.
 ## « veut » reste : une pièce qui manque est prise dès qu'elle arrive dans la réserve.
 
 const MIEUX := "mieux"
 const TOUT := "tout"
 
 var diplo: Node
+var _tombes: Array = []               # le rang de ceux qui viennent de tomber (tomber, puis soigner)
 
 
 func _init(d: Node) -> void:
@@ -132,6 +134,7 @@ func accorder() -> void:
 		_au_compte(x["unites"], veut)
 	_au_compte(unites(), diplo.au_camp())
 	_regrouper()
+	_accueillir_les_anciens()
 
 
 func _au_compte(liste: Array, veut: int) -> void:
@@ -160,35 +163,51 @@ func _regrouper() -> void:
 	var trop: bool = liste.size() > ceili(total / float(taille))
 	if not trop and not liste.any(func(u): return int(u["n"]) > taille):
 		return
-	var rangs := []                       # chaque homme avec ce qu'il porte, et la consigne de son unité
+	var rangs := []                       # chaque homme avec ce qu'il porte, la consigne et le surnom de son unité
 	for u in liste:
 		for i in int(u["n"]):
-			rangs.append([homme(u, i), u["veut"]])
+			rangs.append([homme(u, i), u["veut"], str(u.get("surnom", ""))])
 	liste.clear()
+	var pris := []
 	while not rangs.is_empty():
 		var u := _nouvelle(0)
 		for r in rangs.slice(0, taille):
 			_ajouter_homme(u, r[0])
 			u["veut"].merge(r[1])
+			if taille > 1 and not u.has("surnom") and r[2] != "" and not r[2] in pris:
+				u["surnom"] = r[2]
+				pris.append(r[2])
 		rangs = rangs.slice(taille)
 		liste.append(u)
 
 
 func _ajouter_homme(u: Dictionary, h: Dictionary) -> void:
 	u["n"] = int(u["n"]) + 1
-	for place in h:
+	if int(h["rang"]) > 0:
+		_grader(u, int(h["rang"]), 1)
+	for place in places():
 		if h[place] != "":
 			var c: Dictionary = u["eq"].get_or_add(place, {})
 			c[h[place]] = int(c.get(h[place], 0)) + 1
 
 
-## Ce que porte le i-ème homme d'une unité : {"arme", "bouclier", "tete", "corps"}, "" sans rien. Les premiers
-## sont les mieux servis ; un archer n'a pas de bouclier.
+## Ce que porte le i-ème homme d'une unité : {"arme", "bouclier", "tete", "corps", "monture"}, "" sans rien, et son
+## « rang ». Les premiers sont les mieux servis : aux anciens les meilleures pièces ; un archer n'a pas de bouclier.
 static func homme(u: Dictionary, i: int) -> Dictionary:
 	var res := {}
 	for place in places():
 		res[place] = _au_rang(u, place, i)
+	res["rang"] = _grade(u, i)
 	return res
+
+
+static func _grade(u: Dictionary, i: int) -> int:
+	for r in range(rangs().size() - 1, 0, -1):
+		var k := grades(u, r)
+		if i < k:
+			return r
+		i -= k
+	return 0
 
 
 static func _au_rang(u: Dictionary, place: String, i: int) -> String:
@@ -224,7 +243,9 @@ func _retirer(liste: Array, n: int) -> Array:
 func _oter_le_dernier(u: Dictionary) -> Dictionary:
 	var h := homme(u, int(u["n"]) - 1)
 	u["n"] = int(u["n"]) - 1
-	for place in h:
+	if int(h["rang"]) > 0:
+		_grader(u, int(h["rang"]), -1)
+	for place in places():
 		if h[place] != "":
 			_compter(u, place, h[place], -1)
 	return h
@@ -239,7 +260,7 @@ static func _compter(u: Dictionary, place: String, id: String, d: int) -> void:
 
 func _rendre_tout(portaient: Array) -> void:
 	for h in portaient:
-		for place in h:
+		for place in places():
 			if h[place] != "":
 				_remettre(h[place], 1)
 
@@ -248,10 +269,10 @@ func _rendre_tout(portaient: Array) -> void:
 ## Ce que vaut un homme ainsi équipé.
 static func valeur(h: Dictionary) -> float:
 	var f := force_piece(h["arme"]) if h["arme"] != "" else float(conf()["mains_nues"])
-	for place in h:
+	for place in places():
 		if place != "arme" and h[place] != "":
 			f += force_piece(h[place])
-	return f
+	return f + float(rangs()[int(h.get("rang", 0))]["force"])
 
 
 static func force_unite(u: Dictionary) -> float:
@@ -264,7 +285,7 @@ static func force_unite(u: Dictionary) -> float:
 		if place != "arme":
 			for id in u["eq"][place]:
 				f += force_piece(id) * int(u["eq"][place][id])
-	return f
+	return f + _force_des_grades(u)
 
 
 static func force(liste: Array) -> float:
@@ -290,9 +311,12 @@ func _choisir(n: int) -> Array:
 			break
 		var pris := mini(n, int(u["n"]))
 		var part := {"k": u["k"], "n": 0, "eq": {}, "veut": u["veut"].duplicate()}
+		if u.has("surnom"):
+			part["surnom"] = u["surnom"]
 		if pris == int(u["n"]):
 			part["n"] = pris
 			part["eq"] = u["eq"].duplicate(true)
+			part["rg"] = u.get("rg", {}).duplicate()
 		else:
 			for i in pris:
 				_ajouter_homme(part, homme(u, i))
@@ -323,7 +347,7 @@ static func gens(liste: Array) -> Dictionary:
 		var nus: int = n - armes.values().reduce(func(s, x): return s + int(x), 0)
 		var bou: int = u["eq"].get("bouclier", {}).values().reduce(func(s, x): return s + int(x), 0)
 		var libres := maxi(1, capacite(u, "bouclier"))
-		var plus := 0.0                       # casques et cuirasses, partagés entre tous
+		var plus := _force_des_grades(u) / maxi(1, n)      # casques, cuirasses et métier, partagés entre tous
 		for place in ["tete", "corps"]:
 			for id in u["eq"].get(place, {}):
 				plus += force_piece(id) * int(u["eq"][place][id]) / maxi(1, n)
@@ -335,6 +359,95 @@ static func gens(liste: Array) -> Dictionary:
 			g["b"] = float(g["b"]) + m * part
 			g["f"] = float(g["f"]) + m * ((float(conf()["mains_nues"]) if id == "" else force_piece(id)) + plus + part * force_piece("bouclier"))
 	return res
+
+
+# ------------------------------------------------------------------ les anciens
+## Les rangs qu'on gagne au feu (data/armee.json « rangs ») : 0 recrue, 1 aguerri, 2 vétéran, 3 vieille garde.
+static func rangs() -> Array:
+	return conf()["rangs"]
+
+
+## Combien d'hommes de ce rang dans l'unité ; r = 0 : de tous les rangs gagnés.
+static func grades(u: Dictionary, r := 0) -> int:
+	var rg: Dictionary = u.get("rg", {})
+	return int(rg.get(str(r), 0)) if r > 0 else rg.values().reduce(func(s, n): return s + int(n), 0)
+
+
+static func _grader(u: Dictionary, r: int, d: int) -> void:
+	var rg: Dictionary = u.get_or_add("rg", {})
+	rg[str(r)] = int(rg.get(str(r), 0)) + d
+	if int(rg[str(r)]) <= 0:
+		rg.erase(str(r))
+
+
+static func _force_des_grades(u: Dictionary) -> float:
+	var f := 0.0
+	for r in u.get("rg", {}):
+		f += float(rangs()[int(r)]["force"]) * int(u["rg"][r])
+	return f
+
+
+## Ce que les rangs et les surnoms de ces unités ajoutent au moral, en moyenne.
+static func cran(liste: Array) -> float:
+	var m := 0.0
+	for u in liste:
+		for r in u.get("rg", {}):
+			m += float(rangs()[int(r)]["moral"]) * int(u["rg"][r])
+		m += float(conf()["surnom_moral"]) * int(u["n"]) if u.has("surnom") else 0.0
+	return m / maxi(1, hommes(liste))
+
+
+## La part de vétérans restés au camp : à l'exercice, ils apprennent leur métier aux jeunes.
+func instructeurs() -> float:
+	var n := 0
+	for u in unites():
+		n += grades(u, 2) + grades(u, 3)
+	return minf(1.0, float(n) * float(conf()["instruits_par_veteran"]) / maxi(1, hommes(unites())))
+
+
+## Ceux qui reviennent du combat montent parfois d'un rang ; une unité de vétérans y gagne un nom.
+func _monter_en_grade(liste: Array, gagne: bool) -> void:
+	var e: Dictionary = diplo.etat()
+	e["batailles"] = int(e.get("batailles", 0)) + 1
+	var rng: RandomNumberGenerator = diplo._hasard(["galons", int(e["batailles"])])
+	var montes := 0
+	for u in liste:
+		for r in range(rangs().size() - 2, -1, -1):
+			var la := grades(u, r) if r > 0 else int(u["n"]) - grades(u)
+			var c := float(rangs()[r]["monte"]) * (1.0 if gagne else float(conf()["monte_defaite"]))
+			var k := range(la).filter(func(_i): return rng.randf() < c).size()
+			if k > 0:
+				montes += k
+				_grader(u, r + 1, k)
+				if r > 0:
+					_grader(u, r, -k)
+		if int(palier()["taille"]) > 1 and not u.has("surnom") and (grades(u, 2) + grades(u, 3)) * 2 >= int(u["n"]):
+			_surnommer(u, rng)
+	if montes > 0:
+		diplo.cite.prevenir(str(conf()["textes"]["galon"]) if montes == 1 else str(conf()["textes"]["galons"]) % montes)
+
+
+func _surnommer(u: Dictionary, rng: RandomNumberGenerator) -> void:
+	var pris := unites().map(func(x): return x.get("surnom", ""))
+	for x in diplo.etat()["envois"]:
+		pris += x.get("unites", []).map(func(y): return y.get("surnom", ""))
+	var libres: Array = conf()["surnoms"].filter(func(s): return not s in pris)
+	if libres.is_empty():
+		return
+	u["surnom"] = libres[rng.randi() % libres.size()]
+	diplo.cite.prevenir(str(conf()["textes"]["surnom"]) % u["surnom"])
+
+
+## Les blessés guéris retrouvent leur rang dans l'unité où ils entrent.
+func _accueillir_les_anciens() -> void:
+	var la: Dictionary = diplo.etat().get("revenus", {})
+	for r in la.keys():
+		for u in unites():
+			var k := mini(int(la[r]), int(u["n"]) - grades(u))
+			if k > 0:
+				_grader(u, int(r), k)
+				la[r] = int(la[r]) - k
+	diplo.etat().erase("revenus")
 
 
 # ------------------------------------------------------------------ tenir une armée : moral, métier, blessés
@@ -384,10 +497,12 @@ func accueillir(avant: int, apres: int) -> void:
 		diplo.etat()["metier"] = metier() * avant / float(apres)
 
 
-func apres_bataille(gagne: bool, retraite := false) -> void:
+## liste : les unités qui se sont battues ; ceux qui en reviennent prennent parfois du galon.
+func apres_bataille(gagne: bool, retraite := false, liste := []) -> void:
 	var t := tenue()
 	_moral(float(t["victoire" if gagne else "retraite" if retraite else "defaite"]))
 	diplo.etat()["metier"] = minf(float(t["metier_max"]), metier() + float(t["bataille"]))
+	_monter_en_grade(liste, gagne)
 
 
 func _moral(d: float) -> void:
@@ -399,7 +514,13 @@ func soigner(n: int, terrain_tenu: bool) -> int:
 	var t := tenue()
 	var b := floori(n * float(t["blesses"][0 if terrain_tenu else 1]))
 	if b > 0:
-		diplo.etat().get_or_add("blesses", []).append({"n": b, "jour": diplo.jour() + float(t["guerison_jours"])})
+		_tombes.sort()                         # les anciens savent rester en vie
+		var rg := {}
+		for r in _tombes.slice(-b):
+			if r > 0:
+				rg[str(r)] = int(rg.get(str(r), 0)) + 1
+		diplo.etat().get_or_add("blesses", []).append({"n": b, "jour": diplo.jour() + float(t["guerison_jours"]), "rg": rg})
+	_tombes = []
 	return b
 
 
@@ -445,6 +566,8 @@ func _tenir(dj: float) -> void:
 			b.erase(x)
 			var avant: int = diplo.soldats()
 			e["soldats"] = float(e["soldats"]) + int(x["n"])
+			for r in x.get("rg", {}):               # ils retrouvent leur rang (_accueillir_les_anciens)
+				e.get_or_add("revenus", {})[r] = int(e["revenus"].get(r, 0)) + int(x["rg"][r])
 			diplo.cite.prevenir(str(Bataille.conf()["textes"]["gueris"]) % (diplo.soldats() - avant))
 	if diplo.soldats() <= 0:
 		return
@@ -454,7 +577,7 @@ func _tenir(dj: float) -> void:
 	var repos := float(t["repos"]) - (float(t["nus"]) * clampf(1.0 - diplo.force_au_camp() / maxf(1.0, float(diplo.au_camp())), 0.0, 1.0) if diplo.au_camp() > 0 else 0.0)
 	diplo.etat()["moral"] = move_toward(moral(), minf(100.0, repos + diplo.gloire.fierte()), float(t["retour_jour"]) * dj)
 	if en_exercice() and metier() < float(t["exercices_max"]):
-		e["metier"] = minf(float(t["exercices_max"]), metier() + float(t["exercices_jour"]) * dj)
+		e["metier"] = minf(float(t["exercices_max"]), metier() + float(t["exercices_jour"]) * (1.0 + instructeurs()) * dj)
 
 
 # ------------------------------------------------------------------ partir, tomber, rentrer
@@ -465,6 +588,8 @@ func partir(n: int) -> Array:
 	for p in partis:
 		var u := unite(int(p["k"]))
 		u["n"] = int(u["n"]) - int(p["n"])
+		for r in p.get("rg", {}):
+			_grader(u, int(r), -int(p["rg"][r]))
 		for place in p["eq"]:
 			for id in p["eq"][place]:
 				_compter(u, place, id, -int(p["eq"][place][id]))
@@ -487,6 +612,7 @@ func rentrer(x: Dictionary) -> void:
 ## n hommes tombent, les moins protégés d'abord. Maître du terrain, on ramasse leurs armes ; sinon elles sont perdues.
 func tomber(liste: Array, n: int, ramasse: bool) -> void:
 	var portaient := _retirer(liste, n)
+	_tombes = portaient.map(func(h): return int(h["rang"]))
 	if ramasse:
 		_rendre_tout(portaient)
 
@@ -701,7 +827,9 @@ func tenues(n: int, x := {}) -> Array:
 		var rang := i * total / n
 		for u in liste:
 			if rang < int(u["n"]):
-				res.append(homme(u, rang))
+				var h := homme(u, rang)
+				h["cran"] = float(rangs()[int(h["rang"])]["moral"]) + (float(conf()["surnom_moral"]) if u.has("surnom") else 0.0)
+				res.append(h)
 				break
 			rang -= int(u["n"])
 	return res
@@ -713,4 +841,4 @@ func nom(u: Dictionary) -> String:
 	if int(p["taille"]) == 1:
 		var noms: Array = Donnees.population["noms"]
 		return str(p["nom"]) % noms[hash([Etat.graine, "soldat", int(u["k"])]) % noms.size()]
-	return str(p["nom"]) % (unites().find(u) + 1)
+	return str(u["surnom"]) if u.has("surnom") else str(p["nom"]) % (unites().find(u) + 1)

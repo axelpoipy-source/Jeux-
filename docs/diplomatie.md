@@ -86,6 +86,10 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   font d'eux-mêmes le tour d'une palissade en laissant un passage devant ses portes ; l'assaillant ralentit dans l'un,
   se blesse sur les autres, et préfère passer par le trou qu'on lui laisse. Les nôtres ont leurs planches. Les tours de
   guet (savoir après la caserne) tirent toutes seules, six au plus, voient plus loin et aident à trouver les espions.
+- **Vétérans** (idée 6, 26/12) : un soldat qui revient d'une bataille gagne parfois un rang (aguerri, vétéran, vieille
+  garde) : il vaut plus, tient mieux, et porte une plume, un cimier ou un grand panache. Les blessés gardent leur rang ;
+  une unité à moitié faite de vétérans gagne un surnom ; restés au camp, ils accélèrent les exercices, qui comptent
+  désormais aussi dans les batailles sur la carte. Un voisin déjà combattu a ses anciens.
 - **Chars et cavaliers** (idée 4, 26/12) : bâtir une écurie, y atteler un char ou y dresser un cheval contre du grain,
   puis le donner à un soldat depuis la caserne, comme une arme (cinquième place : la monture ; un archer reste à pied).
   Les chars lancent quatre javelines puis chargent ; les cavaliers tombent vite sur archers et pillards. Une charge
@@ -111,7 +115,7 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 ## Où c'est écrit
 
 - `scripts/diplomatie.gd` : relations, envois, campagnes, attaques (état `Etat.cite["diplomatie"]`).
-- `data/armee.json`, `scripts/armee.gd`, `scripts/fenetre_armee.gd` : l'équipement ; dessins `outils/assets_armes.py`.
+- `data/armee.json`, `scripts/armee.gd`, `scripts/fenetre_armee.gd` : l'équipement ; dessins `outils/assets_armes.py`. Rangs des anciens : « rangs », dessins `outils/assets_veterans.py`.
 - `scripts/troupe.gd` : les soldats qu'on voit ; `scripts/combat.gd`, `sol_combat.gd`, `champ_de_bataille.gd` et `commandement.gd` : la bataille devant la cité, réglée par `data/combat.json` ; `scripts/fenetre_voisins.gd` : les fenêtres.
 - `data/bataille.json`, `scripts/bataille.gd` (les règles, sans dessin, sur un simple dictionnaire), `scripts/fenetre_bataille.gd`, dessins `outils/assets_bataille.py` : la bataille qu'on dirige ; `troupe.gd` la montre aux mêmes places, `diplomatie.gd` la lance (`batailles`, `diriger`).
 - `data/campagne.json`, `scripts/campagne.gd` (`diplomatie.guerre`), `scripts/fenetre_campagne.gd`, dessins `outils/assets_campagne.py` : éclaireurs, marches, vivres, siège, paix.

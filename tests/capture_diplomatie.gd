@@ -239,10 +239,18 @@ func _armee(hud: Node, cite: Node, d: Node) -> void:
 		else:
 			ar.equiper(ar.unites()[-1]["k"], "arme", "arc")
 			ar.equiper(0, "tout", "mieux")
+		if n > 6:
+			for i in 5:                        # quelques batailles derrière eux
+				ar.apres_bataille(true, false, ar.unites().slice(0, 1 if i > 2 else 2))
+			d.etat().merge({"moral": 60.0, "metier": 0.4}, true)
 		ar.commander("bouclier", 4)
 		hud.ouvrir_armee()
 		await images(24)
 		await prendre("a_%s" % noms[n])
+		if n > 6:
+			hud._ouvrir("voisins", {"page": "armee", "y": 96})
+			await images(24)
+			await prendre("a_%s_anciens" % noms[n])
 		if n != 180:
 			hud._ouvrir("voisins", {"page": "armee", "k": ar.unites()[1]["k"], "place": "arme" if n == 6 else "bouclier"})
 			await images(24)
@@ -313,6 +321,12 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	d.armee.accorder()
 	d.armee.equiper(d.armee.unites()[-1]["k"], "arme", "arc")
 	d.armee.equiper(0, "tout", "mieux")
+	if "veterans" in OS.get_cmdline_user_args():
+		for i in 4:
+			d.armee.apres_bataille(true, false, d.armee.unites().slice(0, 1 + i))
+		for v in d.voisins().values():
+			v["batailles"] = 3
+		d.etat().merge({"moral": 60.0, "metier": 0.4}, true)
 	if "espions" in OS.get_cmdline_user_args():
 		await _espions(hud, d, rival)
 		return

@@ -162,6 +162,7 @@ func faire_entrer(s: Dictionary, combat: Combat) -> void:
 	var montres := mini(n, max_)
 	var moral: float = diplo.armee.ardeur() + float(Campagne.marche(str(x.get("allure", "jour")))["moral"])
 	var liste: Array = diplo.armee.tenues(montres, x)
+	combat.b["metier"] = diplo.armee.metier()
 	for i in liste.size():
 		diplo._entrer_un(combat, 0, diplo.soldat_de(liste[i], float(n) / montres), front + d * 70.0, moral, i)
 	var amis := int(x.get("allies", 0))
