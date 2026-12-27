@@ -161,6 +161,7 @@ func compter(dj: float) -> void:
 			c["stock"][id] = maxf(float(c["stock"][id]), float(stock_max()))
 	_refonte = minf(1.0, _refonte + dj * maxf(1.0, lots().filter(func(l): return l["t"] == "maisons").size() / float(conf()["chantiers"]["refonte"]["jours"])))
 	_batir(float(m.get("batisseur", 0)) * float(metier("batisseur")["gestes"]) * regne.effet("chantier") * perils.effet("chantier") * apport("chantier") * dj)
+	_annoncer_les_batis()
 	_etudier(m, dj)
 	_grandir(recolte, dj)
 	regne.compter(dj)
@@ -722,6 +723,15 @@ func _poser_sur_un_grand() -> bool:
 ## Le port se bâtit loin de la ville : les bâtisseurs y vont quand même.
 func au_loin(o: Node) -> bool:
 	return Marine.est(partie.camp.recette(str(o.chantier.get("recette", ""))))
+
+
+## Ce que la cité a bâti compte comme bâti par le joueur : l'aciérie de son quartier d'usines ouvre le béton armé
+## (27/12 : l'arbre disait encore « Bâtis d'abord une aciérie » dans une ville qui en avait quatre).
+func _annoncer_les_batis() -> void:
+	for l in lots():
+		var ev := str(_recettes.get(l["r"], {}).get("evenement", "")) if bati(l) else ""
+		if ev != "" and not Etat.evenements_vus.has(ev):
+			Etat.signaler(ev)
 
 
 ## Une matière pour les bâtisseurs : celle de la cité, sinon celle que le joueur a déposée au camp (Axel, 26/12).
