@@ -647,3 +647,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les rangs montent au hasard tiré de la graine, pas d'après ce que chacun a fait dans la bataille.
 - Dans la bataille de campagne en fenêtre, les anciens d'en face ne comptent pas ; sur la carte, oui.
 - Une unité dissoute ou refaite peut perdre son surnom.
+
+## Siège plus riche (27/12)
+
+- L'ennemi qui attaque la cité n'a ni échelles, ni bélier, ni catapulte : seuls les nôtres en construisent.
+- Ouverte de l'intérieur, la porte s'écroule comme si on l'avait enfoncée ; elle ne pivote pas.
+- On grimpe et on redescend du même élan : personne ne se tient sur le rempart, qui n'a pas de chemin de ronde.
+- La catapulte ne vise que murs, portes et bâtiments ; ses pierres n'écrasent des hommes que près du point de chute. Ses servants ne se voient pas.
+- Sans le joueur sur place, la catapulte ne fait que raccourcir le siège (`data/campagne.json`), les échelles ne comptent pas.
+- Aucun bruit à elles : la catapulte reprend celui d'un tir et du bélier. Dessins par code (`outils/assets_siege.py`), à refaire avec PixelLab.
+- Équilibre réglé en simulation, pas en longue partie.

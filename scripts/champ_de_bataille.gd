@@ -7,6 +7,7 @@ const Troupe := preload("res://scripts/troupe.gd")
 const ObjetCarte := preload("res://scripts/objet_carte.gd")
 const Voile := preload("res://scripts/voile_de_guerre.gd")
 const Belier := preload("res://scripts/belier.gd")
+const Echelle := preload("res://scripts/echelle_de_siege.gd")
 const Monte := preload("res://scripts/monte.gd")
 
 signal change
@@ -32,6 +33,7 @@ var _buttes: Array = []                       # leurs dessins, au sol
 var _portes: Array = []                   # le décor levé sur une butte : [son image, de combien]
 var _au_sol: Array = []                       # les armes des morts
 var _cris: Array = []                         # [camp, instant, rayon] : l'appel d'un chef, qui s'élargit
+var _echelles: Dictionary = {}
 var _torches: Dictionary = {}                 # numéro d'homme -> sa flamme
 
 
@@ -101,6 +103,7 @@ func _process(delta: float) -> void:
 	if Engine.get_process_frames() % 6 == 0:
 		_voiler()
 	_suivre_les_feux()
+	_suivre_les_echelles()
 	_camp.suivre(combat.b.get("camp", {}))
 	_dessus.queue_redraw()
 
@@ -147,6 +150,7 @@ func preparer(a: Dictionary, tout: bool) -> void:
 	combat.tombe.connect(_sur_tombe)
 	combat.dit.connect(_sur_dit)
 	combat.pouvoir.connect(_sur_pouvoir)
+	combat.pierre.connect(_sur_pierre)
 	if not a["bat"].get("entres", false):
 		a["bat"]["entres"] = true
 		if a.get("loin", false):
@@ -171,6 +175,10 @@ func _fermer() -> void:
 	sol = null
 	choisis.clear()
 	ouvrages.fermer()
+	for n in _echelles.values():
+		if is_instance_valid(n):
+			n.tomber()
+	_echelles.clear()
 	for n in _buttes + _au_sol:
 		if is_instance_valid(n):
 			var t: Tween = n.create_tween()
@@ -239,11 +247,16 @@ func _montrer(u: float, delta: float) -> void:
 			p = pas
 		if not sol.tertres.is_empty():       # il monte sur la butte
 			p.y -= sol.hauteur(p) * float(conf()["terrain"]["tertre"]["haut_u"])
+		s.z_index = 0
+		if float(w["leve"]) > 0.0 or float(w["leve_avant"]) > 0.0:      # sur l'échelle : devant le mur ou derrière lui, selon le côté
+			var e: Dictionary = combat.echelle("e:%d" % int(w["monte"].get("e", 0)))
+			s.z_index = 1 if not e.is_empty() and p.y > float(e["y"]) else 0
+			p.y -= lerpf(float(w["leve_avant"]), float(w["leve"]), u)
 		var part := -1.0
 		if float(w["coup"]) >= 0.0:
 			part = clampf((_reel - float(w["coup"])) / geste_s, 0.0, 0.999)
 		s.vouloir(s._voulu.merged({"p": p, "eau": w["terrain"] == "gue", "vers": w["vers"], "allure": w["allure"], "part": part, "geste": "lancer",
-			"joie": b["issue"] != "" and int(h["c"]) == (0 if b["issue"] == "gagne" else 1)}, true))
+			"tendue": h["ty"] == "catapulte" and float(b["t"]) > float(w["pret"]) - 3.0, "joie": b["issue"] != "" and int(h["c"]) == (0 if b["issue"] == "gagne" else 1)}, true))
 		s.choisi = choisis.has(i)
 		_montrer_la_torche(i, s, bool(w["torche"]))
 		var tapi: bool = int(h["c"]) == 0 and w["cache"] or combat.a_couvert() and int(h["c"]) == 0 and b["discret"] and not w["torche"]
@@ -294,10 +307,10 @@ func _creer(h: Dictionary, p: Vector2) -> Node2D:
 	var blason := int(h["h"].get("blason", 0))
 	var v: Dictionary = {"p": p, "de": p, "vers": Vector2.DOWN, "geste": "lancer", "allure": 0.0, "part": -1.0, "ennemi": int(h["c"]) == 1,
 		"couleur": diplo.troupe.couleur(blason)}.merged(h["h"])
-	if h["ty"] == "belier":
+	if Combat.engin(h):
 		var r := Belier.new()
 		diplo.cite.carte.objets.add_child(r)
-		r.configurer(0, {"p": p, "vers": Vector2.RIGHT, "allure": 0.0}, 0.0)
+		r.configurer(0, {"p": p, "vers": Vector2.RIGHT, "allure": 0.0, "engin": h["ty"]}, 0.0)
 		return r
 	var s: Node2D = Monte.new() if v.get("monture", "") != "" else Troupe.Soldat.new()
 	if int(h["c"]) == combat.chez():             # la porte s'ouvre aux siens, jamais aux autres
@@ -329,6 +342,36 @@ func _sur_tir(qui: int, sur: int, porte: bool) -> void:
 		return
 	var trait_ := str(Combat.type(combat.homme(qui)["ty"]).get("trait", "fleche"))
 	_fleche(gens[qui].position + Vector2(0, -14 if trait_ == "fleche" else -26), qui, sur, porte, trait_)
+
+
+## La pierre d'une catapulte : elle monte haut, tourne, et s'écrase où l'on a visé.
+func _sur_pierre(qui: int, vers: Vector2, vol_s: float) -> void:
+	if not gens.has(qui) or not is_instance_valid(gens[qui]):
+		return
+	var n := Echelle.Pierre.new()
+	n.de = gens[qui].position + Vector2(0, -24)
+	n.vers = vers + Vector2(0, -14)
+	n.vol_s = maxf(0.2, vol_s)
+	diplo.cite.carte.objets.add_child(n)
+	Sons.moment("tir", n.de)
+
+
+## Les échelles : portées, dressées, puis renversées.
+func _suivre_les_echelles() -> void:
+	var la := {}
+	for e in combat.b["echelles"]:
+		var i := int(e["i"])
+		la[i] = true
+		if not _echelles.has(i):
+			_echelles[i] = Echelle.new()
+			diplo.cite.carte.objets.add_child(_echelles[i])
+		var porteurs: Array = e["par"].filter(func(k): return gens.has(int(k)) and is_instance_valid(gens[int(k)]) and combat.homme(int(k)).get("q", "") == "dresser").map(func(k): return gens[int(k)])
+		_echelles[i].suivre(e, combat._pied(e), porteurs)
+	for i in _echelles.keys():
+		if not la.has(i):
+			if is_instance_valid(_echelles[i]):
+				_echelles[i].tomber()
+			_echelles.erase(i)
 
 
 ## Du haut d'une tour de guet.
@@ -415,6 +458,8 @@ func _sur_dit(quoi: String, p: Vector2) -> void:
 		return
 	if quoi == "camp_brule":
 		diplo.guerre.theatre.perdre_le_camp()
+	if quoi in ["belier", "catapulte"] and conf()[quoi].has("evenement"):
+		Etat.signaler(str(conf()[quoi]["evenement"]))
 	var t: Dictionary = conf()["textes"]
 	if quoi == "mur" and combat.chez() == 1:
 		quoi = "mur_eux"
@@ -522,6 +567,10 @@ func _dessiner() -> void:
 		return
 	_dessiner_les_regards()
 	ouvrages.dessiner(_dessus, combat)
+	for e in combat.b["echelles"]:            # on la redresse ; ou bien ils la repoussent
+		var u := 1.0 - float(e["pousse"]) if float(e["u"]) >= 1.0 else float(e["u"])
+		if u > 0.0 and u < 0.97:
+			Ouvrages._jauge(_dessus, combat._pied(e) + Vector2(0, -66), u, 26.0)
 	_dessiner_les_cris()
 	var fond := Donnees.couleur("nuit_1")
 	for i in gens:
@@ -531,7 +580,7 @@ func _dessiner() -> void:
 		var blesse := float(combat.b["t"]) - float(combat.vif(i)["touche"]) < 3.0
 		if not blesse and not (choisis.has(i) and float(h["v"]) < 0.995):
 			continue
-		if h["ty"] == "belier":
+		if Combat.engin(h):
 			Ouvrages._jauge(_dessus, gens[i].position + Vector2(0, -46), clampf(float(h["v"]), 0.0, 1.0), 36.0)
 			continue
 		var p: Vector2 = (gens[i].position + Vector2(-7, -34)).round()
