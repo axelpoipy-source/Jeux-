@@ -849,6 +849,55 @@
       "evenement": "bain_pris"
     },
     {
+      "id": "forge",
+      "nom": "forge",
+      "role": "Le fer y est chauffé et martelé : deux outils par barre.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/forge.png",
+        "cadre": [
+          68,
+          74
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "fer": 1,
+              "charbon_bois": 1
+            },
+            "sortie": {
+              "outillage": 2
+            },
+            "evenement": "outil_forge",
+            "assez": 8,
+            "sans_exces": true,
+            "note": "Une barre rougie au charbon, l'enclume et le marteau : haches, faucilles, clous."
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Forger des outils",
+      "duree_usage": 5.0,
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 50,
+        "energie": 0.6,
+        "scintillement": 0.18
+      }
+    },
+    {
       "id": "bas_fourneau",
       "nom": "bas fourneau",
       "role": "On y chauffe le minerai rouge au charbon de bois pour en tirer du fer.",

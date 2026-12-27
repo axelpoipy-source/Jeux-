@@ -800,6 +800,28 @@
       "evenement": "bas_fourneau_construit"
     },
     {
+      "id": "batir_forge",
+      "nom": "Bâtir une forge",
+      "cout": {
+        "pierre": 10,
+        "bois": 8,
+        "argile": 4
+      },
+      "place_objet": "forge",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "fer",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "forge_construite"
+    },
+    {
       "id": "tisser_voile",
       "nom": "Tisser une voile",
       "cout": {

@@ -427,7 +427,6 @@
     "sprites/industriel/vapeur_train.png",
     "sprites/industriel/voie_ferree.png",
     "ui/icone_voie_ferree.png",
-    "sprites/chantiers/port.png",
     "sprites/marine/equipages/vapeur_bronze.png",
     "sprites/marine/equipages/vapeur_classique.png",
     "sprites/marine/equipages/vapeur_fer.png",
@@ -570,6 +569,7 @@
     "sprites/marine/equipages/vapeur_serree_futur.png",
     "sprites/marine/equipages/vapeur_serree_moderne.png",
     "ui/marine/gens/grand_vapeur_futur.png",
-    "ui/marine/gens/grand_vapeur_moderne.png"
+    "ui/marine/gens/grand_vapeur_moderne.png",
+    "sprites/chantiers/port.png"
   ]
 }

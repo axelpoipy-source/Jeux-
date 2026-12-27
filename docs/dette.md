@@ -704,3 +704,4 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par sujet : chacun s'annule seul.
 
 - Charbon de bois : il se cuit au pied du four où il sert, sans meule à bâtir ni charbonnier. Le verre, la chaux et les poteries restent au feu de bois, comme à l'époque.
+- Forge de la cité : les barres de fer ne sont pas comptées, l'atelier part du minerai des carriers et réduit et forge d'un même geste. Avant le fer, les outils de la cité restent en pierre, comme ils l'étaient en grande partie à l'âge du bronze.
