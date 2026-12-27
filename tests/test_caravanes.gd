@@ -115,7 +115,9 @@ func _jouer() -> void:
 	verifier(not d.agir(cle, "piller", 10) and not v["guerre"], "l'armée non plus")
 	v["relation"] = -60.0
 	v["guerriers_max"] = 60
-	verifier(not cle in d.hostiles(), "et eux ne peuvent pas venir")
+	v["treve"] = 0.0
+	verifier(cle in d.hostiles() and d._venues(cle) == ["eau"], "eux passent l'eau sans pont pour attaquer (Axel, 27/12)")
+	_passer_l_eau(d, cle)
 	v["relation"] = 30.0
 	hud._ouvrir("voisins", {"v": cle, "page": "caravane"})
 	await images(4)
@@ -234,7 +236,7 @@ func _jouer() -> void:
 	v["treve"] = 0.0
 	v["perdus"] = 0.0
 	v["guerriers_max"] = 60
-	verifier(cle in d.hostiles(), "le pont leur ouvre aussi le passage")
+	verifier(cle in d.hostiles() and d._venues(cle).has("route") and not d._venues(cle).has("eau"), "le pont leur ouvre aussi le passage")
 	cite.perils.commencer("attaque")
 	var a: Dictionary = cite.perils.actif()
 	verifier(a.get("v", "") == cle and a["pts"].size() > 4 and not c.convois._troupe_ennemie(a).is_empty(), "leur troupe marche sur la route")
@@ -255,3 +257,33 @@ func _jouer() -> void:
 	_etat.effacer_sauvegarde()
 	print("RÉUSSITE" if _ok else "ÉCHEC")
 	quit(0 if _ok else 1)
+
+
+## Sans pont, un voisin hostile vient à gué ou sur des radeaux ; ni ses marchands, ni nous (Axel, 27/12).
+func _passer_l_eau(d: Node, cle: String) -> void:
+	var c: Node = d.caravanes
+	var eau: Node = c.porteurs["eau"]
+	verifier(not eau.peut_visiter(cle) and not "eau" in c.moyens(cle), "ce passage ne sert ni au commerce ni à nos armées")
+	var envie: float = d.envie()
+	verifier(envie < 1.0, "une cité que l'eau protège est attaquée moins souvent (%.2f)" % envie)
+	var a := {"id": "attaque", "k": 1, "t": 0.0}
+	d.preparer_attaque(a)
+	verifier(a["v"] == cle and a["par"] == "eau" and a["n"] >= 5, "ils sont %d à passer l'eau" % a["n"])
+	verifier(a["pts"].size() > 4, "ils ont un chemin")
+	verifier(_partie.monde.eau_a(Vector2(a["x"], a["y"])) == 0, "la bataille se joue au sec")
+	verifier(("radeaux" in eau.alerte(cle)) == eau.radeaux(cle), "l'alerte dit comment ils viennent")
+	var x: Dictionary = c.convois._troupe_ennemie(a.merged({"t": 20.0}, true))
+	verifier(not x.is_empty() and c.convois._rang(x).all(func(m): return not m.has("char")), "on les voit venir, sans chars ni machines")
+	# chaque homme a les pieds au sec, dans un gué, ou sur un radeau
+	var tr: Array = c.convois.trait_de(x)
+	var fautes := 0
+	var vus := {}
+	for i in 200:
+		var p: Vector2 = c.point_a(tr[0], tr[1], float(tr[1][-1]) * i / 199.0)
+		var v := {"p": p, "qui": {"cote": 6.5}, "vers": Vector2.RIGHT, "allure": 26.0}
+		var autres := {}
+		c.convois._passer_l_eau("k", p, v, autres)
+		var profond: bool = eau.profond(p)
+		vus["radeau" if profond else "gué" if v.has("eau") else "sec"] = true
+		fautes += int(profond != autres.has("k:radeau") or v.has("eau") and profond)
+	verifier(fautes == 0 and vus.size() > 1, "l'eau se passe à gué ou sur un radeau (%s)" % ", ".join(vus.keys()))

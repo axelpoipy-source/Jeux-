@@ -954,6 +954,33 @@
       "camp": {}
     },
     {
+      "id": "grille_eau",
+      "nom": "grille d'eau",
+      "role": "Elle barre une rivière à gué entre deux bouts de rempart : l'eau passe, personne d'autre.",
+      "plan": "fond",
+      "categorie": "cloture",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/camp/grille_eau.png",
+        "cadre": [
+          44,
+          52
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "cloture": {
+        "famille": "grille_eau",
+        "role": "section"
+      },
+      "camp": {}
+    },
+    {
       "id": "fosse_defense",
       "nom": "fossé",
       "role": "Il arrête chevaux et chars, les tiens aussi. À pied, l'assaillant y ralentit.",

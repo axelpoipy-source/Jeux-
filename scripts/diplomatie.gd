@@ -953,7 +953,7 @@ func hostiles() -> Array:
 		var v := voisin(cle)
 		return (v["guerre"] or float(v["relation"]) <= float(c["relation_max"])) and not v["alliance"] and not v["vassal"] \
 			and jour() >= float(v["treve"]) and guerriers(v) >= int(c["force_min"]) \
-			and not _venues(cle).is_empty())     # sans pont ni navires, ils ne passent pas l'eau
+			and not _venues(cle).is_empty())     # leur chemin se cherche encore
 	res.sort_custom(func(a, b): return [int(voisin(a)["guerre"]), -float(voisin(a)["relation"])] > [int(voisin(b)["guerre"]), -float(voisin(b)["relation"])])
 	return res
 
@@ -961,6 +961,11 @@ func hostiles() -> Array:
 ## Par où ce voisin peut venir nous attaquer.
 func _venues(cle: String) -> Array:
 	return caravanes.porteurs.keys().filter(func(m): return caravanes.porteurs[m].peut_venir(cle))
+
+
+## Combien pèse une attaque parmi les autres dangers : moins, si tous nos ennemis ont l'eau à passer sans pont.
+func envie() -> float:
+	return 1.0 if hostiles().any(func(cle): return _venues(cle) != ["eau"]) else float(Traversee.conf()["envie"])
 
 
 func preparer_attaque(a: Dictionary) -> void:
@@ -971,6 +976,8 @@ func preparer_attaque(a: Dictionary) -> void:
 	var par: String = _venues(cle)[0]
 	if _venues(cle).has("mer") and (par == "mer" or _hasard(["par", int(a["k"])]).randf() < float(Marine.conf()["guerre"]["part"])):
 		par = "mer"
+	if par == "eau" and caravanes.porteurs["eau"].radeaux(cle):
+		n *= float(Traversee.conf()["part_radeaux"])
 	var f := _front(cite.centre().direction_to(caravanes.arrivee(cle, cite.rayon(), par)))
 	a.merge({"v": cle, "n": maxi(int(c["force_min"]), roundi(n)), "milice": false, "allies": false, "issue": "",
 		"par": par, "pts": caravanes.voyage(cle, par, {"vient": true})["pts"], "x": f[0].x, "y": f[0].y, "dx": f[1].x, "dy": f[1].y, "l": f[2]})

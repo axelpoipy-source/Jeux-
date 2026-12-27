@@ -590,6 +590,7 @@ func _palissade(d: Node, perils: Node) -> void:
 	var c: Vector2i = en.case_de(d.cite.centre())
 	var r := Vector2i(26, 18)
 	var n := 0
+	var grilles := 0
 	for y in range(-r.y, r.y + 1):
 		for x in range(-r.x, r.x + 1):
 			if absi(x) != r.x and absi(y) != r.y:
@@ -597,7 +598,9 @@ func _palissade(d: Node, perils: Node) -> void:
 			var p: Vector2 = en.centre_de(c + Vector2i(x, y))
 			if carte.eau_bloque(p):
 				continue
-			carte.placer_objet("porte_pieux" if x == 0 else "pieux", p)
+			var gue := x != 0 and (x + y) % 3 == 0                       # la grille d'eau tient le même siège (27/12)
+			grilles += int(gue)
+			carte.placer_objet("grille_eau" if gue else "porte_pieux" if x == 0 else "pieux", p)
 			n += 1
 	en.a_jour()
 	var autour: Array = carte.fosses.tour([], d.cite.centre(), true)
@@ -615,7 +618,9 @@ func _palissade(d: Node, perils: Node) -> void:
 		await process_frame
 	var champ: Node = d.troupe.bataille
 	var combat: RefCounted = champ.combat
-	verifier(not combat.sol._dedans.is_empty(), "le tour est fermé (%d sections)" % n)
+	verifier(not combat.sol._dedans.is_empty(), "le tour est fermé (%d sections, dont %d de grille d'eau)" % [n, grilles])
+	var une: Vector2i = en.murs.keys().filter(func(k): return en.murs[k]["famille"] == "grille_eau")[0]
+	verifier(combat.ouvrage("m:" + str(une)).get("nom", "") == "Grille d'eau", "la grille a son nom et ses points de vie")
 	var perdu := {"traverse": 0, "coup": 0}
 	combat.coup.connect(func(qui, sur, issue):
 		var h: Dictionary = combat.homme(qui)
@@ -642,3 +647,4 @@ func _palissade(d: Node, perils: Node) -> void:
 		await process_frame
 	en.a_jour()
 	verifier(champ.combat == null and en.murs.size() == n and en.murs.values().all(func(m): return float(m.get("pv", 1.0)) >= 1.0), "après, tout est relevé (%d sur %d)" % [en.murs.size(), n])
+	verifier(en.murs.values().filter(func(m): return m["famille"] == "grille_eau").size() == grilles, "les grilles aussi (%d)" % grilles)

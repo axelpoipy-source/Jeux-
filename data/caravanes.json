@@ -13,6 +13,12 @@
     "mer": {"nom": "Par la mer", "icone": "ui/marine/ancre.png"},
     "fer": {"nom": "Par le rail", "icone": "ui/icone_voie_ferree.png", "sur": true}
   },
+  "traversee": {
+    "note": "Un voisin sans pont ni route vient quand même nous attaquer (Axel, 27/12) : à gué, ou sur des radeaux. envie : une cité que seuls de tels voisins menacent est attaquée d'autant moins souvent. part_radeaux : ce que leurs radeaux portent de la troupe. rang_u : entre deux radeaux ; cote_u : la place de chaque homme dessus. Dessin : « coques » de data/carte/generation.json.",
+    "envie": 0.5, "part_radeaux": 0.75, "rang_u": 40, "cote_u": 9, "embarcation": "radeau",
+    "alerte_gue": "Des guerriers hostiles passent la rivière à gué et marchent sur la cité !",
+    "alerte_radeaux": "Des guerriers hostiles traversent l'eau sur des radeaux ! Ils viennent vers la cité."
+  },
   "commerce": {
     "note": "charge : ce que porte un char, selon l'attelage (« attelages »). valeurs : grammes d'argent par unité, pour ce que data/commerce.json ne dit pas. cherche : ce qu'un pays paie plus cher (« prix_cherche ») ; sa propre spécialité, il la paie peu (« prix_chez_eux »). ami : ce qu'une bonne entente ajoute au prix, à relation 100. retours : ce qu'on peut demander en plus de leur spécialité.",
     "technologie": "commerce_etain",

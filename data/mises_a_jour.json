@@ -2,6 +2,50 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27t",
+      "date": "27 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/cheval.png",
+          "texte": "À l'écurie, deux chevaux font des poulains. Une bête de l'enclos s'attelle à ta charrette d'un toucher."
+        },
+        {
+          "icone": "ui/ressources/pyrite.png",
+          "texte": "Pour allumer un feu, cherche une pyrite, la pierre aux cubes dorés : frappée au silex, elle jette l'étincelle."
+        },
+        {
+          "icone": "ui/ressources/ocre.png",
+          "texte": "Tes premiers morts reposent dans une tombe à l'ocre. Le tumulus vient plus tard, avec les menhirs."
+        },
+        {
+          "icone": "ui/ressources/pot.png",
+          "texte": "Trois pots font des jarres d'eau : toute la tribu boit au camp."
+        },
+        {
+          "icone": "ui/ressources/livre.png",
+          "texte": "Les livres imprimés ne coûtent presque rien et instruisent toute la cité."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-27s",
+      "date": "27 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "sprites/camp/grille_eau.png",
+          "texte": "Une rivière coupe ta palissade ? Barre-la d'une grille d'eau : l'eau passe, personne d'autre."
+        },
+        {
+          "icone": "ui/voisins/attaque.png",
+          "texte": "Même sans pont ni route, un voisin hostile peut venir t'attaquer, à gué ou sur des radeaux."
+        },
+        {
+          "icone": "ui/voisins/guerre_petit.png",
+          "texte": "Les villes voisines barrent aussi leurs rivières : leurs remparts ne se contournent plus si facilement."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27r",
       "date": "27 décembre, après-midi",
       "notes": [

@@ -712,7 +712,7 @@ func ouvrage(cle: String) -> Dictionary:
 			var l: Array = e["liens"]
 			var v: Vector2 = Vector2(l[0] - l[-1]) if l.size() > 1 else Vector2(l[0]) if l.size() == 1 else Vector2(1, 0)
 			d = (v if v != Vector2.ZERO else Vector2(1, 0)).normalized() * 10.0
-		var genre := "porte" if e["porte"] else "section"
+		var genre: String = "porte" if e["porte"] else e["famille"] if c.has(e["famille"]) else "section"
 		return {"a": m - d, "z": m + d, "p": m, "max": float(c[genre]["pv"]), "nom": c[genre]["nom"]}
 	if cle.begins_with("t:") and not abattu(int(cle.substr(2))):
 		for q in brulables():
