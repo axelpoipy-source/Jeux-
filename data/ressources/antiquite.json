@@ -950,6 +950,40 @@
       ],
       "dessin": "ui/objets/charbon_bois.png",
       "dessin_sac": "ui/objets/sac/charbon_bois.png"
+    },
+    "hache_cuivre": {
+      "nom": "hache de cuivre",
+      "outil": {
+        "gestes": [
+          "abattre"
+        ],
+        "rang": 2,
+        "effets": {
+          "abattre": {
+            "duree": 0.4,
+            "rendement": 2
+          }
+        }
+      },
+      "description": "Une lame martelée, sans étain, prise dans un manche coudé. Ötzi en portait une. Elle s'émousse vite, mais se refond.",
+      "icone": "ui/ressources/hache_cuivre.png",
+      "au_sol": [
+        "props/atelier/hache_cuivre_0.png",
+        "props/atelier/hache_cuivre_1.png"
+      ],
+      "dessin": "ui/objets/hache_cuivre.png",
+      "dessin_sac": "ui/objets/sac/hache_cuivre.png"
+    },
+    "poule": {
+      "nom": "poule",
+      "description": "Un oiseau de basse-cour venu d'Asie avec les marchands. Deux suffisent pour peupler un poulailler.",
+      "icone": "ui/ressources/poule.png",
+      "au_sol": [
+        "props/atelier/poule_0.png",
+        "props/atelier/poule_1.png"
+      ],
+      "dessin": "ui/objets/poule.png",
+      "dessin_sac": "ui/objets/sac/poule.png"
     }
   }
 }

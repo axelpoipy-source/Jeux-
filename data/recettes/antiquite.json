@@ -2,6 +2,28 @@
   "note": "Recettes de l'âge du bronze : on coule le bronze dans un moule d'argile, puis on emmanche. L'alliage lui-même se fait au four de fondeur (data/objets/camp.json, transformations). Chaque recette a ses propres quantités (l'atelier reconnaît une recette à ce qui est posé sur la toile) : le pic demande une tête plus lourde, la faucille un manche ligaturé. Suite de l'Antiquité (docs/antiquite.md) : roue et charrette, tablettes d'argile, canal, comptoir, bas fourneau et outils de fer forgés.",
   "recettes": [
     {
+      "id": "marteler_hache_cuivre",
+      "nom": "Couler une hache de cuivre",
+      "pres_de": "four_fondeur",
+      "cout": {
+        "cuivre": 1,
+        "bois": 1,
+        "cordelette": 1
+      },
+      "produit": {
+        "hache_cuivre": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "fonte_cuivre",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "hache_cuivre_coulee"
+    },
+    {
       "id": "couler_hache_bronze",
       "pres_de": "four_fondeur",
       "decouverte": {
@@ -757,6 +779,24 @@
         ]
       },
       "evenement": "charrette_construite"
+    },
+    {
+      "id": "batir_canal_terre",
+      "nom": "Creuser un canal de terre",
+      "cout": {
+        "argile": 1
+      },
+      "place_objet": "canal_terre",
+      "camp": true,
+      "camp_seulement": true,
+      "requiert": {
+        "technologie": "irrigation",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "canal_creuse"
     },
     {
       "id": "batir_canal",
@@ -1650,6 +1690,29 @@
           "maitrisee"
         ]
       }
+    },
+    {
+      "id": "batir_poulailler",
+      "nom": "Bâtir un poulailler",
+      "cout": {
+        "poule": 2,
+        "bois": 6,
+        "fibres": 4
+      },
+      "place_objet": "poulailler",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 5
+      },
+      "requiert": {
+        "technologie": "commerce_etain",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "poulailler_construit"
     }
   ]
 }

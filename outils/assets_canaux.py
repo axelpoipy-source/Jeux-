@@ -9,6 +9,7 @@ d'avance, à plat, vus de trois quarts : deux margelles de blocs, l'eau entre el
 - sprites/antiquite/canaux.png : une colonne par raccord (ordre de `masques()`, le même que dans
   scripts/canaux.gd), rangées : à sec (2 allures), puis plein (2 allures x 3 images) ;
 - sprites/antiquite/canal_prise.png : la prise d'eau et sa vanne, une colonne par direction, 3 images ;
+- les mêmes, « _terre » : le canal de terre damée ;
 - sprites/antiquite/canal.png : un bout de canal pour le livre et les icônes ;
 - sprites/antiquite/fontaine.png : la fontaine, 4 images d'eau, puis à sec dessous.
 
@@ -40,6 +41,8 @@ EAU, EAU_C, EAU_S, ECUME = c("3e6a78"), c("677280"), c("416660"), c("7fa8ad")
 VASE, VASE_C, VASE_S = c("6b4f36"), c("8f6e4c"), c("4a3628")
 MOUSSE, MOUSSE_S = c("5c674d"), c("4d5e35")
 BOIS, BOIS_C, BOIS_S, BOIS_N = c("6e5636"), c("7c5e46"), c("4c3e2a"), c("3c282f")
+
+TERRE = False                   # creusé dans la terre : une berge irrégulière, sans bloc
 
 
 def h(*a):
@@ -134,7 +137,7 @@ def peindre(cote, dirs, allure, image, debut=0.0, fin=None):
             elif pierre(j, i):
                 b = bloc(j, i)
                 joint = any(pierre(j + dj, i + di) and bloc(j + dj, i + di) != b for dj, di in ((0, 1), (1, 0)))
-                v = h(b[0], b[1], b[2], allure)
+                v = h(i // 4, j // 3, b[2], allure) if TERRE else h(b[0], b[1], b[2], allure)
                 base = CLAIR if v > .45 else PIERRE
                 if v > .85:
                     base = BLANC
@@ -278,20 +281,28 @@ def fontaine(image):
     return a
 
 
-def ecrire():
+def en_terre():
+    """Les mêmes raccords creusés dans la terre et damés d'argile, sans un bloc de pierre."""
+    globals().update(CLAIR=c("8f6e4c"), PIERRE=c("7c5e46"), OMBRE=c("6b4f36"), JOINT=c("7c5e46"), BLANC=c("b89770"), SOMBRE=c("4a3628"),
+                     CREUX=c("3c282f"), TERRE=True)
+
+
+def ecrire(suite=""):
     colonnes = []
     for m in masques():
         d = bras(m)
         cases = [peindre(CASE, d, v, None) for v in range(2)]
         cases += [peindre(CASE, d, v, k) for v in range(2) for k in range(3)]
         colonnes.append(np.concatenate(cases, 0))
-    Image.fromarray(np.concatenate(colonnes, 1)).save(os.path.join(SORTIE, "canaux.png"))
-    Image.fromarray(np.concatenate([np.concatenate([prise(d, k) for k in range(3)], 0) for d in HUIT], 1)).save(os.path.join(SORTIE, "canal_prise.png"))
+    Image.fromarray(np.concatenate(colonnes, 1)).save(os.path.join(SORTIE, "canaux%s.png" % suite))
+    Image.fromarray(np.concatenate([np.concatenate([prise(d, k) for k in range(3)], 0) for d in HUIT], 1)).save(os.path.join(SORTIE, "canal%s_prise.png" % suite))
     # un tronçon pour le livre : la case du milieu et ses deux voisines
     v = Image.new("RGBA", (112, 64))
     for k in range(3):
         v.alpha_composite(Image.fromarray(peindre(CASE, [(1, 0), (-1, 0)], k % 2, k)).crop((16, 8, 56, 64)), (-4 + k * 40 if k else 0, 6), (4 if k == 0 else 0, 0))
-    v.crop((0, 0, 112, 48)).save(os.path.join(SORTIE, "canal.png"))
+    v.crop((0, 0, 112, 48)).save(os.path.join(SORTIE, "canal%s.png" % suite))
+    if suite:
+        return
     f = Image.new("RGBA", (92 * 4, 216))
     for k in range(4):
         f.paste(Image.fromarray(fontaine(k)), (92 * k, 0))
@@ -301,4 +312,6 @@ def ecrire():
 
 if __name__ == "__main__":
     ecrire()
+    en_terre()
+    ecrire("_terre")
     print(len(masques()), "raccords")

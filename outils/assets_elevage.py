@@ -43,6 +43,10 @@ BETES = {
         "brun": ["1b1a24", "2e2020", "3d2620", "553423", "7c5e46", "a87656"]},
         "laine": {"blanc": ["7e6860", "b9a994", "ddd0b8", "f2ead8"], "tete_noire": ["7e6860", "b59c80", "d4c19d", "e8d8c0"],
                   "brun": ["3d2620", "5e3a2c", "7c5e46", "a08060"]}},
+    "chien": {"de": "loup", "taille": 0.84, "petit": 0.52, "robes": {
+        "fauve": ["1b1a24", "4a2f24", "8a5a38", "b98452", "dcb27c", "f2e2c0"],
+        "feu": ["1b1a24", "221e24", "2e2c2d", "4a3a34", "8a5a38", "c08a58"],
+        "clair": ["291c25", "5e4a3c", "a08468", "d0b894", "ecdcc0", "f8f0e0"]}},
     "cheval_domestique": {"de": "cheval", "taille": 0.98, "petit": 0.6, "robes": {
         "bai": ["1b1a24", "2e2020", "553423", "7c4a30", "a0643e", "c9956a"],
         "gris": ["1b1a24", "2e2c2d", "5a5654", "8a8480", "b9b3a4", "e2dccc"],
@@ -350,7 +354,7 @@ def icones():
     return faits
 
 
-def main():
+def main(voulues=()):
     sauvages = {o["id"]: o for o in json.load(open(os.path.join(pp.RACINE, "data/objets/prehistoire.json")))["objets"]}
     chemin = os.path.join(pp.RACINE, "data/objets/elevage.json")
     objets = json.load(open(chemin))
@@ -358,6 +362,8 @@ def main():
     os.makedirs(os.path.join(pp.RACINE, "assets", DOSSIER), exist_ok=True)
     faits = [mouflon(v) for v in ("", "_face", "_dos")]
     for bete, d in BETES.items():
+        if voulues and bete not in voulues:
+            continue
         sp = sauvages[d.get("dessin", d["de"])]["sprite"]
         for age, k in [("sprite", d["taille"]), ("petit", d["petit"])]:
             variantes, vues, taille = [], {}, None
@@ -382,4 +388,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

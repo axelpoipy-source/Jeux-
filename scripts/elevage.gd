@@ -30,7 +30,7 @@ static func nourrissable(o: Node) -> bool:
 	var savoir := str(espece(o.def).get("technologie", ""))
 	return "confiance" in o and not o.abattue and not o.epuise and aime(espece(o.def), Etat.en_main()) \
 		and (savoir == "" or Technologies.etat(savoir) == Technologies.MAITRISEE) \
-		and Technologies.est_debloque(str(conf("apprivoiser")["debloque"]))
+		and Technologies.est_debloque(str(espece(o.def).get("debloque", conf("apprivoiser")["debloque"])))
 
 
 ## Part de sa distance de fuite que garde la bête devant ce joueur : presque rien s'il lui tend à manger sans courir.
@@ -61,8 +61,8 @@ static func nourrir(o: Node, acteur_id: int) -> void:
 		o.troupeau["membres"].erase(o)
 	o.carte.retirer_objet(o)
 	b.montrer_joie()
-	Etat.dire(str(c["message"]))
-	Etat.signaler(str(c["evenement"]))
+	Etat.dire(str(espece(o.def).get("message", c["message"])))
+	Etat.signaler(str(espece(o.def).get("evenement", c["evenement"])))
 
 
 # ------------------------------------------------------------------ le troupeau de la tribu
@@ -86,6 +86,24 @@ static func accueillir(carte: Node, id: String, p: Vector2, etat := {}) -> Node:
 
 static func jour() -> int:
 	return int(Etat.temps_jeu / float(Donnees.population["tribu"]["duree_jour_s"]))
+
+
+## Celle-ci vit libre auprès de nous (le chien) : ni enclos ni barrière ne lui manquent.
+static func libre(o: Node) -> bool:
+	return o.def.get("elevage", {}).get("libre", false)
+
+
+## Un chien adulte à moins de r de p (« garde »), ou null : il flaire et aboie avant tout le monde.
+static func chien(carte: Node, p: Vector2, r: float) -> Node:
+	for b in betes(carte):
+		if b.def["elevage"].has("garde") and not b.etat["petit"] and b.position.distance_to(p) <= r:
+			return b
+	return null
+
+
+## Avons-nous une bête adulte assez forte pour tirer (« trait ») ?
+static func trait_possible(carte: Node) -> bool:
+	return betes(carte).any(func(b): return b.def["elevage"].get("trait", false) and not b.etat["petit"])
 
 
 ## L'enclos fermé où est p : {"ferme", "cases", …} (scripts des clôtures) ; {} s'il n'y en a pas.
@@ -195,10 +213,10 @@ static func _jour(carte: Node, l: Array) -> void:
 			if e["petit"] and int(e["age"]) >= int(c["grandit_jours"]):
 				e["petit"] = false
 				b.habiller()
-			var mange: bool = Etat.creatif or dehors or broutent > 0 or _de_la_reserve(b)
-			broutent -= 1
+			var mange: bool = Etat.creatif or dehors or (broutent > 0 and not libre(b)) or _de_la_reserve(b)
+			broutent -= 0 if libre(b) else 1
 			e["faim"] = 0 if mange else int(e["faim"]) + 1
-			e["sauvage"] = int(e["sauvage"]) + 1 if dehors and int(e["suit"]) < 0 and not Etat.creatif else 0
+			e["sauvage"] = int(e["sauvage"]) + 1 if dehors and int(e["suit"]) < 0 and not Etat.creatif and not libre(b) else 0
 			e["lait"] = 0
 			if mange and not e["petit"]:
 				e["toison"] = mini(int(e["toison"]) + 1, int(c["tonte_jours"]))
@@ -279,7 +297,8 @@ static func faire(o: Node, geste: String, acteur: int) -> void:
 		"confier":
 			confier(o)
 		"abattre":
-			o.abattre()
+			if o.def["elevage"].has("butin"):
+				o.abattre()
 
 
 static func traire(o: Node) -> void:

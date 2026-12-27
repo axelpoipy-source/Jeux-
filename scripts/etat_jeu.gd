@@ -2146,14 +2146,15 @@ func ou_est_outil(action: String, id := "") -> String:
 ## (ressources en plus, cumulées). Compte l'outil EN MAIN, plus ceux qui servent portés au dos (le
 ## panier) ; jamais un outil de travail resté dans la barre ou au sac (règle d'Axel du 20/12).
 ## gros : une grosse prise (« gros » de l'objet), l'affaire de l'hameçon, trop lourde pour le filet.
-func effet_outils(action: String, gros := false) -> Dictionary:
+## categorie : ce qu'on récolte ; un outil peut n'aider que certaines choses (« sur » : le bâton à fouir et les racines).
+func effet_outils(action: String, gros := false, categorie := "") -> Dictionary:
 	var r := {"duree": 1.0, "rendement": 1.0, "bonus": {}}
 	var main := en_main()
 	for id in inventaire:
 		if quantite_sac(id) <= 0 or (id != main and not (_sert_porte(id) and _sur_soi(id))):
 			continue
 		var ef: Dictionary = Donnees.ressources.get(id, {}).get("outil", {}).get("effets", {}).get(action, {})
-		if ef.is_empty():
+		if ef.is_empty() or ef.has("sur") and not (categorie in ef["sur"]):
 			continue
 		r["duree"] = minf(r["duree"], float(ef.get("duree", 1.0)))
 		r["rendement"] = maxf(r["rendement"], float(ef.get("rendement_gros" if gros and ef.has("rendement_gros") else "rendement", 1.0)))

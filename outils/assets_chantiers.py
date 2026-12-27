@@ -675,6 +675,12 @@ PLANS["pressoir"] = {
               ("jarres", R(56, 58, 88, 92)), ("poids", P(84, 60, 110, 58, 110, 84, 86, 80)), ("meule", E(22, 60, 11, 8))],
     "ordre": [et("pierre", "sol", 1), et("pierre", ["meule", "socle"]), et("pierre", "mur", 4, rangs=4), et("fibres", "cabas", 4, rangs=4), et("bois", "levier", 6, rangs=1), et("pierre", ["poids"]), et("pot", ["jarres"])]}
 
+PLANS["poulailler"] = {
+    "zones": [("sol", TOUT), ("pieds", P(36, 50, 74, 66, 74, 81, 66, 81, 36, 68)), ("cage", P(33, 40, 71, 58, 97, 38, 97, 60, 71, 72, 33, 54)), ("echelle", P(46, 60, 57, 63, 45, 85, 39, 84)),
+              ("toit", P(24, 37, 60, 1, 106, 24, 71, 60)), ("poule_1", P(24, 66, 46, 66, 46, 86, 24, 86)), ("poule_2", P(83, 54, 105, 54, 105, 74, 83, 74)), ("poule_3", P(59, 73, 78, 73, 78, 92, 59, 92))],
+    "ordre": [et("bois", ["sol", "pieds"], 2), et("bois", "cage", 3, rangs=3), et("bois", "echelle", 1), et("fibres", "toit", 4, rangs=4),
+              et("poule", [("poule_1", "poule_3"), "poule_2"], 2)]}
+
 PLANS["bombarde"] = {
     "zones": [("sol", TOUT), ("affut", P(18, 34, 60, 0, 66, 40, 40, 54, 16, 46)), ("tube", P(4, 18, 40, 6, 48, 20, 48, 34, 20, 44, 4, 40)), ("boulets", E(67, 48, 16, 13))],
     "ordre": [et("bois", "sol", 1), et("bois", "affut", 3, rangs=1), et("fer", "tube", 6, rangs=1), et("poudre_noire", None, 3, caches=[[perche(66, 44, 74, 44, w=3)], [perche(66, 48, 74, 48, w=3)], [perche(66, 52, 74, 52, w=3)]]),

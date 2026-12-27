@@ -344,6 +344,154 @@ def perche():
     return Y._objet(t)
 
 
+def hache_cuivre():
+    """Une lame de cuivre martelée, plate et évasée, prise dans un manche d'if coudé, ligaturée de cuir (celle d'Ötzi)."""
+    t = Iso(56, 64, 0, 0)
+    for x0, y0, x1, y1, r in ((14, 58, 33, 17, 2.8), (33, 17, 41, 21, 3.4)):
+        d = M._segment(t.x, t.y, (x0, y0, x1, y1))
+        haut = np.clip((x0 + (t.y - y0) * (x1 - x0) / (y1 - y0) - t.x) / r, -1, 1)
+        poser(t, d < r, np.array((158, 112, 72.)) * (0.9 + 0.24 * haut + 0.14 * _bruit(np.floor(t.x / 2), np.floor(t.y / 5), 4))[..., None])
+    k = (t.x - 38) / 13                              # la lame s'évase vers le tranchant
+    lame = (k > 0) & (k < 1 - 0.0016 * (t.y - 23) ** 2) & (np.abs(t.y - 21 - 3 * k) < 3.6 + 6.0 * np.clip(k, 0, 1) ** 1.7)
+    c = np.array((196, 112, 74.)) * (1.12 - 0.022 * (t.y - 12) + 0.10 * _bruit(np.floor(t.x / 3), np.floor(t.y / 3), 9))[..., None]
+    poser(t, lame, np.clip(c, 0, 255))
+    t.c[lame & (k > 0.82)] = (236, 176, 132)
+    lien = (np.hypot((t.x - 38) / 5, (t.y - 20.5) / 6) < 1)
+    poser(t, lien, np.where((np.floor((t.x + t.y * 0.7) / 2) % 2 == 0)[..., None], (112, 78, 54.), (150, 108, 74.)))
+    return Y._objet(t)
+
+
+def plume():
+    """Trois rémiges barrées, posées en éventail."""
+    t = Iso(60, 52, 0, 0)
+    for i, (x0, y0, a, l) in enumerate(((20, 44, -76, 38), (22, 45, -48, 40), (25, 46, -20, 36))):
+        c, s = np.cos(np.radians(a)), np.sin(np.radians(a))
+        u, v = (t.x - x0) * c + (t.y - y0) * s, -(t.x - x0) * s + (t.y - y0) * c
+        k = u / l
+        v = v - 3 * k * k
+        large = 5.4 * np.clip(np.sin(np.clip(k - 0.16, 0, 1) / 0.86 * np.pi), 0, 1) ** 0.6
+        m = (k > 0.16) & (k < 1) & (np.abs(v) < large)
+        barre = np.floor((u + np.abs(v) * 0.8) / 4.2) % 2 == 0
+        col = np.where(barre[..., None], ((196, 172, 140.), (222, 206, 180.), (176, 150, 120.))[i], ((120, 92, 72.), (150, 122, 96.), (98, 76, 64.))[i])
+        poser(t, m, col * (1.06 - 0.16 * (v > 0))[..., None])
+        poser(t, (k > 0) & (k < 0.97) & (np.abs(v) < 0.9), np.broadcast_to(np.array((236, 224, 200.)), t.c.shape), None)
+    return Y._objet(t)
+
+
+def plume_seule(angle):
+    """Une plume au sol, 20 x 20 pixels fins."""
+    im = Image.new("RGBA", (20, 20))
+    c, s = np.cos(np.radians(angle)), np.sin(np.radians(angle))
+    for y in range(20):
+        for x in range(20):
+            u, v = (x - 9.5) * c + (y - 12) * s + 8, -(x - 9.5) * s + (y - 12) * c
+            large = 2.7 * np.sin(np.clip((u - 2) / 14, 0, 1) * np.pi) ** 0.6
+            if 0 <= u < 16 and abs(v) < 0.6:
+                im.putpixel((x, y), (232, 216, 192, 255))
+            elif u > 2 and abs(v) < large:
+                im.putpixel((x, y), ((108, 102, 96, 255) if int(u) % 5 < 2 else (184, 175, 162, 255)) if v < 0 else (74, 70, 68, 255) if int(u) % 5 < 2 else (146, 138, 128, 255))
+    return im
+
+
+def _poule(t, x, y, k, teinte, crete=True, sens=1):
+    """Une poule de profil : corps en goutte, queue dressée, crête et barbillon."""
+    X, Z = (t.x - x) / k * sens, (t.y - y) / k
+    corps = np.hypot(X / 9, (Z + 9) / 6.6) < 1
+    queue = (X < -4) & (X > -13) & (Z < -9 - (X + 4) * 0.1) & (Z > -9 + (X + 4) * 1.25)
+    cou = np.hypot((X - 7 - (Z + 14) * -0.25) / 3.4, (Z + 14) / 6) < 1
+    tete = np.hypot((X - 9) / 3.4, (Z + 19) / 3.2) < 1
+    m = corps | queue | cou | tete
+    for px in (-1.5, 2.5):
+        poser(t, (np.abs(X - px) < 0.8) & (Z > -4) & (Z < 0.3) | (np.abs(Z) < 0.6) & (X > px - 1) & (X < px + 2.6), np.broadcast_to(np.array((206, 152, 82.)), t.c.shape), None)
+    poser(t, m, np.array(teinte, float) * (1.0 - 0.035 * (Z + 12) + 0.16 * (_bruit(np.floor(X / 2), np.floor(Z / 1.6), 6) - 0.5))[..., None])
+    aile = np.hypot((X + 1) / 5.6, (Z + 9.4) / 3.6) < 1
+    t.c[aile] *= 0.84
+    t.c[aile & (np.floor(Z / 1.4 + X / 6) % 2 == 0)] *= 0.88
+    t.c[queue] *= 0.7
+    if crete:
+        poser(t, (np.hypot((X - 8.6) / 2.6, (Z + 22.6) / 1.7) < 1) | (np.hypot((X - 11.6) / 1.1, (Z + 16) / 1.7) < 1), np.broadcast_to(np.array((178, 58, 52.)), t.c.shape), None)
+    poser(t, (X > 11.6) & (X < 14.6) & (np.abs(Z + 19) < 1.5 - (X - 11.6) * 0.45), np.broadcast_to(np.array((222, 172, 92.)), t.c.shape), None)
+    t.c[np.hypot(X - 10, Z + 19.6) < 0.8] = (34, 24, 26)
+
+
+def poule():
+    """Une poule rousse et une blanche, telles qu'un marchand les vend."""
+    t = Iso(64, 58, 0, 0)
+    _poule(t, 42, 44, 1.25, (226, 210, 180), sens=-1)
+    _poule(t, 24, 52, 1.5, (172, 104, 62))
+    return Y._objet(t)
+
+
+def oeuf():
+    """Trois œufs dans un creux de paille."""
+    t = Iso(60, 44, 0, 0)
+    r = np.hypot((t.x - 30) / 26, (t.y - 30) / 12) < 1 + 0.08 * np.sin(np.arctan2(t.y - 30, t.x - 30) * 13)
+    poser(t, r, np.array((186, 148, 88.)) * (0.72 + 0.5 * _bruit(np.floor((t.x + t.y) / 2), np.floor((t.x - t.y) / 5), 3))[..., None])
+    for x, y, c in ((22, 24, (226, 196, 160)), (39, 25, (238, 222, 198)), (30, 29, (206, 160, 122))):
+        v = (t.y - y) / 10
+        m = np.hypot((t.x - x) / (7.4 + v * 1.2), v) < 1
+        poser(t, m, np.array(c, float) * np.clip(1.08 - 0.20 * np.hypot((t.x - x + 3) / 7, (t.y - y + 4) / 9) ** 1.6, 0.6, 1.1)[..., None])
+    return Y._objet(t)
+
+
+def _lingots(teintes, g, places, L=30, l=9, h=9):
+    """Des saumons de métal coulés dans le sable : longs, bombés, au dessus grenu."""
+    t = Iso(76, 60, 38, 26)
+    for i, (u, v, z) in enumerate(places):
+        cote = lambda a, b, i=i: np.array(teintes[0], float) * (0.9 + 0.25 * _bruit(np.floor(a / 2), np.floor(b / 2), g + i))[..., None]
+        haut = lambda a, b, i=i: np.array(teintes[1], float) * np.where(_bruit(np.floor(a / 2), np.floor(b / 2), g + 9 + i) > 0.8, 0.8, 1.0)[..., None]
+        t.boite(u, u + L, v, v + l, z, z + h, cote, haut)
+        t.dessus(u + 3, u + L - 3, v + 2, v + l - 3, z + h, uni(teintes[2]))
+    return Y._objet(t)
+
+
+def fonte():
+    """Des gueuses de fonte, sombres et grenues, telles qu'elles sortent du sable."""
+    return _lingots(((62, 60, 66), (92, 90, 98), (116, 112, 116)), 3, ((-10, -8, 0), (-10, 3, 0), (-10, 14, 0), (-7, -2, 9), (-7, 9, 9)))
+
+
+def plomb():
+    """Trois saumons de plomb, courts, gris bleu, un bout frais qui brille."""
+    return _lingots(((96, 104, 122), (136, 146, 164), (176, 186, 200)), 8, ((-8, -5, 0), (-8, 8, 0), (-5, 1, 8)), 24, 11, 8)
+
+
+def coton():
+    """Une branche de cotonnier : quatre capsules éclatées, leur bourre blanche, l'étoile brune des coques."""
+    t = Iso(60, 60, 0, 0)
+    for p in ((30, 58, 28, 30), (28, 40, 14, 26), (29, 44, 45, 28), (28, 32, 31, 14)):
+        poser(t, M._segment(t.x, t.y, p) < 1.3, np.array((112, 78, 54.)) * np.ones(t.x.shape)[..., None])
+    for i, (x, y, r) in enumerate(((31, 14, 9.5), (13, 24, 9), (46, 27, 9), (28, 36, 8))):
+        for k in range(5):
+            a = np.pi * (0.1 + 0.2 * k)
+            poser(t, M._segment(t.x, t.y, (x, y + 2, x + (r + 3) * np.cos(a), y + 2 + (r + 1) * np.sin(a))) < 1.9, np.array((132, 94, 62.)) * np.ones(t.x.shape)[..., None])
+        m = np.zeros(t.x.shape, bool)
+        for k in range(4):
+            a = k * np.pi / 2 + 0.5 + i
+            m |= np.hypot(t.x - x - 0.42 * r * np.cos(a), t.y - y - 0.36 * r * np.sin(a)) < r * 0.62
+        B._vol(t, m, (236, 234, 230), 20 + i, 0.6)
+    return Y._objet(t)
+
+
+def poulailler():
+    """Une cabane de clayonnage sur quatre pieux, à l'abri du renard, son échelle, un toit de chaume, des poules devant."""
+    t = Iso(148, 116, 62, 70)
+    bois = B.planches((132, 94, 64), 5, 3)
+    clayon = lambda a, b: np.array((168, 128, 82.)) * np.where((np.floor(a / 3) + np.floor(b / 2.2)) % 2 == 0, 1.0, 0.76)[..., None] * (1 - 0.3 * (np.floor(b / 2.2 + 0.5) % 1))[..., None]
+    t.boite(-8, 52, -2, 50, 0, 1, uni((146, 122, 90)), Y.terre(6, (150, 126, 94)))
+    for u, v in ((4, 4), (34, 4), (4, 24), (34, 24)):
+        t.boite(u, u + 3, v, v + 3, 1, 14, bois, bois)
+    t.boite(2, 39, 2, 29, 14, 32, clayon, bois)
+    t.boite(16, 25, 28.4, 29.6, 14, 25, uni((52, 38, 36)), bois)
+    M.pente_v(t, -2, 36, -2, 43, 46, 17, couverture("chaume", 5), 1.0)
+    for k in range(7):
+        t.boite(17 + 0.2 * k, 24, 30 + k * 2.2, 31.2 + k * 2.2, 13 - k * 2.0, 14 - k * 2.0, bois, bois)
+    x, y = t.cx, t.cy
+    _poule(t, x - 26, y + 34, 0.72, (172, 104, 62))
+    _poule(t, x + 34, y + 22, 0.72, (226, 210, 180), sens=-1)
+    _poule(t, x + 8, y + 40, 0.66, (112, 78, 62))
+    return t
+
+
 def pressoir():
     """Le pressoir à levier : le grand tronc calé dans le mur, chargé de pierres au bout, écrase une pile de cabas
     sur sa pierre à rigole ; le jus coule dans une jarre enterrée. Un auvent de perches, une meule à olives."""
@@ -376,7 +524,7 @@ def pressoir():
     return t
 
 
-BATIMENTS = {"forge": forge, "tombe_ocre": tombe_ocre, "jarres_eau": jarres_eau, "pressoir": pressoir}
+BATIMENTS = {"forge": forge, "tombe_ocre": tombe_ocre, "jarres_eau": jarres_eau, "pressoir": pressoir, "poulailler": poulailler}
 
 
 def cheval():
@@ -390,7 +538,7 @@ def cheval():
 
 OBJETS = {"laine": laine, "charbon_bois": charbon_bois, "cheval": cheval, "pyrite": pyrite, "lin": lin,
           "huile": huile, "vin": vin, "fromage": fromage, "sel": sel, "papyrus": papyrus, "rouleau_papyrus": rouleau_papyrus,
-          "pain_de_singe": pain_de_singe, "perche": perche}
+          "pain_de_singe": pain_de_singe, "perche": perche, "hache_cuivre": hache_cuivre, "plume": plume, "poule": poule, "oeuf": oeuf, "fonte": fonte, "plomb": plomb, "coton": coton}
 
 
 def main(noms):
@@ -419,6 +567,11 @@ def main(noms):
                     rel = "sprites/props/pyrite_sol_%d.png" % (i + 1)
                     os.makedirs(os.path.dirname(os.path.join(ASSETS, rel)), exist_ok=True)
                     c.save(os.path.join(ASSETS, rel))
+                    ecrits.append(rel)
+            if nom == "plume":                           # tombée dans l'herbe : une seule, petite
+                for i, im2 in enumerate((plume_seule(-24), plume_seule(-150))):
+                    rel = "props/plume_sol_%d.png" % (i + 1)
+                    im2.save(os.path.join(ASSETS, rel))
                     ecrits.append(rel)
             p = DO.sans_ombre(Image.open(os.path.join(ASSETS, "props/atelier/%s_0.png" % nom)))
             for rel, x in (("ui/objets/%s.png", DO.centrer(p)), ("ui/objets/sac/%s.png", DO.centrer(DO.reduire(p, DO.SAC), DO.SAC)),

@@ -2023,6 +2023,10 @@
         ]
       }
     },
+    "aboie": {
+      "sons": [],
+      "ecart_s": 4.0
+    },
     "grogne": {
       "sons": [],
       "ecart_s": 5.0,

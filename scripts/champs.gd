@@ -379,13 +379,15 @@ func moissonner(c: Vector2i) -> void:
 	Etat.signaler(str(culture(id)["recolte_faite"]))
 
 
-static func duree(action: String, meneur := true) -> float:
+static func duree(action: String, meneur := true, carte: Node = null) -> float:
 	var d: float = conf()["durees"][action]
 	if action == "becher":
 		var f := 1.0
 		for s in conf()["becher_selon_savoirs"]:
 			if Technologies.etat(s) == Technologies.MAITRISEE:
 				f = minf(f, float(conf()["becher_selon_savoirs"][s]))
+		if f < 1.0 and carte != null and Elevage.trait_possible(carte):      # l'araire est tiré par une bête
+			f *= float(conf()["becher_attele"])
 		d *= f * float(Etat.effet_outils("becher")["duree"])
 	elif action == "moissonner" and meneur:
 		d *= float(Etat.effet_outils("cueillir")["duree"])

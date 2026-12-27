@@ -13,7 +13,7 @@ L'âge s'ouvre par **l'électricité** (Edison, 1882), dont le seul parent est l
 | Savoir | Il y a | Vient de | Ce qu'il apporte |
 |---|---|---|---|
 | Électricité distribuée | 144 ans | dynamo | câble, centrale électrique, courant dans la ville, réverbères |
-| Moteur à explosion | 140 ans | électricité, et un puits de pétrole creusé | moteur, hangar à tracteurs (récoltes) |
+| Moteur à explosion | 140 ans | électricité, et un puits de pétrole creusé | moteur, hangar à tracteurs (récoltes), garage et automobile (prix, arrivées) |
 | Aluminium | 140 ans | électricité | expédition « Terres rouges du sud » (bauxite), fonderie |
 | Béton armé | 134 ans | électricité, et une aciérie bâtie | béton armé, immeubles |
 | Radio | 130 ans | électricité | maison de la radio (arrivées, chantiers, moral) |
@@ -23,7 +23,7 @@ L'âge s'ouvre par **l'électricité** (Edison, 1882), dont le seul parent est l
 
 ### Bâtiments
 
-Centrale électrique, fonderie d'aluminium, hangar à tracteurs, maison de la radio, aérodrome, usine d'engrais, laboratoire, immeuble (sept allures, on y entre).
+Centrale électrique, fonderie d'aluminium, hangar à tracteurs, garage, maison de la radio, aérodrome, usine d'engrais, laboratoire, immeuble (sept allures, on y entre).
 
 ### Objets
 

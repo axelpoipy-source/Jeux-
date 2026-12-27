@@ -10,7 +10,7 @@ var diplo: Node
 var espions: Espions                          # les nôtres chez eux, les leurs chez nous
 var theatre: Theatre                          # la même guerre, quand le joueur rejoint son armée
 
-const ENGINS := ["belier", "catapulte", "bombarde"]      # ce qui ouvre une brèche (data/campagne.json « siege »)
+const ENGINS := ["belier", "catapulte", "trebuchet", "bombarde"]      # ce qui ouvre une brèche (data/campagne.json « siege »)
 
 
 func _init(d: Node) -> void:

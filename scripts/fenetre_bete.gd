@@ -49,7 +49,8 @@ func remplir(boite: Control) -> void:
 		hud.expliquer(b, func(): return Elevage.texte("pas_de_lait"))
 	if Elevage.confiable(bete):
 		_bouton(bas, "Confier", Donnees.icone_ressource(str(bete.def["elevage"]["confier"]["donne"].keys()[0])), "confier")
-	_abattre(bas)
+	if bete.def["elevage"].has("butin"):
+		_abattre(bas)
 
 
 ## Comment elle va, le plus pressant d'abord : [icône, phrase, encre].
@@ -62,6 +63,8 @@ func etats() -> Array:
 		res.append(["ui/icone_mener.png", Elevage.texte("suit"), "ciel_4"])
 	elif bete.en_enclos():
 		res.append(["ui/icone_barriere.png", Elevage.texte("enclos"), "ciel_4"])
+	elif Elevage.libre(bete):
+		res.append(["ui/coeur.png", Elevage.texte("libre"), "ciel_4"])
 	else:
 		res.append(["ui/icone_barriere.png", Elevage.texte("sans_enclos"), "fruit_2"])
 	if e["petit"]:

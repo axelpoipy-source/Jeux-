@@ -67,7 +67,7 @@ func _propose_un_tour() -> bool:
 
 
 func _canal() -> bool:
-	return famille == "canal"
+	return famille.begins_with("canal")
 
 
 ## L'eau du tracé, comme si tout était déjà bâti : {"coule", "prises"}.
@@ -599,7 +599,7 @@ func _dessiner() -> void:
 func _dessiner_canal(k: Vector2i) -> void:
 	var plein: bool = _eau.get("coule", {}).has(k)
 	var teinte := Color(1, 1, 1, 0.85) if plein else Color(1, 1, 1, 0.6)
-	for v in Canaux.vues(k, enceinte().liens(k, existe), plein, _eau.get("prises", {}).get(k, Vector2i.ZERO), 0):
+	for v in Canaux.vues(k, enceinte().liens(k, existe), plein, _eau.get("prises", {}).get(k, Vector2i.ZERO), 0, famille):
 		_calque.draw_texture(v[0], Enceinte.centre_de(k) + v[1], teinte)
 
 

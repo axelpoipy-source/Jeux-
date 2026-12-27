@@ -1949,6 +1949,439 @@
       },
       "evenement": "cheval_confie",
       "priorite_action": -1
+    },
+    {
+      "id": "chien",
+      "nom": "chien",
+      "plan": "jeu",
+      "categorie": "betail",
+      "sprite": {
+        "feuille": "sprites/elevage/chien_fauve.png",
+        "cadre": [
+          22,
+          22
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 9,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 9,
+            "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/elevage/chien_fauve_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/elevage/chien_fauve_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 16,
+        "pause_s": [
+          2.0,
+          7.0
+        ]
+      },
+      "action": "soigner",
+      "libelle_action": "S'occuper du chien",
+      "duree_usage": 2.0,
+      "portee_action_px": 14,
+      "elevage": {
+        "de": "loup",
+        "nom_sauvage": "loup apprivoisé",
+        "nom_petit": "chiot",
+        "libre": true,
+        "garde": true,
+        "robes": [
+          {
+            "feuille": "sprites/elevage/chien_fauve.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/chien_fauve_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/chien_fauve_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/chien_feu.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/chien_feu_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/chien_feu_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/chien_clair.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/chien_clair_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/chien_clair_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "sprite_petit": {
+          "feuille": "sprites/elevage/chien_petit_fauve.png",
+          "cadre": [
+            14,
+            14
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 8,
+              "fps": 4
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 9,
+              "fps": 10
+            },
+            "fuite": {
+              "ligne": 2,
+              "frames": 9,
+              "fps": 14
+            }
+          },
+          "directions": {
+            "face": {
+              "feuille": "sprites/elevage/chien_petit_fauve_face.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 1,
+                  "fps": 4
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "fuite": {
+                  "ligne": 2,
+                  "frames": 9,
+                  "fps": 14
+                }
+              }
+            },
+            "dos": {
+              "feuille": "sprites/elevage/chien_petit_fauve_dos.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 1,
+                  "fps": 4
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "fuite": {
+                  "ligne": 2,
+                  "frames": 9,
+                  "fps": 14
+                }
+              }
+            }
+          }
+        },
+        "robes_petit": [
+          {
+            "feuille": "sprites/elevage/chien_petit_fauve.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/chien_petit_fauve_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/chien_petit_fauve_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/chien_petit_feu.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/chien_petit_feu_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/chien_petit_feu_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          },
+          {
+            "feuille": "sprites/elevage/chien_petit_clair.png",
+            "directions": {
+              "face": {
+                "feuille": "sprites/elevage/chien_petit_clair_face.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              },
+              "dos": {
+                "feuille": "sprites/elevage/chien_petit_clair_dos.png",
+                "animations": {
+                  "idle": {
+                    "ligne": 0,
+                    "frames": 1,
+                    "fps": 4
+                  },
+                  "marche": {
+                    "ligne": 1,
+                    "frames": 9,
+                    "fps": 10
+                  },
+                  "fuite": {
+                    "ligne": 2,
+                    "frames": 9,
+                    "fps": 14
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "evenement": "loup_apprivoise",
+      "priorite_action": -1
     }
   ]
 }

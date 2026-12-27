@@ -449,11 +449,11 @@
     },
     {
       "id": "cheval_bate",
-      "nom": "cheval de bât",
+      "nom": "âne de bât",
       "plan": "jeu",
       "categorie": "caravane",
       "sprite": {
-        "_doc": "Cheval PixelLab repeint et bâté à la main (outils/assets_antiquite.py, cheval_bate).",
+        "_doc": "Cheval PixelLab devenu âne, repeint et bâté à la main (outils/assets_antiquite.py, cheval_bate).",
         "feuille": "sprites/antiquite/cheval_bate.png",
         "cadre": [
           46,
@@ -495,10 +495,10 @@
         }
       },
       "action": "examiner",
-      "libelle_action": "Regarder le cheval de bât",
+      "libelle_action": "Regarder l'âne de bât",
       "duree_usage": 1.0,
       "portee_action_px": 8,
-      "description": "Couverture de laine teinte, deux paniers d'osier lourds de minerai, un ballot de lin : le cheval porte l'étain des montagnes lointaines."
+      "description": "Couverture de laine teinte, deux paniers d'osier lourds de minerai, un ballot de lin : l'âne porte l'étain des montagnes lointaines."
     },
     {
       "id": "comptoir",
@@ -572,6 +572,33 @@
       "libelle_action": "Atteler ou dételer une bête",
       "duree_usage": 1.0,
       "description": "Deux roues pleines, un essieu, une caisse : la charrette ramène chaque jour du bois de la forêt. Poussée à bras, elle ne va pas loin ; touche-la pour y atteler une vache ou un cheval, qui tire trois fois mieux."
+    },
+    {
+      "id": "canal_terre",
+      "nom": "canal de terre",
+      "role": "Un fossé damé d'argile : il mène l'eau de la rivière aux champs et aux bâtiments.",
+      "plan": "fond",
+      "categorie": "cloture",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/antiquite/canal_terre.png",
+        "cadre": [
+          56,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "cloture": {
+        "famille": "canal_terre",
+        "role": "section"
+      },
+      "camp": {}
     },
     {
       "id": "canal",
@@ -812,6 +839,40 @@
       "action": "travailler",
       "libelle_action": "Presser olives et raisin",
       "duree_usage": 4.0
+    },
+    {
+      "id": "poulailler",
+      "nom": "poulailler",
+      "role": "Chaque matin, des œufs frais, et une plume pour tes flèches.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/poulailler.png",
+        "cadre": [
+          58,
+          48
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "cycle_jour": {
+          "produit": {
+            "oeuf": 3,
+            "plume": 1
+          }
+        }
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 0.6,
+      "description": "Une cabane tressée sur quatre pieux, hors de portée du renard. Les poules grattent alentour et pondent dans la paille."
     },
     {
       "id": "four_pain",

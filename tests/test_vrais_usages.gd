@@ -10,6 +10,9 @@ var p: Node
 var E: Node
 var D: Node
 var T: Node
+var ElevageJeu: GDScript
+var Grille: GDScript
+var Degager: GDScript
 
 
 func verifier(cond: bool, texte: String) -> void:
@@ -21,6 +24,9 @@ func _initialize() -> void:
 	E = root.get_node("Etat")
 	D = root.get_node("Donnees")
 	T = root.get_node("Technologies")
+	ElevageJeu = load("res://scripts/elevage.gd")
+	Grille = load("res://scripts/enceinte.gd")
+	Degager = load("res://scripts/defrichage.gd")
 	E.FICHIER_SAUVEGARDE = "user://sauvegarde_test_vrais_usages.json"
 	E.effacer_sauvegarde()
 	p = load("res://scenes/carte.tscn").instantiate()
@@ -39,6 +45,10 @@ func _process(_d: float) -> bool:
 	_sel()
 	_pressoir()
 	_riz()
+	_chien()
+	_poules_et_plumes()
+	_canal_de_terre()
+	_outils()
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
 	quit(0 if _ok else 1)
 	return true
@@ -57,14 +67,15 @@ func _recette(id: String) -> Dictionary:
 
 ## Tout ce qui est nouveau s'obtient et sert : à fabriquer, à manger, à vendre ou à la cité.
 func _matieres() -> void:
-	for id in ["sel", "huile", "vin", "fromage", "papyrus", "rouleau_papyrus", "pain_de_singe", "perche"]:
+	for id in ["sel", "huile", "vin", "fromage", "papyrus", "rouleau_papyrus", "pain_de_singe", "perche", "plume", "oeuf", "hache_cuivre"]:
 		var r: Dictionary = D.ressources[id]
-		var sert: bool = r.has("aliment") or r.has("cite_effets") or r.has("tenue") \
+		var sert: bool = r.has("aliment") or r.has("cite_effets") or r.has("outil") \
 			or D.recettes.any(func(x): return x.get("cout", {}).has(id))
 		verifier(sert, "%s sert à quelque chose" % id)
 		var vient: bool = D.recettes.any(func(x): return x.get("produit", {}).has(id)) \
 			or D.objets.values().any(func(o): return o.get("ressource", {}).has(id) \
-				or o.get("camp", {}).get("transformations", []).any(func(t): return t.get("sortie", {}).has(id)))
+				or o.get("camp", {}).get("transformations", []).any(func(t): return t.get("sortie", {}).has(id)) \
+				or o.get("camp", {}).get("cycle_jour", {}).get("produit", {}).has(id))
 		verifier(vient, "%s s'obtient" % id)
 
 
@@ -129,3 +140,79 @@ func _riz() -> void:
 	verifier(not c.au_bord("riz", sec), "loin de l'eau, le riz ne prend pas")
 	verifier(c.au_bord("riz", bord), "au bord de la rivière, il prend")
 	verifier(D.champs["cultures"].keys().all(func(k): return k == "riz" or c.au_bord(k, sec)), "les autres cultures poussent partout")
+
+
+## De la viande en main, sans courir : le loup vient manger, et devient un chien qui garde et qui rabat.
+func _chien() -> void:
+	_savoir("chien")
+	var h: Node = p.humain
+	var loup: Node = p.monde.placer_objet("loup", h.position + Vector2(30, 0))
+	verifier(not ElevageJeu.nourrissable(loup), "sans viande en main, le loup reste un loup")
+	E.ajouter({"viande_crue": 6})
+	E.equiper("viande_crue")
+	verifier(ElevageJeu.nourrissable(loup), "la viande l'attire")
+	E.temps_jeu = floorf(E.temps_jeu / 540.0) * 540.0 + 500.0
+	loup._bouger(0.05)
+	verifier(loup._proie == null, "il n'attaque pas la main qui le nourrit")
+	for k in 4:
+		loup.mache = 0.0
+		loup.agir(h.membre_id)
+	var chiens: Array = ElevageJeu.betes(p.monde).filter(func(b): return b.def["id"] == "chien")
+	verifier(chiens.size() == 1, "quatre bouchées, et c'est un chien")
+	if chiens.is_empty():
+		return
+	var c: Node = chiens[0]
+	c.rester()
+	for j in 5:
+		c.etat["jour"] = -1
+		ElevageJeu._jour(p.monde, [c])
+	verifier(is_instance_valid(c) and c in p.monde.places and int(c.etat["sauvage"]) == 0, "libre, sans enclos, il reste")
+	verifier(ElevageJeu.chien(p.monde, c.position + Vector2(60, 0), 100.0) == c, "il garde ce qui l'entoure")
+	verifier(ElevageJeu.chien(p.monde, c.position + Vector2(600, 0), 100.0) == null, "mais pas plus loin")
+	p.hud.ouvrir_bete(c)
+	verifier(p.hud.find_child("Abattre", true, false) == null, "on n'abat pas son chien")
+	p.hud.fermer_panneau()
+	var d: Dictionary = c.vers_dict()
+	verifier(d["elevage"]["ne"] == false, "il se sauvegarde comme les autres bêtes")
+
+
+func _poules_et_plumes() -> void:
+	var o: Node = p.monde.placer_objet("perdrix", p.humain.position + Vector2(40, 10))
+	for k in 30:
+		E.temps_jeu += 1.0
+		o._perdre_une_plume({"plume": 0.35})
+	var plumes: Array = p.monde.places.filter(func(q): return is_instance_valid(q) and q.def["id"] == "plume_sol")
+	verifier(plumes.size() > 3 and plumes.size() < 22, "un envol sur trois environ laisse une plume (%d sur 30)" % plumes.size())
+	if not plumes.is_empty():
+		plumes[0].agir(p.humain.membre_id)
+		verifier(E.quantite("plume") == 1, "la plume se ramasse")
+	verifier(D.objets["poulailler"]["camp"]["cycle_jour"]["produit"].has("oeuf"), "le poulailler donne des œufs")
+
+
+## Le canal de terre partage le réseau de l'autre : même grille, même eau.
+func _canal_de_terre() -> void:
+	var k: Node = p.monde
+	verifier(k.clotures("canal_terre") == k.canaux and k.clotures("canal") == k.canaux, "les deux canaux sont du même réseau")
+	var bord := Vector2i.MAX
+	for r in range(0, 400):
+		var q: Vector2 = _rive(false) + Vector2.from_angle(r * 0.7) * r * 0.2
+		var c: Vector2i = Grille.case_de(q)
+		if k.eau_a(Grille.centre_de(c)) == 0 and [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(func(d): return k.eau_a(Grille.centre_de(c + d)) in [1, 3, 4]):
+			bord = c
+			break
+	k.placer_objet("canal_terre", Grille.centre_de(bord))
+	k.canaux.a_jour()
+	verifier(k.canaux.coule.has(bord), "l'eau entre dans le canal de terre")
+
+
+func _outils() -> void:
+	E.inventaire.clear()
+	E.ajouter({"baton_fouir": 1})
+	E.equiper("baton_fouir")
+	verifier(E.effet_outils("cueillir", false, "legume")["rendement"] == 2.0, "le bâton à fouir déterre deux fois plus de racines")
+	verifier(E.effet_outils("cueillir")["rendement"] == 1.0, "mais ne cueille pas mieux les baies")
+	var igname: Node = p.monde.placer_objet("igname_sauvage_1", p.humain.position + Vector2(20, 0))
+	verifier(not Degager.vise(igname), "il la déterre au lieu de l'arracher")
+	E.ajouter({"hache_cuivre": 1})
+	E.equiper("hache_cuivre")
+	verifier(E.effet_outils("abattre")["duree"] < 0.5, "la hache de cuivre abat vite")
