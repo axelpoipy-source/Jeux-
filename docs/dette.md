@@ -603,7 +603,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - L'électricité ne se transporte pas : une centrale éclaire toute la cité, où qu'elle soit.
 - Chalcopyrite et bauxite ne se trouvent pas à pied, seulement par une expédition.
 - Tracteur, biplan et radio ne bougent pas : on les voit posés, on n'en conduit aucun.
-- Les bâtiments modernes n'ont pas de son, et l'interface garde l'habillage de l'âge d'avant.
+- Quelques bâtiments modernes n'ont pas de son (centre de calcul, usine de puces, champ solaire, fusion).
+- Tenues moderne et futur tirées des corps d'origine : les cheveux longs restent, le pardessus et le blouson gardent le capuchon de l'habit chaud, la combinaison garde un bas de tunique un peu évasé.
 - Espace (26/12) : on ne marche ni sur la Lune ni sur Mars, tout se joue dans la fenêtre du ciel et sur le pas de tir. Décollage muet, comme les bâtiments.
 - Les durées du futur sont comptées pour le jeu : verdir Mars prend un quart d'heure, pas mille ans (les fiches le disent). « il_y_a_ans » négatif dans `data/technologies/futur.json` : dates inventées, seul leur ordre compte.
 - Le centre spatial est unique : deux fusées parties coup sur coup ne se montrent qu'une fois.

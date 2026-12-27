@@ -38,13 +38,31 @@
         {"id": "chapeau_tresse", "poids": 1},
         {"id": "lunettes", "poids": 1}
       ]
+    },
+    {
+      "id": "moderne",
+      "savoir": "electricite",
+      "nom": "Costume et cravate, robe au genou",
+      "coiffes": [
+        {"id": "", "poids": 9},
+        {"id": "chapeau_feutre", "poids": 4, "homme": true},
+        {"id": "lunettes", "poids": 2}
+      ]
+    },
+    {
+      "id": "futur",
+      "savoir": "fusee_reutilisable",
+      "nom": "Combinaison à liseré lumineux, blouson gonflé"
     }
   ],
   "creatif": {
     "prehistoire": "",
     "antiquite": "classique",
     "moyen_age": "moyen_age",
-    "*": "industriel"
+    "ages_intermediaires": "moyen_age",
+    "industriel": "industriel",
+    "moderne": "moderne",
+    "*": "futur"
   },
   "coupes": {
     "": "leger",
@@ -59,7 +77,11 @@
     "manteau_laine": "chaud",
     "manteau_drape": "chaud",
     "manteau_fourrure": "chaud",
-    "redingote": "chaud"
+    "redingote": "chaud",
+    "costume": "leger",
+    "pardessus": "chaud",
+    "combinaison": "leger",
+    "blouson_gonfle": "chaud"
   },
   "origines": {
     "leger": "vetement_leger",
@@ -379,6 +401,10 @@
           "aca296"
         ]
       }
-    }
+    },
+    "costume": {"epoque": "moderne", "teinture": {"etoffe": ["15181f", "22262f", "323844", "454c5a", "5c6473", "7a8292"], "seconde": ["5e1f1b", "83302a", "9c3a2e", "b5594a", "cc8573"]}},
+    "pardessus": {"epoque": "moderne", "teinture": {"etoffe": ["3b342b", "5b5142", "7d715d", "a09378", "c1b598", "dcd2b8"], "seconde": ["2b2624", "4a433d", "6b625a", "8c8278", "aca296"]}},
+    "combinaison": {"epoque": "futur", "teinture": {"etoffe": ["15181f", "22262f", "323844", "454c5a", "5c6473", "7a8292"], "seconde": ["1b2338", "26304d", "3f4f7a", "6475a3", "8d9cc0"]}},
+    "blouson_gonfle": {"epoque": "futur", "teinture": {"etoffe": ["15181f", "22262f", "323844", "454c5a", "5c6473", "7a8292"], "seconde": ["1d2a20", "3f5a42", "587657", "7a9472", "a3b697"]}}
   }
 }

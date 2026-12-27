@@ -110,6 +110,86 @@
       ],
       "dessin": "ui/objets/roche_lunaire.png",
       "dessin_sac": "ui/objets/sac/roche_lunaire.png"
+    },
+    "costume": {
+      "nom": "costume",
+      "se_porte": "corps",
+      "vetement": {
+        "froid": 3,
+        "chaleur": 3
+      },
+      "description": "Veston, chemise blanche et cravate : l'habit de la ville électrique.",
+      "au_sol": [
+        "props/atelier/costume_0.png",
+        "props/atelier/costume_1.png"
+      ],
+      "dessin": "ui/objets/costume.png",
+      "dessin_sac": "ui/objets/sac/costume.png",
+      "icone": "ui/ressources/costume.png"
+    },
+    "pardessus": {
+      "nom": "pardessus",
+      "se_porte": "epaules",
+      "vetement": {
+        "froid": 4,
+        "chaleur": 1
+      },
+      "description": "Gabardine serrée à la taille, col relevé : ni la pluie ni le vent n'entrent.",
+      "au_sol": [
+        "props/atelier/pardessus_0.png",
+        "props/atelier/pardessus_1.png"
+      ],
+      "dessin": "ui/objets/pardessus.png",
+      "dessin_sac": "ui/objets/sac/pardessus.png",
+      "icone": "ui/ressources/pardessus.png"
+    },
+    "chapeau_feutre": {
+      "nom": "chapeau de feutre",
+      "se_porte": "tete",
+      "vetement": {
+        "froid": 1,
+        "chaleur": 2
+      },
+      "description": "Feutre mou à la calotte pincée. On le soulève pour saluer.",
+      "au_sol": [
+        "props/atelier/chapeau_feutre_0.png",
+        "props/atelier/chapeau_feutre_1.png"
+      ],
+      "dessin": "ui/objets/chapeau_feutre.png",
+      "dessin_sac": "ui/objets/sac/chapeau_feutre.png",
+      "icone": "ui/ressources/chapeau_feutre.png"
+    },
+    "combinaison": {
+      "nom": "combinaison",
+      "se_porte": "corps",
+      "vetement": {
+        "froid": 4,
+        "chaleur": 4
+      },
+      "description": "Un tissu qui garde la chaleur en hiver et la laisse partir en été. Le liseré éclaire la nuit.",
+      "au_sol": [
+        "props/atelier/combinaison_0.png",
+        "props/atelier/combinaison_1.png"
+      ],
+      "dessin": "ui/objets/combinaison.png",
+      "dessin_sac": "ui/objets/sac/combinaison.png",
+      "icone": "ui/ressources/combinaison.png"
+    },
+    "blouson_gonfle": {
+      "nom": "blouson gonflé",
+      "se_porte": "epaules",
+      "vetement": {
+        "froid": 5,
+        "chaleur": 1
+      },
+      "description": "Des boudins pleins d'air prisonnier, comme un manteau de duvet, et presque sans poids.",
+      "au_sol": [
+        "props/atelier/blouson_gonfle_0.png",
+        "props/atelier/blouson_gonfle_1.png"
+      ],
+      "dessin": "ui/objets/blouson_gonfle.png",
+      "dessin_sac": "ui/objets/sac/blouson_gonfle.png",
+      "icone": "ui/ressources/blouson_gonfle.png"
     }
   }
 }

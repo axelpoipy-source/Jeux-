@@ -40,8 +40,7 @@ Chalcopyrite, bauxite, câble, béton armé, aluminium, moteur.
 - L'électricité est un service de la ville, sans fil ni câble à tirer maison par maison.
 - Le minerai de cuivre et la bauxite viennent d'expéditions, pas de nouveaux filons : aucun monde déjà commencé n'est changé.
 - Les immeubles (60 habitants) remplacent peu à peu les vieilles maisons, comme les maisons à colombages avant eux. La cité peut monter à 20 000 habitants.
-- Les bruits de ces bâtiments sont muets pour l'instant : les sons passent par le fil qui les choisit.
-- Les fenêtres du jeu gardent l'habillage de l'âge d'avant ; l'habillage moderne vient à part.
+- Certains bâtiments restent muets (centre de calcul, usine de puces, champ solaire, centrale à fusion) : pas encore de bon enregistrement.
 
 ## Tranche 2 : l'atome, l'ordinateur et la Lune
 
@@ -93,6 +92,24 @@ Bâtiments : ferme verticale, centrale à fusion, tour-jardin (quatre allures, o
 - La centrale à fusion consomme des roches lunaires (hélium 3), ce qui donne une raison de garder la mine de la Lune.
 - Pas d'accident nucléaire ni d'arme atomique ; la fiche en parle.
 
+## Fenêtres, atelier et habits
+
+| | Ère moderne (dès l'électricité) | Futur (dès la fusée réutilisable) |
+|---|---|---|
+| Fenêtres | Art déco : laque sombre, chrome et laiton, une ampoule allumée | coque blanche, liseré de lumière, feuillage aux coins |
+| Arbre des savoirs | affiche crème : tour radio, gratte-ciel, avion, barrage, auto | hublot sur l'espace : Lune, Mars, station, vaisseau |
+| Atelier | plan de bois clair sur un sol de granito | table de nacre sur le sable de Mars |
+| Hommes | costume et cravate, chapeau de feutre | combinaison à liseré lumineux, bottes blanches |
+| Femmes | robe à pois au genou, bas clairs | la même combinaison |
+| Enfants | chandail à raies, culotte courte | la même combinaison |
+| Habit chaud | pardessus ceinturé, col de fourrure pour les femmes | blouson gonflé |
+
+À fabriquer au métier à tisser : costume, pardessus, chapeau de feutre (électricité) ; combinaison et blouson gonflé (fusée réutilisable). Les équipages des navires et les dormeurs suivent la même mode.
+
+Choix faits à la place d'Axel : l'allure Art déco pour toute l'ère moderne, une combinaison commune à tous dans le futur, pas de chapeau dans le futur.
+
+Outils : `outils/assets_deco.py`, `outils/assets_orbite.py`, `outils/atelier_ages.py`, `outils/assets_tenues_epoque.py`, `outils/assets_vetements.py`.
+
 ## Vérifier
 
-`tests/test_moderne.gd`, `tests/test_espace.gd` ; `tests/capture_moderne.gd` et `tests/capture_espace.gd` (dossier en argument). Dessins : `outils/assets_moderne.py`, `outils/assets_futur.py`, puis `outils/assets_espace.py` ; intérieurs : `outils/assets_interieurs.py`.
+`tests/test_moderne.gd`, `tests/test_espace.gd` ; `tests/capture_moderne.gd` et `tests/capture_espace.gd` (dossier en argument) ; `tests/capture_fenetres.gd`, `capture_vetements.gd` avec « moderne » ou « futur ». Dessins : `outils/assets_moderne.py`, `outils/assets_futur.py`, puis `outils/assets_espace.py` ; intérieurs : `outils/assets_interieurs.py`.
