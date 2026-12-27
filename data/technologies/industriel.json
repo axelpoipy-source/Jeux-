@@ -426,7 +426,7 @@
       "eclairee_si_prerequis": true,
       "message_eclairement": "Un courant fait bouger une aiguille aimantée. L'inverse serait-il vrai : un aimant qui tourne donnerait-il du courant ?",
       "prerequis": [
-        "pile_electrique"
+        "telegraphe"
       ],
       "apprentissage": {
         "cout": {

@@ -632,7 +632,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les roues du vapeur ne tournent pas image par image : c'est l'eau brassée derrière elles qui montre le mouvement.
 - Un train n'embarque personne et ne s'arrête pas aux obstacles : bêtes et gens s'écartent ou passent derrière.
 - Les wagons gardent leur chargement dessiné, quelle que soit la matière que la voie dessert.
-- Tous les savoirs ont un seul parent : le puits de pétrole suit l'acier, la dynamo suit la pile seule.
+- Tous les savoirs ont un seul parent : le puits de pétrole suit l'acier, la dynamo suit le télégraphe seul.
 - L'imprimerie suit le haut fourneau et la pile suit la machine à vapeur (27/12) pour qu'on ne saute aucune entrée d'âge jusqu'à l'électricité ; en vrai, l'imprimerie doit autant au papier (exigé comme geste) et la pile rien à la vapeur.
 - Ère moderne et futur (27/12) : une partie commencée avant garde les savoirs déjà appris hors de l'ordre ; seule la suite respecte le nouvel ordre. Les antibiotiques suivent l'usine d'engrais (la grande chimie) et l'énergie nucléaire l'aluminium (les gaines du combustible) : liens simplifiés.
 - Le charbon d'un vapeur est payé une fois, à sa construction, pas à chaque voyage.

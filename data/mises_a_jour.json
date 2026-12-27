@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27m",
+      "date": "27 décembre, matin",
+      "notes": [
+        {
+          "icone": "ui/point_savoir.png",
+          "texte": "L'ère industrielle dure plus longtemps : ses savoirs demandent plus de points."
+        },
+        {
+          "icone": "ui/point_savoir.png",
+          "texte": "Tes scribes aident ailleurs dans la cité quand tu as assez de points d'avance."
+        },
+        {
+          "icone": "ui/icone_savoirs.png",
+          "texte": "La dynamo se découvre maintenant après le télégraphe."
+        },
+        {
+          "icone": "ui/icone_livre.png",
+          "texte": "Le prix des grands savoirs s'écrit en chiffres, plus facile à lire."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27l",
       "date": "27 décembre, matin",
       "notes": [
