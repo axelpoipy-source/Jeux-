@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27d",
+      "date": "27 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/icone_livre.png",
+          "texte": "Fenêtres plus lisibles à chaque âge : textes entiers, icônes plus grandes, couleurs éclaircies."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Déplacer une maison encore en chantier ne fait plus planter le jeu."
+        },
+        {
+          "icone": "ui/saison_hiver.png",
+          "texte": "Un mort de chaleur, de froid ou faute de toit n'est plus annoncé mort de soif."
+        },
+        {
+          "icone": "ui/mises_a_jour/village.png",
+          "texte": "Les messages ne cachent plus les boutons de la cité."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27c",
       "date": "27 décembre, nuit",
       "notes": [
