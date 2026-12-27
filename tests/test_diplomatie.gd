@@ -410,6 +410,11 @@ func _jouer() -> void:
 		_partie.monde.enceinte.a_refaire()
 	verifier(not d.palissade(), "sans tour, pas de palissade")
 
+	# --- une grande ville reste à la mesure de quelques casernes (27/12)
+	var seuil := float(root.get_node("Donnees").diplomatie["taille"]["frein"]["seuil"])
+	verifier(d._lever_moins(seuil * 0.5) == seuil * 0.5, "un village lève autant de guerriers qu'avant")
+	verifier(d._lever_moins(seuil * 20.0) < seuil * 4.0 and d._lever_moins(seuil * 20.0) > d._lever_moins(seuil * 5.0), "une très grande ville en lève plus, mais jamais des milliers")
+
 	# --- les images de la fenêtre : chaque décor a la place de son bandeau et de sa vignette, chaque blason sa petite version
 	var dip: Dictionary = root.get_node("Donnees").diplomatie
 	for stade in dip["genre"]:

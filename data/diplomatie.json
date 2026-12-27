@@ -14,13 +14,14 @@
   "gouvernement": {"campement": "mené par un ancien", "hameau": "mené par un chef", "village": "mené par un conseil d'anciens", "ville": "gouvernée par un roi"},
   "genre": {"campement": "Campement", "hameau": "Hameau", "village": "Village", "ville": "Ville"},
   "taille": {
-    "note": "Habitants : bâtiments ^ puissance × (importance[0] + importance[1] × importance du voisin), et jamais plus que la cité × (plafond[0] + plafond[1] × importance) : les voisins restent à la mesure du joueur. guerriers : part des habitants ; la caserne la multiplie.",
+    "note": "Habitants : bâtiments ^ puissance × (importance[0] + importance[1] × importance du voisin), et jamais plus que la cité × (plafond[0] + plafond[1] × importance) : les voisins restent à la mesure du joueur. guerriers : part des habitants ; la caserne la multiplie ; frein : passé « seuil » guerriers, une grande ville en lève de moins en moins (seuil × (g / seuil) ^ puissance), pour que des casernes de trente places suffisent.",
     "puissance": 2.3,
     "plafond": [0.6, 1.1], "plafond_min": 25,
     "importance": [0.7, 0.8],
     "guerriers": 0.09,
     "caserne": 1.3,
     "guerriers_min": 4,
+    "frein": {"seuil": 100, "puissance": 0.4},
     "remplace_jours": 6.0
   },
   "temperaments": [
