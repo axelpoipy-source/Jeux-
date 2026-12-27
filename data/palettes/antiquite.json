@@ -1267,6 +1267,11 @@
     "sprites/chantiers/halle.png",
     "sprites/chantiers/hotel_dieu.png",
     "sprites/chantiers/nitriere.png",
-    "sprites/chantiers/bombarde.png"
+    "sprites/chantiers/bombarde.png",
+    "props/atelier/lin_0.png",
+    "props/atelier/lin_1.png",
+    "ui/objets/lin.png",
+    "ui/objets/sac/lin.png",
+    "ui/ressources/lin.png"
   ]
 }

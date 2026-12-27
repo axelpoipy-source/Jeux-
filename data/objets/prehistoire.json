@@ -222,7 +222,7 @@
     },
     {
       "id": "bouquetin",
-      "nom": "bouquetin",
+      "nom": "chèvre sauvage",
       "plan": "jeu",
       "sprite": {
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
@@ -314,7 +314,7 @@
         }
       },
       "action": "chasser",
-      "libelle_action": "Chasser le bouquetin",
+      "libelle_action": "Chasser la chèvre sauvage",
       "duree_usage": 3.5,
       "requiert": {
         "debloque": "chasser",

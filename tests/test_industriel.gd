@@ -93,7 +93,7 @@ func _arbre() -> void:
 	verifier(apprendre("telegraphe") and apprendre("dynamo"), "la pile, au télégraphe et à la dynamo")
 	verifier(not T.peut_apprendre("puits_petrole")["ok"] and apprendre("acier_bessemer") and apprendre("puits_petrole"), "la fonte mène à l'acier, l'acier au puits de pétrole")
 	# les bâtiments travaillent aussi de la main du joueur
-	for x in [["houillere", {"bois": 2}, "houille", 5], ["haut_fourneau_coke", {"hematite": 3, "houille": 2}, "fer", 4], ["atelier_machines", {"fer": 1, "houille": 1}, "outillage", 4], ["filature", {"fibres": 4, "houille": 1}, "tissu", 4],
+	for x in [["houillere", {"bois": 2}, "houille", 5], ["haut_fourneau_coke", {"hematite": 3, "houille": 2}, "fer", 4], ["atelier_machines", {"fer": 1, "houille": 1}, "outillage", 4], ["filature", {"lin": 2, "laine": 2, "houille": 1}, "tissu", 4],
 			["acierie", {"fer": 2, "houille": 1}, "acier", 2], ["puits_petrole", {"bois": 1}, "petrole", 3]]:
 		var t: Dictionary = D.objets[x[0]]["camp"]["transformations"][0]
 		verifier(t["entree"].has_all(x[1].keys()), "%s demande ce qu'il faut" % D.objets[x[0]]["nom"])
@@ -127,7 +127,7 @@ func _cite(carte: Node, h: Node2D) -> void:
 	verifier(cite.postes("mineur") == 0 and int(cite.metiers().get("mineur", 0)) == 0, "sans houillère, pas de mineur")
 
 	E.cite["population"] = 600.0
-	for id in ["bois", "argile", "pierre", "herbes", "laine"]:
+	for id in ["bois", "argile", "pierre", "herbes", "laine", "lin"]:
 		E.cite["stock"][id] = 200.0
 	# une usine sans fer n'ouvre pas son chantier
 	E.cite["stock"].erase("fer")
@@ -199,7 +199,7 @@ func _cite(carte: Node, h: Node2D) -> void:
 	var n: int = Aide.tracer(cite, "usines", site) if site.has_area() else 0
 	verifier(n >= 2, "une rue d'usines : %d places" % n)
 	for i in 40:
-		for id in ["brique", "bois", "pierre", "fer", "herbes", "laine"]:
+		for id in ["brique", "bois", "pierre", "fer", "herbes", "laine", "lin"]:
 			E.cite["stock"][id] = 200.0
 		avancer(cite, 0.25)
 	var usines: Array = cite.lots().filter(func(l): return l["t"] == "usines" and cite.bati(l))

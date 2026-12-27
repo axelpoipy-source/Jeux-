@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27u",
+      "date": "27 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/lin.png",
+          "texte": "Le lin pousse dans les prés, avec ses fleurs bleues. Sème-le, puis tisse-le en vêtements."
+        },
+        {
+          "icone": "ui/ressources/feuilles.png",
+          "texte": "Le désert perd ses cactus d'Amérique : euphorbes et aloès en fleur les remplacent."
+        },
+        {
+          "icone": "ui/ressources/petrole.png",
+          "texte": "Les tracteurs et les avions boivent un peu de pétrole : à sec, ils s'arrêtent."
+        },
+        {
+          "icone": "ui/ressources/tissu.png",
+          "texte": "La filature devient le tissage mécanique : elle mêle le lin et la laine."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27t",
       "date": "27 décembre, après-midi",
       "notes": [

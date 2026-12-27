@@ -1108,6 +1108,7 @@
   "sprites/champs/avoine.png",
   "sprites/champs/ble.png",
   "sprites/champs/lentille.png",
+  "sprites/champs/lin.png",
   "sprites/champs/orge.png",
   "sprites/champs/parcelle.png",
   "sprites/champs/parcelle_nue.png",
@@ -1851,6 +1852,9 @@
   "sprites/poissons/poisson_pl_1.png",
   "sprites/poissons/poisson_saumon_pl_1.png",
   "sprites/poissons/poisson_tanche_pl_1.png",
+  "sprites/props/lin_sauvage_1.png",
+  "sprites/props/lin_sauvage_2.png",
+  "sprites/props/lin_sauvage_3.png",
   "sprites/renne_pl.png",
   "sprites/renne_pl_dos.png",
   "sprites/renne_pl_face.png",
@@ -2848,6 +2852,16 @@
   "sprites/chantiers/halle.png",
   "sprites/chantiers/hotel_dieu.png",
   "sprites/chantiers/nitriere.png",
-  "sprites/chantiers/bombarde.png"
+  "sprites/chantiers/bombarde.png",
+  "bibliotheque/plante_desert/euphorbe_coussin_1.png",
+  "bibliotheque/plante_desert/euphorbe_vieille_1.png",
+  "bibliotheque/plante_desert/aloes_arborescent_1.png",
+  "bibliotheque/plante_desert/aloes_arborescent_2.png",
+  "bibliotheque/plante_desert/aloes_arborescent_3.png",
+  "bibliotheque/plante_desert/aloes_en_fleur_1.png",
+  "bibliotheque/plante_desert/aloes_en_fleur_2.png",
+  "bibliotheque/plante_desert/aloes_en_fleur_3.png",
+  "bibliotheque/arbre/aulne_blanc_1.png",
+  "bibliotheque/arbre/aulne_blanc_2.png"
  ]
 }

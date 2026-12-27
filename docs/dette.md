@@ -105,7 +105,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les aliments n'ont pas encore de recette propre (farine, bouillie, huile d'olive, vin) : ils nourrissent, désaltèrent (melon tsamma, raisin) ou soignent (vitamines), et comptent pour les repas variés. L'olive reste peu nourrissante tant qu'aucun savoir ne la prépare.
 - Le gland du chêne, le fruit du baobab et la noix de kigelia ne sont pas cueillables : ces arbres s'abattent (un objet n'a qu'une action).
 - Le riz sauvage asiatique et le sorgho africain se côtoient avec les plantes d'Europe : le monde est un assemblage de biomes, pas une carte réelle.
-- Le cactus raquette et le cactus cierge (plantes d'Amérique) restent en décor du désert, sans fruits à cueillir.
+- Plantes d'Amérique (27/12) : cactus, agaves et cyprès chauves sont devenus euphorbes, aloès et aulnes blancs (`outils/assets_plantes_ancien_monde.py`). Les identifiants gardent l'ancien nom (`cactus_colonne`, `figuier_barbarie`, `agave`, `cypres_chauve`), pour ne pas décaler les mondes sauvegardés. Les anciennes images restent dans le dépôt, sans usage.
 ## Sommeil et lit de feuilles (18/12)
 - Le lit se pose à la place la plus dégagée à trois écarts au plus du personnage : au cœur d'un bois très serré, un feuillage peut encore en couvrir une partie (environ 1 essai sur 15) ; la flèche du guide y mène quand on tombe de sommeil.
 - Dormir dure quelques secondes (6 s au lit de feuilles) et remplit la jauge, de jour comme de nuit : la nuit ne passe pas plus vite pendant le sommeil.
@@ -716,4 +716,6 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Pyrite : posée au départ, puis un rognon de silex sur quatre en est une (« cousin »), sans filon à elle. Les kits déjà montés servent toujours.
 - Orfèvrerie : le savoir demande le bronze, donc la date des tombes d'Ur (4 600 ans) ; la fiche dit que l'or de Varna est deux mille ans plus ancien.
 - Imprimerie : une galène entre et ressort (les lettres resservent), comme le pot de la tisane ; ni presse à encrer ni usure des caractères.
+- Lin : les tiges servent aussi de graines à semer ; ni rouissage ni teillage visibles. Il pousse là où fleurissaient quatre touffes de fleurs bleues sur cinq (« cousin »). Le tissage mécanique mêle lin et laine, le coton n'est pas dans le jeu.
+- Moteurs : le tracteur et l'avion boivent du pétrole brut (« carburant » de `camp.courant`), sans raffinerie.
 - Jarres d'eau : elles sont supposées remplies chaque jour à la rivière, sans corvée d'eau visible.

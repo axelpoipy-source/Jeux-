@@ -2581,7 +2581,7 @@
   },
   {
    "id": "cypres_chauve_1",
-   "nom": "cyprès chauve",
+   "nom": "aulne blanc",
    "categorie": "arbre",
    "espece": "cypres_chauve",
    "biomes": [
@@ -2589,10 +2589,10 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/cypres_chauve_1_pl_3q.png",
+    "feuille": "bibliotheque/arbre/aulne_blanc_1.png",
     "cadre": [
-     102,
-     118
+     82,
+     114
     ],
     "animations": {
      "statique": {
@@ -2603,7 +2603,7 @@
     }
    },
    "action": "abattre",
-   "libelle_action": "Abattre le cyprès chauve",
+   "libelle_action": "Abattre l'aulne blanc",
    "duree_usage": 5.0,
    "requiert": {
     "debloque": "abattre",
@@ -2617,11 +2617,20 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "emprise": [
+    -50.5,
+    -117.5,
+    50.5,
+    0.0,
+    -31.0,
+    31.5
+   ],
+   "largeur": 102
   },
   {
    "id": "cypres_chauve_2",
-   "nom": "cyprès chauve",
+   "nom": "aulne blanc",
    "categorie": "arbre",
    "espece": "cypres_chauve",
    "biomes": [
@@ -2629,9 +2638,9 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/cypres_chauve_2_pl_3q.png",
+    "feuille": "bibliotheque/arbre/aulne_blanc_2.png",
     "cadre": [
-     108,
+     98,
      122
     ],
     "animations": {
@@ -2643,7 +2652,7 @@
     }
    },
    "action": "abattre",
-   "libelle_action": "Abattre le cyprès chauve",
+   "libelle_action": "Abattre l'aulne blanc",
    "duree_usage": 5.0,
    "requiert": {
     "debloque": "abattre",
@@ -2657,7 +2666,16 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "emprise": [
+    -54.0,
+    -121.5,
+    53.5,
+    0.0,
+    -44.0,
+    42.0
+   ],
+   "largeur": 108
   },
   {
    "id": "aulne_glutineux_1",
@@ -10928,6 +10946,10 @@
       "fps": 1
      }
     }
+   },
+   "cousin": {
+    "id": "lin_sauvage",
+    "part": 0.8
    }
   },
   {
@@ -10958,7 +10980,7 @@
   },
   {
    "id": "cactus_colonne_1",
-   "nom": "cactus cierge",
+   "nom": "euphorbe résinifère",
    "categorie": "plante_desert",
    "espece": "cactus_colonne",
    "biomes": [
@@ -10966,10 +10988,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/cactus_colonne_1_pl_3q.png",
+    "feuille": "bibliotheque/plante_desert/euphorbe_coussin_1.png",
     "cadre": [
-     34,
-     70
+     42,
+     44
     ],
     "animations": {
      "statique": {
@@ -10978,11 +11000,20 @@
       "fps": 1
      }
     }
-   }
+   },
+   "emprise": [
+    -17.0,
+    -69.5,
+    17.0,
+    0.0,
+    -5.0,
+    4.5
+   ],
+   "largeur": 34
   },
   {
    "id": "cactus_colonne_2",
-   "nom": "cactus cierge",
+   "nom": "euphorbe candélabre",
    "categorie": "plante_desert",
    "espece": "cactus_colonne",
    "biomes": [
@@ -10990,10 +11021,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/cactus_colonne_2_pl_3q.png",
+    "feuille": "bibliotheque/plante_desert/euphorbe_vieille_1.png",
     "cadre": [
-     36,
-     70
+     48,
+     68
     ],
     "animations": {
      "statique": {
@@ -11002,11 +11033,20 @@
       "fps": 1
      }
     }
-   }
+   },
+   "emprise": [
+    -18.0,
+    -69.0,
+    18.0,
+    0.0,
+    -15.5,
+    15.5
+   ],
+   "largeur": 36
   },
   {
    "id": "cactus_colonne_3",
-   "nom": "cactus cierge",
+   "nom": "euphorbe des Canaries",
    "categorie": "plante_desert",
    "espece": "cactus_colonne",
    "biomes": [
@@ -11030,7 +11070,7 @@
   },
   {
    "id": "figuier_barbarie_1",
-   "nom": "cactus raquette",
+   "nom": "aloès arborescent",
    "categorie": "plante_desert",
    "espece": "figuier_barbarie",
    "biomes": [
@@ -11038,10 +11078,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/figuier_barbarie_1_pl_3q.png",
+    "feuille": "bibliotheque/plante_desert/aloes_arborescent_1.png",
     "cadre": [
-     32,
-     38
+     42,
+     44
     ],
     "animations": {
      "statique": {
@@ -11050,11 +11090,20 @@
       "fps": 1
      }
     }
-   }
+   },
+   "emprise": [
+    -16.0,
+    -38.0,
+    15.5,
+    0.0,
+    -7.0,
+    6.5
+   ],
+   "largeur": 32
   },
   {
    "id": "figuier_barbarie_2",
-   "nom": "cactus raquette",
+   "nom": "aloès arborescent",
    "categorie": "plante_desert",
    "espece": "figuier_barbarie",
    "biomes": [
@@ -11062,10 +11111,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/figuier_barbarie_2_pl_3q.png",
+    "feuille": "bibliotheque/plante_desert/aloes_arborescent_2.png",
     "cadre": [
-     40,
-     36
+     46,
+     44
     ],
     "animations": {
      "statique": {
@@ -11074,11 +11123,20 @@
       "fps": 1
      }
     }
-   }
+   },
+   "emprise": [
+    -20.0,
+    -34.5,
+    19.5,
+    0.0,
+    -19.0,
+    12.5
+   ],
+   "largeur": 40
   },
   {
    "id": "figuier_barbarie_3",
-   "nom": "cactus raquette",
+   "nom": "aloès arborescent",
    "categorie": "plante_desert",
    "espece": "figuier_barbarie",
    "biomes": [
@@ -11086,10 +11144,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/figuier_barbarie_3_pl_3q.png",
+    "feuille": "bibliotheque/plante_desert/aloes_arborescent_3.png",
     "cadre": [
-     38,
-     40
+     46,
+     44
     ],
     "animations": {
      "statique": {
@@ -11098,7 +11156,16 @@
       "fps": 1
      }
     }
-   }
+   },
+   "emprise": [
+    -18.5,
+    -39.5,
+    18.5,
+    0.0,
+    -7.0,
+    10.5
+   ],
+   "largeur": 38
   },
   {
    "id": "aloes_1",
@@ -11150,7 +11217,7 @@
   },
   {
    "id": "agave_1",
-   "nom": "agave",
+   "nom": "aloès en fleur",
    "categorie": "plante_desert",
    "espece": "agave",
    "biomes": [
@@ -11158,10 +11225,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/agave_1_pl_3q.png",
+    "feuille": "bibliotheque/plante_desert/aloes_en_fleur_1.png",
     "cadre": [
      36,
-     30
+     50
     ],
     "animations": {
      "statique": {
@@ -11170,11 +11237,20 @@
       "fps": 1
      }
     }
-   }
+   },
+   "emprise": [
+    -17.5,
+    -30.0,
+    17.0,
+    0.0,
+    -13.0,
+    14.0
+   ],
+   "largeur": 36
   },
   {
    "id": "agave_2",
-   "nom": "agave",
+   "nom": "aloès en fleur",
    "categorie": "plante_desert",
    "espece": "agave",
    "biomes": [
@@ -11182,10 +11258,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/agave_2_pl_3q.png",
+    "feuille": "bibliotheque/plante_desert/aloes_en_fleur_2.png",
     "cadre": [
      40,
-     38
+     58
     ],
     "animations": {
      "statique": {
@@ -11194,7 +11270,16 @@
       "fps": 1
      }
     }
-   }
+   },
+   "emprise": [
+    -19.5,
+    -36.5,
+    19.5,
+    0.0,
+    -11.5,
+    8.0
+   ],
+   "largeur": 40
   },
   {
    "id": "euphorbe_1",
@@ -16813,7 +16898,7 @@
   },
   {
    "id": "agave_3",
-   "nom": "agave",
+   "nom": "aloès en fleur",
    "categorie": "plante_desert",
    "espece": "agave",
    "biomes": [
@@ -16821,10 +16906,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/agave_3_pl_3q.png",
+    "feuille": "bibliotheque/plante_desert/aloes_en_fleur_3.png",
     "cadre": [
      36,
-     34
+     52
     ],
     "animations": {
      "statique": {
@@ -16833,7 +16918,16 @@
       "fps": 1
      }
     }
-   }
+   },
+   "emprise": [
+    -18.0,
+    -33.5,
+    18.0,
+    0.0,
+    -15.0,
+    15.0
+   ],
+   "largeur": 36
   },
   {
    "id": "aloes_3",

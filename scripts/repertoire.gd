@@ -324,7 +324,10 @@ static func usages(objet: String) -> Array:
 			for b in c["courant"].get("brule", []):
 				_usage(res, "chaque_jour")
 				res[-1]["entree"] = b
-		else:
+		for b in c["courant"].get("carburant", []):
+			_usage(res, "chaque_jour")
+			res[-1]["entree"] = b
+		if c["courant"].has("demande"):
 			_usage(res, "courant_demande")
 	if c.has("tour"):
 		_usage(res, "tour")

@@ -25,7 +25,7 @@ Vérifier : `tests/test_chemin_de_fer.gd`, `tests/capture_chemin_de_fer.gd`, `te
 | Fonte au coke | 1709 | houillère | | le haut fourneau au coke, les fondeurs |
 | Pompe à feu | 1712 | houillère | | la pompe à feu : les mineurs rapportent moitié plus |
 | Machine à vapeur | 1769 | pompe à feu | bâtir une pompe à feu | l'âge industriel : usines, ateliers de machines, maisons ouvrières |
-| Métier à tisser mécanique | 1785 | machine à vapeur | | la filature |
+| Métier à tisser mécanique | 1785 | machine à vapeur | | le tissage mécanique |
 | Vaccination | 1796 | méthode expérimentale | | l'hôpital ; les maladies frappent moins fort |
 | Pile électrique | 1800 | machine à vapeur | | le cabinet de physique |
 | Navire à vapeur | 1807 | machine à vapeur | | le vapeur à roues, au port |
@@ -44,7 +44,7 @@ Vérifier : `tests/test_chemin_de_fer.gd`, `tests/capture_chemin_de_fer.gd`, `te
 | Observatoire | le joueur, un seul | scribes × 1,25, état de la tribu + 1 par jour |
 | Haut fourneau au coke | le joueur | 12 fondeurs ; 3 hématites et 2 houilles donnent 4 fers |
 | Atelier de machines | rue d'usines | 18 artisans, de l'outillage |
-| Filature | rue d'usines | 24 artisans, de l'étoffe |
+| Tissage mécanique | rue d'usines | 24 artisans, de l'étoffe |
 | Gare | le joueur | les trains partent d'ici, vers un arrêt au bout des rails : +50 % à ce que la voie dessert |
 | Hôpital | le joueur | plus de nouveaux venus (× 1,12), état de la tribu + 1 par jour, maladies moins graves |
 | Cabinet de physique | le joueur | scribes × 1,2 |

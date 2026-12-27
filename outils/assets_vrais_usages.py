@@ -184,6 +184,28 @@ def pyrite():
     return Y._objet(t)
 
 
+def lin():
+    """Une gerbe de lin debout, liée au tiers : le pied serré, les têtes qui s'ouvrent avec leurs capsules, trois fleurs."""
+    t = Iso(52, 58, 0, 0)
+    g = np.random.default_rng(5)
+    brins = sorted(((i % 13) / 6.0 - 1 + g.uniform(-0.06, 0.06), i) for i in range(39))
+    for f, i in sorted(brins, key=lambda b: b[1]):
+        teinte = np.array(((196, 172, 120), (164, 140, 92), (214, 194, 146), (146, 128, 82))[i % 4], float)
+        haut = 6 + 9 * f * f + (12, 6, 0)[i // 13] + g.uniform(-2, 2)
+        x1 = 26 + f * 16
+        for seg in ((26 + f * 8, 55 - 2 * f * f, 26 + f * 4.5, 38), (26 + f * 4.5, 38, x1, haut)):
+            poser(t, M._segment(t.x, t.y, seg) < 0.95, teinte * np.ones(t.x.shape)[..., None], None)
+        d = np.hypot(t.x - x1, t.y - haut)
+        if i % 9 == 4:
+            poser(t, d < 2.7, np.array((108, 150, 210.)) * np.ones(t.x.shape)[..., None], None)
+            t.c[d < 0.9] = (224, 222, 208)
+        else:
+            poser(t, d < 1.9, np.array((156, 116, 68.)) * np.where(t.y < haut, 1.3, 0.92)[..., None], None)
+    lien = (np.abs(t.y - 38 - 0.06 * (t.x - 26)) < 2.6) & (np.abs(t.x - 26) < 6.4)
+    poser(t, lien, np.array((116, 80, 50.)) * np.where(np.floor(t.x + t.y) % 3 == 0, 1.3, 0.9)[..., None])
+    return Y._objet(t)
+
+
 BATIMENTS = {"forge": forge, "tombe_ocre": tombe_ocre, "jarres_eau": jarres_eau}
 def cheval():
     """Un cheval sans harnais : le premier dessin de la bête née à l'enclos (outils/assets_elevage.py)."""
@@ -194,7 +216,7 @@ def cheval():
     return CV.permis(im.crop(im.getbbox()))
 
 
-OBJETS = {"laine": laine, "charbon_bois": charbon_bois, "cheval": cheval, "pyrite": pyrite}
+OBJETS = {"laine": laine, "charbon_bois": charbon_bois, "cheval": cheval, "pyrite": pyrite, "lin": lin}
 
 
 def main(noms):

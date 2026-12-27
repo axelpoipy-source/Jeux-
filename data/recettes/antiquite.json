@@ -1453,7 +1453,7 @@
       "nom": "Tisser une tunique à carreaux et des braies",
       "cout": {
         "laine": 4,
-        "fibres": 2,
+        "lin": 2,
         "cuir": 1
       },
       "produit": {
@@ -1493,7 +1493,7 @@
       "id": "tisser_chiton",
       "nom": "Tisser un chiton",
       "cout": {
-        "fibres": 8
+        "lin": 6
       },
       "produit": {
         "chiton": 1
@@ -1572,7 +1572,7 @@
       "nom": "Tisser une cotte",
       "cout": {
         "laine": 4,
-        "fibres": 3
+        "lin": 3
       },
       "produit": {
         "cotte": 1

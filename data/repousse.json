@@ -16,6 +16,7 @@
   "fondu_s": 0.25,
   "d_un_coup": ["fruitier"],
   "regles": [
+    {"ids": ["lin_sauvage"], "jours": [2, 4]},
     {"ids": ["silex_sol", "pyrite_sol"], "jours": [2, 5]},
     {"ids": ["branches_sol"], "jours": [1, 3]},
     {"ids": ["andouiller_sol"], "jours": [4, 8]},

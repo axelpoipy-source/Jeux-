@@ -1,10 +1,12 @@
 {
-  "note": "L'électricité de la cité (docs/moderne.md), jouée par scripts/courant.gd. Un bâtiment du camp déclare « courant » : « produit » (foyers alimentés), « brule » (ce qu'il consomme par journée, une façon de faire par entrée, la première possible sert), ou « demande » (il ne marche que branché) ; « fumees » : ses cheminées. Les bâtiments branchés sont servis d'abord, les logements ensuite : « par_habitant » foyers chacun. « effets » : ce que gagne la cité quand tous ses habitants ont le courant (mêmes mots que data/regne.json), en proportion sinon.",
+  "note": "L'électricité de la cité (docs/moderne.md), jouée par scripts/courant.gd. Un bâtiment du camp déclare « courant » : « produit » (foyers alimentés), « brule » (ce qu'il consomme par journée, une façon de faire par entrée, la première possible sert), ou « demande » (il ne marche que branché), ou « carburant » ; « fumees » : ses cheminées. Les bâtiments branchés sont servis d'abord, les logements ensuite : « par_habitant » foyers chacun. « effets » : ce que gagne la cité quand tous ses habitants ont le courant (mêmes mots que data/regne.json), en proportion sinon.",
   "savoir": "electricite",
   "par_habitant": 1.0,
   "effets": {"chantier": 1.15, "matieres": 1.2, "arrivees": 1.15},
   "icone": "ui/courant/ampoule.png",
   "signe": "ui/courant/coupe.png",
+  "note_carburant": "« carburant » : ce qu'un moteur brûle par journée (tracteur, avion) ; à sec, le bâtiment s'arrête et montre « signe_sec ».",
+  "signe_sec": "ui/ressources/petrole.png",
   "nuit": {
     "note": "Fenêtres et réverbères s'allument à la tombée du jour. seuil : clarté du ciel (0 noir, 1 plein jour) entre laquelle la lumière monte. Le halo est posé au sol, sous le réverbère.",
     "seuil": [0.55, 0.85]
@@ -21,6 +23,7 @@
   "textes": {
     "aide": "Habitants qui ont l'électricité",
     "coupe": "Pas de courant : il manque une centrale, ou de quoi la chauffer.",
+    "a_sec": "Plus de pétrole : le moteur ne démarre pas.",
     "panne": "La centrale n'a plus rien à brûler : la ville s'éteint.",
     "retour": "Le courant revient : la ville se rallume."
   }
