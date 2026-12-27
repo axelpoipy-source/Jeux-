@@ -2,6 +2,32 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-27e",
+      "date": "27 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/icone_voie_ferree.png",
+          "texte": "Trace le chemin de fer du doigt : les trains relient tes villes."
+        },
+        {
+          "icone": "ui/marine/vapeur.png",
+          "texte": "Le vapeur à roues entre au port."
+        },
+        {
+          "icone": "ui/ressources/acier.png",
+          "texte": "Aciérie, dynamo, pile et télégraphe avec ses poteaux à découvrir."
+        },
+        {
+          "icone": "ui/ressources/petrole.png",
+          "texte": "Fore des puits de pétrole."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "La vaccination et l'hôpital protègent ta ville des épidémies."
+        }
+      ]
+    },
+    {
       "id": "2026-12-27d",
       "date": "27 décembre, nuit",
       "notes": [
