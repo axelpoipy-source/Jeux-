@@ -659,6 +659,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un cheval ou un char est une chose de la réserve comme une autre : rien n'empêche de le reprendre dans son sac s'il y tient.
 - Les gardes devant la caserne sont toujours à pied, même s'ils ont une monture.
 - Les cavaliers restent dans la mêlée après leur charge ; pour charger de nouveau, le joueur doit les faire reculer.
+- Devant un fossé sans passage, un cavalier attend au bord, à portée de nos flèches : il ne met pas pied à terre et ne comble pas le fossé. Les nôtres non plus : il faut leur laisser un passage.
 - Équilibre réglé par des mêlées de six contre six (`tests/test_bataille_reelle.gd`), jamais en longue partie.
 - Fossé, tour, écurie et selles sont dessinés par code sur le cheval PixelLab ; à reprendre avec PixelLab.
 
@@ -694,6 +695,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Équilibre des grandes batailles (27/12)
 
-- Les chances annoncées viennent d'un rapport de forces (nombre, armes, rempart, engins), réglé sur plusieurs dizaines de batailles rejouées à la fois au calcul et sur la carte. Elles ignorent le terrain, l'ordre de bataille et la sorte de troupe : des chars menés à la main font un peu mieux que ce qu'on annonce, des lances nues un peu moins bien.
+- Les chances annoncées viennent d'un rapport de forces (nombre, armes, rempart, engins), réglé sur plusieurs dizaines de batailles rejouées à la fois au calcul et sur la carte. Elles ignorent le terrain, l'ordre de bataille et la sorte de troupe : on gagne parfois un peu mieux ou un peu moins bien que ce qu'on annonce.
 - Une figure vaut plusieurs hommes et ne tombe qu'entière ; à la fin, un tiers des coups reçus par celles qui tiennent debout (`data/combat.json` « coup » « usure ») se compte en hommes perdus. Le nombre affiché pendant la bataille ne les montre pas encore.
 - Un défenseur vaut un cinquième de plus dans ses murs, un char ou un cavalier un tiers de moins dans les ruelles d'une place forte.

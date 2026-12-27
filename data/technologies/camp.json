@@ -580,7 +580,7 @@
           "pieux_croises"
         ],
         "modificateurs": {},
-        "note": "Le fossé ralentit l'assaillant, les pieux croisés le blessent."
+        "note": "Fossé et pieux arrêtent les chevaux ; à pied, l'un ralentit l'assaillant, les autres le blessent."
       },
       "fiche_savoir": "fiches/fosse_defense.md",
       "il_y_a_ans": 6900

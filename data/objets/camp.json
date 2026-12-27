@@ -893,7 +893,7 @@
     {
       "id": "fosse_defense",
       "nom": "fossé",
-      "role": "L'assaillant qui y descend n'avance plus et frappe mal. Tes gens ont leurs planches.",
+      "role": "Il arrête chevaux et chars, les tiens aussi. À pied, l'assaillant y ralentit.",
       "plan": "fond",
       "categorie": "cloture",
       "sans_ombre": true,
@@ -920,7 +920,7 @@
     {
       "id": "pieux_croises",
       "nom": "pieux croisés",
-      "role": "L'assaillant s'y blesse, et les chevaux n'osent pas s'y jeter.",
+      "role": "Aucun cheval ne s'y jette, les tiens non plus. L'assaillant à pied s'y blesse.",
       "plan": "fond",
       "categorie": "cloture",
       "sans_ombre": true,

@@ -239,7 +239,7 @@ func _le_nombre(c: RefCounted) -> void:
 			s += c._force(h, e)
 		forces.append(s / 60.0)
 	verifier(forces[1] < forces[0] * 0.6, "contre cinq fois plus d'hommes, on frappe bien moins fort (%.2f, %.2f)" % forces)
-	var x: Dictionary = c.camp(0).filter(func(q): return q["ty"] in Combat.SOLDATS)[0]      # les coups reçus se comptent aussi (27/12)
+	var x: Dictionary = c.camp(0).filter(func(q): return q["ty"] in c.SOLDATS)[0]      # les coups reçus se comptent aussi (27/12)
 	var garde := [x["v"], x["p"]]
 	x["p"] = 7.0
 	x["v"] = 1.0
@@ -424,11 +424,13 @@ func _defenses(cite: Node, d: Node) -> void:
 		for camp in 2:                              # personne n'est seul : la bataille n'est pas finie
 			c.ordonner([c.entrer(camp, {"ty": "lance", "f": 1.0, "b": false}, sol.pres(ici + Vector2(0, 330 if camp == 0 else -330), camp), 90.0)["i"]], "tenir", Vector2.INF, 0, false)
 		return c
-	var course := func(camp: int) -> Dictionary:    # il traverse, et l'on regarde où il en est
+	var course := func(camp: int, ty := "lance", dure := 6.0) -> Dictionary:    # il traverse, et l'on regarde où il en est
 		var c: RefCounted = neuf.call()
-		var h: Dictionary = c.entrer(camp, {"ty": "lance", "f": 1.0, "b": false}, ici - Vector2(140, 0), 90.0)
+		var h: Dictionary = c.entrer(camp, {"ty": ty, "f": 1.0, "b": false}, ici - Vector2(140, 0), 90.0)
 		c.ordonner([h["i"]], "aller", ici + Vector2(140, 0), 0, false)
-		c.jusqu_a(6.0)
+		for i in int(dure * 2.0):
+			c.jusqu_a(i * 0.5 + 0.5)
+			h["mouille"] = h.get("mouille", false) or carte.fosses.piege(Vector2(h["x"], h["y"])) != ""
 		return h
 	var libre: Dictionary = course.call(1)
 	var case: Vector2i = En.case_de(ici - Vector2(40, 0))
@@ -447,6 +449,7 @@ func _defenses(cite: Node, d: Node) -> void:
 	var nous: Dictionary = course.call(0)
 	verifier(float(eux["x"]) < float(libre["x"]) - 12.0, "l'assaillant y perd du temps (%d au lieu de %d)" % [int(eux["x"] - ici.x), int(libre["x"] - ici.x)])
 	verifier(absf(float(nous["x"]) - float(libre["x"])) < 4.0, "les nôtres ont leurs planches")
+	_les_montures(course, ici, "fossé")
 	verifier(d.defenses() > 0.0, "et la cité se sait plus forte")
 	for o in trou:
 		carte.retirer_objet(o)
@@ -454,6 +457,16 @@ func _defenses(cite: Node, d: Node) -> void:
 	eux = course.call(1)
 	nous = course.call(0)
 	verifier(float(eux["v"]) < 0.85 and float(nous["v"]) == 1.0, "les pieux blessent l'assaillant, pas les nôtres")
+	_les_montures(course, ici, "pieux")
+	carte.retirer_objet(pieux[pieux.size() / 2])      # un passage : elles le trouvent
+	carte.retirer_objet(pieux[pieux.size() / 2 + 1])
+	carte.retirer_objet(pieux[pieux.size() / 2 - 1])
+	pieux = pieux.filter(func(o): return is_instance_valid(o) and not o.is_queued_for_deletion())
+	carte.fosses.a_jour()
+	sol.relever(sol.taille.x * sol.taille.y)
+	for camp in 2:
+		var h: Dictionary = course.call(camp, "cavalier", 16.0)
+		verifier(float(h["x"]) > ici.x + 100.0 and not h["mouille"], "un cavalier (camp %d) passe par le trou laissé (%d)" % [camp, int(h["x"] - ici.x)])
 	for o in pieux:
 		carte.retirer_objet(o)
 	carte.fosses.a_jour()
@@ -469,6 +482,14 @@ func _defenses(cite: Node, d: Node) -> void:
 	c.jusqu_a(20.0)
 	verifier(traits.size() >= 5 and (float(cible["v"]) < 1.0 or c.homme(int(cible["i"])).is_empty()), "ses archers tirent sur qui approche (%d flèches)" % traits.size())
 	carte.retirer_objet(tour)
+
+
+## Un fossé ou des pieux arrêtent toute monture, la nôtre comme la leur (Axel, 27/12).
+func _les_montures(course: Callable, ici: Vector2, quoi: String) -> void:
+	for ty in ["cavalier", "char"]:
+		for camp in 2:
+			var h: Dictionary = course.call(camp, ty)
+			verifier(float(h["x"]) < ici.x - 40.0 and not h["mouille"], "%s : un %s (camp %d) reste devant (%d)" % [quoi, ty, camp, int(h["x"] - ici.x)])
 
 
 ## Chars et cavaliers (idée 4, 26/12) : rapides, ils enfoncent les archers et se brisent sur des lances qui attendent.

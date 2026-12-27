@@ -3,7 +3,11 @@ extends RefCounted
 ## Le terrain d'une bataille (scripts/combat.gd) : où l'on passe, où l'on ne passe pas, et par quel chemin. Une
 ## grille autour du front, relevée peu à peu sur la vraie carte et sans cesse revue : un arbre abattu, une
 ## palissade enfoncée ou une maison brûlée ouvrent le passage. Une grille par camp : nos portes ne s'ouvrent
-## qu'aux nôtres.
+## qu'aux nôtres. Et une autre pour ses bêtes : fossés et pieux croisés arrêtent tout cheval (Axel, 27/12). Partout
+## ici, « camp » est donc une voie : 0 ou 1 à pied, MONTE de plus à cheval ou sur un char (Combat.voie).
+
+const MONTE := 2
+const COINS := [Vector2(-0.49, -0.49), Vector2(0.49, -0.49), Vector2(-0.49, 0.49), Vector2(0.49, 0.49)]
 
 var carte: Node
 var cadre := Rect2()
@@ -29,7 +33,7 @@ func _init(c: Node, milieu: Vector2, demi: float) -> void:
 	pas = float(Donnees.combat["cases_u"])
 	cadre = Rect2((milieu - Vector2(demi, demi) * Vector2(1.0, 0.85)).snapped(Vector2(pas, pas)), Vector2(demi * 2.0, demi * 1.7).snapped(Vector2(pas, pas)))
 	taille = Vector2i(cadre.size / pas)
-	for camp in 2:
+	for voie in 2 * MONTE:
 		var g := AStarGrid2D.new()
 		g.region = Rect2i(Vector2i.ZERO, taille)
 		g.cell_size = Vector2(pas, pas)
@@ -55,12 +59,16 @@ func relever(n: int) -> void:
 		var k := Vector2i(_i % taille.x, _i / taille.x)
 		var p := centre(k)
 		var plein: bool = not carte.libre(p, 4.0)
-		_g[chez].set_point_solid(k, plein)
-		_g[1 - chez].set_point_solid(k, plein or ferme and carte.enceinte.bloque(p, 4.0, null, true))
-		var mouille := 5.0 if carte.eau_a(p) != 0 and not carte.sur_pont(p) else 1.0      # on passe à gué s'il le faut, pas par plaisir
-		_g[0].set_point_weight_scale(k, mouille)
-		_g[1].set_point_weight_scale(k, mouille)
+		var clos: bool = plein or ferme and carte.enceinte.bloque(p, 4.0, null, true)
 		var piege_: String = carte.fosses.piege(p)
+		_g[chez].set_point_solid(k, plein)
+		_g[1 - chez].set_point_solid(k, clos)
+		var creux: bool = piege_ != "" or not carte.fosses.murs.is_empty() and COINS.any(func(c): return piege_a(p + c * pas))      # même un bord de case
+		_g[chez + MONTE].set_point_solid(k, plein or creux)
+		_g[1 - chez + MONTE].set_point_solid(k, clos or creux)
+		var mouille := 5.0 if carte.eau_a(p) != 0 and not carte.sur_pont(p) else 1.0      # on passe à gué s'il le faut, pas par plaisir
+		for g in _g:
+			g.set_point_weight_scale(k, mouille)
 		if piege_ != "":                       # l'assaillant préfère le passage laissé libre
 			_g[1 - chez].set_point_weight_scale(k, float(Donnees.combat["terrain"][piege_]["detour"]))
 		_i += 1
@@ -298,6 +306,19 @@ func hauteur(p: Vector2) -> float:
 	for c in tertres:
 		h = maxf(h, clampf((1.0 - ((p - c) / Vector2(float(r[0]), float(r[1]))).length()) * 2.6, 0.0, 1.0))
 	return h
+
+
+## Un fossé ou des pieux, à qui que ce soit.
+func piege_a(p: Vector2) -> bool:
+	return carte.fosses.piege(p) != ""
+
+
+## Un fossé ou des pieux à deux pas : c'est là que la bête s'arrête.
+func au_bord(p: Vector2) -> bool:
+	for i in 16:
+		if piege_a(p + Vector2.from_angle(i * TAU / 8.0) * (18.0 if i < 8 else 34.0)):
+			return true
+	return false
 
 
 ## « fosse » ou « pointes » sous les pieds de qui n'est pas chez lui, sinon « ».

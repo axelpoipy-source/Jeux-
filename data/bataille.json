@@ -5,8 +5,8 @@
     "lance": {"nom": "Lanciers", "icone": "ui/bataille/lance.png", "icone_eux": "ui/bataille/lance_eux.png", "aide": "Solides de face, surtout contre les épées", "contre": {"epee": 1.3, "arc": 1.0, "peuple": 1.0, "cavalier": 1.4, "char": 1.4}, "hampe": true, "vite": 1.0},
     "epee": {"nom": "Épées et haches", "icone": "ui/bataille/epee.png", "aide": "Rapides : elles contournent et taillent les archers", "contre": {"lance": 0.85, "arc": 1.6, "peuple": 1.25}, "vite": 1.5},
     "arc": {"nom": "Archers", "icone": "ui/bataille/arc.png", "aide": "À placer derrière : ils craignent le corps à corps", "contre": {}, "melee": 0.4, "tir": 0.85, "fleches_s": 60, "vite": 1.2},
-    "cavalier": {"nom": "Cavaliers", "icone": "ui/bataille/cavalier.png", "aide": "Très rapides, terribles pour les archers ; les lances les arrêtent", "contre": {"arc": 1.7, "peuple": 1.4, "epee": 0.9, "lance": 0.8, "allie": 0.8}, "vite": 2.4},
-    "char": {"nom": "Chars de guerre", "icone": "ui/bataille/char.png", "aide": "Leurs javelines d'abord, puis la charge ; perdus dans un bois ou un fossé", "contre": {"arc": 1.5, "peuple": 1.4, "epee": 0.95, "lance": 0.85, "allie": 0.85}, "melee": 1.15, "vite": 2.0},
+    "cavalier": {"nom": "Cavaliers", "icone": "ui/bataille/cavalier.png", "aide": "Terribles pour les archers ; lances, fossés et pieux les arrêtent", "contre": {"arc": 1.7, "peuple": 1.4, "epee": 0.9, "lance": 0.8, "allie": 0.8}, "vite": 2.4},
+    "char": {"nom": "Chars de guerre", "icone": "ui/bataille/char.png", "aide": "Leurs javelines d'abord, puis la charge ; perdus dans un bois, arrêtés net par un fossé", "contre": {"arc": 1.5, "peuple": 1.4, "epee": 0.95, "lance": 0.85, "allie": 0.85}, "melee": 1.15, "vite": 2.0},
     "allie": {"nom": "Alliés", "icone": "ui/bataille/allie.png", "aide": "Leurs lances sont avec toi", "contre": {"epee": 1.3, "cavalier": 1.4, "char": 1.4}, "hampe": true, "vite": 1.0},
     "peuple": {"nom": "Peuple levé", "icone": "ui/bataille/peuple.png", "aide": "Vite effrayé : garde-le en réserve", "contre": {}, "vite": 1.0, "moral": -18, "effroi": 0.3}
   },
