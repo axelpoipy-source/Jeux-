@@ -113,7 +113,7 @@ func _jouer() -> void:
 	verifier(cite.routes.toutes()[-1].get("terre", false) and cite.stock("pierre") == pierres, "un chemin de terre ne coûte aucune pierre")
 
 	# --- la pêche
-	_etat.reserve.merge({"voile": 30, "cordelette": 90, "bronze": 60, "fer": 60}, true)
+	_etat.reserve.merge({"voile": 30, "cordelette": 90, "bronze": 60, "fer": 60, "poudre_noire": 12}, true)
 	var avant: float = cite.rations_par_jour(cite.metiers())
 	verifier(m.ordonner("construire", 0, "barque"), "une barque se met en chantier")
 	verifier(m.rations_par_jour() == 0.0, "sur cale, elle ne pêche pas")
@@ -152,7 +152,7 @@ func _jouer() -> void:
 		m.compter(PAS)
 	var bronze: int = _etat.reserve["bronze"]
 	verifier(m.ordonner("canons", int(m.navires()[-1]["k"])) and m.navires()[-1]["canons"], "à flot, il s'arme de canons")
-	verifier(int(_etat.reserve["bronze"]) == bronze - 14, "ses canons coûtent du bronze")
+	verifier(int(_etat.reserve["bronze"]) == bronze - 14 and int(_etat.reserve.get("poudre_noire", 0)) == 4, "ses canons coûtent du bronze et de la poudre")
 	verifier(not m.ordonner("canons", int(m.navires()[-1]["k"])), "une seule fois")
 	while m.ordonner("construire", 0, "nef"):
 		pass

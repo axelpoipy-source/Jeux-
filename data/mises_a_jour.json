@@ -2,6 +2,84 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-26e",
+      "date": "26 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/ressources/houille.png",
+          "texte": "L'époque industrielle s'ouvre : la houille se trouve dans des falaises à lits noirs."
+        },
+        {
+          "icone": "ui/icone_savoirs.png",
+          "texte": "Machine à vapeur, haut fourneau au coke, atelier de machines et filature à découvrir."
+        },
+        {
+          "icone": "ui/mises_a_jour/village.png",
+          "texte": "Un quartier d'usines aux cheminées qui fument, et des maisons ouvrières de brique où l'on entre."
+        },
+        {
+          "icone": "ui/ressources/haut_de_forme.png",
+          "texte": "Gilets, casquettes et hauts-de-forme ; fenêtres et arbre des savoirs à l'allure de l'époque."
+        },
+        {
+          "icone": "ui/reglages/bruits.png",
+          "texte": "Machines à vapeur et usines ont leur bruit."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-26d",
+      "date": "26 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/reglages/bruits.png",
+          "texte": "Forge, four, soupe et moulin à vent s'entendent quand ils travaillent."
+        },
+        {
+          "icone": "ui/reglages/bruits.png",
+          "texte": "Chèvres, cochons, vaches et marmottes ont leur voix."
+        },
+        {
+          "icone": "ui/reglages/bruits.png",
+          "texte": "Semer, moissonner, traire et dépecer ont chacun leur bruit."
+        },
+        {
+          "icone": "ui/saison_hiver.png",
+          "texte": "Grottes, marais la nuit et tempêtes de neige ont leur ambiance."
+        },
+        {
+          "icone": "ui/reglages/ensemble.png",
+          "texte": "Navires, chariots et cloche de l'horloge s'entendent dans la cité."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-26c",
+      "date": "26 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/ressources/manuscrit.png",
+          "texte": "Le Moyen Âge s'enrichit de neuf savoirs, du monastère à l'hôtel-Dieu."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Bâtis un château fort : ta cité se défend bien mieux."
+        },
+        {
+          "icone": "ui/ressources/vitrail.png",
+          "texte": "Élève une cathédrale et ses vitraux : des familles viennent s'installer."
+        },
+        {
+          "icone": "ui/ressources/drap.png",
+          "texte": "Tisse du drap et vends-le plus cher grâce à la halle."
+        },
+        {
+          "icone": "ui/ressources/poudre_noire.png",
+          "texte": "Les canons des navires demandent maintenant de la poudre noire."
+        }
+      ]
+    },
+    {
       "id": "2026-12-26b",
       "date": "26 décembre, soir",
       "notes": [

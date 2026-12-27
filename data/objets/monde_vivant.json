@@ -703,6 +703,69 @@
       "description": "La fonte coule jour et nuit."
     },
     {
+      "id": "voisin_chateau_fort",
+      "comme": "chateau_fort",
+      "nom": "château du pays",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie",
+        "role"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Le seigneur du pays veille du haut de son donjon."
+    },
+    {
+      "id": "voisin_cathedrale",
+      "comme": "cathedrale",
+      "nom": "cathédrale de la ville",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie",
+        "role"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Toute la ville l'a bâtie, pierre après pierre."
+    },
+    {
+      "id": "voisin_halle",
+      "comme": "halle",
+      "nom": "halle de la ville",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie",
+        "role"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Les jours de foire, on y vient de tout le pays."
+    },
+    {
       "id": "voisin_homme",
       "comme": "nomade_homme",
       "nom": "voisin",

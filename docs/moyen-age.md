@@ -42,9 +42,28 @@ recettes et objets dans les fichiers `antiquite.json`. Test : `tests/test_antiqu
 
 ## Navires
 
-Cogue et nef après la boussole, caraque et galion armés de canons après le haut fourneau : `docs/marine.md`.
+Cogue et nef après la boussole, caraque et galion armés de canons après la poudre noire : `docs/marine.md`.
 
-## À venir (ordre réel)
+## Compléter l'âge (26/12)
 
-Poudre noire (absente pour l'instant : voir `docs/dette.md`), villes et convois qui
-vont de ville en ville avec la sédentarisation avancée, puis la Renaissance.
+Demande d'Axel (26/12) : finir le Moyen Âge. Neuf savoirs, un bâtiment chacun, dans l'ordre réel. Aucun n'est sur le chemin de
+l'imprimerie : le rythme de l'âge ne change pas (Axel, 24/12), ce sont des branches en plus. L'âge s'arrête à l'imprimerie ;
+ce qui vient après 1492 est dans `data/technologies/temps_modernes.json`.
+
+| id | Nom | Il y a | Prérequis | Éclairé par | Objectifs | Bâtiment et effet |
+|---|---|---|---|---|---|---|
+| `monastere` | Monastère et copistes | 1 497 | moulin à eau | farine du moulin, tesson écrit | le bâtir, copier un manuscrit | monastère : scribes +15 %, la tribu va mieux ; cuir + ocre → manuscrit |
+| `chateau_fort` | Château fort | 1 030 | charrue lourde | récolte | le bâtir | défense de la cité +50 %, réserve de 200 |
+| `metier_pedales` | Métier à tisser à pédales | 1 000 | assolement | vêtement cousu, récolte | draperie, une pièce de drap | draperie : 4 fibres → drap ; la cité bâtit les siennes |
+| `charte_communale` | Charte communale | 946 | château fort | château bâti | hôtel de ville | familles +15 %, chantiers +10 % |
+| `universite` | Université | 938 | monastère | manuscrit copié | la bâtir (2 manuscrits) | scribes +30 % |
+| `cathedrale` | Art gothique | 882 | collier d'épaule | collier cousu | vitrail, cathédrale (4 vitraux) | familles +20 %, la tribu va bien mieux ; pèlerinage |
+| `foires` | Foires et lettres de change | 850 | charte communale | premier échange | halle | caravanes : prix +15 %, charge +25 % |
+| `poudre_noire` | Poudre noire | 759 | université | université bâtie | salpêtre, poudre | nitrière : herbes, argile et bois → salpêtre ; bombarde : défense +25 % ; les canons des navires la demandent |
+| `hotel_dieu` | Hôtel-Dieu et quarantaine | 733 | université | université bâtie, tisane | le bâtir (2 draps) | peste : moins de malades, deux fois moins de morts ; on s'y soigne |
+
+Poudre : 3 salpêtre + 1 soufre + 1 bois → 3. Le soufre s'achète aux marchands (drap ou pièces d'argent) ou se rapporte d'une expédition.
+Vitrail : 3 perles de verre + 1 galène → 2, au four à fondre. Les voisins bâtissent à leur tour château, halle et cathédrale.
+
+Données : `data/objets/moyen_age.json`, `data/recettes/moyen_age.json`, `data/ressources/moyen_age.json`. Dessins :
+`outils/assets_moyen_age.py`. Vérifier : `tests/test_moyen_age.gd`, `tests/capture_moyen_age.gd`.

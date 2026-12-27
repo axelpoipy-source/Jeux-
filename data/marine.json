@@ -24,10 +24,10 @@
       "cout": {"bois": 90, "voile": 2, "cordelette": 8, "fer": 4}, "jours": 0.7, "equipage": 12, "vitesse_u_s": 52, "soute": 20, "troupe": 35, "force": 16, "long_u": 165, "large_u": 60},
     {"id": "caraque", "nom": "Caraque", "genre": "commerce", "technologie": "canons_de_bord", "aide": "Trois mâts, une cale immense. Des canons la protègent si tu l'armes.",
       "cout": {"bois": 120, "voile": 4, "cordelette": 10, "fer": 6}, "jours": 0.9, "equipage": 14, "vitesse_u_s": 56, "soute": 140, "troupe": 25, "force": 6, "long_u": 200, "large_u": 64,
-      "canons": {"n": 10, "force": 14, "cout": {"bronze": 6, "bois": 4}}},
+      "canons": {"n": 10, "force": 14, "cout": {"bronze": 6, "bois": 4, "poudre_noire": 4}}},
     {"id": "galion", "nom": "Galion de guerre", "genre": "guerre", "technologie": "canons_de_bord", "aide": "Deux ponts de sabords. Armé, il fait taire n'importe quelle flotte.",
       "cout": {"bois": 150, "voile": 5, "cordelette": 12, "fer": 8}, "jours": 1.2, "equipage": 20, "vitesse_u_s": 58, "soute": 50, "troupe": 60, "force": 24, "long_u": 230, "large_u": 68,
-      "canons": {"n": 28, "force": 40, "cout": {"bronze": 14, "bois": 8}}}
+      "canons": {"n": 28, "force": 40, "cout": {"bronze": 14, "bois": 8, "poudre_noire": 8}}}
   ],
   "canons": {"technologie": "canons_de_bord", "nom": "Armer de canons", "icone": "ui/marine/canon.png"},
   "peche": {
