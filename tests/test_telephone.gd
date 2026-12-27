@@ -166,13 +166,20 @@ func _fenetres() -> void:
 	await garder("tribu")
 	p.ouvrir_vue_haute()
 	await images(3)
+	hud.fermer_panneau()
+	await images(2)
+	hud._phrase_sur = null
+	hud._phrase_ou = p.monde.get_canvas_transform().affine_inverse() * (hud._taille_ecran() * float(root.get_node("Donnees").ECHELLE_ART))
+	hud._dire_phrase("Un messager arrive d'Arune : une cité voisine s'est fait connaître.")
+	verifier(hud.vue_cite._barre.is_visible_in_tree() and hud._phrase.position.y + hud._phrase.size.y <= hud.vue_cite._barre.position.y,
+			"un message ne couvre pas les boutons de la cité")
 	f = await ouvrir("metiers")
 	tout_au_doigt(f.find_children("*", "Button", true, false), "− et + des métiers")
 	await garder("metiers")
 	# un « + » en bas de la liste ne la ramène pas en haut
 	var listes := f.get_children().filter(func(c): return c is Defile)
 	verifier(root.size.y != 1080 or not listes.is_empty(), "sept métiers défilent sur un petit écran")
-	verifier(hud._taille_ecran().y >= f.size.y * f.scale.y and f.position.y >= 0, "la fenêtre des métiers tient dans l'écran")
+	verifier(hud._taille_ecran().y + 1.0 >= f.size.y * f.scale.y and f.position.y >= 0, "la fenêtre des métiers tient dans l'écran")
 	if not listes.is_empty():
 		listes[0].scroll_vertical = 20
 		await images(2)

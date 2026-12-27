@@ -188,10 +188,10 @@ func devant(x: Dictionary, dt: float) -> bool:
 		var rng: RandomNumberGenerator = diplo._hasard(["sortie", int(x["k"])])
 		var sort := rng.randf() < _de(v, c["sortie"])
 		var petite := Theatre.petite(x)
-		x["siege"] = {"t": 0.0, "faim": affame(v), "mur": 1.0 if v.get("mur", false) else 0.0, "ordre": "", "attente": float(c["attente_petite_s"] if petite else c["attente_s"]),
+		x["siege"] = {"t": 0.0, "faim": affame(v), "mur": 1.0 if v.get("mur", false) and not x.has("terre") else 0.0, "ordre": "", "attente": float(c["attente_petite_s"] if petite else c["attente_s"]),
 			"sortie": diplo._entre(c["sortie_faim"], rng.randf()) if sort else -1.0, "somme": -1.0, "pense": 0.0, "trahi": espions.porte_livree(v)}
 		theatre.eveiller(x)
-		_dire("surpris" if x.get("surpris", false) else "petite" if petite else "devant" if v.get("mur", false) else "devant_ouvert", v["nom"])
+		_dire("surpris" if x.get("surpris", false) else "petite" if petite else "devant_borne" if x.has("terre") else "devant" if v.get("mur", false) else "devant_ouvert", v["nom"])
 		diplo.change.emit()
 	if x.has("scene") and x["scene"]["joint"]:
 		theatre.suivre(x, dt)
@@ -371,6 +371,8 @@ static func rations_de(v: Dictionary, t: Dictionary) -> int:
 
 func refus_de_paix(v: Dictionary, id: String) -> String:
 	var t := terme(id)
+	if id == "terre" and diplo.terres.de(str(diplo.voisins().find_key(v))).is_empty():
+		return str(conf()["textes"]["sans_terre"])
 	return str(conf()["textes"]["sans_vivres"]) if t.has("offre_par_habitant") and not Etat.creatif and float(Etat.cite["vivres"]) < rations_de(v, t) else ""
 
 
@@ -393,6 +395,8 @@ func negocier(x: Dictionary, v: Dictionary) -> void:
 			_dire("offre", v["nom"])
 		"reparations":
 			_dire("reparations", [v["nom"], diplo._engranger(float(n))])
+		"terre":
+			diplo.terres.ceder(str(x["v"]))
 		"soumission":
 			_dire("soumission", v["nom"])
 		_:

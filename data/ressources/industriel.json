@@ -59,6 +59,28 @@
       "dessin": "ui/objets/haut_de_forme.png",
       "dessin_sac": "ui/objets/sac/haut_de_forme.png",
       "icone": "ui/ressources/haut_de_forme.png"
+    },
+    "acier": {
+      "nom": "acier",
+      "icone": "ui/ressources/acier.png",
+      "description": "Fer débarrassé de ce qui le rend cassant. Rails, ponts, machines et tours : tout ce qui doit tenir en est fait.",
+      "au_sol": [
+        "props/atelier/acier_0.png",
+        "props/atelier/acier_1.png"
+      ],
+      "dessin": "ui/objets/acier.png",
+      "dessin_sac": "ui/objets/sac/acier.png"
+    },
+    "petrole": {
+      "nom": "pétrole",
+      "icone": "ui/ressources/petrole.png",
+      "description": "Huile de roche, noire et épaisse. Raffinée, elle brûle dans les lampes d'une flamme claire.",
+      "au_sol": [
+        "props/atelier/petrole_0.png",
+        "props/atelier/petrole_1.png"
+      ],
+      "dessin": "ui/objets/petrole.png",
+      "dessin_sac": "ui/objets/sac/petrole.png"
     }
   }
 }

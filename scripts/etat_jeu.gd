@@ -948,9 +948,11 @@ func _bilan_journalier() -> void:
 	var sat: float = min(sat_n, sat_e)
 	var cause := "eau" if not eau_ok else ("ration" if sat_n < 1.0 else "")
 	# un camp exposé à la chaleur ou au froid, sans vêtements pour tous, use la tribu
+	var temps_rude := ""
 	for type in Donnees.climat:
 		var c = Donnees.climat[type]
 		if c is Dictionary and exposition_camp(type) > 0:
+			temps_rude = type
 			sat -= float(c["penalite_tribu_par_niveau"]) * exposition_camp(type)
 			signaler(c["evenement"])
 			if cause == "":
@@ -998,8 +1000,11 @@ func _bilan_journalier() -> void:
 			if abs(age(m) - 30.0) > abs(age(faible) - 30.0):
 				faible = m
 		dire(t["message_deces"] % faible["nom"])
+		# on dit ce qui l'a vraiment emporté : la soif et la faim d'abord, sinon le temps qu'il fait ou la nuit dehors
 		var manque := "nourriture" if sat_n < sat_e else "eau"
-		_mourir(faible, manque, str(Donnees.besoin(manque).get("mort", "est mort{e}")))
+		if sat_n >= 1.0 and sat_e >= 1.0:
+			manque = temps_rude if temps_rude != "" else "toit"
+		_mourir(faible, manque, str(Donnees.besoin(manque).get("mort", t["deces"].get(manque, "est mort{e}"))))
 	besoins_change.emit()
 
 

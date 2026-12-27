@@ -6,7 +6,7 @@ extends Node
 ## Ce qu'on voit : scripts/convois.gd. Réglages : data/caravanes.json.
 ##
 ## Un envoi a un moyen, « par » : "route" (ici) ou un autre qui s'inscrit dans porteurs, "mer" par exemple.
-## Celui de la mer : scripts/marine.gd. Un porteur répond à : propose(cle) -> bool ; itineraire(cle) -> {"etat", "pts", "longueur", "gues"} ;
+## Celui de la mer : scripts/marine.gd ; celui du rail, « fer » : scripts/voies_ferrees.gd. Un porteur répond à : propose(cle) -> bool ; itineraire(cle) -> {"etat", "pts", "longueur", "gues"} ;
 ## refus(cle) -> String ("" : on peut partir) ; peut_venir(cle) -> bool, dans l'autre sens ; vitesse(o) -> float ; charge(n) -> int, ce que portent n
 ## chars ou navires ; nombre_max() -> int, combien peuvent partir ; troupe_max() -> int, combien de soldats ;
 ## equiper(cle, o) -> Dictionary, ce qui s'ajoute à l'envoi (o : « chars » ou « soldats ») ; force(x) -> float, ce que
@@ -134,7 +134,7 @@ func passe(pts: PackedVector2Array) -> bool:
 func _choisir_un_chemin() -> void:
 	var mieux := ""
 	var note := INF
-	for cle in diplo.voisins():
+	for cle in diplo.buts():
 		var p: Dictionary = _prets.get(cle, {})
 		if not p.is_empty() and _t - float(p["t"]) < float(conf()["chemin"]["refaire_s"]):
 			continue
@@ -147,7 +147,7 @@ func _choisir_un_chemin() -> void:
 
 
 func _lieu(cle: String) -> Vector2:
-	var v: Dictionary = diplo.voisin(cle)
+	var v: Dictionary = diplo.but(cle)
 	return Vector2(float(v["x"]), float(v["y"]))
 
 
@@ -254,7 +254,7 @@ func peut_venir(cle: String) -> bool:
 
 
 func moyens(cle: String) -> Array:
-	return porteurs.keys().filter(func(m): return porteurs[m].propose(cle))
+	return porteurs.keys().filter(func(m): return porteurs[m].propose(cle)) if not Territoires.est(cle) else ["route"]
 
 
 func duree(cle: String, par: String, o := {}) -> float:
@@ -264,7 +264,7 @@ func duree(cle: String, par: String, o := {}) -> float:
 ## Le chemin gardé avec l'envoi : {"par", "pts": [x, y, x, y…], "d"}.
 func voyage(cle: String, par: String, o := {}) -> Dictionary:
 	if par == "route":
-		diplo.voisin(cle)["route"] = true      # les premiers chars ouvrent la piste, elle reste
+		diplo.but(cle)["route"] = true      # les premiers chars ouvrent la piste, elle reste
 		pistes()
 	var plat := []
 	for p in porteurs[par].itineraire(cle)["pts"]:
@@ -285,8 +285,8 @@ static func points(x: Dictionary) -> PackedVector2Array:
 ## Les pistes que nos caravanes ont ouvertes, dans la forme de monde_vivant.routes().
 func pistes() -> Array:
 	var res := []
-	for cle in diplo.voisins():
-		if not diplo.voisin(cle).get("route", false) or not peut_venir(cle):
+	for cle in diplo.buts():
+		if not diplo.but(cle).get("route", false) or not peut_venir(cle):
 			continue
 		var it: Itineraire = _prets[cle]["it"]
 		if not _prets[cle].has("marques"):
@@ -319,7 +319,7 @@ func _degager(it: Itineraire) -> void:
 
 ## Une piste passe-t-elle là où cet objet du décor voudrait pousser ?
 func reserve(p: Vector2, def: Dictionary) -> bool:
-	return _piste.has(Vector2i((p / CASE).round())) and not str(def.get("categorie", "")) in Donnees.cite["obstacles"]["categories"]
+	return (_piste.has(Vector2i((p / CASE).round())) or diplo.terres.reserve(p)) and not str(def.get("categorie", "")) in Donnees.cite["obstacles"]["categories"]
 
 
 ## Le sol foulé, là où aucune route n'est déjà dessinée.
@@ -426,12 +426,12 @@ func refus_marche(cle: String) -> String:
 ## Le danger de la route, aller et retour, de 0 à 1.
 func danger(cle: String, par: String, escorte: int) -> float:
 	var c: Dictionary = conf()["embuscade"]
-	if Etat.creatif:
+	if Etat.creatif or conf()["moyens"][par].get("sur", false):
 		return 0.0
 	var p := 2.0 * float(porteurs[par].itineraire(cle)["longueur"]) / 1000.0 * float(c["par_1000_u"])
 	if diplo.voisins().values().any(func(v): return v["guerre"]):
 		p += float(c["guerre"])
-	return minf(float(c["max"]), p) / (1.0 + escorte / float(c["escorte"]))
+	return minf(float(c["max"]), p) * diplo.terres.routes_sures() / (1.0 + escorte / float(c["escorte"]))
 
 
 ## Complète l'envoi x d'une caravane qui part ; faux si elle ne le peut pas. o : {"par", "emporte",

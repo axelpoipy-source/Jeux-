@@ -304,7 +304,6 @@ func _maj() -> void:
 		var il_faut := int(e.get(c["id"], 0))
 		c["mot"].text = "%d/%d" % [a, il_faut]
 		c["mot"].add_theme_color_override("font_color", hud._encre("vegetation_4" if a >= il_faut else "fruit_2"))
-		c["case"].modulate = Color.WHITE if a >= il_faut else Color(1, 1, 1, 0.55)
 	for c in _sorties:
 		c["mot"].text = str(Etat.quantite(c["id"]))
 		c["mot"].tooltip_text = "En réserve"
@@ -343,6 +342,8 @@ func _cases(parent: Control, q: Dictionary, entree: bool) -> Array:
 	var res := []
 	var grille := GridContainer.new()
 	grille.columns = 2 if q.size() > 2 else 1
+	if q.size() > 2 and hud._barre_tactile:      # au doigt, un seul rang : les boutons du bas restent à l'écran
+		grille.columns = 3
 	grille.add_theme_constant_override("h_separation", 3)
 	grille.add_theme_constant_override("v_separation", 1)
 	parent.add_child(grille)
@@ -374,6 +375,7 @@ func _cases(parent: Control, q: Dictionary, entree: bool) -> Array:
 			l.position = Vector2(CASE - 4 - 5 * l.text.length(), CASE - 11)
 			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			c.add_child(l)
+		hud.poser_sur_socle(c, not entree)
 		bloc.add_child(c)
 		var mot := Label.new()
 		mot.add_theme_font_size_override("font_size", 9)
@@ -406,6 +408,7 @@ func _vignette(t: Dictionary, i: int) -> Button:
 		ic.offset_bottom = -3
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(ic)
+	hud.poser_sur_socle(b, i == _choix)
 	var noms := []
 	for s in sortie:
 		noms.append(Donnees.nom_ressource(s))
@@ -421,7 +424,7 @@ func _vignette(t: Dictionary, i: int) -> Button:
 		coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(coin)
 	if not Etat.possede(t.get("entree", {})) or Etat.outil_recette_manquant(t) != "":
-		b.modulate = Color(1, 1, 1, 0.6)
+		hud._signe_empeche(b, 8.0)      # le dessin reste entier, jamais pâli
 	return b
 
 

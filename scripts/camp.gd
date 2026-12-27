@@ -90,6 +90,9 @@ func _maj_effets() -> void:
 	if f == null:
 		Etat.camp_effets = {}
 		return
+	if _eau_feu != f.position:
+		_eau_feu = f.position
+		_eau_proche = _chercher_eau(f.position, float(Donnees.population["tribu"].get("distance_eau_max_px", 1440)))
 	var e := {"places": 0, "protection": {}, "conserve": [], "bonus_etat_jour": 0, "confort": 0, "eau_potable": false,
 		"centre": f.position, "vitesse_pres_du_camp": 1.0}
 	var fierte := {}      # deux menhirs ne valent pas mieux qu'un : chaque sorte compte une fois
@@ -127,10 +130,10 @@ func _maj_effets() -> void:
 	# une cité loge ceux de la tribu qui n'ont pas de place au camp
 	if partie.monde.get("cite") != null and partie.monde.cite.existe():
 		e["places"] += clampi(Etat.membres.size() - int(e["places"]), 0, partie.monde.cite.toits_de_la_tribu())
+		var abri: Dictionary = partie.monde.cite.abri_de_la_tribu(_eau_proche or e["eau_potable"])
+		for t in abri:
+			e["protection"][t] = maxi(int(e["protection"].get(t, 0)), int(abri[t]))
 	Etat.camp_effets = e
-	if _eau_feu != f.position:
-		_eau_feu = f.position
-		_eau_proche = _chercher_eau(f.position, float(Donnees.population["tribu"].get("distance_eau_max_px", 1440)))
 	Etat.eau_accessible = _eau_proche
 
 

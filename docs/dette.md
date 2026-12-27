@@ -615,7 +615,15 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le tableau de l'annonce est un décor de la cinématique, un peu plus tardif que 1769.
 - Les dessins sont calculés (`outils/assets_industrie.py`), sans PixelLab, dont le crédit est épuisé.
 - Les machines des usines ne se voient pas de l'intérieur : on n'y entre pas.
-=======
+
+## Époque industrielle, chemin de fer et fin du siècle (27/12)
+
+- La locomotive et le vapeur à roues ont leur bruit (jugé par deux agents, sans écoute), mais les halètements ne suivent pas image par image les bouffées de fumée, et la cloche du départ est celle d'une locomotive américaine.
+- Les roues du vapeur ne tournent pas image par image : c'est l'eau brassée derrière elles qui montre le mouvement.
+- Un train n'embarque personne et ne s'arrête pas aux obstacles : bêtes et gens s'écartent ou passent derrière.
+- Les wagons gardent leur chargement dessiné, quelle que soit la matière que la voie dessert.
+- Tous les savoirs ont un seul parent : le puits de pétrole suit l'acier, la dynamo suit la pile seule.
+- Le charbon d'un vapeur est payé une fois, à sa construction, pas à chaque voyage.
 
 ## Revue des sons (26/12)
 
@@ -626,7 +634,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Sons du monde (26/12)
 
-- Les 42 sons ajoutés ont été jugés par deux agents sur la page de leur auteur, les mesures et l'image du son, jamais à l'oreille : l'écoute d'Axel reste le dernier mot.
+- Les 45 sons ajoutés ont été jugés par deux agents sur la page de leur auteur, les mesures et l'image du son, jamais à l'oreille : l'écoute d'Axel reste le dernier mot.
 - Sans enregistrement libre qui mette les deux agents d'accord, donc encore muets ou avec leur ancien son : meule du moulin, moulin à eau, peau qu'on tanne, métier à tisser, rumeur de la rue, chantier de la cité, grognement de l'ours, du loup et de la hyène, naufrage, porte qui s'écroule, tambour. Le bélier garde son fracas de bois. Avis dans `outils/sons_cc0/plan_monde.json` « refuses » ; les appels du jeu sont déjà là, il suffit d'y ajouter une prise.
 - Le blizzard et le cheval au pas viennent de prises qui se répètent déjà (14,5 s et 6,5 s).
 - Les cornes, tambours et cris propres à chaque peuple n'existent pas : un seul cor et une seule acclamation pour tous.
@@ -657,3 +665,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Sans le joueur sur place, la catapulte ne fait que raccourcir le siège (`data/campagne.json`), les échelles ne comptent pas.
 - Aucun bruit à elles : la catapulte reprend celui d'un tir et du bélier. Dessins par code (`outils/assets_siege.py`), à refaire avec PixelLab.
 - Équilibre réglé en simulation, pas en longue partie.
+
+## Territoires (27/12)
+
+- Un litige sur une de nos bornes se règle au calcul (nombre, armes, avantage de tenir la place) : on y porte du renfort, on ne le joue pas sur la carte. Prendre la borne d'un voisin, si.
+- Les gens du hameau ne se voient pas : une borne, un étendard, des tentes et trois gardes au plus, quel qu'en soit le nombre.
+- Ce que rapporte une terre arrive tout seul à l'entrepôt, sans convoi à voir ni à piller.
+- La teinte de la carte du monde est une influence calculée par la distance ; elle ne suit pas les rivières.
+- Les terres ne bougent pas quand la cité grandit, et un village voisin né plus tard peut s'élever tout près.
+- Dessins par code (`outils/assets_territoires.py`), à refaire avec PixelLab. Aucun bruit à elles.
+- Équilibre réglé par calcul, pas en longue partie.

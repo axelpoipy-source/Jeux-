@@ -206,8 +206,9 @@ func _rang(x: Dictionary) -> Array:
 	var habits := _habits(montres, x, chez_eux)
 	for i in montres / 2:
 		res.append({"cle": "s%d" % i, "blason": blason, "avant": 0.0 if i == 0 else e, "apres": 0.0, "cote": 6.0 if i % 2 == 0 else -6.0}.merged(habits[i]))
-	res.append({"cle": "marchand", "bete": at["marchand"], "avant": e, "apres": 0.0})
-	res.append({"cle": "bat", "bete": at["bat"], "avant": e * 1.7, "apres": 0.0})
+	if not x.has("terre"):                     # une garde en marche n'a que son char, avec la borne
+		res.append({"cle": "marchand", "bete": at["marchand"], "avant": e, "apres": 0.0})
+		res.append({"cle": "bat", "bete": at["bat"], "avant": e * 1.7, "apres": 0.0})
 	var a: Dictionary = at["commerce"][clampi(int(x.get("attelage", 0)), 0, at["commerce"].size() - 1)]
 	for i in int(x.get("chars", 1)):
 		res.append({"cle": "char%d" % i, "char": a["char"], "tire": a["tire"], "avant": ch + (4.0 if i > 0 else 0.0), "apres": e * 0.6})

@@ -21,6 +21,9 @@ var _bordee := -1.0
 var _cote := 1.0
 var _boulets: Array = []
 var _feu := false                     # la bordée est de canons ; sinon, des flèches
+var _bouffees: Array = []              # la fumée d'un vapeur : [place, âge, dérive]
+var _souffle := 0.0
+var _souffles := 0
 var blason := 0                       # le fanion d'un voisin, 0 pour les nôtres, -1 pour des pirates
 
 
@@ -74,11 +77,61 @@ func montrer(v: Dictionary, delta: float, d_un_coup := false) -> void:
 		canons = v.get("canons", false)
 		_choisir()
 	_t += delta
+	_fumer(delta)
 	if _bordee >= 0.0:
 		_bordee += delta
 		if _bordee > VOLEE:
 			_bordee = -1.0
 	queue_redraw()
+
+
+func a_vapeur() -> bool:
+	return Marine.type(type).has("fumee")
+
+
+## La cheminée d'un vapeur (« fumee » de son type) souffle tant qu'il avance ; la fumée reste en arrière.
+func _fumer(delta: float) -> void:
+	var c: Dictionary = Marine.type(type).get("fumee", {})
+	if c.is_empty():
+		return
+	for b in _bouffees:
+		b[1] += delta
+		b[0] += b[2] * delta
+	_bouffees = _bouffees.filter(func(b): return b[1] < float(c["vie_s"]))
+	_souffle -= delta
+	if _souffle <= 0.0 and avance > 0.02 and fait >= 1.0:
+		_souffle = float(c["tous_les_s"])
+		_souffles += 1
+		var v := Vector2.from_angle(cap) * float(c["x_u"])
+		_bouffees.append([position + Vector2(v.x, v.y * 0.78 - float(c["haut_u"]) * 0.8), 0.0, Vector2(2.0 + (_souffles * 4) % 7, -8.0 - (_souffles * 5) % 9)])
+
+
+func _fumee() -> void:
+	if _bouffees.is_empty():
+		return
+	var c: Dictionary = Marine.type(type)["fumee"]
+	var f: Dictionary = Donnees.trains["vapeur"]
+	var e := float(Donnees.ECHELLE_ART)
+	var cote := float(f["case"]) / e
+	var image := Donnees.texture(str(f["planche"]))
+	for b in _bouffees:
+		var u: float = b[1] / float(c["vie_s"])
+		var i := mini(int(f["images"]) - 1, int(u * int(f["images"])))
+		draw_texture_rect_region(image, Rect2(((b[0] - position - Vector2.ONE * cote / 2.0) * e).round() / e, Vector2.ONE * cote),
+			Rect2(Vector2(i * cote, 0), Vector2.ONE * cote), _couleur(str(c["teinte"]), 0.85))
+
+
+## L'eau que brassent les roues à aubes (« roues » de son type).
+func _remous(plat: Vector2) -> void:
+	var r: Dictionary = Marine.type(type).get("roues", {})
+	if r.is_empty() or avance <= 0.02:
+		return
+	var n := Vector2.from_angle(cap).orthogonal() * Vector2(1, 0.78)
+	for cote in [-1.0, 1.0]:
+		for i in 9:
+			var u := fposmod(i / 9.0 + _t * 0.9, 1.0)
+			var p: Vector2 = plat * (float(r["x_u"]) - 16.0 - u * 46.0) + n * cote * (float(r["y_u"]) + float((i * 5) % 7) - 4.0)
+			draw_line(p.round(), (p - plat * (7.0 - u * 3.0)).round(), _couleur("neige_1", 0.75 * avance * (1.0 - u)), 2.0)
 
 
 ## Une bordée du côté de but : canons si le navire en porte, une volée de flèches sinon.
@@ -137,6 +190,7 @@ func _draw() -> void:
 	var roulis := sin(_t * 1.3 + _phase) * (0.9 if long > 100.0 else 0.6)
 	if fait >= 1.0:
 		_sillage(plat, long, large)
+		_remous(plat)
 	# l'ombre de la coque sur l'eau
 	var o := PackedVector2Array()
 	for i in 20:
@@ -174,6 +228,7 @@ func _draw() -> void:
 	elif blason > 0:                     # à qui il est
 		var b := Donnees.texture("ui/voisins/blason_%d.png" % blason)
 		draw_texture_rect(b, Rect2((Vector2(coin.x + float(l[2]) / e / 2.0, coin.y - 18.0) * Vector2(-1.0 if reg[1] else 1.0, 1.0) - Vector2(9, 0)).round(), Vector2(18, 18)), false)
+	_fumee()
 	_tirs()
 
 

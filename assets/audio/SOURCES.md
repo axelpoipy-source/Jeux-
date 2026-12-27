@@ -157,6 +157,9 @@ Choisis par deux agents d'accord (règle d'Axel du 26/12 : naturel, réaliste, f
 | monde/fusee_decolle | shuttlelaunch.wav | klangfabrik | https://freesound.org/s/220127/ |
 | monde/fusee_revient | shuttlelaunch.wav | klangfabrik | https://freesound.org/s/220127/ |
 | monde/acclamation | Crowd Cheering | SoundsExciting | https://freesound.org/s/365132/ |
+| monde/train_roule | Steam train passing by.wav | Stek59 | https://freesound.org/s/578759/ |
+| monde/train_part | G47-07-Steam Train Starts  Away.wav | craigsmith | https://freesound.org/s/438756/ |
+| monde/vapeur_roues | Running ship steam engine | derplayer | https://freesound.org/s/587171/ |
 
 ## Voix du conteur (cinématique d'ouverture)
 

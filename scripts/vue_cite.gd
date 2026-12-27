@@ -25,12 +25,21 @@ var _rue := PackedVector2Array()       # monde : la rue qu'il dessine, adoucie
 var _place := Rect2()                  # la place que garderait une rue en boucle
 var _dernier := Vector2.ZERO           # écran : dernier point du pointeur
 var _gene: Array = []
-var _route: Dictionary = {}            # la route qu'on tire (routes_cite.preparer)
+var _route: Dictionary = {}            # la route ou la voie ferrée qu'on tire (routes_cite.preparer)
+var _sorte: PanelContainer = null      # au-dessus de « Route » : pavée, ou ferrée une fois qu'on sait
 var _porte_lot: Dictionary = {}        # le bâtiment qu'on déplace
 var _porte_ou := Vector2.ZERO          # monde : où il serait posé
 var _porte_prise := Vector2.ZERO       # du doigt à son pied
 var _porte_refus := ""
 var _parcelles: Array = []
+
+
+const LIGNES := ["route", "voie_ferree"]     # ce qui se tire d'un point à un autre
+
+
+## Ce qui trace avec l'outil en main (routes_cite.gd ou voies_ferrees.gd).
+func _lignes() -> Node2D:
+	return partie.monde.cite.voies if outil == "voie_ferree" else partie.monde.cite.routes
 
 
 func configurer(h: CanvasLayer) -> void:
@@ -65,12 +74,25 @@ func configurer(h: CanvasLayer) -> void:
 	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
 	rangee.add_theme_constant_override("separation", 2)
 	_barre.add_child(rangee)
+	_sorte = PanelContainer.new()
+	add_child(_sorte)
+	_sorte.resized.connect(func(): hud._cuire_panneau(_sorte); _placer())
+	var choix := HBoxContainer.new()
+	choix.add_theme_constant_override("separation", 2)
+	_sorte.add_child(choix)
+	for id in LIGNES:
+		var d: Dictionary = Donnees.cite[id]
+		_bouton(choix, "sorte_" + id, d["icone"], d["nom"], d["aide"], func():
+			if outil != id:
+				choisir(id)
+			else:
+				_boutons["sorte_" + id].set_pressed_no_signal(true))
 	var c: Dictionary = Donnees.cite["vue"]
 	var t: Dictionary = c["textes"]
 	for q in Donnees.cite["quartiers"]:
 		_bouton(rangee, q["id"], q["icone"], q["nom"], q["aide"], func(): choisir(q["id"]))
 	var rt: Dictionary = Donnees.cite["route"]
-	_bouton(rangee, "route", rt["icone"], rt["nom"], rt["aide"], func(): choisir("route"))
+	_bouton(rangee, "route", rt["icone"], rt["nom"], rt["aide"], func(): choisir("" if outil in LIGNES else "route"))
 	_bouton(rangee, "deplacer", c["icone_deplacer"], t["deplacer"], t["aide_deplacer"], func(): choisir("deplacer"))
 	_bouton(rangee, "effacer", c["icone_effacer"], t["retirer"], t["effacer"], func(): choisir("effacer"))
 	_bouton(rangee, "grands", c["icone_grands"], t["grands"], t["aide_grands"], func(): choisir(""); hud.basculer("camp"))
@@ -87,13 +109,16 @@ func configurer(h: CanvasLayer) -> void:
 	var g: Dictionary = Donnees.regne["textes"]
 	_bouton(rangee, "expeditions", "ui/branche_voyage.png", g["expeditions"], g["aide_expeditions"], func(): choisir(""); hud.basculer("expeditions"))
 	_bouton(rangee, "regne", "ui/couronne.png", g["gouverner"], g["aide_gouverner"], func(): choisir(""); hud.basculer("regne"))
+	var te: Dictionary = Territoires.conf()["textes"]
+	_bouton(rangee, "terre", "ui/territoires/terres.png", te["titre"], te["aide_terres"], func(): hud._ouvrir("voisins", {"page": "terres", "terre": partie.terre_vue}))
+	_bouton(rangee, "cite", te["icone_cite"], te["cite"], te["aide_cite"], func(): partie.regarder_terre(""))
 	_bouton(rangee, "retour", c["icone_retour"], t["retour"], t["aide_retour"], func(): partie.fermer_vue_haute())
 
 
 func _bouton(parent: Control, id: String, icone: String, nom: String, aide: String, action: Callable) -> void:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.toggle_mode = id in ["effacer", "deplacer", "route"] or not Donnees.cite["quartiers"].filter(func(q): return q["id"] == id).is_empty()
+	b.toggle_mode = id in ["effacer", "deplacer", "route"] or id.begins_with("sorte_") or not Donnees.cite["quartiers"].filter(func(q): return q["id"] == id).is_empty()
 	b.icon = Donnees.texture(icone)
 	b.text = nom
 	b.tooltip_text = aide
@@ -134,8 +159,24 @@ func montrer(oui: bool) -> void:
 		_maj()
 
 
+## On regarde une terre lointaine, ou de nouveau la cité : la barre n'offre que ce qui se fait là.
+func changer_de_lieu() -> void:
+	_montrer_boutons()
+	_barre.reset_size()
+	_placer()
+
+
 ## Un quartier se montre dès qu'on sait à quoi il sert (les ateliers avec les briques) ; gouverner et les expéditions viennent avec la troisième étape ; « Marcher » s'en va alors.
 func _montrer_boutons() -> void:
+	for b in _boutons.values():
+		b.visible = true
+	if partie.terre_vue != "":
+		for id in _boutons:
+			_boutons[id].visible = id in ["terre", "cite"]
+			_boutons[id].custom_minimum_size.x = 42.0
+		return
+	_boutons["terre"].visible = false
+	_boutons["cite"].visible = false
 	var g: bool = partie.gouverne()
 	_boutons["regne"].visible = g
 	_boutons["expeditions"].visible = g
@@ -145,7 +186,7 @@ func _montrer_boutons() -> void:
 		_boutons[q["id"]].visible = q in connus
 	_boutons["route"].visible = partie.monde.cite.routes.connue()
 	# la barre pleine (onze boutons quand on gouverne) tient encore sur l'écran du PC
-	var serre: bool = _boutons.values().filter(func(b): return b.visible).size() > int(Donnees.cite["vue"]["boutons_larges_max"])
+	var serre: bool = _boutons.values().filter(func(b): return b.visible and _barre.is_ancestor_of(b)).size() > int(Donnees.cite["vue"]["boutons_larges_max"])
 	for b in _boutons.values():
 		b.custom_minimum_size.x = 38.0 if serre else 42.0
 
@@ -157,12 +198,16 @@ func _habiller() -> void:
 	s.set_content_margin_all(float(Donnees.cite["vue"]["marge_barre"]))
 	_barre.set_meta("style_source", s)
 	hud._cuire_panneau(_barre)
+	_sorte.add_theme_stylebox_override("panel", s.duplicate())
+	_sorte.set_meta("style_source", s)
 	for b in _boutons.values():
 		for etat in ["normal", "hover", "pressed", "hover_pressed"]:
 			var f: StyleBox = hud._theme.get_stylebox("pressed" if etat == "hover_pressed" else etat, "Button").duplicate()
 			f.set_content_margin_all(2)
 			b.add_theme_stylebox_override(etat, f)
 	_barre.reset_size()
+	_sorte.reset_size()
+	hud._cuire_panneau(_sorte)
 
 
 func choisir(id: String) -> void:
@@ -175,7 +220,7 @@ func choisir(id: String) -> void:
 		_plan.queue_redraw()
 	for k in _boutons:
 		if _boutons[k].toggle_mode:
-			_boutons[k].set_pressed_no_signal(k == outil)
+			_boutons[k].set_pressed_no_signal(k.trim_prefix("sorte_") == outil or k == "route" and outil in LIGNES)
 	if visible:
 		_maj()
 
@@ -184,8 +229,13 @@ func _process(delta: float) -> void:
 	if not visible or partie == null or partie.monde == null:
 		return
 	_barre.visible = hud._panneau == null and partie.placement.is_empty() and not hud.trace.actif and not hud.commandement.actif
+	var choisir_la_voie: bool = _barre.visible and outil in LIGNES and partie.monde.cite.voies.connue()
+	if choisir_la_voie != _sorte.visible:
+		_sorte.visible = choisir_la_voie
+		_sorte.reset_size()
+		_placer.call_deferred()
 	# la carte du guide garde le haut de l'écran ; avec un outil en main, sa phrase se lit dessous
-	_tete.visible = hud._panneau == null and not hud.commandement.actif and (outil != "" or not _guide_parle()) and not hud._bandeau_lu()
+	_tete.visible = partie.terre_vue == "" and hud._panneau == null and not hud.commandement.actif and (outil != "" or not _guide_parle()) and not hud._bandeau_lu()
 	_ouverte_s += delta
 	if _ouverte_s < float(Donnees.cite["vue"]["cadrage_s"]):   # ensuite la terre ne bouge plus toute seule
 		_mesurer_decalage()
@@ -262,8 +312,8 @@ func _presser(ecran: Vector2) -> void:
 	elif outil != "":
 		_brut = PackedVector2Array([hud._point_du_monde(ecran)])
 		_rue = PackedVector2Array()
-		var large := Rect2(_brut[0], Vector2.ZERO).grow(float(Donnees.cite["route"]["max_u"] if outil == "route" else Donnees.cite["quartier_max_u"]))
-		_gene = partie.monde.cite.batiments(large, 0, false) if outil == "route" else partie.monde.cite.obstacles(large)
+		var large := Rect2(_brut[0], Vector2.ZERO).grow(float(Donnees.cite[outil]["max_u"] if outil in LIGNES else Donnees.cite["quartier_max_u"]))
+		_gene = partie.monde.cite.batiments(large, 0, false) if outil in LIGNES else partie.monde.cite.obstacles(large)
 		_tracer_jusqu_a(ecran)
 
 
@@ -274,13 +324,17 @@ func _retirer_sous(p: Vector2) -> void:
 	var t: Dictionary = Donnees.cite["vue"]["textes"]
 	var l: Dictionary = cite.lot_sous(p)
 	hud.outils.fermer()
-	var route: Dictionary = cite.routes.sous(p) if l.is_empty() and partie.camp.bati_sous(p) == null else {}
+	var libre: bool = l.is_empty() and partie.camp.bati_sous(p) == null
+	var route: Dictionary = cite.voies.sous(p) if libre else {}
+	var lignes: Node2D = cite.routes if route.is_empty() else cite.voies
+	if libre and route.is_empty():
+		route = cite.routes.sous(p)
 	if not route.is_empty() and int(route["k"]) != _a_retirer:
 		_a_retirer = int(route["k"])
 		hud.phrase_au_point(str(t["retirer_sur"]), p)
 	elif not route.is_empty():
 		_a_retirer = 0
-		cite.routes.retirer(route)
+		lignes.retirer(route)
 		Sons.interface("fermer")
 		hud.phrase_au_point(str(t["retire_rendu"]), p)
 	elif l.is_empty():
@@ -365,11 +419,11 @@ func _relacher(ecran: Vector2) -> void:
 		_poser_porte(ecran)
 	elif outil != "":
 		_tracer_jusqu_a(ecran)
-		var n: int = partie.monde.cite.tracer(outil, _brut if outil == "route" else _rue)
+		var n: int = partie.monde.cite.tracer(outil, _brut if outil in LIGNES else _rue)
 		if n > 0:
 			Sons.interface("ouvrir")
-		elif outil == "route":
-			hud.phrase_au_point(str(Donnees.cite["vue"]["textes"]["route_courte"]), hud._point_du_monde(ecran))
+		elif outil in LIGNES:
+			hud.phrase_au_point(_texte("courte"), hud._point_du_monde(ecran))
 		else:
 			hud.phrase_au_point(_refus() if _refus() != "" else str(Donnees.cite["vue"]["textes"]["tracer_rien"]), hud._point_du_monde(ecran))
 	lacher()
@@ -401,8 +455,8 @@ func _tracer_jusqu_a(ecran: Vector2) -> void:
 		return
 	if _appui == Vector2.INF:
 		_brut.append(p)
-	if outil == "route":
-		_route = partie.monde.cite.routes.preparer(_brut, _gene)
+	if outil in LIGNES:
+		_route = _lignes().preparer(_brut, _gene)
 		_calque.queue_redraw()
 		_dire_trace()
 		return
@@ -424,7 +478,7 @@ func _dessiner_trace() -> void:
 			_silhouette(_calque, l, cite._pos(l), Color(non, 0.85), l["f"])
 	if not _porte_lot.is_empty():
 		_silhouette(_calque, _porte_lot, _porte_ou, Color(1, 1, 1, 0.85) if _porte_refus == "" else Color(non, 0.85), _porte_lot["f"])
-	if outil == "route":
+	if outil in LIGNES:
 		_dessiner_route()
 		return
 	if _parcelles.is_empty() or outil == "":
@@ -445,6 +499,11 @@ func _dessiner_trace() -> void:
 			_calque.draw_texture_rect(Donnees.texture("ui/perils/crue_petit.png"), Rect2(c["p"] - Vector2(8, 34), Vector2(16, 16)), false)
 
 
+## La phrase de l'outil en main, route ou voie ferrée.
+func _texte(id: String) -> String:
+	return str(Donnees.cite["voie_ferree"]["textes"][id] if outil == "voie_ferree" else Donnees.cite["vue"]["textes"]["route_" + id])
+
+
 ## Une rue ou une route qu'on est en train de tirer.
 func _ruban(pts: PackedVector2Array, demi: float, teinte: Color) -> void:
 	_calque.draw_polyline(pts, Color(Donnees.couleur("brun_1"), 0.7), demi * 2.0 + 2.0)
@@ -457,8 +516,8 @@ func _dessiner_route() -> void:
 	var pts: PackedVector2Array = _route.get("pts", PackedVector2Array())
 	if pts.size() < 2:
 		return
-	var demi := float(partie.monde.cite.routes.conf()["demi_u"])
-	_ruban(pts, demi, Donnees.couleur("sable_3"))
+	var demi := float(_lignes().conf()["demi_u"])
+	_ruban(pts, demi, Donnees.couleur("sable_3" if outil == "route" else "gris_4"))
 	for bout in [0, 1]:                  # un bout raccordé porte un rond plein, un bout libre un rond vide
 		var p: Vector2 = pts[-bout]
 		_calque.draw_circle(p, demi + 3.0, Donnees.couleur("brun_1"))
@@ -493,6 +552,11 @@ func decalage() -> float:
 	return _decalage
 
 
+## Où commence la barre du bas ; le bas de l'écran quand elle n'est pas montrée.
+func haut_de_la_barre() -> float:
+	return _barre.position.y if _barre.is_visible_in_tree() else hud._taille_ecran().y
+
+
 func _mesurer_decalage() -> void:
 	var haut := _bas_du_guide() if _guide_parle() else _tete.position.y + _tete.size.y
 	var e: float = hud._taille_ecran().y
@@ -511,6 +575,10 @@ func _bas_du_guide() -> float:
 func _placer() -> void:
 	var e: Vector2 = hud._taille_ecran()
 	_barre.position = Vector2((e.x - _barre.size.x) / 2.0, e.y - _barre.size.y - 3.0).round()
+	if _sorte.visible:                   # posée sur la barre, au-dessus de son bouton
+		var b: Control = _boutons["route"]
+		var x: float = _barre.position.x + b.get_parent().position.x + b.position.x + b.size.x / 2.0 - _sorte.size.x / 2.0
+		_sorte.position = Vector2(clampf(x, 3.0, e.x - _sorte.size.x - 3.0), _barre.position.y - _sorte.size.y - 1.0).round()
 	_tete.reset_size()
 	var place: Rect2 = hud.place_en_haut()
 	var y := 4.0
@@ -523,12 +591,16 @@ func _placer() -> void:
 
 
 func _dire_trace() -> void:
-	if outil == "route":
+	if outil in LIGNES:
 		var t: Dictionary = Donnees.cite["vue"]["textes"]
 		var c: Dictionary = Donnees.cite["route"]
-		_parole.text = str(t["route_pierres"]) % ceili(_route["pts"].size() / float(c["points_par_pierre"])) if partie.monde.cite.routes.pavee() else str(t["route_terre"])
+		if outil == "voie_ferree":
+			var n: int = _lignes().troncons(_route["pts"].size())
+			_parole.text = _texte("matieres") % [n * int(_lignes().conf()["matieres"]["fer"]), n * int(_lignes().conf()["matieres"]["bois"])]
+		else:
+			_parole.text = str(t["route_pierres"]) % ceili(_route["pts"].size() / float(c["points_par_pierre"])) if partie.monde.cite.routes.pavee() else str(t["route_terre"])
 		if _route["arret"] != "":
-			_parole.text += "   " + str(t["route_arret"]) % str(Donnees.cite["vue"]["refus"][_route["arret"]])
+			_parole.text += "   " + _texte("arret") % str(Donnees.cite["vue"]["refus"][_route["arret"]])
 		_placer()
 		return
 	var libres := _parcelles.filter(func(c): return c["ok"]).size()
@@ -584,6 +656,8 @@ func _maj() -> void:
 		return
 	var t: Dictionary = Donnees.cite["vue"]["textes"]
 	_parole.text = str(t["retirer_sur"] if _a_retirer != 0 else t[{"effacer": "effacer", "deplacer": "aide_deplacer", "route": "tracer_route"}.get(outil, "tracer")])
+	if outil == "voie_ferree":
+		_parole.text = _texte("tracer") if cite.voies.conseil() == "" else cite.voies.conseil()
 	if outil == "":
 		_parole.text = str(Donnees.regne["textes"]["declin"]) if partie.gouverne() and cite.regne.decline() and cite.frein() == "" else cite.parole()
 	_placer()
@@ -652,12 +726,10 @@ func remplir_metiers(boite: Control) -> void:
 			var b: Button = hud._bouton(l, "−" if s < 0 else "+", func(): cite.fixer(id, s * pas); hud._remplir(null),
 				int(m.get(id, 0)) > 0 or s > 0)
 			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			b.custom_minimum_size = Vector2.ONE * hud.au_doigt(24)
-			if hud.au_doigt(24) > 24.0:
-				b.add_theme_font_size_override("font_size", 16)
+			b.custom_minimum_size = Vector2.ONE * hud.pour_agrandir(24)
 			b.focus_mode = Control.FOCUS_NONE
 		var auto: Button = hud._bouton(l, t["auto"], func(): cite.rendre_auto(id); hud._remplir(null), fixes.has(id))
-		auto.custom_minimum_size = Vector2(hud.au_doigt(34), hud.au_doigt(24))
+		auto.custom_minimum_size = Vector2(34, hud.pour_agrandir(24))
 		auto.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		auto.focus_mode = Control.FOCUS_NONE
 		auto.tooltip_text = t["aide_auto"]

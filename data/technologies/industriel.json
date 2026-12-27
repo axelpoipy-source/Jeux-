@@ -181,6 +181,277 @@
       },
       "fiche_savoir": "fiches/metier_mecanique.md",
       "il_y_a_ans": 241
+    },
+    {
+      "id": "navire_vapeur",
+      "nom": "Navire à vapeur",
+      "age": "industriel",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "atelier_machines_construit",
+        "houille_remontee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Une machine fait tourner une roue. Et si cette roue battait l'eau, au flanc d'un navire ? Plus besoin d'attendre le vent.",
+      "prerequis": [
+        "machine_vapeur"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fer": 10,
+          "houille": 6
+        },
+        "temps_chercheur": 300,
+        "objectifs": [
+          {
+            "id": "vapeur_lance",
+            "libelle": "Lancer un vapeur à roues",
+            "evenement": "navire_lance_vapeur",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {},
+        "note": "Le vapeur à roues : la plus grande cale, et le plus rapide des navires."
+      },
+      "message_maitrise": "Au port, mets en chantier un vapeur à roues : il porte presque deux caraques, sans attendre le vent.",
+      "fiche_savoir": "fiches/navire_vapeur.md",
+      "il_y_a_ans": 219
+    },
+    {
+      "id": "chemin_de_fer",
+      "nom": "Chemin de fer",
+      "age": "industriel",
+      "branche": "mines",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "atelier_machines_construit",
+        "houille_remontee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Dans les mines, les chevaux tirent déjà des chariots sur des rails. Et si une machine à vapeur se tirait elle-même ?",
+      "prerequis": [
+        "machine_vapeur"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fer": 10,
+          "houille": 6
+        },
+        "temps_chercheur": 300,
+        "objectifs": [
+          {
+            "id": "gare_construite",
+            "libelle": "Bâtir une gare",
+            "evenement": "gare_construite",
+            "quantite": 1
+          },
+          {
+            "id": "voie_ferree_construite",
+            "libelle": "Tirer une voie ferrée jusqu'à un arrêt",
+            "evenement": "voie_ferree_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_gare"
+        ],
+        "modificateurs": {}
+      },
+      "message_maitrise": "Bâtis une gare, puis tire des rails depuis la vue du ciel, au-dessus du bouton « Route ».",
+      "fiche_savoir": "fiches/chemin_de_fer.md",
+      "il_y_a_ans": 196
+    },
+    {
+      "id": "telegraphe",
+      "nom": "Télégraphe",
+      "age": "industriel",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cabinet_physique_construit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le courant d'une pile court dans un fil plus vite que n'importe quel cheval. Il pourrait porter des mots.",
+      "prerequis": [
+        "pile_electrique"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cuivre": 6,
+          "bois": 4
+        },
+        "temps_chercheur": 300,
+        "objectifs": [
+          {
+            "id": "bureau_telegraphe_construit",
+            "libelle": "Bâtir un bureau du télégraphe",
+            "evenement": "bureau_telegraphe_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_bureau_telegraphe"
+        ],
+        "modificateurs": {}
+      },
+      "message_maitrise": "Des poteaux se dressent le long des voies ferrées : les nouvelles vont plus vite que les trains.",
+      "fiche_savoir": "fiches/telegraphe.md",
+      "il_y_a_ans": 189
+    },
+    {
+      "id": "acier_bessemer",
+      "nom": "Acier Bessemer",
+      "age": "industriel",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "fonte_au_coke"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "La fonte casse, le fer plie. Souffler de l'air dans la fonte en fusion pourrait la débarrasser de ce qui la rend cassante.",
+      "prerequis": [
+        "fonte_coke"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fer": 10,
+          "houille": 6
+        },
+        "temps_chercheur": 300,
+        "objectifs": [
+          {
+            "id": "acierie_construite",
+            "libelle": "Bâtir une aciérie",
+            "evenement": "acierie_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_acierie"
+        ],
+        "modificateurs": {}
+      },
+      "message_maitrise": "Trace une rue d'usines : une aciérie viendra s'y bâtir.",
+      "fiche_savoir": "fiches/acier_bessemer.md",
+      "il_y_a_ans": 170
+    },
+    {
+      "id": "puits_petrole",
+      "nom": "Puits de pétrole",
+      "age": "industriel",
+      "branche": "mines",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "acier_coule"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Par endroits, une huile noire suinte de la terre et brûle très bien. Il y en a sûrement davantage plus bas.",
+      "prerequis": [
+        "acier_bessemer"
+      ],
+      "apprentissage": {
+        "cout": {
+          "acier": 4,
+          "bois": 10
+        },
+        "temps_chercheur": 300,
+        "objectifs": [
+          {
+            "id": "puits_petrole_construit",
+            "libelle": "Forer un puits de pétrole",
+            "evenement": "puits_petrole_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_puits_petrole"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/puits_petrole.md",
+      "il_y_a_ans": 167
+    },
+    {
+      "id": "dynamo",
+      "nom": "Dynamo",
+      "age": "industriel",
+      "branche": "outils",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cabinet_physique_construit",
+        "bureau_telegraphe_construit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Un courant fait bouger une aiguille aimantée. L'inverse serait-il vrai : un aimant qui tourne donnerait-il du courant ?",
+      "prerequis": [
+        "pile_electrique"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cuivre": 8,
+          "fer": 6
+        },
+        "temps_chercheur": 300,
+        "objectifs": [
+          {
+            "id": "halle_dynamos_construite",
+            "libelle": "Bâtir une halle aux dynamos",
+            "evenement": "halle_dynamos_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_halle_dynamos"
+        ],
+        "modificateurs": {}
+      },
+      "message_maitrise": "Une machine à vapeur, des aimants, du fil de cuivre : le mouvement devient du courant.",
+      "fiche_savoir": "fiches/dynamo.md",
+      "il_y_a_ans": 155
     }
   ]
 }

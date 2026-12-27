@@ -35,6 +35,7 @@ var _memo: Dictionary = {}         # comptes déjà faits depuis la dernière se
 
 
 var routes: Node2D = null              # les routes pavées (scripts/routes_cite.gd)
+var voies: Node2D = null               # les voies ferrées et leurs trains (scripts/voies_ferrees.gd)
 var _boites: Dictionary = {}           # quartier -> [largeur, hauteur, devant] d'un de ses bâtiments
 
 
@@ -57,6 +58,9 @@ func configurer(c: Node2D, p: Node) -> void:
 	routes = preload("res://scripts/routes_cite.gd").new()
 	add_child(routes)
 	routes.configurer(self)
+	voies = preload("res://scripts/voies_ferrees.gd").new()
+	add_child(voies)
+	voies.configurer(self)
 	marine = Marine.new()
 	add_child(marine)
 	marine.configurer(self, partie)
@@ -172,7 +176,7 @@ func apport(cle: String) -> float:
 		for id in conf()["biens"]["liste"]:
 			if stock(id) >= 1:
 				f *= float(conf()["biens"]["liste"][id]["effets"].get(cle, 1.0))
-		_memo["apport:" + cle] = f
+		_memo["apport:" + cle] = f * voies.apport(cle)
 	return _memo["apport:" + cle]
 
 
@@ -461,6 +465,29 @@ func toits_de_la_tribu() -> int:
 	return int(places() * float(conf()["tribu"]["toits_part"]))
 
 
+## Ce que la cité prête à la tribu contre le froid et la chaleur ({type: niveaux}) quand elle a des lits
+## pour tous : les murs de ses meilleures maisons, et ce qu'apportent l'eau et le bois s'il y en a.
+func abri_de_la_tribu(eau: bool) -> Dictionary:
+	var r := {}
+	if toits_de_la_tribu() < Etat.membres.size():
+		return r
+	if not _memo.has("murs"):
+		var murs := {}
+		for l in lots():
+			if bati(l) and l["t"] == "maisons":
+				var prot: Dictionary = Donnees.objets[_recettes[_batiment("maisons", l["r"])["recette"]]["place_objet"]].get("camp", {}).get("protection", {})
+				for t in prot:
+					murs[t] = maxi(int(murs.get(t, 0)), int(prot[t]))
+		_memo["murs"] = murs
+	r = _memo["murs"].duplicate()
+	var secours: Dictionary = conf()["tribu"]["secours"]
+	for t in secours:
+		var id := str(secours[t]["faut"])
+		if eau if id == "eau" else float(Etat.cite["stock"].get(id, 0.0)) >= 1.0:
+			r[t] = int(r.get(t, 0)) + int(secours[t]["niveaux"])
+	return r
+
+
 func places_de(b: Dictionary) -> int:
 	var n := int(b.get("places", Donnees.objets[_recettes[b["recette"]]["place_objet"]].get("camp", {}).get("places", 0)))
 	var selon: Dictionary = b.get("places_selon_savoirs", {})
@@ -655,15 +682,22 @@ func _batir(travail: float) -> void:
 		_credit -= 1.0
 		_tour += 1
 		var grands: bool = _tour % 10 < int(10.0 * float(conf()["chantiers"]["part_grands"]))
-		if _tour % int(conf()["route"]["un_tour_sur"]) == 0 and routes.avancer(_puiser):
-			routes.montrer()
+		if _tour % int(conf()["route"]["un_tour_sur"]) == 0 and _poser_un_chemin():
 			continue
 		if not ((_poser_sur_un_grand() or _poser_sur_un_lot()) if grands else (_poser_sur_un_lot() or _poser_sur_un_grand())):
-			if routes.avancer(_puiser):          # rien d'autre à bâtir : tout le monde à la route
-				routes.montrer()
+			if _poser_un_chemin():               # rien d'autre à bâtir : tout le monde à la route
 				continue
 			_credit = 0.0
 			return
+
+
+## Quelques pas de route ou de voie ferrée.
+func _poser_un_chemin() -> bool:
+	for r in [routes, voies]:
+		if r.avancer(_puiser):
+			r.montrer()
+			return true
+	return false
 
 
 ## Une pièce d'un grand bâtiment dont le joueur a posé le plan : matières de la cité, sinon de la tribu.
@@ -885,10 +919,11 @@ func _voies(region: Rect2, sauf := -1) -> Array:
 		for p in trait_de(q):
 			if g.has_point(p):
 				res.append(Rect2(p, Vector2.ZERO).grow(demi))
-	for r in routes.toutes():
-		for p in trait_de(r):
-			if g.has_point(p):
-				res.append(Rect2(p, Vector2.ZERO).grow(float(routes.conf()["demi_u"])))
+	for t in [routes, voies]:
+		for r in t.toutes():
+			for p in trait_de(r):
+				if g.has_point(p):
+					res.append(Rect2(p, Vector2.ZERO).grow(float(t.conf()["demi_u"])))
 	return res
 
 
@@ -1095,6 +1130,8 @@ func _parcelle_libre(z: Rect2, gene: Array) -> bool:
 func tracer(type: String, rue: PackedVector2Array) -> int:
 	if type == "route":
 		return routes.tracer(rue)
+	if type == "voie_ferree":
+		return voies.tracer(rue)
 	if not existe() or quartier(type).is_empty() or rue.is_empty():
 		return 0
 	var plan := decouper(type, rue, obstacles(_cadre_de(rue).grow(120.0)))
@@ -1222,6 +1259,7 @@ func montrer_lots(changes: Array, partis: Array) -> void:
 	for q in rues:
 		_refaire_rues(q)
 	routes.montrer()
+	voies.montrer()
 	_apres_changement(-1)
 
 
@@ -1260,6 +1298,7 @@ func fonder() -> void:
 func _tout_redessiner() -> void:
 	routes.reprendre_les_dalles()
 	routes.montrer()
+	voies.montrer()
 	for l in lots():
 		if bati(l) or en_chantier(l):
 			_indexer(l)
@@ -1339,7 +1378,7 @@ func _ce_qui_gene(l: Dictionary, p: Vector2) -> String:
 		return "rue"
 	if carte.vivant != null and carte.vivant.reserve(z.get_center()):
 		return "voisins"
-	return "" if _sans_personne({"t": l["t"], "k": k, "r": l["r"], "x": p.x, "y": p.y}) else "personne"
+	return "" if _sans_personne({"t": l["t"], "k": k, "r": l["r"], "v": l["v"], "x": p.x, "y": p.y}) else "personne"
 
 
 ## La rue qui ne dessert que ce bâtiment, ou -1.
@@ -1394,7 +1433,7 @@ func _texture(recette: String, posees: int) -> Texture2D:
 
 ## Comment se présentera un bâtiment pas encore bâti : son dessin fini, posé par son pied.
 func apercu(l: Dictionary) -> Texture2D:
-	var a := {"t": l["t"], "k": int(l["k"]), "r": str(l.get("r", ""))}
+	var a := {"t": l["t"], "k": int(l["k"]), "r": str(l.get("r", "")), "v": str(l.get("v", ""))}
 	if a["r"] == "":
 		a["r"] = _mieux(a)
 	if a["r"] == "":                     # rien n'est encore fournissable : le plus simple
@@ -1612,7 +1651,7 @@ func reserve(p: Vector2) -> bool:
 
 ## Ce point est-il dans un quartier tracé, bâti ou non ?
 func dans_un_quartier(p: Vector2) -> bool:
-	if not routes.sous(p).is_empty():
+	if not routes.sous(p).is_empty() or not voies.sous(p).is_empty():
 		return true
 	for q in Etat.cite.get("quartiers", []):
 		if q.has("pts"):                 # une rue dessinée : ses terrains, et elle-même

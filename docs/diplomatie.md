@@ -102,6 +102,12 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
   Les chars lancent quatre javelines puis chargent ; les cavaliers tombent vite sur archers et pillards. Une charge
   bouscule aussi les voisins ; des lances qui l'attendent la brisent et blessent la bête. Bois, fossés et pieux les
   gênent plus que les hommes. Les voisins s'y mettent un jour et demi après nous.
+- **Territoires** (idée 8, 27/12) : avec le savoir « Bornes », six terres autour de la cité (argilière, carrière, forêt, pâturage)
+  se prennent en y envoyant de 2 à 12 soldats planter une borne. Elles rapportent chaque jour, à moitié sans garde, et
+  les gardes rendent les routes plus sûres. Les voisins plantent les leurs, deux chacun au plus, et un voisin froid vient
+  parfois déplacer une des nôtres : c'est annoncé au moins 100 secondes avant, le temps d'y porter du renfort. On prend une
+  terre à un voisin en chassant sa garde, sur la carte, ou comme condition de paix. La carte du monde teinte ce que chacun
+  tient ; toucher une terre ouvre sa page, « Aller voir » montre la nôtre d'en haut. Rien de tel en créatif.
 
 ## Garde-fous
 
@@ -117,6 +123,7 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 - Armée et casernes, il y a 4 300 ans : Sargon d'Akkad dit nourrir 5 400 hommes chaque jour, l'une des premières troupes permanentes.
 - Fossés et enceintes, il y a 6 900 ans : les villages du Néolithique européen s'entourent de fossés et de palissades.
 - Char de guerre, il y a 4 000 ans : les tombes de Sintachta, au sud de l'Oural. Cavalerie, il y a 2 900 ans : l'armée assyrienne.
+- Bornes, il y a 4 575 ans : Mesilim, roi de Kish, dresse une stèle entre Umma et Lagash, qui se disputent une plaine et son eau.
 - Traités, il y a 4 350 ans : l'accord entre Ebla et Abarsal, l'un des plus anciens traités écrits connus.
 
 ## Où c'est écrit
@@ -132,6 +139,7 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 - `scripts/monte.gd`, `data/montures.json`, dessins `outils/assets_cavalerie.py` : chars et cavaliers ; réglages `data/combat.json` « montures » et « types ».
 - `scripts/theatre.gd`, `campement.gd`, dessins `outils/assets_campement.py` : la guerre chez l'ennemi, sur la carte ; réglages `data/combat.json`.
 - `data/espionnage.json`, `scripts/espions.gd`, `intrus.gd`, `fenetre_espions.gd` : espions, guet, prisonnier.
+- `data/territoires.json`, `scripts/territoires.gd` (règles), `bornes.gd` (le terrain), `fenetre_terres.gd`, dessins `outils/assets_territoires.py`, teinte de la carte `assets/shaders/territoires.gdshader`.
 - `outils/assets_guerre.py` : caserne et boucliers portés.
 - `outils/assets_voisins.py` (atelier `outils/icones_fines.py`) : tout l'intérieur des fenêtres des voisins et des caravanes, blasons, visages, icônes, socles, jauge. Le décor peint en tête de page vient de la cinématique (`data/diplomatie.json` « tableaux »).
-- Vérifier : `tests/test_diplomatie.gd`, `tests/test_bataille.gd`, `tests/test_campagne.gd`, `tests/test_theatre.gd`, `tests/test_espions.gd`, `tests/capture_diplomatie.gd`.
+- Vérifier : `tests/test_diplomatie.gd`, `tests/test_bataille.gd`, `tests/test_campagne.gd`, `tests/test_theatre.gd`, `tests/test_territoires.gd`, `tests/test_espions.gd`, `tests/capture_diplomatie.gd`.
