@@ -7,6 +7,8 @@ const RACINE := "res://data/"
 ## monde. texture() les rend à leur taille logique (un segment = 480 unités) ; la caméra zoomée x2
 ## et l'interface agrandie x2 font tomber chaque texel sur un pixel de l'écran 960x540.
 const ECHELLE_ART := 2
+## Tables de nombres, sans un mot à traduire.
+const SANS_TEXTE := ["emprises.json", "symboles.json", "pont_pieces.json", "marine_planches.json", "marine_naufrages.json", "trains_planches.json", "montures.json", "coiffes.json", "sons.json", "mises_a_jour.json"]
 var _textures: Dictionary = {}
 
 var palette: Dictionary = {}          # nom -> Color
@@ -118,6 +120,7 @@ func _ready() -> void:
 
 func charger() -> void:
 	erreurs.clear()
+	Langue.preparer()
 	palette_brute = _lire(RACINE + "palettes/prehistoire.json")
 	palette.clear()
 	for nom in palette_brute.get("couleurs", {}):
@@ -205,7 +208,8 @@ func charger() -> void:
 	meteo = _lire(RACINE + "meteo.json")
 	astuces = _lire(RACINE + "astuces.json")
 	tutoriel = _lire(RACINE + "tutoriel.json")
-	mises_a_jour = _lire(RACINE + "mises_a_jour.json").get("mises_a_jour", [])
+	mises_a_jour = _lire(RACINE + "mises_a_jour.json").get("mises_a_jour", []).filter(func(m): return Langue.connu(str(m["notes"][0]["texte"])))
+	Langue.traduire(mises_a_jour)
 	minage = _lire(RACINE + "minage.json")
 	chasse = _lire(RACINE + "chasse.json")
 	repousse = _lire(RACINE + "repousse.json")
@@ -262,7 +266,12 @@ func charger() -> void:
 	barre = c.get("barre", {})
 	ramassage_continu = c.get("ramassage_continu", {})
 	molette = c.get("molette", {})
-	controles_defaut = c.get("actions", {})
+	controles_defaut = c.get("touches", {})
+	if Langue.code != "fr":      # Z, Q, S, D ici, W, A, S, D ailleurs : la touche à annoncer passe en tête
+		var ailleurs: Dictionary = c["clavier_qwerty"]["touches"]
+		for a in ailleurs:
+			controles_defaut[a].erase(ailleurs[a])
+			controles_defaut[a].push_front(ailleurs[a])
 	noms_commandes = c.get("noms", {})
 	controles = controles_defaut.duplicate(true)
 	_lire_controles_joueur()
@@ -336,7 +345,7 @@ func texte_pese(id: String, n: int) -> String:
 	var kg: float = n * float(inventaire.get("portage", {}).get("poids", {}).get(id, 0.0))
 	if kg < 1.0:
 		return "%d g" % roundi(kg * 1000.0)
-	return str(snappedf(kg, 0.1)).trim_suffix(".0").replace(".", ",") + " kg"
+	return Langue.t("%s kg") % Langue.virgule(str(snappedf(kg, 0.1)).trim_suffix(".0"))
 
 
 func _resoudre_categories() -> void:
@@ -441,9 +450,12 @@ func texte_cout(cout: Dictionary) -> String:
 
 
 func lire_fiche(chemin: String) -> String:
-	var f := FileAccess.open(RACINE + chemin, FileAccess.READ)
+	# la fiche dans la langue du joueur, sinon l'original
+	var f := FileAccess.open(Langue.DOSSIER + Langue.code + "/" + chemin, FileAccess.READ) if Langue.code != "fr" else null
 	if f == null:
-		return "Fiche introuvable : " + chemin
+		f = FileAccess.open(RACINE + chemin, FileAccess.READ)
+	if f == null:
+		return Langue.t("Fiche introuvable : ") + chemin
 	return f.get_as_text()
 
 
@@ -640,10 +652,10 @@ func touche_de(action: String) -> String:
 
 func _nom_touche(t: String) -> String:
 	# pas de flèches dessinées : la police du jeu n'a pas ces signes (carrés vides dans le navigateur)
-	var fr := {"Space": "Espace", "Escape": "Échap", "Enter": "Entrée", "Left": "Fl. gauche", "Right": "Fl. droite",
-		"Up": "Fl. haut", "Down": "Fl. bas", "Tab": "Tab", "Equal": "=", "Minus": "-", "Shift": "Maj",
-		"Ctrl": "Ctrl", "Alt": "Alt", "Backspace": "Retour", "Delete": "Suppr", "Plus": "+",
-		"KpAdd": "+ (pavé)", "KpSubtract": "- (pavé)"}
+	var fr := {"Space": Langue.t("Espace"), "Escape": Langue.t("Échap"), "Enter": Langue.t("Entrée"), "Left": Langue.t("Fl. gauche"), "Right": Langue.t("Fl. droite"),
+		"Up": Langue.t("Fl. haut"), "Down": Langue.t("Fl. bas"), "Tab": "Tab", "Equal": "=", "Minus": "-", "Shift": Langue.t("Maj"),
+		"Ctrl": "Ctrl", "Alt": "Alt", "Backspace": Langue.t("Retour arr."), "Delete": Langue.t("Suppr"), "Plus": "+",
+		"KpAdd": Langue.t("+ (pavé)"), "KpSubtract": Langue.t("- (pavé)")}
 	return fr.get(t, t)
 
 
@@ -681,4 +693,4 @@ func _lire(chemin: String) -> Dictionary:
 	if typeof(d) != TYPE_DICTIONARY:
 		erreurs.append("JSON invalide : " + chemin)
 		return {}
-	return d
+	return d if Langue.code == "fr" or chemin.get_file() in SANS_TEXTE else Langue.traduire(d)

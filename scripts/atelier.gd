@@ -129,9 +129,9 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	actions.add_theme_constant_override("separation", 4)
 	actions.position = Vector2(floor(centre.x - bouton.x * 1.5 - 3), taille.y - 10 - bouton.y)
 	add_child(actions)
-	_bouton_icone(actions, "ui/atelier/bouton_fabriquer.png", "Combiner", combiner).name = "Combiner"
-	_bouton_icone(actions, "ui/atelier/bouton_rendre.png", "Tout reprendre", vider)
-	var livre := _bouton_icone(actions, "ui/atelier/bouton_livre.png", "Livre de recettes", func(): hud.ouvrir_livre())
+	_bouton_icone(actions, "ui/atelier/bouton_fabriquer.png", Langue.t("Combiner"), combiner).name = "Combiner"
+	_bouton_icone(actions, "ui/atelier/bouton_rendre.png", Langue.t("Tout reprendre"), vider)
+	var livre := _bouton_icone(actions, "ui/atelier/bouton_livre.png", Langue.t("Livre de recettes"), func(): hud.ouvrir_livre())
 	livre.name = "Livre"
 	if not hud.recettes_neuves().is_empty():
 		var tw := livre.create_tween().set_loops(3)

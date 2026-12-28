@@ -735,8 +735,19 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Coton : il s'achète seulement, il ne pousse nulle part sur la carte.
 - Automobile : elle reste devant son garage, on ne la conduit pas et aucune ne roule encore dans les rues.
 
+## Langues (28/12)
+
+- Traductions anglaise, allemande, chinoise et japonaise faites par Claude, sans relecture par quelqu'un dont c'est la langue.
+- Voix du conteur en français partout, sous-titrée ; logo dessiné en français.
+- Une partie gardée garde les noms de personnes et de villes dans la langue où elle a commencé.
+- Anciennes notes de mise à jour : en français seulement, cachées dans les autres langues.
+- À plusieurs, la langue ne se change pas pendant la partie (rouvrir le jeu couperait la liaison).
+- Le français compte jusqu'à deux au singulier, les autres langues à un seulement ; aucune autre règle de pluriel.
+- Calendrier : « YR » en anglais et « J » en allemand pour l'année, faute de place.
+
 ## Statistiques des essais (28/12)
 
+- Les refus et les causes de mort sont notés dans la langue du joueur (« langue » de la fiche dit laquelle).
 - Qui ferme le jeu pendant la cinématique ou l'écran « Qui es-tu ? » ne se voit pas : l'accord n'est demandé qu'à « Commencer ».
 - Qui refuse ne se voit pas non plus ; le tableau ne parle que des joueurs d'accord.
 - Une partie jouée chez un ami (lien « Rejoindre ») n'est pas comptée.

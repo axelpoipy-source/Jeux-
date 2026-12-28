@@ -67,6 +67,7 @@ func _ready() -> void:
 		return
 	_recit = ScriptCinematique.new()
 	_recit.hud = hud
+	_recit.choix_langue = not annulable and hud.partie.accueil
 	_recit.personne = Apparence.completer({"silhouette": str(Donnees.cinematique["heros"])})
 	_recit.fini.connect(_montrer_panneau, CONNECT_ONE_SHOT)
 	_racine.add_child(_recit)
@@ -114,9 +115,9 @@ func _creer_panneau_lien() -> void:
 	bas.alignment = BoxContainer.ALIGNMENT_CENTER
 	boite.add_child(bas)
 	if echec and ensemble.a_recharger:
-		_bouton_principal(bas, "Recharger", func(): ensemble.recharger())
+		_bouton_principal(bas, Langue.t("Recharger"), func(): ensemble.recharger())
 	else:
-		_bouton_principal(bas, "Réessayer" if echec else "Rejoindre", commencer)
+		_bouton_principal(bas, Langue.t("Réessayer") if echec else Langue.t("Rejoindre"), commencer)
 
 
 func _bouton_principal(parent: Control, mot: String, action: Callable) -> Button:
@@ -277,7 +278,7 @@ func _creer_panneau() -> void:
 	_nom.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nom.custom_minimum_size = Vector2(110, 18)
 	_nom.select_all_on_focus = true
-	_nom.tooltip_text = "Ton nom"
+	_nom.tooltip_text = Langue.t("Ton nom")
 	_nom.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
 	_nom.add_theme_color_override("caret_color", Donnees.couleur("ciel_4"))
 	var h: Dictionary = hud._habillage()
@@ -300,7 +301,7 @@ func _creer_panneau() -> void:
 			_nom.text = _nom.placeholder_text
 			personne["nom"] = _nom.text)
 	rn.add_child(_nom)
-	_bouton_icone(rn, "ui/creation/osselets.png", "Un autre nom", func():
+	_bouton_icone(rn, "ui/creation/osselets.png", Langue.t("Un autre nom"), func():
 		personne["nom"] = Apparence.nom_au_hasard(_rng, personne["nom"])
 		_nom.text = personne["nom"])
 
@@ -356,12 +357,12 @@ func _creer_panneau() -> void:
 	bas.alignment = BoxContainer.ALIGNMENT_CENTER
 	bas.add_theme_constant_override("separation", 6)
 	boite.add_child(bas)
-	_bouton_icone(bas, "ui/creation/osselets.png", "Au hasard", func():
+	_bouton_icone(bas, "ui/creation/osselets.png", Langue.t("Au hasard"), func():
 		personne = Apparence.au_hasard(_rng)
 		for r in _reg["rangees"]:
 			_touches[r["trait"]] = true
 		_maj())
-	_bouton_principal(bas, "Rejoindre" if ensemble else str(_reg["commencer"]), commencer)
+	_bouton_principal(bas, Langue.t("Rejoindre") if ensemble else str(_reg["commencer"]), commencer)
 
 
 ## Survie ou créatif (demande d'Axel, 23/12).
@@ -393,7 +394,7 @@ func _maj_modes() -> void:
 		_modes[m["id"]].self_modulate = Color(1.35, 1.25, 1.05) if choisi_ else Color(0.7, 0.68, 0.68)
 		if choisi_:
 			var prise := FileAccess.file_exists(Etat.fichier_du_mode(creatif))
-			_dit_mode.text = Creatif.texte("remplace") % str(m["nom"]).to_lower() if prise else str(m["dit"])
+			_dit_mode.text = Creatif.texte("remplace") % Langue.bas(str(m["nom"])) if prise else str(m["dit"])
 			_dit_mode.add_theme_color_override("font_color", Donnees.couleur("ocre_rouge_4" if prise else "ciel_4"))
 
 
@@ -425,7 +426,7 @@ func _creer_croix() -> void:
 	_croix.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
 	_croix.custom_minimum_size = Vector2(26, 26)
 	_croix.focus_mode = Control.FOCUS_NONE
-	_croix.tooltip_text = "Revenir à la partie"
+	_croix.tooltip_text = Langue.t("Revenir à la partie")
 	_croix.pressed.connect(renoncer)
 	_racine.add_child(_croix)
 

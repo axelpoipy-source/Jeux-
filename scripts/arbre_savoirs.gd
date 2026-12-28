@@ -214,16 +214,16 @@ func _sous_nom(id: String) -> float:
 ## Coupe un nom en lignes qui tiennent dans la colonne (la parenthèse passe toujours à la ligne).
 func _couper(nom: String) -> Array:
 	var lignes := []
-	for partie in nom.replace(" (", "\n(").split("\n"):
+	for partie in nom.replace(" (", "\n(").replace("（", "\n（").split("\n"):
 		var ligne := ""
-		for mot in partie.split(" "):
-			var essai := mot if ligne == "" else ligne + " " + mot
-			if ligne != "" and largeur(essai) > LARGEUR_NOM:
-				lignes.append(ligne)
+		for mot in Langue.morceaux(partie):
+			var essai := ligne + mot
+			if ligne != "" and largeur(essai.strip_edges()) > LARGEUR_NOM:
+				lignes.append(ligne.strip_edges())
 				ligne = mot
 			else:
 				ligne = essai
-		lignes.append(ligne)
+		lignes.append(ligne.strip_edges())
 	return lignes
 
 

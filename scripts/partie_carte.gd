@@ -325,6 +325,18 @@ func changer_mode() -> void:
 	await charger()
 
 
+## La langue du joueur change tout ce qui est lu dans data/ : la partie est gardée et le jeu se rouvre.
+func changer_langue(l: String) -> void:
+	if l == Langue.code:
+		return hud.fermer_panneau()
+	sauvegarder()
+	Langue.garder(l)
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	Donnees.charger()
+	get_tree().reload_current_scene()
+
+
 func _construire_et_lancer(g: int, personne: Dictionary = {}) -> void:
 	_lancer(await _construire_monde(g, personne))
 	hud.demarrer_guide()
@@ -370,7 +382,7 @@ func _lancer(p: Vector2) -> void:
 	signaler_tribu()
 	_cadrer()
 	hud.initialiser()
-	Etat.dire("Graine %d. Un humain seul, à l'aube." % Etat.graine)
+	Etat.dire(Langue.t("Graine %d. Un humain seul, à l'aube.") % Etat.graine)
 
 
 const ESSAIS_GROTTE := 160 ## places essayées en spirale jusqu'à « distance_max_px »
@@ -1891,26 +1903,26 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 		if non != "":
 			return {"ok": false, "raison": non}
 	if r.has("pres_d_eau") and monde.eau_proche(p, 40.0).is_empty():
-		return {"ok": false, "raison": "Il faut être au bord de l'eau."}
+		return {"ok": false, "raison": Langue.t("Il faut être au bord de l'eau.")}
 	if r.has("remplace") and monde.objet_place_proche(r["remplace"], p, float(r.get("portee_px", 60))) == null:
 		return {"ok": false, "raison": _trop_loin_du_lieu(str(r["remplace"]))}
 	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], p, portee_lieu(r)) == null:
 		if monde.objet_id_proche(r["pres_de"], p, portee_lieu(r), true) != null:
-			return {"ok": false, "raison": "Il faut d'abord rallumer le feu."}
+			return {"ok": false, "raison": Langue.t("Il faut d'abord rallumer le feu.")}
 		return {"ok": false, "raison": _trop_loin_du_lieu(str(r["pres_de"]))}
 	if r.has("place_objet") and not r.has("remplace") and _point_de_pose(r) == Vector2.INF:
-		return {"ok": false, "raison": "Il n'y a plus la place ici." if monde.dedans(p) else "Il faut un coin de terre sèche pour le poser."}
+		return {"ok": false, "raison": Langue.t("Il n'y a plus la place ici.") if monde.dedans(p) else Langue.t("Il faut un coin de terre sèche pour le poser.")}
 	if r.get("unique", false) and r.has("place_objet"):
 		for o in monde.places:
 			if is_instance_valid(o) and o.def["id"] == r["place_objet"]:
-				return {"ok": false, "raison": "Il y en a déjà un."}
+				return {"ok": false, "raison": Langue.t("Il y en a déjà un.")}
 	var outil := Etat.outil_recette_manquant(r)
 	if outil != "":
 		return {"ok": false, "raison": outil}
 	if Etat.membres.size() < int(r.get("membres_min", 0)):
-		return {"ok": false, "raison": "Il faut être au moins %d dans la tribu." % int(r["membres_min"])}
+		return {"ok": false, "raison": Langue.t("Il faut être au moins %d dans la tribu.") % int(r["membres_min"])}
 	if not Etat.possede(r.get("cout", {})):
-		return {"ok": false, "raison": "Il manque : " + Etat.manquants(r["cout"])}
+		return {"ok": false, "raison": Langue.t("Il manque : ") + Etat.manquants(r["cout"])}
 	return {"ok": true, "raison": ""}
 
 
@@ -2000,7 +2012,7 @@ func sauvegarder(montrer := false) -> void:
 		return
 	var ecrite: bool = Etat.ecrire_sauvegarde(_instantane())
 	if ecrite:
-		Etat.dire("Partie sauvegardée.")
+		Etat.dire(Langue.t("Partie sauvegardée."))
 	if montrer and hud:
 		hud.confirmer_sauvegarde(ecrite)
 
@@ -2038,5 +2050,5 @@ func charger(c: Dictionary = {}) -> void:
 	monde._maj_lieu()
 	_cadrer()
 	hud.initialiser()
-	Etat.dire("Partie reprise (graine %d)." % Etat.graine)
+	Etat.dire(Langue.t("Partie reprise (graine %d).") % Etat.graine)
 	Suivi.reprendre()

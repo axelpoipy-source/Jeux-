@@ -292,7 +292,7 @@ func poser(r: Dictionary, p: Vector2) -> Node:
 	if not place_valide(r, p)["ok"] or not Etat.savoir_atteint(r):
 		return null
 	if not Etat.possede(r.get("cout", {})):
-		Etat.refuser("Il manque : " + Etat.manquants(r["cout"]))
+		Etat.refuser(Langue.t("Il manque : ") + Etat.manquants(r["cout"]))
 		return null
 	Etat.retirer(r["cout"])
 	var o: Node = carte().placer_objet(str(r["place_objet"]), p.round())

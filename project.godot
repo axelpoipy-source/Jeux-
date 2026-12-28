@@ -42,6 +42,12 @@ window/stretch/scale_mode="integer"
 window/stretch/aspect="keep_height"
 window/handheld/orientation=4
 
+[internationalization]
+
+; Règles de coupure des lignes en chinois et en japonais (ni l'un ni l'autre n'a d'espaces) : sans ces données,
+; le jeu exporté ne passerait pas à la ligne.
+locale/include_text_server_data=true
+
 [network]
 
 ; le monde de l'hôte arrive d'un bloc chez un invité ; à 64 Ko (défaut), le reste était jeté en route

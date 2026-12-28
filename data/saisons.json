@@ -113,7 +113,7 @@
       {"nom": "novembre", "court": "NOV"},
       {"nom": "décembre", "court": "DÉC"}
     ],
-    "alphabet": "0123456789ACDEFIJLMNOPRSTUVÉÛ",
+    "alphabet": "0123456789ACDEFIJLMNOPRSTUVÉÛBGHKYZÄ",
     "formes": {
       "petite": {"image": "ui/calendrier.png", "taille": [42, 24],
         "jour": [6, 2, 7, 10], "mois": [13, 2, 22.5, 10], "annee": [5.5, 12, 21, 10], "motif": [31.5, 17],

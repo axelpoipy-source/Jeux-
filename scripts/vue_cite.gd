@@ -641,10 +641,10 @@ func _maj() -> void:
 		_etat.remove_child(e)
 		e.queue_free()
 	var places: int = cite.places()
-	_compte(str(Donnees.cite["vue"]["icone_habitants"]), str(cite.population()), "Habitants de la cité", "ciel_4")
-	_compte("ui/icone_logement.png", str(places), "Places dans les maisons", "ciel_4" if places >= cite.population() else "fruit_2")
+	_compte(str(Donnees.cite["vue"]["icone_habitants"]), str(cite.population()), Langue.t("Habitants de la cité"), "ciel_4")
+	_compte("ui/icone_logement.png", str(places), Langue.t("Places dans les maisons"), "ciel_4" if places >= cite.population() else "fruit_2")
 	var j: float = cite.jours_de_vivres()
-	_compte("ui/vivres.png", "%s j" % JaugePoids.nombre(floorf(j * 10.0) / 10.0), "Jours de vivres", "ciel_4" if j >= 1.5 else "fruit_2")
+	_compte("ui/vivres.png", Langue.t("%s j") % JaugePoids.nombre(floorf(j * 10.0) / 10.0), Langue.t("Jours de vivres"), "ciel_4" if j >= 1.5 else "fruit_2")
 	if cite.courant.connu():
 		_compte(str(Donnees.courant["icone"]), "%d %%" % roundi(100.0 * cite.courant.part()), str(Donnees.courant["textes"]["aide"]), "ciel_4" if cite.courant.part() >= 0.95 else "fruit_2")
 	var matieres := {}

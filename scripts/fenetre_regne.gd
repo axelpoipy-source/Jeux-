@@ -90,7 +90,7 @@ func _sous_titre(boite: Control, texte: String) -> void:
 
 func _duree(jours: float) -> String:
 	var s := jours * float(Donnees.population["tribu"]["duree_jour_s"])
-	return "%d min" % maxi(1, ceili(s / 60.0))
+	return Langue.t("%d min") % maxi(1, ceili(s / 60.0))
 
 
 # ------------------------------------------------------------------ le souverain
@@ -104,7 +104,7 @@ func _souverain(boite: Control) -> void:
 	var ans := int(regne.annees_de_regne())
 	var age := str(int(Etat.age(m)))
 	_mots(l, str(t["regne"]) % [age, ans] if ans > 1 else str(t["regne_un" if ans == 1 else "regne_debut"]) % age,
-		"%s : %s" % [regne.au_genre(car, m), str(car["aide"]).to_lower()], LARGEUR - 80.0)
+		Langue.t("%s : %s") % [regne.au_genre(car, m), Langue.bas(str(car["aide"]))], LARGEUR - 80.0)
 	_image(l, Donnees.texture(car["icone"]), Vector2(20, 20))
 	var suite: String = str(t["declin"]) if regne.decline() else _titre_suivant(m)
 	if suite != "":
@@ -126,7 +126,7 @@ func _souverain(boite: Control) -> void:
 		_decret(grille, d, d["id"] in actifs)
 	var lignee: Array = regne.etat()["lignee"]
 	if not lignee.is_empty():
-		var avant := lignee.slice(-3).map(func(x): return "%s (%d %s)" % [x["nom"], int(x["ans"]), "an" if int(x["ans"]) < 2 else "ans"])
+		var avant := lignee.slice(-3).map(func(x): return "%s (%s)" % [x["nom"], Langue.n(int(x["ans"]), "%d an", "%d ans")])
 		var bas: Label = hud._ligne(boite, str(t["lignee"]) % ", ".join(avant), "ciel_3", LARGEUR)
 		bas.add_theme_font_size_override("font_size", 8)
 
@@ -202,7 +202,7 @@ func _succession(boite: Control) -> void:
 	if r["lignee"].is_empty():
 		return
 	var d: Dictionary = r["lignee"][-1]
-	hud._titre(boite, ("%s %s %s" % [d["titre"], d["nom"], d["fin"]]).strip_edges())
+	hud._titre(boite, (Langue.t("%s %s %s") % [d["titre"], d["nom"], d["fin"]]).strip_edges())
 	var regnant: Dictionary = regne.souverain()
 	_sous_titre(boite, str(t["succession_texte"]) % regnant["nom"])
 	for id in r.get("choix", []):
@@ -212,7 +212,7 @@ func _succession(boite: Control) -> void:
 		var l := _rangee(boite)
 		_portrait(l, m)
 		var car: Dictionary = regne.trait_de(m)
-		_mots(l, "%s, %d ans" % [m["nom"], int(Etat.age(m))], "%s : %s" % [regne.au_genre(car, m), str(car["aide"]).to_lower()], LARGEUR - 130.0)
+		_mots(l, "%s, %s" % [m["nom"], Etat.age_en_clair(m)], Langue.t("%s : %s") % [regne.au_genre(car, m), Langue.bas(str(car["aide"]))], LARGEUR - 130.0)
 		_image(l, Donnees.texture(car["icone"]), Vector2(20, 20))
 		var regne_deja: bool = int(id) == int(regnant["id"])
 		var b := _bouton(l, t["regne_deja"] if regne_deja else t["choisir"], 50, func():

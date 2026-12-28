@@ -268,6 +268,7 @@ func _instant(f: Dictionary) -> Dictionary:
 	for a in d["temps_age"]:
 		d["temps_age"][a] = roundi(float(d["temps_age"][a]))
 	d["version"] = _version()
+	d["langue"] = Langue.code
 	d["age"] = Technologies.age_courant()
 	d["jour"] = Etat.jour
 	d["membres"] = Etat.membres.size()
