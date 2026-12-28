@@ -4554,7 +4554,18 @@
 "Aujourd'hui": "Heute",
 "Trouvé": "Gefunden",
 "%s : %s": "%s: %s",
-"%s : %s%s": "%s: %s%s"
+"%s : %s%s": "%s: %s%s",
+"Partager où j'en suis": "Meinen Fortschritt teilen",
+"Aider à améliorer le jeu ?": "Das Spiel verbessern helfen?",
+"Le jeu est encore à l'essai. Es-tu d'accord pour qu'il envoie où tu en es : les étapes passées, le temps joué, et là où tu bloques ou t'arrêtes ?": "Das Spiel wird noch getestet. Darf es senden, wie weit du bist: geschaffte Schritte, Spielzeit und wo du hängen bleibst oder aufhörst?",
+"Jamais ton nom. Gardé un an au plus. Tu peux changer d'avis dans les Réglages : tout est alors effacé.": "Niemals dein Name. Höchstens ein Jahr gespeichert. Du kannst es dir in den Einstellungen anders überlegen: Dann wird alles gelöscht.",
+"D'accord": "Einverstanden",
+"Non merci": "Nein danke",
+"Je partage": "Ich teile",
+"Partager ?": "Teilen?",
+"Si tu es d'accord, le jeu nous dit où tu bloques et où tu t'arrêtes, pour l'améliorer. Jamais ton nom.": "Wenn du einverstanden bist, sagt uns das Spiel, wo du hängen bleibst und aufhörst. Niemals deinen Namen.",
+"Le jeu te pose la question une seule fois, avant ta première partie : sans ton accord, rien n'est envoyé.": "Das Spiel fragt dich nur einmal, vor deinem ersten Spiel: Ohne deine Zustimmung wird nichts gesendet.",
+"Tu changes d'avis quand tu veux dans les Réglages : si tu arrêtes de partager, tout ce qui a été envoyé est effacé.": "In den Einstellungen kannst du es jederzeit ändern: Teilst du nicht mehr, wird alles Gesendete gelöscht."
 },
 "propres": {
 "nom|Charger": "Angreifen",

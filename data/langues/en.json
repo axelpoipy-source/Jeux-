@@ -4554,7 +4554,18 @@
 "Aujourd'hui": "Today",
 "Trouvé": "Found",
 "%s : %s": "%s: %s",
-"%s : %s%s": "%s: %s%s"
+"%s : %s%s": "%s: %s%s",
+"Partager où j'en suis": "Share my progress",
+"Aider à améliorer le jeu ?": "Help improve the game?",
+"Le jeu est encore à l'essai. Es-tu d'accord pour qu'il envoie où tu en es : les étapes passées, le temps joué, et là où tu bloques ou t'arrêtes ?": "The game is still being tested. May it send how far you got: the steps you passed, your play time, and where you get stuck or stop?",
+"Jamais ton nom. Gardé un an au plus. Tu peux changer d'avis dans les Réglages : tout est alors effacé.": "Never your name. Kept for one year at most. You can change your mind in Settings: everything is then erased.",
+"D'accord": "I agree",
+"Non merci": "No thanks",
+"Je partage": "Sharing",
+"Partager ?": "Share?",
+"Si tu es d'accord, le jeu nous dit où tu bloques et où tu t'arrêtes, pour l'améliorer. Jamais ton nom.": "If you agree, the game tells us where you get stuck and where you stop, so we can improve it. Never your name.",
+"Le jeu te pose la question une seule fois, avant ta première partie : sans ton accord, rien n'est envoyé.": "The game asks you only once, before your first game: without your consent, nothing is sent.",
+"Tu changes d'avis quand tu veux dans les Réglages : si tu arrêtes de partager, tout ce qui a été envoyé est effacé.": "Change your mind any time in Settings: if you stop sharing, everything that was sent is erased."
 },
 "propres": {
 "nom|Charger": "Charge",

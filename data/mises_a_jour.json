@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-28c",
+      "date": "28 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/reglages/stats.png",
+          "texte": "Si tu es d'accord, le jeu nous dit où tu bloques et où tu t'arrêtes, pour l'améliorer. Jamais ton nom."
+        },
+        {
+          "icone": "ui/reglages/stats.png",
+          "texte": "Tu changes d'avis quand tu veux dans les Réglages : si tu arrêtes de partager, tout ce qui a été envoyé est effacé."
+        },
+        {
+          "icone": "ui/reglages/stats.png",
+          "texte": "Le jeu te pose la question une seule fois, avant ta première partie : sans ton accord, rien n'est envoyé."
+        }
+      ]
+    },
+    {
       "id": "2026-12-28b",
       "date": "28 décembre, midi",
       "notes": [
