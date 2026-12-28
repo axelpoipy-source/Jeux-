@@ -2,8 +2,8 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-28a",
-      "date": "28 décembre",
+      "id": "2026-12-28b",
+      "date": "28 décembre, après-midi",
       "notes": [
         {
           "icone": "ui/reglages/stats.png",
@@ -12,6 +12,24 @@
         {
           "icone": "ui/reglages/stats.png",
           "texte": "Tu changes d'avis quand tu veux dans les Réglages : si tu arrêtes de partager, tout ce qui a été envoyé est effacé."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28a",
+      "date": "28 décembre, matin",
+      "notes": [
+        {
+          "icone": "ui/barre/tribu.png",
+          "texte": "Ta tribu s'ouvre d'un seul toucher, en haut à droite, à côté des réglages."
+        },
+        {
+          "icone": "ui/barre/reglages.png",
+          "texte": "Plus de tiroir à trois perles : la roue des réglages reste toujours en vue, dans le coin."
+        },
+        {
+          "icone": "ui/icone_reglages.png",
+          "texte": "La pastille des nouveautés brille toujours sur la roue des réglages, bien visible."
         }
       ]
     },

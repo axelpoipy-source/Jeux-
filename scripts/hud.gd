@@ -14,9 +14,6 @@ var _molette_ms := 0
 var _total_sac := 0
 var _butin: DerouleButin        # ce qu'on vient de ramasser, sous le sac, qui s'efface tout seul
 var _sac_defile := 0             # où en est la liste du sac, quand il déborde
-var _tiroir: VBoxContainer       # icônes repliées sous les perles d'os : tribu, camp, réglages
-var _bouton_tiroir: Button
-var _tiroir_point: ColorRect
 var _vitesse: Label
 var _etiquette: PanelContainer   # petit nom discret de ce qui est sous la souris ou le doigt
 var _etiquette_de = null         # ce qu'elle nomme (contrôle ou objet du monde)
@@ -116,11 +113,11 @@ func _ready() -> void:
 	# le stock n'encombre plus l'écran : il est rangé dans le sac à dos (bouton en haut à droite)
 
 	# Plus de nom ni d'âge écrits sur l'écran de jeu (demande d'Axel, 21/12) : ils sont rangés dans
-	# la fenêtre « Tribu » (icône du tiroir), et le nom d'un personnage apparaît au survol.
+	# la fenêtre « Tribu » (icône de la barre du haut), et le nom d'un personnage apparaît au survol.
 
 	# Barre du haut, rangée (demande d'Axel, 21/12) : petites icônes sur un disque de cuir, sans
-	# tuile ; savoirs, bâtiments (demande du 22/12), fabrication et sac restent sous la main, le reste
-	# est replié dans un tiroir de perles d'os qui s'ouvre vers le bas (tribu, réglages).
+	# tuile. Tout s'ouvre d'un seul toucher, la tribu aussi (demande d'Axel, 28/12 : « il faut pas le
+	# mettre dans les trois petits points ») : plus de tiroir. Le reste va dans les réglages.
 	_boutons = HBoxContainer.new()
 	_boutons.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_boutons.position = Vector2(-4, 3)
@@ -153,23 +150,18 @@ func _ready() -> void:
 	# la carte du monde qui se dévoile (vue de dessus seulement, scripts/atlas.gd ; touche K)
 	_bouton_carte = _ajouter_bouton("carte", "carte", func(): basculer("carte"))
 	_bouton_carte.visible = false
-	_bouton_tiroir = _ajouter_bouton("tiroir", "tiroir", func(): _basculer_tiroir())
-	_tiroir = VBoxContainer.new()
-	_tiroir.add_theme_constant_override("separation", 1)
-	_tiroir.visible = false
-	_racine.add_child(_tiroir)
-	_ajouter_bouton("tribu", "tribu", func(): basculer("tribu"), _tiroir)
+	_ajouter_bouton("tribu", "tribu", func(): basculer("tribu"))
 	# la vitesse, la sauvegarde, les commandes, les mises à jour et le volume sont rangés derrière
 	# l'icône « Réglages et options » (demande d'Axel : peu de boutons en haut à droite)
-	_onglet_maj = _ajouter_bouton("reglages", "menu", func(): basculer("menu"), _tiroir)
-	# la vitesse choisie (×2, ×3…) s'affiche en petit sous le tiroir, toujours visible
+	_onglet_maj = _ajouter_bouton("reglages", "menu", func(): basculer("menu"))
+	# la vitesse choisie (×2, ×3…) s'affiche en petit sur la roue des réglages, toujours visible
 	_vitesse = Label.new()
 	_vitesse.add_theme_font_size_override("font_size", 8)
 	_vitesse.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
 	_vitesse.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
 	_vitesse.add_theme_constant_override("outline_size", 3)
 	_vitesse.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bouton_tiroir.add_child(_vitesse)
+	_onglet_maj.add_child(_vitesse)
 	barre = BarreInventaire.new(self)
 	barre.utiliser.connect(utiliser_main)
 	barre.boire.connect(boire)
@@ -297,13 +289,9 @@ func _ready() -> void:
 	_onglet_maj_point.position = Vector2(_cote_barre() - 4, 1)
 	_onglet_maj_point.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_onglet_maj.add_child(_onglet_maj_point)
-	# la même pastille sur le tiroir fermé : on sait qu'il y a du nouveau dedans
-	_tiroir_point = _onglet_maj_point.duplicate()
-	_bouton_tiroir.add_child(_tiroir_point)
-	for point in [_onglet_maj_point, _tiroir_point]:
-		var lueur: Tween = (point as ColorRect).create_tween().set_loops()
-		lueur.tween_property(point, "modulate:a", 0.3, 0.8)
-		lueur.tween_property(point, "modulate:a", 1.0, 0.8)
+	var lueur := _onglet_maj_point.create_tween().set_loops()
+	lueur.tween_property(_onglet_maj_point, "modulate:a", 0.3, 0.8)
+	lueur.tween_property(_onglet_maj_point, "modulate:a", 1.0, 0.8)
 	_maj_onglet_maj()
 
 
@@ -880,8 +868,6 @@ func _ajouter_bouton(icone: String, action_clavier: String, action: Callable, pa
 	_infobulles[action_clavier] = b
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(action)
-	if parent != _tiroir:
-		b.pressed.connect(_fermer_tiroir_si.bind(icone))
 	(parent if parent else _boutons).add_child(b)
 	_boutons_par_nom[icone] = b
 	return b
@@ -947,7 +933,7 @@ func _taille_barre(tactile: bool) -> void:
 	_barre_tactile = tactile
 	barre.construire(tactile)
 	var c := _cote_barre()
-	for b in _boutons.get_children() + _tiroir.get_children() + [_bulle, _bouton_tri]:
+	for b in _boutons.get_children() + [_bulle, _bouton_tri]:
 		if b:
 			b.custom_minimum_size = Vector2(c, c)
 			b.queue_redraw()
@@ -962,8 +948,6 @@ func _taille_barre(tactile: bool) -> void:
 	_vitesse.position = Vector2(0, c - 6)
 	if _onglet_maj_point:
 		_onglet_maj_point.position = Vector2(c - 4, 1)
-		_tiroir_point.position = _onglet_maj_point.position
-	_placer_tiroir()
 
 
 ## Place libre en haut de l'écran, entre les besoins et les icônes, en unités d'interface ; son bas
@@ -972,33 +956,6 @@ func place_en_haut() -> Rect2:
 	var gauche := _besoins.position.x + _pas_jauge() * Donnees.besoins.size() + CadranSaisons.TAILLE + _calendrier.size.x + 2.0 + 28.0 * _facteur_jauges()   # réservoirs, cadran, calendrier, ressenti, temps
 	var droite := _boutons.position.x - 6.0
 	return Rect2(gauche, 0, maxf(0.0, droite - gauche), _boutons.position.y + _cote_barre() + 3.0)
-
-
-func _placer_tiroir() -> void:
-	if not is_instance_valid(_bouton_tiroir):
-		return
-	_tiroir.reset_size()
-	var b := _bouton_tiroir.get_global_rect()
-	_tiroir.position = Vector2(b.position.x, b.end.y + 1)
-
-
-func _basculer_tiroir() -> void:
-	_tiroir.visible = not _tiroir.visible
-	Sons.interface("ouvrir" if _tiroir.visible else "fermer")
-	_maj_onglet_maj()
-	_placer_tiroir()
-	if _tiroir.visible:
-		_tiroir.modulate.a = 0.0
-		_tiroir.position.y -= 4
-		var tw := create_tween().set_parallel()
-		tw.tween_property(_tiroir, "modulate:a", 1.0, 0.12)
-		tw.tween_property(_tiroir, "position:y", _tiroir.position.y + 4, 0.12)
-
-
-func _fermer_tiroir_si(icone: String) -> void:
-	if icone != "tiroir" and _tiroir and _tiroir.visible:
-		_tiroir.visible = false
-		_maj_onglet_maj()
 
 
 ## Bouton de l'interface que le guide montre de sa flèche (data/tutoriel.json « cible.ui ») :
@@ -1014,10 +971,7 @@ func bouton_guide(nom: String) -> Control:
 				if Etat.est_aliment(str(Etat.equipement.get(e, ""))):
 					return barre.case_de(e)
 			return _bouton_sac
-	var b: Control = _boutons_par_nom.get(nom)
-	if b and b.get_parent() == _tiroir and not _tiroir.visible:
-		return _bouton_tiroir     # la flèche montre d'abord le tiroir qui le cache
-	return b
+	return _boutons_par_nom.get(nom)
 
 
 func _clignoter_bouton(i: int) -> void:
@@ -1871,16 +1825,13 @@ func _vue_haute() -> bool:
 func _process(_delta: float) -> void:
 	_placer_croix()
 	_suivre_releve(_delta)
-	if _tiroir.visible:
-		_placer_tiroir()
 	_suivre_etiquette()
 	if _phrase.visible:
 		_placer_phrase()
 	_suivre_alertes()
 	_suivre_bandeau()
-	# à gauche de la colonne du tiroir, pour ne jamais recouvrir ses icônes
-	var tiroir := _bouton_tiroir.get_global_rect()
-	_butin.suivre(_delta, Vector2(tiroir.position.x - 2, tiroir.end.y + 3), _panneau != null)
+	var roue := _onglet_maj.get_global_rect()
+	_butin.suivre(_delta, Vector2(roue.position.x - 2, roue.end.y + 3), _panneau != null)
 	# les jauges bougent lentement : les redessiner 10 fois par seconde suffit
 	if Engine.get_process_frames() % 6 == 0:
 		_suivre_chutes()
@@ -2367,7 +2318,6 @@ func montrer_ensemble() -> void:
 
 func _ouvrir(nom: String, arg = null) -> void:
 	_habiller_theme(_theme)
-	_fermer_tiroir_si("")
 	if _panneau:
 		_panneau.queue_free()
 	if _panneau_nom == "":
@@ -3830,8 +3780,7 @@ func confirmer_sauvegarde(reussie: bool) -> void:
 	_confirmation = p
 	_racine.add_child(p)
 	p.reset_size()
-	var tiroir := _bouton_tiroir.get_global_rect()
-	var fin := Vector2(_taille_ecran().x - p.size.x - 6, tiroir.end.y + 6).round()
+	var fin := Vector2(_taille_ecran().x - p.size.x - 6, _onglet_maj.get_global_rect().end.y + 6).round()
 	p.position = fin - Vector2(0, 6)
 	p.modulate.a = 0.0
 	if reussie:
@@ -4778,16 +4727,10 @@ func _suivre_etiquette() -> void:
 	var p := _racine.get_local_mouse_position()
 	var ecran := _taille_ecran()
 	var pos := p + Vector2(6, 9)
-	# une icône de la barre ou du tiroir : le nom se pose à sa gauche, jamais par-dessus les
-	# icônes voisines (sinon il cachait celles du tiroir, qu'on ne voyait plus pour cliquer)
-	if _etiquette_de is Control and (_etiquette_de.get_parent() == _boutons or _etiquette_de.get_parent() == _tiroir):
+	# une icône de la barre : le nom se pose dessous, jamais par-dessus les icônes voisines
+	if _etiquette_de is Control and _etiquette_de.get_parent() == _boutons:
 		var r: Rect2 = (_etiquette_de as Control).get_global_rect()
-		if _etiquette_de.get_parent() == _tiroir:
-			pos = Vector2(r.position.x - _etiquette.size.x - 2, r.get_center().y - _etiquette.size.y / 2)
-		else:
-			pos = Vector2(r.get_center().x - _etiquette.size.x / 2, r.end.y + 1)
-			if _tiroir.visible:
-				pos.x = minf(pos.x, _tiroir.get_global_rect().position.x - _etiquette.size.x - 2)
+		pos = Vector2(r.get_center().x - _etiquette.size.x / 2, r.end.y + 1)
 		pos.x = clampf(pos.x, 2, ecran.x - _etiquette.size.x - 2)
 	if pos.x + _etiquette.size.x > ecran.x - 2:
 		pos.x = p.x - _etiquette.size.x - 4
@@ -5640,8 +5583,6 @@ func _maj_onglet_maj() -> void:
 	if _onglet_maj == null:
 		return
 	_onglet_maj_point.visible = maj_non_lue()
-	if _tiroir_point:
-		_tiroir_point.visible = maj_non_lue() and not _tiroir.visible
 
 
 ## Notes des mises à jour, la plus récente en haut : une icône et une phrase courte par note.

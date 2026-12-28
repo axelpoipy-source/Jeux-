@@ -174,7 +174,7 @@ Le joueur voit un résumé de chaque mise à jour sous « Nouveautés », dans l
 
 ## 10. Réglages et options
 
-En haut à droite, peu de boutons (demande d'Axel) : tout réglage va dans le panneau « Réglages » (roue de pierre, `hud._remplir_menu`), en tuiles d'icônes (`outils/assets_reglages.py`), jamais en nouveau bouton de la barre. Les curseurs de volume sont déclarés dans `data/reglages.json` (id, icône, bus audio, valeur par défaut) ; la valeur du joueur est gardée par `Etat.volume()` / `Etat.regler_volume()` (`user://reglages.json`) et `Etat.appliquer_volumes()` règle les bus qui existent (à rappeler après avoir créé les bus).
+En haut à droite, peu de boutons (demande d'Axel) : tout réglage va dans le panneau « Réglages » (roue de pierre, `hud._remplir_menu`), en tuiles d'icônes (`outils/assets_reglages.py`), jamais en nouveau bouton de la barre. La tribu et les réglages s'ouvrent d'un seul toucher, jamais rangés dans un tiroir (Axel, 28/12). Les curseurs de volume sont déclarés dans `data/reglages.json` (id, icône, bus audio, valeur par défaut) ; la valeur du joueur est gardée par `Etat.volume()` / `Etat.regler_volume()` (`user://reglages.json`) et `Etat.appliquer_volumes()` règle les bus qui existent (à rappeler après avoir créé les bus).
 
 ## 10 bis. Livre des ressources et explications
 
