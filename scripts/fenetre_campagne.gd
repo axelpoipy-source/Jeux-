@@ -149,7 +149,7 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 	var pied := _rangee(boite)
 	_bouton(pied, str(v["retour_liste"]), 66, func(): _aller({"v": cle}))
 	var ch: Array = guerre.chances(x, id, n, porteur.force_pour(n) + (float(amis) if avec else 0.0)) if n > 0 else [0.0, 0.0]
-	var dit := "%d %%" % roundi(ch[0] * 100.0) if absf(ch[1] - ch[0]) < 0.02 else "%d à %d %%" % [roundi(ch[0] * 100.0), roundi(ch[1] * 100.0)]
+	var dit := "%d %%" % roundi(ch[0] * 100.0) if absf(ch[1] - ch[0]) < 0.02 else Langue.t("%d à %d %%") % [roundi(ch[0] * 100.0), roundi(ch[1] * 100.0)]
 	if pourquoi == "":
 		dit = str(t["resume"]) % roundi(guerre.duree(diplo.caravanes.duree(vers, par, {"soldats": n}), allure, jours, par)) + "\n" + str(t["chances"]) % dit
 	else:

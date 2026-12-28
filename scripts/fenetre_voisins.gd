@@ -401,7 +401,7 @@ func _un_voisin(boite: Control, cle: String) -> void:
 	var compte := _rangee(mots, 170.0)
 	compte.add_theme_constant_override("separation", 3)
 	for paire in [["ui/icone_logement.png", str(int(x["habitants"]))], ["ui/voisins/soldat.png", diplo.guerre.dit_guerriers(x)],
-			[Donnees.icone_ressource(str(x["specialite"])), "%d / j" % int(x["specialite_n"])]]:
+			[Donnees.icone_ressource(str(x["specialite"])), Langue.t("%d / j") % int(x["specialite_n"])]]:
 		_image(compte, paire[0], 16.0 if "soldat" in paire[0] else 12.0)
 		var mot: Label = _petit(_mot(compte, paire[1] + "  ", "ciel_4"))
 		mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -468,7 +468,7 @@ func _en_route(boite: Control, e: Dictionary) -> void:
 		_petit(_mot(l, str(v["retour"]) % ceili(reste + float(e["d"])), "sable_3"))
 		_bouton(l, Gloire.mot("choisir") if choisi.is_empty() else str(choisi["nom"]), 130, func(): _aller({"v": e["v"], "page": "victoire"})).name = "Butin"
 		return
-	var texte := str(v["en_route"]) % [str(a["nom"]).to_lower(), ceili(reste)] if reste > 0.0 else str(v["retour" if e.has("n") else "retour_messager"]) % ceili(reste + float(e["d"]))
+	var texte := str(v["en_route"]) % [Langue.bas(str(a["nom"])), ceili(reste)] if reste > 0.0 else str(v["retour" if e.has("n") else "retour_messager"]) % ceili(reste + float(e["d"]))
 	_petit(_mot(l, texte, "sable_3"))
 
 

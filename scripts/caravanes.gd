@@ -526,7 +526,7 @@ func rentrer(x: Dictionary) -> void:
 
 
 static func dite(id: String, n: int) -> String:
-	return "%d vivres" % n if id == "vivres" else "%s × %d" % [Donnees.nom_ressource(id), n]
+	return Langue.t("%d vivres") % n if id == "vivres" else "%s × %d" % [Donnees.nom_ressource(id), n]
 
 
 ## Aux matières de la cité si elle les compte, sinon à la réserve de la tribu.

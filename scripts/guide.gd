@@ -109,7 +109,7 @@ func _ready() -> void:
 	_arreter.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	_arreter.size = Vector2(16, 16)
 	_arreter.focus_mode = Control.FOCUS_NONE
-	_arreter.tooltip_text = "Arrêter le guide (la petite main le reprend)"
+	_arreter.tooltip_text = Langue.t("Arrêter le guide (la petite main le reprend)")
 	_arreter.visible = false
 	_arreter.pressed.connect(arreter)
 	add_child(_arreter)
@@ -119,7 +119,7 @@ func _ready() -> void:
 	_relancer.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	_relancer.size = Vector2(16, 16)
 	_relancer.focus_mode = Control.FOCUS_NONE
-	_relancer.tooltip_text = "Reprendre le guide"
+	_relancer.tooltip_text = Langue.t("Reprendre le guide")
 	_relancer.modulate.a = 0.7
 	_relancer.visible = false
 	_relancer.pressed.connect(relancer)
@@ -330,7 +330,7 @@ func relire() -> void:
 
 ## Le temps de lire : « parole_s » au moins, et « parole_par_mot_s » par mot.
 static func duree_parole(e: Dictionary) -> float:
-	return maxf(float(_conf().get("parole_s", 12)), paroles(e).split(" ").size() * float(_conf().get("parole_par_mot_s", 0.0)))
+	return maxf(float(_conf().get("parole_s", 12)), Langue.morceaux(paroles(e)).size() * (0.5 if Langue.code in ["zh", "ja"] else 1.0) * float(_conf().get("parole_par_mot_s", 0.0)))
 
 
 ## Une condition qui, une fois remplie, le reste (savoir, évènement, tribu) : une étape plus loin
@@ -1022,7 +1022,7 @@ func _afficher(pause: bool) -> void:
 	var attente := murit(e.get("condition", {}))
 	var mots := str(e.get("objectif", ""))
 	if attente > 0.0:
-		mots = str(_conf().get("attente", "Le savoir mûrit…"))
+		mots = str(_conf().get("attente", Langue.t("Le savoir mûrit…")))
 		_progres.text = "%d s" % ceili(attente)
 	elif _cible.has("sortir"):
 		mots = str(_conf().get("sortir" if partie.monde.sous_terre(partie.humain.position) else "sortir_maison", mots))

@@ -193,6 +193,16 @@ def ic_fluidite(t):
             t.rect(x, round(y + 1.6 * math.sin(x * math.pi / 4.5)), x, round(y + 1.6 * math.sin(x * math.pi / 4.5)) + 1, c)
 
 
+def ic_langue(t):
+    """Langue : le globe de terre cuite, ses méridiens et ses parallèles gravés."""
+    t.ellipse(11.5, 11.5, 9.5, 9.5, "eau_1")
+    t.ellipse(11, 11, 8.4, 8.4, "eau_2")
+    t.poly([(5, 7), (9, 4), (13, 6), (12, 10), (9, 11), (8, 14), (5, 11)], "vegetation_3")
+    t.poly([(14, 11), (18, 9), (19, 13), (16, 18), (14, 15)], "vegetation_3")
+    t.poly([(6, 7), (9, 5), (11, 7), (8, 9)], "vegetation_4")
+    t.ellipse(8, 17.5, 2.2, 1, "vegetation_3")
+
+
 def ic_plume(t):
     """La plume d'un joueur, claire : le jeu la teinte à sa couleur."""
     t.poly([(8, 1), (11, 5), (10, 10), (8, 12), (6, 10), (5, 5)], "gris_5")
@@ -217,6 +227,7 @@ def tout():
     icone("ui/reglages/chercher.png", ic_chercher)
     icone("ui/reglages/copier.png", ic_copier)
     icone("ui/reglages/fluidite.png", ic_fluidite)
+    icone("ui/reglages/langue.png", ic_langue)
     icone("ui/reglages/plume.png", ic_plume, 16)
     print("Icônes des réglages générées.")
 

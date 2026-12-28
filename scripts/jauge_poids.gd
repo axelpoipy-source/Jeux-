@@ -32,19 +32,19 @@ static func creer(icone: String, porte: float, limite: float, infobulle: String,
 ## Le poids porté, sans jamais dire « 30 / 30 » tant qu'il reste de la place.
 static func _porte(porte: float, limite: float) -> String:
 	if porte < limite - 0.005 and round(porte) >= limite:
-		return ("%.1f" % minf(porte, limite - 0.1)).replace(".", ",")
+		return Langue.virgule("%.1f" % minf(porte, limite - 0.1))
 	return nombre(porte)
 
 
 static func nombre(p: float) -> String:
-	return str(int(round(p))) if p >= 10.0 or is_equal_approx(p, round(p)) else ("%.1f" % p).replace(".", ",")
+	return str(int(round(p))) if p >= 10.0 or is_equal_approx(p, round(p)) else Langue.virgule("%.1f" % p)
 
 
 ## Poids d'une chose, à lire : « 300 g », « 1,5 kg ».
 static func en_clair(kg: float) -> String:
 	if kg < 0.995:
 		return "%d g" % int(round(kg * 1000.0))
-	return "%s kg" % nombre(kg)
+	return Langue.t("%s kg") % nombre(kg)
 
 
 static func couleur(part: float) -> String:

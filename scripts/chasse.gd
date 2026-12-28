@@ -288,14 +288,14 @@ static func verifier(o: Node, meneur := true) -> Dictionary:
 		for id in Etat.inventaire:
 			if arme_suffit(str(id), o.def) and approvisionnee(str(id), meneur):
 				return Etat.outil_pas_en_main("sac")
-		return {"ok": false, "raison": str(t.get("message_arme", "Il manque une arme."))}
+		return {"ok": false, "raison": str(t.get("message_arme", Langue.t("Il manque une arme.")))}
 	var n := chasseurs_requis(o.def)
 	if n > 1:
 		if not meneur:
 			return {"ok": false, "raison": ""}
 		if chasseurs(o).size() < n:
 			return {"ok": false, "manque_chasseurs": true,
-				"raison": str(Donnees.chasse.get("message_seul", "Il faut être %d.")) % n}
+				"raison": str(Donnees.chasse.get("message_seul", Langue.t("Il faut être %d."))) % n}
 	return {"ok": true, "raison": ""}
 
 
@@ -314,10 +314,10 @@ static func appeler(o: Node) -> String:
 	var pres := chasseurs(o)
 	var venus := _adultes(o, float(ap.get("rayon_px", 1400))).filter(func(h): return not h.distant or h in pres)
 	if venus.size() < n:
-		return str(Donnees.chasse.get("message_seul", "Il faut être %d.")) % n
+		return str(Donnees.chasse.get("message_seul", Langue.t("Il faut être %d."))) % n
 	for h in venus.filter(func(h): return not h.distant):
 		h.accourir(float(ap.get("duree_s", 90)))
-	return str(Donnees.chasse.get("message_appel", "Il faut être %d.")) % n
+	return str(Donnees.chasse.get("message_appel", Langue.t("Il faut être %d."))) % n
 
 
 ## Les compagnons présents frappent en même temps que le meneur (le geste se voit).

@@ -204,7 +204,7 @@ func membre(id: int) -> Dictionary:
 ## « 1 an », « 25 ans ».
 func age_en_clair(m: Dictionary) -> String:
 	var a := int(age(m))
-	return "%d an%s" % [a, "s" if a > 1 else ""]
+	return Langue.n(a, "%d an", "%d ans")
 
 
 func age(m: Dictionary) -> float:
@@ -322,7 +322,7 @@ func _usure(m: Dictionary, delta: float) -> bool:
 				continue
 			m["besoins"][cible] = clampf(float(m["besoins"].get(cible, 0.0)) + float(b["a_zero"][cible]) * delta, 0.0, float(bc["max"]))
 			if m["besoins"][cible] <= 0.0:
-				_mourir(m, str(b.get("cause_a_zero", id)), str(b.get("mort_a_zero", b.get("mort", "est mort{e}"))))
+				_mourir(m, str(b.get("cause_a_zero", id)), str(b.get("mort_a_zero", b.get("mort", Langue.t("est mort{e}")))))
 				return true
 	return false
 
@@ -678,7 +678,7 @@ func _degats_climat(m: Dictionary, delta: float) -> bool:
 		m["besoins"][cible] = clampf(float(m["besoins"].get(cible, 0.0)) - perte * delta, 0.0, float(bc["max"]))
 		if m["besoins"][cible] <= 0.0:
 			var cause := str(d.get("cause", type))
-			_mourir(m, cause, str(d.get("mort", "est mort{e}")))
+			_mourir(m, cause, str(d.get("mort", Langue.t("est mort{e}"))))
 			return true
 	return false
 
@@ -1062,7 +1062,7 @@ func _bilan_journalier() -> void:
 		var manque := "nourriture" if sat_n < sat_e else "eau"
 		if sat_n >= 1.0 and sat_e >= 1.0:
 			manque = temps_rude if temps_rude != "" else "toit"
-		_mourir(faible, manque, str(Donnees.besoin(manque).get("mort", t["deces"].get(manque, "est mort{e}"))))
+		_mourir(faible, manque, str(Donnees.besoin(manque).get("mort", t["deces"].get(manque, Langue.t("est mort{e}")))))
 	besoins_change.emit()
 
 
@@ -1185,7 +1185,7 @@ func _naissances(delta: float) -> void:
 				cite["population"] = float(cite["population"]) + 1.0      # l'enfant grandit parmi les habitants
 				return
 			var id := ajouter_membre(0.0)
-			dire("Une naissance ! %s agrandit la tribu." % membre(id)["nom"])
+			dire(Langue.t("Une naissance ! %s agrandit la tribu.") % membre(id)["nom"])
 			signaler("naissance")
 	else:
 		_attente_naissance = 0.0
@@ -1204,7 +1204,7 @@ func blesser(membre_id: int, degats: float, cause: String) -> void:
 	m["besoins"]["sante"] = max(0.0, float(m["besoins"].get("sante", 100.0)) - degats)
 	besoins_change.emit()
 	if m["besoins"]["sante"] <= 0.0:
-		_mourir(m, cause, "a été tué{e} par %s" % cause)
+		_mourir(m, cause, Langue.t("a été tué{e} par %s") % cause)
 
 
 ## fin : comment (« est mort de soif », « a été tué par un ours »), data/besoins.json « mort » ;
@@ -1263,7 +1263,7 @@ func recette_cachee(r: Dictionary) -> bool:
 func outil_recette_manquant(r: Dictionary) -> String:
 	var req: Dictionary = r.get("requiert", {})
 	if req.has("outil") and not possede({req["outil"]: 1}):
-		return str(req.get("message_outil", "Il manque : " + str(Donnees.ressources.get(req["outil"], {}).get("nom", req["outil"]))))
+		return str(req.get("message_outil", Langue.t("Il manque : ") + str(Donnees.ressources.get(req["outil"], {}).get("nom", req["outil"]))))
 	return ""
 
 
@@ -1293,7 +1293,7 @@ func verifier_intuitions() -> void:
 		if not pret:
 			continue
 		decouvrir_recette(r["id"])
-		dire(str(dec.get("message", "Une idée te vient : %s." % r.get("nom", r["id"]))))
+		dire(str(dec.get("message", Langue.t("Une idée te vient : %s.") % r.get("nom", r["id"]))))
 
 
 func decouvrir_recette(id: String) -> void:
@@ -2165,7 +2165,7 @@ func portee_visee(action: String) -> float:
 func outil_pas_en_main(ou: String) -> Dictionary:
 	essayer("echec:outil_au_sac")
 	var cle: String = {"barre": "message_outil_barre", "reserve": "message_outil_reserve"}.get(ou, "message_outil_au_sac")
-	return {"ok": false, "outil": ou, "raison": Donnees.inventaire.get(cle, "Il faut prendre l'outil en main.")}
+	return {"ok": false, "outil": ou, "raison": Donnees.inventaire.get(cle, Langue.t("Il faut prendre l'outil en main."))}
 
 
 ## L'outil qu'il faut pour ce geste (ou cet outil précis) est-il prêt ? Le meneur doit le tenir en

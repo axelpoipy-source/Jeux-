@@ -232,7 +232,7 @@ static func _indexer() -> void:
 		_sources[r] = _sources.get(r, []) + au_camp[r].values()
 	# ce que seules les expéditions du règne rapportent (data/regne.json) : les grandes mines de l'ère moderne
 	for x in Donnees.regne.get("expeditions", []):
-		var src := {"objet": str(Donnees.pistes["objet_expedition"]), "nom": str(x["nom"]).to_lower(), "action": "expedition", "lieux": [], "savoir": str(x.get("technologie", ""))}
+		var src := {"objet": str(Donnees.pistes["objet_expedition"]), "nom": Langue.bas(str(x["nom"])), "action": "expedition", "lieux": [], "savoir": str(x.get("technologie", ""))}
 		for b in x["butin"]:
 			if _sources.get(b["id"], []).is_empty():
 				_sources[b["id"]] = [src]
@@ -240,7 +240,7 @@ static func _indexer() -> void:
 				_par_evenement[b["evenement"]] = src
 	# et ce que rapportent les fusées (data/espace.json)
 	for m in Donnees.espace.get("missions", []):
-		var vol := {"objet": str(Donnees.espace["batiment"]), "nom": str(m["nom"]).to_lower(), "action": "mission", "lieux": [], "savoir": str(m["technologie"])}
+		var vol := {"objet": str(Donnees.espace["batiment"]), "nom": Langue.bas(str(m["nom"])), "action": "mission", "lieux": [], "savoir": str(m["technologie"])}
 		for r in m.get("rapporte", {}).keys() + m.get("par_jour", {}).keys():
 			if _sources.get(r, []).is_empty():
 				_sources[r] = [vol]

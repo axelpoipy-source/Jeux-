@@ -62,7 +62,7 @@ func _en_tete() -> void:
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	ic.custom_minimum_size.x = 20
 	tete.add_child(ic)
-	tete.add_child(JaugePoids.creer("ui/poids.png", Etat.poids_sac(), Etat.capacite_sac(), "Poids porté", Donnees.couleur("sable_3"), 88.0))
+	tete.add_child(JaugePoids.creer("ui/poids.png", Etat.poids_sac(), Etat.capacite_sac(), Langue.t("Poids porté"), Donnees.couleur("sable_3"), 88.0))
 
 
 # ------------------------------------------------------------------ le personnage et sa tenue
@@ -120,7 +120,7 @@ func _emplacement(e: Dictionary) -> Button:
 	c.set_meta("emplacement", e["id"])
 	c.tooltip_text = "%s · %s" % [e["nom"], Donnees.nom_ressource(id)] if id != "" else str(e["nom"])
 	if id != "" and id == Etat.gourde_portee():
-		c.tooltip_text += " (gorgées : %d)" % Etat.gorgees()
+		c.tooltip_text += Langue.t(" (gorgées : %d)") % Etat.gorgees()
 	if id == "":
 		c.get_child(0).modulate.a = 0.4
 	c.set_drag_forwarding(
@@ -188,11 +188,11 @@ func _protections(parent: Control) -> void:
 		p.teinte = "eau_2" if type == "froid" else "sable_2"
 		p.custom_minimum_size = Vector2(13 + p.total * 9, 12)
 		var mot := "froid" if type == "froid" else "chaleur"
-		p.tooltip_text = "Ta tenue te protège de tout le %s d'ici" % mot if type == "froid" else "Ta tenue te protège de toute la chaleur d'ici"
+		p.tooltip_text = Langue.t("Ta tenue te protège de tout le froid d'ici") if type == "froid" else Langue.t("Ta tenue te protège de toute la chaleur d'ici")
 		if ici > tenu:
-			p.tooltip_text = "Il fait trop %s ici pour ta tenue" % ("froid" if type == "froid" else "chaud")
+			p.tooltip_text = Langue.t("Il fait trop froid ici pour ta tenue") if type == "froid" else Langue.t("Il fait trop chaud ici pour ta tenue")
 		elif ici == 0:
-			p.tooltip_text = "Protection contre %s" % ("le froid" if type == "froid" else "la chaleur")
+			p.tooltip_text = Langue.t("Protection contre %s") % (Langue.t("le froid") if type == "froid" else Langue.t("la chaleur"))
 		rang.add_child(p)
 
 
@@ -297,9 +297,9 @@ func _fiche(parent: Control) -> void:
 	if partie == null or not ("camp" in partie) or partie.camp == null:
 		return
 	if Etat.au_camp:
-		hud._bouton_pied(pied, "Vider", "ui/reserve_vider.png", "Vider son sac dans la réserve (sauf outils et vêtements)", func(_n):
+		hud._bouton_pied(pied, "Vider", "ui/reserve_vider.png", Langue.t("Vider son sac dans la réserve (sauf outils et vêtements)"), func(_n):
 			return hud.vider_le_sac())
-		hud._bouton_pied(pied, "Reserve", "ui/reserve_ouvrir.png", "Ouvrir la réserve du camp", func(_n):
+		hud._bouton_pied(pied, "Reserve", "ui/reserve_ouvrir.png", Langue.t("Ouvrir la réserve du camp"), func(_n):
 			var zones: Array = partie.camp.depots()
 			if not zones.is_empty():
 				hud.ouvrir_reserve.call_deferred(zones[0])
@@ -307,7 +307,7 @@ func _fiche(parent: Control) -> void:
 		return
 	var libre := id != "" and Etat.quantite_libre(id) > 0
 	var b: Button = hud._bouton_pied(pied, "Poser", "ui/poser_a_terre.png",
-		"Poser à terre : " + Donnees.nom_ressource(id) if libre else "Touche une chose du sac pour la poser à terre", func(n):
+		Langue.t("Poser à terre : ") + Donnees.nom_ressource(id) if libre else Langue.t("Touche une chose du sac pour la poser à terre"), func(n):
 			return partie.camp.poser_a_terre(id, mini(n, Etat.quantite_libre(id))))
 	b.disabled = not libre
 	b.modulate.a = 1.0 if libre else 0.5
@@ -319,7 +319,7 @@ func _fiche(parent: Control) -> void:
 func _rebut(pied: Control, id: String) -> void:
 	var libre := id != "" and Etat.quantite_libre(id) > 0
 	var b: Button = hud._bouton_pied(pied, "Rebut", "ui/rebut.png",
-		"Jeter : " + Donnees.nom_ressource(id) if libre else "Touche une chose du sac pour la jeter", func(_n):
+		Langue.t("Jeter : ") + Donnees.nom_ressource(id) if libre else Langue.t("Touche une chose du sac pour la jeter"), func(_n):
 			# toujours bien visible (Axel le cherchait) : sans rien à jeter, il dit pourquoi
 			if not libre:
 				Etat.refuser_pour("poser" if id == "" else "deja_porte")
@@ -350,9 +350,9 @@ func _confirmer_rebut(pied: Control, id: String) -> void:
 	colonne.add_theme_constant_override("separation", 0)
 	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pied.add_child(colonne)
-	var question := "%s : jeter pour de bon ?" % (nom.left(1).to_upper() + nom.substr(1))
+	var question := Langue.t("%s : jeter pour de bon ?") % (nom.left(1).to_upper() + nom.substr(1))
 	if get_theme_default_font().get_string_size(question, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x > _defile.custom_minimum_size.x - 2:
-		question = "Jeter : %s ?" % nom
+		question = Langue.t("Jeter : %s ?") % nom
 	_ecrire(colonne, question, 9, "sable_3", 1)
 	colonne.get_child(0).name = "Question"
 	var bas := HBoxContainer.new()
@@ -369,7 +369,7 @@ func _confirmer_rebut(pied: Control, id: String) -> void:
 			nombre.text = "%d / %d" % [hud._sac_rebut, total]
 		var cote := 24.0 if doigt else 18.0
 		for b in [["Moins", "−", func(): ecrire.call(hud._sac_rebut - 1), func(): ecrire.call(1)], [], ["Plus", "+", func(): ecrire.call(hud._sac_rebut + 1), func(): ecrire.call(total)],
-				["Tout", "Tout", func(): ecrire.call(total), Callable()]]:
+				["Tout", Langue.t("Tout"), func(): ecrire.call(total), Callable()]]:
 			if b.is_empty():
 				nombre.custom_minimum_size.x = 50
 				nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -384,14 +384,14 @@ func _confirmer_rebut(pied: Control, id: String) -> void:
 				hud.appui_long(t, b[3])
 		ecrire.call(hud._sac_rebut)
 	else:
-		_ecrire(rang, "Tu ne pourras pas la reprendre.", 8, "ciel_4", 1)
+		_ecrire(rang, Langue.t("Tu ne pourras pas la reprendre."), 8, "ciel_4", 1)
 		rang.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bas.child_entered_tree.connect(func(b): b.size_flags_vertical = Control.SIZE_SHRINK_CENTER)
 	hud._bouton_pied(bas, "Garder", "ui/icone_annuler.png", "Garder", func(_n):
 		hud._sac_rebut = 0
 		hud._rafraichir_panneau.call_deferred()
 		return true)
-	hud._bouton_pied(bas, "Confirmer", "ui/rebut.png", "Jeter pour de bon", func(_n):
+	hud._bouton_pied(bas, "Confirmer", "ui/rebut.png", Langue.t("Jeter pour de bon"), func(_n):
 		var n: int = hud._sac_rebut
 		hud._sac_rebut = 0
 		if Etat.jeter(id, n) <= 0:

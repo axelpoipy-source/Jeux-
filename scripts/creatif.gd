@@ -218,7 +218,7 @@ static func place_valide(partie: Node, r: Dictionary, p: Vector2) -> Dictionary:
 	if feu != null and feu.def["id"] == id:
 		return _verdict("un_seul_feu", feu)
 	if recette.has("pres_d_eau") and carte.eau_proche(p, float(Donnees.camp["placement"]["pres_d_eau_px"])).is_empty():
-		return {"ok": false, "raison": "Il faut la poser au bord de l'eau."}
+		return {"ok": false, "raison": Langue.t("Il faut la poser au bord de l'eau.")}
 	if carte.cite != null and carte.cite.occupe(rect):
 		return _verdict("prise")
 	for o in carte.autour(p, rect.size.length() + 200.0):

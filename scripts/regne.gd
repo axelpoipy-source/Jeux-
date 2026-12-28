@@ -245,15 +245,15 @@ func _titre_du_jour() -> void:
 		var premier: bool = etat()["titre"] == ""
 		etat()["titre"] = t["id"]
 		if not premier:
-			var texte := str(conf()["textes"]["nouveau_titre"]) % au_genre(t, souverain()).to_lower()
+			var texte := str(conf()["textes"]["nouveau_titre"]) % Langue.bas(au_genre(t, souverain()))
 			partie.hud.celebrer({"titre": texte, "texte": permet(t), "icone": conf()["celebration"]["icone"]})
 		return
 
 
 ## Ce que permet un titre, en une phrase.
 static func permet(t: Dictionary) -> String:
-	return "%d décret%s, %d expédition%s à la fois" % [int(t["decrets"]), "s" if int(t["decrets"]) > 1 else "",
-		int(t["expeditions"]), "s" if int(t["expeditions"]) > 1 else ""]
+	return Langue.t("%s, %s à la fois") % [Langue.n(int(t["decrets"]), "%d décret", "%d décrets"),
+		Langue.n(int(t["expeditions"]), "%d expédition", "%d expéditions")]
 
 
 # ------------------------------------------------------------------ décrets

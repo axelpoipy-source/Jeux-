@@ -1372,7 +1372,7 @@ func _duree(parent: Control, secondes: int, couleur := "ciel_4") -> void:
 	ic.texture = Donnees.texture("ui/temps.png")
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	ic.custom_minimum_size = Vector2(10, 10)
-	ic.tooltip_text = "Durée d'étude"
+	ic.tooltip_text = Langue.t("Durée d'étude")
 	parent.add_child(ic)
 	var l := Label.new()
 	l.text = "%d s" % secondes
@@ -2069,7 +2069,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().paused = not get_tree().paused
 		if _ensemble() != null:
 			_ensemble().en_pause = get_tree().paused
-		Etat.dire("Pause" if get_tree().paused else "Reprise")
+		Etat.dire(Langue.t("Pause") if get_tree().paused else Langue.t("Reprise"))
 	elif event.is_action("sauver_vite"):
 		partie.sauvegarder(true)
 	elif event.is_action("charger_vite"):
@@ -2290,7 +2290,7 @@ func basculer(nom: String) -> void:
 	# mode créatif : le sac s'ouvre sur tout ce qui existe, les bâtiments en sont une partie
 	if Etat.creatif and nom == "sac":
 		nom = "creatif"
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "perils", "bataille", "voisins", "port", "espace", "tri", "creatif"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "langue", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "perils", "bataille", "voisins", "port", "espace", "tri", "creatif"]):
 		return
 	# la cité née, le bouton Bâtiments montre la ville d'en haut ; de là, il ouvre les grands bâtiments
 	if nom == "camp" and _panneau_nom != "camp" and not _vue_haute() and not _chez_soi() and partie.monde.get("cite") != null and partie.monde.cite.existe():
@@ -2501,6 +2501,8 @@ func _remplir(arg) -> void:
 			_remplir_aide(boite)
 		"commandes":
 			_remplir_commandes(boite)
+		"langue":
+			_remplir_langue(boite)
 		"maj":
 			_remplir_mises_a_jour(boite)
 		"deuil":
@@ -2725,7 +2727,7 @@ func _remplir_arbre(boite: Control) -> void:
 	# les points de savoir à dépenser, en étincelle et en nombre
 	var pts := HBoxContainer.new()
 	pts.add_theme_constant_override("separation", 1)
-	pts.tooltip_text = "Points de savoir : on les gagne en découvrant, on les dépense en touchant un « ? »."
+	pts.tooltip_text = Langue.t("Points de savoir : on les gagne en découvrant, on les dépense en touchant un « ? ».")
 	var ic_pts := TextureRect.new()
 	ic_pts.texture = Donnees.texture(str(Technologies.conf().get("icone", "ui/point_savoir.png")))
 	ic_pts.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -2753,7 +2755,7 @@ func _remplir_arbre(boite: Control) -> void:
 	# zoom et recentrage : en haut à droite, avant la croix, ou sur la peau quand l'écran est étroit
 	var boutons := HBoxContainer.new()
 	boutons.add_theme_constant_override("separation", 3)
-	_boutons_vue(boutons, _arbre, "Revenir où j'en suis", Vector2.ONE * au_doigt(18))
+	_boutons_vue(boutons, _arbre, Langue.t("Revenir où j'en suis"), Vector2.ONE * au_doigt(18))
 	page.add_child(boutons)
 	var place := boutons.get_combined_minimum_size()
 	boutons.position = Vector2(taille.x - maxf(36, au_doigt(26) + 6) - place.x, 8)
@@ -2859,7 +2861,7 @@ func _remplir_debloque(boite: Control, id: String, avec_suite := false, touchabl
 	var mots: Dictionary = Donnees.mots_debloque
 	if not liste.is_empty():
 		var t := Label.new()
-		t.text = str(mots.get("titre" if Technologies.etat(id) == Technologies.MAITRISEE else "titre_avant", "Débloque"))
+		t.text = str(mots.get("titre" if Technologies.etat(id) == Technologies.MAITRISEE else "titre_avant", Langue.t("Débloque")))
 		t.add_theme_font_size_override("font_size", 9)
 		t.add_theme_color_override("font_color", _encre("sable_2"))
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2917,9 +2919,9 @@ func _page_debloque(e: Dictionary) -> Callable:
 
 ## Dézoomer, recentrer, zoomer : les mêmes boutons pour la carte et pour l'arbre.
 func _boutons_vue(rangee: Control, vue: Control, recentrer: String, taille: Vector2) -> void:
-	for e in [["zoom_moins", "Dézoomer", func(): vue.zoomer(-1)],
+	for e in [["zoom_moins", Langue.t("Dézoomer"), func(): vue.zoomer(-1)],
 			["recentrer", recentrer, func(): vue.recentrer()],
-			["zoom_plus", "Zoomer", func(): vue.zoomer(1)]]:
+			["zoom_plus", Langue.t("Zoomer"), func(): vue.zoomer(1)]]:
 		var b := Button.new()
 		b.icon = Donnees.texture("ui/icone_%s.png" % e[0])
 		b.custom_minimum_size = taille
@@ -2945,7 +2947,7 @@ func _onglets_ages(parent: Control) -> void:
 		if not ouvert:
 			b.modulate = Donnees.couleur("pierre_1")
 			if a.has("entree"):
-				b.tooltip_text = "%s : s'ouvrira avec %s" % [a["nom"], a["entree"]]
+				b.tooltip_text = Langue.t("%s : s'ouvrira avec %s") % [a["nom"], a["entree"]]
 		var id: String = a["id"]
 		b.pressed.connect(func():
 			_arbre.aller_a_l_age(id)
@@ -2968,7 +2970,7 @@ func _remplir_arbre_sobre(boite: Control) -> void:
 	boite.add_child(onglets)
 	_onglets_ages(onglets)
 	_poser_arbre(boite, {}, Vector2(400, 170))
-	_ligne(boite, "Touche une bulle « ? » : dépense tes points de savoir pour l'apprendre.", "ciel_2", 300)
+	_ligne(boite, Langue.t("Touche une bulle « ? » : dépense tes points de savoir pour l'apprendre."), "ciel_2", 300)
 
 
 ## Détail d'un savoir, ouvert en touchant sa bulle : son prix en points de savoir (décision d'Axel,
@@ -2977,7 +2979,7 @@ func _remplir_arbre_sobre(boite: Control) -> void:
 func _remplir_savoir(boite: Control, id: String) -> void:
 	var t: Dictionary = Donnees.technologies_par_id[id]
 	var etat: String = Technologies.etat(id)
-	var noms := {"eclairee": "À découvrir", "en_apprentissage": "À découvrir", "maitrisee": "Maîtrisé"}
+	var noms := {"eclairee": Langue.t("À découvrir"), "en_apprentissage": Langue.t("À découvrir"), "maitrisee": Langue.t("Maîtrisé")}
 	_titre(boite, t["nom"])
 	var tete := HBoxContainer.new()
 	boite.add_child(tete)
@@ -2992,20 +2994,20 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 		_entrees_pistes(boite, Pistes.pour_savoir(id))
 		var v := Technologies.peut_apprendre(id)
 		# bouton grisé : il dit lui-même ce qui manque, pour qu'on ne croie pas à un bouton cassé
-		var b := _bouton(boite, "Apprendre" if v["ok"] else (v["raison"] if v["raison"] != "" else "Pas encore"),
+		var b := _bouton(boite, Langue.t("Apprendre") if v["ok"] else (v["raison"] if v["raison"] != "" else Langue.t("Pas encore")),
 			func(): Technologies.commencer(id), v["ok"])   # la fiche s'ouvre d'elle-même (Partie._sur_maitrise)
 		expliquer(b, func(): return v["raison"])
 		if Technologies.points < Technologies.prix(id):
 			# côte à côte : la fenêtre tient sur un petit écran avec ce que le savoir débloque
 			var bas := HBoxContainer.new()
 			boite.add_child(bas)
-			_bouton(bas, "Gagner des points ?", func(): _ouvrir("points")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_bouton(bas, "Retour à l'arbre", func(): _ouvrir("arbre")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_bouton(bas, Langue.t("Gagner des points ?"), func(): _ouvrir("points")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_bouton(bas, Langue.t("Retour à l'arbre"), func(): _ouvrir("arbre")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			return
 	elif etat == "maitrisee":
 		_remplir_debloque(boite, id)
-		_bouton(boite, "Lire la fiche de savoir", func(): ouvrir_fiche(id))
-	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
+		_bouton(boite, Langue.t("Lire la fiche de savoir"), func(): ouvrir_fiche(id))
+	_bouton(boite, Langue.t("Retour à l'arbre"), func(): _ouvrir("arbre"))
 
 
 const ETINCELLES_MAX := 12          # au-delà, le prix d'un savoir s'écrit en chiffres
@@ -3017,7 +3019,7 @@ func _rangee_points(parent: Control, n: int) -> HBoxContainer:
 	rangee.add_theme_constant_override("separation", 1)
 	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
 	rangee.mouse_filter = Control.MOUSE_FILTER_PASS
-	rangee.tooltip_text = "Points de savoir : %d / %d" % [mini(Technologies.points, n), n]
+	rangee.tooltip_text = Langue.t("Points de savoir : %d / %d") % [mini(Technologies.points, n), n]
 	for i in (n if n <= ETINCELLES_MAX else 1):
 		var ic := TextureRect.new()
 		ic.texture = Donnees.texture(str(Technologies.conf().get("icone", "ui/point_savoir.png")))
@@ -3101,8 +3103,8 @@ func _remplir_livre(boite: Control) -> void:
 	else:
 		boite.add_child(bas)
 	_signet(bas, "ui/livre_sommaire.png", "Sommaire", func(): l.aller_au_chapitre("")).name = "Sommaire"
-	for s in [["recettes", "ui/icone_livre.png", "Recettes"], ["ressources", "ui/icone_sac.png", "Ressources : comment les obtenir"],
-			["batiments", "ui/icone_camp.png", "Bâtiments : à quoi ils servent"]]:
+	for s in [["recettes", "ui/icone_livre.png", Langue.t("Recettes")], ["ressources", "ui/icone_sac.png", Langue.t("Ressources : comment les obtenir")],
+			["batiments", "ui/icone_camp.png", Langue.t("Bâtiments : à quoi ils servent")]]:
 		var b := _signet(bas, s[1], s[2], func(): _tourner_vers(l, s[0]))
 		b.name = s[0].capitalize()
 		b.toggle_mode = true
@@ -3110,7 +3112,7 @@ func _remplir_livre(boite: Control) -> void:
 		if s[0] == "ressources" and not Repertoire.neuves().is_empty():
 			b.add_child(_pastille(Vector2(24, 2)))
 	# d'où l'on vient : le savoir ou la fenêtre qui a mené à cette page, sinon l'atelier
-	var retour: Array = _livre_retour if not _livre_retour.is_empty() else ["fabriquer", null, "ui/icone_fabriquer.png", "Retour à l'atelier"]
+	var retour: Array = _livre_retour if not _livre_retour.is_empty() else ["fabriquer", null, "ui/icone_fabriquer.png", Langue.t("Retour à l'atelier")]
 	_signet(bas, retour[2], retour[3], func():
 		_garder_page(l)
 		_ouvrir(retour[0], retour[1])).name = "Retour"
@@ -3157,13 +3159,13 @@ func _noter_retour() -> void:
 		"livre":
 			pass
 		"savoir":
-			_livre_retour = ["savoir", _panneau_arg, "ui/icone_arbre.png", "Retour au savoir"]
+			_livre_retour = ["savoir", _panneau_arg, "ui/icone_arbre.png", Langue.t("Retour au savoir")]
 		"fiche":
-			_livre_retour = ["savoir", _panneau_arg, "ui/icone_arbre.png", "Retour au savoir"]
+			_livre_retour = ["savoir", _panneau_arg, "ui/icone_arbre.png", Langue.t("Retour au savoir")]
 		"camp":
-			_livre_retour = ["camp", null, "ui/icone_camp.png", "Retour aux bâtiments"]
+			_livre_retour = ["camp", null, "ui/icone_camp.png", Langue.t("Retour aux bâtiments")]
 		"echange":
-			_livre_retour = ["echange", _panneau_arg, "ui/ressources/balance.png", "Retour au marchand"]
+			_livre_retour = ["echange", _panneau_arg, "ui/ressources/balance.png", Langue.t("Retour au marchand")]
 		_:
 			_livre_retour = []
 
@@ -3224,7 +3226,7 @@ func _sur_deblocage() -> void:
 ## avec ce qu'elle rapporte ; l'exercice montre son avancement. data/technologies/branches.json.
 func _remplir_points(boite: Control) -> void:
 	var g: Dictionary = Technologies.conf().get("gagner", {})
-	_titre(boite, str(g.get("titre", "Points de savoir")))
+	_titre(boite, str(g.get("titre", Langue.t("Points de savoir"))))
 	for li in g.get("lignes", []):
 		if li.has("savoir") and Technologies.etat(str(li["savoir"])) != Technologies.MAITRISEE:
 			continue
@@ -3270,7 +3272,7 @@ func _remplir_points(boite: Control) -> void:
 			gain.add_child(et)
 	if g.has("prix"):
 		_centrer(_ligne(boite, str(g["prix"]), "ciel_4", 240))
-	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
+	_bouton(boite, Langue.t("Retour à l'arbre"), func(): _ouvrir("arbre"))
 
 
 ## Depuis le livre : pose les ingrédients d'une recette au sol de l'atelier.
@@ -3425,7 +3427,7 @@ var _tri_chapitre := ""
 
 
 func _remplir_tri(boite: Control) -> void:
-	_titre(boite, "Que ramasser ?")
+	_titre(boite, Langue.t("Que ramasser ?"))
 	var sommaire := TriRamassage.sommaire()
 	if not sommaire.any(func(c): return c["id"] == _tri_chapitre):
 		# à l'ouverture : le premier chapitre où quelque chose est coché
@@ -3440,7 +3442,7 @@ func _remplir_tri(boite: Control) -> void:
 	corps.add_child(gauche)
 	var haut := mini(int(LIGNE_TRI.y), HAUTEUR_TRI / (sommaire.size() + 1))
 	var tout := func(): _cocher_tri(TriRamassage.tout)
-	_ligne_tri(gauche, "", "Tout", "ui/icone_agir.png", "" if TriRamassage.actif() else "tout", haut, tout, tout)
+	_ligne_tri(gauche, "", Langue.t("Tout"), "ui/icone_agir.png", "" if TriRamassage.actif() else "tout", haut, tout, tout)
 	var droite := VBoxContainer.new()
 	droite.custom_minimum_size.x = 5 * 53 - 2
 	corps.add_child(droite)
@@ -3488,7 +3490,7 @@ func _ligne_tri(parent: Control, id: String, nom: String, icone: String, etat: S
 	var case := Button.new()
 	case.name = "Case"
 	case.custom_minimum_size = Vector2(20, haut)
-	case.tooltip_text = "Tout ramasser" if id == "" else "Tout le chapitre"
+	case.tooltip_text = Langue.t("Tout ramasser") if id == "" else Langue.t("Tout le chapitre")
 	for bouton in [b, case]:
 		bouton.focus_mode = Control.FOCUS_NONE
 		for e in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
@@ -3635,7 +3637,7 @@ func grossissement(taille: Vector2) -> float:
 ## tout entières, si bien que leurs boutons font 7 mm et que leurs mots suivent (Axel, 25/12).
 const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "espace", "poste", "bete", "echange", "metiers"]
 ## Fenêtres déjà mesurées pour le doigt, mais écrites petit : au doigt, elles grossissent tant que tout tient à l'écran.
-const ELARGIES := ["menu", "tribu", "points", "nouvelle", "deuil", "defaite", "maj", "commandes", "aide", "savoir", "fiche", "ensemble"]
+const ELARGIES := ["menu", "tribu", "points", "nouvelle", "deuil", "defaite", "maj", "commandes", "langue", "aide", "savoir", "fiche", "ensemble"]
 const BOUTON := 26.0
 
 
@@ -3823,7 +3825,7 @@ func confirmer_sauvegarde(reussie: bool) -> void:
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		rang.add_child(ic)
 	var mot := Label.new()
-	mot.text = "Partie sauvée" if reussie else "Sauvegarde impossible"
+	mot.text = Langue.t("Partie sauvée") if reussie else Langue.t("Sauvegarde impossible")
 	mot.add_theme_font_size_override("font_size", 9)
 	mot.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
 	rang.add_child(mot)
@@ -3973,14 +3975,14 @@ func icone_lieu_texture(r: Dictionary) -> Texture2D:
 func ajouter_icone_lieu(parent: Control, r: Dictionary) -> void:
 	var lieu: String = r.get("remplace", r.get("pres_de", ""))
 	var tex := icone_lieu_texture(r)
-	var nom: String = "au bord de l'eau" if r.has("pres_d_eau") else str(Donnees.objets.get(lieu, {}).get("nom", lieu))
+	var nom: String = Langue.t("au bord de l'eau") if r.has("pres_d_eau") else str(Donnees.objets.get(lieu, {}).get("nom", lieu))
 	if tex == null:
 		return
 	var ic := TextureRect.new()
 	ic.texture = tex
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	ic.custom_minimum_size = Vector2(12, 12)
-	ic.tooltip_text = "Près : " + nom if Donnees.lieu_de_fabrication(r) == "" else Donnees.ou_fabriquer(r)
+	ic.tooltip_text = Langue.t("Près : ") + nom if Donnees.lieu_de_fabrication(r) == "" else Donnees.ou_fabriquer(r)
 	ic.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(ic)
 
@@ -4026,7 +4028,7 @@ func _remplir_carte(boite: Control) -> void:
 	if a == null:
 		return
 	var dessous: bool = partie.humain != null and partie.monde.sous_terre(partie.humain.position)
-	_titre(boite, str(Donnees.grottes.get("carte", {}).get("titre", "Carte")) if dessous else "Carte")
+	_titre(boite, str(Donnees.grottes.get("carte", {}).get("titre", Langue.t("Carte"))) if dessous else Langue.t("Carte"))
 	var ecran := _taille_ecran()
 	var vue: Control = preload("res://scripts/vue_atlas.gd").new()
 	vue.custom_minimum_size = Vector2(clampf(ecran.x - 80, 220, 440), clampf(ecran.y - 130, 110, 230)).floor()
@@ -4050,7 +4052,7 @@ func _remplir_carte(boite: Control) -> void:
 	var poser: Button = bouton.call("PoserRepere", vue.epingler_ici)
 	poser.icon = Donnees.texture(str(conf["icone_poser"]))
 	poser.tooltip_text = str(conf["nom_poser"])
-	_boutons_vue(rangee, vue, "Revenir sur moi", taille)
+	_boutons_vue(rangee, vue, Langue.t("Revenir sur moi"), taille)
 	var oeil: Button = bouton.call("OeilReperes", vue.basculer_epingles)
 	var accorder := func():
 		oeil.icon = Donnees.texture(vue.icone_oeil(a.epingles_a_l_ecran))
@@ -4072,14 +4074,14 @@ func _remplir_camp(boite: Control) -> void:
 		_remplir_maison(boite)
 		return
 	var camp: Node = partie.camp
-	_titre(boite, "Bâtiments")
+	_titre(boite, Langue.t("Bâtiments"))
 	var tete := HBoxContainer.new()
 	tete.add_theme_constant_override("separation", 4)
 	boite.add_child(tete)
 	if partie.feu_tribu() != null:
 		_tete_logement(tete)
 	# le livre, à la page des bâtiments : ce que fait chacun et avec quoi (demande d'Axel, 23/12)
-	var livre := _bouton(tete, "À quoi ça sert ?", func(): ouvrir_batiment())
+	var livre := _bouton(tete, Langue.t("À quoi ça sert ?"), func(): ouvrir_batiment())
 	livre.name = "AQuoiCaSert"
 	livre.icon = Donnees.texture("ui/icone_livre.png")
 	livre.focus_mode = Control.FOCUS_NONE
@@ -4098,7 +4100,7 @@ func _remplir_camp(boite: Control) -> void:
 	boite.add_child(grille)
 	var liste: Array = camp.recettes()
 	if liste.is_empty():
-		_ligne(boite, "Aucun bâtiment connu pour l'instant : de nouveaux savoirs en ouvriront.", "ciel_3", 220)
+		_ligne(boite, Langue.t("Aucun bâtiment connu pour l'instant : de nouveaux savoirs en ouvriront."), "ciel_3", 220)
 	# retirer un bâtiment dont on ne veut plus (demande d'Axel, 23/12)
 	if partie.monde.places.any(func(o): return is_instance_valid(o) and (not o.chantier.is_empty() or not camp.recette_du_bati(o).is_empty())):
 		var d: Dictionary = Donnees.camp["deconstruire"]
@@ -4214,7 +4216,7 @@ func _carte_meuble(r: Dictionary, refus: String, risque := false) -> Button:
 	carte.pressed.connect(func():
 		var raison := refus
 		if raison == "" and not Etat.possede(prix):
-			raison = "Il manque : " + Etat.manquants(prix)
+			raison = Langue.t("Il manque : ") + Etat.manquants(prix)
 		if raison == "" and risque:
 			raison = partie.interieurs.avertir()
 		if raison != "":
@@ -4302,7 +4304,7 @@ func _pose_meuble(o: Node) -> Control:
 	k.focus_mode = Control.FOCUS_NONE
 	k.custom_minimum_size = Vector2(30, mots["case_la"][1])
 	k.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	k.tooltip_text = "%s (rend %s)" % [mots["reprendre"], Donnees.texte_cout(partie.interieurs.recette_de(o).get("cout", {}))]
+	k.tooltip_text = Langue.t("%s (rend %s)") % [mots["reprendre"], Donnees.texte_cout(partie.interieurs.recette_de(o).get("cout", {}))]
 	k.pressed.connect(func():
 		if is_instance_valid(o):
 			partie.interieurs.reprendre(o)
@@ -4338,7 +4340,7 @@ func _tete_logement(tete: Control) -> void:
 	var ic := TextureRect.new()
 	ic.texture = Donnees.texture("ui/icone_logement.png")
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	ic.tooltip_text = "Places pour dormir au camp / membres de la tribu"
+	ic.tooltip_text = Langue.t("Places pour dormir au camp / membres de la tribu")
 	ic.mouse_filter = Control.MOUSE_FILTER_PASS
 	tete.add_child(ic)
 	var places := int(Etat.camp_effets.get("places", 0))
@@ -4354,13 +4356,13 @@ func _tete_logement(tete: Control) -> void:
 		var cite: Node2D = partie.monde.cite
 		var c := Label.new()
 		c.text = str(Donnees.cite["vue"]["textes"]["compte_cite"]) % [cite.places(), cite.population()]
-		c.tooltip_text = "Places dans les maisons / habitants de la cité"
+		c.tooltip_text = Langue.t("Places dans les maisons / habitants de la cité")
 		c.mouse_filter = Control.MOUSE_FILTER_PASS
 		c.add_theme_color_override("font_color", _encre("ciel_4" if cite.places() >= cite.population() else "fruit_2"))
 		tete.add_child(c)
 	if Etat.capacite_reserve > 0.0:
 		tete.add_child(JaugePoids.creer("ui/reserve_ouvrir.png", Etat.poids_de(Etat.reserve), Etat.capacite_reserve,
-			"La réserve du camp", _encre("ciel_4"), 52.0))
+			Langue.t("La réserve du camp"), _encre("ciel_4"), 52.0))
 
 
 ## Fond clair d'un bâtiment ou d'un meuble dans sa fenêtre (Axel, 24/12) : peau, lin, marbre ou parchemin
@@ -4470,7 +4472,7 @@ func _carte_batiment(r: Dictionary) -> Button:
 			cuir.show_behind_parent = true
 			cuir.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			u.add_child(cuir)
-			u.tooltip_text = "À quoi ça sert"
+			u.tooltip_text = Langue.t("À quoi ça sert")
 			u.pressed.connect(func(): ouvrir_batiment(str(r["id"])))
 			carte.add_child(u)
 		return carte
@@ -4623,7 +4625,7 @@ func _remplir_tribu(boite: Control) -> void:
 	calendrier.tooltip_text = Calendrier.bulle()
 	tete.add_child(calendrier)
 	var jour := Label.new()
-	jour.text = "Jour %d" % (Etat.jour + 1)
+	jour.text = Langue.t("Jour %d") % (Etat.jour + 1)
 	jour.add_theme_color_override("font_color", _encre("ciel_3"))
 	tete.add_child(jour)
 	if _cite_vivante():
@@ -4641,7 +4643,7 @@ func _remplir_tribu(boite: Control) -> void:
 		var rangee := Button.new()
 		rangee.focus_mode = Control.FOCUS_NONE
 		rangee.custom_minimum_size = Vector2(roundf(190 * k), au_doigt(18 if Etat.gestion_tribu else 25))      # avant le feu, ses jauges et leurs chiffres
-		rangee.tooltip_text = "Tu le diriges" if id == dirige else "Diriger"
+		rangee.tooltip_text = Langue.t("Tu le diriges") if id == dirige else Langue.t("Diriger")
 		var h: Node2D = partie.humains.get(id) if partie and "humains" in partie else null
 		rangee.disabled = partie.gouverne() or id == dirige or h == null or not is_instance_valid(h) or h.get("distant") == true
 		var pourquoi := "gouverne" if partie.gouverne() else "deja_dirige" if id == dirige else ("ami_dirige" if is_instance_valid(h) else "absent")
@@ -4705,7 +4707,7 @@ func _ligne_commune(boite: Control) -> void:
 	for l in [
 		["eau", 1.0 if Etat.eau_au_camp() else 0.1, not Etat.eau_au_camp(), "",
 			str(noms.get("eau_proche" if Etat.eau_au_camp() else "eau_loin", ""))],
-		["vivres", jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "%s j" % JaugePoids.nombre(floorf(jours * 10.0) / 10.0),
+		["vivres", jours / float(conf.get("jours_pleins", 3)), jours < 1.0, Langue.t("%s j") % JaugePoids.nombre(floorf(jours * 10.0) / 10.0),
 			str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)],
 		["etat", Etat.etat_tribu / 100.0, Etat.etat_tribu <= 20.0, "%d %%" % roundi(Etat.etat_tribu), "%s\n%s" % [noms.get("etat", ""), Etat.raison_vie()]]]:
 		var paire := HBoxContainer.new()
@@ -4874,7 +4876,7 @@ func ouvrir_taches(h: Node2D) -> void:
 		b.position = Vector2(cos(a), sin(a)) * rayon - Vector2(9, 9)
 		if k == 0:
 			b.icon = Donnees.texture("ui/taches/diriger.png")
-			b.tooltip_text = "Diriger " + str(Etat.membre(h.membre_id).get("nom", ""))
+			b.tooltip_text = Langue.t("Diriger %s") % str(Etat.membre(h.membre_id).get("nom", ""))
 			b.pressed.connect(func():
 				fermer_taches()
 				partie.selectionner(h)
@@ -4998,7 +5000,7 @@ func _remplir_fiche(boite: Control, id) -> void:
 	penchee.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.2, 1), Vector2.ZERO)
 	r.add_theme_font_override("italics_font", penchee)
 	if pliable:
-		var b := _bouton(boite, "Afficher moins" if _fiche_depliee else "Afficher plus", func():
+		var b := _bouton(boite, Langue.t("Afficher moins") if _fiche_depliee else Langue.t("Afficher plus"), func():
 			_fiche_depliee = not _fiche_depliee
 			_remplir(id))
 		b.name = "BoutonDetails"
@@ -5032,7 +5034,7 @@ func _remplir_menu(boite: Control) -> void:
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	tete.add_child(ic)
 	var titre := Label.new()
-	titre.text = "Réglages"
+	titre.text = Langue.t("Réglages")
 	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titre.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
 	tete.add_child(titre)
@@ -5046,23 +5048,26 @@ func _remplir_menu(boite: Control) -> void:
 	var v: int = partie.vitesse_actuelle() if partie else 1
 	# chez l'hôte, le temps et la sauvegarde sont les siens
 	if not Etat.invite:
-		_tuile(grille, "ui/icone_vitesse.png", "Vitesse ×%d" % v, func(): partie.changer_vitesse(); _maj_vitesse(); _remplir(null))
-		_tuile(grille, "ui/reglages/sauver.png", "Sauver", func(): fermer_panneau(); partie.sauvegarder(true))
-		_tuile(grille, "ui/reglages/charger.png", "Charger", func(): fermer_panneau(); partie.charger())
-		_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): _ouvrir("nouvelle"))
+		_tuile(grille, "ui/icone_vitesse.png", Langue.t("Vitesse ×%d") % v, func(): partie.changer_vitesse(); _maj_vitesse(); _remplir(null))
+		_tuile(grille, "ui/reglages/sauver.png", Langue.t("Sauver"), func(): fermer_panneau(); partie.sauvegarder(true))
+		_tuile(grille, "ui/reglages/charger.png", Langue.t("Charger"), func(): fermer_panneau(); partie.charger())
+		_tuile(grille, "ui/reglages/nouvelle.png", Langue.t("Nouvelle"), func(): _ouvrir("nouvelle"))
 		# l'autre partie, en survie ou en créatif : celle-ci attend, gardée
 		var autre: Dictionary = Donnees.creatif["modes"].filter(func(m): return (m["id"] == "creatif") != Etat.creatif)[0]
 		_tuile(grille, str(autre["icone"]), str(autre["nom"]), func(): fermer_panneau(); partie.changer_mode())
 	if Etat.creatif:
 		_tuile(grille, str(Donnees.creatif["icone_monde"]), Creatif.texte("monde"), func(): _ouvrir("monde_creatif"))
 	if _ensemble() != null and _ensemble().possible():
-		_tuile(grille, "ui/reglages/ensemble.png", "Jouer ensemble", func(): _ouvrir("ensemble"))
-	_tuile(grille, "ui/reglages/commandes.png", "Commandes", func(): _ouvrir("commandes"))
+		_tuile(grille, "ui/reglages/ensemble.png", Langue.t("Jouer ensemble"), func(): _ouvrir("ensemble"))
+	_tuile(grille, "ui/reglages/commandes.png", Langue.t("Commandes"), func(): _ouvrir("commandes"))
+	# à plusieurs, changer de langue rouvrirait la partie et couperait la liaison
+	if not Etat.invite and (_ensemble() == null or _ensemble().etat != "hote"):
+		_tuile(grille, "ui/reglages/langue.png", Langue.CHOIX[Langue.code], func(): _ouvrir("langue")).name = "Langue"
 	if Etat.son_coupe:
-		_tuile(grille, "ui/reglages/son_coupe.png", "Son coupé", func(): Etat.couper_son(false); _remplir(null))
+		_tuile(grille, "ui/reglages/son_coupe.png", Langue.t("Son coupé"), func(): Etat.couper_son(false); _remplir(null))
 	else:
-		_tuile(grille, "ui/reglages/son.png", "Couper le son", func(): Etat.couper_son(true); _remplir(null))
-	var maj := _tuile(grille, "ui/icone_mises_a_jour.png", "Nouveautés", func(): _ouvrir("maj"))
+		_tuile(grille, "ui/reglages/son.png", Langue.t("Couper le son"), func(): Etat.couper_son(true); _remplir(null))
+	var maj := _tuile(grille, "ui/icone_mises_a_jour.png", Langue.t("Nouveautés"), func(): _ouvrir("maj"))
 	if maj_non_lue():
 		var point := ColorRect.new()
 		point.color = Donnees.couleur("vegetation_4")
@@ -5072,7 +5077,7 @@ func _remplir_menu(boite: Control) -> void:
 		maj.add_child(point)
 	# le guide du début de partie : l'éteindre, ou le rallumer (il reprend où il en était)
 	var guide_on := Etat.option("guide")
-	var tg: Button = null if Etat.creatif else _tuile(grille, "ui/guide/main.png", "Guide" if guide_on else "Sans guide", func():
+	var tg: Button = null if Etat.creatif else _tuile(grille, "ui/guide/main.png", Langue.t("Guide") if guide_on else Langue.t("Sans guide"), func():
 		Etat.regler_option("guide", not guide_on)
 		# rallumé : il reprend là où il en était ; s'il avait tout dit, il repart du début
 		if not guide_on and guide and Etat.guide.get("fini", false):
@@ -5080,10 +5085,10 @@ func _remplir_menu(boite: Control) -> void:
 		_remplir(null))
 	if tg:
 		tg.modulate = Color.WHITE if guide_on else Color(1, 1, 1, 0.45)
-	_tuile(grille, "ui/reglages/fluidite.png", "Fluidité", func(): fermer_panneau(); _basculer_releve())
+	_tuile(grille, "ui/reglages/fluidite.png", Langue.t("Fluidité"), func(): fermer_panneau(); _basculer_releve())
 	if not OS.has_feature("web"):
-		_tuile(grille, "ui/reglages/plein_ecran.png", "Plein écran", func(): _basculer_plein_ecran())
-		_tuile(grille, "ui/reglages/quitter.png", "Quitter", func(): partie.sauvegarder(); get_tree().quit())
+		_tuile(grille, "ui/reglages/plein_ecran.png", Langue.t("Plein écran"), func(): _basculer_plein_ecran())
+		_tuile(grille, "ui/reglages/quitter.png", Langue.t("Quitter"), func(): partie.sauvegarder(); get_tree().quit())
 
 	var volumes: Array = Donnees.reglages.get("volumes", [])
 	if not volumes.is_empty():
@@ -5125,7 +5130,7 @@ func _remplir_menu(boite: Control) -> void:
 		var id: String = vol["id"]
 		curseur.value_changed.connect(func(x): Etat.regler_volume(id, x))
 		rang.add_child(curseur)
-	var g := _ligne(boite, "Graine du monde : %d" % Etat.graine, "ciel_2", 180)
+	var g := _ligne(boite, Langue.t("Graine du monde : %d") % Etat.graine, "ciel_2", 180)
 	g.add_theme_font_size_override("font_size", 8)
 	g.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
@@ -5161,7 +5166,7 @@ func _suivre_releve(delta: float) -> void:
 	_releve_attente = 1.0
 	var r := Cadence.releve()
 	var e: Vector2i = get_tree().root.size
-	_releve.text = "Images : %d par seconde (écran : %s)\nEn retard : %d %%, la plus longue %d ms\nCalcul : %.1f ms, au pire %.1f ms\nÉcran %d × %d, agrandi × %.2f\n%s" % [
+	_releve.text = Langue.t("Images : %d par seconde (écran : %s)\nEn retard : %d %%, la plus longue %d ms\nCalcul : %.1f ms, au pire %.1f ms\nÉcran %d × %d, agrandi × %.2f\n%s") % [
 		roundi(r[0]), str(roundi(r[1])) if r[1] > 0.0 and r[1] < 1000.0 else "?", roundi(r[2] * 100.0), roundi(r[3]), r[4], r[5], e.x, e.y,
 		get_tree().root.get_final_transform().get_scale().x, RenderingServer.get_video_adapter_name().left(46)]
 	_releve.reset_size()
@@ -5173,7 +5178,7 @@ func _remplir_ensemble(boite: Control) -> void:
 	var e := _ensemble()
 	if not e.change.is_connected(_sur_ensemble):
 		e.change.connect(_sur_ensemble)
-	_titre(boite, "Jouer ensemble")
+	_titre(boite, Langue.t("Jouer ensemble"))
 	var grille := HBoxContainer.new()
 	grille.alignment = BoxContainer.ALIGNMENT_CENTER
 	grille.add_theme_constant_override("separation", 6)
@@ -5182,30 +5187,30 @@ func _remplir_ensemble(boite: Control) -> void:
 			if e.etat == "echec":
 				_centrer(_ligne(boite, e.message(e.raison), "ocre_rouge_3", 240))
 				if e.a_recharger:
-					_tuile(grille, "ui/creation/tourner.png", "Recharger", func(): e.recharger())
-			_centrer(_ligne(boite, "Invite tes amis dans ta tribu : ils ouvrent ton lien et te rejoignent.", "ciel_4", 240))
-			_tuile(grille, "ui/reglages/inviter.png", "Inviter", func(): e.inviter())
-			_tuile(grille, "ui/reglages/chercher.png", "Chercher autour", func(): e.chercher())
+					_tuile(grille, "ui/creation/tourner.png", Langue.t("Recharger"), func(): e.recharger())
+			_centrer(_ligne(boite, Langue.t("Invite tes amis dans ta tribu : ils ouvrent ton lien et te rejoignent."), "ciel_4", 240))
+			_tuile(grille, "ui/reglages/inviter.png", Langue.t("Inviter"), func(): e.inviter())
+			_tuile(grille, "ui/reglages/chercher.png", Langue.t("Chercher autour"), func(): e.chercher())
 		"recherche", "voisins":
 			if not e.voisins().is_empty():
-				_centrer(_ligne(boite, "Touche une tribu pour demander à la rejoindre.", "ciel_4", 240))
+				_centrer(_ligne(boite, Langue.t("Touche une tribu pour demander à la rejoindre."), "ciel_4", 240))
 			else:
-				_centrer(_ligne(boite, "On cherche sur ton wifi…" if e.etat == "recherche" else e.message("personne"), "ciel_4", 240))
+				_centrer(_ligne(boite, Langue.t("On cherche sur ton wifi…") if e.etat == "recherche" else e.message("personne"), "ciel_4", 240))
 			for v in e.voisins():
 				var src: String = v["src"]
 				_tuile(grille, "ui/reglages/ensemble.png", str(v["nom"]), func(): e.demander(src))
 			if e.etat == "voisins":
-				_tuile(grille, "ui/reglages/chercher.png", "Chercher", func(): e.chercher())
-			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.annuler_recherche())
+				_tuile(grille, "ui/reglages/chercher.png", Langue.t("Chercher"), func(): e.chercher())
+			_tuile(grille, "ui/reglages/quitter.png", Langue.t("Annuler"), func(): e.annuler_recherche())
 		"demande":
-			_centrer(_ligne(boite, "L'hôte doit t'accepter…", "ciel_4", 240))
-			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.annuler_recherche())
+			_centrer(_ligne(boite, Langue.t("L'hôte doit t'accepter…"), "ciel_4", 240))
+			_tuile(grille, "ui/reglages/quitter.png", Langue.t("Annuler"), func(): e.annuler_recherche())
 		"ouverture":
 			_centrer(_ligne(boite, e.message(e.raison if e.raison != "" else "reouverture" if e.rouverte else "ouverture"), "ciel_4", 240))
-			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.arreter())
+			_tuile(grille, "ui/reglages/quitter.png", Langue.t("Annuler"), func(): e.arreter())
 		"connexion":
 			_centrer(_ligne(boite, e.ou_en_est_on(), "ciel_4" if e.raison == "" else "sable_3", 240))
-			_tuile(grille, "ui/reglages/quitter.png", "Revenir chez moi", func(): e.arreter())
+			_tuile(grille, "ui/reglages/quitter.png", Langue.t("Revenir chez moi"), func(): e.arreter())
 		"hote":
 			for d in e.demandes:
 				var dem: Dictionary = d
@@ -5214,20 +5219,20 @@ func _remplir_ensemble(boite: Control) -> void:
 				choix.alignment = BoxContainer.ALIGNMENT_CENTER
 				choix.add_theme_constant_override("separation", 6)
 				boite.add_child(choix)
-				_bouton(choix, "Accepter", func(): e.repondre(dem, true))
-				_bouton(choix, "Refuser", func(): e.repondre(dem, false))
+				_bouton(choix, Langue.t("Accepter"), func(): e.repondre(dem, true))
+				_bouton(choix, Langue.t("Refuser"), func(): e.repondre(dem, false))
 			if e.a_recharger:
 				_centrer(_ligne(boite, e.message("a_recharger"), "ocre_rouge_3", 240))
-				_tuile(grille, "ui/creation/tourner.png", "Recharger", func(): e.recharger())
+				_tuile(grille, "ui/creation/tourner.png", Langue.t("Recharger"), func(): e.recharger())
 			_centrer(_ligne(boite, e.message("inviter"), "ciel_4", 240))
 			var l := _centrer(_ligne(boite, e.lien(), "vegetation_4", 240))
 			l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-			_tuile(grille, "ui/reglages/copier.png", "Copier", func(): e.copier())
+			_tuile(grille, "ui/reglages/copier.png", Langue.t("Copier"), func(): e.copier())
 			if e.peut_partager():
 				_tuile(grille, "ui/reglages/inviter.png", "Envoyer", func(): e.partager())
 			_tuile(grille, "ui/reglages/quitter.png", "Fermer", func(): e.arreter())
 		"invite":
-			_tuile(grille, "ui/reglages/quitter.png", "Quitter", func(): fermer_panneau(); e.arreter())
+			_tuile(grille, "ui/reglages/quitter.png", Langue.t("Quitter"), func(): fermer_panneau(); e.arreter())
 	_rang_joueurs(boite, e)
 	boite.add_child(grille)
 
@@ -5304,7 +5309,7 @@ func demarrer_guide() -> void:
 ## Carnet d'astuces : une rubrique par onglet ; une astuce n'apparaît qu'une fois découverte
 ## en essayant (data/astuces.json). Les nouvelles sont marquées jusqu'à leur lecture.
 func _remplir_aide(boite: Control) -> void:
-	_titre(boite, "Aide et astuces")
+	_titre(boite, Langue.t("Aide et astuces"))
 	var rubriques: Array = Donnees.astuces.get("rubriques", [])
 	var toutes: Array = Donnees.astuces.get("astuces", [])
 	if _rubrique == "" and not rubriques.is_empty():
@@ -5359,7 +5364,7 @@ func _remplir_aide(boite: Control) -> void:
 		_ligne(liste, a["texte"], "ciel_4", 310)
 		_nouvelles.erase(a["id"])
 	if cachees > 0:
-		_ligne(liste, ("Encore %d astuce%s à découvrir en essayant." % [cachees, "s" if cachees > 1 else ""]), "ciel_2", 310)
+		_ligne(liste, Langue.n(cachees, "Encore %d astuce à découvrir en essayant.", "Encore %d astuces à découvrir en essayant."), "ciel_2", 310)
 	_non_lus = _nouvelles.size()
 	_maj_bulle()
 
@@ -5438,7 +5443,7 @@ func _remplir_pistes(liste: Control) -> void:
 		montres += 1
 		var t: Dictionary = Donnees.technologies_par_id[id]
 		var neuf := _nouvelles.has("piste:" + id)
-		var etats := {"eclairee": "à trouver", "en_apprentissage": "à trouver", "maitrisee": "maîtrisé, tu peux faire"}
+		var etats := {"eclairee": Langue.t("à trouver"), "en_apprentissage": Langue.t("à trouver"), "maitrisee": Langue.t("maîtrisé, tu peux faire")}
 		var tete := _ligne(liste, "%s · %s%s" % [t["nom"], etats.get(Technologies.etat(id), ""), "  (nouveau)" if neuf else ""],
 			"vegetation_4" if neuf else "sable_3", 310)
 		tete.add_theme_font_size_override("font_size", 10)
@@ -5454,10 +5459,10 @@ func _remplir_pistes(liste: Control) -> void:
 				_ouvrir("savoir", id))
 		_entrees_pistes(liste, entrees)
 		if Technologies.etat(id) == Technologies.ECLAIREE and Technologies.peut_apprendre(id)["ok"]:
-			_ligne(liste, "Trouvé : touche le nom pour l'apprendre.", "vegetation_4", 310)
+			_ligne(liste, Langue.t("Trouvé : touche le nom pour l'apprendre."), "vegetation_4", 310)
 		_nouvelles.erase("piste:" + id)
 	if montres == 0:
-		_ligne(liste, "Rien à chercher pour l'instant : explore, ramasse, essaie. Les idées viennent en faisant.", "ciel_2", 310)
+		_ligne(liste, Langue.t("Rien à chercher pour l'instant : explore, ramasse, essaie. Les idées viennent en faisant."), "ciel_2", 310)
 
 
 ## Lignes de pistes : une par ressource, objectif ou recette.
@@ -5648,7 +5653,7 @@ func _remplir_mises_a_jour(boite: Control) -> void:
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	tete.add_child(ic)
 	var titre := Label.new()
-	titre.text = "Mises à jour"
+	titre.text = Langue.t("Mises à jour")
 	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titre.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
 	tete.add_child(titre)
@@ -5687,18 +5692,34 @@ func _remplir_mises_a_jour(boite: Control) -> void:
 	_maj_onglet_maj()
 
 
+## Choisir sa langue (Axel, 28/12) : chacune écrite dans sa langue. La partie est gardée, puis se rouvre.
+func _remplir_langue(boite: Control) -> void:
+	_titre(boite, Langue.t("Langue"))
+	var liste := VBoxContainer.new()
+	liste.add_theme_constant_override("separation", 4)
+	liste.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	boite.add_child(liste)
+	for l in Langue.CHOIX:
+		var b := _bouton(liste, Langue.CHOIX[l], func(): partie.changer_langue(l))
+		b.name = l
+		b.custom_minimum_size = Vector2(130, au_doigt(18))
+		if l == Langue.code:
+			b.icon = Donnees.texture("ui/icone_confirmer.png")
+	_bouton(boite, Langue.t("Retour"), func(): _ouvrir("menu"))
+
+
 var _capture := ""
 
 
 ## Écran Commandes : chaque action avec sa touche ; toucher la touche puis presser la nouvelle.
 func _remplir_commandes(boite: Control) -> void:
-	_titre(boite, "Commandes")
+	_titre(boite, Langue.t("Commandes"))
 	# Retour en haut : visible même quand la liste défile sur un petit écran
 	var haut := HBoxContainer.new()
 	haut.alignment = BoxContainer.ALIGNMENT_END
 	boite.add_child(haut)
-	_bouton(haut, "Retour", func(): _capture = ""; _ouvrir("menu"))
-	_ligne(boite, "Marcher : Z, Q, S, D (ou les flèches) ; sur téléphone, la manette en bas à gauche. Toucher un objet tout proche, ou la main : agir.", "ciel_2", 300)
+	_bouton(haut, Langue.t("Retour"), func(): _capture = ""; _ouvrir("menu"))
+	_ligne(boite, Langue.t("Marcher : Z, Q, S, D (ou les flèches) ; sur téléphone, la manette en bas à gauche. Toucher un objet tout proche, ou la main : agir."), "ciel_2", 300)
 	var grille := GridContainer.new()
 	grille.columns = 4
 	grille.add_theme_constant_override("h_separation", 4)
@@ -5718,9 +5739,9 @@ func _remplir_commandes(boite: Control) -> void:
 		b.pressed.connect(func(): _capture = a; _remplir(null))
 		grille.add_child(b)
 	if _capture != "":
-		_ligne(boite, "Appuie sur la nouvelle touche (Échap pour annuler).", "vegetation_4", 300)
-	_bouton(boite, "Touches par défaut", func(): Donnees.reinitialiser_controles(); _maj_infobulles(); _remplir(null))
-	_bouton(boite, "Retour", func(): _capture = ""; _ouvrir("menu"))
+		_ligne(boite, Langue.t("Appuie sur la nouvelle touche (Échap pour annuler)."), "vegetation_4", 300)
+	_bouton(boite, Langue.t("Touches par défaut"), func(): Donnees.reinitialiser_controles(); _maj_infobulles(); _remplir(null))
+	_bouton(boite, Langue.t("Retour"), func(): _capture = ""; _ouvrir("menu"))
 
 
 func _basculer_plein_ecran() -> void:
@@ -5759,23 +5780,23 @@ func _remplir_deuil(boite: Control, d) -> void:
 		visage.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		boite.add_child(visage)
-	_centrer(_ligne(boite, "Tu joues maintenant %s, %s." % [m.get("nom", ""), Etat.age_en_clair(m)], "ciel_4", 240))
+	_centrer(_ligne(boite, Langue.t("Tu joues maintenant %s, %s.") % [m.get("nom", ""), Etat.age_en_clair(m)], "ciel_4", 240))
 	var n := Etat.membres.size()
-	_centrer(_ligne(boite, ("C'est la dernière des tiens." if Apparence.est_femme(m) else "C'est le dernier des tiens.") if n == 1 else "Il reste %d des tiens." % n, "ciel_3", 240))
-	_bouton(boite, "Continuer avec %s" % m.get("nom", ""), fermer_panneau)
+	_centrer(_ligne(boite, (Langue.t("C'est la dernière des tiens.") if Apparence.est_femme(m) else Langue.t("C'est le dernier des tiens.")) if n == 1 else Langue.t("Il reste %d des tiens.") % n, "ciel_3", 240))
+	_bouton(boite, Langue.t("Continuer avec %s") % m.get("nom", ""), fermer_panneau)
 
 
 ## « Nouvelle », dans les Réglages, est juste à côté de « Charger » : un doigt qui dérape ne doit pas
 ## coûter la partie en cours (critique du 23/12). Renoncer ramène aux Réglages.
 func _remplir_nouvelle(boite: Control) -> void:
-	_titre(boite, "Nouvelle partie ?")
+	_titre(boite, Langue.t("Nouvelle partie ?"))
 	_centrer(_ligne(boite, Creatif.texte("nouvelle" if Etat.creatif else "nouvelle_survie"), "ciel_4", 200))
 	var choix := HBoxContainer.new()
 	choix.alignment = BoxContainer.ALIGNMENT_CENTER
 	choix.add_theme_constant_override("separation", 12)
 	boite.add_child(choix)
-	_tuile(choix, "ui/icone_camp.png", "Garder ma partie", func(): _ouvrir("menu")).name = "Garder"
-	_tuile(choix, "ui/reglages/nouvelle.png", "Recommencer", func(): fermer_panneau(); partie.nouvelle_tentative(false)).name = "Recommencer"
+	_tuile(choix, "ui/icone_camp.png", Langue.t("Garder ma partie"), func(): _ouvrir("menu")).name = "Garder"
+	_tuile(choix, "ui/reglages/nouvelle.png", Langue.t("Recommencer"), func(): fermer_panneau(); partie.nouvelle_tentative(false)).name = "Recommencer"
 	for b in choix.get_children():
 		b.custom_minimum_size.x = 84
 
@@ -5795,6 +5816,6 @@ func _remplir_defaite(boite: Control, fin) -> void:
 		if Technologies.etat(t["id"]) == "maitrisee":
 			maitrisees += 1
 	_ligne(boite, str(mots["texte" + suffixe]).format({"nom": Etat.dernier_deces.get("nom", ""), "fin": fin}), "ciel_3", 220)
-	_ligne(boite, "Survie : %d min %02d s · Savoirs maîtrisés : %d" % [int(Etat.temps_jeu) / 60, int(Etat.temps_jeu) % 60, maitrisees], "ciel_4", 220)
-	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false))
-	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true))
+	_ligne(boite, Langue.t("Survie : %d min %02d s · Savoirs maîtrisés : %d") % [int(Etat.temps_jeu) / 60, int(Etat.temps_jeu) % 60, maitrisees], "ciel_4", 220)
+	_bouton(boite, Langue.t("Nouvelle tentative"), func(): fermer_panneau(); partie.nouvelle_tentative(false))
+	_bouton(boite, Langue.t("Rejouer le même monde"), func(): fermer_panneau(); partie.nouvelle_tentative(true))

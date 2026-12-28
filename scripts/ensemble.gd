@@ -68,8 +68,9 @@ func message(cle: String) -> String:
 	var m := str(conf().get("messages", {}).get(cle, cle))
 	if not ("hote}" in m):
 		return m
-	var de := "de l'hôte" if hote_nom == "" else ("d'" if hote_nom.left(1).to_lower() in "aeiouyhéèêàâîô" else "de ") + hote_nom
-	m = m.format({"hote": "l'hôte" if hote_nom == "" else hote_nom, "de_hote": de})
+	var elide := "d'%s" if hote_nom.left(1).to_lower() in "aeiouyhéèêàâîô" else "de %s"
+	var de := Langue.t("de l'hôte") if hote_nom == "" else (elide if Langue.code == "fr" else Langue.t("de %s")) % hote_nom
+	m = m.format({"hote": Langue.t("l'hôte") if hote_nom == "" else hote_nom, "de_hote": de})
 	return m.left(1).to_upper() + m.substr(1)
 
 

@@ -396,7 +396,7 @@ func _verifier(meneur: bool) -> Dictionary:
 		if chantier.is_empty() or carte == null or carte.camp == null:
 			return {"ok": false, "raison": ""}
 		if not carte.camp.deposable(self):
-			return {"ok": false, "raison": "Il manque : " + Donnees.texte_cout(carte.camp.manque(self))}
+			return {"ok": false, "raison": Langue.t("Il manque : ") + Donnees.texte_cout(carte.camp.manque(self))}
 		return {"ok": true, "raison": ""}
 	if _camp().has("transformations"):
 		return _verifier_poste(meneur)
@@ -417,7 +417,7 @@ func _verifier(meneur: bool) -> Dictionary:
 		var ou := Etat.ou_est_outil(str(def.get("action", "")), str(req["outil"]))
 		if ou != "":
 			return Etat.outil_pas_en_main(ou)
-		return {"ok": false, "raison": req.get("message_outil", "Il manque un outil.")}
+		return {"ok": false, "raison": req.get("message_outil", Langue.t("Il manque un outil."))}
 	if def.has("chasse"):
 		return Chasse.verifier(self, meneur)
 	var geste: String = def.get("action", "")
@@ -426,10 +426,10 @@ func _verifier(meneur: bool) -> Dictionary:
 		var ou_g := Etat.ou_est_outil(geste)
 		if ou_g != "":
 			return Etat.outil_pas_en_main(ou_g)
-		return {"ok": false, "raison": go.get("message", "Il manque un outil.")}
+		return {"ok": false, "raison": go.get("message", Langue.t("Il manque un outil."))}
 	var cout := cout_action()
 	if not Etat.possede(cout):
-		return {"ok": false, "raison": "Il manque : " + Etat.manquants(cout)}
+		return {"ok": false, "raison": Langue.t("Il manque : ") + Etat.manquants(cout)}
 	return {"ok": true, "raison": ""}
 
 
@@ -444,7 +444,7 @@ func _camp() -> Dictionary:
 func _verifier_poste(meneur := true) -> Dictionary:
 	var c: Dictionary = def["camp"]
 	if c.has("saisons") and not (Etat.saison().get("id", "") in c["saisons"]):
-		return {"ok": false, "raison": "Pas en cette saison."}
+		return {"ok": false, "raison": Langue.t("Pas en cette saison.")}
 	var connues := _transformations_connues()
 	if connues.is_empty() and def["camp"].has("sans_savoir"):
 		return {"ok": true, "raison": ""}
@@ -461,7 +461,7 @@ func _verifier_poste(meneur := true) -> Dictionary:
 			manque = t.get("entree", {})
 	if meneur and _recettes_ici().any(func(t): return Etat.possede(t["entree"])):
 		return {"ok": true, "raison": ""}      # une hache à couler au four, choisie dans la fenêtre
-	return {"ok": false, "raison": outil if outil != "" else "Il manque : " + Etat.manquants(manque)}
+	return {"ok": false, "raison": outil if outil != "" else Langue.t("Il manque : ") + Etat.manquants(manque)}
 
 
 ## A-t-on de quoi faire cette transformation : ce qui entre, et l'outil qu'elle demande (« requiert.outil » :
@@ -1982,9 +1982,9 @@ func _foncer(delta: float) -> bool:
 			var rp: Dictionary = _charge["riposte"]
 			var m := Etat.membre(h.membre_id)
 			if not m.is_empty():
-				Etat.dire(str(rp.get("message_touche", "%s est blessé.")) % m["nom"])
+				Etat.dire(str(rp.get("message_touche", Langue.t("%s est blessé."))) % m["nom"])
 			Chasse.bousculer(h, position)
-			Etat.blesser(h.membre_id, float(rp.get("degats", 10)), str(rp.get("cause", "une bête blessée")))
+			Etat.blesser(h.membre_id, float(rp.get("degats", 10)), str(rp.get("cause", Langue.t("une bête blessée"))))
 	if not libre or float(_charge["reste"]) <= 0.0:
 		_charge = {}
 		_fuite_blessee = Etat.temps_jeu + float(Donnees.chasse.get("fuite_blessee_s", 2.0))
@@ -2130,9 +2130,9 @@ func _mordre(pr: Dictionary, reg: Dictionary) -> void:
 	Chasse.bousculer(_proie, position)
 	var m := Etat.membre(_proie.membre_id)
 	if not m.is_empty():
-		Etat.dire(pr.get("message_morsure", "%s est blessé !") % m["nom"])
+		Etat.dire(pr.get("message_morsure", Langue.t("%s est blessé !")) % m["nom"])
 	Etat.signaler(pr.get("evenement", "attaque_predateur"))
-	Etat.blesser(_proie.membre_id, float(pr.get("degats", 20)) * float(reg.get("facteur_degats", 1.0)), pr.get("cause", "un fauve"))
+	Etat.blesser(_proie.membre_id, float(pr.get("degats", 20)) * float(reg.get("facteur_degats", 1.0)), pr.get("cause", Langue.t("un fauve")))
 	# une morsure, puis il s'éloigne ; en pleine furie, il revient vite
 	var recul := float(reg.get("recul_apres_morsure_s", 4.0))
 	if _furie > Etat.temps_jeu:
@@ -2583,7 +2583,7 @@ func cout_action() -> Dictionary:
 
 func nom_affiche() -> String:
 	if abattue:
-		return "%s, à dépecer" % str(def.get("nom", ""))
+		return Langue.t("%s, à dépecer") % str(def.get("nom", ""))
 	return str(_si_eteint().get("nom", def.get("nom", ""))) if eteint else str(def.get("nom", ""))
 
 

@@ -120,7 +120,7 @@ func _chef(boite: Control) -> void:
 	var n := int(c.etat()["victoires"])
 	var ou := ChefDeGuerre.mot("parti") if c.parti() else ChefDeGuerre.mot("blesse") if not c.valide() else ChefDeGuerre.mot("aucune") if n == 0 else ChefDeGuerre.mot("une") if n == 1 else ChefDeGuerre.mot("victoires") % n
 	var trait_ := c.caractere()
-	_mots(l, "%s, %s" % [c.nom(), str(c.rang()["nom"]).to_lower()], "%s. %s" % [trait_["nom"], ou], 130.0)
+	_mots(l, "%s, %s" % [c.nom(), Langue.bas(str(c.rang()["nom"]))], "%s. %s" % [trait_["nom"], ou], 130.0)
 	l.tooltip_text = str(trait_["aide"])
 	var pris: Array = diplo.gloire.trophees()
 	for i in mini(4, pris.size()):

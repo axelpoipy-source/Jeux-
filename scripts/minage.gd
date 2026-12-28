@@ -134,7 +134,7 @@ static func verifier(o: Node, meneur := true) -> Dictionary:
 		if ou_est != "":
 			return Etat.outil_pas_en_main(ou_est)
 		return {"ok": false, "raison": o.def["minage"].get("message_sans_outil",
-			Donnees.minage.get("message_sans_outil", "Il faut un outil."))}
+			Donnees.minage.get("message_sans_outil", Langue.t("Il faut un outil.")))}
 	return {"ok": true, "raison": ""}
 
 
@@ -175,7 +175,7 @@ static func coup(o: Node) -> Dictionary:
 				# veine perdue : on le dit une fois par roche, mais l'idée peut naître à chaque coup
 				if not o.minage_reste.get("_perte_dite", false):
 					o.minage_reste["_perte_dite"] = true
-					Etat.refuser(mi.get("message_perdu", "Le minerai est trop pauvre pour cet outil."))
+					Etat.refuser(mi.get("message_perdu", Langue.t("Le minerai est trop pauvre pour cet outil.")))
 				Etat.signaler("minerai_perdu")
 				Etat.signaler("perdu_" + mid)
 	if not gain.is_empty():

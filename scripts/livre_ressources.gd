@@ -235,7 +235,7 @@ func _etapes(p: VBoxContainer, etapes: Array) -> void:
 
 
 func _duree(s: float) -> String:
-	return "%d s" % int(s) if s < 60.0 else "%d min" % roundi(s / 60.0)
+	return "%d s" % int(s) if s < 60.0 else Langue.t("%d min") % roundi(s / 60.0)
 
 
 ## À l'atelier : ce qu'on pose sur la peau, et le lieu ou l'outil demandés.
