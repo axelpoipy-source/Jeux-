@@ -51,9 +51,9 @@ func _initialize() -> void:
 		await process_frame
 	var hud: Node = partie.hud
 	verifier(hud._onglet_maj != null and hud._onglet_maj.visible, "l'icône des réglages est là")
-	# savoirs, fabriquer, livre, manger (s'il y a de quoi), sac, carte (une fois dévoilée), tiroir ;
-	# le reste est replié dans le tiroir (demande d'Axel : peu de boutons en haut à droite)
-	verifier(hud._boutons.get_child_count() <= 7, "pas plus de sept boutons en haut à droite")
+	# savoirs, bâtiments, fabriquer, livre, sac, carte (une fois dévoilée), tribu, réglages : tout
+	# s'ouvre d'un seul toucher ; un réglage de plus va dans le panneau (Axel : peu de boutons)
+	verifier(hud._boutons.get_child_count() <= 8, "pas plus de huit boutons en haut à droite")
 	verifier(hud.maj_non_lue() and hud._onglet_maj_point.visible, "une mise à jour pas encore lue allume la pastille des réglages")
 	hud.basculer("menu")
 	await process_frame

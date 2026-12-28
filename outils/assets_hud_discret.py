@@ -4,7 +4,8 @@ plus discrètes, qu'elles prennent moins de place » ; besoins « dans un truc p
 réservoirs qui se vident, pas une barre de jeu d'arcade »).
 
 - Barre du haut : petites icônes de 10 unités (20 pixels fins) sur un disque de cuir de 14 unités,
-  au lieu des tuiles de cuir de 22 unités. Les moins utiles sont repliées dans un tiroir (perles d'os).
+  au lieu des tuiles de cuir de 22 unités. Le tiroir de perles d'os n'existe plus (Axel, 28/12) ;
+  son image ne sert plus qu'aux anciennes notes de mise à jour.
 - Réservoirs des besoins : chaque besoin est un petit récipient (gourde, bol, cœur, lune ; feu de la
   tribu, panier de vivres) dessiné deux fois, vide et plein ; le jeu dessine le vide puis le plein
   coupé à la hauteur du niveau : le contenu baisse comme dans un vrai récipient.
@@ -200,7 +201,7 @@ def ic_aide(t):
 
 def ic_carte(t):
     """Carte du monde : une peau tendue dessinée d'une rivière et d'une croix d'ocre (pour le fil
-    « carte du monde », qui peut la ranger dans la barre ou le tiroir)."""
+    « carte du monde », qui peut la ranger dans la barre)."""
     t.poly([(2, 4), (8, 2), (12, 4), (18, 2), (18, 16), (12, 18), (8, 16), (2, 18)], "sable_2")
     t.poly([(8, 2), (12, 4), (12, 18), (8, 16)], "sable_3")
     t.ligne((3, 12), (7, 9), "eau_2")

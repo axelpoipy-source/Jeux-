@@ -45,9 +45,6 @@ func _process(_delta: float) -> bool:
 		etat.ajouter({"bois": 12})
 	if _n == 90:
 		_cap("deroule")
-		hud._basculer_tiroir()
-	if _n == 100:
-		_cap("deroule_tiroir")
 	if _n == 142:
 		_cap("deroule_fondu")
 	if _n == 180:
