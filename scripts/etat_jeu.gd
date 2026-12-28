@@ -1365,6 +1365,12 @@ func option(id: String) -> bool:
 	return true
 
 
+## Le joueur a-t-il déjà choisi lui-même cette option ?
+func a_repondu(id: String) -> bool:
+	_lire_reglages()
+	return options.has(id)
+
+
 func regler_option(id: String, valeur: bool) -> void:
 	_lire_reglages()
 	options[id] = valeur

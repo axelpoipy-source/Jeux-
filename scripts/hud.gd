@@ -5080,6 +5080,13 @@ func _remplir_menu(boite: Control) -> void:
 		_remplir(null))
 	if tg:
 		tg.modulate = Color.WHITE if guide_on else Color(1, 1, 1, 0.45)
+	# envoyer où l'on en est, pour les essais du jeu (Suivi) : d'accord ou non, à tout moment
+	if Suivi.possible() and not Etat.invite:
+		var ts := _tuile(grille, "ui/reglages/stats.png", Suivi.texte("tuile_oui" if Suivi.d_accord() else "tuile_non"), func():
+			Suivi.repondre(not Suivi.d_accord())
+			_remplir(null))
+		ts.tooltip_text = Suivi.texte("question") + "\n" + Suivi.texte("promesse")
+		ts.modulate = Color.WHITE if Suivi.d_accord() else Color(1, 1, 1, 0.45)
 	_tuile(grille, "ui/reglages/fluidite.png", "Fluidité", func(): fermer_panneau(); _basculer_releve())
 	if not OS.has_feature("web"):
 		_tuile(grille, "ui/reglages/plein_ecran.png", "Plein écran", func(): _basculer_plein_ecran())

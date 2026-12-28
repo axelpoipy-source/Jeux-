@@ -31,6 +31,7 @@ func _ready() -> void:
 	if accueil and Etat.option("creatif") and FileAccess.file_exists(Etat.fichier_du_mode(true)):       # on rouvre la partie que l'on a quittée
 		Etat.FICHIER_SAUVEGARDE = Etat.fichier_du_mode(true)
 	Sons.partie = self
+	Suivi.partie = self
 	_ambiance = CanvasModulate.new()
 	add_child(_ambiance)
 	camp = ScriptCamp.new()
@@ -293,6 +294,7 @@ func _commencer(p: Vector2, personne: Dictionary, creatif := false) -> void:
 	_montrer_jeu(true)
 	creation.effacer()
 	creation = null
+	Suivi.commencer()
 	hud.visible = false      # rien devant la grotte pendant qu'il en sort ; le guide parle ensuite
 	await _sortir_au_jour()
 	hud.visible = true
@@ -2037,3 +2039,4 @@ func charger(c: Dictionary = {}) -> void:
 	_cadrer()
 	hud.initialiser()
 	Etat.dire("Partie reprise (graine %d)." % Etat.graine)
+	Suivi.reprendre()

@@ -193,6 +193,14 @@ def ic_fluidite(t):
             t.rect(x, round(y + 1.6 * math.sin(x * math.pi / 4.5)), x, round(y + 1.6 * math.sin(x * math.pi / 4.5)) + 1, c)
 
 
+def ic_stats(t):
+    """Partager où l'on en est : des pas qui montent vers un fanion."""
+    for x, y in ((3, 19), (8, 15), (13, 11)):
+        t.rect(x, y, x + 3, y + 2, "sable_3")
+    t.rect(18, 3, 19, 20, "terre_3")
+    t.poly([(11, 3), (18, 3), (18, 8), (11, 8), (13, 5.5)], "vegetation_3")
+
+
 def ic_plume(t):
     """La plume d'un joueur, claire : le jeu la teinte à sa couleur."""
     t.poly([(8, 1), (11, 5), (10, 10), (8, 12), (6, 10), (5, 5)], "gris_5")
@@ -217,6 +225,7 @@ def tout():
     icone("ui/reglages/chercher.png", ic_chercher)
     icone("ui/reglages/copier.png", ic_copier)
     icone("ui/reglages/fluidite.png", ic_fluidite)
+    icone("ui/reglages/stats.png", ic_stats)
     icone("ui/reglages/plume.png", ic_plume, 16)
     print("Icônes des réglages générées.")
 

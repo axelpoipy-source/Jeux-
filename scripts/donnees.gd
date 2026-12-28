@@ -85,6 +85,7 @@ var marine_planches: Dictionary = {} # data/marine_planches.json : les caps de c
 var montures: Dictionary = {}       # data/montures.json : où s'assoit un cavalier, image par image
 var caravanes: Dictionary = {}      # data/caravanes.json : caravanes de commerce et de guerre sur les routes
 var courant: Dictionary = {}        # data/courant.json : l'électricité de la cité
+var suivi: Dictionary = {}          # data/suivi.json : statistiques des parties d'essai (scripts/suivi.gd)
 var espace: Dictionary = {}         # data/espace.json : missions, colonies et victoire
 var perils: Dictionary = {}         # data/perils.json : dangers de la cité (crues, incendies, maladies, hivers durs)
 var elevage: Dictionary = {}        # data/elevage.json : apprivoiser et élever des bêtes
@@ -225,6 +226,7 @@ func charger() -> void:
 	champs = _lire(RACINE + "champs.json")
 	courant = _lire(RACINE + "courant.json")
 	espace = _lire(RACINE + "espace.json")
+	suivi = _lire(RACINE + "suivi.json")
 	diplomatie = _lire(RACINE + "diplomatie.json")
 	marine = _lire(RACINE + "marine.json")
 	marine_planches = _lire(RACINE + "marine_planches.json")

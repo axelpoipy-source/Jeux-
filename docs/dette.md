@@ -734,3 +734,13 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Verre : les herbes brûlées tiennent lieu de cendre de plantes ; pas de cendre comme ressource à part.
 - Coton : il s'achète seulement, il ne pousse nulle part sur la carte.
 - Automobile : elle reste devant son garage, on ne la conduit pas et aucune ne roule encore dans les rues.
+
+## Statistiques des essais (28/12)
+
+- Qui ferme le jeu pendant la cinématique ou l'écran « Qui es-tu ? » ne se voit pas : l'accord n'est demandé qu'à « Commencer ».
+- Qui refuse ne se voit pas non plus ; le tableau ne parle que des joueurs d'accord.
+- Une partie jouée chez un ami (lien « Rejoindre ») n'est pas comptée.
+- Sur PC installé et Android, la dernière minute part au lancement suivant ; dans le navigateur, elle part à la fermeture.
+- Une fiche garde 200 étapes au plus : au-delà, celles du milieu de la partie s'effacent.
+- La base gratuite s'endort après environ une semaine sans joueur ; il faut la réveiller à la main sur Supabase. Le jeu garde ses fiches et les renvoie ensuite.
+- Le tableau lit les noms d'étapes dans un fichier tiré des données le 28/12 : un nouveau savoir s'y montre par son identifiant tant que ce fichier n'est pas refait.
