@@ -91,6 +91,13 @@
       "X"
     ]
   },
+  "clavier_qwerty": {
+    "note": "Hors du français, la touche montrée d'abord pour marcher est celle des claviers QWERTY et QWERTZ ; toutes marchent toujours.",
+    "actions": {
+      "gauche": "A",
+      "haut": "W"
+    }
+  },
   "noms": {
     "gauche": "Aller à gauche",
     "droite": "Aller à droite",

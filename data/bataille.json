@@ -41,7 +41,7 @@
   "terrains": {
     "note": "Le lieu change la bataille. fleches : ce que valent les volées ; tour : temps pour contourner. Une aile appuyée sur l'eau ne se contourne pas (eau_u : jusqu'où on la cherche). bois_n : arbres autour du champ pour parler de bois.",
     "plaine": {"nom": "Terrain ouvert", "icone": "ui/bataille/t_plaine.png", "aide": "Rien n'arrête les flèches ni les détours", "fleches": 1.0, "tour": 1.0},
-    "bois": {"nom": "Bois", "icone": "ui/bataille/t_bois.png", "aide": "Les flèches s'y perdent, les détours y sont longs", "fleches": 0.55, "tour": 1.4},
+    "bois": {"nom": "Forêt", "icone": "ui/bataille/t_bois.png", "aide": "Les flèches s'y perdent, les détours y sont longs", "fleches": 0.55, "tour": 1.4},
     "collines": {"nom": "Hauteurs", "icone": "ui/bataille/t_collines.png", "aide": "Le défenseur est en haut : charger coûte cher", "fleches": 1.0, "tour": 1.2, "haut": 1.15},
     "eau_u": 150, "bois_n": 14,
     "pays": {"foret": "bois", "collines": "collines", "montagne": "collines"},

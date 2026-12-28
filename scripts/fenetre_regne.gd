@@ -202,7 +202,7 @@ func _succession(boite: Control) -> void:
 	if r["lignee"].is_empty():
 		return
 	var d: Dictionary = r["lignee"][-1]
-	hud._titre(boite, ("%s %s %s" % [d["titre"], d["nom"], d["fin"]]).strip_edges())
+	hud._titre(boite, (Langue.t("%s %s %s") % [d["titre"], d["nom"], d["fin"]]).strip_edges())
 	var regnant: Dictionary = regne.souverain()
 	_sous_titre(boite, str(t["succession_texte"]) % regnant["nom"])
 	for id in r.get("choix", []):

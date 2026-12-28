@@ -62,14 +62,15 @@ def textes():
         for ligne in open(f, encoding="utf-8"):
             if "Langue." not in ligne or ligne.strip().startswith("#"):
                 continue
-            for appel in re.finditer(r"Langue\.(t|n)\((.*)", ligne):
+            for appel in re.finditer(r"Langue\.(t|n)\((?=(.*))", ligne):
                 reste = appel.group(2)
                 n = 2 if appel.group(1) == "n" else 1
                 if n == 1:
                     dedans = re.match(r'("(?:[^"\\]|\\.)*")(?: if .*? else ("(?:[^"\\]|\\.)*"))?\)', reste)
                     lus = [x for x in dedans.groups() if x] if dedans else []
+                    if not lus and '"' in reste.split(")")[0]:
+                        print("appel mal lu, %s : %s" % (os.path.basename(f), ligne.strip()), file=sys.stderr)
                 else:
-                    lus = re.findall(r'"(?:[^"\\]|\\.)*"', reste.split(")", 1)[0] if '"' in reste.split(")", 1)[0] else reste)[-2:]
                     lus = re.search(r'("(?:[^"\\]|\\.)*"), ("(?:[^"\\]|\\.)*")', reste).groups()
                 for x in lus:
                     res.setdefault(json.loads(x), "code/" + os.path.basename(f))
@@ -186,5 +187,8 @@ if __name__ == "__main__":
     elif quoi == "police":
         police(sys.argv[2])
     else:
+        rate = False
         for l, m in manquants().items():
             print(l, len(m), "textes manquants", m[:5])
+            rate = rate or bool(m)
+        sys.exit(rate)

@@ -5302,7 +5302,7 @@ func _remplir_aide(boite: Control) -> void:
 		if not Etat.astuces_vues.has(a["id"]):
 			cachees += 1
 			continue
-		var t := _ligne(liste, a["titre"] + ("  (nouveau)" if _nouvelles.has(a["id"]) else ""), "vegetation_4" if _nouvelles.has(a["id"]) else "sable_3", 310)
+		var t := _ligne(liste, a["titre"] + (Langue.t("  (nouveau)") if _nouvelles.has(a["id"]) else ""), "vegetation_4" if _nouvelles.has(a["id"]) else "sable_3", 310)
 		t.add_theme_font_size_override("font_size", 10)
 		_ligne(liste, a["texte"], "ciel_4", 310)
 		_nouvelles.erase(a["id"])
@@ -5387,7 +5387,7 @@ func _remplir_pistes(liste: Control) -> void:
 		var t: Dictionary = Donnees.technologies_par_id[id]
 		var neuf := _nouvelles.has("piste:" + id)
 		var etats := {"eclairee": Langue.t("à trouver"), "en_apprentissage": Langue.t("à trouver"), "maitrisee": Langue.t("maîtrisé, tu peux faire")}
-		var tete := _ligne(liste, "%s · %s%s" % [t["nom"], etats.get(Technologies.etat(id), ""), "  (nouveau)" if neuf else ""],
+		var tete := _ligne(liste, "%s · %s%s" % [t["nom"], etats.get(Technologies.etat(id), ""), Langue.t("  (nouveau)") if neuf else ""],
 			"vegetation_4" if neuf else "sable_3", 310)
 		tete.add_theme_font_size_override("font_size", 10)
 		# un savoir entrevu ouvre sa fiche au toucher (bouton Rechercher)
@@ -5706,14 +5706,14 @@ func annoncer_deces(joue: bool) -> void:
 		if not _alerte.is_empty() and _alerte[0] == id:
 			_alerte = []
 		_couper_alerte()
-		_alertes.push_front([0, "%s %s." % [d["nom"], d["fin"]]])
+		_alertes.push_front([0, Langue.t("%s %s.") % [d["nom"], d["fin"]]])
 		_phrase.hide()
 		_suivre_alertes()
 
 
 func _remplir_deuil(boite: Control, d) -> void:
 	var m := Etat.membre(partie.humain.membre_id)
-	_titre(boite, "%s %s" % [d["nom"], d["fin"]])
+	_titre(boite, Langue.t("%s %s") % [d["nom"], d["fin"]])
 	var h: Node2D = partie.humain
 	if h.sprite and h.sprite.sprite_frames:
 		var visage := TextureRect.new()

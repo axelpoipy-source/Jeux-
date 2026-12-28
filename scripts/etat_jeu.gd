@@ -1214,7 +1214,7 @@ func _mourir(m: Dictionary, cause: String, fin: String) -> void:
 	fin = fin.format({"e": "e" if Apparence.est_femme(m) else ""})
 	dernier_deces = {"id": int(m["id"]), "nom": str(m["nom"]), "fin": fin}
 	membre_mort.emit(m["id"], cause)
-	dire("%s %s." % [m["nom"], fin])
+	dire(Langue.t("%s %s.") % [m["nom"], fin])
 	signaler("deces")
 	if membres.is_empty():
 		vivant = false

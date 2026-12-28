@@ -265,6 +265,11 @@ func charger() -> void:
 	ramassage_continu = c.get("ramassage_continu", {})
 	molette = c.get("molette", {})
 	controles_defaut = c.get("actions", {})
+	if Langue.code != "fr":      # Z, Q, S, D ici, W, A, S, D ailleurs : la touche à annoncer passe en tête
+		var ailleurs: Dictionary = c["clavier_qwerty"]["actions"]
+		for a in ailleurs:
+			controles_defaut[a].erase(ailleurs[a])
+			controles_defaut[a].push_front(ailleurs[a])
 	noms_commandes = c.get("noms", {})
 	controles = controles_defaut.duplicate(true)
 	_lire_controles_joueur()
@@ -647,7 +652,7 @@ func _nom_touche(t: String) -> String:
 	# pas de flèches dessinées : la police du jeu n'a pas ces signes (carrés vides dans le navigateur)
 	var fr := {"Space": Langue.t("Espace"), "Escape": Langue.t("Échap"), "Enter": Langue.t("Entrée"), "Left": Langue.t("Fl. gauche"), "Right": Langue.t("Fl. droite"),
 		"Up": Langue.t("Fl. haut"), "Down": Langue.t("Fl. bas"), "Tab": "Tab", "Equal": "=", "Minus": "-", "Shift": Langue.t("Maj"),
-		"Ctrl": "Ctrl", "Alt": "Alt", "Backspace": Langue.t("Retour"), "Delete": Langue.t("Suppr"), "Plus": "+",
+		"Ctrl": "Ctrl", "Alt": "Alt", "Backspace": Langue.t("Retour arr."), "Delete": Langue.t("Suppr"), "Plus": "+",
 		"KpAdd": Langue.t("+ (pavé)"), "KpSubtract": Langue.t("- (pavé)")}
 	return fr.get(t, t)
 
