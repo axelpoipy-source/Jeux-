@@ -734,3 +734,13 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Verre : les herbes brûlées tiennent lieu de cendre de plantes ; pas de cendre comme ressource à part.
 - Coton : il s'achète seulement, il ne pousse nulle part sur la carte.
 - Automobile : elle reste devant son garage, on ne la conduit pas et aucune ne roule encore dans les rues.
+
+## Langues (28/12)
+
+- Traductions anglaise, allemande, chinoise et japonaise faites par Claude, sans relecture par quelqu'un dont c'est la langue.
+- Voix du conteur en français partout, sous-titrée ; logo dessiné en français.
+- Une partie gardée garde les noms de personnes et de villes dans la langue où elle a commencé.
+- Anciennes notes de mise à jour : en français seulement, cachées dans les autres langues.
+- À plusieurs, la langue ne se change pas pendant la partie (rouvrir le jeu couperait la liaison).
+- Le français compte jusqu'à deux au singulier, les autres langues à un seulement ; aucune autre règle de pluriel.
+- Calendrier : « YR » en anglais et « J » en allemand pour l'année, faute de place.

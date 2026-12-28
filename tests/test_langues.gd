@@ -76,6 +76,13 @@ func _initialize() -> void:
 				if c != " " and not str(cal["alphabet"]).contains(c):
 					illisibles.append(c)
 		verifier(illisibles.is_empty(), "%s : le calendrier a tous ses signes %s" % [l, illisibles])
+	var courtes := []
+	for age in ["", "antiquite/", "fer/", "classique/", "medieval/", "industriel/", "moderne/", "futur/"]:
+		for forme in D.saisons["calendrier"]["formes"].values():
+			var chemin: String = "res://assets/ui/" + age + str(forme["signes"]["image"]).get_file()
+			if load(chemin).get_width() < int(forme["signes"]["case"][0]) * str(D.saisons["calendrier"]["alphabet"]).length():
+				courtes.append(chemin)
+	verifier(courtes.is_empty(), "chaque âge a tous les signes du calendrier %s" % [courtes])
 	Langue.prendre("fr")
 	D.charger()
 	verifier(Langue.t("Retour") == "Retour" and Langue.n(1.5, "%d décret", "%d décrets") == "1 décret", "retour au français")

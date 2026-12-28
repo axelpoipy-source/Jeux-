@@ -51,7 +51,7 @@ func adapter_ecran() -> void:
 
 
 func _surveiller_ecran() -> void:
-	if get_tree().root.size != _taille_vue:
+	if is_inside_tree() and get_tree().root.size != _taille_vue:
 		adapter_ecran()
 
 

@@ -179,7 +179,9 @@ if __name__ == "__main__":
     elif quoi == "ajouter":
         ajouter(sys.argv[2])
     elif quoi == "nettoyer":
-        t = textes()
+        t = list(textes())
+        for m in json.load(open(os.path.join(RACINE, "data/mises_a_jour.json"), encoding="utf-8"))["mises_a_jour"]:
+            t += [m["date"]] + [n["texte"] for n in m["notes"]]      # facultatives, mais gardées
         for l in LANGUES:
             tb = table(l)
             tb["textes"] = {x: tb["textes"][x] for x in t if x in tb["textes"]}
