@@ -104,7 +104,7 @@ func _souverain(boite: Control) -> void:
 	var ans := int(regne.annees_de_regne())
 	var age := str(int(Etat.age(m)))
 	_mots(l, str(t["regne"]) % [age, ans] if ans > 1 else str(t["regne_un" if ans == 1 else "regne_debut"]) % age,
-		"%s : %s" % [regne.au_genre(car, m), Langue.bas(str(car["aide"]))], LARGEUR - 80.0)
+		Langue.t("%s : %s") % [regne.au_genre(car, m), Langue.bas(str(car["aide"]))], LARGEUR - 80.0)
 	_image(l, Donnees.texture(car["icone"]), Vector2(20, 20))
 	var suite: String = str(t["declin"]) if regne.decline() else _titre_suivant(m)
 	if suite != "":
@@ -212,7 +212,7 @@ func _succession(boite: Control) -> void:
 		var l := _rangee(boite)
 		_portrait(l, m)
 		var car: Dictionary = regne.trait_de(m)
-		_mots(l, "%s, %s" % [m["nom"], Etat.age_en_clair(m)], "%s : %s" % [regne.au_genre(car, m), Langue.bas(str(car["aide"]))], LARGEUR - 130.0)
+		_mots(l, "%s, %s" % [m["nom"], Etat.age_en_clair(m)], Langue.t("%s : %s") % [regne.au_genre(car, m), Langue.bas(str(car["aide"]))], LARGEUR - 130.0)
 		_image(l, Donnees.texture(car["icone"]), Vector2(20, 20))
 		var regne_deja: bool = int(id) == int(regnant["id"])
 		var b := _bouton(l, t["regne_deja"] if regne_deja else t["choisir"], 50, func():

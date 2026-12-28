@@ -11,7 +11,7 @@ const LANGUES := ["fr", "en", "de", "zh", "ja"]
 ## Chaque langue s'écrit dans sa langue : on la retrouve même sans lire celle du jeu.
 const CHOIX := {"fr": "Français", "en": "English", "de": "Deutsch", "zh": "中文", "ja": "日本語"}
 ## Clés de data/ qui ne se lisent jamais à l'écran, même si leur valeur ressemble à une phrase.
-const TECHNIQUES := ["bus", "id", "sprite", "actions"]
+const TECHNIQUES := ["bus", "id", "sprite", "touches"]
 ## Sous ces clés, un mot seul en minuscules se lit aussi (ailleurs, c'est un identifiant).
 const NOMS := ["nom", "verbes", "nom_petit", "nom_sauvage", "gouvernement", "bonnes", "mots", "voir", "complements"]
 

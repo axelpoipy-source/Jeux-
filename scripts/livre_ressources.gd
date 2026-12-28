@@ -206,7 +206,7 @@ func _facon_nature(p: VBoxContainer, f: Dictionary) -> void:
 	var col := _colonne(r, 65.0 if outil != "" else 86.0)
 	var noms: Array = f["noms"].slice(0, int(_mots("noms_max")))
 	var verbe := str(Donnees.pistes.get("verbes", {}).get(f["action"], f["action"]))
-	_texte(col, ("%s : %s%s" % [_majuscule(verbe), ", ".join(noms), "…" if f["noms"].size() > noms.size() else ""]).strip_edges(), 7)
+	_texte(col, (Langue.t("%s : %s%s") % [_majuscule(verbe), ", ".join(noms), "…" if f["noms"].size() > noms.size() else ""]).strip_edges(), 7)
 	if not f["lieux"].is_empty():
 		_texte(col, ", ".join(f["lieux"].slice(0, int(_mots("lieux_max")))), 7, "roux_3")
 	if outil != "":

@@ -77,7 +77,7 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 		if not vers in diplo.terres.de(cle):
 			vers = str(diplo.terres.de(cle)[0])
 		arg = arg.merged({"terre": vers}, true)
-	var image := _enseigne(boite, x, "%s : %s" % [diplo.action(id)["nom"], x["nom"]] if vers == cle else str(Territoires.conf()["textes"]["campagne"]) % str(diplo.terres.terre(vers)["nom"]), 74.0)
+	var image := _enseigne(boite, x, Langue.t("%s : %s") % [diplo.action(id)["nom"], x["nom"]] if vers == cle else str(Territoires.conf()["textes"]["campagne"]) % str(diplo.terres.terre(vers)["nom"]), 74.0)
 	_camp(image, "ui/voisins/blason_0.png", str(au_camp), 4.0)
 	_camp(image, blason(x), guerre.dit_guerriers(x) if vers == cle else "~%d" % maxi(1, roundi(float(guerre.estime(x)[1]) * float(diplo.action(id)["difficulte"]))), LARGEUR - 6.0 - 64.0)
 	var pris := _groupe(image, 178.0)

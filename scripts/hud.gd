@@ -4241,7 +4241,7 @@ func _pose_meuble(o: Node) -> Control:
 	var col := _colonne_meuble(b)
 	_image_meuble(col, str(o.def["id"]), int(mots["image_la_px"]))
 	_nom_meuble(col, str(o.def["id"]))
-	b.tooltip_text = "%s : %s" % [mots["deplacer"], o.def.get("nom", "")]
+	b.tooltip_text = Langue.t("%s : %s") % [mots["deplacer"], o.def.get("nom", "")]
 	b.pressed.connect(func():
 		fermer_panneau()
 		if is_instance_valid(o):

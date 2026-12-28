@@ -264,9 +264,9 @@ func charger() -> void:
 	barre = c.get("barre", {})
 	ramassage_continu = c.get("ramassage_continu", {})
 	molette = c.get("molette", {})
-	controles_defaut = c.get("actions", {})
+	controles_defaut = c.get("touches", {})
 	if Langue.code != "fr":      # Z, Q, S, D ici, W, A, S, D ailleurs : la touche à annoncer passe en tête
-		var ailleurs: Dictionary = c["clavier_qwerty"]["actions"]
+		var ailleurs: Dictionary = c["clavier_qwerty"]["touches"]
 		for a in ailleurs:
 			controles_defaut[a].erase(ailleurs[a])
 			controles_defaut[a].push_front(ailleurs[a])
