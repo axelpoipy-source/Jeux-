@@ -123,7 +123,7 @@ func maj() -> void:
 		_gourde.visible = g != ""
 		hud._placer_barre.call_deferred()
 	if g != "":
-		_gourde.tooltip_text = "Boire : %s (gorgées : %d)" % [Donnees.nom_ressource(g), Etat.gorgees()]
+		_gourde.tooltip_text = Langue.t("Boire : %s (gorgées : %d)") % [Donnees.nom_ressource(g), Etat.gorgees()]
 		_gourde.queue_redraw()
 	for i in _cases.size():
 		var b: Button = _cases[i]

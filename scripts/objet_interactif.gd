@@ -204,16 +204,16 @@ func verifier(meneur := true) -> Dictionary:
 			return vm
 	var req: Dictionary = def.get("requiert", {})
 	if req.has("debloque") and not Technologies.est_debloque(req["debloque"]):
-		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
+		return {"ok": false, "raison": req.get("message", Langue.t("Impossible pour l'instant."))}
 	if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
-		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
+		return {"ok": false, "raison": req.get("message", Langue.t("Impossible pour l'instant."))}
 	# l'outil demandé, ou tout autre outil équipé qui sert au même geste (filet ou hameçon pour pêcher)
 	# l'outil exigé doit être EN MAIN (règle d'Axel du 20/12), pas seulement dans la barre
 	if req.has("outil") and not Etat.outil_pret(str(def.get("action", "")), str(req["outil"]), meneur):
 		var ou := Etat.ou_est_outil(str(def.get("action", "")), str(req["outil"]))
 		if ou != "":
 			return Etat.outil_pas_en_main(ou)
-		return {"ok": false, "raison": req.get("message_outil", "Il manque un outil.")}
+		return {"ok": false, "raison": req.get("message_outil", Langue.t("Il manque un outil."))}
 	# chaque geste outillé exige un outil équipé qui sert à ce geste (data/inventaire.json)
 	var geste: String = def.get("action", "")
 	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(geste, {})
@@ -221,10 +221,10 @@ func verifier(meneur := true) -> Dictionary:
 		var ou_g := Etat.ou_est_outil(geste)
 		if ou_g != "":
 			return Etat.outil_pas_en_main(ou_g)
-		return {"ok": false, "raison": go.get("message", "Il manque un outil.")}
+		return {"ok": false, "raison": go.get("message", Langue.t("Il manque un outil."))}
 	var cout: Dictionary = def.get("cout", {})
 	if not Etat.possede(cout):
-		return {"ok": false, "raison": "Il manque : " + Etat.manquants(cout)}
+		return {"ok": false, "raison": Langue.t("Il manque : ") + Etat.manquants(cout)}
 	return {"ok": true, "raison": ""}
 
 
@@ -429,7 +429,7 @@ func _fin_de_vie() -> void:
 	var f: Dictionary = def.get("fin_de_vie", {})
 	if f.has("trace"):
 		monde.traces.ajouter(f["trace"], position.x)
-	Etat.dire("Le %s s'est éteint." % def.get("nom", "feu"))
+	Etat.dire(Langue.t("Le %s s'est éteint.") % def.get("nom", "feu"))
 	monde.retirer_objet(self)
 
 
@@ -518,9 +518,9 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 		_recharge = float(pr.get("recharge_s", 2.0))
 		var m := Etat.membre(h.membre_id)
 		if not m.is_empty():
-			Etat.dire(pr.get("message_morsure", "%s est blessé !") % m["nom"])
+			Etat.dire(pr.get("message_morsure", Langue.t("%s est blessé !")) % m["nom"])
 		Etat.signaler(pr.get("evenement", "attaque_predateur"))
-		Etat.blesser(h.membre_id, float(pr.get("degats", 20)), pr.get("cause", "un fauve"))
+		Etat.blesser(h.membre_id, float(pr.get("degats", 20)), pr.get("cause", Langue.t("un fauve")))
 	return true
 
 

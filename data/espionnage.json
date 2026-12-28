@@ -38,7 +38,7 @@
     ]
   },
   "textes": {
-    "journal": "Journal des espions", "journal_court": "Journal", "journal_vide": "Rien encore : envoie un espion chez un voisin, il notera ce qu'il voit.", "journal_vide_ici": "Rien sur eux : envoie d'abord un espion.", "aide_journal": "Les bâtiments trouvés paraissent dans le brouillard de guerre. Les hommes, eux, bougent : ils ne sont notés qu'ici.", "note_hier": "Il y a %d j", "note_jour": "Aujourd'hui", "note_gens": "%d guerriers", "note_bats": "Trouvé",
+    "journal": "Journal des espions", "journal_court": "Journal", "journal_vide": "Rien encore : envoie un espion chez un voisin, il notera ce qu'il voit.", "journal_vide_ici": "Rien sur eux : envoie d'abord un espion.", "aide_journal": "Les bâtiments trouvés paraissent dans le brouillard de guerre. Les hommes, eux, bougent : ils ne sont notés qu'ici.", "lu_hier": "Il y a %d j", "lu_jour": "Aujourd'hui", "lu_gens": "%d guerriers", "lu_bats": "Trouvé",
     "titre": "Ton espion chez %s", "le_mien": "Ton espion", "le_mien_aide": "Ce qu'il voit, et ce qu'il peut faire pour toi", "voit": "Il compte %d guerriers", "mur": "Un rempart, et ses portes sont gardées", "sans_mur": "Pas de rempart", "prepare_attaque": "Ils se préparent à marcher sur toi !", "calme": "Ils ne préparent rien contre toi", "affames": "Leurs greniers sont presque vides",
     "risque": "Risque d'être pris : %d %% par jour", "chance": "%s · %d %%", "en_cours": "Encore %d s", "sans_rempart": "Ils n'ont pas de rempart", "deja_ouverte": "La porte est déjà gagnée", "occupe": "Il a déjà une tâche", "deja_brule": "Leurs greniers sont déjà vides",
     "double": "Agent double : ils lui font confiance",

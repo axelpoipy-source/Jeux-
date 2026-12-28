@@ -80,7 +80,7 @@ func a_apprendre(req: Dictionary) -> String:
 		if etat(t["id"]) == ECLAIREE and (t["id"] == req.get("technologie", "") \
 				or (req.has("debloque") and req["debloque"] in t.get("effets", {}).get("debloque", []))):
 			return str(Donnees.toucher.get("texte_savoir", "%s")) % t["nom"]
-	return str(req.get("message", "Impossible pour l'instant."))
+	return str(req.get("message", Langue.t("Impossible pour l'instant.")))
 
 
 func modificateur(cle: String) -> float:
@@ -249,17 +249,17 @@ func peut_apprendre(id: String) -> Dictionary:
 		return {"ok": false, "raison": ""}
 	for p in t.get("prerequis", []):
 		if etat(p) != MAITRISEE:
-			return {"ok": false, "raison": "Il faut d'abord : " + Donnees.technologies_par_id[p]["nom"]}
+			return {"ok": false, "raison": Langue.t("Il faut d'abord : ") + Donnees.technologies_par_id[p]["nom"]}
 	var ep := epoque_ouverte(id)
 	if not ep["ok"]:
 		return ep
 	if not geste_fait(id):
-		return {"ok": false, "raison": str(t.get("a_faire_aussi", "Pas encore fait"))}
+		return {"ok": false, "raison": str(t.get("a_faire_aussi", Langue.t("Pas encore fait")))}
 	if not decouverte_faite(id):
-		return {"ok": false, "raison": "Pas encore trouvé"}
+		return {"ok": false, "raison": Langue.t("Pas encore trouvé")}
 	var n := prix(id)
 	if points < n:
-		return {"ok": false, "raison": "Encore %d point%s de savoir" % [n - points, "s" if n - points > 1 else ""]}
+		return {"ok": false, "raison": Langue.n(n - points, "Encore %d point de savoir", "Encore %d points de savoir")}
 	return {"ok": true, "raison": ""}
 
 
@@ -292,7 +292,7 @@ func epoque_ouverte(id: String) -> Dictionary:
 	var requis := ceili(part * total)
 	if faits >= requis:
 		return {"ok": true, "raison": ""}
-	return {"ok": false, "raison": "Trop tôt : maîtrise d'abord %d savoir(s) de plus du %s." % [requis - faits, liste[rang - 1]["nom"]]}
+	return {"ok": false, "raison": Langue.t("Trop tôt : maîtrise d'abord %d savoir(s) de plus du %s.") % [requis - faits, liste[rang - 1]["nom"]]}
 
 
 ## Dépense les points du savoir : il est maîtrisé tout de suite (nom gardé : tout le jeu l'appelle).
@@ -320,7 +320,7 @@ func maitriser(id: String) -> void:
 	e["temps_restant"] = 0.0
 	var t: Dictionary = Donnees.technologies_par_id[id]
 	technologie_maitrisee.emit(id)
-	Etat.dire("Savoir maîtrisé : " + t["nom"])
+	Etat.dire(Langue.t("Savoir maîtrisé : ") + t["nom"])
 	# ce que ce savoir laisse entrevoir (« message_maitrise ») : où chercher la suite
 	if t.has("message_maitrise"):
 		Etat.dire(str(t["message_maitrise"]))

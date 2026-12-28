@@ -339,7 +339,7 @@ static func usages(objet: String) -> Array:
 		_usage(res, "sommeil")
 	if c.has("saisons"):
 		var mortes: Array = Donnees.saisons.get("saisons", []).filter(func(s): return not (s["id"] in c["saisons"]))
-		_usage(res, "saisons", ", ".join(mortes.map(func(s): return str(s["nom"]).to_lower())))
+		_usage(res, "saisons", ", ".join(mortes.map(func(s): return Langue.bas(str(s["nom"])))))
 	# le villageois à qui confier ce poste
 	if c.has("tache") and not c.has("etal"):
 		for t in Donnees.camp.get("taches", []):
@@ -412,7 +412,7 @@ static func _qui(postes: Dictionary) -> String:
 	var qui := []
 	for m in Donnees.cite.get("metiers", []):
 		if postes.has(m["id"]):
-			qui.append("%d %s" % [int(postes[m["id"]]), str(m["nom"]).to_lower()])
+			qui.append("%d %s" % [int(postes[m["id"]]), Langue.bas(str(m["nom"]))])
 	return ", ".join(qui)
 
 

@@ -15,7 +15,7 @@ func construire(h: Node, p: Node) -> void:
 	hud = h
 	poste = p
 	add_theme_constant_override("separation", 4)
-	var nom := str(p.def.get("nom", "Marchand"))
+	var nom := str(p.def.get("nom", Langue.t("Marchand")))
 	hud._titre(self, nom.left(1).to_upper() + nom.substr(1))
 	var offres := sans_les_moins_bonnes(poste.offres())
 	var marchandises := en_vente(offres)
@@ -62,7 +62,7 @@ func construire(h: Node, p: Node) -> void:
 	var nom_choisie := _mot(gauche, Donnees.nom_ressource(choisie), 9, "ciel_4")
 	nom_choisie.name = "Nom"
 	nom_choisie.text = nom_choisie.text.left(1).to_upper() + nom_choisie.text.substr(1)
-	var deja := _mot(gauche, "tu as " + _combien(choisie, Etat.disponible(choisie)), 8, "ciel_3")
+	var deja := _mot(gauche, Langue.t("tu as ") + _combien(choisie, Etat.disponible(choisie)), 8, "ciel_3")
 	for l in [nom_choisie, deja]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -73,8 +73,8 @@ func construire(h: Node, p: Node) -> void:
 	corps.add_child(droite)
 	var tete := HBoxContainer.new()
 	droite.add_child(tete)
-	_mot(tete, "Tu donnes", 9, "ciel_3").size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_mot(tete, "Tu reçois", 9, "ciel_3").custom_minimum_size.x = LARGEUR_RECU + 6 + LARGEUR_BOUTON
+	_mot(tete, Langue.t("Tu donnes"), 9, "ciel_3").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mot(tete, Langue.t("Tu reçois"), 9, "ciel_3").custom_minimum_size.x = LARGEUR_RECU + 6 + LARGEUR_BOUTON
 
 	var liste := VBoxContainer.new()
 	liste.name = "Prix"
@@ -122,7 +122,7 @@ func _rangee(t: Dictionary, choisie: String) -> Control:
 	for id in t["entree"]:
 		var n := int(t["entree"][id])
 		var a: int = Etat.disponible(id)
-		_chose(donne, id, n, "tu as " + _combien(id, a), "vegetation_4" if a >= n or Etat.creatif else "fruit_2")
+		_chose(donne, id, n, Langue.t("tu as ") + _combien(id, a), "vegetation_4" if a >= n or Etat.creatif else "fruit_2")
 
 	var fleche := TextureRect.new()
 	fleche.texture = Donnees.texture("ui/livre_fleche.png")
@@ -141,13 +141,13 @@ func _rangee(t: Dictionary, choisie: String) -> Control:
 
 	var b := Button.new()
 	b.name = "Echanger"
-	b.text = "Échanger"
+	b.text = Langue.t("Échanger")
 	b.add_theme_font_size_override("font_size", 10)
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(LARGEUR_BOUTON, hud.pour_agrandir(24))
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.disabled = not ok
-	var manque := func() -> String: return "Il manque : " + Etat.manquants(t["entree"])
+	var manque := func() -> String: return Langue.t("Il manque : ") + Etat.manquants(t["entree"])
 	b.tooltip_text = "" if ok else manque.call()
 	hud.expliquer(b, manque)
 	b.pressed.connect(func():

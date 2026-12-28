@@ -122,8 +122,8 @@ func _page(liste: Control, n: Dictionary) -> void:
 	quand.alignment = BoxContainer.ALIGNMENT_CENTER
 	quand.add_theme_constant_override("separation", -3)
 	l.add_child(quand)
-	_petit(_a_l_encre(_mot(quand, str(mots["note_jour"]) if age <= 0 else str(mots["note_hier"]) % age)))
-	_petit(_a_l_encre(_mot(quand, str(mots["note_gens"]) % int(n["n"]) if n.has("n") else str(mots["note_bats"]))))
+	_petit(_a_l_encre(_mot(quand, str(mots["lu_jour"]) if age <= 0 else str(mots["lu_hier"]) % age)))
+	_petit(_a_l_encre(_mot(quand, str(mots["lu_gens"]) % int(n["n"]) if n.has("n") else str(mots["lu_bats"]))))
 	var quoi: Dictionary = n.get("gens", n.get("bats", {}))
 	for id in quoi:
 		if n.has("n"):

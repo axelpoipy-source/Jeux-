@@ -1,5 +1,5 @@
 {
-  "actions": {
+  "touches": {
     "gauche": [
       "Q",
       "Left",
@@ -90,6 +90,13 @@
     "boire": [
       "X"
     ]
+  },
+  "clavier_qwerty": {
+    "note": "Hors du français, la touche montrée d'abord pour marcher est celle des claviers QWERTY et QWERTZ ; toutes marchent toujours.",
+    "touches": {
+      "gauche": "A",
+      "haut": "W"
+    }
   },
   "noms": {
     "gauche": "Aller à gauche",

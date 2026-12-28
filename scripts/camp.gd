@@ -328,7 +328,7 @@ func _produire() -> void:
 				gain[id] = int(gain.get(id, 0)) + int(cy["attelage"][id])
 	if not gain.is_empty():
 		Etat.ajouter(gain)
-		Etat.dire("Le camp a produit : " + Donnees.texte_cout(gain))
+		Etat.dire(Langue.t("Le camp a produit : ") + Donnees.texte_cout(gain))
 
 
 ## Le disque du ciel posé chez soi (« annonce_saison ») prévient la veille : on a un jour pour rentrer ses vivres.
@@ -338,7 +338,7 @@ func _annoncer_la_saison() -> void:
 	for o in partie.monde.places:
 		var id := str(o.def.get("annonce_saison", ""))
 		if id != "" and Etat.saison().get("id", "") != id and Etat.saison(1.0).get("id", "") == id:
-			Etat.dire(str(conf()["annonce_saison"]) % str(Etat.saison(1.0)["nom"]).to_lower())
+			Etat.dire(str(conf()["annonce_saison"]) % Langue.bas(str(Etat.saison(1.0)["nom"])))
 			return
 
 
@@ -435,18 +435,18 @@ func a_remplacer(r: Dictionary) -> Node:
 ## le coût : le plan fantôme se pose gratuitement, les ressources s'y déposent ensuite.
 func verifier(r: Dictionary) -> Dictionary:
 	if feu() == null and (r.get("camp_seulement", false) or r.has("remplace")):
-		return {"ok": false, "raison": "Il faut d'abord allumer le feu de la tribu."}
+		return {"ok": false, "raison": Langue.t("Il faut d'abord allumer le feu de la tribu.")}
 	if Etat.membres.size() < int(r.get("membres_min", 0)):
-		return {"ok": false, "raison": "Il faut être au moins %d dans la tribu." % int(r["membres_min"])}
+		return {"ok": false, "raison": Langue.t("Il faut être au moins %d dans la tribu.") % int(r["membres_min"])}
 	if r.get("unique", false):
 		for o in batiments():
 			if o.def["id"] == r["place_objet"] or o.chantier.get("recette", "") == r["id"]:
-				return {"ok": false, "raison": "Il y en a déjà un."}
+				return {"ok": false, "raison": Langue.t("Il y en a déjà un.")}
 		for o in chantiers():
 			if o.chantier.get("recette", "") == r["id"]:
-				return {"ok": false, "raison": "Il y en a déjà un."}
+				return {"ok": false, "raison": Langue.t("Il y en a déjà un.")}
 		if Marine.est(r) and partie.monde.places.any(func(o): return is_instance_valid(o) and o.def.get("id", "") == r["place_objet"]):
-			return {"ok": false, "raison": "Il y en a déjà un."}
+			return {"ok": false, "raison": Langue.t("Il y en a déjà un.")}
 	return {"ok": true, "raison": ""}
 
 
@@ -617,20 +617,20 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 	var dmax: float = z[2]
 	var d := p.distance_to(z[0])
 	if d > dmax:
-		return {"ok": false, "raison": "Trop loin du feu de la tribu." if feu() else "Trop loin."}
+		return {"ok": false, "raison": Langue.t("Trop loin du feu de la tribu.") if feu() else Langue.t("Trop loin.")}
 	if d < dmin:
-		return {"ok": false, "raison": "Trop près du feu.", "gene": feu()}
+		return {"ok": false, "raison": Langue.t("Trop près du feu."), "gene": feu()}
 	var id: String = r["place_objet"]
 	var rect := rect_de(id, p)
 	var carte: Node = partie.monde
 	var ecart := float(pl.get("ecart_px", 6))
 	if dans_l_eau(r, p):
-		return {"ok": false, "raison": "Pas dans l'eau."}
+		return {"ok": false, "raison": Langue.t("Pas dans l'eau.")}
 	var marge := rect.grow(ecart * 0.5)
 	# un arbre ou un rocher juste derrière le bâtiment dépasse de son toit : seule son assise compte
 	var sol := _assise(rect)
 	if carte.cite != null and carte.cite.occupe(rect):
-		return {"ok": false, "raison": "La place est prise."}
+		return {"ok": false, "raison": Langue.t("La place est prise.")}
 	if carte.champs.seme_dans(rect):
 		return {"ok": false, "raison": Champs.texte("batir")}
 	for o in carte.places:
@@ -638,24 +638,24 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 			continue
 		if o.def.get("recrue", false):
 			if rect.grow(-2).has_point(o.position):
-				return {"ok": false, "raison": "Quelqu'un se tient là.", "gene": o}
+				return {"ok": false, "raison": Langue.t("Quelqu'un se tient là."), "gene": o}
 		elif o.rayon_solide > 0.0 and not se_batit(o) and not o.def.has("passage"):
 			if sol.intersects(_rect_objet(o)):
 				return {"ok": false, "raison": Defrichage.gene(o), "gene": o}
 		elif (rect.intersects(_retrait(_rect_objet(o))) if _a_plat(o) else marge.intersects(_rect_objet(o).grow(ecart * 0.5))):
-			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else "La place est prise.", "gene": o}
+			return {"ok": false, "raison": Langue.t("Il faut laisser l'entrée libre.") if o.def.has("passage") else Langue.t("La place est prise."), "gene": o}
 	for o in carte.autour(p, PORTEE_GENE):
 		if not (o is ObjetCarte) or not o.visible or o.rayon_solide <= 0.0 or o in carte.places or _se_rase(o):
 			continue
 		if (rect if o.def.has("passage") else sol).intersects(_rect_objet(o)):
-			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else Defrichage.gene(o), "gene": o}
+			return {"ok": false, "raison": Langue.t("Il faut laisser l'entrée libre.") if o.def.has("passage") else Defrichage.gene(o), "gene": o}
 	for h in partie.humains.values():
 		if is_instance_valid(h) and rect.grow(-2).has_point(h.position):
-			return {"ok": false, "raison": "Quelqu'un se tient là.", "gene": h}
+			return {"ok": false, "raison": Langue.t("Quelqu'un se tient là."), "gene": h}
 	if Marine.est(r):
 		return Marine.place_valide(carte, p)
 	if r.get("pres_d_eau", false) and carte.eau_proche(p, float(pl.get("pres_d_eau_px", 40))).is_empty():
-		return {"ok": false, "raison": "Il faut la poser au bord de l'eau."}
+		return {"ok": false, "raison": Langue.t("Il faut la poser au bord de l'eau.")}
 	return {"ok": true, "raison": ""}
 
 
@@ -890,7 +890,7 @@ func avancer(o: Node) -> bool:
 	partie.monde.noter_etat(o)
 	if not manque(o).is_empty():
 		if poignee == poignee_pleine:
-			Etat.refuser("Il manque : " + Donnees.texte_cout(manque(o)))
+			Etat.refuser(Langue.t("Il manque : ") + Donnees.texte_cout(manque(o)))
 		return false
 	_achever(o, r)
 	return true
@@ -926,7 +926,7 @@ func _achever(o: Node, r: Dictionary) -> void:
 	if Enceinte.cloture_de(r).get("role", "") == "section":
 		partie.monde.clotures(str(Enceinte.cloture_de(r)["famille"])).plantee(p)      # une parmi cinquante : elle se plante sans discours
 	else:
-		Etat.dire("%s : terminé !" % str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"])).capitalize())
+		Etat.dire(Langue.t("%s : terminé !") % str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"])).capitalize())
 	if r.has("evenement"):
 		Etat.signaler(r["evenement"])
 	_maj_effets()

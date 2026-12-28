@@ -51,7 +51,7 @@ func adapter_ecran() -> void:
 
 
 func _surveiller_ecran() -> void:
-	if get_tree().root.size != _taille_vue:
+	if is_inside_tree() and get_tree().root.size != _taille_vue:
 		adapter_ecran()
 
 
@@ -373,7 +373,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if h == null or not is_instance_valid(o) or not o.est_interactif():
 		return
 	if not h.peut_travailler() and o.def.get("action") != "boire":
-		Etat.dire("Un enfant ne peut pas encore faire cela.")
+		Etat.dire(Langue.t("Un enfant ne peut pas encore faire cela."))
 		return
 	var v: Dictionary = o.verifier()
 	if not v["ok"]:
@@ -745,20 +745,20 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 	if r.has("pres_d_eau") and monde.eau_a_ponter(humain.position.x, 40.0).is_empty():
 		return {"ok": false, "raison": Donnees.generation["pont"]["raison_loin"]}
 	if r.has("remplace") and monde.objet_place_proche(r["remplace"], humain.position.x, float(r.get("portee_px", 60))) == null:
-		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
+		return {"ok": false, "raison": Langue.t("Il faut être près d'un ") + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
 	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], humain.position.x, float(r.get("portee_px", 40))) == null:
-		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
+		return {"ok": false, "raison": Langue.t("Il faut être près d'un ") + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
 	if r.get("unique", false) and r.has("place_objet"):
 		for o in monde.places:
 			if is_instance_valid(o) and o.def["id"] == r["place_objet"]:
-				return {"ok": false, "raison": "Il y en a déjà un."}
+				return {"ok": false, "raison": Langue.t("Il y en a déjà un.")}
 	var outil := Etat.outil_recette_manquant(r)
 	if outil != "":
 		return {"ok": false, "raison": outil}
 	if Etat.membres.size() < int(r.get("membres_min", 0)):
-		return {"ok": false, "raison": "Il faut être au moins %d dans la tribu." % int(r["membres_min"])}
+		return {"ok": false, "raison": Langue.t("Il faut être au moins %d dans la tribu.") % int(r["membres_min"])}
 	if not Etat.possede(r.get("cout", {})):
-		return {"ok": false, "raison": "Il manque : " + Etat.manquants(r["cout"])}
+		return {"ok": false, "raison": Langue.t("Il manque : ") + Etat.manquants(r["cout"])}
 	return {"ok": true, "raison": ""}
 
 
@@ -766,7 +766,7 @@ func fabriquer(r: Dictionary) -> void:
 	if humain == null or humain.occupe():
 		return
 	if not humain.peut_travailler():
-		Etat.dire("Un enfant ne peut pas encore faire cela.")
+		Etat.dire(Langue.t("Un enfant ne peut pas encore faire cela."))
 		return
 	if not Etat.recette_connue(r["id"]):
 		return
@@ -818,7 +818,7 @@ func manger(choisi := "") -> void:
 	if nom == "":
 		Etat.refuser_pour("manger")
 	else:
-		Etat.dire("Mangé : " + nom)
+		Etat.dire(Langue.t("Mangé : ") + nom)
 
 
 func _sur_maitrise(id: String) -> void:
@@ -833,7 +833,7 @@ func _sur_maitrise(id: String) -> void:
 func changer_vitesse() -> void:
 	vitesse_index = (vitesse_index + 1) % VITESSES.size()
 	Engine.time_scale = VITESSES[vitesse_index]
-	Etat.dire("Vitesse ×%d" % int(VITESSES[vitesse_index]))
+	Etat.dire(Langue.t("Vitesse ×%d") % int(VITESSES[vitesse_index]))
 
 
 func vitesse_actuelle() -> int:
@@ -850,7 +850,7 @@ func sauvegarder(montrer := false) -> void:
 		"monde": monde.vers_dict(), "positions": _positions(), "selection": humain.membre_id if humain else 0}
 	var ecrite: bool = Etat.ecrire_sauvegarde(c)
 	if ecrite:
-		Etat.dire("Partie sauvegardée.")
+		Etat.dire(Langue.t("Partie sauvegardée."))
 	if montrer and hud:
 		hud.confirmer_sauvegarde(ecrite)
 
@@ -866,7 +866,7 @@ func charger(c: Dictionary = {}) -> void:
 	if c.is_empty():
 		c = Etat.lire_sauvegarde()
 	if c.is_empty():
-		Etat.dire("Aucune sauvegarde.")
+		Etat.dire(Langue.t("Aucune sauvegarde."))
 		return
 	get_tree().paused = false
 	Etat.depuis_dict(c["etat"])
@@ -879,7 +879,7 @@ func charger(c: Dictionary = {}) -> void:
 	signaler_tribu()
 	_cadrer()
 	hud.initialiser()
-	Etat.dire("Partie reprise (graine %d)." % Etat.graine)
+	Etat.dire(Langue.t("Partie reprise (graine %d).") % Etat.graine)
 
 
 func _notification(what: int) -> void:
@@ -911,5 +911,5 @@ func _construire_et_lancer(g: int, personne: Dictionary = {}) -> void:
 	signaler_tribu()
 	_cadrer()
 	hud.initialiser()
-	Etat.dire("Graine %d. Un humain seul, à l'aube." % g)
+	Etat.dire(Langue.t("Graine %d. Un humain seul, à l'aube.") % g)
 	hud.demarrer_guide()

@@ -12,13 +12,13 @@ func construire(h: Node, z: Node) -> void:
 	hud = h
 	zone = z
 	add_theme_constant_override("separation", 4)
-	var nom := str(z.def.get("nom", "Réserve"))
+	var nom := str(z.def.get("nom", Langue.t("Réserve")))
 	hud._titre(self, nom.left(1).to_upper() + nom.substr(1))
 	var corps := HBoxContainer.new()
 	corps.add_theme_constant_override("separation", 8)
 	corps.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(corps)
-	_cote(corps, "ui/icone_sac.png", "Ton sac", Etat.inventaire, Etat.capacite_sac(), "colonnes_sac", _ranger)
+	_cote(corps, "ui/icone_sac.png", Langue.t("Ton sac"), Etat.inventaire, Etat.capacite_sac(), "colonnes_sac", _ranger)
 	var milieu := VBoxContainer.new()
 	milieu.alignment = BoxContainer.ALIGNMENT_CENTER
 	corps.add_child(milieu)
@@ -28,7 +28,7 @@ func construire(h: Node, z: Node) -> void:
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(30, 30)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.tooltip_text = "Vider son sac (sauf outils et vêtements)"
+	b.tooltip_text = Langue.t("Vider son sac (sauf outils et vêtements)")
 	b.pressed.connect(func():
 		if not hud.vider_le_sac():
 			hud.secouer(b)
@@ -36,7 +36,7 @@ func construire(h: Node, z: Node) -> void:
 			Sons.interface("ouvrir")
 			_refaire())
 	milieu.add_child(b)
-	_cote(corps, "ui/reserve_ouvrir.png", "La réserve du camp", Etat.reserve, Etat.capacite_reserve, "colonnes", _prendre)
+	_cote(corps, "ui/reserve_ouvrir.png", Langue.t("La réserve du camp"), Etat.reserve, Etat.capacite_reserve, "colonnes", _prendre)
 
 
 func _cote(parent: Control, icone: String, nom: String, contenu: Dictionary, limite: float, cle: String, action: Callable) -> void:

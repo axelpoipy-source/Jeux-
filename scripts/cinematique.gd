@@ -45,6 +45,9 @@ var _chauffe := 0               # scènes déjà peintes une fois sous le noir d
 var _entendu := -1              # dernière scène dont les sons sont prêts
 var _voile: ColorRect           # noir ou éclair, entre deux scènes
 var _sous_titre: Label
+var choix_langue := false      # une première partie : rien à garder, la langue se change d'ici
+var _langues: Button
+var _choix_langue: VBoxContainer
 var _titre: TextureRect         # le logo, au pixel fin
 var _decoupes: Dictionary = {}  # phrase -> ses morceaux d'une ligne
 var _credit: Label
@@ -125,6 +128,7 @@ func _ready() -> void:
 	_demarrer.pressed.connect(demarrer)
 	add_child(_demarrer)
 	_demarrer.reset_size()
+	_poser_langues()
 	_voix = AudioStreamPlayer.new()
 	_voix.bus = "Voix"
 	_voix.volume_db = float(_reg["volume_db"])
@@ -755,11 +759,46 @@ func placer(e: Vector2) -> void:
 	_credit.position = Vector2(_tableau.position.x, bas - 21)
 	_passer.position = Vector2(_tableau.position.x + l - _passer.size.x - 6, bas + 2).round()
 	_demarrer.position = Vector2(_tableau.position.x + l - _demarrer.size.x - 6, bas + 1).round()
+	if _langues:
+		_langues.position = Vector2(_tableau.position.x + 6, bas + 1).round()
+		_choix_langue.position = Vector2(_langues.position.x, bas - _choix_langue.size.y - 4).round()
 	var marge := maxf(_passer.size.x, _demarrer.size.x) + 12.0
 	_sous_titre.size = Vector2(l - 2 * marge, BANDE_BAS)
 	_sous_titre.position = Vector2(_tableau.position.x + marge, bas - 2)
 	_decoupes.clear()
 	_montrer()
+
+
+## Première partie : la langue se choisit dès la cinématique, en bas à gauche (Axel, 28/12). Ensuite, dans
+## les Réglages : une partie déjà commencée s'y rouvre telle quelle.
+func _poser_langues() -> void:
+	if not choix_langue:
+		return
+	_langues = Button.new()
+	_langues.name = "Langues"
+	_langues.text = Langue.CHOIX[Langue.code]
+	_langues.icon = Donnees.texture("ui/reglages/langue.png")
+	_langues.add_theme_font_size_override("font_size", 10)
+	_langues.focus_mode = Control.FOCUS_NONE
+	_langues.custom_minimum_size = Vector2(36, 24)
+	add_child(_langues)
+	_langues.reset_size()
+	_choix_langue = VBoxContainer.new()
+	_choix_langue.add_theme_constant_override("separation", 3)
+	_choix_langue.visible = false
+	add_child(_choix_langue)
+	for l in Langue.CHOIX:
+		var b := Button.new()
+		b.name = l
+		b.text = Langue.CHOIX[l]
+		b.disabled = l == Langue.code
+		b.add_theme_font_size_override("font_size", 11)
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(90, 24)
+		b.pressed.connect(func(): hud.partie.changer_langue(l))
+		_choix_langue.add_child(b)
+	_choix_langue.reset_size()
+	_langues.pressed.connect(func(): _choix_langue.visible = not _choix_langue.visible)
 
 
 # ------------------------------------------------------------------ récit
@@ -1026,22 +1065,25 @@ func _pages(texte: String) -> Array:
 	var taille := _sous_titre.get_theme_font_size("font_size")
 	var large := func(t: String) -> float: return police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
 	var tout: float = large.call(texte)
-	if tout <= _sous_titre.size.x - 8.0 or not texte.contains(" "):
+	if tout <= _sous_titre.size.x - 8.0:
 		return [texte]
 	var coupe := -1
 	var mieux := INF
-	for i in texte.length():
-		if texte[i] != " " or (i + 1 < texte.length() and texte[i + 1] in "!?:;"):
+	var i := 0
+	for m in Langue.morceaux(texte):
+		i += m.length()
+		if i >= texte.length() or texte[i] in "!?:;":
 			continue
-		var ecart: float = absf(2.0 * large.call(texte.left(i)) - tout)
-		if not texte[i - 1] in ",.…!?":
+		var fin := texte.left(i).strip_edges()
+		var ecart: float = absf(2.0 * large.call(fin) - tout)
+		if not fin[-1] in ",.…!?，。！？、":
 			ecart += tout * 0.4
 		if ecart < mieux:
 			mieux = ecart
 			coupe = i
 	if coupe < 0:
 		return [texte]
-	return _pages(texte.left(coupe)) + _pages(texte.substr(coupe + 1))
+	return _pages(texte.left(coupe).strip_edges()) + _pages(texte.substr(coupe))
 
 
 ## La caméra : « zoom » [au début, à la fin] autour du « point » visé, puis les « secousses ».

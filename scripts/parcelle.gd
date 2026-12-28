@@ -15,7 +15,7 @@ func preparer(k: Node, a: String) -> void:
 	var d: Dictionary = Donnees.objets[OBJETS[a]]
 	if a == "moissonner":
 		d = d.duplicate()
-		d["nom"] = str(Champs.culture(str(k.champs.cases[case]["c"]))["nom"]).to_lower() + " à moissonner"
+		d["nom"] = Langue.t("%s à moissonner") % Langue.bas(str(Champs.culture(str(k.champs.cases[case]["c"]))["nom"]))
 	configurer(d, "_parcelle", k.champs.centre(case), k)
 	set_process(false)
 

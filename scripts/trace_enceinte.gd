@@ -102,7 +102,7 @@ func configurer(h: CanvasLayer) -> void:
 	_barre.visible = false
 	add_child(_barre)
 	var t := textes()
-	_creer("annuler", "ui/icone_annuler.png", "Annuler", arreter)
+	_creer("annuler", "ui/icone_annuler.png", Langue.t("Annuler"), arreter)
 	_creer("reprendre", "ui/clotures/reprendre.png", t["reprendre"], reprendre)
 	_creer("gomme", "ui/creatif/gomme.png", t["gomme"], func(): _choisir_gomme(not gomme))
 	boutons["gomme"].toggle_mode = true

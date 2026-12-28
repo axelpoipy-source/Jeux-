@@ -70,7 +70,7 @@ static func pour(id: String) -> Array:
 			_noter(res, vus, str(t["nom"]), {"icone": "ui/marine/%s.png" % t["id"]})
 	for m in Donnees.espace.get("missions", []):               # les fusées qu'on pourra lancer
 		if str(m["technologie"]) == id:
-			_noter(res, vus, str(Donnees.espace["textes"]["mission"]) % str(m["nom"]).to_lower(), {"icone": m["icone"]})
+			_noter(res, vus, str(Donnees.espace["textes"]["mission"]) % Langue.bas(str(m["nom"])), {"icone": m["icone"]})
 	for e in Donnees.combat:                                   # les engins de siège
 		if Donnees.combat[e] is Dictionary and str(Donnees.combat[e].get("technologie", "")) == id:
 			_noter(res, vus, str(Donnees.combat["types"][e]["nom"]), {"icone": Donnees.combat["types"][e]["icone"]})
@@ -95,10 +95,10 @@ static func _cite(res: Array, vus: Dictionary, id: String) -> void:
 		_noter(res, vus, str(mots["regne"]["texte"]), {"icone": mots["regne"]["icone"]})
 	for x in Donnees.regne.get("expeditions", []):
 		if str(x.get("technologie", "")) == id:
-			_noter(res, vus, str(mots["expedition"]["texte"]) % str(x["nom"]).to_lower(), {"icone": x["icone"]})
+			_noter(res, vus, str(mots["expedition"]["texte"]) % Langue.bas(str(x["nom"])), {"icone": x["icone"]})
 	for m in c.get("metiers", []):
 		if str(m.get("technologie", "")) == id:
-			_noter(res, vus, str(mots["metier"]["texte"]) % str(m["nom"]).to_lower(), {"icone": m["icone"]})
+			_noter(res, vus, str(mots["metier"]["texte"]) % Langue.bas(str(m["nom"])), {"icone": m["icone"]})
 	for p in c.get("population", {}).get("plafond_selon_savoirs", []):
 		if str(p["technologie"]) == id:
 			_noter(res, vus, str(mots["plafond"]["texte"]) % int(p["habitants"]), {"icone": mots["plafond"]["icone"]})

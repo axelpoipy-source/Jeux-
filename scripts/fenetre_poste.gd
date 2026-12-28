@@ -113,7 +113,7 @@ func construire(h: Node, p: Node) -> void:
 	bas.add_theme_constant_override("separation", 6)
 	add_child(bas)
 	_b_un = _bouton_icone(bas, "ui/icone_agir.png", "×1", func(): lancer(1))
-	_b_tout = _bouton_icone(bas, "ui/icone_agir.png", "Tout", func(): lancer(_possibles()))
+	_b_tout = _bouton_icone(bas, "ui/icone_agir.png", Langue.t("Tout"), func(): lancer(_possibles()))
 	if p.geste_propre():
 		# le feu garde son geste : le nourrir, s'y réchauffer
 		var cout: Dictionary = p.cout_action()
@@ -217,7 +217,7 @@ func _pourquoi() -> String:
 	if _en_cours:
 		return hud.mot_refus("combine_occupe")
 	if not _saison_ok():
-		return "Pas en cette saison"
+		return Langue.t("Pas en cette saison")
 	if not _peut():
 		return _ce_qui_manque()
 	return hud.mot_refus("une_fois")
@@ -231,7 +231,7 @@ func _peut() -> bool:
 ## Un outil d'abord (un pot pour la soupe : il ne s'use pas), puis les ressources.
 func _ce_qui_manque() -> String:
 	var outil := Etat.outil_recette_manquant(_transformation())
-	return outil if outil != "" else "Il manque : " + Etat.manquants(_transformation().get("entree", {}))
+	return outil if outil != "" else Langue.t("Il manque : ") + Etat.manquants(_transformation().get("entree", {}))
 
 
 func _commencer() -> void:
@@ -335,19 +335,19 @@ func _maj() -> void:
 		c["mot"].add_theme_color_override("font_color", hud._encre("vegetation_4" if a >= il_faut else "fruit_2"))
 	for c in _sorties:
 		c["mot"].text = str(Etat.quantite(c["id"]))
-		c["mot"].tooltip_text = "En réserve"
+		c["mot"].tooltip_text = Langue.t("En réserve")
 	var n := _possibles()
 	var ok := _peut()
 	if _b_un:
 		_b_un.disabled = _en_cours or not ok
 		_b_tout.disabled = _en_cours or not ok or n < 2
-		_b_tout.text = "Tout ×%d" % n if n >= 2 else "Tout"
+		_b_tout.text = Langue.t("Tout ×%d") % n if n >= 2 else Langue.t("Tout")
 		_b_tout.visible = not t.get("entree", {}).is_empty()     # un champ : une récolte à la fois
 	if _etat:
 		if not _saison_ok():
-			_etat.text = "Pas en cette saison."
+			_etat.text = Langue.t("Pas en cette saison.")
 		elif _en_cours:
-			_etat.text = ("Au travail… (%d)" % _restant) if _restant > 1 else "Au travail…"
+			_etat.text = (Langue.t("Au travail… (%d)") % _restant) if _restant > 1 else Langue.t("Au travail…")
 		elif not ok:
 			_etat.text = _ce_qui_manque()
 		elif _faits > 0:

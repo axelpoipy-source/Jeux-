@@ -845,7 +845,7 @@ func compte() -> String:
 			if a["froid"]:
 				return str(v["hiver_sans_bois"])
 			var reste := floorf(bois() / maxf(0.1, bois_par_jour()) * 10.0) / 10.0
-			return str(v["hiver_bois"]) % ("%s jour%s" % [JaugePoids.nombre(reste), "s" if reste >= 2.0 else ""])
+			return str(v["hiver_bois"]) % (Langue.t("%s jours" if reste >= 2.0 else "%s jour") % JaugePoids.nombre(reste))
 		"attaque":
 			var ph: String = cite.diplomatie.phase(a)
 			return str(v["attaque_arrive"]) % ceili(float(decl("attaque")["annonce_s"]) - float(a["t"])) if ph == "arrive" else str(v.get("attaque_%s_%s" % [ph, a.get("par", "")], v["attaque_" + ph]))

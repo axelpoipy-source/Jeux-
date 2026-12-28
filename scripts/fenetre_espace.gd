@@ -193,7 +193,7 @@ func _sur_la_nuit(chemin: String) -> Texture2D:
 
 
 func _duree(jours: float) -> String:
-	return "%d min" % maxi(1, ceili(jours * float(Donnees.population["tribu"]["duree_jour_s"]) / 60.0))
+	return Langue.t("%d min") % maxi(1, ceili(jours * float(Donnees.population["tribu"]["duree_jour_s"]) / 60.0))
 
 
 ## Durée du voyage, gens à bord, effets, ce qu'elle rapporte : une petite image et un nombre chacun.
@@ -207,7 +207,7 @@ func _ce_qu_elle_donne(m: Dictionary) -> Array:
 		r.append([str(u.get("icone", "ui/ressources/pieces.png")), "+%d %%" % roundi((float(m["effets"][cle]) - 1.0) * 100.0)])
 	for quoi in ["rapporte", "par_jour"]:
 		for id in m.get(quoi, {}):
-			r.append([Donnees.icone_ressource(id), str(int(m[quoi][id])) + (" / jour" if quoi == "par_jour" else "")])
+			r.append([Donnees.icone_ressource(id), str(int(m[quoi][id])) + (Langue.t(" / jour") if quoi == "par_jour" else "")])
 	return r
 
 

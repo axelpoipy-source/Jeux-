@@ -200,7 +200,7 @@ func _coin(texte: String, sens: int) -> void:
 	b.text = texte
 	b.size = Vector2(20, 18)
 	b.focus_mode = Control.FOCUS_NONE
-	b.tooltip_text = "Page précédente" if sens < 0 else "Page suivante"
+	b.tooltip_text = Langue.t("Page précédente") if sens < 0 else Langue.t("Page suivante")
 	b.pressed.connect(func(): tourner(sens))
 	add_child(b)
 	_coins.append(b)
@@ -238,7 +238,7 @@ func _remplir_page(p: VBoxContainer, i: int) -> void:
 	if k >= recettes.size():
 		var vide := Label.new()
 		vide.text = "?" if k == recettes.size() else ""
-		vide.tooltip_text = "Combine des ressources à l'atelier pour remplir le livre."
+		vide.tooltip_text = Langue.t("Combine des ressources à l'atelier pour remplir le livre.")
 		vide.mouse_filter = Control.MOUSE_FILTER_PASS
 		vide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vide.add_theme_font_size_override("font_size", 16)
@@ -316,12 +316,12 @@ func _remplir_page(p: VBoxContainer, i: int) -> void:
 		return
 	var prep := Button.new()
 	prep.icon = Donnees.texture("ui/icone_fabriquer.png")
-	prep.tooltip_text = "Poser au sol"
+	prep.tooltip_text = Langue.t("Poser au sol")
 	prep.custom_minimum_size = Vector2(30, 20)
 	prep.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prep.focus_mode = Control.FOCUS_NONE
 	prep.disabled = not Etat.possede(r.get("cout", {}))
-	hud.expliquer(prep, func(): return "Il manque : " + Etat.manquants(r.get("cout", {})))
+	hud.expliquer(prep, func(): return Langue.t("Il manque : ") + Etat.manquants(r.get("cout", {})))
 	prep.pressed.connect(func(): hud.preparer_recette(r))
 	var centre := CenterContainer.new()
 	centre.mouse_filter = Control.MOUSE_FILTER_PASS

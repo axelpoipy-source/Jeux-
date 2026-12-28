@@ -2,6 +2,7 @@ extends SceneTree
 ## Capture de chaque fenêtre du jeu (vue de dessus), pour la validation visuelle.
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . -s tests/capture_fenetres.gd -- dossier_sortie [largeur] [hauteur] [fenêtres…]
+## « langue=en » (de, zh, ja) n'importe où : dans cette langue.
 ## Sans liste, capture : sac camp livre fabriquer arbre savoir fiche fiche_details menu aide commandes maj
 ## carte defaite. Écrit dossier_sortie/<fenêtre>.png. Avec « bronze » dans la liste : la partie
 ## est d'abord menée à l'âge du bronze (habillage métal et tissu) ; avec « classique », jusqu'à
@@ -23,7 +24,7 @@ var _apres: Array = []                # âges appris en plus après l'imprimerie
 
 
 func _initialize() -> void:
-	_args = OS.get_cmdline_user_args()
+	_args = Array(OS.get_cmdline_user_args()).filter(func(a): return not a.begins_with("langue="))   # « langue=en » : dans cette langue
 	if _args.size() > 2:
 		DisplayServer.window_set_size(Vector2i(int(_args[1]), int(_args[2])))
 	_liste = Array(_args.slice(3)) if _args.size() > 3 else TOUTES.duplicate()
