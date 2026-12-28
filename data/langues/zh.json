@@ -4564,6 +4564,7 @@
 "Je partage": "发送中",
 "Partager ?": "发送？",
 "Si tu es d'accord, le jeu nous dit où tu bloques et où tu t'arrêtes, pour l'améliorer. Jamais ton nom.": "如果你同意，游戏会告诉我们你在哪里卡住、在哪里停下，以便改进。绝不包含你的名字。",
+"Le jeu te pose la question une seule fois, avant ta première partie : sans ton accord, rien n'est envoyé.": "游戏只会在你第一次开局前问你一次：没有你的同意，什么都不会发送。",
 "Tu changes d'avis quand tu veux dans les Réglages : si tu arrêtes de partager, tout ce qui a été envoyé est effacé.": "你可以随时在设置中改变主意：停止发送后，已发送的内容会全部删除。"
 },
 "propres": {

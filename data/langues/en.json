@@ -4564,6 +4564,7 @@
 "Je partage": "Sharing",
 "Partager ?": "Share?",
 "Si tu es d'accord, le jeu nous dit où tu bloques et où tu t'arrêtes, pour l'améliorer. Jamais ton nom.": "If you agree, the game tells us where you get stuck and where you stop, so we can improve it. Never your name.",
+"Le jeu te pose la question une seule fois, avant ta première partie : sans ton accord, rien n'est envoyé.": "The game asks you only once, before your first game: without your consent, nothing is sent.",
 "Tu changes d'avis quand tu veux dans les Réglages : si tu arrêtes de partager, tout ce qui a été envoyé est effacé.": "Change your mind any time in Settings: if you stop sharing, everything that was sent is erased."
 },
 "propres": {

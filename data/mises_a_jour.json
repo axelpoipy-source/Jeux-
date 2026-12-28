@@ -12,6 +12,10 @@
         {
           "icone": "ui/reglages/stats.png",
           "texte": "Tu changes d'avis quand tu veux dans les Réglages : si tu arrêtes de partager, tout ce qui a été envoyé est effacé."
+        },
+        {
+          "icone": "ui/reglages/stats.png",
+          "texte": "Le jeu te pose la question une seule fois, avant ta première partie : sans ton accord, rien n'est envoyé."
         }
       ]
     },
