@@ -1,0 +1,21 @@
+{
+  "note": "Statistiques des parties d'essai (Axel, 28/12 : « je veux voir où est-ce qu'ils abandonnent surtout »). Rien n'est noté ni envoyé sans l'accord du joueur, demandé une fois avant sa première partie et modifiable dans les Réglages. « adresse » : la base Supabase, vide tant qu'elle n'existe pas (le jeu ne demande alors rien) ; « cle » : sa clé publique, qui ne permet que de noter ou d'effacer sa propre partie (outils/suivi/base.sql). « envoi_s » : au plus un envoi par tant de secondes ; « inactif_s » : sans toucher à rien, le temps ne compte plus ; « bloque_s » : temps joué sans rien découvrir au bout duquel on dit le joueur bloqué. Script : scripts/suivi.gd.",
+  "adresse": "https://stspixdhwbiozxnnjliz.supabase.co",
+  "cle": "sb_publishable_aWIQxJ0R5NVcgW5F1WnRaQ_pQBcPs0p",
+  "envoi_s": 60,
+  "inactif_s": 120,
+  "bloque_s": 300,
+  "chemin_max": 200,
+  "blocages_max": 30,
+  "refus_max": 30,
+  "derniers_max": 10,
+  "textes": {
+    "titre": "Aider à améliorer le jeu ?",
+    "question": "Le jeu est encore à l'essai. Es-tu d'accord pour qu'il envoie où tu en es : les étapes passées, le temps joué, et là où tu bloques ou t'arrêtes ?",
+    "promesse": "Jamais ton nom. Gardé un an au plus. Tu peux changer d'avis dans les Réglages : tout est alors effacé.",
+    "oui": "D'accord",
+    "non": "Non merci",
+    "tuile_oui": "Je partage",
+    "tuile_non": "Partager ?"
+  }
+}

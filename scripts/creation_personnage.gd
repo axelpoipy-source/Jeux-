@@ -519,6 +519,9 @@ func _poser_vue() -> void:
 func commencer() -> void:
 	if _fini or _panneau == null or _attend and ensemble.etat != "echec":
 		return
+	if ensemble == null and Suivi.a_demander():
+		_demander_les_stats()
+		return
 	_fini = ensemble == null       # par un lien, l'écran reste : il dit où en est la liaison
 	personne = Apparence.completer(personne)
 	if personne["nom"] == "":
@@ -527,6 +530,47 @@ func commencer() -> void:
 	Sons.interface("ouvrir")
 	_attend = ensemble != null
 	choisi.emit(personne)
+
+
+## Une seule fois, avant la toute première partie : le joueur accepte-t-il d'envoyer où il en est (Suivi) ?
+## Deux réponses de même taille, aucune d'avance ; la partie part ensuite dans les deux cas.
+func _demander_les_stats() -> void:
+	_panneau.queue_free()
+	_nom = null
+	_portraits.clear()
+	_pastilles.clear()
+	_modes.clear()
+	_tourner.visible = false
+	if _croix:
+		_croix.visible = false
+	_panneau = PanelContainer.new()
+	_racine.add_child(_panneau)
+	var p := _panneau
+	p.resized.connect(func(): hud._cuire_panneau(p))
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 6)
+	p.add_child(boite)
+	hud._titre(boite, Suivi.texte("titre"))
+	hud._centrer(hud._ligne(boite, Suivi.texte("question"), "ciel_4", 230))
+	hud._centrer(hud._ligne(boite, Suivi.texte("promesse"), "sable_3", 230))
+	var bas := HBoxContainer.new()
+	bas.alignment = BoxContainer.ALIGNMENT_CENTER
+	bas.add_theme_constant_override("separation", 8)
+	boite.add_child(bas)
+	for oui in [false, true]:
+		var b := Button.new()
+		b.name = "Oui" if oui else "Non"
+		b.text = Suivi.texte("oui" if oui else "non")
+		b.custom_minimum_size = Vector2(100, hud.au_doigt(26))
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(func():
+			Suivi.repondre(oui)
+			commencer())
+		bas.add_child(b)
+	_placer()
+	await get_tree().process_frame
+	if is_instance_valid(p):
+		_placer()
 
 
 func renoncer() -> void:
