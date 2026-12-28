@@ -28,6 +28,7 @@ func _initialize() -> void:
 	E._lire_reglages()
 	var avant: String = FileAccess.get_file_as_string(E.FICHIER_REGLAGES) if FileAccess.file_exists(E.FICHIER_REGLAGES) else ""
 	E.options.erase("stats")
+	E.options["guide"] = true      # un réglage resté d'un autre essai ne change rien ici
 	S.fichier = "user://suivi_test.json"
 	S.joueur = ""
 	S.fiches = {}

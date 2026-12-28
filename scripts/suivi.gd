@@ -124,7 +124,7 @@ func _neuve(en_route: bool) -> void:
 		"id": _identifiant(), "graine": Etat.graine, "mode": _mode(), "version": _version(),
 		"appareil": _appareil(), "en_route": en_route, "visites": 1,
 		"joue_s": 0.0, "inactif_s": 0.0, "progres_s": 0.0, "temps_age": {},
-		"chemin": [], "blocages": [], "refus": {}, "derniers": [], "deces": [], "fin": "",
+		"chemin": [], "blocages": [], "refus": {}, "derniers": [], "deces": [], "fin": "", "guide": "",
 	}
 	_envoyer_vite()
 
