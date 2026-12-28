@@ -174,12 +174,13 @@ func _ecran() -> void:
 	hud._taille_barre(true)
 	var c: float = hud._cote_barre()
 	verifier(c >= 28.0, "au doigt, les icônes du haut font au moins 28 unités (%d)" % c)
+	var n: int = hud._boutons.get_child_count()
 	for l in [480.0, 600.0, 700.0]:
 		var ecran := Vector2(l, 270)
-		hud._boutons.position.x = l - 4 - 7 * (c + 1)
+		hud._boutons.position.x = l - 4 - n * (c + 1)
 		var g = hud.guide
 		var carte := Rect2(g._place_carte(ecran), g._carte.size)
-		var barre := Rect2(hud._boutons.position, Vector2(7 * (c + 1), c))
+		var barre := Rect2(hud._boutons.position, Vector2(n * (c + 1), c))
 		verifier(not carte.intersects(barre), "écran de %d : la carte du guide ne couvre pas les boutons" % l)
 
 

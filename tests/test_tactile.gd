@@ -47,7 +47,7 @@ func _jouer() -> void:
 	var j: Control = p.joystick
 	j._montre = true
 	await _images()
-	for nom in ["arbre", "fabriquer", "livre", "sac", "carte"]:
+	for nom in ["arbre", "fabriquer", "livre", "sac", "carte", "tribu"]:
 		await _doigt(0, _centre(nom), true)
 		await _doigt(0, _centre(nom), false)
 		verifier(h._panneau_nom == nom, "un doigt sur « %s » ouvre sa fenêtre (%s)" % [nom, h._panneau_nom])
