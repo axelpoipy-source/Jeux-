@@ -710,7 +710,7 @@ func _ecarter(delta: float) -> void:
 		var a: Node3D = l[i]
 		for j in range(i + 1, l.size()):
 			var b: Node3D = l[j]
-			var portee: float = (a._demi + a._rayon + b._demi + b._rayon) * U
+			var portee: float = (a._demi + a._rayon + b._demi + b._rayon + 0.7) * U
 			if a._ici.distance_squared_to(b._ici) > portee * portee:
 				continue
 			var da: Vector2 = Vector2(sin(a._cap), cos(a._cap)) * a._demi * U
@@ -718,10 +718,14 @@ func _ecarter(delta: float) -> void:
 			var q := Geometry2D.get_closest_points_between_segments(a._ici - da, a._ici + da, b._ici - db, b._ici + db)
 			var d := q[0].distance_to(q[1])
 			var trop: float = (a._rayon + b._rayon) * U - d
+			# deux bêtes d'une harde se laissent de la place, sans hâte ; deux corps qui se touchent s'écartent vite
+			var vite := 40.0 if trop > 0.0 else 7.0
+			if a._bete and b._bete and a._allure < 0.6 and b._allure < 0.6:
+				trop += 0.7 * U
 			if trop <= 0.0:
 				continue
 			var n: Vector2 = (q[0] - q[1]) / d if d > 0.05 else (a._ici - b._ici + Vector2(0.1, 0.07)).normalized()
-			var v := n * minf(trop, 40.0 * delta)
+			var v := n * minf(trop, vite * delta)
 			# le personnage du joueur ne se laisse pas pousser : c'est l'autre qui s'écarte
 			var pa := 0.0 if a.double == partie.humain else (1.0 if b.double == partie.humain else 0.5)
 			a.pousser(v * pa, delta)
