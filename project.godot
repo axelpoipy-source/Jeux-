@@ -11,6 +11,12 @@ config_version=5
 [application]
 
 config/name="L'Aube des Âges"
+config/name_localized={
+"de": "Morgenröte der Zeitalter",
+"en": "The Dawn of Ages",
+"ja": "時代の夜明け",
+"zh": "纪元黎明"
+}
 run/main_scene="res://scenes/carte.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="res://assets/ui/icone_app.png"

@@ -13,9 +13,10 @@ const CHOIX := {"fr": "Français", "en": "English", "de": "Deutsch", "zh": "中�
 ## Clés de data/ qui ne se lisent jamais à l'écran, même si leur valeur ressemble à une phrase.
 const TECHNIQUES := ["bus", "id", "sprite", "touches"]
 ## Sous ces clés, un mot seul en minuscules se lit aussi (ailleurs, c'est un identifiant).
-const NOMS := ["nom", "verbes", "nom_petit", "nom_sauvage", "gouvernement", "bonnes", "mots", "voir", "complements"]
+const NOMS := ["nom", "verbes", "nom_petit", "nom_sauvage", "gouvernement", "bonnes", "mots", "voir", "complements", "debuts", "fins"]
 
 static var code := "fr"
+static var imposee := ""      # par un test : la langue que charger() doit prendre
 static var _table: Dictionary = {}
 static var _propres: Dictionary = {}      # « clé|texte » : une traduction à part quand le même mot a deux sens
 
@@ -27,6 +28,8 @@ static func preparer() -> void:
 
 
 static func _choisie() -> String:
+	if imposee != "":
+		return imposee
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("langue=") and a.trim_prefix("langue=") in LANGUES:
 			return a.trim_prefix("langue=")

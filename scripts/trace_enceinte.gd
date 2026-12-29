@@ -107,7 +107,7 @@ func configurer(h: CanvasLayer) -> void:
 	_creer("gomme", "ui/creatif/gomme.png", t["gomme"], func(): _choisir_gomme(not gomme))
 	boutons["gomme"].toggle_mode = true
 	_creer("tour", "ui/clotures/tour.png", t["tour"], func(): proposer(true))
-	_creer("confirmer", "ui/icone_confirmer.png", "Valider", valider)
+	_creer("confirmer", "ui/icone_confirmer.png", Langue.t("Valider"), valider)
 	_prix = HBoxContainer.new()
 	_prix.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_barre.add_child(_prix)

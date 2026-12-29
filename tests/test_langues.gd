@@ -67,8 +67,20 @@ func _initialize() -> void:
 			if not la:
 				absents += tout[i]
 		verifier(absents == "", "%s : la police sait tout écrire %s" % [l, absents])
+		Langue.imposee = l
 		D.charger()
 		verifier(D.erreurs.is_empty(), "%s : les données se chargent %s" % [l, D.erreurs.slice(0, 3)])
+		var brutes: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/mises_a_jour.json"))["mises_a_jour"]
+		var restees := []
+		for i in brutes.size():        # toutes les nouveautés, dans la langue du joueur (Axel, 29/12 : « tout traduire »)
+			for k in brutes[i]["notes"].size():
+				if i >= D.mises_a_jour.size() or D.mises_a_jour[i]["notes"][k]["texte"] == brutes[i]["notes"][k]["texte"]:
+					restees.append(brutes[i]["notes"][k]["texte"])
+		verifier(restees.is_empty(), "%s : %d nouveautés, aucune en français %s" % [l, brutes.size(), restees.slice(0, 3)])
+		verifier(ResourceLoader.exists("res://assets/cinematique/logo_%s.png" % l), "%s : le logo est traduit" % l)
+		var phrases: Array = D.cinematique["lignes"].map(func(x): return x["id"])
+		var muettes: Array = phrases.filter(func(x): return not D.cinematique_voix["langues"].get(l, {}).has(x) or not ResourceLoader.exists("res://assets/audio/voix/%s/%s.ogg" % [l, x]))
+		verifier(muettes.is_empty(), "%s : le conteur parle cette langue %s" % [l, muettes])
 		var cal: Dictionary = load("res://scripts/calendrier.gd")._conf()
 		var illisibles := []
 		for m in cal["mois"]:
@@ -83,6 +95,7 @@ func _initialize() -> void:
 			if load(chemin).get_width() < int(forme["signes"]["case"][0]) * str(D.saisons["calendrier"]["alphabet"]).length():
 				courtes.append(chemin)
 	verifier(courtes.is_empty(), "chaque âge a tous les signes du calendrier %s" % [courtes])
+	Langue.imposee = ""
 	Langue.prendre("fr")
 	D.charger()
 	verifier(Langue.t("Retour") == "Retour" and Langue.n(1.5, "%d décret", "%d décrets") == "1 décret", "retour au français")

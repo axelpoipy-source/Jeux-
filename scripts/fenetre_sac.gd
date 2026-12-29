@@ -387,7 +387,7 @@ func _confirmer_rebut(pied: Control, id: String) -> void:
 		_ecrire(rang, Langue.t("Tu ne pourras pas la reprendre."), 8, "ciel_4", 1)
 		rang.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bas.child_entered_tree.connect(func(b): b.size_flags_vertical = Control.SIZE_SHRINK_CENTER)
-	hud._bouton_pied(bas, "Garder", "ui/icone_annuler.png", "Garder", func(_n):
+	hud._bouton_pied(bas, "Garder", "ui/icone_annuler.png", Langue.t("Garder"), func(_n):
 		hud._sac_rebut = 0
 		hud._rafraichir_panneau.call_deferred()
 		return true)

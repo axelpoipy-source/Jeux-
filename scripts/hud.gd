@@ -673,7 +673,7 @@ func _croix_annonce(p: PanelContainer) -> void:
 	croix.ignore_texture_size = true
 	croix.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
 	croix.focus_mode = Control.FOCUS_NONE
-	croix.tooltip_text = "Fermer"
+	croix.tooltip_text = Langue.t("Fermer")
 	croix.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	croix.offset_left = -3
 	croix.offset_right = 23
@@ -2373,7 +2373,7 @@ func _poser_croix() -> void:
 	c.custom_minimum_size = Vector2.ONE * au_doigt(26)
 	c.size = c.custom_minimum_size
 	c.focus_mode = Control.FOCUS_NONE
-	c.tooltip_text = "Fermer"
+	c.tooltip_text = Langue.t("Fermer")
 	c.pressed.connect(_clic_croix)
 	_racine.add_child(c)    # au-dessus de la fenêtre (ajoutée juste avant)
 	_croix = c
@@ -2671,7 +2671,7 @@ func _remplir_arbre(boite: Control) -> void:
 	var icone := TextureRect.new()
 	icone.texture = Donnees.texture("ui/icone_arbre.png")
 	icone.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	icone.tooltip_text = "Savoirs"
+	icone.tooltip_text = Langue.t("Savoirs")
 	haut.add_child(icone)
 	_onglets_ages(haut)
 	# les points de savoir à dépenser, en étincelle et en nombre
@@ -2914,7 +2914,7 @@ func _montrer_onglet(age: String) -> void:
 
 ## Arbre sans habillage d'âge : panneau de cuir et bulles sobres.
 func _remplir_arbre_sobre(boite: Control) -> void:
-	_titre(boite, "Savoirs")
+	_titre(boite, Langue.t("Savoirs"))
 	var onglets := HBoxContainer.new()
 	onglets.add_theme_constant_override("separation", 2)
 	boite.add_child(onglets)
@@ -3052,7 +3052,7 @@ func _remplir_livre(boite: Control) -> void:
 		cote.add_child(l)
 	else:
 		boite.add_child(bas)
-	_signet(bas, "ui/livre_sommaire.png", "Sommaire", func(): l.aller_au_chapitre("")).name = "Sommaire"
+	_signet(bas, "ui/livre_sommaire.png", Langue.t("Sommaire"), func(): l.aller_au_chapitre("")).name = "Sommaire"
 	for s in [["recettes", "ui/icone_livre.png", Langue.t("Recettes")], ["ressources", "ui/icone_sac.png", Langue.t("Ressources : comment les obtenir")],
 			["batiments", "ui/icone_camp.png", Langue.t("Bâtiments : à quoi ils servent")]]:
 		var b := _signet(bas, s[1], s[2], func(): _tourner_vers(l, s[0]))
@@ -4555,8 +4555,8 @@ func appellation_tribu() -> String:
 			continue
 		if Etat.membres.size() < int(a.get("membres_min", 0)):
 			continue
-		return str(a.get("nom", "Tribu"))
-	return "Tribu"
+		return str(a.get("nom", Langue.t("Tribu")))
+	return Langue.t("Tribu")
 
 
 ## Qui on est (demande d'Axel, 21/12) : noms et âges rangés ici au lieu d'être écrits sur
@@ -5179,8 +5179,8 @@ func _remplir_ensemble(boite: Control) -> void:
 			l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 			_tuile(grille, "ui/reglages/copier.png", Langue.t("Copier"), func(): e.copier())
 			if e.peut_partager():
-				_tuile(grille, "ui/reglages/inviter.png", "Envoyer", func(): e.partager())
-			_tuile(grille, "ui/reglages/quitter.png", "Fermer", func(): e.arreter())
+				_tuile(grille, "ui/reglages/inviter.png", Langue.t("Envoyer"), func(): e.partager())
+			_tuile(grille, "ui/reglages/quitter.png", Langue.t("Fermer"), func(): e.arreter())
 		"invite":
 			_tuile(grille, "ui/reglages/quitter.png", Langue.t("Quitter"), func(): fermer_panneau(); e.arreter())
 	_rang_joueurs(boite, e)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Textes du jeu à traduire (scripts/langue.gd), en français dans data/ et dans le code.
 
-  python3 outils/langues.py                    ce qui manque dans chaque langue
+  python3 outils/langues.py                    ce qui manque dans chaque langue, et les phrases du code oubliées
   python3 outils/langues.py extraire F.json    écrit les textes qui manquent quelque part : {texte: où}
   python3 outils/langues.py ajouter F.tsv      range des traductions : français, en, de, zh, ja, séparés par une
                                                tabulation (\\n pour un saut de ligne) ; le texte vide est sauté
@@ -22,11 +22,15 @@ import sys
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LANGUES = ["en", "de", "zh", "ja"]
 TECHNIQUES = ["bus", "id", "sprite", "touches"]
-NOMS = ["nom", "verbes", "nom_petit", "nom_sauvage", "gouvernement", "bonnes", "mots", "voir", "complements"]
+NOMS = ["nom", "verbes", "nom_petit", "nom_sauvage", "gouvernement", "bonnes", "mots", "voir", "complements", "debuts", "fins"]
 SANS_TEXTE = ["emprises.json", "symboles.json", "pont_pieces.json", "marine_planches.json", "marine_naufrages.json",
               "trains_planches.json", "montures.json", "coiffes.json", "sons.json", "mises_a_jour.json",
               "cinematique_voix.json"]
 IGNORES = json.load(open(os.path.join(RACINE, "outils/langues_ignores.json"), encoding="utf-8"))
+
+
+def lire(chemin):
+    return json.load(open(os.path.join(RACINE, chemin), encoding="utf-8"))
 
 
 def se_lit(s):
@@ -58,6 +62,11 @@ def textes():
         if os.path.basename(f) in SANS_TEXTE or "/langues/" in f:
             continue
         voir(json.load(open(f, encoding="utf-8")), "", "", os.path.relpath(f, os.path.join(RACINE, "data"))[:-5])
+    for m in lire("data/mises_a_jour.json")["mises_a_jour"]:          # les nouveautés, anciennes comprises (Axel, 29/12)
+        for x in [m["date"]] + [n["texte"] for n in m["notes"]]:
+            res.setdefault(x, "mises_a_jour/" + m["id"])
+    for x in lire("data/pistes.json")["lieux"].values():
+        res.setdefault(x, "pistes/lieux")
     for f in sorted(glob.glob(os.path.join(RACINE, "scripts/*.gd"))):
         for ligne in open(f, encoding="utf-8"):
             if "Langue." not in ligne or ligne.strip().startswith("#"):
@@ -74,6 +83,23 @@ def textes():
                     lus = re.search(r'("(?:[^"\\]|\\.)*"), ("(?:[^"\\]|\\.)*")', reste).groups()
                 for x in lus:
                     res.setdefault(json.loads(x), "code/" + os.path.basename(f))
+    return res
+
+
+def oublis():
+    """Phrases du code qui s'affichent sans passer par Langue.t (boutons, tuiles, titres, bulles)."""
+    res = []
+    montre = re.compile(r"\.text = |tooltip_text = |\b(?:_tuile|_signet|_titre|_ligne|_encre|_bouton\w*|_creer|_libelle|_mot|_ecrire|dire|prevenir|expliquer)\(")
+    for f in sorted(glob.glob(os.path.join(RACINE, "scripts/*.gd"))):
+        for n, ligne in enumerate(open(f, encoding="utf-8"), 1):
+            if ligne.strip().startswith(("#", "func ", "static func ")) or not montre.search(ligne):
+                continue
+            ligne = re.sub(r'\.name = "\w+"|_bouton\w*\(\w+, "\w+"(?=, (?:"ui/|Donnees))', "", ligne)      # des noms de nœuds
+            nu = re.sub(r'Langue\.\w+\([^"()]*(?:"(?:[^"\\]|\\.)*"(?:, )?)+', "", ligne.split("  #")[0])
+            for x in re.findall(r'"((?:[^"\\]|\\.)*)"', nu):
+                lu = re.sub(r"%[.\d]*[a-z]|\[[^\]]*\]|\\\w", "", x)
+                if re.search(r"[A-ZÀ-Ý][a-zà-ÿ]{2}|[a-zà-ÿ]{2} [a-zà-ÿ]{2}|[àâéèêîôûç]", lu) and not re.search(r"\.(png|json|gd)|/", x):
+                    res.append("%s:%d « %s »" % (os.path.basename(f), n, x))
     return res
 
 
@@ -98,7 +124,8 @@ def trous(s):
 
 def manquants():
     t = textes()
-    return {l: [x for x in t if x not in table(l)["textes"]] for l in LANGUES}
+    connus = {l: table(l)["textes"] for l in LANGUES}
+    return {l: [x for x in t if x not in connus[l]] for l in LANGUES}
 
 
 def ajouter(fichier):
@@ -180,8 +207,6 @@ if __name__ == "__main__":
         ajouter(sys.argv[2])
     elif quoi == "nettoyer":
         t = list(textes())
-        for m in json.load(open(os.path.join(RACINE, "data/mises_a_jour.json"), encoding="utf-8"))["mises_a_jour"]:
-            t += [m["date"]] + [n["texte"] for n in m["notes"]]      # facultatives, mais gardées
         for l in LANGUES:
             tb = table(l)
             tb["textes"] = {x: tb["textes"][x] for x in t if x in tb["textes"]}
@@ -193,4 +218,7 @@ if __name__ == "__main__":
         for l, m in manquants().items():
             print(l, len(m), "textes manquants", m[:5])
             rate = rate or bool(m)
+        for x in oublis():
+            print("sans Langue.t :", x)
+            rate = True
         sys.exit(rate)

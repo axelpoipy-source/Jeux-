@@ -1,5 +1,5 @@
 {
-  "note": "Durée de chaque phrase du conteur, en secondes. Écrit par outils/voix_cinematique.py, ou relevé sur la prise enregistrée.",
+  "note": "Durée de chaque phrase du conteur, en secondes. Écrit par outils/voix_cinematique.py, ou relevé sur la prise enregistrée. « langues » : les mêmes phrases dites par Bass dans les autres langues (assets/audio/voix/<langue>/, outils/voix_langues.py) ; sans prise, la voix française et les sous-titres traduits.",
   "voix": "Bass (ElevenLabs) ; version femme provisoire : Supertonic 3, voix 9",
   "durees": {
     "ages": 4.2,
@@ -39,5 +39,6 @@
     "villes_femme": 1.86,
     "vision_femme": 2.04,
     "vision_homme": 2.06
-  }
+  },
+  "langues": {}
 }
