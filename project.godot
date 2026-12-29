@@ -112,6 +112,10 @@ nuages={
 "type": "float",
 "value": 0.45
 }
+souffle={
+"type": "float",
+"value": 1.0
+}
 nuit={
 "type": "float",
 "value": 0.0

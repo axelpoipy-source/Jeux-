@@ -141,11 +141,11 @@ ESPECES = {
     "cheval": var(ONGULE, G=1.38, tri=6600, dos="a87844", flanc="bf9058", bas="ead7b4", pattes="33251c", mufle_c="efe2c8", crin=("brosse", "2a1c15"), raie="4a3120", nez="3a2c26", poil=.003,
                   tronc=[(-.62, .85, .06, .09), (-.54, .815, .155, .175), (-.38, .785, .185, .215), (-.10, .72, .195, .225), (.14, .715, .190, .240), (.32, .745, .155, .240), (.44, .75, .10, .17)],
                   cou=[(.32, .83, .110, .22), (.46, .99, .080, .165), (.58, 1.14, .064, .120), (.66, 1.23, .060, .095)],
-                  tete=[(-.04, .02, .13, .19), (.12, .03, .175, .225), (.34, .0, .150, .200), (.60, -.01, .105, .135), (.86, -.02, .095, .115), (.98, -.035, .085, .085)],
-                  lt=.42, inc=-42, mufle=.13, oreille=(.115, .032, 74, 0), oeil=(.27, .085, .140, .046),
+                  tete=[(-.04, .02, .14, .20), (.12, .02, .180, .235), (.30, -.01, .165, .225), (.52, .005, .118, .160), (.72, .0, .108, .135), (.87, -.015, .118, .140), (.97, -.04, .104, .108)],
+                  lt=.385, inc=-46, mufle=.13, ganache=(.20, -.09, .105, .150), oreille=(.125, .036, 74, 4), oeil=(.30, .085, .142, .044),
                   av=[(.27, .74), (.23, .50), (.255, .295), (.245, .085), (.285, .0)], ar=[(-.42, .79), (-.29, .53), (-.52, .345), (-.475, .085), (-.435, .0)],
-                  ray_av=(.092, .058, .037, .029), ray_ar=(.135, .074, .038, .030), sabot=(.040, .040, .050), entier=1,
-                  queue=[(-.63, .88), (-.70, .76), (-.71, .52), (-.70, .30)], rq=(.030, .036), qg=.030, foulee=(1.25, 3.2)),
+                  ray_av=(.092, .058, .035, .026), ray_ar=(.135, .074, .037, .027), sabot=(.038, .042, .048), entier=1,
+                  queue=[(-.63, .88), (-.70, .76), (-.71, .52), (-.70, .30)], rq=(.026, .012), qg=0., foulee=(1.25, 3.2)),
     "loup": var(CANIDE, G=.80, dos="5b554e", flanc="857a6b", bas="d3c8b4", pattes="a5967f", crin=("collier", "8d8272")),
     "chien": var(CANIDE, G=.58, tri=4600, dos="8a5a2e", flanc="b57d43", bas="ecd9b6", pattes="cfa069", poil=.006, oreille=(.15, .060, 40, 4),
                  queue=[(-.60, .90), (-.72, 1.02), (-.70, 1.20), (-.58, 1.24)], rq=(.045, .030), qg=.02),
@@ -354,8 +354,11 @@ def corps(t):
         for s in (-1, 1):
             f.creuse(oeuf(d(u + a * .95, h + b * .32, s * a * .42), (a * .20 * lt, b * .17 * lt, a * .4 * lt), (-t["inc"], s * 25, 0)), "0a0605", .004 * lt)
             f.creuse(fuseau(d(u + a * .5, h - b * .62), d(.66, -.10, s * .80 * t["tete"][4][2] if len(t["tete"]) > 5 else .1 * s), .011 * lt, .006 * lt), "35211a", .010 * lt)
-    ou, _, ox, ro = t["oeil"]
-    oy = t["oeil"][1]
+    ou, oy, ox, ro = t["oeil"]
+    # l'œil affleure la peau, quelle que soit la forme du crâne
+    X = np.linspace(0, .6, 240)
+    ox = X[np.argmax(f.evalue(np.array([d(ou, oy, x) for x in X])) > 0)] - ro * .42
+    t["oeil"] = (ou, oy, ox / .93, ro)
     for s in (-1, 1):
         f.ajoute(oeuf(d(ou - .01, oy + ro * .75, s * ox * .92), (ro * 1.1 * lt, ro * .62 * lt, ro * 1.7 * lt), (-t["inc"], 0, 0)), tc, .02 * lt)          # l'arcade
         f.creuse(boule(d(ou, oy, s * (ox + ro * .55)), ro * .95 * lt), "17100c", .012 * lt)
@@ -369,7 +372,7 @@ def corps(t):
         def feuille(S=S, cote=cote, av=av, dr=dr, dec=0., k=1.):
             P = spline(np.array(S), 4)
             return [(p[:3] + av * dec, p[3] * k, p[4] * k) for p in P]
-        def vol(L, cote=cote, av=av):
+        def vol(L, cote=cote, av=av, dr=dr):
             def fn(p):
                 o = np.full(len(p), 1e3)
                 for (a_, w0, e0), (b_, w1, e1) in zip(L[:-1], L[1:]):
@@ -386,6 +389,7 @@ def corps(t):
             return fn, c_.min(0) - m, c_.max(0) + m
         f.ajoute(vol(feuille()), t.get("tete_c", t["dos"]), .012 * G)
         f.creuse(vol(feuille(dec=la * .36, k=.70)), t.get("oreille_c", "b98f78"), .006 * G)
+    masses(t, R, f)
     # pattes
     for m, ch, ray in (("av", "tronc", t["ray_av"]), ("ar", "tronc", t["ray_ar"])):
         for s in (1, -1):
@@ -438,8 +442,6 @@ def corps(t):
         S[:, 3:] *= w[:, None]
         f.ajoute(gaine(S, 1), t["flanc"], .03 * G)
         f.ajoute(oeuf(d(-.06, .52), (.075 * G, .070 * G, .075 * G)), t["dos"], .05 * G)            # la bosse du crâne
-    if t["cornes"]:
-        cornes(t, R, f)
     if t.get("defenses"):
         l, c = t["defenses"]
         for s in (-1, 1):
@@ -457,7 +459,9 @@ def corps(t):
             for e in (-1, 1):
                 p = np.array([s * .045, t["tronc"][2][1] - t["tronc"][2][3] - .075, z + e * .04]) * G
                 f.ajoute(fuseau(p, p - (0, .035 * G, 0), .013 * G, .010 * G), "cf9480", .008 * G)
-    poils(t, R, f)
+    if t["crin"] and t["crin"][0] == "criniere":     # une masse de poil d'abord, les mèches ensuite
+        C = spline([(0, y, z, a, b) for z, y, a, b in t["cou"]], 8)[2::4]
+        f.ajoute(gaine([(*(p[:3] * G + np.array([0, -.03, -.01]) * G), p[3] * G * k, p[4] * G * k) for p, k in zip(C, np.interp(np.linspace(0, 1, len(C)), (0, .6, 1), (1.12, 1.34, 1.02)))]), t["crin"][1], .05 * G)
     ec, br = t["poil"] * G, np.array(t["brosse"])
 
     def relief(p):
@@ -468,20 +472,158 @@ def corps(t):
             k = np.clip((p[:, 1] / G - .42) * 12, 0, 1) * np.clip((R["T"][2] / G + .02 - p[:, 2] / G) * 14, 0, 1)
             r += laine * G * (np.abs(nuage(p / G, 13, 2)) * 1.7 + .15) * k
         return r
-    m = f.maille(G * (.0125 if G < 2 else .0105), t["tri"], relief if ec or laine else None)
+    m = f.maille(G * (.0125 if G < 2 else .0105), int(t["tri"] * 1.15), relief if ec or laine else None)
     robe(t, R, m)
+    if t["cornes"]:                                 # les cornes à part : lisses et plus finement taillées que la robe
+        fc = Forme()
+        cornes(t, R, fc)
+        c = fc.maille(G * .0065, 2600 if t["cornes"] in ("cerf", "renne") else 1500)
+        c["uv2"] = np.zeros((len(c["v"]), 2))
+        R["cornes"] = c
     return m, R
 
 
-def poils(t, R, f):
-    """Crinières, colliers, fanons : des mèches qui suivent le corps."""
-    if not t["crin"]:
+def masses(t, R, f):
+    """Les muscles qui se lisent sous la peau : épaule, avant-bras, croupe, cuisse, joue. Peu fondus, pour qu'un pli les sépare."""
+    if t.get("laine") or t.get("bond") or t["pied"] == "colonne":
         return
+    G, T, c = t["G"], np.array(t["tronc"]), t["flanc"]
+    larg = lambda z, k: np.interp(z, T[:, 0], T[:, k])
+    a, b = t["ray_av"][0], t["ray_ar"][0]
+    for s in (-1, 1):
+        cote = "g" if s > 0 else "d"
+        E, C = R[f"av.{cote}"], R[f"ar.{cote}"]
+        z = E[0][2] / G
+        # l'omoplate monte vers le garrot, en arrière
+        f.ajoute(gaine([(s * larg(z - .07, 2) * .84 * G, (larg(z - .07, 1) + larg(z - .07, 3) * .50) * G, (z - .07) * G, a * .42 * G, a * .85 * G),
+                        (s * larg(z, 2) * .93 * G, larg(z, 1) * G, z * G, a * .50 * G, a * 1.05 * G),
+                        (*(E[0] * .35 + E[1] * .65 + (s * a * .22 * G, 0, 0)), a * .60 * G, a * .85 * G)]), c, .014 * G)
+        z = C[0][2] / G
+        # la croupe, puis la cuisse qui descend vers le grasset
+        f.ajoute(oeuf(np.array([s * larg(z, 2) * .66, larg(z, 1) + .02, z - .01]) * G, np.array([b * .80, b * 1.25, b * 1.30]) * G, (-18, 0, 0)), c, .016 * G)
+        f.ajoute(gaine([(*(C[0] * .75 + C[1] * .25 + (s * b * .20 * G, 0, -.030 * G)), b * .66 * G, b * 1.05 * G), (*(C[1] * .80 + C[2] * .20 + (s * b * .14 * G, 0, -.02 * G)), b * .50 * G, b * .70 * G),
+                        (*(C[1] * .35 + C[2] * .65 + (0, 0, .0)), t["ray_ar"][2] * 1.15 * G, t["ray_ar"][2] * 1.5 * G)]), c, .014 * G)
+        g = t.get("ganache")
+        if g:
+            f.ajoute(oeuf(R["dans_tete"](g[0], g[1], s * t["tete"][1][2] * .52), np.array([t["tete"][1][2] * .62, g[3], g[2] * 1.5]) * R["lt"], (-t["inc"], 0, 0)), t.get("tete_c", c), .012 * G)
+
+
+def lame(P, l, e, coul, clair=.35):
+    """Une mèche de poil : une lame effilée, plus claire vers la pointe. P : la courbe ; l, e : demi-largeur, demi-épaisseur."""
+    S = spline(np.asarray(P, float), 2)
+    n = len(S)
+    t = np.linspace(0, 1, n)
+    d = np.gradient(S, axis=0)
+    d /= np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None]
+    w = l * np.clip(np.minimum(.55 + t * 3, 1.) * np.sqrt(np.clip(1 - t ** 2.4, 0, 1)), .02, 1)
+    cote = np.cross(d, np.array([1., 0, 0]) if abs(d[0][0]) < .8 else np.array([0, 1., 0]))
+    cote /= np.linalg.norm(cote, axis=1)[:, None]
+    pl = np.cross(d, cote)
+    v = np.concatenate([S + cote * w[:, None], S + pl * (w * e / l)[:, None], S - cote * w[:, None], S - pl * (w * e / l)[:, None]])
+    nn = np.concatenate([cote * .8 + pl * .2, pl, -cote * .8 + pl * .2, -pl])
+    f = []
+    for i in range(n - 1):
+        for k in range(4):
+            a, b = k * n + i, ((k + 1) % 4) * n + i
+            f += [(a, b, a + 1), (b, b + 1, a + 1)]
+    f = np.array(f)
+    m = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    if (m * (nn[f].sum(1))).sum() < 0:
+        f = f[:, ::-1]
+    c = np.tile(rgb(coul) if isinstance(coul, str) else coul, (4 * n, 1)) * np.tile(.70 + (.30 + clair) * t, 4)[:, None]
+    nn /= np.linalg.norm(nn, axis=1)[:, None]
+    return {"v": v, "n": nn, "f": f, "c": np.clip(c, 0, 1), "g": np.full(4 * n, .30), "ao": np.tile(.55 + .45 * t, 4), "racine": np.tile(S[0], (4 * n, 1)), "long": np.tile(t, 4)}
+
+
+def crins(t, R):
+    """La crinière, le toupet et la queue du cheval : de vraies mèches, posées par-dessus le corps."""
+    if not (t["crin"] and t.get("entier")):
+        L = poils(t, R)
+        if not L:
+            return []
+        m = assemble(*L)
+        m["racine"] = np.concatenate([x["racine"] for x in L])
+        return [m]
+    G, rn = t["G"], np.random.default_rng(11)
+    genre, c2 = t["crin"][0], rgb(t["crin"][1])
+    C = spline([(0, y, z, a, b) for z, y, a, b in t["cou"]], 10)
+    out = []
+    teinte = lambda: c2 * rn.uniform(.75, 1.5)
+    n = 84 if genre == "brosse" else 104
+    for i in range(n):
+        e = i / (n - 1)
+        e = np.clip(e + rn.normal(0, .015), 0, 1)
+        j = int((.06 + .94 * e) * (len(C) - 1))
+        d = _u(C[min(j + 1, len(C) - 1), :3] - C[max(j - 1, 0), :3])
+        h = np.array([0, d[2], -d[1]])
+        p = C[j, :3] + h * C[j, 4] * .90 + np.array([rn.uniform(-.012, .012), 0, 0])
+        s = rn.uniform(-1, 1)
+        if genre == "brosse":                       # droite, comme chez les chevaux sauvages
+            l = .115 * (.55 + .6 * np.sin(np.pi * min(1, e * .85 + .12))) * rn.uniform(.85, 1.15)
+            P = [p, p + h * l * .55 + d * l * .10 + (s * .010, 0, 0), p + h * l + d * l * .02 + (s * .030, 0, 0)]
+            out.append(lame(np.array(P) * G, .021 * G, .010 * G, teinte()))
+        else:                                       # longue, qui retombe d'un côté
+            s = 1 if i % 6 else -1
+            l = rn.uniform(.16, .34)
+            w = C[j, 3]
+            P = [p, p + h * .030 + (s * .045, 0, 0), p + np.array([s * (w + .030), -.09, .005]), p + np.array([s * (w + .040 + rn.uniform(0, .02)), -.09 - l * .55, rn.uniform(-.02, .02)]), p + np.array([s * (w + .035), -.09 - l, rn.uniform(-.03, .03)])]
+            out.append(lame(np.array(P) * G, rn.uniform(.012, .020) * G, .006 * G, teinte()))
+    d = R["dans_tete"]
+    for i in range(9 if genre == "longue" else 5):
+        x = (i - (4 if genre == "longue" else 2)) * .022
+        k = 1. if genre == "longue" else .5
+        out.append(lame([d(.0, .20, x), d(.10, .275, x * 1.3), d(.10 + .22 * k, .255, x * 1.8), d(.10 + .40 * k, .20, x * 2.0)], .014 * G, .006 * G, teinte()))
+    Q = spline(np.array(R["queue"]), 8)
+    bout = Q[-1]
+    for i in range(62):
+        u = rn.uniform(0, .62) ** 1.2
+        j = int(u * (len(Q) - 1))
+        a = rn.uniform(0, 2 * np.pi)
+        r = np.array([np.cos(a), 0, np.sin(a)])
+        ep = (.016 + .030 * np.sin(np.pi * min(1, u + .30))) * G
+        p = Q[j] + r * .016 * G
+        fin = np.array([0, bout[1] + rn.uniform(-.07, .12) * G, bout[2]]) + r * .020 * G
+        P = [p, p * .66 + fin * .34 + r * ep * 1.2 + (0, 0, -.012 * G), p * .30 + fin * .70 + r * ep, fin]
+        out.append(lame(P, .019 * G, .009 * G, teinte(), .25))
+    m = assemble(*out)
+    m["racine"] = np.concatenate([x["racine"] for x in out])
+    return [m]
+
+
+def sens_du_poil(t, R, m):
+    """UV2 : la place dans le poil, le long puis en travers (m), en négatif pour que la matière le reconnaisse."""
+    G = t["G"]
+    v = m["v"]
+    x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
+    le = -z * .96 - y * .28                          # sur le corps, le poil va vers l'arrière et descend un peu
+    tr = y * .96 - z * .28 - x
+    d = _u(R["cou"][-1] - R["cou"][0])
+    k = np.clip((z - R["cou"][0][2]) / (.10 * G), 0, 1)
+    le2, tr2 = -(y * d[1] + z * d[2]), y * d[2] - z * d[1] - x
+    le, tr = le + (le2 - le) * k, tr + (tr2 - tr) * k
+    q = ((v - R["T"]) @ R["ax"])                      # la tête : du nez vers la nuque
+    k = np.clip((np.linalg.norm(v - R["T"], axis=1) < R["lt"] * 1.3) * (q / (.12 * G) + .3), 0, 1)
+    le2, tr2 = -((v - R["T"]) @ R["ax"]), ((v - R["T"]) @ R["ha"]) - x
+    le, tr = le + (le2 - le) * k, tr + (tr2 - tr) * k
+    b = max(t["av"][1][1], t["ar"][1][1]) * G          # les pattes : vers le bas
+    k = np.clip((b - y) / (.10 * G), 0, 1)
+    le, tr = le + (-y - le) * k, tr + ((z + v[:, 0]) - tr) * k
+    e = np.clip(1. / G, .8, 2.4)                      # les petites bêtes ont le poil plus fin
+    m["uv2"] = np.stack([le * e - 40., tr * e], 1)
+
+
+def poils(t, R):
+    """Crinières, colliers, fanons : des mèches qui suivent le corps."""
+    out = []
+    if not t["crin"] or t.get("entier"):
+        return out
     genre, coul = t["crin"]
     G, rn = t["G"], np.random.default_rng(4)
     C = spline([(0, y, z, a, b) for z, y, a, b in t["cou"]], 8)
     c2 = rgb(coul)
-    v = lambda: c2 * rn.uniform(.75, 1.25)
+    pele = rgb(t["flanc"])
+    part = {"collier": .38, "cou": .70, "fanon": .62}.get(genre, .9)
+    v = lambda: (c2 * part + pele * (1 - part)) * rn.uniform(.8, 1.3)
     dirc = lambda i: _u(C[min(i + 1, len(C) - 1), :3] - C[max(i - 1, 0), :3])
     if genre in ("brosse", "longue"):
         n = 34
@@ -493,21 +635,21 @@ def poils(t, R, f):
             p = C[j, :3] + h * C[j, 4] * .92
             if genre == "brosse":
                 l = (.10 if t["pied"] == "sabot" and t.get("entier") else .075) * (.6 + .6 * np.sin(np.pi * min(1, e * .9 + .1)))
-                f.ajoute(meche([p * G, (p + h * l * .6 - d * .01) * G, (p + h * l - d * .035) * G], .024 * G, .006 * G), v(), .012 * G)
+                out.append(lame([p * G, (p + h * l * .6 - d * .01) * G, (p + h * l - d * .035) * G], .024 * G * .72, .024 * G * .30, v()))
             else:
                 s = 1 if i % 5 else -1
-                f.ajoute(meche([p * G, (p + h * .035 + np.array([s * .04, 0, 0])) * G, (p + np.array([s * (C[j, 3] + .03), -.10, 0])) * G, (p + np.array([s * (C[j, 3] + .035), -.24 - .05 * rn.random(), .01])) * G], .026 * G, .007 * G), v(), .014 * G)
+                out.append(lame([p * G, (p + h * .035 + np.array([s * .04, 0, 0])) * G, (p + np.array([s * (C[j, 3] + .03), -.10, 0])) * G, (p + np.array([s * (C[j, 3] + .035), -.24 - .05 * rn.random(), .01])) * G], .026 * G * .72, .026 * G * .30, v()))
         if genre == "longue":                       # le toupet
             for i in range(5):
                 b = R["dans_tete"](.04, .20, (i - 2) * .03)
-                f.ajoute(meche([b, R["dans_tete"](.22, .24, (i - 2) * .05), R["dans_tete"](.42, .20, (i - 2) * .06)], .016 * G, .005 * G), v(), .01 * G)
+                out.append(lame([b, R["dans_tete"](.22, .24, (i - 2) * .05), R["dans_tete"](.42, .20, (i - 2) * .06)], .016 * G * .72, .016 * G * .30, v()))
         if genre == "brosse" and not t.get("entier"):      # la raie de poils dressés continue sur le dos
             for i in range(26):
                 z = .32 - i * .032
                 T = np.array(t["tronc"])
                 y = np.interp(z, T[:, 0], T[:, 1] + T[:, 3])
-                f.ajoute(meche([np.array([0, y - .02, z]) * G, np.array([rn.uniform(-.01, .01), y + .035, z - .02]) * G, np.array([0, y + .055, z - .06]) * G], .020 * G, .005 * G), v(), .014 * G)
-        return
+                out.append(lame([np.array([0, y - .02, z]) * G, np.array([rn.uniform(-.01, .01), y + .035, z - .02]) * G, np.array([0, y + .055, z - .06]) * G], .020 * G * .72, .020 * G * .30, v()))
+        return out
     if genre == "franges":                          # le mammouth : de longs poils qui pendent
         T = np.array(t["tronc"])
         for i in range(120):
@@ -517,15 +659,14 @@ def poils(t, R, f):
             y, w, h = [np.interp(z, T[:, 0], T[:, k]) for k in (1, 2, 3)]
             p = np.array([s * w * np.cos(a), y + h * np.sin(a), z])
             l = rn.uniform(.16, .30)
-            f.ajoute(meche([p * G, (p + (s * .015, -l * .5, 0)) * G, (p + (s * .0, -l, rn.uniform(-.02, .02))) * G], .022 * G, .005 * G), v(), .018 * G)
+            out.append(lame([p * G, (p + (s * .015, -l * .5, 0)) * G, (p + (s * .0, -l, rn.uniform(-.02, .02))) * G], .022 * G * .72, .022 * G * .30, v()))
         for i in range(22):
             b = R["dans_tete"](rn.uniform(-.05, .3), .55, rn.uniform(-.30, .30))
-            f.ajoute(meche([b, b + np.array([0, .03, .03]) * G, b + np.array([rn.uniform(-.02, .02), -.02, .09]) * G], .018 * G, .005 * G), v(), .016 * G)
-        return
-    n, amp, lo, bas = {"cou": (44, 2.0, .15, 0), "fanon": (34, 1.0, .16, 1), "collier": (52, 2.6, .10, 0), "criniere": (110, 3.0, .20, 0)}[genre]
-    if genre == "criniere":                         # une masse de poil d'abord, les mèches ensuite
-        f.ajoute(gaine([(*(p[:3] * G + np.array([0, -.03, -.01]) * G), p[3] * G * k, p[4] * G * k) for p, k in zip(C[2::4], np.linspace(1.12, 1.42, len(C[2::4])))]), coul, .05 * G)
-        C[:, 3:] *= 1.22
+            out.append(lame([b, b + np.array([0, .03, .03]) * G, b + np.array([rn.uniform(-.02, .02), -.02, .09]) * G], .018 * G * .72, .018 * G * .30, v()))
+        return out
+    n, amp, lo, bas = {"cou": (120, 2.3, .13, 0), "fanon": (80, 1.1, .15, 1), "collier": (150, 2.7, .095, 0), "criniere": (190, 3.0, .19, 0)}[genre]
+    if genre == "criniere":
+        C[:, 3:] *= np.interp(np.linspace(0, 1, len(C)), (0, .6, 1), (1.12, 1.34, 1.02))[:, None] * 1.0
     for i in range(n):
         u, a = rn.uniform(.0, .95), rn.uniform(-amp, amp)
         j = int(u * (len(C) - 1))
@@ -536,7 +677,8 @@ def poils(t, R, f):
         l = lo * rn.uniform(.7, 1.15)
         t1 = _u(dv * .6 - d * .7 + np.array([0, -.5, 0]))
         t2 = _u(dv * .1 - d * .6 + np.array([0, -1.0, 0]))
-        f.ajoute(meche([p * G, (p + t1 * l * .5) * G, (p + t1 * l * .5 + t2 * l * .5) * G], (.030 if genre != "criniere" else .036) * G, .006 * G), v(), .02 * G)
+        out.append(lame([p * G, (p + t1 * l * .5) * G, (p + t1 * l * .5 + t2 * l * .5) * G], (.030 if genre != "criniere" else .036) * G * .72, (.030 if genre != "criniere" else .036) * G * .30, v()))
+    return out
 
 
 def robe(t, R, m):
@@ -565,13 +707,13 @@ def robe(t, R, m):
     if t.get("bande"):
         vers(t["bande"], np.clip(1 - np.abs(e + .34 + fl * .5) * 7, 0, 1) * (v[:, 2] < .32) * (v[:, 2] > -.42) * 1.5)
     if t.get("raie"):
-        vers(t["raie"], np.clip(1 - np.abs(v[:, 0]) * 42, 0, 1) * (n[:, 1] > .6) * (v[:, 2] < .42) * 1.4)
+        vers(t["raie"], np.clip(1 - np.abs(v[:, 0]) * 42, 0, 1) * np.clip((n[:, 1] - .6) * 5, 0, 1) * (v[:, 2] < .42) * np.clip((v[:, 2] + .50) * 9, 0, 1) * 1.4)
     if t.get("selle"):
         vers(t["selle"], np.clip(1.4 - np.linalg.norm((v - (0, .78, -.06)) / (.5, .16, .16), axis=1) + fl, 0, 1) * sur_corps)
     if t.get("taches"):
         k = nuage(v, 13, 9, 1)
         vers(t["taches"], np.clip((k - .22) * 9, 0, 1) * (v[:, 1] > .32) * .85 * ~(crane & (v[:, 2] > zt + .12)))
-    m["c"] *= (1 + .20 * nuage(v * np.array(t["brosse"]), 32, 5) + .10 * nuage(v, 5, 8))[:, None]
+    m["c"] *= (1 + .07 * nuage(v, 5, 8))[:, None]
     m["c"] = np.clip(m["c"], 0, 1)
 
 
@@ -583,12 +725,12 @@ def yeux(t, R):
     coul = {"loup": "b98a2c", "lion_cavernes": "c79a3a"}.get(t.get("nom"), "140d0a")
     for s in (-1, 1):
         o = R["dans_tete"](u, h, s * x * .93)
-        e = Forme().ajoute(boule(o, r), coul, 0, lustre=1.).maille(r * .18, 150)
+        e = Forme().ajoute(boule(o, r), coul, 0, lustre=1.).maille(r * .16, 260)
         dehors = _u(np.array([s * .92, .10, .42]))
         q = (e["v"] - o) / r
         if coul != "140d0a":
             e["c"][q @ dehors > .84] = rgb("0b0705")
-        e["c"][q @ _u(np.array((s * .75, .75, .5))) > .93] = 1.
+        e["c"][q @ _u(np.array((s * .75, .75, .5))) > .972] = .8
         e["ao"][:] = 1
         ex.append(e)
     return ex
@@ -865,10 +1007,22 @@ def faire(a):
     m, R = corps(t)
     g, A = allures(t)
     peser(t, R, g.os, m)
+    sens_du_poil(t, R, m)
     ex = yeux(t, R)
     rang = [o[0] for o in g.os].index("tete")
     for e in ex:
         e["j"], e["w"] = np.tile([rang, 0, 0, 0], (len(e["v"]), 1)), np.tile([1., 0, 0, 0], (len(e["v"]), 1))
+    if "cornes" in R:
+        ex.append(R["cornes"])
+        ex[-1]["j"], ex[-1]["w"] = np.tile([rang, 0, 0, 0], (len(ex[-1]["v"]), 1)), np.tile([1., 0, 0, 0], (len(ex[-1]["v"]), 1))
+    for e in crins(t, R):                           # une mèche suit l'os où elle pousse ; celles de la queue, toute la queue
+        d = {"v": e["racine"]}
+        peser(t, R, g.os, d)
+        q = {"v": e["v"]}
+        peser(t, R, g.os, q)
+        arriere = (e["racine"][:, 2] < t["tronc"][1][0] * t["G"])[:, None]
+        e["j"], e["w"] = np.where(arriere, q["j"], d["j"]), np.where(arriere, q["w"], d["w"])
+        ex.append(e)
     m = assemble(m, *ex)
     m["s"] = np.zeros(len(m["v"]))
     ecrire(f"{dossier}/{nom}.glb", {"argile": m}, g.local, A)

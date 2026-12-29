@@ -9,6 +9,7 @@ const FICHIER_CARTE := "user://sauvegarde_carte.json"
 const ScriptCreation := preload("res://scripts/creation_personnage.gd")
 const ScriptCamp := preload("res://scripts/camp.gd")
 
+var meteo: Node2D = null               # le temps qu'il fait (scripts/meteo_carte.gd)
 var _ambiance: CanvasModulate
 var joystick: Control = null          # manette virtuelle des écrans tactiles
 var _cam := Vector2(NAN, NAN)
@@ -122,7 +123,7 @@ func _construire(graine: int) -> void:
 	monde.reperes.configurer(monde, self)
 	if Souffle.trop():
 		await Souffle.pause()
-	var meteo: Node2D = preload("res://scripts/meteo_carte.gd").new()
+	meteo = preload("res://scripts/meteo_carte.gd").new()
 	monde.add_child(meteo)
 	meteo.configurer(monde, cycle)
 	if Souffle.trop():

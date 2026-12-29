@@ -44,9 +44,20 @@ func _initialize() -> void:
 	p.vue3d.lacet = deg_to_rad(actes[0][3])
 	var part := a[a.size() - 1].split("/")
 	var n := 0
-	while n < 900 and (n < 90 or not p.vue3d.complet()):
+	while n < 1500 and (n < 640 or not p.vue3d.complet()):
 		await process_frame
 		n += 1
+	print("res:// prêt en ", n)
+	# les bêtes repartent d'un même point dans toutes les parts : sinon elles sautent d'une part à l'autre
+	for k in p.vue3d._acteurs:
+		p.vue3d.formes.retirer(k)
+		p.vue3d._acteurs[k].queue_free()
+	p.vue3d._acteurs.clear()
+	p.vue3d._vus.clear()
+	p.vue3d._rang_recense = 0
+	p.vue3d._image = 0
+	for k in 30:
+		await process_frame
 	var total := 0
 	for q in actes:
 		total += int(q[0] * PAR_S)

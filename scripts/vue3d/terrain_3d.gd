@@ -77,6 +77,13 @@ func hauteur(p: Vector2) -> float:          # p : unités du monde, dans ce morc
 	return _lire(hauts, p)
 
 
+func herbe_a(p: Vector2) -> float:
+	var q := n * FIN + 1
+	var g: Vector2 = (p / vue.carte.case_u - Vector2(m) * n) * FIN
+	var k := clampi(roundi(g.y), 0, q - 1) * q + clampi(roundi(g.x), 0, q - 1)
+	return _sol_u[k].x if k < _sol_u.size() else 1.0
+
+
 func _lire(l: PackedFloat32Array, p: Vector2) -> float:
 	var q := n * FIN + 1
 	var g: Vector2 = (p / vue.carte.case_u - Vector2(m) * n) * FIN

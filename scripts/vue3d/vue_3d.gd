@@ -21,6 +21,7 @@ var densite := 1.0
 var finesse := 1.0                      # portée des modèles entiers (plus petit sur un téléphone)
 var decor: Node3D
 var formes: RefCounted                 # contours vrais de tout ce qui est posé : ce qu'on voit est ce qu'on touche
+var temps: Node3D                       # pluie, neige, brouillard, éclairs
 var batis: Node3D                       # clôtures, champs, ponts et plan qu'on tient
 var lacet := 0.0                       # tour de la caméra autour du personnage (radians)
 var plongee := 0.5
@@ -97,6 +98,9 @@ func configurer(p: Node) -> void:
 	batis = Batis.new()
 	batis.vue = self
 	add_child(batis)
+	temps = Temps.new()
+	temps.vue = self
+	add_child(temps)
 
 
 ## La carte vient d'être construite (ou reconstruite).
@@ -159,6 +163,12 @@ func pret_a(p: Vector2) -> bool:
 ## Ce que l'on a sous les pieds en p : le sol, ou le tablier d'un pont.
 func pied_a(p: Vector2) -> float:
 	return maxf(hauteur(p), batis.tablier(p)) if not carte.ponts.is_empty() else hauteur(p)
+
+
+## Part d'herbe du sol en p, de 0 à 1.
+func herbe_a(p: Vector2) -> float:
+	var t = _terrains.get(carte.morceau_de(p))
+	return t.herbe_a(p) if t != null and t.pret else 1.0
 
 
 ## Hauteur de l'eau en p (loin sous terre s'il n'y en a pas).
@@ -265,6 +275,8 @@ func matiere(nom: String) -> ShaderMaterial:
 			mt.set_shader_parameter("dehors", true)
 		if nom in ["feuillage", "aiguilles", "argile", "roche", "ecorce", "vivant"]:
 			mt.set_shader_parameter("feuilles", load("res://assets/modeles/feuilles.png"))
+		if nom in ["vivant", "argile"]:
+			mt.set_shader_parameter("pelage", load("res://assets/shaders/relief/bruits/pelage_peint.png"))
 		if nom.begins_with("houppes"):
 			mt.set_shader_parameter("houppe", true)
 		if nom in ["feuillage", "houppes"]:
@@ -416,6 +428,7 @@ func _process(delta: float) -> void:
 	_suivre_acteurs(delta)
 	_cadrer(h)
 	_eclaircir_l_herbe()
+	temps.avancer(delta, h)
 	_eclairer()
 
 
@@ -698,6 +711,7 @@ var _traits: Dictionary = {}
 
 
 const Formes := preload("res://scripts/vue3d/formes_3d.gd")
+const Temps := preload("res://scripts/vue3d/temps_3d.gd")
 const Batis := preload("res://scripts/vue3d/batis_3d.gd")
 const ObjetCarteType := preload("res://scripts/objet_carte.gd")
 
@@ -848,23 +862,32 @@ func _eclairer() -> void:
 	var co := func(n: String) -> Color: return Color(str(a[n])).lerp(Color(str(b[n])), t)
 	var fl := func(n: String) -> float: return lerpf(float(a[n]), float(b[n]), t)
 	_soleil.rotation = Vector3(-deg_to_rad(lerpf(a["soleil"][0], b["soleil"][0], t)), deg_to_rad(lerpf(a["soleil"][1], b["soleil"][1], t)), 0)
-	_soleil.light_color = co.call("teinte")
-	_soleil.light_energy = fl.call("force")
-	_env.ambient_light_color = co.call("ambc")
-	_env.ambient_light_energy = fl.call("amb")
-	_env.fog_density = fl.call("brume")
-	_env.fog_light_color = co.call("brumec")
+	# le temps qu'il fait : les nuages ternissent le ciel et adoucissent le soleil, le brouillard noie les lointains
 	var nuit: float = fl.call("nuit")
-	RenderingServer.global_shader_parameter_set("ciel_haut", co.call("haut"))
-	RenderingServer.global_shader_parameter_set("ciel_bas", co.call("bas"))
-	RenderingServer.global_shader_parameter_set("soleil_teinte", (co.call("teinte") as Color) * lerpf(1.0, 0.25, nuit))
+	var g: float = temps.couvert
+	var br: float = temps.brume
+	var eclat: float = temps.flash
+	var gris := Color(str(conf["temps"]["gris"])) * lerpf(1.0, 0.16, nuit)
+	var voile := func(q: Color, part: float) -> Color:
+		var lum := q.get_luminance()
+		return q.lerp(gris * lerpf(0.75, 1.0, lum), part).lerp(Color(0.86, 0.90, 1.0), eclat * 0.55)
+	_soleil.light_color = (co.call("teinte") as Color).lerp(Color(0.86, 0.90, 1.0), g * 0.7)
+	_soleil.light_energy = fl.call("force") * (1.0 - 0.80 * g) * (1.0 - 0.5 * br)
+	_env.ambient_light_color = (co.call("ambc") as Color).lerp(Color(0.84, 0.90, 1.0), eclat)
+	_env.ambient_light_energy = fl.call("amb") * (1.0 + 0.10 * g + 0.25 * br) + eclat * 0.9
+	_env.fog_density = fl.call("brume") * (1.0 + 1.6 * g) + br * float(conf["temps"]["brume_dense"])
+	_env.fog_light_color = voile.call(co.call("brumec"), maxf(g, br) * 0.85)
+	_env.fog_sky_affect = br * 0.9
+	RenderingServer.global_shader_parameter_set("ciel_haut", voile.call(co.call("haut"), g * 0.88))
+	RenderingServer.global_shader_parameter_set("ciel_bas", voile.call(co.call("bas"), g * 0.80))
+	RenderingServer.global_shader_parameter_set("soleil_teinte", (co.call("teinte") as Color) * lerpf(1.0, 0.25, nuit) * (1.0 - 0.72 * g))
 	RenderingServer.global_shader_parameter_set("soleil_dir", _soleil.basis.z)
 	# près d'un feu, l'ombre de la lune s'annule : le feu est bien plus fort qu'elle (Axel, 29/12)
 	var pres := 0.0
 	for f in _acteurs.values():
 		if f._feu != null and f._feu.visible:
 			pres = maxf(pres, 1.0 - smoothstep(9.0, 18.0, f.position.distance_to(vers3(partie.humain.position))))
-	_soleil.shadow_opacity = lerpf(1.0, 1.0 - pres, nuit)
+	_soleil.shadow_opacity = lerpf(1.0, 1.0 - pres, nuit) * (1.0 - 0.80 * g)
 	RenderingServer.global_shader_parameter_set("nuit", nuit)
 	RenderingServer.global_shader_parameter_set("saison", _saison())
 

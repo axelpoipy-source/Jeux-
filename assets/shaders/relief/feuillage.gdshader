@@ -4,6 +4,7 @@ render_mode cull_disabled;
 #include "res://assets/shaders/relief/lumiere.gdshaderinc"
 #include "res://assets/shaders/relief/saison.gdshaderinc"
 
+global uniform float souffle;              // 1 : brise ; plus : grand vent
 uniform vec4 teinte : source_color = vec4(1.0);
 uniform float vent = 1.0;
 uniform bool houppe = false;         // une masse lointaine : des feuilles peintes, un bord découpé
@@ -32,6 +33,8 @@ void vertex() {
 	float t = TIME;
 	float grand = sin(t * 0.9 + q.x * 0.25 + q.z * 0.2) + 0.5 * sin(t * 1.7 + q.x * 0.4);
 	float fin = sin(t * 3.1 + q.x * 3.0 + q.y * 2.0) * 0.35;
+	grand = (grand + (souffle - 1.0) * 0.9) * souffle;                     // le vent secoue, et penche d'un côté
+	fin *= souffle;
 	VERTEX.x += (grand + fin) * UV.y * vent;
 	VERTEX.z += (0.6 * grand - fin) * UV.y * vent;
 	VERTEX.y += fin * UV.y * 0.6 * vent;

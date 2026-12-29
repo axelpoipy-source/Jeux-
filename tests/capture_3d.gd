@@ -40,6 +40,9 @@ func _initialize() -> void:
 		_p._cadrer()
 		_p._zoom_cible = v[2]
 		etat.temps_jeu = v[3] * float(etat._tribu()["duree_jour_s"])
+		if OS.get_environment("METEO") != "":           # le temps voulu, d'un bout à l'autre
+			etat.creatif = true
+			etat.monde_creatif["temps"] = OS.get_environment("METEO")
 		_p.vue3d.lacet = deg_to_rad(v[4])
 		_p.vue3d.plongee = deg_to_rad(v[5])
 		var t0 := Time.get_ticks_msec()

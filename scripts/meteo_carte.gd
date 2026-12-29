@@ -5,6 +5,8 @@ extends "res://scripts/meteo.gd"
 ## tombent que là où le biome a ce temps-là (rien au désert voisin).
 
 var _biomes_vus: Dictionary = {}     # case de 64 unités -> biome (oublié à chaque image)
+var frappes := 0                     # éclairs depuis le début : la vue 3D les montre à sa façon
+var arbre_frappe := Vector2.INF      # où le dernier est tombé, s'il a touché un arbre
 var _vers_flaque := 0.0              # temps depuis la dernière flaque formée
 
 
@@ -35,7 +37,8 @@ func _process(delta: float) -> void:
 	_foudre(m)
 	_flaques(delta)
 	_t_prec = Etat.temps_jeu
-	queue_redraw()
+	if monde.vue3d == null or not monde.vue3d.active:
+		queue_redraw()
 
 
 ## Coup de foudre : l'éclair illumine tout ; parfois il frappe un arbre près du personnage et y
@@ -43,6 +46,8 @@ func _process(delta: float) -> void:
 func _frapper(f: Dictionary, g: int) -> void:
 	var vue := _vue()
 	_eclair = 1.0
+	frappes += 1
+	arbre_frappe = Vector2.INF
 	_eclair_x = vue.position.x + float((g / 1000) % 1000) / 1000.0 * vue.size.x
 	_eclair_y = vue.position.y + vue.size.y * (0.4 + 0.3 * float((g / 3) % 100) / 100.0)
 	Sons.moment("foudre")
@@ -63,6 +68,7 @@ func _frapper(f: Dictionary, g: int) -> void:
 	var cible: Node = arbres[(g / 13) % arbres.size()]
 	_eclair_x = cible.position.x
 	_eclair_y = cible.position.y
+	arbre_frappe = cible.position
 	var id: String = f.get("objet", "feu_camp")
 	var pos: Vector2 = cible.position + Vector2(0, 6)
 	var deja: Node = monde.objet_place_proche(id, pos, 60.0)

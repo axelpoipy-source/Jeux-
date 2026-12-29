@@ -72,5 +72,6 @@ def ecorce(r):
         poly(d, o + np.concatenate([g, k[::-1]]) + (3, 2), 66); poly(d, o + np.concatenate([g, k[::-1]]), c)
         poly(d, o + np.concatenate([g, (g + (w * .32, 0))[::-1]]), c + 26)
     return im
-for nom, f in (("herbe_peinte", herbe), ("terre_peinte", terre), ("roche_peinte", roche), ("ecorce_peinte", ecorce)):
-    f(np.random.default_rng(7)).resize((N, N), Image.LANCZOS).save(f"{sys.argv[1]}/{nom}.png", optimize=True)
+if __name__ == "__main__":
+    for nom, f in (("herbe_peinte", herbe), ("terre_peinte", terre), ("roche_peinte", roche), ("ecorce_peinte", ecorce)):
+        f(np.random.default_rng(7)).resize((N, N), Image.LANCZOS).save(f"{sys.argv[1]}/{nom}.png", optimize=True)

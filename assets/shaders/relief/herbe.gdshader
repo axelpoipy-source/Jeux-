@@ -5,6 +5,7 @@ render_mode cull_disabled;
 #include "res://assets/shaders/relief/lumiere.gdshaderinc"
 #include "res://assets/shaders/relief/sol.gdshaderinc"
 
+global uniform float souffle;              // 1 : brise ; plus : grand vent
 uniform bool teinte_recue = false;
 uniform float portee = 34.0;       // au-delà, l'herbe s'enfonce et le sol prend le relais
 varying vec3 fond;
@@ -17,6 +18,7 @@ void vertex() {
 	VERTEX.y *= 1.0 - smoothstep(portee * 0.7, portee, loin);
 	float v = texture(bruit_monde, q.xz * 0.012 + vec2(TIME * 0.03, TIME * 0.012)).r;
 	float ploie = (v - 0.35) * 0.55 + sin(TIME * 2.4 + q.x * 1.7 + q.z) * 0.05;
+	ploie = ploie * (0.4 + 0.6 * souffle) + (souffle - 1.0) * 0.28;
 	VERTEX.x += ploie * UV.y * 0.55;
 	VERTEX.z += ploie * UV.y * 0.25;
 	fond = teinte_recue ? INSTANCE_CUSTOM.rgb : prairie(o.xz);
