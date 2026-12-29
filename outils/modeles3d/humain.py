@@ -520,7 +520,9 @@ def construire(t, detail=1.0):
     r = peau_de_bete(t).maille(.0056, tr(17000))
     poids(r, seg, [rang[n] for n in ("bassin", "ventre", "torse")], .05)
     jupe(r, rang)
-    out.append(_nuances(r, 6, .28))
+    v = r["v"]                                          # le poil peint (pelage_peint.py) : il tombe droit, tout autour du corps
+    r["uv2"] = np.stack([-v[:, 1] * 1.5 - 40, np.arctan2(v[:, 2], np.abs(v[:, 0]) + 1e-6) * .26 * 1.5], 1)
+    out.append(_nuances(r, 6, .16))
     m = assemble(*out)
     os = [(n, par[n], pos[n] - (pos[par[n]] if par[n] else 0)) for n in noms]
     return m, os

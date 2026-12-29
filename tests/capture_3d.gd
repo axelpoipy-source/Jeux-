@@ -54,6 +54,12 @@ func _initialize() -> void:
 			for i in int(v[6] * 60):
 				_p.humain._marcher(Vector2.RIGHT, 1.0 / 60.0)
 				await process_frame
+		if OS.get_environment("POSE") != "":            # POSE=batir_four_potier : le plan qu'on tient, son cercle et ses boutons
+			_p.commencer_placement(_p.camp.recette(OS.get_environment("POSE")))
+			_p.deplacer_placement(_p.humain.position + Vector2(40, 30))
+			for i in 20:
+				await process_frame
+			print("plan ", _p.placement.get("ok"), " ", _p.placement.get("raison"), " bouton ", _p.hud._placement.position, " rect ", _p.monde.rect_ecran(_p.rect_placement()))
 		RenderingServer.render_loop_enabled = true
 		for i in 3:
 			await process_frame

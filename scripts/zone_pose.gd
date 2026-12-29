@@ -11,6 +11,10 @@ var _gene: Node2D = null
 var cerne := false                # points plus gros, bordés de sombre : lisibles sur le sable comme sur l'herbe
 
 
+func _ready() -> void:
+	add_to_group("zones_pose")           # la vue 3D les trace à sa façon (scripts/vue3d/reperes_3d.gd)
+
+
 func montrer(zone: Array, plan: Vector2) -> void:
 	if zone == _zone and plan == _plan:
 		return

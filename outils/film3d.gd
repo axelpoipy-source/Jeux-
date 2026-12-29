@@ -44,6 +44,7 @@ func _initialize() -> void:
 	p.vue3d.lacet = deg_to_rad(actes[0][3])
 	var part := a[a.size() - 1].split("/")
 	var n := 0
+	RenderingServer.render_loop_enabled = false       # on ne peint rien tant que le paysage se bâtit (demande --fixed-fps)
 	while n < 1500 and (n < 640 or not p.vue3d.complet()):
 		await process_frame
 		n += 1
@@ -56,6 +57,7 @@ func _initialize() -> void:
 	p.vue3d._vus.clear()
 	p.vue3d._rang_recense = 0
 	p.vue3d._image = 0
+	p.vue3d.horloge = 0.0
 	for k in 30:
 		await process_frame
 	var total := 0

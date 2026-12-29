@@ -55,7 +55,7 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			if _bete:
 				_echine = Echine.new()
 				_corps.find_children("*", "Skeleton3D", true, false)[0].add_child(_echine)
-			_hasard = float(absi(hash(double.get_instance_id())) % 1000) / 1000.0
+			_hasard = float(absi(hash([double.position.round(), modele])) % 1000) / 1000.0
 		if vue.existe(modele + "_e1"):
 			_etats = [_corps]
 			for k in 2:
@@ -197,7 +197,7 @@ func suivre(delta: float) -> void:
 	if _feu:
 		var vif: bool = not double.eteint and double.chantier.is_empty()
 		_feu.visible = vif
-		_feu.light_energy = 1.6 + 0.25 * sin(Time.get_ticks_msec() * 0.011) + 0.15 * sin(Time.get_ticks_msec() * 0.027)
+		_feu.light_energy = 1.6 + 0.25 * sin(vue.horloge * 11.0) + 0.15 * sin(vue.horloge * 27.0)
 		for q in _flammes:
 			q.visible = vif
 
@@ -225,7 +225,7 @@ func _animer() -> void:
 		a = "attaque"
 	elif a == "repos" and _joueur.has_animation("broute") and "_peur" in double and double._peur == "calme" and double._charge.is_empty() and not double.epuise:
 		# tranquille, elle broute un moment, relève la tête, recommence : chacune à son heure
-		if fmod(Time.get_ticks_msec() * 0.001 + _hasard * 40.0, 23.0 + 9.0 * _hasard) < 13.0:
+		if fmod(vue.horloge + _hasard * 40.0, 23.0 + 9.0 * _hasard) < 13.0:
 			a = "broute"
 	if not _joueur.has_animation(a):
 		a = "repos" if _joueur.has_animation("repos") else str(_joueur.get_animation_list()[0])
@@ -365,7 +365,7 @@ func _embarquer() -> String:
 		_coque = vue.scene(nom, true)
 		add_child(_coque)
 		_nom_coque = nom
-	var t := Time.get_ticks_msec() * 0.001 + _hasard * 9.0
+	var t: float = vue.horloge + _hasard * 9.0
 	var danse := 0.022 * sin(t * 1.3)
 	position.y = maxf(vue.eau(_ici), vue.pied_a(_ici)) + danse + float(vue.conf["mains"]["fonds"].get(b, 0.1))
 	if _coque != null:

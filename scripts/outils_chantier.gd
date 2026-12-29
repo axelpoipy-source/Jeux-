@@ -231,7 +231,7 @@ func _marquer(o: Node) -> void:
 
 func _placer_bulle() -> void:
 	var e: Vector2 = hud._taille_ecran()
-	var r: Rect2 = hud.partie.monde.get_canvas_transform() * cible.rect_clic()
+	var r: Rect2 = hud.partie.monde.rect_ecran(cible.rect_clic())
 	var p := Vector2(r.get_center().x, r.position.y) / float(Donnees.ECHELLE_ART) - Vector2(bulle.size.x / 2.0, bulle.size.y + 4.0)
 	bulle.position = p.clamp(Vector2(2, 2), (e - bulle.size - Vector2(2, 2)).max(Vector2(2, 2))).round()
 

@@ -2147,7 +2147,7 @@ func _suivre_placement(avec_camp: bool) -> void:
 	var ecran := _taille_ecran()
 	var p := Vector2(ecran.x / 2.0, ecran.y - 62.0)
 	if not _souris:
-		var r: Rect2 = partie.monde.get_canvas_transform() * partie.rect_placement()
+		var r: Rect2 = partie.monde.rect_ecran(partie.rect_placement())
 		p = Vector2(r.get_center().x, r.end.y) / float(Donnees.ECHELLE_ART) + Vector2(0, 6)
 		if p.y + _placement.size.y > ecran.y - 4.0:      # plus la place dessous : au-dessus du plan
 			p.y = r.position.y / float(Donnees.ECHELLE_ART) - _placement.size.y - 6.0

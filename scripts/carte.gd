@@ -860,6 +860,15 @@ func vers_ecran(p: Vector2, haut := 0.0) -> Vector2:
 	return get_canvas_transform() * (p - Vector2(0, haut))
 
 
+## Place à l'écran d'un rectangle du monde posé debout : en 3D, son bord bas est au sol et sa hauteur monte.
+func rect_ecran(r: Rect2) -> Rect2:
+	if not en_3d():
+		return get_canvas_transform() * r
+	var pied := Vector2(r.get_center().x, r.end.y)
+	var e := Rect2(vers_ecran(pied), Vector2.ZERO)
+	return e.expand(vers_ecran(pied, r.size.y)).expand(vers_ecran(Vector2(r.position.x, r.end.y))).expand(vers_ecran(Vector2(r.end.x, r.end.y)))
+
+
 ## Point du monde sous un point de l'écran ; en 3D, sur une chose, c'est le milieu de son dessin.
 func vers_monde(q: Vector2, viser := true) -> Vector2:
 	if en_3d():

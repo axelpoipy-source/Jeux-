@@ -98,6 +98,9 @@ func configurer(p: Node) -> void:
 	batis = Batis.new()
 	batis.vue = self
 	add_child(batis)
+	var reperes := Reperes3D.new()
+	reperes.vue = self
+	add_child(reperes)
 	temps = Temps.new()
 	temps.vue = self
 	add_child(temps)
@@ -415,6 +418,7 @@ func _process(delta: float) -> void:
 	_alleger(delta)
 	delta = Cadence.pas(delta)               # la vue avance du même pas que le héros, sinon elle tremble autour de lui
 	_pas_image = delta
+	horloge += delta
 	if carte == null or not is_instance_valid(carte) or partie.humain == null or not is_instance_valid(partie.humain):
 		_basculer(false)
 		return
@@ -711,6 +715,7 @@ var _traits: Dictionary = {}
 
 
 const Formes := preload("res://scripts/vue3d/formes_3d.gd")
+const Reperes3D := preload("res://scripts/vue3d/reperes_3d.gd")
 const Temps := preload("res://scripts/vue3d/temps_3d.gd")
 const Batis := preload("res://scripts/vue3d/batis_3d.gd")
 const ObjetCarteType := preload("res://scripts/objet_carte.gd")
@@ -774,6 +779,7 @@ func _cadrer(h: Node2D) -> void:
 
 
 var _pas_image := 0.0
+var horloge := 0.0                      # secondes jouées : jamais l'horloge de la machine, une image lente ferait un bond
 var vise_vu := Vector3.ZERO             # le personnage que la caméra regarde, à hauteur de poitrine
 var _haut_vise := NAN
 var _suivi := Vector2.INF
