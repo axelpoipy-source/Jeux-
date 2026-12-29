@@ -76,6 +76,19 @@ func hauteur(p: Vector2) -> float:          # p : unités du monde, dans ce morc
 	return lerpf(lerpf(hauts[k], hauts[k + 1], a), lerpf(hauts[k + q], hauts[k + q + 1], a), b)
 
 
+## 1 en pays chaud, où il ne neige jamais ; un dégradé à la frontière.
+func _chaleur(gx: float, gy: float) -> float:
+	var cote: int = donnees["cote"]
+	var bi: Array = donnees["biomes"]
+	var k := int(gy + 1.0) * cote + int(gx + 1.0)
+	var a := gx - int(gx)
+	var b := gy - int(gy)
+	var c := func(x: int) -> float: return 1.0 if vue.carte._pays_chaud(bi[x]) else 0.0
+	if bi[k] == bi[k + 1] and bi[k] == bi[k + cote] and bi[k] == bi[k + cote + 1]:
+		return c.call(k)
+	return lerpf(lerpf(c.call(k), c.call(k + 1), a), lerpf(c.call(k + cote), c.call(k + cote + 1), a), b)
+
+
 ## Matière du sol au point (gx, gy) de la grille du morceau, en cases : la frontière de deux terrains ondule.
 func _matiere(gx: float, gy: float, x: float, y: float) -> Array:
 	var cote: int = donnees["cote"]
@@ -119,7 +132,7 @@ func _sol(q: int) -> void:
 			c = c.lerp(vue.sols[vue.rang_roche][0], raide)
 			c.a = smoothstep(-0.9, 0.15, niveaux[k])
 			cs[k] = c
-			us[k] = Vector2(mt[1] * (1.0 - raide) * (1.0 - smoothstep(-1.0, -0.35, niveaux[k])), 0.0)
+			us[k] = Vector2(mt[1] * (1.0 - raide) * (1.0 - smoothstep(-1.0, -0.35, niveaux[k])), _chaleur(i * pas, j * pas))
 	var idx := PackedInt32Array()
 	idx.resize((q - 1) * (q - 1) * 6)
 	var w := 0
@@ -160,7 +173,7 @@ func _eau(q: int, eau_y: PackedFloat32Array) -> void:
 	for k in q * q:
 		vs[k] = Vector3((k % q) / float(FIN), eau_y[k], (k / q) / float(FIN))
 		ns[k] = Vector3.UP
-		cs[k] = Color(clampf((eau_y[k] - hauts[k]) / 1.6, 0.0, 1.0), 0, 0)
+		cs[k] = Color(clampf((eau_y[k] - hauts[k]) / 1.6, 0.0, 1.0), clampf((niveaux[k] + 0.25) / 3.0, 0.0, 1.0), 0)
 	_ajouter(vs, ns, cs, us, idx, "eau", false)
 
 
@@ -211,8 +224,8 @@ func herber(oui: bool) -> void:
 				var part: float = _sol_u[k].x
 				if tire > part or vue.carte.nus.has(Vector2i(m.x * n + int(g.x), m.y * n + int(g.y))):
 					continue
-				var p := (Vector2(m) * n + g) * float(vue.carte.case_u)
-				var tb := Basis(Vector3.UP, ang).scaled(Vector3(ec, ec * (0.55 + 0.6 * part), ec))
+				var p: Vector2 = (Vector2(m) * n + g) * float(vue.carte.case_u)
+				var tb := Basis(Vector3.UP, ang).scaled(Vector3(ec, ec * (0.7 + 0.55 * part) * (0.75 + 0.6 * vue.trouble(p.x * 0.6, p.y * 0.6)), ec))
 				if not par.has(nom):
 					par[nom] = []
 				par[nom].append([Transform3D(tb, Vector3(g.x, hauteur(p), g.y)), _sol_c[k]])
@@ -230,6 +243,7 @@ func herber(oui: bool) -> void:
 				mi.multimesh = mm
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				mi.visibility_range_end = float(h["portee_m"])
+				mi.set_meta("milieu", Vector3(pi + 0.5, 0, pj + 0.5) * PAN)
 				add_child(mi)
 				_herbe.append(mi)
 
@@ -243,25 +257,20 @@ func garnir(liste: Array) -> void:
 	var par := {}
 	for o in liste:
 		var def: Dictionary = o[2]
+		var ici := Vector3((o[1].x - vue.origine.x) / 16.0, hauteur(o[1]), (o[1].y - vue.origine.y) / 16.0)
 		var nom: String = vue.modele_de(def, o[1])
 		if nom == "":
 			var s: Sprite3D = vue.dessin_de(def, o[1])
 			if s != null:
 				add_child(s)
-				s.position = Vector3(o[1].x / 16.0 - m.x * n, hauteur(o[1]), o[1].y / 16.0 - m.y * n)
+				s.position = ici - position
 				_decor.append(s)
 			continue
-		if not par.has(nom):
-			par[nom] = []
-		par[nom].append(vue.pose_de(def, nom, o[1], Vector3(o[1].x / 16.0 - m.x * n, hauteur(o[1]), o[1].y / 16.0 - m.y * n)))
-	for nom in par:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = vue.maillage(nom)
-		mm.instance_count = par[nom].size()
-		for e in par[nom].size():
-			mm.set_instance_transform(e, par[nom][e])
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = mm
-		add_child(mi)
-		_decor.append(mi)
+		var t: Transform3D = vue.pose_de(def, nom, o[1], ici)
+		var g: Vector2 = o[1] / vue.carte.case_u - Vector2(m) * n
+		var ch := _chaleur(clampf(g.x, 0.0, n - 0.01), clampf(g.y, 0.0, n - 0.01))
+		for x in ([nom, nom + "_f"] if o[3] and vue.existe(nom + "_f") else [nom]):
+			if not par.has(x):
+				par[x] = []
+			par[x].append([t, ch])
+	vue.decor.poser(m, par)

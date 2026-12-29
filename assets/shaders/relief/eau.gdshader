@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 // L'eau : fond vu par transparence, vaguelettes, ciel et rives qui s'y reflètent, éclats du soleil, écume au bord.
-// COLOR.r : profondeur (0 rive, 1 profond).
+// COLOR.r : profondeur (0 rive, 1 profond) ; COLOR.g : distance à la rive (0 à 1 pour 3 m).
 #include "res://assets/shaders/relief/ciel.gdshaderinc"
 uniform sampler2D ecran : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 uniform sampler2D profondeur : hint_depth_texture, filter_nearest, repeat_disable;
@@ -64,8 +64,8 @@ void fragment() {
 	c += soleil_teinte.rgb * smoothstep(0.25, 0.7, s) * 1.6;
 	// écume : deux lisérés qui respirent
 	float o = texture(bruit_monde, p * 0.33 + courant * t * 0.05).r;
-	float bord = prof + (o - 0.5) * 0.16 + sin(t * 0.8 + o * 9.0) * 0.012;
-	float ec = smoothstep(0.075, 0.045, bord) + 0.55 * (smoothstep(0.12, 0.14, bord) - smoothstep(0.155, 0.185, bord)) * step(0.5, o);
+	float bord = COLOR.g * 3.0 + (o - 0.5) * 0.55 + sin(t * 0.8 + o * 9.0) * 0.05;
+	float ec = smoothstep(0.20, 0.08, bord) + 0.5 * (smoothstep(0.42, 0.47, bord) - smoothstep(0.50, 0.58, bord)) * smoothstep(0.45, 0.6, o);
 	c = mix(c, (ciel_bas.rgb * 0.45 + soleil_teinte.rgb * 0.5), clamp(ec, 0.0, 1.0) * 0.75);
 	ALBEDO = vec3(0.0);
 	EMISSION = c;

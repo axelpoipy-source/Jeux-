@@ -24,7 +24,7 @@ func configurer(v: Node3D, o: Node2D) -> void:
 	else:
 		modele = vue.modele_de(o.def, o.position)
 	if modele != "" and ResourceLoader.exists("res://assets/modeles/%s.glb" % modele):
-		_corps = vue.scene(modele)
+		_corps = vue.scene(modele, not "def" in o or o.def.has("comportement"))
 		add_child(_corps)
 		var js := _corps.find_children("*", "AnimationPlayer", true, false)
 		if not js.is_empty():

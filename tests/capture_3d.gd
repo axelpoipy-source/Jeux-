@@ -24,6 +24,10 @@ func _initialize() -> void:
 	for i in 4:
 		await process_frame
 	_p.hud.fermer_panneau()
+	if a[0].contains("nu"):                    # sans interface
+		for x in [_p.hud, _p.get("guide")]:
+			if x is CanvasLayer or x is CanvasItem:
+				x.visible = false
 	_depart = _p.humain.position
 	for k in range(2, a.size()):
 		var v := a[k].split_floats(",")
@@ -36,7 +40,7 @@ func _initialize() -> void:
 		_p.vue3d.plongee = deg_to_rad(v[5])
 		var t0 := Time.get_ticks_msec()
 		var n := 0
-		while n < 1500 and (n < 40 or not _p.vue3d.complet()):
+		while n < 1500 and (n < 90 or not _p.vue3d.complet()):
 			await process_frame
 			n += 1
 		if v.size() > 6:

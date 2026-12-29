@@ -18,17 +18,19 @@ def quat(m):
     return q
 
 
-def ecrire(chemin, surfaces, os=None, anims=None):
+def ecrire(chemin, surfaces, os=None, anims=None, serre=True):
     """surfaces : {nom de matière: maillage}. os : [(nom, parent, position locale)]. anims : {nom: (temps, {os: rotations
     (t,4)}, {os: positions (t,3)})}."""
     buf, vues, acc = bytearray(), [], []
 
-    def ajoute(a, comp, typ, cible=None, borne=False, norm=False):
+    def ajoute(a, comp, typ, cible=None, borne=False, norm=False, pas=None):
         while len(buf) % 4:
             buf.append(0)
         v = {"buffer": 0, "byteOffset": len(buf), "byteLength": a.nbytes}
         if cible:
             v["target"] = cible
+        if pas:
+            v["byteStride"] = pas
         vues.append(v)
         buf.extend(a.tobytes())
         x = {"bufferView": len(vues) - 1, "componentType": comp, "count": len(a), "type": typ}
@@ -48,13 +50,15 @@ def ecrire(chemin, surfaces, os=None, anims=None):
         col = np.concatenate([l, np.clip(m["ao"], 0, 1)[:, None]], 1)
         uv = np.stack([m["g"], m.get("s", np.zeros(nv))], 1)
         at = {"POSITION": ajoute(m["v"].astype("<f4"), 5126, "VEC3", 34962, True),
-              "NORMAL": ajoute(m["n"].astype("<f4"), 5126, "VEC3", 34962),
-              "COLOR_0": ajoute((col * 65535).round().astype("<u2"), 5123, "VEC4", 34962, norm=True),
-              "TEXCOORD_0": ajoute(uv.astype("<f4"), 5126, "VEC2", 34962)}
+              "NORMAL": ajoute((np.c_[m["n"], np.zeros(nv)] * 127).round().astype("i1"), 5120, "VEC3", 34962, norm=True, pas=4) if serre
+              else ajoute(m["n"].astype("<f4"), 5126, "VEC3", 34962),
+              "COLOR_0": ajoute((col * (255 if serre else 65535)).round().astype("u1" if serre else "<u2"), 5121 if serre else 5123, "VEC4", 34962, norm=True),
+              "TEXCOORD_0": ajoute((np.clip(uv, 0, 1) * 65535).round().astype("<u2"), 5123, "VEC2", 34962, norm=True) if serre
+              else ajoute(uv.astype("<f4"), 5126, "VEC2", 34962)}
         if os:
             at["JOINTS_0"] = ajoute(m["j"].astype("<u2"), 5123, "VEC4", 34962)
             at["WEIGHTS_0"] = ajoute(m["w"].astype("<f4"), 5126, "VEC4", 34962)
-        prims.append({"attributes": at, "indices": ajoute(m["f"].astype("<u4").reshape(-1), 5125, "SCALAR", 34963),
+        prims.append({"attributes": at, "indices": ajoute(m["f"].astype("<u2" if nv < 65536 else "<u4").reshape(-1), 5123 if nv < 65536 else 5125, "SCALAR", 34963),
                       "material": len(mats)})
         mats.append({"name": nom, "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": .8}})
     g = {"asset": {"version": "2.0", "generator": "outils/modeles3d"}, "scene": 0, "materials": mats,

@@ -116,6 +116,10 @@ nuit={
 "type": "float",
 "value": 0.0
 }
+saison={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 bruit_monde={
 "type": "sampler2D",
 "value": "res://assets/shaders/relief/bruits/bruit_monde.png"

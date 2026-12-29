@@ -191,7 +191,10 @@ class Forme:
         v = a + v * pas
         f = f[:, ::-1]
         if triangles and len(f) > triangles:
-            v, f = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), 1 - triangles / len(f), agg=3)
+            for agg in (3, 6, 9, 10):              # de plus en plus fort, jusqu'au compte voulu
+                v, f = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), 1 - triangles / len(f), agg=agg)
+                if len(f) <= triangles * 1.15:
+                    break
             v = v.astype(float)
         return self.habille(v, f, relief)
 

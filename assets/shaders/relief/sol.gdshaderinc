@@ -1,5 +1,5 @@
 // Couleur du sol en un point du monde, partagée par le sol et par l'herbe qui y pousse (elle s'y fond).
-global uniform sampler2D bruit_monde : filter_linear_mipmap, repeat_enable;
+#include "res://assets/shaders/relief/saison.gdshaderinc"
 
 vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
 

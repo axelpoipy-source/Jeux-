@@ -8,6 +8,7 @@ extends Node3D
 const U := 16.0
 const COUCHE_PLATE := 1 << 10          # la carte plate vit sur cette couche, que l'écran ne dessine plus
 const Terrain := preload("res://scripts/vue3d/terrain_3d.gd")
+const Decor := preload("res://scripts/vue3d/decor_3d.gd")
 const Acteur := preload("res://scripts/vue3d/acteur_3d.gd")
 
 var partie: Node
@@ -17,6 +18,8 @@ var origine := Vector2.ZERO            # unités du monde : le zéro de la 3D, p
 var sols: Array = []                   # rang du terrain -> [couleur, part d'herbe]
 var rang_roche := 0
 var densite := 1.0
+var finesse := 1.0                      # portée des modèles entiers (plus petit sur un téléphone)
+var decor: Node3D
 var lacet := 0.0                       # tour de la caméra autour du personnage (radians)
 var plongee := 0.5
 var active := false
@@ -79,10 +82,14 @@ func configurer(p: Node) -> void:
 	_env.glow_hdr_threshold = 0.95
 	_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	_env.adjustment_enabled = true
-	_env.adjustment_saturation = 1.06
+	_env.adjustment_saturation = 1.12
+	_env.adjustment_contrast = 1.05
 	var we := WorldEnvironment.new()
 	we.environment = _env
 	add_child(we)
+	decor = Decor.new()
+	add_child(decor)
+	decor.configurer(self)
 
 
 ## La carte vient d'être construite (ou reconstruite).
@@ -93,6 +100,7 @@ func montrer(c: Node2D) -> void:
 		a.queue_free()
 	_terrains.clear()
 	_acteurs.clear()
+	decor.vider()
 	if _travail:
 		_travail.abandonner()
 	_travail = null
@@ -221,7 +229,14 @@ func tourner(d: Vector2) -> Vector2:
 func matiere(nom: String) -> ShaderMaterial:
 	if not _matieres.has(nom):
 		var mt := ShaderMaterial.new()
-		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % nom)
+		# mêmes matières, autres habitudes : la pierre et le bois prennent la neige, les aiguilles restent l'hiver
+		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % {"aiguilles": "feuillage", "houppes": "feuillage", "houppes_vertes": "feuillage", "vivant": "argile"}.get(nom, nom))
+		if nom == "argile":
+			mt.set_shader_parameter("dehors", true)
+		if nom.begins_with("houppes"):
+			mt.set_shader_parameter("houppe", true)
+		if nom in ["feuillage", "houppes"]:
+			mt.set_shader_parameter("caduc", true)
 		if nom == "herbe":
 			mt.set_shader_parameter("teinte_recue", true)
 			mt.set_shader_parameter("portee", float(conf["herbe"]["portee_m"]))
@@ -229,19 +244,19 @@ func matiere(nom: String) -> ShaderMaterial:
 	return _matieres[nom]
 
 
-func scene(nom: String) -> Node3D:
+func scene(nom: String, vivant := false) -> Node3D:
 	var ch := "res://assets/modeles/%s.glb" % nom
 	var s: Node3D = load(ch).instantiate()
 	for mi in s.find_children("*", "MeshInstance3D", true, false):
-		_habiller(mi.mesh)
+		_habiller(mi.mesh, vivant)
 	return s
 
 
-func _habiller(me: Mesh) -> void:
+func _habiller(me: Mesh, vivant: bool) -> void:
 	for k in me.get_surface_count():
 		var a := me.surface_get_material(k)
 		if not a is ShaderMaterial and a != null:
-			me.surface_set_material(k, matiere(a.resource_name))
+			me.surface_set_material(k, matiere("vivant" if vivant and a.resource_name == "argile" else a.resource_name))
 
 
 func maillage(nom: String) -> Mesh:
@@ -260,10 +275,17 @@ func modele_de(def: Dictionary, p: Vector2) -> String:
 		for cle in [id, str(def.get("espece", "")), str(def.get("categorie", ""))]:
 			if conf["modeles"].has(cle):
 				l = conf["modeles"][cle]
+			elif cle != "" and existe(cle):         # un modèle porte le nom de la chose ; « nom2 » en est une variante
+				l = [cle, cle + "2"]
+			if not l.is_empty():
 				break
-		_choix[id] = l.filter(func(x): return ResourceLoader.exists("res://assets/modeles/%s.glb" % x))
+		_choix[id] = l.filter(existe)
 	var c: Array = _choix[id]
 	return "" if c.is_empty() else c[absi(hash(Vector2i(p))) % c.size()]
+
+
+func existe(nom: String) -> bool:
+	return ResourceLoader.exists("res://assets/modeles/%s.glb" % nom)
 
 
 func echelle_de(def: Dictionary) -> float:
@@ -322,6 +344,7 @@ func _process(delta: float) -> void:
 	_suivre_terrain(h.position)
 	_suivre_acteurs(delta)
 	_cadrer(h)
+	_eclaircir_l_herbe()
 	_eclairer()
 
 
@@ -342,6 +365,8 @@ func _recentrer(p: Vector2) -> void:
 	origine = (p / (U * 24.0)).floor() * U * 24.0
 	for m in _terrains:
 		_terrains[m].position = vers3_plat(Vector2(m) * carte.n * carte.case_u)
+		_terrains[m].signature = ""
+		_garnir(m)
 
 
 func _suivre_terrain(p: Vector2) -> void:
@@ -350,6 +375,7 @@ func _suivre_terrain(p: Vector2) -> void:
 	for m in _terrains.keys():
 		if maxi(absi(m.x - c.x), absi(m.y - c.y)) > r + 1:
 			_terrains[m].queue_free()
+			decor.oublier(m)
 			_terrains.erase(m)
 	if _travail != null:
 		if _travail.avancer(4.0 if _terrains.size() > 6 else 40.0):
@@ -384,10 +410,25 @@ func _suivre_terrain(p: Vector2) -> void:
 var _tour := 0
 
 
+## L'herbe est drue autour de la caméra et clairsemée plus loin : le même tapis, dont on ne dessine qu'une part.
+func _eclaircir_l_herbe() -> void:
+	var o := camera.global_position
+	var h: Dictionary = conf["herbe"]
+	for m in _terrains:
+		for mi in _terrains[m]._herbe:
+			var c: Vector3 = mi.global_position + mi.get_meta("milieu")
+			var d := maxf(0.0, Vector2(o.x - c.x, o.z - c.z).length() - 5.0)
+			var part := lerpf(1.0, float(h["loin"]), smoothstep(float(h["pres_m"]) * 0.5, float(h["pres_m"]) * 1.5, d))
+			var n: int = roundi(mi.multimesh.instance_count * part)
+			if absi(n - mi.multimesh.visible_instance_count) > 8 or mi.multimesh.visible_instance_count < 0:
+				mi.multimesh.visible_instance_count = n
+
+
 ## Tout le paysage autour du personnage est-il posé ?
 func complet() -> bool:
 	var r := int(conf["rayon_lointain"])
-	return _travail == null and _terrains.size() >= (2 * r + 1) * (2 * r + 1) and _terrains.values().all(func(t): return t.pret)
+	return _travail == null and _terrains.size() >= (2 * r + 1) * (2 * r + 1) and _terrains.values().all(func(t): return t.pret) \
+		and _terrains.keys().all(func(m): return maxi(absi(m.x - carte.morceau_de(partie.humain.position).x), absi(m.y - carte.morceau_de(partie.humain.position).y)) > 1 or not _terrains[m]._herbe.is_empty() or _terrains[m].get_meta("sans_herbe", false))
 
 
 func _batir(m: Vector2i) -> void:
@@ -411,18 +452,25 @@ func _garnir(m: Vector2i) -> void:
 	var charge: Dictionary = carte.morceaux.get(m, {})
 	if not charge.is_empty() and not carte._en_attente.any(func(a): return a[0] == m):
 		for o in charge["noeuds"]:
-			if is_instance_valid(o) and "def" in o and not a_part(o.def) and o.visible and not o.epuise:
-				liste.append([o.def["id"], o.position, o.def])
-				s += "%s%d," % [o.def["id"], int(o.position.x)]
+			if is_instance_valid(o) and "def" in o and not a_part(o.def) and o.visible and (not o.epuise or o.def.get("epuisement", {}).has("animation_epuise")):
+				var plein: bool = not o.epuise and (not o.def.has("saisons_recolte") or o.en_saison())
+				liste.append([o.def["id"], o.position, o.def, plein])
+				s += "%s%d%s," % [o.def["id"], int(o.position.x), plein]
 	else:
 		if not charge.is_empty() and t.signature != "":
 			return
+		var saison := str(Etat.saison().get("id", ""))
 		for o in t.donnees["objets"]:
+			if str(o["id"]).begins_with("_"):
+				continue
 			var def: Dictionary = carte.def_carte(o["id"])
 			if def.is_empty() or a_part(def) or carte.retires.has(o["cle"]) or (carte.etats.get(o["cle"], {}) as Dictionary).get("epuise", false):
 				continue
-			liste.append([o["id"], o["pos"].round(), def])
-		s = "loin%d" % liste.size()
+			var plein: bool = not def.has("saisons_recolte") or saison in def["saisons_recolte"]
+			if not plein and def.get("hors_saison", "") == "cache":
+				continue
+			liste.append([o["id"], o["pos"].round(), def, plein])
+		s = "loin%d%s" % [liste.size(), saison]
 	if s == t.signature:
 		return
 	t.signature = s
@@ -512,3 +560,19 @@ func _eclairer() -> void:
 			pres = maxf(pres, 1.0 - smoothstep(9.0, 18.0, f.position.distance_to(vers3(partie.humain.position))))
 	_soleil.shadow_opacity = lerpf(1.0, 1.0 - pres, nuit)
 	RenderingServer.global_shader_parameter_set("nuit", nuit)
+	RenderingServer.global_shader_parameter_set("saison", _saison())
+
+
+## L'automne, les feuilles tombées, la neige, le sol mouillé : chacun de 0 à 1.
+func _saison() -> Vector4:
+	var ici := Etat.saison()
+	var avant := Etat.saison_precedente()
+	var t := smoothstep(0.0, 1.0, clampf(Etat.avancement_saison(), 0.0, 1.0))
+	var de := func(s: Dictionary) -> Vector4: return Vector4(float(s.get("id", "") in ["automne", "hiver"]), float(s.get("id", "") == "hiver"), float(s.get("neige", false)), 0.0)
+	var v: Vector4 = (de.call(avant) as Vector4).lerp(de.call(ici), t)
+	_mouille = move_toward(_mouille, 1.0 if carte.au_grand_air(partie.humain.position) and str(Etat.meteo()["id"]) in ["pluie", "orage"] else 0.0, 0.002)
+	v.w = _mouille
+	return v
+
+
+var _mouille := 0.0
