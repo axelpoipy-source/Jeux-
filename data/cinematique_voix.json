@@ -82,6 +82,27 @@
       "ages": 5.95,
       "ecrite": 1.95,
       "toi": 1.79
+    },
+    "zh": {
+      "nuit": 4.82,
+      "dehors": 4.33,
+      "matin": 5.37,
+      "monde": 4.95,
+      "vision": 2.99,
+      "anciens": 2.81,
+      "murs": 2.15,
+      "champs": 2.87,
+      "guerre": 2.83,
+      "machines": 2.01,
+      "cheminees": 2.97,
+      "villes": 1.67,
+      "etoiles": 4.21,
+      "comprendre": 3.85,
+      "silex": 3.95,
+      "tribu": 5.69,
+      "ages": 5.97,
+      "ecrite": 2.01,
+      "toi": 1.83
     }
   }
 }
