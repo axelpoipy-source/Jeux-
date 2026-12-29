@@ -2,7 +2,7 @@
 """Ce que PixelLab ne dessine pas dans la cinématique d'ouverture : le logo, les oiseaux, les bouffées de fumée et
 les villageois du premier village (gens de la tribu rhabillés). Décors et autres personnages :
 outils/pixellab/integrer_cinematique.py. Couleurs ramenées aux palettes de data/palettes/.
-Usage : python3 outils/assets_cinematique.py [nom…] ; le logo demande la police Cinzel (licence libre OFL,
+Usage : python3 outils/assets_cinematique.py [nom…] ; le logo (« logos », cinq langues) demande la police Cinzel (licence libre OFL,
 github.com/google/fonts, ofl/cinzel) : CINZEL=/chemin/Cinzel.ttf."""
 import json
 import os
@@ -297,7 +297,19 @@ CHAUX = ("sable_3", "terre_4", "terre_3", "terre_1")
 
 
 # ------------------------------------------------------------------ le titre
-def logo():
+# le titre dans chaque langue : texte, police (variable d'environnement), graisse, corps, place entre les signes
+TITRES = {"": ("L'AUBE DES ÂGES", "CINZEL", 800, 86, 0), "en": ("THE DAWN OF AGES", "CINZEL", 800, 74, 0),
+          "de": ("MORGENRÖTE DER ZEITALTER", "CINZEL", 800, 48, 0),
+          "zh": ("纪元黎明", "SERIF_SC", 900, 90, 40), "ja": ("時代の夜明け", "SERIF_JP", 900, 88, 18)}
+
+
+def logos():
+    """Le logo dans les cinq langues ; SERIF_SC et SERIF_JP : Noto Serif SC et JP (licence libre OFL)."""
+    for langue in TITRES:
+        logo(langue)
+
+
+def logo(langue=""):
     """Le titre du jeu : lettres d'or taillées, le soleil qui se lève derrière, et sous elles la frise des âges.
     Lettres : Cinzel (Natanael Gama, licence libre OFL), passée en paramètre de l'environnement CINZEL."""
     from PIL import ImageFont
@@ -318,9 +330,16 @@ def logo():
     t.aplat(haut & (r < 57), "nuit_1"); t.rampe(1.0 - r / 74 + 0.1 * (cy - yy) / 55, ["or_1", "or_2", "or_3", "or_4", "blanc_chaud"], haut & (r < 54))
     t.aplat(haut & (np.abs(r - 47) < 1), "or_1"); t.aplat(haut & (np.abs(r - 36) < 0.8), "or_2")
     # les lettres
-    police = ImageFont.truetype(os.environ["CINZEL"], 86); police.set_variation_by_axes([800])
+    titre, fichier, graisse, corps, espace = TITRES[langue]
+    police = ImageFont.truetype(os.environ[fichier], corps); police.set_variation_by_axes([graisse])
     im = Image.new("L", (l, h)); d = ImageDraw.Draw(im); d.fontmode = "1"
-    d.text((l / 2, 190), "L'AUBE DES ÂGES", 255, police, "mm")
+    if espace:                                         # chinois, japonais : signe par signe, bien écartés
+        x = l / 2 - (sum(police.getlength(c) for c in titre) + espace * (len(titre) - 1)) / 2
+        for c in titre:
+            d.text((x, 190), c, 255, police, "lm")
+            x += police.getlength(c) + espace
+    else:
+        d.text((l / 2, 190), titre, 255, police, "mm")
     m = np.array(im) > 127
     from scipy.ndimage import binary_dilation, distance_transform_edt
     fond = binary_dilation(m, iterations=5)
@@ -355,7 +374,7 @@ def logo():
             q = np.abs(xx - x - 46) + np.abs(yy - y0)
             t.aplat(q < 9, "nuit_1"); t.aplat(q < 7, "or_2"); t.aplat((q < 7) & (yy < y0) & (xx < x + 46), "blanc_chaud"); t.aplat((q < 7) & (yy < y0) & (xx >= x + 46), "or_4")
     a = ramener(t.p)
-    Image.fromarray(a).save(os.path.join(SORTIE, "logo.png")); print("logo", l, h)
+    Image.fromarray(a).save(os.path.join(SORTIE, "logo%s.png" % (langue and "_" + langue))); print("logo", langue, l, h)
 
 
 def _signe(t, i, x, y):
@@ -513,7 +532,7 @@ def panache():
     Image.fromarray(f).save(os.path.join(SORTIE, "panache.png"))
 
 
-TOUT = [costumes, logo, oiseaux, bouffees, explosions, panache]
+TOUT = [costumes, logos, oiseaux, bouffees, explosions, panache]
 if __name__ == "__main__":
     os.makedirs(SORTIE, exist_ok=True)
     for f in TOUT:

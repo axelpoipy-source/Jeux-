@@ -37,7 +37,7 @@ func construire(h: Node, p: Node) -> void:
 	_rng.seed = int(p.get_instance_id())   # étincelles seulement : rien qui touche au monde
 	var serre: bool = hud.pour_agrandir(1.0) > 1.0      # au téléphone, chaque unité de hauteur compte
 	add_theme_constant_override("separation", 2 if serre else 4)
-	var nom := str(p.def.get("nom", "Atelier"))
+	var nom := str(p.def.get("nom", Langue.t("Atelier")))
 	hud._titre(self, nom.left(1).to_upper() + nom.substr(1))
 	if Ecuries.a_un_haras(p):
 		_haras(p)

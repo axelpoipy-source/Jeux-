@@ -145,6 +145,44 @@ func _initialize() -> void:
 		c._demarrer.pressed.emit()
 		verifier(finie[0] and c.part == 1.0 and not c._demarrer.visible, "%s : « Démarrer » rend la main" % sil)
 		c.free()
+	# la même voix dans chaque langue (Axel, 29/12) : le déroulé suit ses durées à elle, et le logo change
+	var L = load("res://scripts/langue.gd")
+	for l in ["en", "de", "zh", "ja"]:
+		L.imposee = l
+		D.charger()
+		var c = load("res://scripts/cinematique.gd").new()
+		c.personne = A.completer({"silhouette": "homme"})
+		root.add_child(c)
+		c.set_process(false)
+		c.placer(Vector2(480, 270))
+		var faux: Array = c.lignes.filter(func(x):
+			var chemin := "res://assets/audio/voix/%s.ogg" % x["son"]
+			return not str(x["son"]).begins_with(l + "/") or not ResourceLoader.exists(chemin) or absf(load(chemin).get_length() - (x["fin"] - x["debut"])) > 0.15)
+		verifier(faux.is_empty(), "%s : chaque phrase a sa voix, à sa durée %s" % [l, faux])
+		var courtes := []
+		for sc in c.scenes:
+			if sc["fin"] - sc["debut"] < 1.2:
+				courtes.append(sc["decl"]["id"])
+		verifier(courtes.is_empty() and c.duree > 45.0 and c.duree < 125.0, "%s : %.0f s, chaque scène le temps d'être vue %s" % [l, c.duree, courtes])
+		var allures := []
+		for sc in c.scenes:
+			for o in sc["couches"]:
+				var tr: Array = o.get("trajet", [])
+				for k in range(1, tr.size()):
+					var v: float = (tr[k][4] - tr[k - 1][4]) / (tr[k][0] - tr[k - 1][0])
+					if tr[k - 1][5] and (v < 18.0 or v > (40.0 if o["decl"].get("anim", "") == "course" else 30.0)):
+						allures.append([sc["decl"]["id"], v])
+		verifier(allures.is_empty(), "%s : chacun avance d'un vrai pas %s" % [l, allures])
+		var longs := []
+		for x in c.lignes:
+			for q in c._pages(x["texte"]):
+				if c._sous_titre.get_theme_font("font").get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > c._sous_titre.size.x:
+					longs.append(q)
+		verifier(longs.is_empty(), "%s : les sous-titres tiennent sur une ligne %s" % [l, longs])
+		verifier(c._logo().contains("logo_" + l) and c._credit.text.contains("elevenlabs.io"), "%s : son logo, et la mention de la voix" % l)
+		c.free()
+	L.imposee = ""
+	D.charger()
 	verifier(D.erreurs.is_empty(), "aucune image manquante %s" % [D.erreurs])
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 	quit(0 if echecs == 0 else 1)

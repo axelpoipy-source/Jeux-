@@ -209,7 +209,10 @@ func charger() -> void:
 	astuces = _lire(RACINE + "astuces.json")
 	tutoriel = _lire(RACINE + "tutoriel.json")
 	mises_a_jour = _lire(RACINE + "mises_a_jour.json").get("mises_a_jour", []).filter(func(m): return Langue.connu(str(m["notes"][0]["texte"])))
-	Langue.traduire(mises_a_jour)
+	for m in mises_a_jour:            # « note » est une notice partout ailleurs : ici, c'est ce que lit le joueur
+		m.date = Langue.t(m.date)
+		for x in m["notes"]:
+			x.texte = Langue.t(x.texte)
 	minage = _lire(RACINE + "minage.json")
 	chasse = _lire(RACINE + "chasse.json")
 	repousse = _lire(RACINE + "repousse.json")
@@ -256,6 +259,8 @@ func charger() -> void:
 	sommeil = _lire(RACINE + "sommeil.json")
 	flammes = _lire(RACINE + "flammes.json")
 	pistes = _lire(RACINE + "pistes.json")
+	for l in pistes.get("lieux", {}):        # des mots seuls, en minuscules, qui se lisent
+		pistes.lieux[l] = Langue.t(pistes.lieux[l])
 	ensemble = _lire(RACINE + "ensemble.json")
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})

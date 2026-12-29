@@ -411,7 +411,7 @@ func _bouton_icone(parent: Control, icone: String, mot: String, action: Callable
 
 
 func _creer_tourner() -> void:
-	_tourner = _bouton_icone(_racine, "ui/creation/tourner.png", "Tourner", func():
+	_tourner = _bouton_icone(_racine, "ui/creation/tourner.png", Langue.t("Tourner"), func():
 		_vue = (_vue + 1) % VUES.size()
 		_poser_vue())
 	_tourner.reset_size()

@@ -92,7 +92,7 @@ func _ready() -> void:
 	_voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tableau.add_child(_voile)
 	_titre = TextureRect.new()
-	_titre.texture = Donnees.texture(str(_reg["logo"]))
+	_titre.texture = Donnees.texture(_logo())
 	_titre.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_titre.stretch_mode = TextureRect.STRETCH_SCALE
 	_titre.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -153,10 +153,19 @@ func _texte(taille: int, teinte: String) -> Label:
 	return l
 
 
+## Le logo dans la langue du joueur (outils/assets_cinematique.py).
+func _logo() -> String:
+	var chemin := str(_reg["logo"])
+	var ici := chemin.replace(".png", "_%s.png" % Langue.code)
+	return ici if ResourceLoader.exists("res://assets/" + ici) else chemin
+
+
 # ------------------------------------------------------------------ déroulé
 ## Les instants de chaque phrase, scène et son, déduits des durées de la voix.
 func _ecrire_deroule() -> void:
-	var durees: Dictionary = Donnees.cinematique_voix["durees"]
+	var prises: Dictionary = Donnees.cinematique_voix["langues"]      # la même voix, dans chaque langue
+	var ailleurs := Langue.code if prises.has(Langue.code) and _genre == "homme" else ""
+	var durees: Dictionary = prises[ailleurs] if ailleurs != "" else Donnees.cinematique_voix["durees"]
 	var t := float(_reg["attente"])
 	var debuts := {}
 	var fins := {}
@@ -166,6 +175,8 @@ func _ecrire_deroule() -> void:
 		if not durees.has(son):
 			son = l["id"]
 		var d := float(durees[son])
+		if ailleurs != "":
+			son = ailleurs + "/" + son
 		debuts[l["id"]] = t
 		fins[l["id"]] = t + d
 		lignes.append({"id": l["id"], "texte": l["texte"][_genre] if accorde else l["texte"], "son": son, "debut": t, "fin": t + d})

@@ -310,7 +310,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - **Cinématique PixelLab.** Des palmiers poussent dans la vallée de l'aube : fantaisie de PixelLab, à reprendre si Axel veut une flore d'Europe glaciaire. Fluidité sur un vrai téléphone non mesurée. Dans la bataille, les rangs marchent en soulevant des tranches de la peinture : de très près, on devine les coupes.
 - **Voix provisoire pour l'héroïne.** Les phrases accordées au féminin n'ont pas encore été dites par Bass (générations gratuites d'ElevenLabs saturées le 22/12). Pour ne pas mêler deux conteurs, toute la version femme est lue par la voix libre Supertonic 3 (n° 9), en `assets/audio/voix/<phrase>_femme.ogg`. Quand la prise de Bass existe : remplacer les sept phrases accordées, supprimer les `_femme` des phrases communes et leurs durées, remettre la mention de Bass dans « credit ».
-- **BLOQUANT POUR LA VENTE (Steam, Play Store, itch.io payant) : la voix du conteur.** Les prises de Bass viennent de la formule gratuite d'ElevenLabs, qui interdit tout usage commercial. Prendre la formule payante plus tard ne régularise pas ces prises : il faut réenregistrer toutes les phrases (homme et femme) pendant l'abonnement, ou relancer `outils/voix_cinematique.py` (voix gratuite, vente permise). Changer alors « credit » dans `data/cinematique.json`, le titre de la page dans `export_presets.cfg` et `assets/audio/SOURCES.md`. Le jeu en ligne gratuit garde la mention « elevenlabs.io ».
+- **BLOQUANT POUR LA VENTE (Steam, Play Store, itch.io payant) : la voix du conteur.** Les prises de Bass viennent de la formule gratuite d'ElevenLabs, qui interdit tout usage commercial. Prendre la formule payante plus tard ne régularise pas ces prises : il faut réenregistrer toutes les phrases (homme et femme, et les quatre autres langues, `assets/audio/voix/<langue>/`) pendant l'abonnement, ou relancer `outils/voix_cinematique.py` (voix gratuite, vente permise). Changer alors « credit » dans `data/cinematique.json`, le titre de la page dans `export_presets.cfg` et `assets/audio/SOURCES.md`. Le jeu en ligne gratuit garde la mention « elevenlabs.io ».
 - Cinématique épique (22/12) : une trentaine de grands décors sont chargés d'un coup au début (mémoire rendue à la fin). Fluidité pas mesurée sur un vrai téléphone. Dans les villes, les habits sont le manteau de la tribu repeint : on devine encore sa capuche.
 
 ## Retours du critique (22/12)
@@ -738,9 +738,8 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 ## Langues (28/12)
 
 - Traductions anglaise, allemande, chinoise et japonaise faites par Claude, sans relecture par quelqu'un dont c'est la langue.
-- Voix du conteur en français partout, sous-titrée ; logo dessiné en français.
+- Voix du conteur en anglais, allemand, chinois et japonais : une seule prise de Bass par langue, vérifiée par relecture automatique (Whisper), jamais écoutée par quelqu'un dont c'est la langue. Version femme en français seulement (elle n'est pas jouée).
 - Une partie gardée garde les noms de personnes et de villes dans la langue où elle a commencé.
-- Anciennes notes de mise à jour : en français seulement, cachées dans les autres langues.
 - À plusieurs, la langue ne se change pas pendant la partie (rouvrir le jeu couperait la liaison).
 - Le français compte jusqu'à deux au singulier, les autres langues à un seulement ; aucune autre règle de pluriel.
 - Calendrier : « YR » en anglais et « J » en allemand pour l'année, faute de place.

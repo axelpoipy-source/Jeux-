@@ -133,15 +133,17 @@ if __name__ == "__main__":
         textes = l["texte"] if isinstance(l["texte"], dict) else {"": l["texte"]}
         for genre, t in textes.items():
             travaux.append((l["id"] + ("_" + genre if genre else ""), t, l["vitesse"], o.voix))
-    durees = {}
-    if o.lignes and os.path.exists(DUREES):
+    durees, langues = {}, {}
+    if os.path.exists(DUREES):
         with open(DUREES, encoding="utf-8") as f:
-            durees = json.load(f)["durees"]
+            avant = json.load(f)
+        durees = avant["durees"] if o.lignes else {}
+        langues = avant.get("langues", {})        # les autres langues : outils/voix_langues.py
     with Pool(4, preparer, (o.supertonic, o.whisper)) as pool:
         for nom, d, juste, ton, t in pool.imap(dire, travaux):
             durees[nom] = d
             print("%-18s %5.2f s  compris %.2f  intonation %4.1f  « %s »" % (nom, d, juste, ton, t.strip()), flush=True)
     with open(DUREES, "w", encoding="utf-8") as f:
         json.dump({"note": "Durée de chaque phrase du conteur, en secondes. Écrit par outils/voix_cinematique.py.",
-                   "voix": o.voix, "durees": durees}, f, ensure_ascii=False, indent=2)
+                   "voix": o.voix, "durees": durees, "langues": langues}, f, ensure_ascii=False, indent=2)
         f.write("\n")

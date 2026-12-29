@@ -258,7 +258,7 @@ static func icone(id: String) -> String:
 
 
 static func _nom(id: String) -> String:
-	return "vivres" if id == "vivres" else Donnees.nom_ressource(id)
+	return Langue.t("vivres") if id == "vivres" else Donnees.nom_ressource(id)
 
 
 ## Le prix, deux matières par rang ; ce qui manque se voit en rouge et se touche (comment l'obtenir).
