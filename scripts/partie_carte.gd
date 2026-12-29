@@ -25,7 +25,7 @@ var placement: Dictionary = {}        # bâtiment en cours de placement : {"rece
 
 func _ready() -> void:
 	# la carte a sa propre sauvegarde : elle ne se mêle pas à celle de la vue de côté
-	Etat.FICHIER_SAUVEGARDE = FICHIER_CARTE
+	Etat.FICHIER_SAUVEGARDE = "user://essai_3d.json" if OS.has_feature("essai3d") else FICHIER_CARTE      # l'essai de la 3D ne touche jamais aux parties du jeu en ligne
 	# le jeu lancé pour de vrai ; les tests, qui posent la scène eux-mêmes, commencent aussitôt
 	accueil = get_tree().current_scene == self
 	if accueil and Etat.option("creatif") and FileAccess.file_exists(Etat.fichier_du_mode(true)):       # on rouvre la partie que l'on a quittée
@@ -66,7 +66,7 @@ var forcer_3d := false
 
 
 func voulue_en_3d() -> bool:
-	if forcer_3d:
+	if forcer_3d or OS.has_feature("essai3d"):
 		return true
 	if "vue3d" in OS.get_cmdline_user_args():
 		return true
@@ -288,7 +288,10 @@ func ouvrir_creation(g: int, creatif := Etat.creatif) -> void:
 	await ecran.avancer(0.05)
 	var p: Vector2 = await _construire_monde(g, {}, ecran)
 	ecran.choisi.connect(func(personne): _commencer(p, personne, ecran.creatif), CONNECT_ONE_SHOT)
-	ecran.monde_pret()
+	if vue3d != null:
+		await vue3d.preparer(p)
+	if is_instance_valid(ecran) and creation == ecran:
+		ecran.monde_pret()
 
 
 ## Le jeu se fige et son interface se tait tant que la cinématique ou l'écran de création est devant.

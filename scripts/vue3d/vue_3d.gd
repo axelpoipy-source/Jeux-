@@ -366,7 +366,7 @@ func pose_de(def: Dictionary, _nom: String, p: Vector2, ici: Vector3) -> Transfo
 
 ## Le dessin plat d'une chose sans modèle, debout face à la caméra.
 func dessin_de(def: Dictionary, p: Vector2) -> Sprite3D:
-	if not def.has("sprite"):
+	if not def.has("sprite") or str(def.get("id", "")) in conf["invisibles"]:
 		return null
 	var decl: Dictionary = def["sprite"].duplicate()
 	if decl.has("variantes"):
@@ -398,6 +398,9 @@ func regler_dessin(s: Sprite3D, a: AnimatedSprite2D) -> void:
 
 # ------------------------------------------------------------------ à chaque image
 func _process(delta: float) -> void:
+	_alleger(delta)
+	delta = Cadence.pas(delta)               # la vue avance du même pas que le héros, sinon elle tremble autour de lui
+	_pas_image = delta
 	if carte == null or not is_instance_valid(carte) or partie.humain == null or not is_instance_valid(partie.humain):
 		_basculer(false)
 		return
@@ -422,7 +425,7 @@ func _basculer(oui: bool) -> void:
 	camera.current = oui
 	var ecran := get_viewport()
 	# sans ce lissage, chaque brin et chaque contour se découpe en marches d'escalier
-	ecran.msaa_3d = Viewport.MSAA_4X if oui else Viewport.MSAA_DISABLED
+	ecran.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][int(conf["allege"]["paliers"][_palier]["msaa"])] if oui else Viewport.MSAA_DISABLED
 	if oui:
 		ecran.canvas_cull_mask &= ~COUCHE_PLATE
 	else:
@@ -497,6 +500,29 @@ func _eclaircir_l_herbe() -> void:
 				mi.multimesh.visible_instance_count = n
 
 
+## Pendant la cinématique : le paysage des alentours et son herbe, pour qu'il sorte de sa grotte dans un pays fini.
+func preparer(p: Vector2) -> void:
+	if carte == null:
+		return
+	var t0 := Time.get_ticks_msec()
+	var c: Vector2i = carte.morceau_de(p)
+	while Time.get_ticks_msec() - t0 < 30000 and not _pres_pret(c):
+		_suivre_terrain(p)
+		await get_tree().process_frame
+		if carte == null or not is_instance_valid(carte):
+			return
+	print("paysage prêt en ", Time.get_ticks_msec() - t0, " ms")
+
+
+func _pres_pret(c: Vector2i) -> bool:
+	for j in range(-1, 2):
+		for i in range(-1, 2):
+			var t = _terrains.get(c + Vector2i(i, j))
+			if t == null or not t.pret or t._herbe.is_empty() and not t.get_meta("sans_herbe", false):
+				return false
+	return true
+
+
 ## Tout le paysage autour du personnage est-il posé ?
 func complet() -> bool:
 	var r := int(conf["rayon_lointain"])
@@ -564,7 +590,7 @@ func _suivre_acteurs(delta: float) -> void:
 		if o is ObjetCarteType and not Batis.famille_3d(o.def) and o.pont.is_empty() and not o.chantier.has("pont") and (o.cle == "" or a_part(o.def)) and partie.humain.position.distance_squared_to(o.position) < 1.4e6:
 			vus[o.get_instance_id()] = o
 	for id in _acteurs.keys():
-		if not vus.has(id):
+		if not vus.has(id) or _acteurs[id].perime():
 			formes.retirer(id)
 			_acteurs[id].queue_free()
 			_acteurs.erase(id)
@@ -576,6 +602,46 @@ func _suivre_acteurs(delta: float) -> void:
 			_acteurs[id] = a
 		_acteurs[id].suivre(delta)
 	_ecarter(delta)
+	_suivre_traits()
+
+
+## Flèches, sagaies et filets en l'air : le modèle suit la course de leur double et se plante où il se plante.
+func _suivre_traits() -> void:
+	var vus := {}
+	for v in get_tree().get_nodes_in_group("traits"):
+		var id: int = v.get_instance_id()
+		var quoi := str(v.get_meta("trait"))
+		var nom := "tenu_" + ("filet_ouvert" if quoi == "filet" else quoi)
+		if not existe(nom):
+			continue
+		vus[id] = true
+		if not _traits.has(id):
+			_traits[id] = scene(nom, true)
+			add_child(_traits[id])
+		var m: Node3D = _traits[id]
+		m.visible = v.modulate.a > 0.3
+		if quoi == "filet":
+			var q := vers3(v._s.position)
+			q.y = maxf(q.y, eau(v._s.position)) + 0.03 + 1.1 * (1.0 - smoothstep(0.6, 1.0, v.ouvert_3d()))
+			m.position = q
+			m.scale = Vector3.ONE * lerpf(0.25, 1.0, v.ouvert_3d())
+			continue
+		var a := vers3(v._a + Vector2(0, 12.0), 1.42)
+		var b := vers3(v._b + Vector2(0, 7.0), 0.5)
+		var u := clampf(v._t / v._duree, 0.0, 1.0)
+		var arc: float = a.distance_to(b) * 0.05
+		var vers := (b - a) + Vector3.UP * arc * 4.0 * (1.0 - 2.0 * u)
+		if vers.length() < 0.05:
+			continue
+		var long := 0.72 if quoi == "fleche" else 1.35
+		m.transform = Transform3D(Basis.looking_at(vers, Vector3.UP, true), a.lerp(b, u) + Vector3.UP * arc * 4.0 * u * (1.0 - u) - vers.normalized() * long * u)
+	for id in _traits.keys():
+		if not vus.has(id):
+			_traits[id].queue_free()
+			_traits.erase(id)
+
+
+var _traits: Dictionary = {}
 
 
 const Formes := preload("res://scripts/vue3d/formes_3d.gd")
@@ -615,7 +681,7 @@ func _cadrer(h: Node2D) -> void:
 	if regarde != null and is_instance_valid(regarde):
 		h = regarde
 	# la caméra suit de près, avec un peu de douceur : à la course, le personnage reste au milieu
-	var dt := get_process_delta_time()
+	var dt := _pas_image
 	if _suivi.x == INF or _suivi.distance_to(h.position) > 25.0 * U:
 		_suivi = h.position
 	var la: Vector2 = h.position
@@ -631,10 +697,13 @@ func _cadrer(h: Node2D) -> void:
 	var sol := hauteur(Vector2(ou.x, ou.z) * U + origine) + 0.4       # la caméra ne passe jamais sous le sol
 	ou.y = maxf(ou.y, sol)
 	camera.look_at_from_position(ou, vise)
+	vise_vu = vers3(la, 1.0)
 	RenderingServer.global_shader_parameter_set("oeil_vu", ou)
 	RenderingServer.global_shader_parameter_set("heros_vu", vers3(la, 1.0))
 
 
+var _pas_image := 0.0
+var vise_vu := Vector3.ZERO             # le personnage que la caméra regarde, à hauteur de poitrine
 var _haut_vise := NAN
 var _suivi := Vector2.INF
 var regarde: Node2D = null             # ce que la caméra suit à la place du personnage, ou null
@@ -647,8 +716,54 @@ func tourner_camera(d: Vector2) -> void:
 	plongee = clampf(plongee + d.y * deg_to_rad(float(c["degres_par_px"])), deg_to_rad(float(c["plongee_min"])), deg_to_rad(float(c["plongee_max"])))
 
 
+## L'heure du jeu commence à l'aube ; celle des « moments » à minuit (data/vue3d.json « heures »).
+func _heure_du_ciel(h: float) -> float:
+	var l: Array = conf["heures"]
+	for k in range(1, l.size()):
+		if h <= float(l[k][0]):
+			return fposmod(remap(h, l[k - 1][0], l[k][0], l[k - 1][1], l[k][1]), 1.0)
+	return float(l[0][1])
+
+
+# ------------------------------------------------------------------ un appareil qui peine
+var _palier := 0
+var _peine_s := 0.0
+var _moy_ms := 16.0
+
+
+func _alleger(vrai: float) -> void:
+	var c: Dictionary = conf["allege"]
+	if vrai > 0.25 or DisplayServer.get_name() == "headless" or OS.has_feature("movie") or Engine.max_fps > 0 or fige_la_qualite:
+		return                     # un gel (chargement, onglet caché) ne dit rien de la machine
+	_moy_ms = lerpf(_moy_ms, vrai * 1000.0, 0.03)
+	_peine_s = _peine_s + vrai if _moy_ms > float(c["trop_ms"]) else 0.0
+	if _peine_s > float(c["attend_s"]) and _palier < c["paliers"].size() - 1:
+		_peine_s = 0.0
+		_moy_ms = 16.0
+		regler_la_qualite(_palier + 1)
+
+
+var fige_la_qualite := false           # les captures lentes gardent la plus belle image
+
+
+func regler_la_qualite(k: int) -> void:
+	_palier = k
+	var p: Dictionary = conf["allege"]["paliers"][k]
+	finesse = float(p["finesse"])
+	portee_herbe = float(p["herbe"])
+	_soleil.directional_shadow_max_distance = float(p["ombre_m"])
+	var ecran := get_viewport()
+	ecran.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][int(p["msaa"])] if active else Viewport.MSAA_DISABLED
+	ecran.scaling_3d_scale = float(p["image"])
+	decor.revoir_les_portees()
+	get_tree().call_group("herbe_3d", "set", "visibility_range_end", float(conf["herbe"]["portee_m"]) * portee_herbe)
+
+
+var portee_herbe := 1.0
+
+
 func _eclairer() -> void:
-	var h: float = Etat.heure()
+	var h := _heure_du_ciel(Etat.heure())
 	var l: Array = conf["moments"]
 	var k := 1
 	while k < l.size() - 1 and h > float(l[k]["h"]):
@@ -699,3 +814,26 @@ var _mouille := 0.0
 func _elan_du_heros() -> Vector2:
 	var a = _acteurs.get(partie.humain.get_instance_id()) if partie.humain != null else null
 	return a._glisse * U * 1.5 if a != null else Vector2.ZERO
+
+
+## La vapeur d'une source, l'embrun d'une chute (data/vue3d.json « vapeurs »), ou null.
+func vapeur(id: String) -> Node3D:
+	var c: Dictionary = conf["vapeurs"].get(id, {})
+	if c.is_empty():
+		return null
+	var n := Node3D.new()
+	for k in 3:
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2.ONE
+		qm.center_offset = Vector3(0, 0.5, 0)
+		q.mesh = qm
+		var mt: ShaderMaterial = matiere("vapeur").duplicate()
+		mt.set_shader_parameter("graine", k * 2.3)
+		mt.set_shader_parameter("force", float(c["force"]))
+		q.material_override = mt
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		q.position = Vector3([0.0, 0.35, -0.4][k], float(c["haut"]), float(c.get("avant", 0.0)) + [0.0, 0.2, -0.15][k])
+		q.scale = Vector3(float(c["taille"][0]), float(c["taille"][1]), 1.0) * [1.0, 0.75, 0.85][k]
+		n.add_child(q)
+	return n

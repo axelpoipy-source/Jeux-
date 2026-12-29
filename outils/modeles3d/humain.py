@@ -5,10 +5,15 @@ from argile import *
 # squelette (repos : bras écartés à 40°), mètres
 J = {"bassin": (0, .93, 0), "ventre": (0, 1.06, .005), "torse": (0, 1.22, -.005), "cou": (0, 1.455, -.02), "tete": (0, 1.535, .0),
      "bras.g": (.185, 1.395, -.015), "avant.g": (.365, 1.185, -.03), "main.g": (.52, .985, .0),
+     "doigts.g": (.574, .922, .007), "bouts.g": (.597, .895, .010),
      "cuisse.g": (.095, .90, .0), "tibia.g": (.115, .50, .012), "pied.g": (.125, .095, -.02), "orteils.g": (.135, .03, .11)}
 PARENT = {"bassin": "", "ventre": "bassin", "torse": "ventre", "cou": "torse", "tete": "cou", "bras.g": "torse", "avant.g": "bras.g",
-          "main.g": "avant.g", "cuisse.g": "bassin", "tibia.g": "cuisse.g", "pied.g": "tibia.g", "orteils.g": "pied.g"}
-BOUT = {"tete": (0, 1.75, .0), "main.g": (.60, .885, .012), "orteils.g": (.14, .03, .17)}
+          "main.g": "avant.g", "doigts.g": "main.g", "bouts.g": "doigts.g", "cuisse.g": "bassin", "tibia.g": "cuisse.g", "pied.g": "tibia.g", "orteils.g": "pied.g"}
+BOUT = {"tete": (0, 1.75, .0), "bouts.g": (.62, .868, .0134), "orteils.g": (.14, .03, .17)}
+# la main : vers le bout des doigts, vers le pouce, et le milieu de ce qu'elle serre (depuis le poignet), côté gauche
+MAIN_D = np.array([.648, -.756, .086])
+MAIN_L = np.array([-.0571, .0649, .9963])
+PRISE = MAIN_D * .078 + np.array([-.76, -.65, 0]) * .024
 
 
 def miroir(p):
@@ -29,9 +34,9 @@ def squelette():
     fin = {"bassin": pos["ventre"], "ventre": pos["torse"], "torse": pos["cou"], "cou": pos["tete"], "tete": np.array(BOUT["tete"])}
     for c in "gd":
         f = (lambda x: x) if c == "g" else (lambda x: miroir(x))
-        for a, b in (("bras", "avant"), ("avant", "main"), ("cuisse", "tibia"), ("tibia", "pied"), ("pied", "orteils")):
+        for a, b in (("bras", "avant"), ("avant", "main"), ("main", "doigts"), ("doigts", "bouts"), ("cuisse", "tibia"), ("tibia", "pied"), ("pied", "orteils")):
             fin[f"{a}.{c}"] = pos[f"{b}.{c}"]
-        fin[f"main.{c}"], fin[f"orteils.{c}"] = np.array(f(BOUT["main.g"]), float), np.array(f(BOUT["orteils.g"]), float)
+        fin[f"bouts.{c}"], fin[f"orteils.{c}"] = np.array(f(BOUT["bouts.g"]), float), np.array(f(BOUT["orteils.g"]), float)
     # articulations d'appoint, à mi-rotation : le membre se plie sans s'écraser
     for ap, (n, _) in APPOINT.items():
         for c in "gd":
@@ -413,10 +418,10 @@ def _membres(m, rang, pos):
         part = part * (1 - k)
     w[:, rang["bassin"]] = part
     for c, s in (("g", 1), ("d", -1)):
-        for chaine in (("bras", "avant", "main"), ("cuisse", "tibia", "pied", "orteils")):
+        for chaine in (("bras", "avant", "main", "doigts", "bouts"), ("cuisse", "tibia", "pied", "orteils")):
             os = [f"{n}.{c}" for n in chaine]
             P = [pos[o] for o in os]
-            bout = np.array(BOUT[("main.g" if chaine[0] == "bras" else "orteils.g")]) * (s, 1, 1)
+            bout = np.array(BOUT[("bouts.g" if chaine[0] == "bras" else "orteils.g")]) * (s, 1, 1)
             P2 = P + [bout]
             dirs = [_u(P2[i + 1] - P2[i]) for i in range(len(P))]
             if chaine[0] == "bras":              # ce qui est bras et non flanc : assez près de l'axe
@@ -433,8 +438,11 @@ def _membres(m, rang, pos):
             for i, o in enumerate(os):          # de l'os d'avant à celui-ci, en passant par l'os d'appoint
                 ax = _u(dirs[i] + (dirs[i - 1] if i else dirs[i])) if chaine[i] != "pied" else np.array([0, -1., 0])
                 ap = next((a for a, (n, _) in APPOINT.items() if n == chaine[i]), None)
-                l = APPOINT[ap][1] if ap else (.026 if chaine[i] != "orteils" else .02)
+                l = APPOINT[ap][1] if ap else {"orteils": .02, "doigts": .013, "bouts": .009}.get(chaine[i], .026)
                 u = np.clip(((x - P[i]) @ ax) / l, -1, 1)
+                if chaine[i] in ("doigts", "bouts"):          # le pouce ne se ferme pas avec les doigts
+                    pc = P[2] + MAIN_D * (s, 1, 1) * .045
+                    u = np.where((x - pc) @ (MAIN_L * (s, 1, 1)) > .0425, -1., u)
                 if ap:
                     a_, m_, b_ = np.where(u < 0, _lisse(-u), 0), 1 - _lisse(np.abs(u)), np.where(u > 0, _lisse(u), 0)
                 else:

@@ -754,3 +754,11 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Une fiche garde 200 étapes au plus : au-delà, celles du milieu de la partie s'effacent.
 - La base gratuite s'endort après environ une semaine sans joueur ; il faut la réveiller à la main sur Supabase. Le jeu garde ses fiches et les renvoie ensuite.
 - Le tableau lit les noms d'étapes dans un fichier tiré des données le 28/12 : un nouveau savoir s'y montre par son identifiant tant que ce fichier n'est pas refait.
+
+## Passage en 3D (en cours, 29/12)
+
+- Sous terre, chez soi et la vue haute de la cité montrent encore l'ancienne vue à plat.
+- Une chose sans modèle garde son dessin à plat, debout face à la caméra : tout ce qui vient après la préhistoire.
+- Les gestes de travail (cueillir, frapper, miner, ramer, pêcher), les outils en main et les habits d'époque ne sont pas encore en 3D.
+- Traces au sol, particules et effets de météo ne sont pas encore repris en 3D.
+- Fluidité jamais mesurée sur un vrai téléphone.

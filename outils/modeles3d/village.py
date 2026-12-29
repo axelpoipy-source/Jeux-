@@ -33,11 +33,29 @@ def pot(L, e=1., graine=1, bande=(), couvercle=None, pleine=None):
     return poser(tout(*o), e=e)
 
 
-def panier(L, r=.20, h=.24, graine=1, plein=None):
-    c = lambda p, u, v: melange(("6b4a28", "a8834e", "cfae74"), np.clip(.5 + .42 * np.sign(np.sin(u * 2 * np.pi * 15) * np.sin(v * 22 + .01)) * 1. + .2 * bruit(p, 20, graine), 0, 1))
-    o = [tour_([(.02, .0), (r * .78, .005), (r * .95, h * .5), (r, h)], L, c, [40, 18, 8][L] if False else None, .15)]
+def panier(L, r=.20, h=.24, graine=1, plein=None, anse=False):
+    """Vannerie en boudins : la paille monte en spirale, cousue de brins plus sombres ; un bord épais."""
+    nb = max(6, int(round(h / .022)))
+    def f(u, v):
+        a = -u * 2 * np.pi
+        t = np.clip((v - .12) / .88, 0, 1)
+        q = np.interp(v, [0, .12], [.02, r * .74]) * (v < .12) + (r * (.74 + .26 * np.sin(t * 1.45) ** .8 / np.sin(1.45) ** .8)) * (v >= .12)
+        q = q + (.0048 * np.abs(np.sin(np.pi * nb * t)) if L == 0 else 0) * (v >= .12)
+        return np.stack([np.cos(a) * q, .008 + (h - .008) * t, np.sin(a) * q], 1)
+    def c(p, u, v):
+        t = np.clip((v - .12) / .88, 0, 1)
+        k = np.floor(t * nb)
+        point = np.clip(np.sin(2 * np.pi * (u * 34 + k * .5)), 0, 1) ** 3
+        bande = ((k == nb // 2) | (k == nb // 2 + 1)) * 1.
+        base = np.clip(.62 + .22 * bruit(p, 14, graine) - .42 * point - .25 * (1 - np.abs(np.sin(np.pi * nb * t))), 0, 1)
+        return melange(("6b4a28", "a8834e", "d9ba80"), base) * (1 - .45 * bande[:, None])
+    o = [nappe(f, [48, 22, 9][L], [nb * 4 if nb < 14 else nb * 3, 8, 4][L], c, .012, True, .15)]
     if L < 2:
-        o.append(ligature((0, h, 0), (0, 1, 0), r, L, 2, .013))
+        an = np.linspace(0, 2 * np.pi, [49, 19][L])
+        o.append(tige(np.stack([np.cos(an) * r, 0 * an + h + .002, np.sin(an) * r], 1), .0125, .0125, "b8935a", [7, 4][L], None, .15))
+    if anse:
+        an = np.linspace(0, np.pi, [22, 10, 6][L])
+        o.append(tige(np.stack([np.cos(an) * r * .98, h - .01 + np.sin(an) * anse, 0 * an], 1), .011, .011, "8a6538", [7, 4, 3][L], None, .15))
     if plein:
         rr = _r(graine)
         for i in range([26, 10][L] if L < 2 else 3):

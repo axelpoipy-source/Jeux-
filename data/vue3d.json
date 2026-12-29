@@ -8,6 +8,13 @@
     "herbe": ["728b45", 1.0], "foret": ["5f7440", 0.75], "toundra": ["8b9168", 0.6], "roche": ["8a857d", 0], "neige": ["e9eff8", 0], "sol_grotte": ["6d6156", 0], "roche_grotte": ["4e4842", 0]
   },
   "herbe": {"par_m2": 13.0, "loin": 0.3, "pres_m": 15, "portee_m": 34, "modeles": ["touffe1", "touffe1", "touffe2"]},
+  "heures": [[0.0, 0.31], [0.08, 0.36], [0.3, 0.5], [0.55, 0.68], [0.66, 0.765], [0.74, 0.83], [0.8, 0.9], [0.87, 1.0], [0.93, 1.17], [1.0, 1.31]],
+  "allege": {"note": "Un appareil qui peine (image de plus de trop_ms en moyenne pendant attend_s) passe au palier suivant, plus léger : finesse des modèles, portée de l'herbe, contours lissés, taille d'image, portée des ombres.", "trop_ms": 21.0, "attend_s": 4.0, "paliers": [
+    {"finesse": 1.0, "herbe": 1.0, "msaa": 2, "image": 1.0, "ombre_m": 45},
+    {"finesse": 0.8, "herbe": 0.8, "msaa": 1, "image": 1.0, "ombre_m": 36},
+    {"finesse": 0.7, "herbe": 0.65, "msaa": 1, "image": 0.85, "ombre_m": 30},
+    {"finesse": 0.55, "herbe": 0.5, "msaa": 1, "image": 0.7, "ombre_m": 24},
+    {"finesse": 0.45, "herbe": 0.35, "msaa": 0, "image": 0.6, "ombre_m": 18}]},
   "moments": [
     {"h": 0.0, "soleil": [38, 150], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 0.5, "ambc": "5a78b8", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0},
     {"h": 0.20, "soleil": [20, 110], "teinte": "9ab0f0", "force": 0.45, "haut": "1b2a55", "bas": "4a5a86", "amb": 0.5, "ambc": "6a80b8", "brume": 0.0072, "brumec": "3a4a70", "nuit": 0.8},
@@ -20,12 +27,14 @@
     {"h": 0.9, "soleil": [30, -160], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 0.5, "ambc": "5a78b8", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0},
     {"h": 1.0, "soleil": [38, -210], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 0.5, "ambc": "5a78b8", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0}
   ],
-  "decor": {"pres_par_m": 3.2, "pres_m": [13, 20], "moyen_par_m": 11, "moyen_m": [24, 52], "loin_petit_m": 38, "loin_moyen_m": 75, "fruits_m": 24, "ombre_m": 40},
+  "decor": {"pres_par_m": 3.2, "pres_m": [13, 20], "moyen_par_m": 11, "moyen_m": [24, 52], "loin_petit_m": 38, "loin_moyen_m": 75, "fruits_m": 24, "ombre_m": 40,
+    "devant": {"note": "Ce qui vient entre la caméra et le personnage pâlit puis disparaît : à partir de haut_m, large (part de sa demi-largeur, large_max_m au plus), marge_m autour de la ligne de vue, pres_de_lui_m : ce qui le touche reste.", "haut_m": 1.1, "large": 0.55, "large_max_m": 1.8, "marge_m": 0.5, "pres_de_lui_m": 1.2, "fondu_s": 0.3}},
   "demarche": {"note": "Le héros part au pas (part de la vitesse du jeu à plat, 3,5 m/s), puis trottine si la route est longue. elan_marche, elan_course, frein : m/s². inertie_s : le corps suit avec ce retard. tourne : par seconde ; tourne_max : rad/s.", "au_pas": 0.44, "trot_apres_s": 3.5, "elan_marche": 3.2, "elan_course": 1.7, "frein": 6.0, "inertie_s": 0.22, "tourne": 9.0, "tourne_max": 7.5},
   "betes": {"note": "Comment une bête suit la bête du jeu à plat : rattrape (par seconde), tete_seule (radians), travers (radians), elan et frein (m/s²), tourne (rad/s, au pas), penche (m/s² dans un virage), ecart_max (m), pas_par_s et trot_par_s : boucles par seconde au-delà desquelles elle change d'allure.", "rattrape": 1.6, "tete_seule": 0.85, "travers": 2.0, "elan": 6.0, "frein": 7.0, "tourne": 2.6, "penche": 9.0, "souplesse": 5.0, "ecart_max": 1.3, "pas_par_s": 1.15, "trot_par_s": 1.9},
   "roches": ["roche", "grotte", "bloc_", "flanc_", "craie", "granit", "calcaire", "gres", "basalte", "aiguille", "dalle", "kopje", "galets", "lierre_rocher", "lichen"],
   "poses_droites": ["grotte", "habitat", "campement_abandonne", "flanc_mine", "flanc_fer", "flanc_or", "flanc_argent", "flanc_cuivre", "flanc_etain", "flanc_houille"],
   "modeles": {
+    "herbes_hautes_fauche": ["graminees", "herbe_haute"], "herbes_savane_fauche": ["herbe_savane"], "etranger": ["homme"], "nomade_enfant": ["enfant"], "voisin_enfant": ["enfant"], "voisin_enfant_leger": ["enfant"], "voisin_enfant_fourrure": ["enfant"], "palmier_nain_fibres": ["palmier_nain"], "joncs_fibres": ["joncs"], "cereales_sauvages": ["ble_sauvage", "engrain_sauvage"],
     "grotte": ["grotte", "grotte2", "grotte3", "grotte4"],
     "coulemelle": ["coulemelle"], "arbre_a_souche": ["souche"],
     "cheval_bate": ["cheval_domestique"], "voisin_cheval": ["cheval_domestique"],
@@ -34,5 +43,12 @@
     "voisin_femme": ["femme"], "voisin_femme_leger": ["femme"], "voisin_femme_fourrure": ["femme"],
     "feu_camp": ["foyer"], "foyer": ["foyer"], "abri_branchages": ["abri"], "abri_branches": ["abri"], "abri": ["abri"]
   },
-  "cultures": {"note": "Ce que montre un champ : culture -> modèle, à sa taille d'adulte.", "ble": "engrain_sauvage", "orge": "orge_sauvage", "avoine": "avoine_sauvage", "seigle": "seigle_sauvage", "sorgho": "sorgho_sauvage", "lentille": "lentille_sauvage", "pois": "pois_sauvage", "pois_chiche": "pois_chiche_sauvage", "riz": "riz_sauvage", "lin": "lin_sauvage"}
+  "invisibles": ["terre_a_becher", "terre_a_semer", "culture_mure", "eau_mer", "point_eau", "sol_a_nu", "sortie_grotte", "sortie_maison", "champ", "cadrage_herbes", "cadrage_feuillage", "cadrage_rocher"],
+  "vapeurs": {"source_chaude": {"haut": 0.4, "taille": [2.4, 3.4], "force": 0.55}, "cascade": {"haut": 0.0, "avant": 0.5, "taille": [4.2, 1.5], "force": 0.6}},
+  "cultures": {"note": "Ce que montre un champ : culture -> modèle, à sa taille d'adulte.", "ble": "engrain_sauvage", "orge": "orge_sauvage", "avoine": "avoine_sauvage", "seigle": "seigle_sauvage", "sorgho": "sorgho_sauvage", "lentille": "lentille_sauvage", "pois": "pois_sauvage", "pois_chiche": "pois_chiche_sauvage", "riz": "riz_sauvage", "lin": "lin_sauvage"},
+  "mains": {"note": "Ce qu'on tient (scripts/vue3d/mains_3d.gd). choses : le modèle d'une ressource sans outil à elle ; petit_m : sa taille au creux de la main ; pendent : ce qui se tient par une anse ; fonds : hauteur du fond d'une embarcation au-dessus de l'eau (m) ; traits : la flèche ou la sagaie se voit entre ces deux instants du geste. gestes : le geste du jeu à plat (animation ou nom demandé) -> le geste du corps.",
+    "petit_m": 0.17, "fonds": {"radeau": 0.19, "pirogue": 0.05}, "pendent": ["panier", "seau_plein", "seau_vide", "filet"],
+    "choses": {"bois": "branches_sol", "silex": "silex_sol", "pyrite": "pyrite_sol", "argile": "argile_sol", "bois_cerf": "andouiller_sol"},
+    "traits": {"tir_arc": {"de": 0.13, "a": 0.70}, "tir_propulseur": {"de": 0.10, "a": 0.51}},
+    "gestes": {"action": "ramasser", "ramasser": "ramasser", "abattre": "coup_court", "miner": "percuteur", "miner_percuteur": "percuteur", "miner_pic_pierre": "pic", "miner_pic_andouiller": "pic", "chasser": "lancer", "laver": "batee", "pecher": "hamecon", "degager": "ramasser", "becher": "ramasser", "semer": "ramasser", "dormir": "couche", "moissonner": "cueillir"}}
 }

@@ -4,7 +4,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from argile import tourner
 from glb import quat
-from humain import squelette, _u, APPOINT, PANS, pan, evase
+from humain import squelette, _u, APPOINT, PANS, pan, evase, MAIN_D, MAIN_L, PRISE
 
 NOMS, PAR, POS, SEG = squelette()
 FIN = {n: b for n, _, b in SEG}
@@ -43,8 +43,20 @@ class Pose:
     """bassin (décalage, angles), dos et tête (angles), mains et pieds (points du modèle)."""
 
     def __init__(self, bassin=(0, 0, 0), rot=(0, 0, 0), ventre=(0, 0, 0), torse=(0, 0, 0), cou=(0, 0, 0), tete=(0, 0, 0),
-                 mains=None, coudes=None, pieds=None, genoux=None, plante=None, poing=None, bras=None):
+                 mains=None, coudes=None, pieds=None, genoux=None, plante=None, poing=None, bras=None, outil=None, deux=None, doigts=None, couche=None):
         self.__dict__.update(locals())
+
+    def _serre(self, G, P, c, s):
+        """La main tient son outil dans la direction voulue : l'avant-bras tourne de moitié, le poignet fait le reste."""
+        b, m = f"avant.{c}", f"main.{c}"
+        d0, l0 = MAIN_D * (s, 1, 1), MAIN_L * (s, 1, 1)
+        D, f = _u(self.outil[c]), _u(P[m] - P[b])
+        p, q = G[b] @ l0, D - f * (D @ f)
+        p = p - f * (p @ f)
+        if np.linalg.norm(q) > .08:
+            tw = np.arctan2(np.cross(p, q) @ f, p @ q) * .5 * min(1, np.linalg.norm(q) / .4)
+            G[b] = Rotation.from_rotvec(f * tw).as_matrix() @ G[b]
+        G[m] = repere(D, f + np.array([0, -.35, -.10])) @ repere(l0, d0).T
 
     def resout(self):
         G, P = {}, {}
@@ -53,7 +65,7 @@ class Pose:
             p = PAR[n]
             G[n] = G[p] @ tourner(*getattr(self, n))
             P[n] = P[p] + G[p] @ (POS[n] - POS[p])
-        for c, s in (("g", 1), ("d", -1)):
+        for c, s in (("d", -1), ("g", 1)):
             # bras
             a, b, m = f"bras.{c}", f"avant.{c}", f"main.{c}"
             P[a] = P["torse"] + G["torse"] @ (POS[a] - POS["torse"])
@@ -65,6 +77,9 @@ class Pose:
             else:
                 but = np.array(self.mains[c], float)
                 ver = self.coudes[c] if self.coudes else (s * .5, -.2, -1)
+                if self.deux is not None and c == "g":        # la seconde main vient sur le même manche
+                    t = P["main.d"] + G["main.d"] @ (PRISE * (-1, 1, 1)) + _u(self.outil["d"]) * self.deux
+                    but = t - PRISE
                 P[b], P[m] = plie(P[a], but, L(a, b), L(b, m), ver)
             ch = lambda u, v: np.cross(u, v)
             pl0 = ch(POS[b] - POS[a], POS[m] - POS[b])
@@ -74,6 +89,20 @@ class Pose:
             G[a] = repere(P[b] - P[a], pl) @ repere(POS[b] - POS[a], pl0).T
             G[b] = repere(P[m] - P[b], pl) @ repere(POS[m] - POS[b], pl0).T
             G[m] = G[b] @ (tourner(*self.poing[c]) if self.poing else np.eye(3))
+            if self.outil and c in self.outil:
+                self._serre(G, P, c, s)
+                if self.deux is not None and c == "g":
+                    for _ in range(4):
+                        P[b], P[m] = plie(P[a], t - G[m] @ PRISE, L(a, b), L(b, m), ver)
+                        pl = np.cross(P[b] - P[a], P[m] - P[b])
+                        G[a] = repere(P[b] - P[a], pl) @ repere(POS[b] - POS[a], pl0).T
+                        G[b] = repere(P[m] - P[b], pl) @ repere(POS[m] - POS[b], pl0).T
+                        self._serre(G, P, c, s)
+            # les doigts : 0 ouverts, 1 serrés autour d'un manche
+            k = (self.doigts or {}).get(c, .16)
+            ax = np.cross(MAIN_D * (s, 1, 1), (-.76 * s, -.65, 0))
+            G[f"doigts.{c}"] = G[m] @ Rotation.from_rotvec(_u(ax) * np.radians(82 * k)).as_matrix()
+            G[f"bouts.{c}"] = G[f"doigts.{c}"] @ Rotation.from_rotvec(_u(ax) * np.radians(95 * k)).as_matrix()
             # jambe
             a, b, m, o = f"cuisse.{c}", f"tibia.{c}", f"pied.{c}", f"orteils.{c}"
             P[a] = P["bassin"] + G["bassin"] @ (POS[a] - POS["bassin"])
@@ -89,6 +118,10 @@ class Pose:
                 q, o = f"{n}.{c}", PAR[f"{n}.{c}"]
                 G[f"{ap}.{c}"] = G[o] @ Rotation.from_rotvec(Rotation.from_matrix(G[o].T @ G[q]).as_rotvec() * .5).as_matrix()
         self._pans(G, P)
+        if self.couche:                       # le corps entier bascule sur le côté
+            y, R = self.couche[0], tourner(0, 0, self.couche[1])
+            G = {n: R @ g for n, g in G.items()}
+            P["bassin"] = np.array([0, y, 0])
         return {n: (G[PAR[n]].T @ G[n] if PAR[n] else G[n]) for n in NOMS}, P["bassin"]
 
     def _pans(self, G, P):
@@ -265,7 +298,7 @@ ANIMS = {
 
 def allures():
     """Pour le jeu (data/vue3d_allures.json) : les vitesses et la longueur de deux pas à chacune."""
-    return {"vitesses": list(VITESSES), "foulees": [round(float(np.interp(v, REGLE["v"], REGLE["foulee"])), 3) for v in VITESSES]}
+    return {"tours": [va(v) for v in VITESSES], "vitesses": list(VITESSES), "foulees": [round(float(np.interp(v, REGLE["v"], REGLE["foulee"])), 3) for v in VITESSES]}
 
 
 def controle():
@@ -291,4 +324,5 @@ def controle():
 
 
 def tous():
-    return {n: film(f, d) for n, (f, d) in ANIMS.items()}
+    from gestes_travail import TRAVAIL
+    return {n: film(f, d) for n, (f, d) in {**ANIMS, **TRAVAIL}.items()}

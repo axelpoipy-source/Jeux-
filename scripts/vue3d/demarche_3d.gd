@@ -22,10 +22,10 @@ func configurer(j: AnimationPlayer, allures: Dictionary) -> void:
 	pas.min_space = 0.0
 	pas.max_space = float(_vitesses[-1])
 	pas.sync = true
-	for v in _vitesses:
-		var n := "va_%d" % roundi(float(v) * 100.0)
+	for k in _vitesses.size():
+		var n := str(allures["tours"][k])
 		j.get_animation(n).loop_mode = Animation.LOOP_LINEAR
-		pas.add_blend_point(_noeud(n), float(v))
+		pas.add_blend_point(_noeud(n), float(_vitesses[k]))
 	b.add_node("pas", pas)
 	b.add_node("cadence", AnimationNodeTimeScale.new())
 	b.connect_node("cadence", 0, "pas")
@@ -39,7 +39,9 @@ func configurer(j: AnimationPlayer, allures: Dictionary) -> void:
 	for k in autres.size():
 		choix.set_input_name(k + 1, autres[k])
 		b.add_node(autres[k], _noeud(autres[k]))
-		b.connect_node("choix", k + 1, autres[k])
+		b.add_node("ou_" + str(autres[k]), AnimationNodeTimeSeek.new())
+		b.connect_node("ou_" + str(autres[k]), 0, autres[k])
+		b.connect_node("choix", k + 1, "ou_" + str(autres[k]))
 	b.connect_node("output", 0, "choix")
 	j.get_parent().add_child(self)
 	tree_root = b
@@ -53,13 +55,16 @@ func _noeud(n: String) -> AnimationNodeAnimation:
 	return a
 
 
-## geste : « va » ou le nom d'un geste sur place ; v : la vitesse du corps (m/s).
-func jouer(geste: String, v: float, delta: float) -> void:
+## geste : « va » ou le nom d'un geste sur place ; v : la vitesse du corps (m/s). ou : où en est le geste, de 0 à 1 (le
+## jeu mène : le coup se voit quand il porte), négatif s'il va tout seul.
+func jouer(geste: String, v: float, delta: float, ou := -1.0) -> void:
 	if geste != _geste:
 		if geste == "va":
 			_v = maxf(v, 0.35)
 		_geste = geste
 		set("parameters/choix/transition_request", geste)
+	if ou >= 0.0 and geste != "va":
+		set("parameters/ou_%s/seek_request" % geste, ou * _duree(geste))
 	# le corps prend le temps de changer d'allure
 	_v = lerpf(_v, v, 1.0 - exp(-6.0 * delta))
 	set("parameters/pas/blend_position", clampf(_v, float(_vitesses[0]), float(_vitesses[-1])))
@@ -72,3 +77,7 @@ func foulee(v: float) -> float:
 		if v < float(_vitesses[k]):
 			return lerpf(float(_foulees[k - 1]), float(_foulees[k]), clampf(inverse_lerp(float(_vitesses[k - 1]), float(_vitesses[k]), v), 0.0, 1.0))
 	return float(_foulees[-1]) * v / float(_vitesses[-1])
+
+
+func _duree(geste: String) -> float:
+	return (get_node(anim_player) as AnimationPlayer).get_animation(geste).length

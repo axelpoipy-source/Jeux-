@@ -19,6 +19,10 @@ func configurer(v: Node3D) -> void:
 
 
 func vider() -> void:
+	for nom in _effaces:
+		for e in _effaces[nom].values():
+			e["corps"].queue_free()
+	_effaces.clear()
 	for t in _traits.values():
 		for mi in t:
 			if mi:
@@ -68,13 +72,7 @@ func _presser(nom: String) -> void:
 func _creer(nom: String) -> void:
 	var fruits := nom.ends_with("_f")
 	var t := []
-	var haut: float = vue.maillage(nom).get_aabb().size.y
-	var large: float = maxf(haut, vue.maillage(nom).get_aabb().size.x)
-	var c: Dictionary = vue.conf["decor"]
-	_portees[nom] = [clampf(large * float(c["pres_par_m"]), c["pres_m"][0], c["pres_m"][1]) * vue.finesse, clampf(large * float(c["moyen_par_m"]), c["moyen_m"][0], c["moyen_m"][1]) * vue.finesse,
-		float(c["loin_petit_m"]) if large < 1.0 else (float(c["loin_moyen_m"]) if large < 2.4 else 1000.0)]
-	if fruits:
-		_portees[nom] = [float(c["fruits_m"]), 0.0, float(c["fruits_m"])]
+	_mesurer(nom)
 	for k in 4:
 		var suf: String = ["", "_moyen", "_loin", "_moyen"][k]
 		if fruits and k > 0:
@@ -97,9 +95,27 @@ func _creer(nom: String) -> void:
 	_traits[nom] = t
 
 
-func _process(_d: float) -> void:
+## Jusqu'où chaque espèce garde son modèle entier, puis sa version légère.
+func _mesurer(nom: String) -> void:
+	var fruits := nom.ends_with("_f")
+	var haut: float = vue.maillage(nom).get_aabb().size.y
+	var large: float = maxf(haut, vue.maillage(nom).get_aabb().size.x)
+	var c: Dictionary = vue.conf["decor"]
+	_portees[nom] = [clampf(large * float(c["pres_par_m"]), c["pres_m"][0], c["pres_m"][1]) * vue.finesse, clampf(large * float(c["moyen_par_m"]), c["moyen_m"][0], c["moyen_m"][1]) * vue.finesse,
+		float(c["loin_petit_m"]) if large < 1.0 else (float(c["loin_moyen_m"]) if large < 2.4 else 1000.0)]
+	if fruits:
+		_portees[nom] = [float(c["fruits_m"]), 0.0, float(c["fruits_m"])]
+
+
+func revoir_les_portees() -> void:
+	for nom in _portees:
+		_mesurer(nom)
+
+
+func _process(d: float) -> void:
 	if not vue.active or _par_nom.is_empty():
 		return
+	_degager_la_vue(d)
 	var t0 := Time.get_ticks_usec()
 	var cam: Camera3D = vue.camera
 	var o := cam.global_position
@@ -125,6 +141,7 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 	var portee_ombre := float(vue.conf["decor"]["ombre_m"])
 	var ombre2 := portee_ombre * portee_ombre
 	var l := [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
+	var a_part: Dictionary = _effaces.get(nom, {})
 	for m in _par_nom[nom]:
 		for e in _par_nom[nom][m]:
 			var v: Vector3 = e[0] - o
@@ -141,6 +158,10 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 				var w := places[i] - o
 				var q := w.length_squared()
 				if q > c2:
+					continue
+				if q < 900.0 and not a_part.is_empty() and a_part.has(places[i]):
+					if q < ombre2:
+						l[3].append_array(nombres.slice(i * 20, i * 20 + 20))       # il ne se montre plus ici, mais son ombre reste
 					continue
 				var un := nombres.slice(i * 20, i * 20 + 20)
 				if q >= b2:
@@ -162,3 +183,112 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 		if mi.multimesh.instance_count != n:
 			mi.multimesh.instance_count = n
 		mi.multimesh.buffer = l[k]
+
+
+# ------------------------------------------------------------------ ce qui passe devant
+## Un arbre, un buisson ou un rocher qui vient entre la caméra et le personnage s'efface tout entier, en douceur, puis
+## revient. Il quitte pour cela la liste de son espèce et se dessine seul, avec une matière qui sait pâlir.
+var _effaces: Dictionary = {}          # modèle -> {place: {corps, matieres, part, voulu}}
+var _palis: Dictionary = {}            # shader -> sa version qui pâlit
+
+
+func _degager_la_vue(d: float) -> void:
+	var c: Dictionary = vue.conf["decor"]["devant"]
+	var oeil: Vector3 = vue.camera.global_position
+	var lui: Vector3 = vue.vise_vu
+	var sens := Vector2(lui.x - oeil.x, lui.z - oeil.z)
+	var long := sens.length()
+	if long < 0.5:
+		return
+	sens /= long
+	for nom in _par_nom:
+		var pris: Dictionary = _effaces.get(nom, {})
+		for e in pris.values():
+			e["voulu"] = false
+		var boite: AABB = vue.maillage(nom).get_aabb()
+		if boite.size.y < float(c["haut_m"]) or nom.ends_with("_f"):
+			continue
+		var gros := minf(maxf(boite.size.x, boite.size.z) * 0.5 * float(c["large"]), float(c["large_max_m"]))
+		for m in _par_nom[nom]:
+			for e in _par_nom[nom][m]:
+				if e[0].distance_to(oeil) > long + e[1] + 8.0:
+					continue
+				var places: PackedVector3Array = e[2]
+				for i in places.size():
+					var p := places[i]
+					var w := Vector2(p.x - oeil.x, p.z - oeil.z)
+					var t := w.dot(sens)
+					var deja := pris.has(p)
+					var g := gros * (1.3 if deja else 1.0)       # il ne revient pas dès qu'il est au bord
+					if t < -g - 0.5 or t > long - float(c["pres_de_lui_m"]):
+						continue
+					if absf(w.cross(sens)) > g * lerpf(1.0, 0.7, clampf(t / long, 0.0, 1.0)) + float(c["marge_m"]):
+						continue
+					if p.y + boite.end.y < lerpf(oeil.y, lui.y, clampf(t / long, 0.0, 1.0)) - 0.6:
+						continue                              # la vue passe par-dessus
+					if not deja:
+						_mettre_a_part(nom, p, e[3].slice(i * 20, i * 20 + 20))
+						pris = _effaces[nom]
+					pris[p]["voulu"] = true
+	for nom in _effaces.keys():
+		for p in _effaces[nom].keys():
+			var e: Dictionary = _effaces[nom][p]
+			e["part"] = move_toward(e["part"], 0.0 if e["voulu"] else 1.0, d / float(c["fondu_s"]))
+			if e["part"] >= 1.0:
+				e["corps"].queue_free()
+				_effaces[nom].erase(p)
+				if _par_nom.has(nom):
+					_trier_ici(nom)
+				continue
+			e["corps"].visible = e["part"] > 0.01
+			var f := smoothstep(0.0, 1.0, float(e["part"]))
+			for mt in e["matieres"]:
+				mt.set_shader_parameter("efface", f)
+		if _effaces[nom].is_empty():
+			_effaces.erase(nom)
+
+
+func _mettre_a_part(nom: String, p: Vector3, n: PackedFloat32Array) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = vue.maillage(nom)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.transform = Transform3D(Basis(Vector3(n[0], n[4], n[8]), Vector3(n[1], n[5], n[9]), Vector3(n[2], n[6], n[10])), p)
+	var l: Array = []
+	for k in mi.mesh.get_surface_count():
+		var mt := _pali(mi.mesh.surface_get_material(k))
+		if mt != null:
+			mt.set_shader_parameter("chaud_ici", n[16])
+			mi.set_surface_override_material(k, mt)
+			l.append(mt)
+	add_child(mi)
+	if not _effaces.has(nom):
+		_effaces[nom] = {}
+	_effaces[nom][p] = {"corps": mi, "matieres": l, "part": 1.0, "voulu": true}
+	_trier_ici(nom)
+
+
+func _trier_ici(nom: String) -> void:
+	var cam: Camera3D = vue.camera
+	_trier(nom, cam.global_position, -cam.global_basis.z, cos(deg_to_rad(cam.fov * 0.5 * maxf(1.0, get_viewport().get_visible_rect().size.aspect())) + 0.4))
+
+
+## La même matière, mais qui sait pâlir (« efface » : 1 pleine, 0 disparue).
+func _pali(de: Material) -> ShaderMaterial:
+	if not de is ShaderMaterial:
+		return null
+	var sh: Shader = de.shader
+	if not _palis.has(sh):
+		var code := sh.code
+		var fin := code.find("void light()")
+		fin = code.rfind("}", fin if fin > 0 else code.length())
+		code = code.substr(0, fin) + "	ALPHA = efface;\n}" + code.substr(fin + 1)
+		code = code.replace("INSTANCE_CUSTOM.x", "chaud_ici")
+		var ici := code.find("void vertex()")
+		code = code.substr(0, ici) + "uniform float efface = 1.0;\nuniform float chaud_ici = 0.0;\n" + code.substr(ici)
+		code = code.replace("render_mode ", "render_mode depth_draw_always, ") if "render_mode " in code else code.replace("shader_type spatial;", "shader_type spatial;\nrender_mode depth_draw_always;")
+		var n := Shader.new()
+		n.code = code
+		_palis[sh] = n
+	var mt: ShaderMaterial = de.duplicate()
+	mt.shader = _palis[sh]
+	return mt

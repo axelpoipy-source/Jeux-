@@ -1900,6 +1900,27 @@ func _input(event: InputEvent) -> void:
 		_maj_infobulles()
 
 
+## En 3D, le bouton droit ou la molette tenus font tourner la caméra ; un clic droit sans bouger se sert de la main.
+var _vue_tournee := 0.0
+
+
+func _tourner_la_vue(event: InputEvent) -> bool:
+	if _panneau != null or _anneau != null:
+		return false
+	if event is InputEventMouseMotion and event.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+		_vue_tournee += event.relative.length()
+		if _vue_tournee > 6.0:
+			partie.vue3d.tourner_camera(event.relative)
+		return true
+	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+		if event.pressed:
+			_vue_tournee = 0.0
+		elif _vue_tournee <= 6.0 and event.button_index == MOUSE_BUTTON_RIGHT:
+			utiliser_main()
+		return true
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if partie == null or partie.humain == null:
 		return
@@ -1925,6 +1946,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if _vue_haute() and (commandement.entree(event) or vue_cite.entree(event)):
+		get_viewport().set_input_as_handled()
+		return
+	if partie.monde.en_3d() and _tourner_la_vue(event):
 		get_viewport().set_input_as_handled()
 		return
 	# clic droit : se servir de ce qu'on a en main
@@ -2209,6 +2233,8 @@ func _entree_zoom(event: InputEvent) -> bool:
 		return false
 	if event is InputEventScreenDrag and _pincement:
 		_doigts[event.index] = event.position
+		if partie.monde.en_3d():
+			partie.vue3d.tourner_camera(event.relative * 0.5)      # deux doigts glissés ensemble : la caméra tourne
 		if _doigts.size() >= 2:
 			var p: Array = _doigts.values()
 			partie.zoom_libre(_pince_zoom * (p[0] as Vector2).distance_to(p[1]) / _pince_ecart)

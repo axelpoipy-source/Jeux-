@@ -254,7 +254,8 @@ func herber(oui: bool) -> void:
 				var mi := MultiMeshInstance3D.new()
 				mi.multimesh = mm
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				mi.visibility_range_end = float(h["portee_m"])
+				mi.visibility_range_end = float(h["portee_m"]) * vue.portee_herbe
+				mi.add_to_group("herbe_3d")
 				mi.set_meta("milieu", Vector3(pi + 0.5, 0, pj + 0.5) * PAN)
 				add_child(mi)
 				_herbe.append(mi)
@@ -280,6 +281,11 @@ func garnir(liste: Array) -> void:
 				_decor.append(s)
 			continue
 		var t: Transform3D = vue.pose_de(def, nom, o[1], ici)
+		var fume: Node3D = vue.vapeur(str(def.get("id", "")))
+		if fume != null:
+			add_child(fume)
+			fume.position = ici - position
+			_decor.append(fume)
 		vue.formes.poser(m, nom, o[1], t.basis, o[4] if o.size() > 4 else null)
 		var g: Vector2 = o[1] / vue.carte.case_u - Vector2(m) * n
 		var ch := _chaleur(clampf(g.x, 0.0, n - 0.01), clampf(g.y, 0.0, n - 0.01))

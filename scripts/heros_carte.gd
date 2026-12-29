@@ -20,6 +20,9 @@ var court := false
 var cible := Vector2(NAN, NAN)       # point où l'on marche (NAN : aucun)
 var cible_objet: Node = null
 var _geste_restant := 0.0
+var geste_total := 0.0                 # durée du geste en cours, son nom et ce qu'il vise (lus par la vue en 3D)
+var geste_voulu := ""
+var geste_vers = null
 var _geste_fin: Callable
 var _enfant := false
 var _epoque := ""                    # époque de son habit (scripts/tenues_epoque.gd)
@@ -290,6 +293,11 @@ func liberer_apres_chasse() -> void:
 	_liberer()
 
 
+## Où en est le geste, de 0 à 1.
+func geste_part() -> float:
+	return clampf(1.0 - _geste_restant / maxf(geste_total, 0.05), 0.0, 1.0)
+
+
 func occupe() -> bool:
 	return _geste_restant > 0.0
 
@@ -352,6 +360,9 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 			fin.call()
 		return
 	_geste_restant = maxf(0.05, duree)
+	geste_total = _geste_restant
+	geste_voulu = anim
+	geste_vers = vers
 	_geste_fin = fin
 	_effet = Effets.du_geste(anim)
 	_effet_vers = vers
@@ -703,6 +714,8 @@ func _process(delta: float) -> void:
 		return
 	if carte and carte.heros == self:
 		delta = Cadence.pas(delta)
+	_sans_pas += delta
+	_sans_cote += delta
 	_maj_lisere(delta)
 	if carte and carte.heros == self and Engine.get_process_frames() % 6 == 0:
 		for o in carte.autour(position, 200.0):
@@ -812,7 +825,7 @@ func _commandes(delta: float) -> bool:
 		_marcher(jd.normalized(), delta, INF, 1.0 if court else clampf(f / 0.9, 0.35, 1.0))
 		return true
 	# en 3D, celui qui courait fait encore quelques pas en ralentissant : personne ne s'arrête net en pleine course
-	if carte.en_3d() and is_nan(cible.x) and _allure_3d > float(Donnees.vue3d["demarche"]["au_pas"]) and Time.get_ticks_msec() - _dernier_pas < 250:
+	if carte.en_3d() and is_nan(cible.x) and _allure_3d > float(Donnees.vue3d["demarche"]["au_pas"]) and _sans_pas < maxf(0.25, delta * 2.5):
 		_marcher(_dernier_sens, delta, INF, 0.0)
 		return true
 	return false
@@ -1135,10 +1148,7 @@ func _pas_vers(p: Vector2, dir: Vector2, pas: float) -> Vector2:
 		# on le laisse en sortir, sinon il resterait figé pour toujours
 		return voulu
 	if carte.en_3d():
-		# le long du contour vrai de ce qui gêne
-		var g: Vector2 = carte.vue3d.formes.glisser(voulu, r, self)
-		if g.distance_to(p) > pas * 0.12 and g.distance_to(p) < pas * 2.0 and carte.libre(g, r - 0.05, self):
-			return g
+		return _contourner(p, dir, pas, r)
 	if absf(dir.x) > 0.01 and carte.libre(p + Vector2(signf(dir.x) * pas, 0), r, self):
 		return p + Vector2(signf(dir.x) * pas, 0)
 	if absf(dir.y) > 0.01 and carte.libre(p + Vector2(0, signf(dir.y) * pas), r, self):
@@ -1151,9 +1161,33 @@ func _pas_vers(p: Vector2, dir: Vector2, pas: float) -> Vector2:
 	return p
 
 
+## Un tronc, un rocher sur le chemin : on passe à côté, au plus près de sa route, et toujours du même côté tant qu'on
+## n'en est pas sorti (changer d'avis à chaque pas le ferait trembler sur place).
+func _contourner(p: Vector2, dir: Vector2, pas: float, r: float) -> Vector2:
+	if _sans_cote > 0.35:
+		# le côté qui se dégage le plus tôt, vu un peu en avant
+		_cote = 0.0
+		for a in [0.3, 0.6, 0.9, 1.2, 1.5]:
+			for c in [1.0, -1.0]:
+				if _cote == 0.0 and carte.libre(p + dir.rotated(a * c) * maxf(pas, 7.0), r, self):
+					_cote = c
+		if _cote == 0.0:
+			_cote = 1.0
+	_sans_cote = 0.0
+	for c in [_cote, -_cote]:
+		for k in range(1, 8):
+			var q := p + dir.rotated(0.22 * k * c) * pas
+			if carte.libre(q, r, self):
+				_cote = c
+				return q
+	return p
+
+
+var _cote := 0.0                     # de quel côté il contourne ce qui gêne
+var _sans_cote := 9.0                # secondes depuis qu'il n'a plus rien à contourner
 var _en_marche := 0.0                # secondes de marche sans s'arrêter
 var _allure_3d := 0.0                # part de la vitesse du jeu à plat déjà prise
-var _dernier_pas := 0
+var _sans_pas := 0.0                 # secondes de jeu depuis le dernier pas (jamais l'horloge : une image lente casserait l'élan)
 var _dernier_sens := Vector2.RIGHT
 var _reste_m := INF                  # mètres avant le but : on ralentit en arrivant
 
@@ -1163,11 +1197,10 @@ var _reste_m := INF                  # mètres avant le but : on ralentit en arr
 ## l'allure voulue, on rend celle déjà prise. Réglé dans data/vue3d.json « demarche ».
 func _montee_en_allure(f: float, delta: float) -> float:
 	var c: Dictionary = Donnees.vue3d["demarche"]
-	var t := Time.get_ticks_msec()
-	if t - _dernier_pas > 250:
+	if _sans_pas > maxf(0.25, delta * 2.5):
 		_en_marche = 0.0
 		_allure_3d = 0.0
-	_dernier_pas = t
+	_sans_pas = 0.0
 	_en_marche += delta
 	var pas := float(c["au_pas"])
 	var pleine := vitesse / 16.0           # m/s du jeu à plat

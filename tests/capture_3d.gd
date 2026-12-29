@@ -90,7 +90,7 @@ func _camper() -> void:
 		for j in 5:
 			var q: Vector2i = c.champs.case_de(o + Vector2(-100 + i * 16, 250 + j * 16))
 			c.champs._ouvrir(q, {"c": ids[(i / 3) % ids.size()], "t": root.get_node("Etat").temps_jeu - 1e6 * float(j) / 4.0 if j < 4 else 0.0, "av": ""})
-	var r: Dictionary = root.get_node("Donnees").recettes.filter(func(x): return str(x.get("place_objet", "")) == "hutte" or str(x.get("place_objet", "")) == "abri")[0]
+	var r: Dictionary = root.get_node("Donnees").recettes.filter(func(x): return str(x.get("place_objet", "")) == "hutte_herbes")[0]
 	print("chantier ", r.get("id", "?"))
 	if not r.is_empty():
 		var s: Node = c.placer_objet("chantier", o + Vector2(-20, 100))

@@ -135,6 +135,8 @@ static func envoyer(parent: Node, quoi: String, a: Vector2, b: Vector2) -> void:
 		return
 	var v: Node2D = FiletLance.new() if pr.has("feuille") else Vol.new()
 	v.preparer(pr, a, b)
+	v.set_meta("trait", quoi)
+	v.add_to_group("traits")
 	parent.add_child(v)
 
 
@@ -210,6 +212,11 @@ class FiletLance extends Node2D:
 
 	func _placer(u: float, haut: float) -> void:
 		_s.position = (_a.lerp(_b, u) + Vector2(0, -float(_pr["fleche_max"]) * 4.0 * u * (1.0 - u) * haut)).round()
+
+	## Combien il est ouvert (vue en 3D) : il s'étale en l'air, puis se referme quand on le ramène.
+	func ouvert_3d() -> float:
+		var fin := float(_pr["vol_s"]) + float(_pr["pose_s"])
+		return clampf(_t / float(_pr["vol_s"]), 0.0, 1.0) if _t < fin else 1.0 - 0.6 * (_t - fin) / float(_pr["retour_s"])
 
 	func _process(delta: float) -> void:
 		_t += delta

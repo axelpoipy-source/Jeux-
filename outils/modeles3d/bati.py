@@ -129,7 +129,7 @@ def ligature(p, axe, r, L=0, tours=4, e=.013, couleur=CORDE):
 
 
 def corde(pts, e=.012, L=0, couleur=CORDE):
-    return tige(np.asarray(pts, float), e, e, couleur, [5, 4, 3][L], None, .15)
+    return tige(np.asarray(pts, float), e, e, couleur, [7, 4, 3][L], None, .15)
 
 
 def pendre(a, b, creux=.12, n=8):

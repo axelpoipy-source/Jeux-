@@ -37,7 +37,6 @@ void fragment() {
 	if (monde.y > monte) { discard; }
 	ALBEDO = COLOR.rgb * teinte.rgb;
 	if (dehors) {
-		if (PROJECTION_MATRIX[3][3] < 0.5 && devant_heros(monde)) { discard; }
 		float g = grain(monde, normalize(debout), 1.1);          // le grain de la pierre et du bois
 		ALBEDO *= 0.80 + 0.40 * g;
 		if (peinte) {

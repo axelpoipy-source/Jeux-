@@ -31,7 +31,7 @@ func configurer(v: Node3D, o: Node2D) -> void:
 	vue = v
 	double = o
 	if "membre_id" in o:
-		modele = "femme" if "feuille" in o and str(o.feuille()).contains("femme") else "homme"
+		modele = corps_de(o)
 	else:
 		modele = vue.modele_de(o.def, o.position)
 	if modele != "" and ResourceLoader.exists("res://assets/modeles/%s.glb" % modele):
@@ -46,6 +46,8 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			if Demarche.sait(_joueur):
 				_demarche = Demarche.new()
 				_demarche.configurer(_joueur, _pas)
+				_mains = Mains.new()
+				_mains.configurer(vue, _corps.find_children("*", "Skeleton3D", true, false)[0])
 			_bete = "def" in o and _joueur.has_animation("couche") and o.def.has("comportement")
 			if _bete:
 				_echine = Echine.new()
@@ -56,13 +58,16 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			for k in 2:
 				_etats.append(vue.scene("%s_e%d" % [modele, k + 1]))
 				add_child(_etats[-1])
-	else:
+	elif not str(o.def.get("id", "")) in vue.conf["invisibles"]:
 		_dessin = Sprite3D.new()
 		add_child(_dessin)
 	if "chantier" in o and not o.chantier.is_empty():
 		_ouvrir_chantier()
 	if "def" in o and o.def.has("flammes"):
 		_allumer()
+	var fume: Node3D = vue.vapeur(str(o.def.get("id", ""))) if "def" in o else null
+	if fume != null:
+		add_child(fume)
 	if _bete or _demarche:
 		for mi in _corps.find_children("*", "MeshInstance3D", true, false):
 			var b: AABB = mi.mesh.get_aabb()
@@ -70,6 +75,17 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			_demi = maxf(_demi, b.size.z * 0.5 - _rayon) if _bete else 0.0
 	elif modele != "" and "def" in o and not o.def.has("comportement") and not o.def.has("aquatique"):
 		vue.formes.poser(o.get_instance_id(), modele, o.position, Basis.IDENTITY, o)
+
+
+## Homme, femme ou enfant : le corps de quelqu'un de la tribu.
+static func corps_de(o: Node) -> String:
+	var f := str(o.feuille()) if o.has_method("feuille") else ""
+	return "enfant" if f.contains("enfant") else ("femme" if f.contains("femme") else "homme")
+
+
+## L'enfant a grandi : son corps est à refaire.
+func perime() -> bool:
+	return "membre_id" in double and modele != corps_de(double)
 
 
 ## Le bâtiment à venir, pâle ; ce qui est déjà déposé le fait monter du sol, en vraie matière.
@@ -229,7 +245,7 @@ var _vire := 0.0                       # rotation lissée (rad/s)
 
 func _promener(p: Vector2, delta: float) -> void:
 	var c: Dictionary = vue.conf["demarche"]
-	if _ici == Vector2.INF or _ici.distance_to(p) > 2.5 * vue.U:
+	if _ici == Vector2.INF or _ici.distance_to(p) > 8.0 * vue.U:      # il a changé d'endroit d'un coup (chargement, porte)
 		_ici = p
 		_glisse = Vector2.ZERO
 	var avant := _allure
@@ -246,9 +262,15 @@ func _promener(p: Vector2, delta: float) -> void:
 		_elan = lerpf(_elan, clampf((_allure - avant) / delta, -9.0, 9.0), 1.0 - exp(-7.0 * delta))
 	position = vue.vers3(_ici)
 	position.y = vue.pied_a(_ici)
+	var barque := _embarquer()
+	var occupe: bool = double.has_method("occupe") and double.occupe()
 	var vers := _cap
 	if _allure > 0.25:
 		vers = atan2(_glisse.x, _glisse.y)
+	elif occupe and double.geste_vers is Vector2 and double.geste_vers.distance_to(p) > 1.0:
+		vers = atan2(double.geste_vers.x - _ici.x, double.geste_vers.y - _ici.y)     # face à ce qu'il travaille
+	elif "_arbre" in double and is_instance_valid(double._arbre) and double._main != null and double._main.visible:
+		vers = atan2(double._arbre.position.x - _ici.x, double._arbre.position.y - _ici.y)
 	elif "regard" in double and double.regard != Vector2.ZERO:
 		vers = atan2(double.regard.x, double.regard.y)
 	# il se tourne en y mettant du corps : vite mais jamais d'un coup
@@ -258,13 +280,84 @@ func _promener(p: Vector2, delta: float) -> void:
 	var penche := clampf(_elan * 0.022, -0.10, 0.14)
 	var cote := clampf(-_vire * _allure * 0.016, -0.17, 0.17)
 	_corps.basis = Basis(Vector3.UP, _cap) * Basis(Vector3.RIGHT, penche) * Basis(Vector3.BACK, cote)
-	var nom := str(double.sprite.animation).trim_suffix("_face").trim_suffix("_dos") if "sprite" in double and double.sprite != null else "idle"
-	var a: String = GESTES.get(nom, "repos")
-	if _allure > 0.22:
+	var a := _geste_du_corps(occupe)
+	var ou := -1.0
+	if barque != "":
+		a = "ramer" if _allure > 0.2 else "ramer_repos"
+	elif _allure > 0.22 and a != "couche":
 		a = "va"
-	elif a in ["marche", "course"] or not _joueur.has_animation(a):
+	elif occupe and _ou >= 0.0:
+		ou = _ou
+	_demarche.jouer(a, _allure, delta, ou)
+	_mains.geste = a
+	_mains.instant = ou
+	_mains.tenir("pagaie" if barque != "" else ("" if a == "couche" else _tenu()))
+
+
+const Mains := preload("res://scripts/vue3d/mains_3d.gd")
+var _mains: SkeletonModifier3D = null
+var _ou := -1.0                        # où en est son geste
+var _coque: Node3D = null              # l'embarcation sous lui
+var _nom_coque := ""
+
+
+## Le geste du corps pour ce que fait son double : le mouvement de son outil, sinon le geste demandé.
+func _geste_du_corps(occupe: bool) -> String:
+	_ou = -1.0
+	var sp: AnimatedSprite2D = double.sprite if "sprite" in double else null
+	if sp == null:
+		return "repos"
+	if "_couche" in double and double._couche:
+		return "couche"
+	var nom := str(sp.animation).trim_suffix("_face").trim_suffix("_dos")
+	if nom.begins_with("outil_"):
+		nom = nom.trim_prefix("outil_")
+		_ou = fposmod((sp.frame + sp.frame_progress) / maxf(1.0, sp.sprite_frames.get_frame_count(sp.animation)), 1.0)
+	elif occupe and "geste_voulu" in double:
+		nom = double.geste_voulu
+	var a: String = GESTES.get(nom, vue.conf["mains"]["gestes"].get(nom, nom))
+	if a in ["marche", "course"] or not _joueur.has_animation(a):
 		a = "repos"
-	_demarche.jouer(a, _allure, delta)
+	if occupe and _ou < 0.0 and "geste_total" in double and _joueur.has_animation(a):
+		# un nombre entier de tours : le dernier s'achève avec le geste
+		var n := maxf(1.0, roundf(double.geste_total / _joueur.get_animation(a).length))
+		_ou = fposmod(double.geste_part() * n, 1.0) if double.geste_part() < 0.999 else 0.999
+	return a
+
+
+## Ce que son double a en main.
+func _tenu() -> String:
+	if "_outil_main" in double and double._outil_main != null and double._outil_main.visible:
+		return double._outil_id
+	if "outil" in double and "_main" in double and double._main != null and double._main.visible:
+		return double.outil                    # un voisin au travail
+	return ""
+
+
+## Sur l'eau : l'embarcation le porte, elle suit son cap et danse un peu. Renvoie son nom, ou "".
+func _embarquer() -> String:
+	var eau := double.get_node_or_null("DansLEau")
+	var b: String = str(eau.bateau) if eau != null else ""
+	if b == "":
+		if _coque != null:
+			_coque.queue_free()
+			_coque = null
+			_nom_coque = ""
+		return ""
+	var nom := b + ("_voile" if eau.voile_hissee() else "")
+	if nom != _nom_coque and vue.existe(nom):
+		if _coque != null:
+			_coque.queue_free()
+		_coque = vue.scene(nom, true)
+		add_child(_coque)
+		_nom_coque = nom
+	var t := Time.get_ticks_msec() * 0.001 + _hasard * 9.0
+	var danse := 0.022 * sin(t * 1.3)
+	position.y = maxf(vue.eau(_ici), vue.pied_a(_ici)) + danse + float(vue.conf["mains"]["fonds"].get(b, 0.1))
+	if _coque != null:
+		_coque.position = Vector3(0, -float(vue.conf["mains"]["fonds"].get(b, 0.1)), 0)
+		_coque.basis = Basis(Vector3.UP, _cap) * Basis(Vector3.RIGHT, 0.018 * sin(t * 1.1 + 1.0) - _elan * 0.01) * Basis(Vector3.BACK, 0.022 * sin(t * 0.9))
+	return b
 
 
 # ------------------------------------------------------------------ les bêtes à quatre pattes
