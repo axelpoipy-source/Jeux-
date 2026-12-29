@@ -21,6 +21,7 @@
     {"h": 1.0, "soleil": [38, -210], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 0.5, "ambc": "5a78b8", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0}
   ],
   "decor": {"pres_par_m": 3.2, "pres_m": [13, 20], "moyen_par_m": 11, "moyen_m": [24, 52], "loin_petit_m": 38, "loin_moyen_m": 75, "fruits_m": 24, "ombre_m": 40},
+  "demarche": {"note": "Le héros part au pas (part de la vitesse du jeu à plat, 3,5 m/s), puis trottine si la route est longue.", "au_pas": 0.48, "trot_apres_s": 3.5, "montee_s": 1.2, "trot_des_m_s": 2.6, "course_des_m_s": 4.5},
   "modeles": {
     "coulemelle": ["coulemelle"], "arbre_a_souche": ["souche"],
     "cheval_bate": ["cheval_domestique"], "voisin_cheval": ["cheval_domestique"],

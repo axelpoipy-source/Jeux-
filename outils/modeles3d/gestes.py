@@ -151,35 +151,59 @@ C = lambda x: np.cos(2 * np.pi * x)
 Y = POS["pied.g"][1]
 
 
-def pas(u, foulee, pose, leve, ecart=.085):
-    """Un pied : posé il recule avec le sol, levé il revient. -> (x, y, z, inclinaison)."""
+TALON, BOULE = .055, .125                 # distance de la cheville au talon et à la plante, sur la semelle
+
+
+def doux(k):
+    return k * k * k * (k * (6 * k - 15) + 10)
+
+
+def roule(z, inc):
+    """La cheville quand le pied, posé à plat en z, a roulé de inc degrés : sur le talon (inc < 0) ou sur la plante."""
+    a = np.radians(inc)
+    q = BOULE if inc > 0 else -TALON
+    # la cheville tourne autour du point d'appui
+    dy, dz = Y, -q
+    return z + q + dz * np.cos(a) + dy * np.sin(a), dy * np.cos(a) - dz * np.sin(a)
+
+
+def pas(u, foulee, pose, leve, talon, pousse, avance=.0):
+    """Un pied : il attaque du talon, se pose à plat, roule sur la plante et pousse ; levé, il pend un peu, passe près du
+    sol et se retend. -> (hauteur, avant, inclinaison)."""
     u %= 1
+    def appui(k):
+        inc = -talon * max(0, 1 - k / .16) ** 1.5 + pousse * max(0, (k - .52) / .48) ** 1.9
+        z, y = roule(foulee * pose * (.5 - k) + avance, inc)
+        return y, z, inc
     if u < pose:
-        k = u / pose
-        z = foulee * pose * (.5 - k)
-        inc = -18 * max(0, 1 - k * 6) + 48 * max(0, (k - .68) / .32) ** 1.6
-        y = Y + .115 * max(0, (k - .68) / .32) ** 1.6 + .02 * max(0, 1 - k * 6)
-    else:
-        k = (u - pose) / (1 - pose)
-        e = k * k * (3 - 2 * k)
-        z = foulee * pose * (-.5 + e)
-        y = Y + .115 * (1 - k) ** 2 + leve * np.sin(np.pi * k) ** 1.2 + .02 * k ** 4
-        inc = 48 * (1 - k) ** 1.5 - 18 * k ** 3 + 25 * np.sin(np.pi * k)
-    return ecart, y, z - .02, inc
+        return appui(u / pose)
+    k = (u - pose) / (1 - pose)
+    (y0, z0, i0), (y1, z1, i1) = appui(1.), appui(0.)
+    # il quitte le sol avec sa vitesse et revient avec celle du sol : ni à-coup, ni arrêt
+    v = -foulee * (1 - pose)
+    h = lambda a, b, c, d: (2 * k ** 3 - 3 * k ** 2 + 1) * a + (k ** 3 - 2 * k ** 2 + k) * c + (3 * k ** 2 - 2 * k ** 3) * b + (k ** 3 - k ** 2) * d
+    z = h(z0, z1, v * .25, v * .55)
+    y = h(y0, y1, .10, -.03) + leve * np.sin(np.pi * k ** .75) ** 1.5
+    inc = i0 * (1 - doux(min(1, k / .75))) + i1 * doux(max(0, (k - .45) / .55)) + 14 * np.sin(np.pi * min(1, k / .7)) * (i0 > 30)
+    return y, z, inc
 
 
-def allure(foulee, pose, leve, rebond, penche, bras, abaisse, balance, coude):
+def allure(foulee, pose, leve, talon, pousse, bas, rebond, sommet, penche, ecart, hanche, epaule, balance, coude, deport, avance=0.):
+    """sommet : l'instant du cycle où le corps est au plus haut. balance : bras (vers l'arrière, vers l'avant)."""
     def f(t):
-        g, d = pas(t, foulee, pose, leve), pas(t + .5, foulee, pose, leve)
-        dy = -abaisse + rebond * C(2 * (t - pose * .5) + (.5 if pose < .5 else 0))
-        tw = 9 * C(t)
-        m = {}
-        for c, ph in (("g", 0), ("d", .5)):
-            q = -C(t + ph - .03)                       # le bras va à l'opposé de la jambe du même côté
-            m[c] = (4 + balance * q, 7 + 4 * bras, coude[0] + coude[1] * (.5 + .5 * -C(t + ph - .09)), 12 + 14 * bras)
-        return Pose((S(t) * .018, dy, 0), (penche * .35, tw * .7, S(t) * 2.5), (penche * .35, -tw * .7, -S(t) * 2), (penche * .4, -tw * 1.1, -S(t) * 1),
-                    (-penche * .4, tw * .5, 0), (-penche * .5 + 2 * C(2 * t), tw * .5, 0), None, None,
-                    {"g": (*g, 6), "d": (-d[0], *d[1:], -6)}, bras=m)
+        g, d = pas(t, foulee, pose, leve, talon, pousse, avance), pas(t + .5, foulee, pose, leve, talon, pousse, avance)
+        dy = -bas + rebond * (C(2 * (t - sommet)) + .16 * C(4 * (t - sommet) + .1))
+        appui = C(t - pose * .5 - .02)                   # +1 : tout le poids sur la jambe gauche
+        tw = -C(t + .02)                                 # le bassin avance avec la jambe qui se pose
+        bs = {}
+        for c, ph, a in (("g", 0, 1.), ("d", .5, .93)):
+            q = -C(t + ph - .05)                         # le bras suit la jambe opposée, un rien en retard
+            e = -C(t + ph - .13)                         # l'avant-bras traîne derrière le bras
+            bs[c] = (5 + (balance[1] if q > 0 else balance[0]) * q * a, 8, coude[0] + coude[1] * (.5 + .5 * e) ** 1.4, 16 + coude[1] * .25 * (.5 + .5 * e))
+        tete = 1.2 * C(2 * (t - sommet) + .5)
+        return Pose((appui * deport, dy, .012 * S(2 * (t - sommet))), (penche * .4, tw * hanche, appui * 3.6), (penche * .3 + 1.2 * C(2 * (t - sommet) + .4), -tw * hanche * .8, -appui * 2.6),
+                    (penche * .5, -tw * epaule, -appui * 1.8), (-penche * .4, tw * epaule * .5, appui * .4), (-penche * .45 + tete, tw * (epaule * .5 - hanche * .2), appui * .4), None, None,
+                    {"g": (ecart, *g, 7), "d": (-ecart, *d, -7)}, bras=bs, poing={"g": (-6 - 5 * C(t - .2), 0, 0), "d": (-6 + 5 * C(t - .2), 0, 0)})
     return f
 
 
@@ -198,10 +222,13 @@ def assis(t):
                 {"g": (.10, .075, -.235, 78, 6), "d": (-.10, .075, -.235, 78, -6)}, {"g": (.28, -.25, 1), "d": (-.28, -.25, 1)})
 
 
+PAS = {"marche": 1.72, "trot": 2.45, "course": 3.65}
 ANIMS = {
     "repos": (repos, 4.0),
-    "marche": (allure(1.45, .60, .07, .022, 4, .2, .03, 25, (10, 24)), 1.0),        # un tour = 1,45 m
-    "course": (allure(2.9, .36, .20, .045, 13, 1.0, .055, 38, (72, 30)), .62),            # un tour = 2,9 m
+    # un tour = deux pas ; les longueurs (m) sont dans PAS et vont au jeu par data/vue3d_allures.json
+    "marche": (allure(PAS["marche"], .61, .035, 20, 52, .072, .026, .305, 4, .068, 7, 9, (25, 28), (12, 26), .026), 1.0),
+    "trot": (allure(PAS["trot"], .37, .10, 8, 50, .085, .036, .185 + .25, 14, .060, 9, 12, (30, 24), (70, 22), .014, -.04), .72),
+    "course": (allure(PAS["course"], .29, .20, 2, 56, .095, .042, .145 + .25, 24, .050, 12, 15, (46, 36), (78, 26), .010, -.06), .64),
     "assis": (assis, 5.0),
 }
 

@@ -1140,6 +1140,22 @@ func _pas_vers(p: Vector2, dir: Vector2, pas: float) -> Vector2:
 	return p
 
 
+var _en_marche := 0.0                # secondes de marche sans s'arrêter
+var _dernier_pas := 0
+
+
+## En 3D, on voit les jambes : on part au pas, à une vraie allure de marche, et si la route est longue on se met à
+## trottiner (l'allure du jeu à plat). Réglé dans data/vue3d.json « demarche ».
+func _montee_en_allure(delta: float) -> float:
+	var c: Dictionary = Donnees.vue3d["demarche"]
+	var t := Time.get_ticks_msec()
+	if t - _dernier_pas > 250:
+		_en_marche = 0.0
+	_dernier_pas = t
+	_en_marche += delta
+	return lerpf(float(c["au_pas"]), 1.0, smoothstep(0.0, 1.0, (_en_marche - float(c["trot_apres_s"])) / float(c["montee_s"])))
+
+
 ## Avance dans la direction dir (unitaire), en glissant le long des obstacles. allure : part de la
 ## vitesse de marche (manette à demi poussée).
 func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
@@ -1151,6 +1167,8 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		f *= Etat.allure_gourde()
 	if selectionne and Etat.creatif:
 		f *= float(Etat.monde_creatif.get("allure", 1))
+	if carte.en_3d() and not court:
+		f *= _montee_en_allure(delta)
 	var pas := minf(vitesse * f * carte.vitesse_a(position) * delta, max_d)
 	var voulu := position + dir * pas
 	# un long pas (appareil lent) se fait par petits bouts : d'un seul coup, on enjambait une bande de mer

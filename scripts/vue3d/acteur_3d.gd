@@ -119,6 +119,11 @@ func _animer() -> void:
 	var a: String = GESTES.get(nom, "repos")
 	if a == "marche" and _allure < 0.05:
 		a = "repos"
+	# les gens : au pas, au trot ou à la course selon leur vraie vitesse, avec un peu de marge pour ne pas hésiter
+	if _joueur.has_animation("trot") and (a in ["marche", "course"] or (a == "repos" and _allure > 0.35)):
+		var d: Dictionary = vue.conf["demarche"]
+		var h := 0.25 if _joueur.current_animation == "marche" else -0.25
+		a = "marche" if _allure < float(d["trot_des_m_s"]) + h else ("trot" if _allure < float(d["course_des_m_s"]) else "course")
 	if "_bond" in double and (double._bond > 0.0 or double._ramasse > 0.0) and _joueur.has_animation("attaque"):
 		a = "attaque"
 	elif a == "repos" and _joueur.has_animation("broute") and "_peur" in double and double._peur == "calme" and double._charge.is_empty() and not double.epuise:
@@ -129,12 +134,12 @@ func _animer() -> void:
 		a = "repos" if _joueur.has_animation("repos") else str(_joueur.get_animation_list()[0])
 	if _joueur.current_animation != a:
 		_joueur.play(a, 0.25 if a != "vol" else 0.0)
-		if a in ["repos", "marche", "vol", "nage", "broute"]:
+		if a in ["repos", "vol", "nage", "broute"]:
 			_joueur.seek(_hasard * _joueur.current_animation_length)
 	# le pied reste où il se pose : la cadence suit le chemin parcouru
 	_joueur.speed_scale = 1.0
-	if a in ["marche", "course", "nage"]:
-		_joueur.speed_scale = clampf(_allure * _joueur.current_animation_length / float(_pas.get("course" if a == "course" else "marche", 1.45)), 0.35, 3.0)
+	if a in ["marche", "trot", "course", "nage"]:
+		_joueur.speed_scale = clampf(_allure * _joueur.current_animation_length / float(_pas.get("marche" if a == "nage" else a, 1.45)), 0.35, 3.0)
 
 
 var _ne := Time.get_ticks_msec()

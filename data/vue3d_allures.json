@@ -171,5 +171,15 @@
  "poisson_dorade": {
   "marche": 0.32000000000000006,
   "course": 0.32000000000000006
+ },
+ "homme": {
+  "marche": 1.72,
+  "trot": 2.45,
+  "course": 3.65
+ },
+ "femme": {
+  "marche": 1.72,
+  "trot": 2.45,
+  "course": 3.65
  }
 }
