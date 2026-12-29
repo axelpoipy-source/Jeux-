@@ -306,6 +306,28 @@ func _promener(p: Vector2, delta: float) -> void:
 	_mains.geste = a
 	_mains.instant = ou
 	_mains.tenir("pagaie" if barque != "" else ("" if a == "couche" else _tenu()))
+	if a == "va" and double.has_method("empreinte_en"):
+		_marquer()
+
+
+var _pieds: Array = []                 # le squelette, puis les deux chevilles
+var _au_sol := [true, true]
+
+
+## Une empreinte là où le pied vient vraiment de se poser.
+func _marquer() -> void:
+	if _pieds.is_empty():
+		var sk: Skeleton3D = _corps.find_children("*", "Skeleton3D", true, false)[0]
+		_pieds = [sk, sk.find_bone("pied.g"), sk.find_bone("pied.d")]
+	for k in 2:
+		var q: Vector3 = _pieds[0].global_transform * _pieds[0].get_bone_global_pose(_pieds[k + 1]).origin
+		var h := q.y - global_position.y
+		if h > 0.17:
+			_au_sol[k] = false
+		elif h < 0.125 and not _au_sol[k]:
+			_au_sol[k] = true
+			q += Vector3(sin(_cap), 0, cos(_cap)) * 0.07
+			double.empreinte_en(Vector2(q.x, q.z) * vue.U + vue.origine, -(_cap + PI), 1 if k == 0 else -1)
 
 
 const Mains := preload("res://scripts/vue3d/mains_3d.gd")

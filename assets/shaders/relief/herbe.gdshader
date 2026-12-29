@@ -8,6 +8,10 @@ render_mode cull_disabled;
 global uniform float souffle;              // 1 : brise ; plus : grand vent
 uniform bool teinte_recue = false;
 uniform float portee = 34.0;       // au-delà, l'herbe s'enfonce et le sol prend le relais
+uniform sampler2D couchee : filter_linear, repeat_enable, hint_default_black;   // où l'herbe est couchée (traces, bâtiments), autour du héros
+uniform vec2 couchee_centre = vec2(1e6);
+uniform float couchee_cote = 64.0;
+uniform vec4 passants[4];                  // qui la foule en ce moment : place, rayon
 varying vec3 fond;
 varying float haut;
 
@@ -21,6 +25,15 @@ void vertex() {
 	ploie = ploie * (0.4 + 0.6 * souffle) + (souffle - 1.0) * 0.28;
 	VERTEX.x += ploie * UV.y * 0.55;
 	VERTEX.z += ploie * UV.y * 0.25;
+	vec2 du_centre = abs(o.xz - couchee_centre);
+	float plat = max(du_centre.x, du_centre.y) < couchee_cote * 0.48 ? textureLod(couchee, o.xz / couchee_cote, 0.0).r : 0.0;
+	VERTEX.y = VERTEX.y * (1.0 - plat) - 0.05 * plat;
+	for (int k = 0; k < 4; k++) {              // les brins s'écartent devant les jambes et se relèvent derrière
+		vec2 e = o.xz - passants[k].xz;
+		float f = clamp(1.0 - length(e) / max(passants[k].w, 0.001), 0.0, 1.0);
+		VERTEX.xz += normalize(e + 0.001) * f * UV.y * 0.30;
+		VERTEX.y *= 1.0 - 0.45 * f;
+	}
 	fond = teinte_recue ? INSTANCE_CUSTOM.rgb : prairie(o.xz);
 	haut = UV.y;
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.6));

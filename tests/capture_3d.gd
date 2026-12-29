@@ -55,11 +55,14 @@ func _initialize() -> void:
 				_p.humain._marcher(Vector2.RIGHT, 1.0 / 60.0)
 				await process_frame
 		if OS.get_environment("POSE") != "":            # POSE=batir_four_potier : le plan qu'on tient, son cercle et ses boutons
-			_p.commencer_placement(_p.camp.recette(OS.get_environment("POSE")))
+			etat.creatif = true
+			_p._tenir_plan(_p.camp.recette(OS.get_environment("POSE")), _p.humain.position + Vector2(40, 30))
 			_p.deplacer_placement(_p.humain.position + Vector2(40, 30))
 			for i in 20:
 				await process_frame
 			print("plan ", _p.placement.get("ok"), " ", _p.placement.get("raison"), " bouton ", _p.hud._placement.position, " rect ", _p.monde.rect_ecran(_p.rect_placement()))
+		if OS.get_environment("TRACES") != "":          # toutes les traces autour de lui, et ce qui vole (TRACES=pas_neige : ses empreintes)
+			await _tracer(OS.get_environment("TRACES"))
 		RenderingServer.render_loop_enabled = true
 		for i in 3:
 			await process_frame
@@ -68,6 +71,31 @@ func _initialize() -> void:
 		print("vue ", k - 2, " : ", n, " images, ", Time.get_ticks_msec() - t0, " ms, triangles ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), ", tracés ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		RenderingServer.render_loop_enabled = false
 	quit()
+
+
+func _tracer(pas: String) -> void:
+	var c: Node = _p.monde
+	var ici: Vector2 = _p.humain.position
+	var ids := ["souche", "souche_calcinee", "cendres", "tessons", "eclats_debitage", "eboulis", "foyer_pierres", "corps", "flaque", "flaque", "front_taille"]
+	for x in c.autour(ici, 190.0):
+		if not c.places.has(x) and x != _p.humain and "def" in x and str(x.def.get("categorie", "")) != "grotte":
+			c.retirer_objet(x)
+	for i in ids.size():
+		var q := ici + Vector2(-90 + 36 * (i % 6), -46 + 40 * (i / 6))
+		c.traces.ajouter(ids[i], q.x, 1.0, q.y)
+	for i in 9:
+		_p.humain.empreinte_en(ici + Vector2(-60 + 11 * i, 34 + (2 if i % 2 else -2)), -(PI / 2 + PI), 1 if i % 2 else -1)
+		c.traces.ajouter(pas if pas.begins_with("pas_") else "pas_boue", ici.x - 60 + 11 * i, 1.0, ici.y + 34 + (2 if i % 2 else -2), 0.0)
+		c.traces.actives[-1]["cap"] = -(PI / 2 + PI)
+		c.traces.actives[-1]["pied"] = 1 if i % 2 == 0 else -1
+	for i in 12:
+		await process_frame
+	var es: Array = Donnees_().effets["effets"].keys()
+	for i in es.size():
+		for k in 3:
+			c.effets.emettre(es[i], ici + Vector2(-98 + 14 * i, 14), Vector2.UP, 4.0)
+	for i in 9:
+		await process_frame
 
 
 ## « camp » : autour du départ, un campement entier, clos, avec un champ, un pont, un chantier et un plan.

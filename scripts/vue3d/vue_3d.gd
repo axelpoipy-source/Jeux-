@@ -101,6 +101,9 @@ func configurer(p: Node) -> void:
 	var reperes := Reperes3D.new()
 	reperes.vue = self
 	add_child(reperes)
+	var traces := Traces3D.new()
+	traces.vue = self
+	add_child(traces)
 	temps = Temps.new()
 	temps.vue = self
 	add_child(temps)
@@ -715,6 +718,7 @@ var _traits: Dictionary = {}
 
 
 const Formes := preload("res://scripts/vue3d/formes_3d.gd")
+const Traces3D := preload("res://scripts/vue3d/traces_3d.gd")
 const Reperes3D := preload("res://scripts/vue3d/reperes_3d.gd")
 const Temps := preload("res://scripts/vue3d/temps_3d.gd")
 const Batis := preload("res://scripts/vue3d/batis_3d.gd")

@@ -1281,7 +1281,7 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 ## Empreintes dans la neige, le sable, la boue : une tous les « ecart_u », pied gauche puis pied
 ## droit de part et d'autre du chemin (traces persistantes, data/traces/, qui s'effacent).
 func _empreinte(d: Vector2) -> void:
-	if carte.traces == null or d.length() < 0.001:
+	if carte.traces == null or d.length() < 0.001 or carte.en_3d():
 		return
 	var tp: Dictionary = Donnees.carte.get("traces_pas", {})
 	_vers_pas += d.length()
@@ -1297,6 +1297,15 @@ func _empreinte(d: Vector2) -> void:
 	var q := position + cote
 	# tournée d'un quart de tour au plus près du sens de marche : les pixels restent sur la grille
 	carte.traces.ajouter(id, q.x, 0.0, q.y, snappedf(d.angle() + PI / 2.0, PI / 2.0))
+
+
+## En 3D, le corps dit lui-même où son pied vient de se poser (scripts/vue3d/acteur_3d.gd).
+func empreinte_en(q: Vector2, cap: float, cote: int) -> void:
+	var id: String = carte.trace_de_pas(q) if carte.traces != null else ""
+	if id != "":
+		carte.traces.ajouter(id, q.x, 0.0, q.y, cap)
+		carte.traces.actives[-1]["cap"] = cap
+		carte.traces.actives[-1]["pied"] = cote
 
 
 ## Vrai quand le personnage navigue (radeau ou pirogue sous lui, voir scripts/dans_l_eau.gd).
