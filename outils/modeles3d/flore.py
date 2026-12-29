@@ -432,11 +432,11 @@ def buisson(L=0, graine=1, h=1.1, large=1., teintes=HETRE, feuille=.13, n=1500, 
         fo = assemble(*[coeur(c, s, teintes, graine * 10 + i, .01, 1., 26) for i, (c, s) in enumerate(boules)])
     else:
         n = int(min(2600, 38 * sum(s[0] * s[1] for _, s in boules) / feuille ** 2 * (n / 1500) ** .5))
-        nn, t = (int(n * .30), feuille * 2.7) if L == 0 else (n // 8, feuille * 3.7)
+        nn, t = (int(n * .52), feuille * 2.5) if L == 0 else (n // 5, feuille * 3.5)
         P, F = [], []
         for i, (c, s) in enumerate(boules):
             co, fe = houppe(c, s, nn // 7, t, teintes, r, graine * 10 + i, .015, .1, bosses, feuillage)
-            P.append(coeur(c, s, teintes, graine * 10 + i, .01, .56, 60 if L == 0 else 30, .12))
+            P.append(coeur(c, s, teintes, graine * 10 + i, .01, .44, 60 if L == 0 else 30, .12))
             P[-1]["c"] *= .58
             P[-1]["ao"] *= .62                  # l'intérieur du buisson, dans l'ombre des feuilles
             F.append(fe)
