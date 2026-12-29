@@ -1,0 +1,40 @@
+shader_type spatial;
+render_mode cull_disabled;
+// Touffes d'herbe : elles prennent la couleur du sol à leur pied, s'éclaircissent à la pointe et ploient sous le vent.
+#include "res://assets/shaders/relief/lumiere.gdshaderinc"
+#include "res://assets/shaders/relief/sol.gdshaderinc"
+
+uniform float portee = 34.0;       // au-delà, l'herbe s'enfonce et le sol prend le relais
+varying vec3 fond;
+varying float haut;
+
+void vertex() {
+	vec3 o = MODEL_MATRIX[3].xyz;
+	vec3 q = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float loin = distance(o.xz, CAMERA_POSITION_WORLD.xz);
+	VERTEX.y *= 1.0 - smoothstep(portee * 0.7, portee, loin);
+	float v = texture(bruit_monde, q.xz * 0.012 + vec2(TIME * 0.03, TIME * 0.012)).r;
+	float ploie = (v - 0.35) * 0.55 + sin(TIME * 2.4 + q.x * 1.7 + q.z) * 0.05;
+	VERTEX.x += ploie * UV.y * 0.55;
+	VERTEX.z += ploie * UV.y * 0.25;
+	fond = prairie(o.xz);
+	haut = UV.y;
+	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.6));
+}
+
+void fragment() {
+	vec3 pointe = fond * mix(vec3(1.25, 1.24, 1.08), vec3(1.5, 1.42, 1.1), COLOR.g);
+	ALBEDO = mix(fond * 0.85, pointe, haut);
+	if (!FRONT_FACING) { NORMAL = -NORMAL; }
+	ROUGHNESS = 0.7;
+	creux = mix(0.72, 1.0, haut);
+	AO = creux;
+	reflet = 0.35 * haut;
+}
+
+void light() {
+	DIFFUSE_LIGHT += eclaire(NORMAL, LIGHT, ATTENUATION, LIGHT_COLOR, creux);
+	float dos = pow(clamp(dot(VIEW, -LIGHT) * 0.5 + 0.5, 0.0, 1.0), 4.0) * 0.8;
+	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * vec3(1.0, 1.0, 0.4) * dos * creux / PI;
+	SPECULAR_LIGHT += brille(NORMAL, LIGHT, VIEW, ATTENUATION, LIGHT_COLOR, reflet) * 0.5;
+}

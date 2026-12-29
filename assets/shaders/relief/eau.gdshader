@@ -1,0 +1,75 @@
+shader_type spatial;
+render_mode cull_disabled;
+// L'eau : fond vu par transparence, vaguelettes, ciel et rives qui s'y reflètent, éclats du soleil, écume au bord.
+// COLOR.r : profondeur (0 rive, 1 profond).
+#include "res://assets/shaders/relief/ciel.gdshaderinc"
+uniform sampler2D ecran : hint_screen_texture, filter_linear_mipmap, repeat_disable;
+uniform sampler2D profondeur : hint_depth_texture, filter_nearest, repeat_disable;
+global uniform sampler2D bruit_monde : filter_linear_mipmap, repeat_enable;
+uniform vec4 claire : source_color = vec4(0.30, 0.62, 0.60, 1.0);
+uniform vec4 sombre : source_color = vec4(0.05, 0.20, 0.29, 1.0);
+uniform vec2 courant = vec2(0.35, 0.1);
+uniform bool reflets_vrais = true;
+varying vec3 monde;
+
+void vertex() { monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+
+float vague(vec2 p, float t) {
+	return texture(bruit_monde, p * 0.10 + courant * t * 0.05).r + 0.55 * texture(bruit_monde, p * 0.26 - courant.yx * t * 0.045 + 0.4).r
+		+ 0.25 * texture(bruit_monde, p * 0.7 + courant * t * 0.11).r;
+}
+
+void fragment() {
+	float t = TIME;
+	vec2 p = monde.xz;
+	float e = 0.10;
+	float h = vague(p, t);
+	vec2 g = vec2(vague(p + vec2(e, 0.0), t), vague(p + vec2(0.0, e), t)) - h;
+	float loin = 1.0 / (1.0 + 0.055 * length(VERTEX));      // au loin les rides se fondent, sinon elles scintillent
+	vec3 n = normalize(vec3(-g.x * 0.75 * loin, 1.0, -g.y * 0.75 * loin));
+	vec3 v = normalize(CAMERA_POSITION_WORLD - monde);
+	float prof = COLOR.r;
+	// le fond, brisé par les vagues
+	vec3 dessous = texture(ecran, SCREEN_UV + n.xz * 0.035 * prof).rgb;
+	vec3 corps = mix(claire.rgb, sombre.rgb, smoothstep(0.1, 0.85, prof)) * (0.35 + 0.65 * clamp(ciel_bas.r + ciel_bas.g, 0.0, 1.0));
+	vec3 c = mix(dessous * mix(vec3(1.0), claire.rgb * 1.5, 0.55), corps, smoothstep(0.0, 0.75, prof) * 0.88);
+	// ce qui se mire
+	vec3 r = reflect(-v, n);
+	r.y = abs(r.y);
+	vec3 mire = peindre_ciel(r, t, false);
+	if (reflets_vrais) {
+		vec3 rv = (VIEW_MATRIX * vec4(r, 0.0)).xyz;
+		vec3 q = VERTEX;
+		float pas = 0.35;
+		for (int i = 0; i < 26; i++) {
+			q += rv * pas;
+			pas *= 1.16;
+			vec4 k = PROJECTION_MATRIX * vec4(q, 1.0);
+			vec2 u = k.xy / k.w * 0.5 + 0.5;
+			if (u.x < 0.0 || u.x > 1.0 || u.y > 1.0 || u.y < 0.0) { break; }
+			float d = texture(profondeur, u).r;
+			vec4 w = INV_PROJECTION_MATRIX * vec4(vec3(u, d) * 2.0 - 1.0, 1.0);
+			float z = w.z / w.w;
+			if (z > q.z && z - q.z < pas * 2.5 + 0.4) {
+				vec2 b = smoothstep(vec2(0.0), vec2(0.08), u) * smoothstep(vec2(1.0), vec2(0.9), u);
+				mire = mix(mire, textureLod(ecran, u, 1.5).rgb, b.x * b.y);
+				break;
+			}
+		}
+	}
+	float fr = 0.03 + 0.97 * pow(1.0 - max(dot(v, n), 0.0), 4.0);
+	c = mix(c, mire, clamp(fr * 1.05, 0.0, 0.92) * smoothstep(0.0, 0.2, prof));
+	// éclats du soleil
+	float s = pow(max(dot(normalize(v + soleil_dir), n), 0.0), 420.0);
+	c += soleil_teinte.rgb * smoothstep(0.25, 0.7, s) * 1.6;
+	// écume : deux lisérés qui respirent
+	float o = texture(bruit_monde, p * 0.33 + courant * t * 0.05).r;
+	float bord = prof + (o - 0.5) * 0.16 + sin(t * 0.8 + o * 9.0) * 0.012;
+	float ec = smoothstep(0.075, 0.045, bord) + 0.55 * (smoothstep(0.12, 0.14, bord) - smoothstep(0.155, 0.185, bord)) * step(0.5, o);
+	c = mix(c, (ciel_bas.rgb * 0.45 + soleil_teinte.rgb * 0.5), clamp(ec, 0.0, 1.0) * 0.75);
+	ALBEDO = vec3(0.0);
+	EMISSION = c;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+	ALPHA = smoothstep(0.0, 0.03, prof);
+}
