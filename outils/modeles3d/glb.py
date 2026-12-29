@@ -20,7 +20,7 @@ def quat(m):
 
 def ecrire(chemin, surfaces, os=None, anims=None, serre=True):
     """surfaces : {nom de matière: maillage}. os : [(nom, parent, position locale)]. anims : {nom: (temps, {os: rotations
-    (t,4)}, {os: positions (t,3)})}."""
+    (t,4)}, {os: positions (t,3)}[, {os: tailles (t,3)}])}."""
     buf, vues, acc = bytearray(), [], []
 
     def ajoute(a, comp, typ, cible=None, borne=False, norm=False, pas=None):
@@ -87,10 +87,10 @@ def ecrire(chemin, surfaces, os=None, anims=None, serre=True):
         g["scenes"] = [{"nodes": [rang[o[0]] for o in os if not o[1]] + [n]}]
         if anims:
             g["animations"] = []
-            for nom, (t, rots, poss) in anims.items():
+            for nom, (t, rots, poss, *tailles) in anims.items():
                 ta = ajoute(np.asarray(t, "<f4"), 5126, "SCALAR", None, True)
                 ch, sm = [], []
-                for d, chemin_, typ in ((rots, "rotation", "VEC4"), (poss, "translation", "VEC3")):
+                for d, chemin_, typ in ((rots, "rotation", "VEC4"), (poss, "translation", "VEC3"), (tailles[0] if tailles else {}, "scale", "VEC3")):
                     for o, a in d.items():
                         sm.append({"input": ta, "output": ajoute(np.asarray(a).astype("<f4"), 5126, typ), "interpolation": "LINEAR"})
                         ch.append({"sampler": len(sm) - 1, "target": {"node": rang[o], "path": chemin_}})

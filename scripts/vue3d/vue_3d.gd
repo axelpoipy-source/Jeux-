@@ -141,6 +141,12 @@ func hauteur(p: Vector2) -> float:
 	return t.hauteur(p) if t != null and t.pret else 0.0
 
 
+## Hauteur de l'eau en p (loin sous terre s'il n'y en a pas).
+func eau(p: Vector2) -> float:
+	var t = _terrains.get(carte.morceau_de(p))
+	return t.eau(p) if t != null and t.pret else -100.0
+
+
 func vers3_plat(p: Vector2) -> Vector3:
 	return Vector3((p.x - origine.x) / U, 0.0, (p.y - origine.y) / U)
 

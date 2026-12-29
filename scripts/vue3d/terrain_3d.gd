@@ -58,6 +58,7 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 			hauts[j * q + i] = h
 			niveaux[j * q + i] = nv
 			eau_y[j * q + i] = base - float(rl["berge_m"])
+	_eau_y = eau_y
 	await _sol(q)
 	await _eau(q, eau_y)
 	pret = true
@@ -65,7 +66,18 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 	visible = true
 
 
+var _eau_y := PackedFloat32Array()
+
+
+func eau(p: Vector2) -> float:
+	return _lire(_eau_y, p)
+
+
 func hauteur(p: Vector2) -> float:          # p : unités du monde, dans ce morceau
+	return _lire(hauts, p)
+
+
+func _lire(l: PackedFloat32Array, p: Vector2) -> float:
 	var q := n * FIN + 1
 	var g: Vector2 = (p / vue.carte.case_u - Vector2(m) * n) * FIN
 	var i := clampi(int(g.x), 0, q - 2)
@@ -73,7 +85,7 @@ func hauteur(p: Vector2) -> float:          # p : unités du monde, dans ce morc
 	var a := clampf(g.x - i, 0.0, 1.0)
 	var b := clampf(g.y - j, 0.0, 1.0)
 	var k := j * q + i
-	return lerpf(lerpf(hauts[k], hauts[k + 1], a), lerpf(hauts[k + q], hauts[k + q + 1], a), b)
+	return lerpf(lerpf(l[k], l[k + 1], a), lerpf(l[k + q], l[k + q + 1], a), b)
 
 
 ## 1 en pays chaud, où il ne neige jamais ; un dégradé à la frontière.

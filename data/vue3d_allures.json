@@ -1,0 +1,175 @@
+{
+ "note": "Écrit par outils/modeles3d/faune.py : mètres parcourus par une boucle de marche ou de course de chaque modèle.",
+ "biche": {
+  "marche": 1.134,
+  "course": 2.592
+ },
+ "gazelle": {
+  "marche": 0.875,
+  "course": 2.38
+ },
+ "cerf": {
+  "marche": 1.312,
+  "course": 3.0
+ },
+ "renne": {
+  "marche": 1.155,
+  "course": 2.64
+ },
+ "bouquetin": {
+  "marche": 0.924,
+  "course": 2.112
+ },
+ "mouflon": {
+  "marche": 0.819,
+  "course": 1.872
+ },
+ "chevre": {
+  "marche": 0.714,
+  "course": 1.632
+ },
+ "mouton": {
+  "marche": 0.735,
+  "course": 1.68
+ },
+ "vache": {
+  "marche": 1.452,
+  "course": 2.772
+ },
+ "aurochs": {
+  "marche": 1.815,
+  "course": 3.465
+ },
+ "buffle": {
+  "marche": 1.65,
+  "course": 3.15
+ },
+ "cheval": {
+  "marche": 1.725,
+  "course": 4.416
+ },
+ "loup": {
+  "marche": 1.0,
+  "course": 2.4
+ },
+ "chien": {
+  "marche": 0.725,
+  "course": 1.74
+ },
+ "hyene": {
+  "marche": 1.062,
+  "course": 2.55
+ },
+ "lion_cavernes": {
+  "marche": 1.512,
+  "course": 3.584
+ },
+ "ours": {
+  "marche": 1.176,
+  "course": 2.464
+ },
+ "cochon": {
+  "marche": 0.72,
+  "course": 1.44
+ },
+ "sanglier": {
+  "marche": 0.85,
+  "course": 1.955
+ },
+ "mammouth": {
+  "marche": 2.301,
+  "course": 3.393
+ },
+ "cheval_domestique": {
+  "marche": 1.85,
+  "course": 4.736
+ },
+ "lievre_desert": {
+  "marche": 1.134,
+  "course": 1.134
+ },
+ "marmotte": {
+  "marche": 0.36,
+  "course": 0.768
+ },
+ "lapin": {
+  "marche": 0.924,
+  "course": 0.924
+ },
+ "choucas": {
+  "marche": 0.247,
+  "course": 0.247
+ },
+ "corbeau": {
+  "marche": 0.345,
+  "course": 0.345
+ },
+ "pigeon_ramier": {
+  "marche": 0.24,
+  "course": 0.24
+ },
+ "perdrix": {
+  "marche": 0.24,
+  "course": 0.24
+ },
+ "heron": {
+  "marche": 0.95,
+  "course": 0.95
+ },
+ "outarde": {
+  "marche": 0.92,
+  "course": 0.92
+ },
+ "ganga": {
+  "marche": 0.238,
+  "course": 0.238
+ },
+ "goeland": {
+  "marche": 0.406,
+  "course": 0.406
+ },
+ "poisson": {
+  "marche": 0.272,
+  "course": 0.272
+ },
+ "buse": {
+  "marche": 0.33,
+  "course": 0.33
+ },
+ "vautour": {
+  "marche": 0.6,
+  "course": 0.6
+ },
+ "poisson_brochet": {
+  "marche": 0.592,
+  "course": 0.592
+ },
+ "poisson_saumon": {
+  "marche": 0.576,
+  "course": 0.576
+ },
+ "poisson_tanche": {
+  "marche": 0.30400000000000005,
+  "course": 0.30400000000000005
+ },
+ "poisson_maquereau": {
+  "marche": 0.288,
+  "course": 0.288
+ },
+ "poisson_carpe": {
+  "marche": 0.41600000000000004,
+  "course": 0.41600000000000004
+ },
+ "poisson_bar": {
+  "marche": 0.44000000000000006,
+  "course": 0.44000000000000006
+ },
+ "chauve_souris": {
+  "marche": 1.0,
+  "course": 1.0
+ },
+ "poisson_dorade": {
+  "marche": 0.32000000000000006,
+  "course": 0.32000000000000006
+ }
+}

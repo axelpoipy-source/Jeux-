@@ -42,6 +42,7 @@ var apparence: Dictionary = {}         # personnalisation du personnage (data/ap
 var controles: Dictionary = {}
 var controles_defaut: Dictionary = {}
 var vue3d: Dictionary = {}             # la vue en 3D (data/vue3d.json)
+var vue3d_allures: Dictionary = {}     # mètres par boucle de marche ou de course (outils/modeles3d/faune.py)
 var camera: Dictionary = {}            # suivi de la caméra (data/controles.json)
 var toucher: Dictionary = {}   # réglages du pointeur (double appui pour courir)
 var joystick: Dictionary = {}  # manette virtuelle des écrans tactiles (carte vue de dessus)
@@ -201,6 +202,7 @@ func charger() -> void:
 	population = _lire(RACINE + "population.json")
 	apparence = _lire(RACINE + "apparence.json")
 	vue3d = _lire(RACINE + "vue3d.json")
+	vue3d_allures = _lire(RACINE + "vue3d_allures.json")
 	tenues_epoque = _lire(RACINE + "tenues_epoque.json")
 	coiffes = _lire(RACINE + "coiffes.json")
 	cinematique = _lire(RACINE + "cinematique.json")

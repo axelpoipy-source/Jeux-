@@ -23,6 +23,10 @@
   "decor": {"pres_par_m": 3.2, "pres_m": [13, 20], "moyen_par_m": 11, "moyen_m": [24, 52], "loin_petit_m": 38, "loin_moyen_m": 75, "fruits_m": 24, "ombre_m": 40},
   "modeles": {
     "coulemelle": ["coulemelle"], "arbre_a_souche": ["souche"],
+    "cheval_bate": ["cheval_domestique"], "voisin_cheval": ["cheval_domestique"],
+    "nomade_homme": ["homme"], "nomade_femme": ["femme"], "marchand_convoi": ["homme"],
+    "voisin_homme": ["homme"], "voisin_homme_leger": ["homme"], "voisin_homme_fourrure": ["homme"], "voisin_marchand": ["homme"],
+    "voisin_femme": ["femme"], "voisin_femme_leger": ["femme"], "voisin_femme_fourrure": ["femme"],
     "feu_camp": ["foyer"], "foyer": ["foyer"], "abri_branchages": ["abri"], "abri_branches": ["abri"], "abri": ["abri"]
   }
 }

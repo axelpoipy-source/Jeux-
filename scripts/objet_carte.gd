@@ -1804,7 +1804,11 @@ func _hauteur_image() -> float:
 
 ## d : sens du déplacement ou du regard (nul : on garde le sens). Un humain dont la déclaration a
 ## des « directions » se montre de face ou de dos (voir FabriqueSprites.vue).
+var regard := Vector2.ZERO       # vers où elle regarde, même immobile (la vue 3D s'en sert)
+
+
 func _animer(anim: String, d: Vector2) -> void:
+	regard = d
 	if not sprite.sprite_frames.has_animation(anim):
 		anim = "marche" if anim == "fuite" and sprite.sprite_frames.has_animation("marche") else sprite.sprite_frames.get_animation_names()[0]
 	_vue = FabriqueSprites.vue(d, _vue)

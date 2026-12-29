@@ -2,7 +2,8 @@ extends Node3D
 ## Une chose qui vit, bouge ou change : personnage, bête, feu, bâtiment posé. Elle suit son double de la carte plate :
 ## même place, même geste. Sans modèle, elle garde son dessin, debout face à la caméra.
 
-const GESTES := {"marche": "marche", "course": "course", "fuite": "course", "idle": "repos", "assis": "assis", "accroupi": "assis"}
+const GESTES := {"marche": "marche", "course": "course", "fuite": "course", "idle": "repos", "assis": "assis", "accroupi": "assis",
+	"idle_couche": "couche", "vol": "vol", "plane": "plane", "nage": "nage"}
 var vue: Node3D
 var double: Node2D
 var modele := ""
@@ -14,6 +15,9 @@ var _cap := 0.0
 var _allure := 0.0
 var _feu: OmniLight3D = null
 var _flammes: Array = []
+var _hasard := 0.0
+var _pas: Dictionary = {}              # mètres parcourus par une boucle de chaque allure
+var _tombe := false
 
 
 func configurer(v: Node3D, o: Node2D) -> void:
@@ -30,7 +34,9 @@ func configurer(v: Node3D, o: Node2D) -> void:
 		if not js.is_empty():
 			_joueur = js[0]
 			for a in _joueur.get_animation_list():
-				_joueur.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+				_joueur.get_animation(a).loop_mode = Animation.LOOP_NONE if a in ["tombe", "attaque"] else Animation.LOOP_LINEAR
+			_pas = Donnees.vue3d_allures.get(modele, {"marche": 1.45, "course": 2.9})
+			_hasard = float(absi(hash(double.get_instance_id())) % 1000) / 1000.0
 	else:
 		_dessin = Sprite3D.new()
 		add_child(_dessin)
@@ -68,6 +74,12 @@ func suivre(delta: float) -> void:
 		return
 	var p: Vector2 = double.position
 	position = vue.vers3(p)
+	if "_hauteur_vol" in double:
+		position.y += double._hauteur_vol / vue.U
+		if double.def.has("aquatique"):
+			position.y = maxf(position.y + 0.12, vue.eau(p) - 0.10 - 0.05 * float(double.def["aquatique"].get("profondeur_px", [3])[0]))
+		elif str(double.def.get("comportement", {}).get("type", "")) == "voler":
+			position.y += float(double.def["comportement"].get("hauteur_px", [60])[0]) / vue.U
 	if _avant != Vector2.INF and delta > 0.0:
 		var d := p - _avant
 		var v: float = d.length() / vue.U / delta
@@ -75,6 +87,8 @@ func suivre(delta: float) -> void:
 		if d.length() > 0.02:
 			_cap = lerp_angle(_cap, atan2(d.x, d.y), 1.0 - exp(-10.0 * delta))
 	_avant = p
+	if _allure < 0.15 and "regard" in double and double.regard != Vector2.ZERO:
+		_cap = lerp_angle(_cap, atan2(double.regard.x, double.regard.y), 1.0 - exp(-7.0 * delta))
 	if _corps:
 		_corps.rotation.y = _cap
 		_animer()
@@ -91,11 +105,36 @@ func suivre(delta: float) -> void:
 func _animer() -> void:
 	if _joueur == null or not "sprite" in double or double.sprite == null:
 		return
+	if "abattue" in double and double.abattue:
+		if not _tombe:
+			_tombe = true
+			_joueur.speed_scale = 1.0
+			_joueur.play("tombe", 0.08)
+			if Time.get_ticks_msec() - _ne > 1500:
+				return
+			_joueur.seek(9.0, true)           # déjà à terre quand on arrive
+		return
+	_tombe = false
 	var nom := str(double.sprite.animation).trim_suffix("_face").trim_suffix("_dos")
 	var a: String = GESTES.get(nom, "repos")
+	if a == "marche" and _allure < 0.05:
+		a = "repos"
+	if "_bond" in double and (double._bond > 0.0 or double._ramasse > 0.0) and _joueur.has_animation("attaque"):
+		a = "attaque"
+	elif a == "repos" and _joueur.has_animation("broute") and "_peur" in double and double._peur == "calme" and double._charge.is_empty() and not double.epuise:
+		# tranquille, elle broute un moment, relève la tête, recommence : chacune à son heure
+		if fmod(Time.get_ticks_msec() * 0.001 + _hasard * 40.0, 23.0 + 9.0 * _hasard) < 13.0:
+			a = "broute"
 	if not _joueur.has_animation(a):
 		a = "repos" if _joueur.has_animation("repos") else str(_joueur.get_animation_list()[0])
 	if _joueur.current_animation != a:
-		_joueur.play(a, 0.22)
+		_joueur.play(a, 0.25 if a != "vol" else 0.0)
+		if a in ["repos", "marche", "vol", "nage", "broute"]:
+			_joueur.seek(_hasard * _joueur.current_animation_length)
 	# le pied reste où il se pose : la cadence suit le chemin parcouru
-	_joueur.speed_scale = clampf(_allure / 1.45, 0.3, 3.0) if a == "marche" else (clampf(_allure * _joueur.current_animation_length / 2.9, 0.4, 3.0) if a == "course" else 1.0)
+	_joueur.speed_scale = 1.0
+	if a in ["marche", "course", "nage"]:
+		_joueur.speed_scale = clampf(_allure * _joueur.current_animation_length / float(_pas.get("course" if a == "course" else "marche", 1.45)), 0.35, 3.0)
+
+
+var _ne := Time.get_ticks_msec()
