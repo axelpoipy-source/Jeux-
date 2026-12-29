@@ -203,7 +203,7 @@ def poils(t, graine=3):
     coupe = lambda p: (p - TETE) @ _u((0, -.52, .86)) - .062
     f.ajoute((lambda p: np.maximum(f0(p), coupe(p)), a, b), c1, .01)
     # mèches qui partent de la raie et retombent
-    n = 74 if fem else 62
+    n = 135 if fem else 120
     for i in range(n):
         th = np.radians(r.uniform(62, 298) if i % 5 else r.uniform(48, 312))        # 0 : devant
         h = r.uniform(.25, 1)
@@ -216,25 +216,25 @@ def poils(t, graine=3):
         p1 = _dehors(p1, .108)
         p2 = _dehors(p0 * (1, 0, 1) + ex * 1.2 + (0, p0[1] - long * .62, 0) + dv, .108)
         p3 = _dehors(p2 + d * r.uniform(-.005, .035) + (0, -long * .40, 0) + dv, .085)
-        f.ajoute(meche([p0, p1, p2, p3], r.uniform(.015, .021), .0035, .004), _mel(c1, c2, r.uniform(0, .75)), .005, lustre=.45)
+        f.ajoute(meche([p0, p1, p2, p3], r.uniform(.0095, .0135), .0025, .003), _mel(c1, c2, r.uniform(0, .85)), .003, lustre=.30)
     # mèches du front, rejetées sur les côtés, au ras du crâne
     def sur(az, el, plus):                       # point du crâne : azimut (0 devant), hauteur (90 au sommet)
         az, el = np.radians([az, el])
         return c(0, .046, -.026) + np.array([np.sin(az) * np.cos(el) * .101, np.sin(el) * .103, np.cos(az) * np.cos(el) * .114]) * (1 + plus)
-    for i in range(16):
+    for i in range(30):
         s = 1 if i % 2 else -1
-        q = i // 2
-        az = s * (8 + q * 9)
+        q = (i // 2) * .52
+        az = s * (6 + q * 9)
         p0, p1 = sur(az * 1.5, 82 - q * 3, .0), sur(az, 62 - q * 2, .07)
         p2, p3 = sur(az * 1.1 + s * 16, 38 - q * 2, .11), sur(s * (66 + q * 5 + r.uniform(-4, 4)), 10 - q * 3, .10)
         p4 = _dehors(p3 + (s * .004, -r.uniform(.03, .10), -.012), .10)
-        f.ajoute(meche([p0, p1, p2, p3, p4], .0145, .0035, .005), _mel(c1, c2, r.uniform(.05, .8)), .006, lustre=.4)
+        f.ajoute(meche([p0, p1, p2, p3, p4], .0098, .0025, .004), _mel(c1, c2, r.uniform(.05, .85)), .0035, lustre=.3)
     # sourcils
     for s in (-1, 1):
         y = .037 if fem else .034
         f.ajoute(meche([c(s * .012, y - .003, .1065), c(s * .034, y + .0045, .104), c(s * .058, y - .003, .083)], .0048 - .0015 * fem, .0026), c1, .003)
     if t["barbe"]:
-        for i in range(64):
+        for i in range(130):
             u = r.uniform(-1, 1)
             y = r.uniform(-.105, -.032) if abs(u) > .45 else r.uniform(-.108, -.078)
             x = u * .078
@@ -244,7 +244,7 @@ def poils(t, graine=3):
             l = r.uniform(.05, .105) * (1.25 - abs(u) * .55)
             p1 = p0 + d * l * .5 + (0, 0, .006)
             p2 = p0 + d * l + r.uniform(-.012, .012, 3) + (0, 0, -.008)
-            f.ajoute(meche([p0, p1, p2], r.uniform(.011, .015), .0025, .002), _mel(c1, c2, r.uniform(0, .7)), .005, lustre=.35)
+            f.ajoute(meche([p0, p1, p2], r.uniform(.0072, .0100), .0018, .0015), _mel(c1, c2, r.uniform(0, .8)), .003, lustre=.22)
         for s in (-1, 1):                                                            # moustache
             for k in range(3):
                 f.ajoute(meche([c(s * .003, -.046 - k * .002, .1115), c(s * .024, -.052 - k * .003, .106), c(s * .043, -.073 - k * .006, .088)],
@@ -317,6 +317,22 @@ def peau_de_bete(t, graine=5):
         q = np.array([.135 + .03 * np.cos(u * 2 + 1), 1.445 + r.uniform(-.02, .02), -.02 + .085 * np.sin(u)])
         d = _u(q - (.10, 1.36, -.02))
         f.ajoute(meche([q, q + d * .022 + (0, .0, 0), q + d * .035 + (r.uniform(-.01, .01), -.028, 0)], .0145, .002), _mel(f1, f2, r.uniform(0, .8)), .008)
+    # le poil : de petites touffes couchées sur toute la peau
+    n = 0
+    while n < 520:
+        q = np.array([r.uniform(-.23, .23), r.uniform(bas + .03, 1.44), r.uniform(-.2, .2)])
+        for _ in range(3):
+            e = np.eye(3) * .004
+            h = robe(np.vstack([q[None], q + e]))
+            gr = (h[1:] - h[0]) / .004
+            q = q - gr * h[0]
+        nor = _u(gr)
+        n += 1
+        if abs(robe(q[None])[0]) > .003 or np.hypot(q[0] / .15, q[2] / .12) < .75:
+            continue
+        l = r.uniform(.022, .040)
+        bz = _u(np.array([r.uniform(-.25, .25), -1, 0]) - nor * (np.array([0, -1, 0]) @ nor))
+        f.ajoute(meche([q - nor * .004, q + nor * .005 + bz * l * .5, q + nor * .002 + bz * l], .0075, .0015), _mel(f1, f2, r.uniform(-.25, .9)), .004, lustre=.06)
     # ceinture de cuir tressé et sa bourse
     for k in range(2):
         pts = [np.array([np.sin(a) * .158, .972 + k * .017 + .004 * np.sin(a * 14 + k * 3.1), np.cos(a) * .128 - .004]) for a in np.linspace(0, 2 * np.pi, 41)]
@@ -358,6 +374,12 @@ def construire(t, detail=1.0):
         poids(sub, seg, jamb, .05)
         d["j"][zone], d["w"][zone] = sub["j"], sub["w"]
     # le corps caché par le vêtement est retiré : il ne perce jamais
+    bras_ = (np.abs(x[:, 0]) > .15) & (np.abs(x[:, 0]) * 1.12 + x[:, 1] > 1.17)
+    hb = _u((-.62, .78, 0))
+    couvert = (x[:, 1] > .71) & (x[:, 1] < .965)
+    couvert |= (x[:, 1] >= .965) & (x[:, 1] < (1.30 if t["femme"] else 1.5)) & ((x @ hb < (1.165 if t["femme"] else 1.105) - .165 - .02) | (bool(t["femme"]) & (x[:, 1] < 1.31)))
+    couvert &= ~bras_
+    m["f"] = m["f"][~couvert[m["f"]].all(1)]
     out.append(_nuances(m, 1))
     h = visage(t, tete(t).maille(.0033, tr(11000)))
     attache(h, rang["tete"])
