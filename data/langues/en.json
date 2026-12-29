@@ -5475,7 +5475,8 @@
 "La cinématique se raconte aussi en anglais, allemand, chinois et japonais, avec la même voix.": "The intro is also told in English, German, Chinese and Japanese, by the same voice.",
 "Le titre du jeu s'écrit dans ta langue, à la fin de la cinématique.": "The game's title is written in your language at the end of the intro.",
 "Toutes les nouveautés, même les plus anciennes, se lisent dans ta langue.": "All the news, even the oldest, can be read in your language.",
-"Noms de lieux, de villes et derniers boutons oubliés : plus rien ne reste en français.": "Names of places and towns, and the last forgotten buttons: nothing is left in French."
+"Noms de lieux, de villes et derniers boutons oubliés : plus rien ne reste en français.": "Names of places and towns, and the last forgotten buttons: nothing is left in French.",
+"auto": "auto"
 },
 "propres": {
 "nom|Charger": "Charge",

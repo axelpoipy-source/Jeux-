@@ -13,7 +13,7 @@ const CHOIX := {"fr": "Français", "en": "English", "de": "Deutsch", "zh": "中�
 ## Clés de data/ qui ne se lisent jamais à l'écran, même si leur valeur ressemble à une phrase.
 const TECHNIQUES := ["bus", "id", "sprite", "touches"]
 ## Sous ces clés, un mot seul en minuscules se lit aussi (ailleurs, c'est un identifiant).
-const NOMS := ["nom", "verbes", "nom_petit", "nom_sauvage", "gouvernement", "bonnes", "mots", "voir", "complements", "debuts", "fins"]
+const NOMS := ["nom", "verbes", "nom_petit", "nom_sauvage", "gouvernement", "bonnes", "mots", "voir", "complements", "debuts", "fins", "auto"]
 
 static var code := "fr"
 static var imposee := ""      # par un test : la langue que charger() doit prendre

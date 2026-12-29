@@ -5475,7 +5475,8 @@
 "La cinématique se raconte aussi en anglais, allemand, chinois et japonais, avec la même voix.": "オープニングが英語、ドイツ語、中国語、日本語でも、同じ声で語られます。",
 "Le titre du jeu s'écrit dans ta langue, à la fin de la cinématique.": "オープニングの最後に、ゲームの題名があなたの言語で表示されます。",
 "Toutes les nouveautés, même les plus anciennes, se lisent dans ta langue.": "いちばん古いものまで、すべての更新情報があなたの言語で読めます。",
-"Noms de lieux, de villes et derniers boutons oubliés : plus rien ne reste en français.": "地名、町の名前、残っていたボタンまで、フランス語のままのものはもうありません。"
+"Noms de lieux, de villes et derniers boutons oubliés : plus rien ne reste en français.": "地名、町の名前、残っていたボタンまで、フランス語のままのものはもうありません。",
+"auto": "自動"
 },
 "propres": {
 "nom|Charger": "突撃",

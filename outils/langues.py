@@ -22,7 +22,7 @@ import sys
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LANGUES = ["en", "de", "zh", "ja"]
 TECHNIQUES = ["bus", "id", "sprite", "touches"]
-NOMS = ["nom", "verbes", "nom_petit", "nom_sauvage", "gouvernement", "bonnes", "mots", "voir", "complements", "debuts", "fins"]
+NOMS = ["nom", "verbes", "nom_petit", "nom_sauvage", "gouvernement", "bonnes", "mots", "voir", "complements", "debuts", "fins", "auto"]
 SANS_TEXTE = ["emprises.json", "symboles.json", "pont_pieces.json", "marine_planches.json", "marine_naufrages.json",
               "trains_planches.json", "montures.json", "coiffes.json", "sons.json", "mises_a_jour.json",
               "cinematique_voix.json"]
