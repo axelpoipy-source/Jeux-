@@ -384,6 +384,12 @@ func _suivre_terrain(p: Vector2) -> void:
 var _tour := 0
 
 
+## Tout le paysage autour du personnage est-il posé ?
+func complet() -> bool:
+	var r := int(conf["rayon_lointain"])
+	return _travail == null and _terrains.size() >= (2 * r + 1) * (2 * r + 1) and _terrains.values().all(func(t): return t.pret)
+
+
 func _batir(m: Vector2i) -> void:
 	var d: Dictionary = carte.morceaux[m]["donnees"] if carte.morceaux.has(m) else await _gen.morceau_etale(m.x, m.y)
 	var t := Terrain.new()

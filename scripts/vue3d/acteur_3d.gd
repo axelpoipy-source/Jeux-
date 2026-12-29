@@ -70,7 +70,7 @@ func suivre(delta: float) -> void:
 	position = vue.vers3(p)
 	if _avant != Vector2.INF and delta > 0.0:
 		var d := p - _avant
-		var v := d.length() / vue.U / delta
+		var v: float = d.length() / vue.U / delta
 		_allure = lerpf(_allure, v if v < 20.0 else 0.0, 1.0 - exp(-12.0 * delta))
 		if d.length() > 0.02:
 			_cap = lerp_angle(_cap, atan2(d.x, d.y), 1.0 - exp(-10.0 * delta))

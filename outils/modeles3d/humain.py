@@ -32,11 +32,32 @@ def squelette():
         for a, b in (("bras", "avant"), ("avant", "main"), ("cuisse", "tibia"), ("tibia", "pied"), ("pied", "orteils")):
             fin[f"{a}.{c}"] = pos[f"{b}.{c}"]
         fin[f"main.{c}"], fin[f"orteils.{c}"] = np.array(f(BOUT["main.g"]), float), np.array(f(BOUT["orteils.g"]), float)
-    for c in "gd":                                       # l'aine : la jupe s'y plie en deux temps, à mi-chemin de la cuisse
-        noms.append(f"pli.{c}")
-        pos[f"pli.{c}"], par[f"pli.{c}"], fin[f"pli.{c}"] = pos[f"cuisse.{c}"], "bassin", None
-    loin = np.array([0, -9., 0])                         # ce pli ne tient que ce qu'on lui confie
+    # articulations d'appoint, à mi-rotation : le membre se plie sans s'écraser
+    for ap, (n, _) in APPOINT.items():
+        for c in "gd":
+            noms.append(f"{ap}.{c}")
+            pos[f"{ap}.{c}"], par[f"{ap}.{c}"], fin[f"{ap}.{c}"] = pos[f"{n}.{c}"], par[f"{n}.{c}"], None
+    for k in range(PANS):                                # les pans de la jupe, accrochés à la ceinture
+        noms.append(f"jupe.{k}")
+        pos[f"jupe.{k}"], par[f"jupe.{k}"], fin[f"jupe.{k}"] = pan(k)[0], "bassin", None
+    loin = np.array([0, -9., 0])                         # ces os ne tiennent que ce qu'on leur confie
     return noms, par, pos, [(n, loin, loin - (0, .1, 0)) if fin[n] is None else (n, pos[n], fin[n]) for n in noms]
+
+
+APPOINT = {"epaule": ("bras", .075), "coude": ("avant", .042), "hanche": ("cuisse", .08), "genou": ("tibia", .062)}   # os, demi-largeur du pli
+PANS, TAILLE_Y = 12, .945
+
+
+def evase(k):
+    """Angle (degrés) dont le pan s'écarte déjà par sa coupe."""
+    a = 2 * np.pi * k / PANS
+    return np.degrees(np.arctan2(np.hypot(np.sin(a) * .062, np.cos(a) * .075), .31))
+
+
+def pan(k):
+    """Charnière d'un pan de jupe et sa direction vers le dehors."""
+    a = 2 * np.pi * k / PANS
+    return np.array([np.sin(a) * .148, TAILLE_Y, np.cos(a) * .116 - .004]), np.array([np.sin(a), 0, np.cos(a)])
 
 
 HOMME = dict(peau="b5794f", peau2="96573a", levre="9c5346", poil="4a2c1b", poil2="7d5030", iris="5a3a1e", fourrure="6f4c31",
@@ -68,13 +89,20 @@ def corps(t):
         b, a, w = J["bras.g"], J["avant.g"], J["main.g"]
         b = (b[0] * e, b[1], b[2])
         g = 1 - .2 * fem
-        # bras
-        f.ajoute(oeuf(x((b[0] + .012, b[1] - .008, b[2])), (.062 * g, .07 * g, .062 * g), (0, 0, s * 38)), p, .035)                  # deltoïde
-        f.ajoute(fuseau(x(b), x(a), .048 * g, .040 * g), p, .02)
-        f.ajoute(oeuf(x((.28, 1.29, .006)), (.034 * m * g, .068, .034 * m * g), (0, 0, s * 41)), p, .022)       # biceps
-        f.ajoute(oeuf(x((.275, 1.285, -.045)), (.032 * g, .075, .03 * g), (0, 0, s * 41)), p, .025)
-        f.ajoute(fuseau(x(a), x(w), .040 * g, .0265 * g), p, .02)
-        f.ajoute(oeuf(x((.405, 1.135, -.018)), (.043 * g, .07, .04 * g), (0, 0, s * 38)), p, .025)
+        # bras : os, muscles et coude, posés le long du membre (t : de l'épaule au coude, du coude au poignet)
+        B, A, W, h = np.array(b), np.array(a), np.array(w), np.array((.76, .65, 0))
+        P = lambda u, v, t, dehors=0., devant=0.: x(u + (v - u) * t + h * dehors + np.array((0, 0, devant)))
+        f.ajoute(oeuf(P(B, A, .13, .016), (.055 * g, .095, .058 * g), (0, 0, s * 38)), p, .035)              # deltoïde
+        f.ajoute(fuseau(x(b), x(a), .043 * g, .034 * g), p, .02)
+        f.ajoute(oeuf(P(B, A, .56, .0, .021), (.036 * m * g, .086, .033 * m * g), (0, 0, s * 41)), p, .018)       # biceps
+        f.ajoute(oeuf(P(B, A, .47, .004, -.022), (.037 * g, .098, .033 * g), (0, 0, s * 41)), p, .02)             # triceps
+        f.ajoute(fuseau(P(B, A, .98, .015, -.004), P(B, A, .98, -.015, -.004), .0265 * g, .0265 * g), p, .016)
+        f.ajoute(oeuf(P(B, A, .985, 0, -.021), (.019 * g, .024, .018 * g), (0, 0, s * 40)), p, .012)             # pointe du coude
+        f.ajoute(fuseau(x(a), x(w), .033 * g, .0215 * g), p, .02)
+        f.ajoute(oeuf(P(A, W, .24, .013, .008), (.030 * g, .088, .034 * g), (0, 0, s * 38)), p, .02)
+        f.ajoute(oeuf(P(A, W, .27, -.013, -.004), (.027 * g, .085, .031 * g), (0, 0, s * 38)), p, .02)
+        f.ajoute(fuseau(P(A, W, .80, 0, .008), P(A, W, 1.03, 0, .011), .0195 * g, .0185 * g), p, .015)             # poignet plat
+        f.ajoute(fuseau(P(A, W, .80, 0, -.008), P(A, W, 1.03, 0, -.011), .0195 * g, .0185 * g), p, .015)
         # main
         d = _u((.09, -.105, .012))
         lat = _u(np.cross(d, (0.75, .66, 0)))
@@ -82,7 +110,7 @@ def corps(t):
         nor = _u(np.cross(d, lat))
         pc = np.array(w) + d * .045
         R = lambda k, l: x(pc + d * k + lat * l)
-        f.ajoute(fuseau(x(np.array(w) - d * .01), R(0, 0), .027 * g, .032 * g), p, .015)
+        f.ajoute(fuseau(x(np.array(w) - d * .005), R(0, 0), .023 * g, .029 * g), p, .015)
         for q in (-.022, 0, .02):
             f.ajoute(fuseau(R(-.008, q * .8), R(.034, q), .021, .0165), p, .012)
         for q, l in ((-.030, .058), (-.0105, .068), (.0095, .072), (.0295, .064)):
@@ -99,10 +127,13 @@ def corps(t):
         f.ajoute(oeuf(x((.115, .74, .028)), (.062 * q, .15, .058)), p, .04)
         f.ajoute(oeuf(x((.09, .72, -.035)), (.055 * q, .15, .05)), p, .04)
         f.ajoute(boule(x((.115, .505, .035)), .036), p, .03)                                              # genou
-        f.ajoute(fuseau(x(k), x(h), .047, .030), p, .025)
+        f.ajoute(fuseau(x(k), x(h), .047, .033), p, .025)
+        f.ajoute(fuseau(x((.124, .20, -.022)), x((.127, .05, -.047)), .024, .031), p, .03)                          # tendon et talon
         f.ajoute(oeuf(x((.122, .37, -.033)), (.045, .105, .045)), p, .035)                                    # mollet
-        f.ajoute(oeuf(x((.127, .055, -.055)), (.034, .045, .04)), p, .025)
-        f.ajoute(fuseau(x((.127, .072, -.02)), x((.135, .036, .085)), .040, .030), p, .03)
+        f.ajoute(oeuf(x((.127, .036, -.050)), (.034, .035, .037)), p, .03)
+        for q in (-1, 1):
+            f.ajoute(boule(x((.126 + q * .024, .098, -.018)), .016), p, .02)                             # chevilles
+        f.ajoute(fuseau(x((.127, .078, -.015)), x((.135, .036, .085)), .041, .030), p, .04)
         f.ajoute(oeuf(x((.132, .028, .07)), (.046, .027, .062)), p, .02)
         for i, (dx, dz, r) in enumerate(((-.026, .135, .019), (-.002, .138, .0145), (.017, .131, .013), (.033, .121, .012), (.046, .107, .011))):
             f.ajoute(oeuf(x((.134 + dx, .02, dz)), (r * .95, r * .9, r * 1.6)), p2, .008)
@@ -209,7 +240,7 @@ def poils(t, graine=3):
     # mèches qui partent de la raie et retombent
     n = 135 if fem else 120
     for i in range(n):
-        th = np.radians(r.uniform(62, 298) if i % 5 else r.uniform(48, 312))        # 0 : devant
+        th = np.radians(r.uniform(70 if fem else 62, 290 if fem else 298) if i % 5 or fem else r.uniform(48, 312))        # 0 : devant
         h = r.uniform(.25, 1)
         d = np.array([np.sin(th), 0, np.cos(th)])
         p0 = c(0, .048, -.028) + d * (.092 * np.sqrt(max(1 - (h * .85) ** 2, .05))) * (1, 1, 1.12) + (0, .098 * h * .85, 0)
@@ -231,7 +262,7 @@ def poils(t, graine=3):
         az = s * (6 + q * 9)
         p0, p1 = sur(az * 1.5, 82 - q * 3, .0), sur(az, 62 - q * 2, .07)
         p2, p3 = sur(az * 1.1 + s * 16, 38 - q * 2, .11), sur(s * (66 + q * 5 + r.uniform(-4, 4)), 10 - q * 3, .10)
-        p4 = _dehors(p3 + (s * .004, -r.uniform(.03, .10), -.012), .10)
+        p4 = _dehors(p3 + (s * (.012 if fem else .004), -r.uniform(.03, .10), -.030 if fem else -.012), .116 if fem else .10)
         f.ajoute(meche([p0, p1, p2, p3, p4], .0098, .0025, .004), _mel(c1, c2, r.uniform(.05, .85)), .0035, lustre=.3)
     # le dessus de la tête : des mèches qui rayonnent depuis l'épi, jamais une calotte lisse
     for i in range(64):
@@ -292,7 +323,7 @@ def peau_de_bete(t, graine=5):
         a = np.arctan2(p[:, 0], p[:, 2])
         y = p[:, 1]
         jupe = np.clip((.95 - y) / .33, 0, 1)
-        rx, rz = .150 + .062 * jupe, .118 + .075 * jupe
+        rx, rz = .150 + .062 * jupe ** .7, .118 + .075 * jupe ** .7
         pli = np.sin(a * 9 + np.sin(a * 3) * 1.4) * .008 * jupe
         d1 = np.sqrt((p[:, 0] / (rx + pli)) ** 2 + ((p[:, 2] + .004) / (rz + pli)) ** 2)
         d1 = (d1 - 1) * np.minimum(rx, rz)
@@ -319,7 +350,7 @@ def peau_de_bete(t, graine=5):
         a = r.uniform(-np.pi, np.pi)
         y = bas + r.uniform(.0, .30) ** 1.0
         jupe = np.clip((.95 - y) / .33, 0, 1)
-        q = np.array([np.sin(a) * (.150 + .062 * jupe), y, np.cos(a) * (.118 + .075 * jupe) - .004])
+        q = np.array([np.sin(a) * (.150 + .062 * jupe ** .7), y, np.cos(a) * (.118 + .075 * jupe ** .7) - .004])
         d = np.array([np.sin(a), 0, np.cos(a)])
         l = r.uniform(.035, .065)
         f.ajoute(meche([q + (0, .012, 0), q + d * .010 + (0, -l * .5, 0), q + d * .013 + (r.uniform(-.008, .008), -l, 0)], .0135, .002),
@@ -356,6 +387,89 @@ def peau_de_bete(t, graine=5):
     return f
 
 
+def _lisse(x):
+    x = np.clip(x, 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+def _garde(m, w):
+    """Garde les quatre os qui pèsent le plus."""
+    k = np.argsort(-w, axis=1)[:, :4]
+    v = np.take_along_axis(w, k, 1)
+    m["j"], m["w"] = k, v / v.sum(1, keepdims=True)
+
+
+def _membres(m, rang, pos):
+    """Le tronc suit la colonne ; le long d'un membre, chaque point passe d'un os au suivant autour de la vraie articulation."""
+    x = m["v"]
+    w = np.zeros((len(x), len(rang)))
+    y = x[:, 1]
+    bas = 0.
+    et = [("bassin", None), ("ventre", 1.05), ("torse", 1.21), ("cou", 1.45), ("tete", 1.55)]
+    part = np.ones(len(x))
+    for i in range(len(et) - 1, 0, -1):
+        k = _lisse((y - et[i][1]) / .10 + .5) if i < 3 else _lisse((y - et[i][1]) / .05 + .5)
+        w[:, rang[et[i][0]]] = part * k
+        part = part * (1 - k)
+    w[:, rang["bassin"]] = part
+    for c, s in (("g", 1), ("d", -1)):
+        for chaine in (("bras", "avant", "main"), ("cuisse", "tibia", "pied", "orteils")):
+            os = [f"{n}.{c}" for n in chaine]
+            P = [pos[o] for o in os]
+            bout = np.array(BOUT[("main.g" if chaine[0] == "bras" else "orteils.g")]) * (s, 1, 1)
+            P2 = P + [bout]
+            dirs = [_u(P2[i + 1] - P2[i]) for i in range(len(P))]
+            if chaine[0] == "bras":              # ce qui est bras et non flanc : assez près de l'axe
+                d = np.min([fuseau(P2[i], P2[i + 1], 0, 0)[0](x) for i in range(len(P))], axis=0)
+                t = (x - P[0]) @ dirs[0]
+                dedans = np.where(t > .20, 1., 1 - _lisse((d - .068) / .04)) * (s * x[:, 0] > .09)
+                dedans = np.where((t > .20) & (d > .11), 0, dedans)
+            else:
+                dedans = 1. * (s * x[:, 0] > 0) * (y < 1.02) * (np.abs(x[:, 0]) < .24)
+            reste = dedans.copy()
+            tronc = w.copy()
+            part = dedans
+            vals = {}
+            for i, o in enumerate(os):          # de l'os d'avant à celui-ci, en passant par l'os d'appoint
+                ax = _u(dirs[i] + (dirs[i - 1] if i else dirs[i])) if chaine[i] != "pied" else np.array([0, -1., 0])
+                ap = next((a for a, (n, _) in APPOINT.items() if n == chaine[i]), None)
+                l = APPOINT[ap][1] if ap else (.026 if chaine[i] != "orteils" else .02)
+                u = np.clip(((x - P[i]) @ ax) / l, -1, 1)
+                if ap:
+                    a_, m_, b_ = np.where(u < 0, _lisse(-u), 0), 1 - _lisse(np.abs(u)), np.where(u > 0, _lisse(u), 0)
+                else:
+                    b_ = _lisse(u * .5 + .5)
+                    a_, m_ = 1 - b_, 0 * u
+                vals[o] = (a_, m_, b_, ap)
+            avant = np.ones(len(x))              # part qui a dépassé l'articulation précédente
+            wm = np.zeros_like(w)
+            for i, o in enumerate(os):
+                a_, m_, b_, ap = vals[o]
+                if i == 0:
+                    au = a_
+                else:
+                    wm[:, rang[os[i - 1]]] += avant * a_
+                if ap:
+                    wm[:, rang[f"{ap}.{c}"]] += avant * m_
+                avant = avant * b_
+            wm[:, rang[os[-1]]] += avant
+            w = tronc * (1 - dedans * (1 - au))[:, None] + wm * dedans[:, None]
+    _garde(m, w)
+
+
+def jupe(m, rang, haut=TAILLE_Y):
+    """Tout ce qui pend sous la ceinture suit les douze pans ; les gestes les écartent des jambes."""
+    v = m["v"]
+    b = _lisse((haut + .01 - v[:, 1]) / .045)
+    a = (np.arctan2(v[:, 0] / .148, (v[:, 2] + .004) / .116) / (2 * np.pi) * PANS) % PANS
+    i = a.astype(int) % PANS
+    t = a - np.floor(a)
+    z = np.where(b > 0)[0]
+    j0 = np.array([rang[f"jupe.{k}"] for k in range(PANS)])
+    m["j"][z] = np.stack([np.full(len(z), rang["bassin"]), j0[i[z]], j0[(i[z] + 1) % PANS], np.zeros(len(z), int)], 1)
+    m["w"][z] = np.stack([1 - b[z], b[z] * (1 - t[z]), b[z] * t[z], np.zeros(len(z))], 1)
+
+
 def _nuances(m, graine, force=.10, haut=.0):
     b = nuage(m["v"], 14, graine)
     m["c"] = np.clip(m["c"] * (1 + force * b)[:, None], 0, 1)
@@ -370,28 +484,20 @@ def construire(t, detail=1.0):
     out = []
     tr = lambda n: int(n * detail)
     m = corps(t).maille(.0062, tr(15000))
-    # chaque membre ne suit que ses os
     x = m["v"]
-    d = m
-    poids(d, seg, None, .05)
-    for c, s in (("g", 1), ("d", -1)):
-        bras = [rang[f"{n}.{c}"] for n in ("bras", "avant", "main")] + [rang["torse"]]
-        zone = (s * x[:, 0] > .15) & (x[:, 1] > .84) & (x[:, 1] + (s * x[:, 0] - .17) * 1.12 > .98)
-        sub = {k: d[k][zone] for k in ("v",)}
-        poids(sub, seg, bras, .045)
-        d["j"][zone], d["w"][zone] = sub["j"], sub["w"]
-        jamb = [rang[f"{n}.{c}"] for n in ("cuisse", "tibia", "pied", "orteils")] + [rang["bassin"]]
-        zone = (s * x[:, 0] > 0) & (x[:, 1] < .93) & (s * x[:, 0] < .24) & ~((s * x[:, 0] > .3))
-        sub = {"v": x[zone]}
-        poids(sub, seg, jamb, .05)
-        d["j"][zone], d["w"][zone] = sub["j"], sub["w"]
+    _membres(m, rang, pos)
     # le corps caché par le vêtement est retiré : il ne perce jamais
     bras_ = (np.abs(x[:, 0]) > .15) & (np.abs(x[:, 0]) * 1.12 + x[:, 1] > 1.17)
     hb = _u((-.62, .78, 0))
-    couvert = (x[:, 1] > .71) & (x[:, 1] < .965)
+    couvert = (x[:, 1] > .77) & (x[:, 1] < .965)
     couvert |= (x[:, 1] >= .965) & (x[:, 1] < (1.30 if t["femme"] else 1.5)) & ((x @ hb < (1.165 if t["femme"] else 1.105) - .165 - .02) | (bool(t["femme"]) & (x[:, 1] < 1.31)))
     couvert &= ~bras_
     m["f"] = m["f"][~couvert[m["f"]].all(1)]
+    k = _lisse((x[:, 1] - .67) / .10) * (x[:, 1] < .95) * ~bras_ * .16        # sous la jupe, la cuisse est un peu plus fine
+    for s in (-1, 1):
+        z = s * x[:, 0] > 0
+        x[z, 0] += (s * .098 - x[z, 0]) * k[z]
+        x[z, 2] += (.0 - x[z, 2]) * k[z]
     out.append(_nuances(m, 1))
     h = visage(t, tete(t).maille(.0033, tr(11000)))
     attache(h, rang["tete"])
@@ -404,18 +510,8 @@ def construire(t, detail=1.0):
     c = poils(t).maille(.0036, tr(17000))
     out.append(attache(_nuances(c, 4, .22), rang["tete"]))
     r = peau_de_bete(t).maille(.0056, tr(17000))
-    # la jupe suit les cuisses à moitié, pour ne jamais les laisser passer au travers
     poids(r, seg, [rang[n] for n in ("bassin", "ventre", "torse")], .05)
-    lisse = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
-    b, e = lisse((.955 - r["v"][:, 1]) / .09), lisse((.90 - r["v"][:, 1]) / .13)
-    g = lisse(.5 + r["v"][:, 0] / .13)
-    w5 = np.stack([1 - b, b * (1 - e) * g, b * (1 - e) * (1 - g), b * e * g, b * e * (1 - g)], 1)
-    k5 = np.argsort(-w5, axis=1)[:, :4]
-    j2 = np.array([rang[n] for n in ("bassin", "pli.g", "pli.d", "cuisse.g", "cuisse.d")])[k5]
-    w2 = np.take_along_axis(w5, k5, 1)
-    w2 /= w2.sum(1, keepdims=True)
-    zone = r["v"][:, 1] < .955
-    r["j"][zone], r["w"][zone] = j2[zone], w2[zone]
+    jupe(r, rang)
     out.append(_nuances(r, 6, .28))
     m = assemble(*out)
     os = [(n, par[n], pos[n] - (pos[par[n]] if par[n] else 0)) for n in noms]

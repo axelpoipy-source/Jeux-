@@ -62,7 +62,12 @@ var vue3d: Node3D = null            # le monde montré en 3D (scripts/vue3d/), o
 
 ## La 3D attend l'accord d'Axel pour remplacer la carte plate : on l'ouvre par « -- vue3d » au lancement, ou par
 ## ?vue3d dans l'adresse de la page.
+var forcer_3d := false
+
+
 func voulue_en_3d() -> bool:
+	if forcer_3d:
+		return true
 	if "vue3d" in OS.get_cmdline_user_args():
 		return true
 	return OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("vue3d")
