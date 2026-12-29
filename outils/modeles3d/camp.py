@@ -106,7 +106,7 @@ def abri(graine=2, larg=2.3, prof=2.5, haut=1.85):
         e = nuage(c, 1.3, graine + s)
         t = np.clip(.45 + .5 * e + r.normal(0, .16, n), 0, 1)
         col = melange(["3c3a1c", "5f6a2a", "8a8038", "a9793a", "7d4c26"], t) * (.8 + .35 * u)[:, None]
-        cs.append(feuilles(c, dirs, np.tile(nor, (n, 1)), r.uniform(.16, .30, n), col, .55 + .4 * u, .004, r, .5, .5, .45))
+        cs.append(feuilles(c, dirs, np.tile(nor, (n, 1)), r.uniform(.16, .30, n), col, .55 + .4 * u, .004, r, .5, .75, sorte="f_chene"))
         # dessous sombre, pour qu'on ne voie pas le jour
         p = np.array([[s * w * 1.0, .02, -d], [s * w * 1.0, .02, d], [0, haut, d], [0, haut, -d]]) + nor * .03
         for k, fl in ((1, [[0, 1, 2], [0, 2, 3]]), (-1, [[0, 2, 1], [0, 3, 2]])):
@@ -116,14 +116,14 @@ def abri(graine=2, larg=2.3, prof=2.5, haut=1.85):
     x = r.uniform(-1, 1, n)
     y = r.uniform(0, 1, n) * (1 - np.abs(x))
     cs.append(feuilles(np.stack([x * w, y * haut, np.full(n, -d - .05)], 1), np.array([0, -1, 0]) + r.normal(0, .35, (n, 3)), np.tile([0, .25, -1.], (n, 1)), .24,
-                       melange(["3c3a1c", "6b6a2c", "8c6a34"], r.uniform(0, 1, n)), .6, .004, r))
+                       melange(["3c3a1c", "6b6a2c", "8c6a34"], r.uniform(0, 1, n)), .6, .004, r, sorte="f_ovale"))
     # litière au sol, à l'entrée
     n = 260
     a, q = r.uniform(0, 6.283, n), np.sqrt(r.uniform(0, 1, n))
     p = np.stack([np.cos(a) * q * w * 1.25, r.uniform(.01, .05, n), np.sin(a) * q * d * 1.35], 1)
     cs.append(feuilles(p, np.stack([np.cos(a * 7), np.zeros(n), np.sin(a * 7)], 1), np.tile([0, 1., 0], (n, 1)) + r.normal(0, .2, (n, 3)), .15,
-                       melange(["8a5a2c", "a9793a", "6b6a2c"], r.uniform(0, 1, n)), .8, 0, r))
-    return {"argile": _sol(b), "feuillage": assemble(*cs)}
+                       melange(["8a5a2c", "a9793a", "6b6a2c"], r.uniform(0, 1, n)), .8, 0, r, sorte="f_chene"))
+    return {"argile": _sol(b), "aiguilles": assemble(*cs)}          # la couverture ne tombe pas en automne
 
 
 def fagot(graine=3):

@@ -9,6 +9,8 @@ uniform float vent = 1.0;
 uniform bool houppe = false;         // une masse lointaine : des feuilles peintes, un bord découpé
 uniform bool caduc = false;          // les feuilles qui roussissent en automne et tombent en hiver
 
+uniform sampler2D feuilles : filter_linear_mipmap_anisotropic, repeat_disable;   // les rameaux peints (outils/modeles3d/feuilles_peintes.py)
+
 uniform float monte = 100000.0;
 varying vec3 monde;
 varying vec3 place;
@@ -39,8 +41,22 @@ void fragment() {
 	if (feuille.y > monte) { discard; }
 	if (PROJECTION_MATRIX[3][3] < 0.5 && devant_heros(feuille)) { discard; }
 	ALBEDO = COLOR.rgb * teinte.rgb;
-	if (caduc) {
-		float h = fract(sin(dot(floor(feuille_ici * 23.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+	float h = fract(sin(dot(floor(feuille_ici * 23.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+	float bois = 0.0;
+	float coupe = 1.0;
+	if (UV2.x > 0.0) {
+		vec4 f = texture(feuilles, UV2);
+		vec2 g = UV2 * 2048.0;
+		float loin = max(0.0, 0.5 * log2(max(dot(dFdx(g), dFdx(g)), dot(dFdy(g), dFdy(g)))));
+		coupe = f.a * (1.0 + loin * 0.28);                                 // au loin, les feuilles ne maigrissent pas
+		coupe = clamp((coupe - 0.5) / max(fwidth(coupe), 0.0001) + 0.5, 0.0, 1.0);
+		if (coupe < 0.05) { discard; }
+		bois = f.b;
+		h = fract(h + f.g * 3.7);                                          // chaque feuille du rameau a sa teinte, et tombe à son heure
+		vec3 verte = ALBEDO * (f.r * 2.0) * mix(vec3(0.86, 0.90, 1.0), vec3(1.16, 1.08, 0.82), f.g);
+		ALBEDO = mix(verte, vec3(0.17, 0.10, 0.055) * (f.r * 2.0), bois);
+	}
+	if (caduc && bois < 0.5) {
 		if (h < saison.y * 1.02 - chaud * 2.0) { discard; }
 		float l = dot(ALBEDO, vec3(0.3, 0.6, 0.1));
 		vec3 roux = mix(vec3(0.62, 0.40, 0.09), vec3(0.42, 0.17, 0.07), smoothstep(0.25, 0.95, tirage)) * (l * 5.0 + 0.12);
@@ -60,6 +76,8 @@ void fragment() {
 	AO = COLOR.a;
 	AO_LIGHT_AFFECT = 0.6;
 	ROUGHNESS = 0.8;
+	ALPHA = coupe;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	reflet = UV.x;
 	creux = COLOR.a;
 	EMISSION = lisere(n, VIEW, ALBEDO, COLOR.a) * 0.5;

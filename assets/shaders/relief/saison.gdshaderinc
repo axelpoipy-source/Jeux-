@@ -21,14 +21,5 @@ global uniform vec3 oeil_vu;
 
 // Franc, jamais en semis de points (Axel : « aucun pixel ») : une feuille s'efface entière, un tronc se coupe net.
 bool devant_heros(vec3 p) {
-	vec3 d = heros_vu - oeil_vu;
-	float l = length(d);
-	d /= l;
-	float t = dot(p - oeil_vu, d);
-	float pres = 1.0 - smoothstep(1.5, 3.0, length(p - oeil_vu));        // le nez dans un feuillage : il s'écarte
-	if (t > l - 0.9 || t < -0.5) { return false; }
-	float r = length(p - oeil_vu - d * t) / (0.35 + 1.25 * max(t, 0.0) / l);
-	float voile = 1.0 * (1.0 - smoothstep(0.55, 1.0, r)) * smoothstep(l - 0.9, l - 1.7, t);
-	voile = max(voile, pres);
-	return voile > 0.5;
+	return length(p - oeil_vu) < 1.7;        // le nez dans un feuillage : il s'écarte ; le reste pâlit tout entier (decor_3d.gd)
 }

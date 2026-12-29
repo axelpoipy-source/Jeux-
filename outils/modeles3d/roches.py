@@ -99,7 +99,7 @@ def lierre(L, graine, lignes):
         t = np.linspace(0, 1, n)
         q = np.array(p) + np.stack([.12 * np.sin(t * 5 + p[0] * 9) + r.normal(0, .07, n), -t * l, .05 + r.uniform(0, .07, n)], 1)
         c = melange(("24391c", "3f6129", "6d8c3c"), r.uniform(0, 1, n))
-        o.append(feuilles(q, _u(np.c_[r.normal(0, .5, n), -np.ones(n), r.uniform(.1, .7, n)]), np.tile((0., .3, 1.), (n, 1)), r.uniform(.10, .17, n) * [1, 1.4, 2.2][L], c, np.ones(n), np.zeros(n), r, .25, .7))
+        o.append(feuilles(q, _u(np.c_[r.normal(0, .5, n), -np.ones(n), r.uniform(.1, .7, n)]), np.tile((0., .3, 1.), (n, 1)), r.uniform(.13, .22, n) * [1, 1.4, 2.2][L], c, np.ones(n), np.zeros(n), r, .25, 1.0, sorte="f_lierre"))
     return o
 
 

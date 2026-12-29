@@ -56,7 +56,7 @@ def pyrite(L, graine=1):
     return tout(*o)
 
 
-def tas_de_feuilles(L, teintes, graine=1, forme=.55, branche_=False):
+def tas_de_feuilles(L, teintes, graine=1, forme=.55, branche_=False, sorte="f_ovale"):
     r = _r(graine)
     f = Forme().ajoute(oeuf((0, -.02, 0), (.42, .17, .38)), "4a2f1a", 0).maille([.05, .09, .15][L], None, lambda p: .04 * nuage(p, 5, graine))
     _teinte(f, "2e1c10", "5a3a20", 8, graine)
@@ -66,7 +66,7 @@ def tas_de_feuilles(L, teintes, graine=1, forme=.55, branche_=False):
     nor = np.stack([np.cos(a) * q, np.full(n, .75), np.sin(a) * q], 1)
     b = r.uniform(0, 6.283, n)
     c = melange(teintes, np.clip(r.uniform(0, 1, n) + .3 * nuage(p, 6, graine), 0, 1)) * (.62 + .38 * np.clip(p[:, 1] / .17, 0, 1))[:, None]
-    fe = feuilles(p, np.stack([np.cos(b), r.normal(.1, .4, n), np.sin(b)], 1), nor + r.normal(0, .4, (n, 3)), [.13, .21, .36][L] * r.uniform(.7, 1.25, n), c, .9, 0, r, .5, forme, .5)
+    fe = feuilles(p, np.stack([np.cos(b), r.normal(.1, .4, n), np.sin(b)], 1), nor + r.normal(0, .4, (n, 3)), [.13, .21, .36][L] * r.uniform(.7, 1.25, n) * 1.15, c, .9, 0, r, .7, forme * 1.2, sorte=sorte)
     fe["g"][:] = .3
     o = [f, fe]
     if L < 2:
@@ -606,7 +606,7 @@ def couche(L, genre="feuilles"):
     nor = np.stack([np.cos(a) * q * .8, np.ones(n), np.sin(a) * q * .8], 1)
     b = r.uniform(0, 6.283, n)
     te = ("7a5a26", "b08a3e", "d8b868", "8a9040") if herbe else ("5a4a20", "8a7434", "b88a44", "5f7a30", "a3622c")
-    fe = feuilles(p, np.stack([np.cos(b), r.normal(0, .15, n), np.sin(b)], 1), nor + r.normal(0, .25, (n, 3)), [.30, .45, .7][L] * r.uniform(.6, 1.2, n) * (1. if genre != "feuilles" else .8), melange(te, r.uniform(0, 1, n)), .85, 0, r, .3, .12 if herbe else .28)
+    fe = feuilles(p, np.stack([np.cos(b), r.normal(0, .15, n), np.sin(b)], 1), nor + r.normal(0, .25, (n, 3)), [.30, .45, .7][L] * r.uniform(.6, 1.2, n) * (1. if genre != "feuilles" else .8), melange(te, r.uniform(0, 1, n)), .85, 0, r, .3, .12 if herbe else .5, sorte=None if herbe else "f_ovale")
     return tout(fo, fe)
 
 
@@ -661,9 +661,9 @@ def campement(L, genre=1):
 MODELES = {
     "silex_sol": (silex, V(graine=1)), "silex_sol2": (silex, V(graine=2)), "pyrite_sol": (pyrite, {}),
     "branches_sol": (branches, V(graine=1)), "branches_sol2": (branches, V(graine=2)),
-    "feuilles_mortes": (tas_de_feuilles, V(teintes=("5a3218", "9a5c28", "c88a3a", "7a6a30"))), "feuilles_mortes2": (tas_de_feuilles, V(teintes=("6b3a1a", "a86a2e", "8a4a20", "cfa04a"), graine=2)),
-    "feuilles_chene": (tas_de_feuilles, V(teintes=("5a3218", "9a5a26", "c07a34"), graine=3)), "feuilles_hetre": (tas_de_feuilles, V(teintes=("7a2a18", "b04a22", "d07a34"), graine=4)),
-    "feuilles_bouleau": (tas_de_feuilles, V(teintes=("a07a20", "d8b03a", "efd468"), graine=5)), "feuilles_saule": (tas_de_feuilles, V(teintes=("7a7a28", "b0a83c", "d8c85a"), graine=6, forme=.22)),
+    "feuilles_mortes": (tas_de_feuilles, V(teintes=("5a3218", "9a5c28", "c88a3a", "7a6a30"))), "feuilles_mortes2": (tas_de_feuilles, V(teintes=("6b3a1a", "a86a2e", "8a4a20", "cfa04a"), graine=2, sorte="f_chene")),
+    "feuilles_chene": (tas_de_feuilles, V(teintes=("5a3218", "9a5a26", "c07a34"), graine=3, sorte="f_chene")), "feuilles_hetre": (tas_de_feuilles, V(teintes=("7a2a18", "b04a22", "d07a34"), graine=4)),
+    "feuilles_bouleau": (tas_de_feuilles, V(teintes=("a07a20", "d8b03a", "efd468"), graine=5, sorte="f_dentee")), "feuilles_saule": (tas_de_feuilles, V(teintes=("7a7a28", "b0a83c", "d8c85a"), graine=6, forme=.22, sorte="f_saule")),
     "feuilles_merisier": (tas_de_feuilles, V(teintes=("6a1c18", "a83222", "d05a30"), graine=7)), "feuilles_savane": (tas_de_feuilles, V(teintes=("8a7040", "b89a60", "d8c490"), graine=8, forme=.3)),
     "sable_sol": (galette, V(teintes=("b8965a", "ecd296"), mottes=2, h=.10)), "argile_sol": (galette, V(teintes=("5a5450", "8f8880"), graine=2, lustre=.5)), "ocre_sol": (galette, V(teintes=("6a221a", "b8482e"), graine=3, mottes=10)),
     "litiere_herbes": (couche, V(genre="herbes")), "lit_feuilles": (couche, V(genre="feuilles")), "couche_feuilles": (couche, V(genre="feuilles")), "couche_peaux": (couche, V(genre="peaux")),

@@ -220,6 +220,9 @@ class Forme:
 def assemble(*ms):
     o, out = 0, {k: [] for k in ("v", "n", "f", "c", "g", "ao")}
     extra = [k for k in ("j", "w", "s") if all(k in m for m in ms)]
+    if any("uv2" in m for m in ms):              # les feuilles peintes ; ailleurs (0, 0) : rien n'est peint
+        extra = extra + ["uv2"]
+        ms = [m if "uv2" in m else {**m, "uv2": np.zeros((len(m["v"]), 2))} for m in ms]
     for k in extra:
         out[k] = []
     for m in ms:

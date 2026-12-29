@@ -196,11 +196,9 @@ func _degager_la_vue(d: float) -> void:
 	var c: Dictionary = vue.conf["decor"]["devant"]
 	var oeil: Vector3 = vue.camera.global_position
 	var lui: Vector3 = vue.vise_vu
-	var sens := Vector2(lui.x - oeil.x, lui.z - oeil.z)
-	var long := sens.length()
+	var long := oeil.distance_to(lui)
 	if long < 0.5:
 		return
-	sens /= long
 	for nom in _par_nom:
 		var pris: Dictionary = _effaces.get(nom, {})
 		for e in pris.values():
@@ -208,7 +206,9 @@ func _degager_la_vue(d: float) -> void:
 		var boite: AABB = vue.maillage(nom).get_aabb()
 		if boite.size.y < float(c["haut_m"]) or nom.ends_with("_f"):
 			continue
-		var gros := minf(maxf(boite.size.x, boite.size.z) * 0.5 * float(c["large"]), float(c["large_max_m"]))
+		# la ramure est un œuf aux mesures du modèle : s'il coupe la ligne qui va de l'œil au personnage, il le cache
+		var rayons := boite.size * 0.5 * float(c["large"]) + Vector3.ONE * float(c["marge_m"])
+		var bout := lui if boite.size.y > float(c["arbre_m"]) else lui.move_toward(oeil, float(c["pres_de_lui_m"]))
 		for m in _par_nom[nom]:
 			for e in _par_nom[nom][m]:
 				if e[0].distance_to(oeil) > long + e[1] + 8.0:
@@ -216,20 +216,33 @@ func _degager_la_vue(d: float) -> void:
 				var places: PackedVector3Array = e[2]
 				for i in places.size():
 					var p := places[i]
-					var w := Vector2(p.x - oeil.x, p.z - oeil.z)
-					var t := w.dot(sens)
+					if absf(p.x - oeil.x) > long + rayons.x or absf(p.z - oeil.z) > long + rayons.z:
+						continue
 					var deja := pris.has(p)
-					var g := gros * (1.3 if deja else 1.0)       # il ne revient pas dès qu'il est au bord
-					if t < -g - 0.5 or t > long - float(c["pres_de_lui_m"]):
+					var r := rayons * (1.15 if deja else 1.0)    # il ne revient pas dès qu'il est au bord
+					var coeur := p + Vector3(0.0, boite.get_center().y, 0.0)
+					if Geometry3D.get_closest_point_to_segment(Vector3.ZERO, (oeil - coeur) / r, (bout - coeur) / r).length() > 1.0:
 						continue
-					if absf(w.cross(sens)) > g * lerpf(1.0, 0.7, clampf(t / long, 0.0, 1.0)) + float(c["marge_m"]):
-						continue
-					if p.y + boite.end.y < lerpf(oeil.y, lui.y, clampf(t / long, 0.0, 1.0)) - 0.6:
-						continue                              # la vue passe par-dessus
 					if not deja:
 						_mettre_a_part(nom, p, e[3].slice(i * 20, i * 20 + 20))
 						pris = _effaces[nom]
 					pris[p]["voulu"] = true
+	# les fruits s'en vont avec leur arbre
+	for nom in _par_nom:
+		if not nom.ends_with("_f"):
+			continue
+		var arbre: Dictionary = _effaces.get(nom.trim_suffix("_f"), {})
+		for p in arbre:
+			if not arbre[p]["voulu"]:
+				continue
+			if not _effaces.get(nom, {}).has(p):
+				for m in _par_nom[nom]:
+					for e in _par_nom[nom][m]:
+						var i: int = e[2].find(p)
+						if i >= 0:
+							_mettre_a_part(nom, p, e[3].slice(i * 20, i * 20 + 20))
+			if _effaces.get(nom, {}).has(p):
+				_effaces[nom][p]["voulu"] = true
 	for nom in _effaces.keys():
 		for p in _effaces[nom].keys():
 			var e: Dictionary = _effaces[nom][p]
@@ -279,6 +292,7 @@ func _pali(de: Material) -> ShaderMaterial:
 	var sh: Shader = de.shader
 	if not _palis.has(sh):
 		var code := sh.code
+		code = code.replace("	ALPHA = coupe;\n	ALPHA_SCISSOR_THRESHOLD = 0.5;\n", "	if (coupe < 0.5) { discard; }\n")
 		var fin := code.find("void light()")
 		fin = code.rfind("}", fin if fin > 0 else code.length())
 		code = code.substr(0, fin) + "	ALPHA = efface;\n}" + code.substr(fin + 1)

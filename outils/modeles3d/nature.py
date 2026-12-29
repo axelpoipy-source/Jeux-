@@ -3,6 +3,7 @@
 import numpy as np
 from argile import *
 from argile import _v
+from feuilles_peintes import case
 
 
 def _u(v):
@@ -17,8 +18,41 @@ def melange(couleurs, t):
     return c[i] + (c[i + 1] - c[i]) * (x - i)[:, None]
 
 
-def feuilles(centres, dirs, normales, taille, couleurs, ao, souple, r, pli=.35, large=.55, pointe=.5):
+# la part de sa case qu'une feuille seule occupe en largeur
+LARGE = {"f_ovale": .56, "f_chene": .56, "f_saule": .22, "f_ronde": .58, "f_dentee": .68, "f_palme": .98, "f_lierre": .98, "f_lame": .28}
+
+
+def feuille_peinte(centres, dirs, normales, taille, couleurs, ao, souple, r, pli=.35, large=.55, sorte="f_ovale"):
+    """Une feuille par centre : une petite carte pliée le long de sa nervure, avec ses vraies dents et ses nervures. normales : celles de la masse (lumière douce)."""
+    n = len(centres)
+    x0, y0, x1, y1 = case(sorte)
+    rx = (x1 - x0) * .5 * LARGE[sorte]
+    d = _u(dirs)
+    t = _u(np.cross(d, _u(normales + r.normal(0, .55, (n, 3)))))
+    h = np.cross(t, d)
+    s = np.broadcast_to(np.asarray(taille, float), (n,))[:, None] * 1.12
+    a, b = centres - d * s * .5, centres + d * s * .5
+    g, m = t * s * large * .55, h * s * pli * .18
+    v = np.stack([a - g + m, a, a + g + m, b - g + m, b, b + g + m], 1).reshape(-1, 3)
+    i = np.arange(n)[:, None] * 6
+    f = np.stack([i + 0, i + 1, i + 4, i + 0, i + 4, i + 3, i + 1, i + 2, i + 5, i + 1, i + 5, i + 4], 2).reshape(-1, 3)
+    nn = np.repeat(_u(normales), 6, 0)
+    fac = np.stack([_u(h + t * .8), h, _u(h - t * .8)] * 2, 1).reshape(-1, 3)
+    fac *= np.sign(np.sum(fac * nn, 1, keepdims=True) + 1e-9)
+    nn = _u(nn + fac * .45)
+    c = np.repeat(couleurs, 6, 0)
+    c[4::6] *= 1.12
+    xm = (x0 + x1) / 2
+    haut, bas = y0 + (y1 - y0) * .02, y1 - (y1 - y0) * .10
+    uv = np.tile(np.array([(xm - rx, bas), (xm, bas), (xm + rx, bas), (xm - rx, haut), (xm, haut), (xm + rx, haut)]), (n, 1))
+    k = lambda x: np.repeat(np.broadcast_to(np.asarray(x, float), (n,)), 6)
+    return {"v": v, "n": nn, "f": f, "c": c, "g": np.full(n * 6, .25), "ao": k(ao), "s": k(souple), "uv2": uv}
+
+
+def feuilles(centres, dirs, normales, taille, couleurs, ao, souple, r, pli=.35, large=.55, pointe=.5, sorte=None):
     """Une feuille par centre : un losange plié le long de sa nervure. normales : celles de la masse (lumière douce)."""
+    if sorte:
+        return feuille_peinte(centres, dirs, normales, taille, couleurs, ao, souple, r, pli, large, sorte)
     n = len(centres)
     d = _u(dirs)
     t = _u(np.cross(d, _u(normales + r.normal(0, .55, (n, 3)))))
@@ -44,7 +78,34 @@ def feuilles(centres, dirs, normales, taille, couleurs, ao, souple, r, pli=.35, 
     return {"v": v, "n": nn, "f": f, "c": c, "g": np.full(n * 4, .25), "ao": k(ao), "s": k(souple)}
 
 
-def houppe(c, r3, n, taille, teintes, r, graine, souple=.03, retombe=.35, bosses=.22):
+def rameaux(centres, dirs, normales, taille, couleurs, ao, souple, r, sorte, pli=.22):
+    """Un rameau peint par centre (feuilles_peintes.py) : une carte pliée le long de sa tige, le pied au centre de la masse."""
+    n = len(centres)
+    d = _u(dirs)
+    t = _u(np.cross(d, _u(normales + r.normal(0, .40, (n, 3)))))
+    h = np.cross(t, d)
+    h *= np.sign(np.sum(h * normales, 1, keepdims=True) + 1e-9)
+    s = np.broadcast_to(np.asarray(taille, float), (n,))[:, None]
+    a, b = centres - d * s * .55, centres + d * s * .45
+    b = b - h * s * .10                                                 # la pointe retombe
+    g, m = t * s * .5, h * s * pli * .5
+    v = np.stack([a - g - m * .6, a, a + g - m * .6, b - g - m, b, b + g - m], 1).reshape(-1, 3)
+    i = np.arange(n)[:, None] * 6
+    f = np.stack([i + 0, i + 1, i + 4, i + 0, i + 4, i + 3, i + 1, i + 2, i + 5, i + 1, i + 5, i + 4], 2).reshape(-1, 3)
+    nn = np.repeat(_u(normales), 6, 0)
+    fac = np.stack([_u(h - t * .7), h, _u(h + t * .7)] * 2, 1).reshape(-1, 3)
+    nn = _u(nn + fac * .5)
+    x0, y0, x1, y1 = case(sorte)
+    x = np.array([x0, (x0 + x1) / 2, x1] * 2)
+    uv = np.stack([np.tile(x, (n, 1)), np.tile([y1] * 3 + [y0] * 3, (n, 1))], 2)
+    miroir = r.uniform(0, 1, n) < .5
+    uv[miroir, :, 0] = x0 + x1 - uv[miroir, :, 0]
+    c = np.repeat(couleurs, 6, 0)
+    k = lambda x, m=(1,) * 6: (np.broadcast_to(np.asarray(x, float), (n,))[:, None] * np.array(m)).reshape(-1)
+    return {"v": v, "n": nn, "f": f, "c": c, "g": np.full(n * 6, .25), "ao": k(ao, (.82, .82, .82, 1, 1, 1)), "s": k(souple, (.8, .8, .8, 1.1, 1.1, 1.1)), "uv2": uv.reshape(-1, 2)}
+
+
+def houppe(c, r3, n, taille, teintes, r, graine, souple=.03, retombe=.35, bosses=.22, sorte=None):
     """Une masse de feuillage : cœur sombre et feuilles sur sa peau bosselée. -> (cœur, feuilles)."""
     c, r3 = _v(c), _v(r3)
     k = np.arange(n) + .5
@@ -52,7 +113,7 @@ def houppe(c, r3, n, taille, teintes, r, graine, souple=.03, retombe=.35, bosses
     d = np.stack([np.cos(th) * np.sin(ph), np.cos(ph), np.sin(th) * np.sin(ph)], 1)
     d = _u(d + r.normal(0, .05, (n, 3)))
     b = nuage(d * 1.0 + graine, 1.7, graine, 2)
-    prof = r.uniform(.74, 1.06, n)
+    prof = r.uniform(.74, 1.06, n) if not sorte else np.where(np.arange(n) % 4 == 0, r.uniform(.60, .78, n), r.uniform(.80, 1.06, n))
     q = c + d * r3 * ((1 + bosses * b) * prof)[:, None]
     nor = _u(d / r3 + (0, .15 / r3.max(), 0))
     tang = _u(np.cross(nor, r.normal(0, 1, (n, 3))))
@@ -61,7 +122,10 @@ def houppe(c, r3, n, taille, teintes, r, graine, souple=.03, retombe=.35, bosses
     t = .16 + .5 * haut + .26 * (prof - .8) / .26 + .16 * b + r.normal(0, .07, n)
     col = melange(teintes, t)
     ao = np.clip(.40 + .38 * haut + .35 * (prof - .74) / .3 + .15 * b, .3, 1)
-    fe = feuilles(q, dirs, nor, taille * r.uniform(.75, 1.25, n), col, ao, souple * (1 + .5 * haut), r)
+    if sorte:
+        fe = rameaux(q, dirs, nor, taille * r.uniform(.8, 1.2, n), col, ao, souple * (1 + .5 * haut), r, sorte)
+    else:
+        fe = feuilles(q, dirs, nor, taille * r.uniform(.75, 1.25, n), col, ao, souple * (1 + .5 * haut), r)
     # le cœur
     m = 260
     k = np.arange(m) + .5
@@ -72,8 +136,8 @@ def houppe(c, r3, n, taille, teintes, r, graine, souple=.03, retombe=.35, bosses
     g = np.einsum("ij,ij->i", np.cross(dd[f[:, 1]] - dd[f[:, 0]], dd[f[:, 2]] - dd[f[:, 0]]), dd[f[:, 0]]) < 0
     f[g] = f[g][:, ::-1]
     bb = nuage(dd + graine, 1.7, graine, 2)
-    co = {"v": c + dd * r3 * (.80 * (1 + bosses * bb))[:, None], "n": _u(dd / r3), "f": f,
-          "c": melange(teintes, .02 + .22 * (.5 + .5 * dd[:, 1])), "g": np.zeros(m), "ao": .35 + .3 * (.5 + .5 * dd[:, 1]), "s": np.full(m, souple)}
+    co = {"v": c + dd * r3 * ((.64 if sorte else .80) * (1 + bosses * bb))[:, None], "n": _u(dd / r3), "f": f,
+          "c": melange(teintes, .02 + .22 * (.5 + .5 * dd[:, 1])) * (.55 if sorte else 1.), "g": np.zeros(m), "ao": .35 + .3 * (.5 + .5 * dd[:, 1]), "s": np.full(m, souple)}
     return co, fe
 
 

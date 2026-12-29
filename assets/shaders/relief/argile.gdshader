@@ -16,6 +16,8 @@ uniform float peinture_force = 1.0;
 uniform float monte = 100000.0;       // ce qu'on bâtit monte du sol : rien au-dessus de cette hauteur (m)
 uniform bool dehors = false;         // ce qui reste sur place prend la neige
 
+uniform sampler2D feuilles : filter_linear_mipmap_anisotropic, repeat_disable;   // les feuilles d'un tas ou d'un lierre (feuilles_peintes.py)
+
 varying float lustre;
 varying vec3 monde;
 varying vec3 debout;
@@ -36,10 +38,16 @@ void vertex() {
 void fragment() {
 	if (monde.y > monte) { discard; }
 	ALBEDO = COLOR.rgb * teinte.rgb;
+	bool feuille = UV2.x > 0.0;
+	if (feuille) {
+		vec4 f = texture(feuilles, UV2);
+		if (f.a < 0.45) { discard; }
+		ALBEDO *= f.r * 2.0;
+	}
 	if (dehors) {
 		float g = grain(monde, normalize(debout), 1.1);          // le grain de la pierre et du bois
-		ALBEDO *= 0.80 + 0.40 * g;
-		if (peinte) {
+		ALBEDO *= feuille ? 1.0 : 0.80 + 0.40 * g;
+		if (peinte && !feuille) {
 			vec3 w = pow(abs(normalize(debout)), vec3(6.0));
 			w /= w.x + w.y + w.z;
 			vec2 e = peinture_ech;

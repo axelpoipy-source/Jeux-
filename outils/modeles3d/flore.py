@@ -7,7 +7,7 @@ import sys
 import os
 import numpy as np
 from argile import *
-from nature import (_u, _sol, _mousse, _teinte, _bille, melange, feuilles, houppe, ecorce, CHENE, HETRE, SAPIN)
+from nature import (_u, _sol, _mousse, _teinte, _bille, melange, feuilles, rameaux, houppe, ecorce, CHENE, HETRE, SAPIN)
 from glb import ecrire
 
 UP = np.array([0, 1., 0])
@@ -90,7 +90,7 @@ def couronne(genre, h, rr, large, haut):
 
 
 def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d6750"), feuille=.235, n=5000, large=1., tronc=.42, haut=.36,
-            tors=1., pointe=.5, forme=.55, taches=None, epines=False, fruits=None, tetard=False, mousse=.6, retombe=.35):
+            tors=1., pointe=.5, forme=.55, taches=None, epines=False, fruits=None, tetard=False, mousse=.6, retombe=.35, sorte="ovale"):
     rr = np.random.default_rng(graine)
     f = Forme()
     yt = h * haut
@@ -140,11 +140,11 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
         for i, (c, s) in enumerate(boules):
             parts.append(coeur(c, s * (1.05, 1.05, 1.05), teintes, graine * 10 + i, m=30))
     else:
-        nn, t = (int(n * 1.35), feuille) if L == 0 else (n // 3, feuille * 1.62)
+        nn, t = (int(n * .42), feuille * 2.5) if L == 0 else (n // 7, feuille * 3.9)       # des rameaux entiers, peints feuille à feuille
         fs = []
         for i, (c, s) in enumerate(boules):
-            co, fe = houppe(c, s, max(8, int(nn * s[0] ** 2 / aire)), t, teintes, r, graine * 10 + i, retombe=retombe)
-            parts.append(co if L == 0 else coeur(c, s, teintes, graine * 10 + i, m=60, gros=.76, clair=.16))
+            co, fe = houppe(c, s, max(8, int(nn * s[0] ** 2 / aire)), t, teintes, r, graine * 10 + i, retombe=retombe, sorte=sorte)
+            parts.append(co if L == 0 else coeur(c, s, tuple(teintes[:2]), graine * 10 + i, m=60, gros=.68, clair=.10))
             fs.append(fe)
         parts += fs
         if genre == "pleureur":                    # les rameaux qui pendent
@@ -155,7 +155,7 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
                 R = h * .36 * large * r.uniform(.62, 1.04)
                 y0 = h * r.uniform(.50, .84)
                 l = y0 - h * r.uniform(.10, .26)
-                q = 20 if L == 0 else 8
+                q = 9 if L == 0 else 5
                 u = np.linspace(0, 1, q)
                 d = np.array([np.cos(a), 0, np.sin(a)])
                 C.append(d * (R * (1 + .06 * np.sin(u * 3)))[:, None] + np.outer(y0 - u * l, UP) + r.normal(0, .03, (q, 3)))
@@ -164,7 +164,7 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
                 K.append(.35 + .5 * u + r.normal(0, .08, q))
                 S.append(.02 + .10 * u)
             C, D, N, K, S = map(np.concatenate, (C, D, N, K, S))
-            parts.append(feuilles(C, D, N, feuille * (1.5 if L == 0 else 2.6) * r.uniform(.8, 1.2, len(C)), melange(teintes, K), np.clip(.55 + .4 * K, 0, 1), S, r, .3, .34))
+            parts.append(rameaux(C, D, N, feuille * (2.6 if L == 0 else 4.2) * r.uniform(.8, 1.2, len(C)), melange(teintes, K), np.clip(.55 + .4 * K, 0, 1), S, r, sorte))
     fo = assemble(*parts)
     ce = np.mean([c for c, _ in boules], axis=0)
     ey = np.array([max(abs(c[i] - ce[i]) + s[i] for c, s in boules) for i in range(3)])
@@ -180,7 +180,7 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
         for i in range(nombre):
             c, s = boules[rf.integers(len(boules))]
             d = _u(rf.normal(0, 1, 3) * (1, .7, 1) - UP * .25)
-            p = c + d * s * 1.02 - UP * taille * .6
+            p = c + d * s * 1.13 - UP * taille * .6
             if np.linalg.norm((p - ce) / ey) < .72:
                 continue
             l += fruit(p, d, taille, coul, sorte, rf, L)
@@ -218,7 +218,7 @@ def fruit(p, d, t, coul, sorte, r, L=0):
 
 
 # ------------------------------------------------------------------ les conifères et les palmiers
-def conifere(L=0, graine=1, h=9., teintes=SAPIN, etages=13, large=.23, n=3300, ec=("3d2c22", "77583f"), tronc=.24, base=.13, tombe=1., aig=.40, pins=0, clair=1.):
+def conifere(L=0, graine=1, h=9., teintes=SAPIN, etages=13, large=.23, n=3300, ec=("3d2c22", "77583f"), tronc=.24, base=.13, tombe=1., aig=.40, pins=0, clair=1., sorte="sapin"):
     rr = np.random.default_rng(graine)
     f = Forme().ajoute(meche([(0, -.15, 0), (rr.uniform(-.08, .08), h * .5, 0), (0, h * .93, 0)], tronc, .012), "5d4433", .05)
     for i in range(5):
@@ -243,8 +243,9 @@ def conifere(L=0, graine=1, h=9., teintes=SAPIN, etages=13, large=.23, n=3300, e
                           "g": np.zeros(q + 2), "ao": np.r_[np.full(q, .95), .6, .3], "s": np.full(q + 2, .02 + .03 * t)})
         return {"argile": _sol(m), "feuillage": assemble(*parts)}
     r = np.random.default_rng(graine * 5 + L)
+    n = int(n * .95)
     if L == 1:
-        n, aig, etages = n // 4, aig * 1.95, max(5, int(etages * .8))
+        n, aig, etages = n // 4, aig * 1.7, max(5, int(etages * .8))
     C, D, N, T, K, A = [], [], [], [], [], []
     for e in range(etages):
         t = e / (etages - 1)
@@ -276,7 +277,7 @@ def conifere(L=0, graine=1, h=9., teintes=SAPIN, etages=13, large=.23, n=3300, e
     A.append(np.full(q, .95))
     T.append(np.full(q, aig * .6))
     C, D, N, K, A, T = map(np.concatenate, (C, D, N, K, A, T))
-    return {"argile": _sol(m), "feuillage": feuilles(C, D, N, T * r.uniform(.8, 1.2, len(T)), melange(teintes, K * clair), A, .02 + .03 * C[:, 1] / h, r, .5, .42, .45)}
+    return {"argile": _sol(m), "feuillage": rameaux(C, D, N, 1.45 * T * r.uniform(.7, 1.25, len(T)), melange(teintes, K * clair), A, .02 + .03 * C[:, 1] / h, r, sorte)}
 
 
 def palme(o, d, l, chute, nf, larg, teintes, r, L, eventail=False, souple=.06, epais=.03):
@@ -418,7 +419,7 @@ def mort(L=0, graine=1, h=6., ec=("5b5248", "a1978a"), tronc=.26, nb=9, fin=3):
 
 
 # ------------------------------------------------------------------ les buissons
-def buisson(L=0, graine=1, h=1.1, large=1., teintes=HETRE, feuille=.13, n=1500, baies=None, taille=.05, sorte="rond", nombre=60, tiges=0, fleurs=None, forme=.55, bosses=.3, plat=1.):
+def buisson(L=0, graine=1, h=1.1, large=1., teintes=HETRE, feuille=.13, n=1500, baies=None, taille=.05, sorte="rond", nombre=60, tiges=0, fleurs=None, forme=.55, bosses=.3, plat=1., feuillage="ovale"):
     rr = np.random.default_rng(graine)
     boules = []
     for i in range(7):
@@ -431,13 +432,13 @@ def buisson(L=0, graine=1, h=1.1, large=1., teintes=HETRE, feuille=.13, n=1500, 
         fo = assemble(*[coeur(c, s, teintes, graine * 10 + i, .01, 1., 26) for i, (c, s) in enumerate(boules)])
     else:
         n = int(min(2600, 38 * sum(s[0] * s[1] for _, s in boules) / feuille ** 2 * (n / 1500) ** .5))
-        nn, t = (n, feuille) if L == 0 else (n // 2, feuille * 1.38)
+        nn, t = (int(n * .30), feuille * 2.7) if L == 0 else (n // 8, feuille * 3.7)
         P, F = [], []
         for i, (c, s) in enumerate(boules):
-            co, fe = houppe(c, s, nn // 7, t, teintes, r, graine * 10 + i, .015, .1, bosses)
-            P.append(coeur(c, s, teintes, graine * 10 + i, .01, .62, 60 if L == 0 else 30, .10))
-            P[-1]["c"] *= .30
-            P[-1]["ao"] *= .35                  # l'intérieur du buisson, dans l'ombre des feuilles
+            co, fe = houppe(c, s, nn // 7, t, teintes, r, graine * 10 + i, .015, .1, bosses, feuillage)
+            P.append(coeur(c, s, teintes, graine * 10 + i, .01, .56, 60 if L == 0 else 30, .12))
+            P[-1]["c"] *= .58
+            P[-1]["ao"] *= .62                  # l'intérieur du buisson, dans l'ombre des feuilles
             F.append(fe)
         fo = assemble(*P, *F)
     bas_ = fo["v"][:, 1] < .0
@@ -453,7 +454,7 @@ def buisson(L=0, graine=1, h=1.1, large=1., teintes=HETRE, feuille=.13, n=1500, 
             b = d * h * large * r.uniform(.35, .62) + UP * h * r.uniform(.55, .90)
             l.append(tige([d * .08 * h, d * h * .3 * large + UP * h * .45, b], .018 * h, .006 * h, "5a4030", 4))
         out["argile"] = assemble(*l)
-    def surface(k, rayon=1.03):
+    def surface(k, rayon=1.10):
         p, d = [], []
         while len(p) < k:
             c, s = boules[r.integers(len(boules))]
@@ -652,7 +653,7 @@ def rosette(L=0, graine=1, n=10, l=.34, larg=.06, monte=.7, chute=.5, teintes=("
     return {"feuillage": assemble(*P)}
 
 
-def plante(L=0, graine=1, h=.5, tiges=6, feuille=.08, n=16, teintes=("29481c", "4c7a2c", "86a648"), large=.5, etale=.55, pointe=.5, gousses=None, fleurs=None, pli=.35, tombe=.2, vrille=False, epais=.006, tigec=None):
+def plante(L=0, graine=1, h=.5, tiges=6, feuille=.08, n=16, teintes=("29481c", "4c7a2c", "86a648"), large=.5, etale=.55, pointe=.5, gousses=None, fleurs=None, pli=.35, tombe=.2, vrille=False, epais=.006, tigec=None, sorte="f_ovale"):
     """Des tiges feuillues (ortie, pois, lentille, macre). gousses : (couleur, longueur, épaisseur, nombre)."""
     r = np.random.default_rng(graine)
     P, G = [], []
@@ -673,7 +674,7 @@ def plante(L=0, graine=1, h=.5, tiges=6, feuille=.08, n=16, teintes=("29481c", "
         an = np.arange(q) * 1.1 if not vrille else np.zeros(q)
         w = _u(lat * s * np.cos(an * .6)[:, None] + t * .5 + UP * .18 + r.normal(0, .15, (q, 3)))
         tl = feuille * [1, 1.6, 2.6][L] * r.uniform(.8, 1.2, q) * (1.1 - .45 * u)
-        P.append(feuilles(c + w * tl[:, None] * .5, w, _u(UP + w * .2), tl, melange(teintes, .25 + .55 * u + r.normal(0, .1, q)), .55 + .45 * u, .07 * h * u, r, pli, large, pointe))
+        P.append(feuilles(c + w * tl[:, None] * .5, w, _u(UP + w * .2), tl, melange(teintes, .25 + .55 * u + r.normal(0, .1, q)), .55 + .45 * u, .07 * h * u, r, pli, large * 1.15, pointe, sorte))
         if gousses and L < 2:
             for k in range(gousses[3] if L == 0 else 1):
                 j = r.uniform(1.5, 4.8)
@@ -712,7 +713,7 @@ def coussin(L=0, graine=1, r0=.35, haut=.16, teintes=HETRE, feuille=.05, n=420, 
         b = nuage(d + graine, 1.7, graine, 2)
         p = d * (r0, haut, r0) * (1 + .24 * b)[:, None] + UP * haut * .1
         nn = _u(d / (r0, haut, r0))
-        P.append(feuilles(p, _u(np.cross(nn, r.normal(0, 1, (n, 3))) + nn * .7), nn, t * r.uniform(.7, 1.2, n), melange(teintes, .3 + .4 * y + .2 * b + r.normal(0, .1, n)), np.clip(.5 + .5 * y, 0, 1), np.full(n, .004), r))
+        P.append(feuilles(p, _u(np.cross(nn, r.normal(0, 1, (n, 3))) + nn * .7), nn, t * r.uniform(.7, 1.2, n), melange(teintes, .3 + .4 * y + .2 * b + r.normal(0, .1, n)), np.clip(.5 + .5 * y, 0, 1), np.full(n, .004), r, sorte="f_ronde"))
         if fleurs:
             for i in range(nf if L == 0 else nf // 2):
                 j = r.integers(int(n * .85))
@@ -1022,7 +1023,7 @@ def lierre(L=0, graine=1):
     nn = _u(m["n"][m["f"][i]].mean(1))
     p = tri[i] + nn * .03 + np.cross(nn, r.normal(0, .04, (n, 3)))
     d = _u(np.cross(nn, r.normal(0, 1, (n, 3))) - UP * .6 + nn * .3)
-    o["feuillage"] = feuilles(p, d, nn, .11 * (1 if L == 0 else 1.9) * r.uniform(.7, 1.2, n), melange(("1f3f1a", "3c6a26", "6f9440"), r.uniform(.1, .95, n)), .6 + .4 * np.clip(tri[i][:, 1], 0, 1), np.full(n, .004), r, .4, .8, .4)
+    o["feuillage"] = feuilles(p, d, nn, .11 * (1 if L == 0 else 1.9) * r.uniform(.7, 1.2, n), melange(("1f3f1a", "3c6a26", "6f9440"), r.uniform(.1, .95, n)), .6 + .4 * np.clip(tri[i][:, 1], 0, 1), np.full(n, .004), r, .4, 1.1, .4, "f_lierre")
     return o
 
 
@@ -1151,7 +1152,7 @@ MODELES = {
     "noyer": (f_, V(graine=45, h=5., teintes=("3a5626", "5b7d35", "86a04a", "b2bd6c"), ec=("6b655a", "989082"), feuille=.25, n=3400, large=.98, tronc=.23, haut=.36, fruits=("7d9a48", .10, 60, "rond"))),
     "chataignier": (f_, V(graine=46, h=5.2, teintes=("28481f", "456f2b", "6c913a", "9db052"), ec=("51453a", "85776a"), feuille=.25, n=3400, large=1.05, tronc=.27, haut=.34, fruits=("b9b85a", .10, 80, "bogue"))),
     "noisetier": (f_, V(graine=47, h=3.6, genre="cepee", teintes=("31521f", "54802e", "82a53f", "b2c25f"), ec=("6a5240", "9a7c62"), feuille=.21, n=2600, tronc=.16, fruits=("b98a52", .06, 60, "grappe"))),
-    "figuier": (f_, V(graine=48, h=4., teintes=("2c5228", "4a7c38", "76a04c", "a7bd6c"), ec=("8a857a", "b9b3a6"), feuille=.32, n=1700, large=1.25, tronc=.18, haut=.26, tors=2.5, fruits=(("5b3a5e", "7f8f4a"), .085, 50, "poire"), mousse=0)),
+    "figuier": (f_, V(graine=48, h=4., teintes=("2c5228", "4a7c38", "76a04c", "a7bd6c"), ec=("8a857a", "b9b3a6"), feuille=.26, n=1700, large=1.25, tronc=.18, haut=.26, tors=2.5, fruits=(("5b3a5e", "7f8f4a"), .085, 50, "poire"), mousse=0)),
     "olivier": (f_, V(graine=49, h=4., teintes=OLIVE, ec=("6b6256", "9c9282"), feuille=.17, n=4200, large=1.1, tronc=.26, haut=.30, tors=3, fruits=(("3b3a2c", "6d7a3c"), .05, 90, "rond"), mousse=0)),
     "marula": (f_, V(graine=50, h=4.8, teintes=("3a5a2a", "5c8036", "88a24a", "b7bf6e"), ec=("8d8270", "b5a992"), feuille=.19, n=3600, large=1.2, tronc=.23, haut=.40, fruits=(("d9c65a", "c4cc62"), .08, 90, "rond"), mousse=0)),
     "jujubier": (f_, V(graine=51, h=4., teintes=("33501f", "557a2e", "819d40", "b0b85e"), ec=("4f3a2c", "866850"), feuille=.15, n=3600, large=1., tronc=.17, haut=.36, tors=2.6, fruits=("a4512c", .055, 100, "rond"), mousse=0)),
@@ -1280,9 +1281,20 @@ poirier merisier prunier noyer chataignier noisetier figuier jujubier sorbier ro
 prunellier aubepine cornouiller vigne_sauvage buisson_vert buisson_vert2 saule_arctique fougere""".split())
 
 
+# le feuillage de chaque espèce (feuilles_peintes.py) ; les autres ont des feuilles ovales et dentées
+SORTES = {n: s for s, l in {
+    "chene": "chene chene2", "penne": "frene noyer sorbier pistachier marula kigelia sureau eglantier salvadora", "bouleau": "bouleau peuplier bouleau_nain aulne_glutineux",
+    "saule": "saule saule_tetard olivier argousier saule_arctique genet", "acacia": "acacia acacia_epineux epineux_savane", "palme": "figuier vigne_sauvage groseillier cassissier",
+    "sapin": "if sapin sapin2 epicea_nain cypres_chauve genevrier", "pin": "pin cedre dragonnier", "meleze": "meleze meleze_dahurie", "houx": "houx",
+    "petites": "myrtillier airelle buisson_vert2 jujubier baobab", "trois": "ronce framboisier", "chataignier": "chataignier arbousier",
+    "f_dentee": "ortie", "f_palme": "igname_sauvage panicaut"}.items() for n in l.split()}
+
+
 def un(a):
     nom, dossier = a
     f, k = MODELES[nom]
+    if nom in SORTES:
+        k = {**k, ("feuillage" if f is buisson else "sorte"): SORTES[nom]}
     dit = []
     for L in range(3):
         o = f(L, **k)

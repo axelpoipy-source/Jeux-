@@ -55,6 +55,8 @@ def ecrire(chemin, surfaces, os=None, anims=None, serre=True):
               "COLOR_0": ajoute((col * (255 if serre else 65535)).round().astype("u1" if serre else "<u2"), 5121 if serre else 5123, "VEC4", 34962, norm=True),
               "TEXCOORD_0": ajoute((np.clip(uv, 0, 1) * 65535).round().astype("<u2"), 5123, "VEC2", 34962, norm=True) if serre
               else ajoute(uv.astype("<f4"), 5126, "VEC2", 34962)}
+        if "uv2" in m:
+            at["TEXCOORD_1"] = ajoute((np.clip(m["uv2"], 0, 1) * 65535).round().astype("<u2"), 5123, "VEC2", 34962, norm=True)
         if os:
             at["JOINTS_0"] = ajoute(m["j"].astype("<u2"), 5123, "VEC4", 34962)
             at["WEIGHTS_0"] = ajoute(m["w"].astype("<f4"), 5126, "VEC4", 34962)

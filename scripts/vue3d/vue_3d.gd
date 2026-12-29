@@ -263,6 +263,8 @@ func matiere(nom: String) -> ShaderMaterial:
 			mt.set_shader_parameter("peinture_ech", Vector2(0.42, 0.42) if nom == "roche" else Vector2(1.1, 0.7))
 		if nom in ["argile", "roche", "ecorce"]:
 			mt.set_shader_parameter("dehors", true)
+		if nom in ["feuillage", "aiguilles", "argile", "roche", "ecorce", "vivant"]:
+			mt.set_shader_parameter("feuilles", load("res://assets/modeles/feuilles.png"))
 		if nom.begins_with("houppes"):
 			mt.set_shader_parameter("houppe", true)
 		if nom in ["feuillage", "houppes"]:
@@ -426,6 +428,7 @@ func _basculer(oui: bool) -> void:
 	var ecran := get_viewport()
 	# sans ce lissage, chaque brin et chaque contour se découpe en marches d'escalier
 	ecran.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][int(conf["allege"]["paliers"][_palier]["msaa"])] if oui else Viewport.MSAA_DISABLED
+	_lisser()
 	if oui:
 		ecran.canvas_cull_mask &= ~COUCHE_PLATE
 	else:
@@ -757,11 +760,28 @@ func regler_la_qualite(k: int) -> void:
 	var ecran := get_viewport()
 	ecran.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][int(p["msaa"])] if active else Viewport.MSAA_DISABLED
 	ecran.scaling_3d_scale = float(p["image"])
+	_lisser()
 	decor.revoir_les_portees()
 	get_tree().call_group("herbe_3d", "set", "visibility_range_end", float(conf["herbe"]["portee_m"]) * portee_herbe)
 
 
 var portee_herbe := 1.0
+var _lissage: CanvasLayer = null
+
+
+## Un dernier lissage sur l'image finie, sous l'interface : les bords des feuilles (lissage.gdshader). Le dernier palier s'en passe.
+func _lisser() -> void:
+	if _lissage == null:
+		_lissage = CanvasLayer.new()
+		_lissage.layer = -100
+		var r := ColorRect.new()
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.material = ShaderMaterial.new()
+		r.material.shader = load("res://assets/shaders/relief/lissage.gdshader")
+		_lissage.add_child(r)
+		add_child(_lissage)
+	_lissage.visible = active and int(conf["allege"]["paliers"][_palier]["msaa"]) > 0
 
 
 func _eclairer() -> void:

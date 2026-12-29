@@ -477,4 +477,4 @@ def feuilles_mortes(n, rx, rz, L=0, graine=1, h=.0, taille=.13, teintes=("6b3d1e
     p = np.stack([np.cos(a) * q * rx, y, np.sin(a) * q * rz], 1)
     nor = np.stack([np.cos(a) * q * bombe * 2 / max(rx, .01), np.ones(n), np.sin(a) * q * bombe * 2 / max(rz, .01)], 1) + r.normal(0, .35, (n, 3))
     b = r.uniform(0, 6.283, n)
-    return feuilles(p, np.stack([np.cos(b), r.normal(0, .2, n), np.sin(b)], 1), nor, taille * [1, 1.5, 2.6][L] * r.uniform(.7, 1.25, n), melange(teintes, r.uniform(0, 1, n)), .6 + .4 * np.sqrt(1 - q * .5), 0, r)
+    return feuilles(p, np.stack([np.cos(b), r.normal(0, .2, n), np.sin(b)], 1), nor, taille * [1, 1.5, 2.6][L] * r.uniform(.7, 1.25, n), melange(teintes, r.uniform(0, 1, n)), .6 + .4 * np.sqrt(1 - q * .5), 0, r, .6, .7, sorte="f_chene")

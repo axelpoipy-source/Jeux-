@@ -57,3 +57,11 @@ Exporter le préréglage Web avec `custom_features="essai3d"` : la 3D s'ouvre se
 ## Ce qui reste
 
 Voir `docs/dette.md`, « Passage en 3D ».
+
+## Les feuilles (29/12, Axel : « elles sont pas belles du tout, elles sont pas détaillées »)
+
+Chaque feuille est dessinée avec ses nervures, ses dents et sa tige : `outils/modeles3d/feuilles_peintes.py` peint la
+planche `assets/modeles/feuilles.png` (14 rameaux, 8 feuilles seules). Une espèce choisit son rameau dans `SORTES`
+(`flore.py`) ; les tas, les lits, le lierre et l'abri prennent une feuille seule (`feuilles(…, sorte="f_chene")`). Un modèle
+sans feuille peinte n'a pas de seconde place de texture (UV2) : rien ne change pour lui. Leurs bords, comme ceux de l'herbe,
+sont adoucis sur l'image finie par `lissage.gdshader` (`vue_3d._lisser`), car le lissage du moteur ne les voit pas.
