@@ -756,7 +756,7 @@
 "Elle t'a semé": "It has lost you",
 "Il est blessé et bat en retraite.": "It is wounded and retreats.",
 "L'Aube des Âges": "The Dawn of Ages",
-"Voix de synthèse : Bass, elevenlabs.io": "Synthetic voice (French): Bass, elevenlabs.io",
+"Voix de synthèse : Bass, elevenlabs.io": "Synthetic voice: Bass, elevenlabs.io",
 "Voix de synthèse : Supertonic 3": "Synthetic voice (French): Supertonic 3",
 "Passer": "Skip",
 "Démarrer": "Start",
@@ -5470,7 +5470,12 @@
 "esh": "esh",
 "ova": "ova",
 "ur": "ur",
-"ima": "ima"
+"ima": "ima",
+"29 décembre, après-midi": "29 December, afternoon",
+"La cinématique se raconte aussi en anglais, allemand, chinois et japonais, avec la même voix.": "The intro is also told in English, German, Chinese and Japanese, by the same voice.",
+"Le titre du jeu s'écrit dans ta langue, à la fin de la cinématique.": "The game's title is written in your language at the end of the intro.",
+"Toutes les nouveautés, même les plus anciennes, se lisent dans ta langue.": "All the news, even the oldest, can be read in your language.",
+"Noms de lieux, de villes et derniers boutons oubliés : plus rien ne reste en français.": "Names of places and towns, and the last forgotten buttons: nothing is left in French."
 },
 "propres": {
 "nom|Charger": "Charge",

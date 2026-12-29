@@ -40,5 +40,48 @@
     "vision_femme": 2.04,
     "vision_homme": 2.06
   },
-  "langues": {}
+  "langues": {
+    "en": {
+      "nuit": 4.74,
+      "dehors": 3.53,
+      "matin": 5.59,
+      "monde": 4.91,
+      "vision": 1.83,
+      "anciens": 3.39,
+      "murs": 2.55,
+      "champs": 3.15,
+      "guerre": 2.99,
+      "machines": 2.75,
+      "cheminees": 3.89,
+      "villes": 1.77,
+      "etoiles": 4.25,
+      "comprendre": 3.61,
+      "silex": 3.49,
+      "tribu": 5.67,
+      "ages": 5.05,
+      "ecrite": 2.05,
+      "toi": 1.75
+    },
+    "de": {
+      "nuit": 4.14,
+      "dehors": 4.11,
+      "matin": 5.31,
+      "monde": 4.53,
+      "vision": 1.87,
+      "anciens": 2.57,
+      "murs": 1.95,
+      "champs": 2.65,
+      "guerre": 3.01,
+      "machines": 2.73,
+      "cheminees": 4.13,
+      "villes": 2.05,
+      "etoiles": 4.59,
+      "comprendre": 2.99,
+      "silex": 4.11,
+      "tribu": 5.77,
+      "ages": 5.95,
+      "ecrite": 1.95,
+      "toi": 1.79
+    }
+  }
 }

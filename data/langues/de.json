@@ -756,7 +756,7 @@
 "Elle t'a semé": "Es hat dich abgehängt",
 "Il est blessé et bat en retraite.": "Es ist verwundet und zieht sich zurück.",
 "L'Aube des Âges": "Morgenröte der Zeitalter",
-"Voix de synthèse : Bass, elevenlabs.io": "Synthetische Stimme (Französisch): Bass, elevenlabs.io",
+"Voix de synthèse : Bass, elevenlabs.io": "Synthetische Stimme: Bass, elevenlabs.io",
 "Voix de synthèse : Supertonic 3": "Synthetische Stimme (Französisch): Supertonic 3",
 "Passer": "Überspringen",
 "Démarrer": "Starten",
@@ -5470,7 +5470,12 @@
 "esh": "esh",
 "ova": "ova",
 "ur": "ur",
-"ima": "ima"
+"ima": "ima",
+"29 décembre, après-midi": "29. Dezember, Nachmittag",
+"La cinématique se raconte aussi en anglais, allemand, chinois et japonais, avec la même voix.": "Der Vorspann wird auch auf Englisch, Deutsch, Chinesisch und Japanisch erzählt, mit derselben Stimme.",
+"Le titre du jeu s'écrit dans ta langue, à la fin de la cinématique.": "Der Titel des Spiels steht am Ende des Vorspanns in deiner Sprache.",
+"Toutes les nouveautés, même les plus anciennes, se lisent dans ta langue.": "Alle Neuigkeiten, auch die ältesten, sind in deiner Sprache lesbar.",
+"Noms de lieux, de villes et derniers boutons oubliés : plus rien ne reste en français.": "Namen von Orten und Städten, letzte vergessene Knöpfe: Nichts bleibt mehr auf Französisch."
 },
 "propres": {
 "nom|Charger": "Angreifen",

@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-29a",
+      "date": "29 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/reglages/langue.png",
+          "texte": "La cinématique se raconte aussi en anglais, allemand, chinois et japonais, avec la même voix."
+        },
+        {
+          "icone": "ui/reglages/langue.png",
+          "texte": "Le titre du jeu s'écrit dans ta langue, à la fin de la cinématique."
+        },
+        {
+          "icone": "ui/icone_mises_a_jour.png",
+          "texte": "Toutes les nouveautés, même les plus anciennes, se lisent dans ta langue."
+        },
+        {
+          "icone": "ui/icone_livre.png",
+          "texte": "Noms de lieux, de villes et derniers boutons oubliés : plus rien ne reste en français."
+        }
+      ]
+    },
+    {
       "id": "2026-12-28c",
       "date": "28 décembre, après-midi",
       "notes": [

@@ -756,7 +756,7 @@
 "Elle t'a semé": "它甩掉了你",
 "Il est blessé et bat en retraite.": "它受伤后退却了。",
 "L'Aube des Âges": "纪元黎明",
-"Voix de synthèse : Bass, elevenlabs.io": "合成语音（法语）：Bass, elevenlabs.io",
+"Voix de synthèse : Bass, elevenlabs.io": "合成语音：Bass, elevenlabs.io",
 "Voix de synthèse : Supertonic 3": "合成语音（法语）：Supertonic 3",
 "Passer": "跳过",
 "Démarrer": "开始",
@@ -5470,7 +5470,12 @@
 "esh": "埃什",
 "ova": "奥瓦",
 "ur": "乌尔",
-"ima": "伊玛"
+"ima": "伊玛",
+"29 décembre, après-midi": "12月29日 下午",
+"La cinématique se raconte aussi en anglais, allemand, chinois et japonais, avec la même voix.": "开场动画也有英语、德语、中文和日语讲述，声音还是同一个。",
+"Le titre du jeu s'écrit dans ta langue, à la fin de la cinématique.": "开场动画结尾，游戏标题会用你的语言显示。",
+"Toutes les nouveautés, même les plus anciennes, se lisent dans ta langue.": "所有更新内容，连最早的，都能用你的语言阅读。",
+"Noms de lieux, de villes et derniers boutons oubliés : plus rien ne reste en français.": "地名、城名和最后几个遗漏的按钮：不再有任何法语残留。"
 },
 "propres": {
 "nom|Charger": "冲锋",
