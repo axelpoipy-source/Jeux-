@@ -1768,7 +1768,7 @@ func _placer_phrase() -> void:
 		_phrase_ou = _phrase_sur.position - Vector2(0, 34)
 	var p := _phrase_ou
 	if _panneau == null:
-		p = partie.monde.get_canvas_transform() * _phrase_ou / float(Donnees.ECHELLE_ART)
+		p = partie.monde.vers_ecran(_phrase_ou) / float(Donnees.ECHELLE_ART)
 	var t := _phrase.size
 	var pos := p - Vector2(t.x / 2, t.y)
 	var bas := _taille_ecran().y
@@ -2030,7 +2030,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # ------------------------------------------------------------------ placer un bâtiment
 ## Ce point du monde est-il à l'écran ?
 func montre_point(p: Vector2) -> bool:
-	return get_viewport().get_visible_rect().has_point(partie.monde.get_canvas_transform() * p)
+	return get_viewport().get_visible_rect().has_point(partie.monde.vers_ecran(p))
 
 
 var _pose_ici := Vector2.INF      # mode créatif : le clic qui vient de poser, dans le monde
@@ -2174,7 +2174,7 @@ func _montrer_longueur() -> void:
 ## Point du monde sous un évènement : sa propre position, pas celle du pointeur (un deuxième doigt
 ## touche ailleurs que le premier, resté sur la manette).
 func _point_du_monde(p: Vector2) -> Vector2:
-	return partie.monde.get_canvas_transform().affine_inverse() * p
+	return partie.monde.vers_monde(p, partie.placement.is_empty())
 
 
 ## La molette seule choisit la case de la barre d'inventaire.
@@ -4456,7 +4456,7 @@ func _suivre_plan() -> void:
 		outils.suivre_plan(null, Rect2())
 		return
 	var haut: float = _plan_vise.rect_clic().size.y - 2.0
-	var ecran: Vector2 = _plan_vise.get_global_transform_with_canvas() * Vector2(0, -haut)
+	var ecran: Vector2 = partie.monde.vers_ecran(_plan_vise.position, haut)
 	var p := (ecran / scale - Vector2(_question.size.x / 2, _question.size.y + 2 + sin(Time.get_ticks_msec() / 300.0))).round()
 	_question.position = p
 	outils.suivre_plan(_plan_vise, Rect2(p, _question.size))
@@ -4712,7 +4712,7 @@ func _suivre_etiquette() -> void:
 		# la souris sur la carte : l'objet sous le pointeur, quelques fois par seconde
 		# (jamais dans la même image que les autres recherches : 0 et 1, dans _process et heros_carte)
 		if Engine.get_process_frames() % 6 == 4:
-			_survol_monde = _objet_survole(partie.monde.get_global_mouse_position())
+			_survol_monde = _objet_survole(partie.monde.vers_monde(get_viewport().get_mouse_position()))
 		if is_instance_valid(_survol_monde):
 			texte = _nom_dans_le_monde(_survol_monde)
 			_etiquette_de = _survol_monde
@@ -4851,7 +4851,7 @@ func _suivre_anneau() -> void:
 	if not is_instance_valid(_anneau_de) or _panneau != null:
 		fermer_taches()
 		return
-	var ecran: Vector2 = _anneau_de.get_global_transform_with_canvas().origin
+	var ecran: Vector2 = partie.monde.vers_ecran(_anneau_de.position)
 	_anneau.position = (ecran / scale - Vector2(0, 14)).round()
 
 

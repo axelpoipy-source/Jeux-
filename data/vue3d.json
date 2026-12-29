@@ -1,0 +1,28 @@
+{
+  "note": "La vue 3D (scripts/vue3d/). Le jeu garde ses règles en 2D (16 unités = 1 mètre) ; ici, ce qui se voit. camera : distance (m) pour le zoom de départ, plongée (degrés), hauteur visée, bornes. relief : hauteur du sol (m) selon l'altitude du générateur, points [altitude, hauteur]. sols : couleur et part d'herbe de chaque terrain. moments : le ciel selon l'heure (0 minuit, 0.5 midi) ; soleil [hauteur, cap] en degrés. modeles : fichier de assets/modeles/ par identifiant, espèce ou catégorie (le premier trouvé gagne) ; plusieurs noms : la place choisit. Une chose sans modèle garde son dessin, debout face à la caméra.",
+  "rayon_lointain": 3,
+  "camera": {"distance": 8.5, "distance_min": 3.0, "distance_max": 26.0, "plongee": 27, "plongee_min": 8, "plongee_max": 75, "vise_m": 1.25, "ouverture": 46, "degres_par_px": 0.25},
+  "relief": {"points": [[-1.0, 0.0], [-0.22, 0.0], [0.2, 5.0], [0.4, 16.0], [0.52, 30.0], [1.2, 110.0]], "bosses_m": 0.55, "berge_m": 0.32, "gue_m": 0.38, "creux_m": 2.2},
+  "sols": {
+    "eau_profonde": ["5b5a48", 0], "eau": ["8a7c5c", 0], "sable": ["cdb283", 0], "rive": ["9c8359", 0.1], "marais": ["5f6b3d", 0.8], "steppe": ["b3a35f", 0.9],
+    "herbe": ["728b45", 1.0], "foret": ["5f7440", 0.75], "toundra": ["8b9168", 0.6], "roche": ["8a857d", 0], "neige": ["e9eff8", 0], "sol_grotte": ["6d6156", 0], "roche_grotte": ["4e4842", 0]
+  },
+  "herbe": {"par_m2": 4.0, "portee_m": 34, "modeles": ["touffe1", "touffe1", "touffe2"]},
+  "moments": [
+    {"h": 0.0, "soleil": [38, 150], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 0.5, "ambc": "5a78b8", "brume": 0.010, "brumec": "1c3156", "nuit": 1.0},
+    {"h": 0.20, "soleil": [20, 110], "teinte": "9ab0f0", "force": 0.45, "haut": "1b2a55", "bas": "4a5a86", "amb": 0.5, "ambc": "6a80b8", "brume": 0.012, "brumec": "3a4a70", "nuit": 0.8},
+    {"h": 0.27, "soleil": [14, 100], "teinte": "ffc6a0", "force": 1.1, "haut": "5a78b0", "bas": "f6c9b0", "amb": 0.6, "ambc": "a0a8d8", "brume": 0.013, "brumec": "e6c0b0", "nuit": 0.0},
+    {"h": 0.36, "soleil": [34, 70], "teinte": "ffeccc", "force": 1.35, "haut": "3a7cc6", "bas": "c4dfea", "amb": 0.74, "ambc": "b0c4e8", "brume": 0.008, "brumec": "c6d8de", "nuit": 0.0},
+    {"h": 0.5, "soleil": [56, 30], "teinte": "fff0d6", "force": 1.35, "haut": "2f74c4", "bas": "b9dcec", "amb": 0.75, "ambc": "b0c8ea", "brume": 0.007, "brumec": "bcd6e2", "nuit": 0.0},
+    {"h": 0.66, "soleil": [34, -40], "teinte": "ffe9c0", "force": 1.4, "haut": "3f7cc2", "bas": "d6e2e0", "amb": 0.72, "ambc": "a9bee4", "brume": 0.007, "brumec": "cfd6cc", "nuit": 0.0},
+    {"h": 0.75, "soleil": [16, -62], "teinte": "ffc98a", "force": 1.35, "haut": "4a74b0", "bas": "f4cfa4", "amb": 0.62, "ambc": "9fa8d6", "brume": 0.009, "brumec": "e2c4a0", "nuit": 0.0},
+    {"h": 0.82, "soleil": [14, -80], "teinte": "b9a8e0", "force": 0.5, "haut": "24356a", "bas": "8a6a86", "amb": 0.5, "ambc": "7080b8", "brume": 0.011, "brumec": "5a5a80", "nuit": 0.6},
+    {"h": 0.9, "soleil": [30, -160], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 0.5, "ambc": "5a78b8", "brume": 0.010, "brumec": "1c3156", "nuit": 1.0},
+    {"h": 1.0, "soleil": [38, -210], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 0.5, "ambc": "5a78b8", "brume": 0.010, "brumec": "1c3156", "nuit": 1.0}
+  ],
+  "modeles": {
+    "sapin": ["sapin", "sapin2"], "pin": ["sapin2", "sapin"], "epicea": ["sapin", "sapin2"], "meleze": ["sapin2"], "hetre": ["hetre"], "bouleau": ["hetre"],
+    "arbre": ["chene", "chene2", "hetre"], "fruitier": ["chene2"], "rocher": ["roche1", "roche2", "roche3"], "buisson": ["buisson"], "baies": ["framboisier"],
+    "herbe": ["touffe2"], "fleur": ["fleurs1", "fleurs2"], "cerf": ["cerf"], "feu_camp": ["foyer"], "foyer": ["foyer"], "abri_branchages": ["abri"], "abri": ["abri"]
+  }
+}

@@ -1,9 +1,11 @@
 shader_type spatial;
 render_mode cull_disabled;
+// La couleur du sol au pied arrive par INSTANCE_CUSTOM (dans le jeu) ; sans elle, c'est la prairie du banc d'essai.
 // Touffes d'herbe : elles prennent la couleur du sol à leur pied, s'éclaircissent à la pointe et ploient sous le vent.
 #include "res://assets/shaders/relief/lumiere.gdshaderinc"
 #include "res://assets/shaders/relief/sol.gdshaderinc"
 
+uniform bool teinte_recue = false;
 uniform float portee = 34.0;       // au-delà, l'herbe s'enfonce et le sol prend le relais
 varying vec3 fond;
 varying float haut;
@@ -17,7 +19,7 @@ void vertex() {
 	float ploie = (v - 0.35) * 0.55 + sin(TIME * 2.4 + q.x * 1.7 + q.z) * 0.05;
 	VERTEX.x += ploie * UV.y * 0.55;
 	VERTEX.z += ploie * UV.y * 0.25;
-	fond = prairie(o.xz);
+	fond = teinte_recue ? INSTANCE_CUSTOM.rgb : prairie(o.xz);
 	haut = UV.y;
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.6));
 }

@@ -7,6 +7,7 @@ extends Node2D
 const ObjetCarte := preload("res://scripts/objet_carte.gd")
 
 var gen: GenerateurCarte
+var vue3d: Node3D = null            # la vue en 3D (scripts/vue3d/vue_3d.gd), ou null : la carte plate se dessine
 var heros: Node2D = null
 var effets: Node2D = null        # particules des actions (scripts/effets.gd, data/effets.json)
 var objets: Node2D                      # calque trié en profondeur (y)
@@ -847,8 +848,30 @@ var _t_reflets := 0.0
 var _pas_reflets := 0.0
 
 
+## La 3D est-elle à l'écran ? (Sous terre, chez soi et au-dessus de la cité, la carte plate se dessine encore.)
+func en_3d() -> bool:
+	return vue3d != null and vue3d.active
+
+
+## Place à l'écran d'un point du monde, « haut » unités au-dessus du sol. Toute l'interface passe par ici.
+func vers_ecran(p: Vector2, haut := 0.0) -> Vector2:
+	if en_3d():
+		return vue3d.vers_ecran(p, haut)
+	return get_canvas_transform() * (p - Vector2(0, haut))
+
+
+## Point du monde sous un point de l'écran ; en 3D, sur une chose, c'est le milieu de son dessin.
+func vers_monde(q: Vector2, viser := true) -> Vector2:
+	if en_3d():
+		return vue3d.point_vise(q) if viser else vue3d.vers_monde(q)
+	return get_canvas_transform().affine_inverse() * q
+
+
 func _process(delta: float) -> void:
-	_vue = (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(96.0)
+	if en_3d():
+		_vue = Rect2(point_vu() - Vector2(560, 560), Vector2(1120, 1120))      # on voit de tous les côtés
+	else:
+		_vue = (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(96.0)
 	_suivre_au_loin(delta)
 	if heros:
 		suivre(point_vu())

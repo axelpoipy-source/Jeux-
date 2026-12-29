@@ -32,7 +32,11 @@ def squelette():
         for a, b in (("bras", "avant"), ("avant", "main"), ("cuisse", "tibia"), ("tibia", "pied"), ("pied", "orteils")):
             fin[f"{a}.{c}"] = pos[f"{b}.{c}"]
         fin[f"main.{c}"], fin[f"orteils.{c}"] = np.array(f(BOUT["main.g"]), float), np.array(f(BOUT["orteils.g"]), float)
-    return noms, par, pos, [(n, pos[n], fin[n]) for n in noms]
+    for c in "gd":                                       # l'aine : la jupe s'y plie en deux temps, à mi-chemin de la cuisse
+        noms.append(f"pli.{c}")
+        pos[f"pli.{c}"], par[f"pli.{c}"], fin[f"pli.{c}"] = pos[f"cuisse.{c}"], "bassin", None
+    loin = np.array([0, -9., 0])                         # ce pli ne tient que ce qu'on lui confie
+    return noms, par, pos, [(n, loin, loin - (0, .1, 0)) if fin[n] is None else (n, pos[n], fin[n]) for n in noms]
 
 
 HOMME = dict(peau="b5794f", peau2="96573a", levre="9c5346", poil="4a2c1b", poil2="7d5030", iris="5a3a1e", fourrure="6f4c31",
@@ -138,11 +142,11 @@ def tete(t):
     # bouche
     f.ajoute(oeuf(c(0, -.058, .083), (.034, .021, .021)), p, .02)
     lv = t["levre"]
-    k = 1 - .12 * fem
+    k, av = 1 - .12 * fem, .0035 * fem
     for q in (-1, 1):          # la bouche suit l'arrondi de la mâchoire
-        f.ajoute(fuseau(c(0, -.0578, .1025), c(q * .0235 * k, -.0610, .0925), .0052 + .001 * fem, .0028), lv, .004)
-        f.ajoute(fuseau(c(0, -.0690, .1005), c(q * .0195 * k, -.0660, .0920), .0068 + .001 * fem, .0030), lv, .005)
-        f.creuse(fuseau(c(0, -.0632, .1085), c(q * .0250 * k, -.0632, .0965), .0014, .0012), "4a2019", .003)
+        f.ajoute(fuseau(c(0, -.0578, .1025 + av), c(q * .0235 * k, -.0610, .0925 + av), .0052 + .0014 * fem, .0030), lv, .004)
+        f.ajoute(fuseau(c(0, -.0690, .1005 + av), c(q * .0195 * k, -.0660, .0920 + av), .0068 + .0012 * fem, .0032), lv, .005)
+        f.creuse(fuseau(c(0, -.0632, .1090 + av), c(q * .0215 * k, -.0632, .0985 + av), .0014, .0012), "4a2019", .003)
     # oreilles
     for s in (-1, 1):
         f.ajoute(oeuf(c(s * .093, .0, -.018), (.0105, .031, .02), (0, s * 22, s * -8)), p, .008)
@@ -229,6 +233,14 @@ def poils(t, graine=3):
         p2, p3 = sur(az * 1.1 + s * 16, 38 - q * 2, .11), sur(s * (66 + q * 5 + r.uniform(-4, 4)), 10 - q * 3, .10)
         p4 = _dehors(p3 + (s * .004, -r.uniform(.03, .10), -.012), .10)
         f.ajoute(meche([p0, p1, p2, p3, p4], .0098, .0025, .004), _mel(c1, c2, r.uniform(.05, .85)), .0035, lustre=.3)
+    # le dessus de la tête : des mèches qui rayonnent depuis l'épi, jamais une calotte lisse
+    for i in range(64):
+        az = i * 137.5 + r.uniform(-8, 8)
+        e0 = r.uniform(64, 84)
+        pts = [sur(az, e0 + 8, .012), sur(az + r.uniform(-9, 9), e0 - 14, .055), sur(az + r.uniform(-9, 9), e0 - 38, .075), sur(az + r.uniform(-7, 7), max(e0 - 60, 8), .06)]
+        if np.cos(np.radians(az)) > .75:
+            pts = pts[:3]
+        f.ajoute(meche(pts, .0105, .003, .003), _mel(c1, c2, r.uniform(0, .8)), .003, lustre=.3)
     # sourcils
     for s in (-1, 1):
         y = .037 if fem else .034
@@ -394,11 +406,15 @@ def construire(t, detail=1.0):
     r = peau_de_bete(t).maille(.0056, tr(17000))
     # la jupe suit les cuisses à moitié, pour ne jamais les laisser passer au travers
     poids(r, seg, [rang[n] for n in ("bassin", "ventre", "torse")], .05)
-    b = np.clip((.90 - r["v"][:, 1]) / .24, 0, 1)
-    g = np.clip(.5 + r["v"][:, 0] / .16, 0, 1)
-    j2 = np.stack([np.full(len(b), rang["bassin"]), np.full(len(b), rang["cuisse.g"]), np.full(len(b), rang["cuisse.d"]), np.zeros(len(b), int)], 1)
-    w2 = np.stack([1 - b * .85, b * .85 * g, b * .85 * (1 - g), 0 * b], 1)
-    zone = r["v"][:, 1] < .90
+    lisse = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+    b, e = lisse((.955 - r["v"][:, 1]) / .09), lisse((.90 - r["v"][:, 1]) / .13)
+    g = lisse(.5 + r["v"][:, 0] / .13)
+    w5 = np.stack([1 - b, b * (1 - e) * g, b * (1 - e) * (1 - g), b * e * g, b * e * (1 - g)], 1)
+    k5 = np.argsort(-w5, axis=1)[:, :4]
+    j2 = np.array([rang[n] for n in ("bassin", "pli.g", "pli.d", "cuisse.g", "cuisse.d")])[k5]
+    w2 = np.take_along_axis(w5, k5, 1)
+    w2 /= w2.sum(1, keepdims=True)
+    zone = r["v"][:, 1] < .955
     r["j"][zone], r["w"][zone] = j2[zone], w2[zone]
     out.append(_nuances(r, 6, .28))
     m = assemble(*out)

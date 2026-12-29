@@ -43,6 +43,10 @@ func _ready() -> void:
 	ensemble = preload("res://scripts/ensemble.gd").new()
 	ensemble.partie = self
 	add_child(ensemble)
+	if voulue_en_3d():
+		vue3d = preload("res://scripts/vue3d/vue_3d.gd").new()
+		add_child(vue3d)
+		vue3d.configurer(self)
 	super._ready()
 	Etat.evenement.connect(_inconnu_approche)
 	var couche := CanvasLayer.new()
@@ -51,6 +55,17 @@ func _ready() -> void:
 	joystick = preload("res://scripts/joystick.gd").new()
 	joystick.partie = self
 	couche.add_child(joystick)
+
+
+var vue3d: Node3D = null            # le monde montré en 3D (scripts/vue3d/), ou null
+
+
+## La 3D attend l'accord d'Axel pour remplacer la carte plate : on l'ouvre par « -- vue3d » au lancement, ou par
+## ?vue3d dans l'adresse de la page.
+func voulue_en_3d() -> bool:
+	if "vue3d" in OS.get_cmdline_user_args():
+		return true
+	return OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("vue3d")
 
 
 func _construire(graine: int) -> void:
@@ -69,6 +84,8 @@ func _construire(graine: int) -> void:
 	await monde.construire(graine)
 	if Souffle.trop():
 		await Souffle.pause()
+	if vue3d != null:
+		vue3d.montrer(monde)
 	monde.camp = camp
 	monde.interieurs = interieurs
 	# jour et nuit, saisons (le sol blanchit l'hiver, sauf aux zones chaudes) et météo

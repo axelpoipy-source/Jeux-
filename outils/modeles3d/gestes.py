@@ -1,6 +1,7 @@
 """Les gestes d'une personne : chaque instant dit où vont le bassin, les pieds et les mains ; les coudes et les genoux
 se plient d'eux-mêmes. Les pieds posés ne glissent pas."""
 import numpy as np
+from scipy.spatial.transform import Rotation
 from argile import tourner
 from glb import quat
 from humain import squelette, _u
@@ -78,6 +79,7 @@ class Pose:
             G[b] = repere(P[m] - P[b], cote) @ repere(POS[m] - POS[b], cote).T
             G[m] = tourner(inc, lac, 0)
             G[o] = G[m] @ tourner(-max(0, inc) * .8, 0, 0)
+            G[f"pli.{c}"] = G["bassin"] @ Rotation.from_rotvec(Rotation.from_matrix(G["bassin"].T @ G[f"cuisse.{c}"]).as_rotvec() * .5).as_matrix()
         return {n: (G[PAR[n]].T @ G[n] if PAR[n] else G[n]) for n in NOMS}, P["bassin"]
 
 

@@ -39,7 +39,6 @@ func _placer() -> Array[Dictionary]:
 	var e := float(Donnees.ECHELLE_ART)
 	var ici := h.position
 	var region := _region(atlas, ici)
-	var vers_ecran: Transform2D = get_viewport().get_canvas_transform()
 	var ecran: Vector2 = hud._taille_ecran()
 	var cadre := _cadre(ecran, conf)
 	for cle in atlas.epingles:
@@ -51,7 +50,7 @@ func _placer() -> Array[Dictionary]:
 		var tex := atlas.dessin_epingle(cle, hud._barre_tactile)
 		if tex == null:
 			continue
-		var pied: Vector2 = vers_ecran * p / e
+		var pied: Vector2 = hud.partie.monde.vers_ecran(p) / e
 		if Rect2(Vector2.ZERO, ecran).grow_individual(0, -tex.get_height(), 0, 0).has_point(pied):
 			var pres: bool = ici.distance_to(p) < float(conf.get("pres_u", 40)) and not hud._vue_haute()
 			res.append({"cle": cle, "tex": tex, "pied": pied, "bord": Vector2.ZERO, "dir": Vector2.ZERO, "mot": "",

@@ -1,0 +1,267 @@
+extends Node3D
+## Un morceau de la carte en 3D : son sol, son eau, son herbe et son décor immobile. Tout vient des données du
+## générateur (scripts/generateur_carte.gd) ; le travail se partage entre les images (scripts/souffle.gd).
+
+const FIN := 2                     # sommets du sol par case
+var vue: Node3D
+var m: Vector2i
+var donnees: Dictionary
+var n := 24
+var hauts := PackedFloat32Array()  # hauteur du sol, FIN sommets par case, n * FIN + 1 de côté
+var niveaux := PackedFloat32Array()
+var pret := false
+var signature := ""
+var _decor: Array = []
+var _herbe: Array = []
+
+
+func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
+	vue = v
+	m = ou
+	donnees = d
+	n = vue.carte.n
+	var cote: int = d["cote"]
+	var alt := PackedFloat32Array()
+	alt.resize(cote * cote)
+	var u: float = vue.carte.case_u
+	for j in cote:
+		for i in cote:
+			alt[j * cote + i] = vue.altitude((d["i0"] + i) * u, (d["j0"] + j) * u)
+		if Souffle.trop():
+			await Souffle.pause()
+	var q := n * FIN + 1
+	hauts.resize(q * q)
+	niveaux.resize(q * q)
+	var eau_y := PackedFloat32Array()
+	eau_y.resize(q * q)
+	var niv: PackedFloat32Array = d["niveau"]
+	var fonds: PackedFloat32Array = d["fond"]
+	var rl: Dictionary = vue.conf["relief"]
+	for j in q:
+		if Souffle.trop():
+			await Souffle.pause()
+		for i in q:
+			var gx := 1.0 + float(i) / FIN
+			var gy := 1.0 + float(j) / FIN
+			var k := int(gy) * cote + int(gx)
+			var a := gx - int(gx)
+			var b := gy - int(gy)
+			var nv := lerpf(lerpf(niv[k], niv[k + 1], a), lerpf(niv[k + cote], niv[k + cote + 1], a), b)
+			var fd := lerpf(lerpf(fonds[k], fonds[k + 1], a), lerpf(fonds[k + cote], fonds[k + cote + 1], a), b)
+			var base: float = vue.relief(lerpf(lerpf(alt[k], alt[k + 1], a), lerpf(alt[k + cote], alt[k + cote + 1], a), b))
+			var x: float = (m.x * n + float(i) / FIN) * u
+			var y: float = (m.y * n + float(j) / FIN) * u
+			var h: float = base + vue.bosse(x, y) * float(rl["bosses_m"]) * smoothstep(0.0, 2.0, -nv)
+			h -= float(rl["berge_m"]) * smoothstep(-1.3, 0.0, nv)
+			if nv > 0.0:
+				h -= minf(nv, 1.5) / 1.5 * lerpf(float(rl["gue_m"]), float(rl["creux_m"]), smoothstep(0.15, 0.8, fd))
+			hauts[j * q + i] = h
+			niveaux[j * q + i] = nv
+			eau_y[j * q + i] = base - float(rl["berge_m"])
+	await _sol(q)
+	await _eau(q, eau_y)
+	pret = true
+	position = vue.vers3_plat(Vector2(m) * n * u)
+	visible = true
+
+
+func hauteur(p: Vector2) -> float:          # p : unités du monde, dans ce morceau
+	var q := n * FIN + 1
+	var g: Vector2 = (p / vue.carte.case_u - Vector2(m) * n) * FIN
+	var i := clampi(int(g.x), 0, q - 2)
+	var j := clampi(int(g.y), 0, q - 2)
+	var a := clampf(g.x - i, 0.0, 1.0)
+	var b := clampf(g.y - j, 0.0, 1.0)
+	var k := j * q + i
+	return lerpf(lerpf(hauts[k], hauts[k + 1], a), lerpf(hauts[k + q], hauts[k + q + 1], a), b)
+
+
+## Matière du sol au point (gx, gy) de la grille du morceau, en cases : la frontière de deux terrains ondule.
+func _matiere(gx: float, gy: float, x: float, y: float) -> Array:
+	var cote: int = donnees["cote"]
+	var ter: PackedByteArray = donnees["terrains"]
+	var dx: float = vue.trouble(x, y) * 0.75
+	var dy: float = vue.trouble(y + 911.0, x - 377.0) * 0.75
+	var fx := clampf(gx + 1.0 + dx, 0.0, cote - 1.01)
+	var fy := clampf(gy + 1.0 + dy, 0.0, cote - 1.01)
+	var k := int(fy) * cote + int(fx)
+	var a := smoothstep(0.25, 0.75, fx - int(fx))
+	var b := smoothstep(0.25, 0.75, fy - int(fy))
+	var s: Array = vue.sols
+	var c: Color = s[ter[k]][0].lerp(s[ter[k + 1]][0], a).lerp(s[ter[k + cote]][0].lerp(s[ter[k + cote + 1]][0], a), b)
+	var h: float = lerpf(lerpf(s[ter[k]][1], s[ter[k + 1]][1], a), lerpf(s[ter[k + cote]][1], s[ter[k + cote + 1]][1], a), b)
+	return [c, h]
+
+
+func _sol(q: int) -> void:
+	var vs := PackedVector3Array()
+	var ns := PackedVector3Array()
+	var cs := PackedColorArray()
+	var us := PackedVector2Array()
+	vs.resize(q * q)
+	ns.resize(q * q)
+	cs.resize(q * q)
+	us.resize(q * q)
+	var u: float = vue.carte.case_u
+	var pas := 1.0 / FIN
+	for j in q:
+		if Souffle.trop():
+			await Souffle.pause()
+		for i in q:
+			var k := j * q + i
+			vs[k] = Vector3(i * pas, hauts[k], j * pas)
+			var gx := hauts[k + (1 if i < q - 1 else 0)] - hauts[k - (1 if i > 0 else 0)]
+			var gy := hauts[k + (q if j < q - 1 else 0)] - hauts[k - (q if j > 0 else 0)]
+			ns[k] = Vector3(-gx / pas / (2.0 if i > 0 and i < q - 1 else 1.0), 1.0, -gy / pas / (2.0 if j > 0 and j < q - 1 else 1.0)).normalized()
+			var mt := _matiere(i * pas, j * pas, (m.x * n + i * pas) * u, (m.y * n + j * pas) * u)
+			var c: Color = mt[0]
+			var raide := smoothstep(0.25, 0.55, 1.0 - ns[k].y)      # une pente trop raide montre la roche
+			c = c.lerp(vue.sols[vue.rang_roche][0], raide)
+			c.a = smoothstep(-0.9, 0.15, niveaux[k])
+			cs[k] = c
+			us[k] = Vector2(mt[1] * (1.0 - raide) * (1.0 - smoothstep(-1.0, -0.35, niveaux[k])), 0.0)
+	var idx := PackedInt32Array()
+	idx.resize((q - 1) * (q - 1) * 6)
+	var w := 0
+	for j in q - 1:
+		for i in q - 1:
+			var k := j * q + i
+			for e in [k, k + 1, k + q, k + 1, k + q + 1, k + q]:
+				idx[w] = e
+				w += 1
+	_sol_c = cs
+	_sol_u = us
+	_ajouter(vs, ns, cs, us, idx, "sol_monde", true)
+
+
+var _sol_c: PackedColorArray
+var _sol_u: PackedVector2Array
+
+
+func _eau(q: int, eau_y: PackedFloat32Array) -> void:
+	var idx := PackedInt32Array()
+	for j in q - 1:
+		for i in q - 1:
+			var k := j * q + i
+			if maxf(maxf(niveaux[k], niveaux[k + 1]), maxf(niveaux[k + q], niveaux[k + q + 1])) > -0.8:
+				idx.append_array(PackedInt32Array([k, k + 1, k + q, k + 1, k + q + 1, k + q]))
+	if idx.is_empty():
+		return
+	if Souffle.trop():
+		await Souffle.pause()
+	var vs := PackedVector3Array()
+	var ns := PackedVector3Array()
+	var cs := PackedColorArray()
+	var us := PackedVector2Array()
+	vs.resize(q * q)
+	ns.resize(q * q)
+	cs.resize(q * q)
+	us.resize(q * q)
+	for k in q * q:
+		vs[k] = Vector3((k % q) / float(FIN), eau_y[k], (k / q) / float(FIN))
+		ns[k] = Vector3.UP
+		cs[k] = Color(clampf((eau_y[k] - hauts[k]) / 1.6, 0.0, 1.0), 0, 0)
+	_ajouter(vs, ns, cs, us, idx, "eau", false)
+
+
+func _ajouter(vs, ns, cs, us, idx, matiere: String, ombre: bool) -> void:
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = vs
+	a[Mesh.ARRAY_NORMAL] = ns
+	a[Mesh.ARRAY_COLOR] = cs
+	a[Mesh.ARRAY_TEX_UV] = us
+	a[Mesh.ARRAY_INDEX] = idx
+	var me := ArrayMesh.new()
+	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	me.surface_set_material(0, vue.matiere(matiere))
+	var mi := MeshInstance3D.new()
+	mi.mesh = me
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre and false else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+## L'herbe : par carrés de 8 cases, pour ne dessiner que ce qui est devant et tout près.
+func herber(oui: bool) -> void:
+	if not oui:
+		for h in _herbe:
+			h.queue_free()
+		_herbe.clear()
+		return
+	if not _herbe.is_empty() or not pret:
+		return
+	var h: Dictionary = vue.conf["herbe"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([vue.carte.gen.graine, "herbe3d", m])
+	var q := n * FIN + 1
+	var noms: Array = h["modeles"]
+	const PAN := 8
+	for pj in n / PAN:
+		for pi in n / PAN:
+			if Souffle.trop():
+				await Souffle.pause()
+			var par := {}
+			for e in int(PAN * PAN * float(h["par_m2"]) * vue.densite):
+				var g := Vector2(pi + rng.randf(), pj + rng.randf()) * PAN
+				var nom: String = noms[rng.randi() % noms.size()]
+				var ang := rng.randf() * TAU
+				var ec := rng.randf_range(0.65, 1.2)
+				var tire := rng.randf()
+				var k := int(g.y * FIN) * q + int(g.x * FIN)
+				var part: float = _sol_u[k].x
+				if tire > part or vue.carte.nus.has(Vector2i(m.x * n + int(g.x), m.y * n + int(g.y))):
+					continue
+				var p := (Vector2(m) * n + g) * float(vue.carte.case_u)
+				var tb := Basis(Vector3.UP, ang).scaled(Vector3(ec, ec * (0.55 + 0.6 * part), ec))
+				if not par.has(nom):
+					par[nom] = []
+				par[nom].append([Transform3D(tb, Vector3(g.x, hauteur(p), g.y)), _sol_c[k]])
+			for nom in par:
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.use_custom_data = true
+				mm.mesh = vue.maillage(nom)
+				mm.instance_count = par[nom].size()
+				for e in par[nom].size():
+					mm.set_instance_transform(e, par[nom][e][0])
+					var c: Color = par[nom][e][1].srgb_to_linear()
+					mm.set_instance_custom_data(e, c)
+				var mi := MultiMeshInstance3D.new()
+				mi.multimesh = mm
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.visibility_range_end = float(h["portee_m"])
+				add_child(mi)
+				_herbe.append(mi)
+
+
+## Le décor immobile : liste de [identifiant, place (unités du monde), clé]. Un modèle se dessine d'un seul trait
+## pour tout le morceau ; une chose sans modèle garde son dessin.
+func garnir(liste: Array) -> void:
+	for d in _decor:
+		d.queue_free()
+	_decor.clear()
+	var par := {}
+	for o in liste:
+		var def: Dictionary = o[2]
+		var nom: String = vue.modele_de(def, o[1])
+		if nom == "":
+			var s: Sprite3D = vue.dessin_de(def, o[1])
+			if s != null:
+				add_child(s)
+				s.position = Vector3(o[1].x / 16.0 - m.x * n, hauteur(o[1]), o[1].y / 16.0 - m.y * n)
+				_decor.append(s)
+			continue
+		if not par.has(nom):
+			par[nom] = []
+		par[nom].append(vue.pose_de(def, nom, o[1], Vector3(o[1].x / 16.0 - m.x * n, hauteur(o[1]), o[1].y / 16.0 - m.y * n)))
+	for nom in par:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = vue.maillage(nom)
+		mm.instance_count = par[nom].size()
+		for e in par[nom].size():
+			mm.set_instance_transform(e, par[nom][e])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		add_child(mi)
+		_decor.append(mi)

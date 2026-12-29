@@ -1093,7 +1093,7 @@ func _placer_fleche(pause: bool) -> void:
 		# de l'eau entre les deux : d'abord le prochain point du chemin qui la contourne
 		monde_pos = _etape_detour
 		pied = Vector2.INF
-	var ecran_px: Vector2 = partie.get_viewport().get_canvas_transform() * monde_pos
+	var ecran_px: Vector2 = partie.monde.vers_ecran(monde_pos)
 	var p := ecran_px / float(Donnees.ECHELLE_ART)
 	if hud and hud.has_method("haut_du_plan") and _cible.has("objet") and _etape_detour == Vector2.INF:
 		p.y = minf(p.y, hud.haut_du_plan(_cible["objet"]) - 2.0)
@@ -1115,7 +1115,7 @@ func _placer_fleche(pause: bool) -> void:
 	if carte.intersects(Rect2(_fleche.position, taille)):
 		var bas := carte.end.y
 		if pied != Vector2.INF:
-			var y: float = (partie.get_viewport().get_canvas_transform() * pied).y / float(Donnees.ECHELLE_ART)
+			var y: float = partie.monde.vers_ecran(pied).y / float(Donnees.ECHELLE_ART)
 			bas = clampf(y, bas, ecran.y - marge - taille.y)
 		var c := Vector2(_fleche.position.x + taille.x / 2.0, bas + taille.y / 2.0 + 3.0)
 		_fleche.rotation = (p - c).angle() - PI / 2.0

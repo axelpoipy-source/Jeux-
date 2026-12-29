@@ -1,0 +1,508 @@
+class_name Vue3D
+extends Node3D
+## Le monde montré en 3D (Axel, 29/12 : « on va passer le jeu complet en 3D »). Le jeu garde toutes ses règles sur sa
+## carte plate, qui continue de vivre sans être dessinée ; cette vue en lit les objets et les gens, et les montre.
+## 16 unités du monde = 1 mètre. Sous terre et chez soi, la carte plate se dessine encore.
+## Réglages : data/vue3d.json ; matières : assets/shaders/relief/ ; modèles : assets/modeles/ (outils/modeles3d/).
+
+const U := 16.0
+const COUCHE_PLATE := 1 << 10          # la carte plate vit sur cette couche, que l'écran ne dessine plus
+const Terrain := preload("res://scripts/vue3d/terrain_3d.gd")
+const Acteur := preload("res://scripts/vue3d/acteur_3d.gd")
+
+var partie: Node
+var carte: Node2D
+var conf: Dictionary
+var origine := Vector2.ZERO            # unités du monde : le zéro de la 3D, près du personnage
+var sols: Array = []                   # rang du terrain -> [couleur, part d'herbe]
+var rang_roche := 0
+var densite := 1.0
+var lacet := 0.0                       # tour de la caméra autour du personnage (radians)
+var plongee := 0.5
+var active := false
+var camera: Camera3D
+var _soleil: DirectionalLight3D
+var _env: Environment
+var _terrains: Dictionary = {}         # Vector2i -> Terrain
+var _gen: GenerateurCarte              # générateur à part, pour les morceaux lointains
+var _travail: Souffle.Travail = null
+var _acteurs: Dictionary = {}          # identifiant d'instance -> Acteur
+var _matieres: Dictionary = {}
+var _maillages: Dictionary = {}
+var _choix: Dictionary = {}
+var _bosses := FastNoiseLite.new()
+var _trouble := FastNoiseLite.new()
+var _points: Array = []
+
+
+func configurer(p: Node) -> void:
+	partie = p
+	conf = Donnees.vue3d
+	plongee = deg_to_rad(float(conf["camera"]["plongee"]))
+	_points = conf["relief"]["points"]
+	_bosses.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_bosses.frequency = 0.0035
+	_bosses.fractal_octaves = 3
+	_trouble.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_trouble.frequency = 0.03
+	camera = Camera3D.new()
+	camera.fov = float(conf["camera"]["ouverture"])
+	camera.near = 0.1
+	camera.far = 400.0
+	add_child(camera)
+	_soleil = DirectionalLight3D.new()
+	_soleil.shadow_enabled = true
+	_soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_soleil.directional_shadow_max_distance = 45.0
+	_soleil.directional_shadow_split_1 = 0.28
+	_soleil.shadow_blur = 1.4
+	_soleil.shadow_normal_bias = 1.2
+	_soleil.shadow_bias = 0.04
+	add_child(_soleil)
+	_env = Environment.new()
+	_env.background_mode = Environment.BG_SKY
+	var ciel := Sky.new()
+	ciel.sky_material = matiere("ciel")
+	ciel.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+	ciel.radiance_size = Sky.RADIANCE_SIZE_32
+	_env.sky = ciel
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	_env.fog_enabled = true
+	_env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	_env.fog_sky_affect = 0.0
+	_env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	_env.tonemap_exposure = 1.1
+	_env.glow_enabled = true
+	_env.glow_intensity = 0.5
+	_env.glow_bloom = 0.03
+	_env.glow_hdr_threshold = 0.95
+	_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	_env.adjustment_enabled = true
+	_env.adjustment_saturation = 1.06
+	var we := WorldEnvironment.new()
+	we.environment = _env
+	add_child(we)
+
+
+## La carte vient d'être construite (ou reconstruite).
+func montrer(c: Node2D) -> void:
+	for t in _terrains.values():
+		t.queue_free()
+	for a in _acteurs.values():
+		a.queue_free()
+	_terrains.clear()
+	_acteurs.clear()
+	if _travail:
+		_travail.abandonner()
+	_travail = null
+	carte = c
+	carte.vue3d = self
+	_gen = GenerateurCarte.new(carte.gen.graine)
+	_bosses.seed = carte.gen.graine & 0xffff
+	sols.clear()
+	for t in carte.gen.terrains:
+		var s: Array = conf["sols"].get(t["id"], ["808080", 0])
+		sols.append([Color(str(s[0])), float(s[1])])
+	rang_roche = int(carte.gen.index_terrain["roche"])
+	carte.visibility_layer = COUCHE_PLATE
+
+
+# ------------------------------------------------------------------ mesures partagées
+func altitude(x: float, y: float) -> float:
+	return _gen._b("altitude", x, y) * float(_gen.conf["altitudes"].get("etirement", 1.3))
+
+
+func relief(a: float) -> float:
+	for k in range(1, _points.size()):
+		if a < float(_points[k][0]):
+			return lerpf(float(_points[k - 1][1]), float(_points[k][1]), clampf((a - float(_points[k - 1][0])) / (float(_points[k][0]) - float(_points[k - 1][0])), 0.0, 1.0))
+	return float(_points[-1][1])
+
+
+func bosse(x: float, y: float) -> float:
+	return _bosses.get_noise_2d(x, y)
+
+
+func trouble(x: float, y: float) -> float:
+	return _trouble.get_noise_2d(x, y)
+
+
+func hauteur(p: Vector2) -> float:
+	var t = _terrains.get(carte.morceau_de(p))
+	return t.hauteur(p) if t != null and t.pret else 0.0
+
+
+func vers3_plat(p: Vector2) -> Vector3:
+	return Vector3((p.x - origine.x) / U, 0.0, (p.y - origine.y) / U)
+
+
+## Point du monde -> point de la 3D, sur le sol.
+func vers3(p: Vector2, haut := 0.0) -> Vector3:
+	return Vector3((p.x - origine.x) / U, hauteur(p) + haut, (p.y - origine.y) / U)
+
+
+## Point du monde (haut en unités au-dessus du sol) -> point de l'écran, dans les mesures de l'interface.
+func vers_ecran(p: Vector2, haut := 0.0) -> Vector2:
+	var q := vers3(p, haut / U)
+	if camera.is_position_behind(q):
+		return Vector2(-10000, 10000)
+	return camera.unproject_position(q)
+
+
+## Point de l'écran -> point du sol, le long du regard.
+func vers_monde(q: Vector2) -> Vector2:
+	var o := camera.project_ray_origin(q)
+	var d := camera.project_ray_normal(q)
+	var t := 0.5
+	var avant := t
+	while t < 160.0:
+		var r := o + d * t
+		if r.y <= hauteur(Vector2(r.x, r.z) * U + origine):
+			for k in 8:
+				var mi := (avant + t) / 2.0
+				var rm := o + d * mi
+				if rm.y <= hauteur(Vector2(rm.x, rm.z) * U + origine):
+					t = mi
+				else:
+					avant = mi
+			break
+		avant = t
+		t += maxf(0.25, t * 0.02)
+	var f := o + d * t
+	return Vector2(f.x, f.z) * U + origine
+
+
+## Le point du monde à donner aux règles du jeu pour ce que montre l'écran en q : sur une chose, le milieu de son
+## dessin plat (les règles y retrouvent la chose), sinon le sol.
+func point_vise(q: Vector2) -> Vector2:
+	var sol := vers_monde(q)
+	var meilleur: Node2D = null
+	var pres := INF
+	for o in carte.autour(sol, 420.0, true) + carte.humains():
+		if not is_instance_valid(o) or not o.visible or ("def" in o and (not o.offert() or not o.est_interactif())):
+			continue
+		var t := taille_de(o)
+		var pied := vers3(o.position)
+		if camera.is_position_behind(pied):
+			continue
+		var a := camera.unproject_position(pied)
+		var b := camera.unproject_position(pied + Vector3(0, t.y, 0))
+		var large := absf(b.y - a.y) / maxf(t.y, 0.1) * t.x
+		var r := Rect2(minf(a.x, b.x) - large / 2.0, b.y, large, a.y - b.y).grow(4.0)
+		var d := camera.global_position.distance_to(pied)
+		if r.has_point(q) and d < pres:
+			pres = d
+			meilleur = o
+	if meilleur == null:
+		return sol
+	return meilleur.rect_clic().get_center()
+
+
+## Largeur et hauteur d'une chose, en mètres.
+func taille_de(o: Node) -> Vector2:
+	var def: Dictionary = o.def if "def" in o else {}
+	if def.is_empty():
+		return Vector2(0.7, 1.8)
+	var nom := modele_de(def, o.position)
+	if nom != "":
+		var b := maillage(nom).get_aabb()
+		return Vector2(maxf(b.size.x, b.size.z) * 0.8, b.size.y) * echelle_de(def)
+	var r: Rect2 = o.rect_clic()
+	return r.size / U
+
+
+## Le joueur pousse vers le haut de l'écran : vers où cela mène sur la carte.
+func tourner(d: Vector2) -> Vector2:
+	return d.rotated(-lacet)
+
+
+# ------------------------------------------------------------------ matières et modèles
+func matiere(nom: String) -> ShaderMaterial:
+	if not _matieres.has(nom):
+		var mt := ShaderMaterial.new()
+		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % nom)
+		if nom == "herbe":
+			mt.set_shader_parameter("teinte_recue", true)
+			mt.set_shader_parameter("portee", float(conf["herbe"]["portee_m"]))
+		_matieres[nom] = mt
+	return _matieres[nom]
+
+
+func scene(nom: String) -> Node3D:
+	var ch := "res://assets/modeles/%s.glb" % nom
+	var s: Node3D = load(ch).instantiate()
+	for mi in s.find_children("*", "MeshInstance3D", true, false):
+		_habiller(mi.mesh)
+	return s
+
+
+func _habiller(me: Mesh) -> void:
+	for k in me.get_surface_count():
+		var a := me.surface_get_material(k)
+		if not a is ShaderMaterial and a != null:
+			me.surface_set_material(k, matiere(a.resource_name))
+
+
+func maillage(nom: String) -> Mesh:
+	if not _maillages.has(nom):
+		var s := scene(nom)
+		_maillages[nom] = (s.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		s.free()
+	return _maillages[nom]
+
+
+## Le modèle d'un objet, ou "" s'il n'en a pas encore.
+func modele_de(def: Dictionary, p: Vector2) -> String:
+	var id := str(def.get("id", ""))
+	if not _choix.has(id):
+		var l: Array = []
+		for cle in [id, str(def.get("espece", "")), str(def.get("categorie", ""))]:
+			if conf["modeles"].has(cle):
+				l = conf["modeles"][cle]
+				break
+		_choix[id] = l.filter(func(x): return ResourceLoader.exists("res://assets/modeles/%s.glb" % x))
+	var c: Array = _choix[id]
+	return "" if c.is_empty() else c[absi(hash(Vector2i(p))) % c.size()]
+
+
+func echelle_de(def: Dictionary) -> float:
+	return float(conf.get("echelles", {}).get(str(def.get("id", "")), 1.0))
+
+
+func pose_de(def: Dictionary, _nom: String, p: Vector2, ici: Vector3) -> Transform3D:
+	var h := absi(hash([Vector2i(p), "pose"]))
+	var e := echelle_de(def) * (0.86 + 0.28 * float(h % 997) / 997.0)
+	return Transform3D(Basis(Vector3.UP, float(h % 6283) / 1000.0).scaled(Vector3(e, e, e)), ici)
+
+
+## Le dessin plat d'une chose sans modèle, debout face à la caméra.
+func dessin_de(def: Dictionary, p: Vector2) -> Sprite3D:
+	if not def.has("sprite"):
+		return null
+	var decl: Dictionary = def["sprite"].duplicate()
+	if decl.has("variantes"):
+		decl["feuille"] = decl["variantes"][absi(hash(Vector2i(p))) % decl["variantes"].size()]
+	var a: AnimatedSprite2D = FabriqueSprites.creer(decl)
+	var s := Sprite3D.new()
+	regler_dessin(s, a)
+	a.free()
+	return s
+
+
+func regler_dessin(s: Sprite3D, a: AnimatedSprite2D) -> void:
+	var t: Texture2D = a.sprite_frames.get_frame_texture(a.animation, a.frame) if a.sprite_frames.has_animation(a.animation) else null
+	if t == null:
+		s.visible = false
+		return
+	if s.texture != t:
+		s.texture = t
+	s.pixel_size = absf(a.scale.y) / U
+	s.centered = a.centered
+	s.offset = Vector2(a.offset.x, -a.offset.y) + Vector2(a.position.x, -a.position.y) / maxf(absf(a.scale.y), 0.01) \
+		+ (Vector2.ZERO if a.centered else Vector2(0, -t.get_height()))
+	s.flip_h = a.flip_h
+	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	s.shaded = false
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+# ------------------------------------------------------------------ à chaque image
+func _process(delta: float) -> void:
+	if carte == null or not is_instance_valid(carte) or partie.humain == null or not is_instance_valid(partie.humain):
+		_basculer(false)
+		return
+	var h: Node2D = partie.humain
+	_basculer(carte.au_grand_air(h.position) and not partie.vue_haute and carte.visible)
+	if not active:
+		return
+	if origine.distance_to(h.position) > 24000.0:
+		_recentrer(h.position)
+	_suivre_terrain(h.position)
+	_suivre_acteurs(delta)
+	_cadrer(h)
+	_eclairer()
+
+
+func _basculer(oui: bool) -> void:
+	if oui == active and visible == oui:
+		return
+	active = oui
+	visible = oui
+	camera.current = oui
+	var ecran := get_viewport()
+	if oui:
+		ecran.canvas_cull_mask &= ~COUCHE_PLATE
+	else:
+		ecran.canvas_cull_mask |= COUCHE_PLATE
+
+
+func _recentrer(p: Vector2) -> void:
+	origine = (p / (U * 24.0)).floor() * U * 24.0
+	for m in _terrains:
+		_terrains[m].position = vers3_plat(Vector2(m) * carte.n * carte.case_u)
+
+
+func _suivre_terrain(p: Vector2) -> void:
+	var c: Vector2i = carte.morceau_de(p)
+	var r := int(conf["rayon_lointain"])
+	for m in _terrains.keys():
+		if maxi(absi(m.x - c.x), absi(m.y - c.y)) > r + 1:
+			_terrains[m].queue_free()
+			_terrains.erase(m)
+	if _travail != null:
+		if _travail.avancer(4.0 if _terrains.size() > 6 else 40.0):
+			_travail = null
+		return
+	# le plus proche qui manque
+	var voulu := Vector2i.ZERO
+	var d := 1 << 30
+	for j in range(-r, r + 1):
+		for i in range(-r, r + 1):
+			var m := c + Vector2i(i, j)
+			if i * i + j * j < d and not _terrains.has(m):
+				d = i * i + j * j
+				voulu = m
+	if d < 1 << 30:
+		_travail = Souffle.Travail.new(_batir.bind(voulu))
+		return
+	# tout est là : l'herbe près du personnage, puis le décor qui a changé
+	for m in _terrains:
+		var t = _terrains[m]
+		var pres := maxi(absi(m.x - c.x), absi(m.y - c.y)) <= 1
+		if pres != not t._herbe.is_empty() and t.pret and not t.get_meta("sans_herbe", false):
+			t.set_meta("sans_herbe", pres)       # un morceau sans herbe ne se redemande pas
+			_travail = Souffle.Travail.new(t.herber.bind(pres))
+			return
+		if not pres:
+			t.set_meta("sans_herbe", false)
+	_tour = (_tour + 1) % maxi(1, _terrains.size())
+	_garnir(_terrains.keys()[_tour])
+
+
+var _tour := 0
+
+
+func _batir(m: Vector2i) -> void:
+	var d: Dictionary = carte.morceaux[m]["donnees"] if carte.morceaux.has(m) else await _gen.morceau_etale(m.x, m.y)
+	var t := Terrain.new()
+	t.visible = false
+	add_child(t)
+	_terrains[m] = t
+	await t.batir(self, m, d)
+	if is_instance_valid(t) and _terrains.get(m) == t:
+		_garnir(m)
+
+
+## Ce qui ne bouge pas dans ce morceau, à l'état où le jeu le tient. Refait seulement quand quelque chose a changé.
+func _garnir(m: Vector2i) -> void:
+	var t = _terrains.get(m)
+	if t == null or not t.pret:
+		return
+	var liste: Array = []
+	var s := ""
+	var charge: Dictionary = carte.morceaux.get(m, {})
+	if not charge.is_empty() and not carte._en_attente.any(func(a): return a[0] == m):
+		for o in charge["noeuds"]:
+			if is_instance_valid(o) and "def" in o and not a_part(o.def) and o.visible and not o.epuise:
+				liste.append([o.def["id"], o.position, o.def])
+				s += "%s%d," % [o.def["id"], int(o.position.x)]
+	else:
+		if not charge.is_empty() and t.signature != "":
+			return
+		for o in t.donnees["objets"]:
+			var def: Dictionary = carte.def_carte(o["id"])
+			if def.is_empty() or a_part(def) or carte.retires.has(o["cle"]) or (carte.etats.get(o["cle"], {}) as Dictionary).get("epuise", false):
+				continue
+			liste.append([o["id"], o["pos"].round(), def])
+		s = "loin%d" % liste.size()
+	if s == t.signature:
+		return
+	t.signature = s
+	t.garnir(liste)
+
+
+## Vit et bouge, ou change d'image : à montrer à part, pas avec le décor du morceau.
+func a_part(def: Dictionary) -> bool:
+	return def.has("comportement") or def.has("aquatique") or def.has("flammes") or def.has("lumiere")
+
+
+func _suivre_acteurs(delta: float) -> void:
+	var vus := {}
+	for o in carte.humains():
+		if is_instance_valid(o):
+			vus[o.get_instance_id()] = o
+	for o in carte.objets.get_children():
+		if o is ObjetCarteType and (o.cle == "" or a_part(o.def)) and partie.humain.position.distance_squared_to(o.position) < 1.4e6:
+			vus[o.get_instance_id()] = o
+	for id in _acteurs.keys():
+		if not vus.has(id):
+			_acteurs[id].queue_free()
+			_acteurs.erase(id)
+	for id in vus:
+		if not _acteurs.has(id):
+			var a := Acteur.new()
+			add_child(a)
+			a.configurer(self, vus[id])
+			_acteurs[id] = a
+		_acteurs[id].suivre(delta)
+
+
+const ObjetCarteType := preload("res://scripts/objet_carte.gd")
+
+
+func _cadrer(h: Node2D) -> void:
+	var c: Dictionary = conf["camera"]
+	var dist := clampf(float(c["distance"]) * 2.0 / maxf(partie._zoom, 0.05), float(c["distance_min"]), float(c["distance_max"]))
+	var suivi: Vector2 = partie._cam + Vector2(0, 12) if not is_nan(partie._cam.x) else h.position
+	var vise := vers3(suivi, float(c["vise_m"]))
+	_haut_vise = vise.y if is_nan(_haut_vise) else lerpf(_haut_vise, vise.y, 0.12)
+	vise.y = _haut_vise
+	var arriere := Vector3(sin(lacet) * cos(plongee), sin(plongee), cos(lacet) * cos(plongee))
+	var ou := vise + arriere * dist
+	var sol := hauteur(Vector2(ou.x, ou.z) * U + origine) + 0.4       # la caméra ne passe jamais sous le sol
+	ou.y = maxf(ou.y, sol)
+	camera.look_at_from_position(ou, vise)
+
+
+var _haut_vise := NAN
+
+
+## Une main libre (souris, doigt) tourne la caméra autour du personnage.
+func tourner_camera(d: Vector2) -> void:
+	var c: Dictionary = conf["camera"]
+	lacet = wrapf(lacet - d.x * deg_to_rad(float(c["degres_par_px"])), -PI, PI)
+	plongee = clampf(plongee + d.y * deg_to_rad(float(c["degres_par_px"])), deg_to_rad(float(c["plongee_min"])), deg_to_rad(float(c["plongee_max"])))
+
+
+func _eclairer() -> void:
+	var h: float = Etat.heure()
+	var l: Array = conf["moments"]
+	var k := 1
+	while k < l.size() - 1 and h > float(l[k]["h"]):
+		k += 1
+	var a: Dictionary = l[k - 1]
+	var b: Dictionary = l[k]
+	var t := smoothstep(0.0, 1.0, clampf((h - float(a["h"])) / (float(b["h"]) - float(a["h"])), 0.0, 1.0))
+	var co := func(n: String) -> Color: return Color(str(a[n])).lerp(Color(str(b[n])), t)
+	var fl := func(n: String) -> float: return lerpf(float(a[n]), float(b[n]), t)
+	_soleil.rotation = Vector3(-deg_to_rad(lerpf(a["soleil"][0], b["soleil"][0], t)), deg_to_rad(lerpf(a["soleil"][1], b["soleil"][1], t)), 0)
+	_soleil.light_color = co.call("teinte")
+	_soleil.light_energy = fl.call("force")
+	_env.ambient_light_color = co.call("ambc")
+	_env.ambient_light_energy = fl.call("amb")
+	_env.fog_density = fl.call("brume")
+	_env.fog_light_color = co.call("brumec")
+	var nuit: float = fl.call("nuit")
+	RenderingServer.global_shader_parameter_set("ciel_haut", co.call("haut"))
+	RenderingServer.global_shader_parameter_set("ciel_bas", co.call("bas"))
+	RenderingServer.global_shader_parameter_set("soleil_teinte", (co.call("teinte") as Color) * lerpf(1.0, 0.25, nuit))
+	RenderingServer.global_shader_parameter_set("soleil_dir", _soleil.basis.z)
+	# près d'un feu, l'ombre de la lune s'annule : le feu est bien plus fort qu'elle (Axel, 29/12)
+	var pres := 0.0
+	for f in _acteurs.values():
+		if f._feu != null and f._feu.visible:
+			pres = maxf(pres, 1.0 - smoothstep(9.0, 18.0, f.position.distance_to(vers3(partie.humain.position))))
+	_soleil.shadow_opacity = lerpf(1.0, 1.0 - pres, nuit)
+	RenderingServer.global_shader_parameter_set("nuit", nuit)

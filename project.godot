@@ -88,3 +88,39 @@ theme/default_font_subpixel_positioning=0
 ; Pas de bulle d'aide native : le HUD montre lui-même un petit nom discret au survol et au
 ; toucher (hud._suivre_etiquette, demande d'Axel du 21/12).
 timers/tooltip_delay_sec=3600.0
+
+[shader_globals]
+
+; La vue 3D (scripts/vue3d/) : le ciel et le soleil du moment, partagés par toutes les matières (assets/shaders/relief/).
+ciel_haut={
+"type": "color",
+"value": Color(0.25, 0.5, 0.78, 1)
+}
+ciel_bas={
+"type": "color",
+"value": Color(0.8, 0.88, 0.92, 1)
+}
+soleil_teinte={
+"type": "color",
+"value": Color(1, 0.94, 0.84, 1)
+}
+soleil_dir={
+"type": "vec3",
+"value": Vector3(0.3, 0.8, 0.5)
+}
+nuages={
+"type": "float",
+"value": 0.45
+}
+nuit={
+"type": "float",
+"value": 0.0
+}
+bruit_monde={
+"type": "sampler2D",
+"value": "res://assets/shaders/relief/bruits/bruit_monde.png"
+}
+bruit_ciel={
+"type": "sampler2D",
+"value": "res://assets/shaders/relief/bruits/bruit_ciel.png"
+}

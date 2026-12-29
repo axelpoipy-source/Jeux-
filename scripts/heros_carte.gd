@@ -793,6 +793,8 @@ func _commandes(delta: float) -> bool:
 	var dir := Vector2.ZERO
 	if InputMap.has_action("haut"):
 		dir = Vector2.ZERO if partie != null and (partie.get("vue_haute") == true or partie.hud != null and partie.hud.trace.actif) else Input.get_vector("gauche", "droite", "haut", "bas")
+	if carte.en_3d():
+		dir = carte.vue3d.tourner(dir)
 	if dir != Vector2.ZERO:
 		annuler()
 		pousse = dir.normalized()
@@ -803,10 +805,11 @@ func _commandes(delta: float) -> bool:
 	var j: Control = partie.joystick if partie and "joystick" in partie else null
 	if j and j.direction != Vector2.ZERO:
 		annuler()
-		pousse = j.direction.normalized()
+		var jd: Vector2 = carte.vue3d.tourner(j.direction) if carte.en_3d() else j.direction
+		pousse = jd.normalized()
 		var f: float = j.direction.length()
 		court = f >= float(Donnees.joystick.get("course_au_dela", 0.92))
-		_marcher(j.direction.normalized(), delta, INF, 1.0 if court else clampf(f / 0.9, 0.35, 1.0))
+		_marcher(jd.normalized(), delta, INF, 1.0 if court else clampf(f / 0.9, 0.35, 1.0))
 		return true
 	return false
 
