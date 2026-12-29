@@ -282,7 +282,7 @@ def _bille(c, rr, couleur):
 def touffe(graine=1, n=16, h=.42, largeur=.022, rayon=.16, courbe=.5, epi=None, etages=3):
     """Une touffe d'herbe : brins courbés. Leur couleur vient du sol (shader « herbe ») ; COLOR.r = clarté, UV.y = souplesse."""
     r = np.random.default_rng(graine)
-    v, nn, f, c, s = [], [], [], [], []
+    v, nn, f, c, s, g = [], [], [], [], [], []
     for i in range(n):
         a, q = r.uniform(0, 2 * np.pi), rayon * np.sqrt(r.uniform(0, 1))
         p = np.array([np.cos(a) * q, 0, np.sin(a) * q])
@@ -298,6 +298,7 @@ def touffe(graine=1, n=16, h=.42, largeur=.022, rayon=.16, courbe=.5, epi=None, 
             w = largeur * (1 - u) ** .8 * (1 if e else .8)
             nor = _u(np.array([0, 1, 0]) + d * .25)
             pts = [m - t * w, m + t * w] if e < etages else [m]
+            g += [0, 1] if e < etages else [.5]        # d'un bord à l'autre du brin : sa nervure
             for x in pts:
                 v.append(x)
                 nn.append(nor)
@@ -307,7 +308,7 @@ def touffe(graine=1, n=16, h=.42, largeur=.022, rayon=.16, courbe=.5, epi=None, 
             x = o + e * 2
             f += [[x, x + 1, x + 2]] if e == etages - 1 else [[x, x + 1, x + 3], [x, x + 3, x + 2]]
     n = len(v)
-    return {"herbe": {"v": np.array(v), "n": np.array(nn), "f": np.array(f), "c": np.array(c), "g": np.zeros(n), "ao": np.ones(n), "s": np.array(s)}}
+    return {"herbe": {"v": np.array(v), "n": np.array(nn), "f": np.array(f), "c": np.array(c), "g": np.array(g, float), "ao": np.ones(n), "s": np.array(s)}}
 
 
 def fleurs(graine=1, couleur="e8e2d0", coeur="d9a93a", n=7, h=.32):

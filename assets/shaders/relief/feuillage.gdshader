@@ -31,6 +31,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (PROJECTION_MATRIX[3][3] < 0.5 && devant_heros(monde, FRAGCOORD.xy)) { discard; }
 	ALBEDO = COLOR.rgb * teinte.rgb;
 	if (caduc) {
 		float h = fract(sin(dot(floor(place * 7.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);

@@ -29,8 +29,14 @@ func _initialize() -> void:
 	etat.temps_jeu = v[3] * float(etat._tribu()["duree_jour_s"])
 	p.vue3d.plongee = deg_to_rad(v[4])
 	var actes: Array = []
+	var suit := ""
 	for k in range(3, a.size() - 1):
-		actes.append(a[k].split_floats(","))
+		if a[k].begins_with("suit="):
+			suit = a[k].trim_prefix("suit=")          # la caméra suit la bête de cette sorte la plus proche
+		else:
+			actes.append(a[k].split_floats(","))
+	if v.size() > 5:
+		_couloir(p, v[5], actes)
 	p.vue3d.lacet = deg_to_rad(actes[0][3])
 	var part := a[a.size() - 1].split("/")
 	var n := 0
@@ -42,6 +48,15 @@ func _initialize() -> void:
 		total += int(q[0] * 30)
 	var de := total * int(part[0]) / int(part[1])
 	var fin := total * (int(part[0]) + 1) / int(part[1])
+	if suit != "":
+		var pres := INF
+		for o in p.monde._tous():
+			if o.def["id"] == suit and o.visible and o.position.distance_to(p.humain.position) < pres:
+				pres = o.position.distance_to(p.humain.position)
+				p.vue3d.regarde = o
+		print("res:// suit ", suit, " à ", pres)
+		for k in 40:
+			await process_frame
 	var i := 0
 	var t := 0.0
 	for q in actes:
@@ -66,3 +81,40 @@ func _initialize() -> void:
 				root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [a[0], i], 0.92)
 			i += 1
 	quit()
+
+
+## Un couloir dégagé de long unités, sans arbre ni eau, et rien entre lui et la caméra : on y place le héros.
+func _couloir(p: Node, long: float, actes: Array) -> void:
+	var o: Vector2 = p.humain.position
+	var mieux := INF
+	var ou := o
+	var cap := 0.0
+	for k in 160:
+		var de: Vector2 = o + Vector2.from_angle(k * 2.4) * sqrt(k) * 26.0
+		if p.monde.eau_bloque(de) or p.monde.eau_a(de) != 0:
+			continue
+		for j in 12:
+			var d := Vector2.from_angle(j * TAU / 12)
+			var gene := 0.0
+			var pas := 0.0
+			while pas <= long:
+				var q := de + d * pas
+				if p.monde.eau_a(q) != 0:
+					gene += 50.0
+				for x in p.monde.autour(q, 26.0):
+					gene += 6.0 if x.rayon_solide > 0.0 else 0.15
+				var cote := q + d.orthogonal() * -70.0
+				for x in p.monde.autour(cote, 45.0):
+					gene += 3.0 if x.rayon_solide > 0.0 else 0.05
+				pas += 24.0
+			if gene < mieux:
+				mieux = gene
+				ou = de
+				cap = j * TAU / 12
+	p.humain.position = ou
+	p.monde.suivre(ou, true)
+	p._cadrer()
+	for q in actes:                    # les caps et les vues se comptent à partir du couloir
+		q[1] += rad_to_deg(cap)
+		q[3] -= rad_to_deg(cap)
+	print("res:// couloir ", ou - o, " cap ", rad_to_deg(cap), " gêne ", mieux)

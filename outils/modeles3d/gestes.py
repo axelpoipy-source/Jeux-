@@ -188,7 +188,7 @@ def pas(u, foulee, pose, leve, talon, pousse, avance=.0):
     return y, z, inc
 
 
-def allure(foulee, pose, leve, talon, pousse, bas, rebond, sommet, penche, ecart, hanche, epaule, balance, coude, deport, avance=0.):
+def allure(foulee, pose, leve, talon, pousse, bas, rebond, sommet, penche, ecart, hanche, epaule, balance, coude, deport, avance=0., cambre=.4, devant=0.):
     """sommet : l'instant du cycle où le corps est au plus haut. balance : bras (vers l'arrière, vers l'avant)."""
     def f(t):
         g, d = pas(t, foulee, pose, leve, talon, pousse, avance), pas(t + .5, foulee, pose, leve, talon, pousse, avance)
@@ -201,7 +201,7 @@ def allure(foulee, pose, leve, talon, pousse, bas, rebond, sommet, penche, ecart
             e = -C(t + ph - .13)                         # l'avant-bras traîne derrière le bras
             bs[c] = (5 + (balance[1] if q > 0 else balance[0]) * q * a, 8, coude[0] + coude[1] * (.5 + .5 * e) ** 1.4, 16 + coude[1] * .25 * (.5 + .5 * e))
         tete = 1.2 * C(2 * (t - sommet) + .5)
-        return Pose((appui * deport, dy, .012 * S(2 * (t - sommet))), (penche * .4, tw * hanche, appui * 3.6), (penche * .3 + 1.2 * C(2 * (t - sommet) + .4), -tw * hanche * .8, -appui * 2.6),
+        return Pose((appui * deport, dy, devant + .012 * S(2 * (t - sommet))), (penche * cambre, tw * hanche, appui * 3.6), (penche * (.7 - cambre) + 1.2 * C(2 * (t - sommet) + .4), -tw * hanche * .8, -appui * 2.6),
                     (penche * .5, -tw * epaule, -appui * 1.8), (-penche * .4, tw * epaule * .5, appui * .4), (-penche * .45 + tete, tw * (epaule * .5 - hanche * .2), appui * .4), None, None,
                     {"g": (ecart, *g, 7), "d": (-ecart, *d, -7)}, bras=bs, poing={"g": (-6 - 5 * C(t - .2), 0, 0), "d": (-6 + 5 * C(t - .2), 0, 0)})
     return f
@@ -227,8 +227,10 @@ ANIMS = {
     "repos": (repos, 4.0),
     # un tour = deux pas ; les longueurs (m) sont dans PAS et vont au jeu par data/vue3d_allures.json
     "marche": (allure(PAS["marche"], .61, .035, 20, 52, .072, .026, .305, 4, .068, 7, 9, (25, 28), (12, 26), .026), 1.0),
-    "trot": (allure(PAS["trot"], .37, .10, 8, 50, .085, .036, .185 + .25, 14, .060, 9, 12, (30, 24), (70, 22), .014, -.04), .72),
-    "course": (allure(PAS["course"], .29, .20, 2, 56, .095, .042, .145 + .25, 24, .050, 12, 15, (46, 36), (78, 26), .010, -.06), .64),
+    # à la course, le corps est grand et droit, penché d'une pièce depuis la cheville ; le pied se pose sous les hanches et
+    # pousse loin derrière, puis le talon remonte vers la fesse
+    "trot": (allure(PAS["trot"], .35, .17, 4, 58, .038, .030, .175 + .25, 7, .058, 9, 12, (32, 22), (72, 22), .012, -.13, .15, .03), .72),
+    "course": (allure(PAS["course"], .265, .30, 0, 62, .040, .038, .132 + .25, 12, .046, 11, 15, (50, 34), (82, 24), .008, -.17, .12, .05), .64),
     "assis": (assis, 5.0),
 }
 

@@ -140,7 +140,7 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
         for i, (c, s) in enumerate(boules):
             parts.append(coeur(c, s * (1.05, 1.05, 1.05), teintes, graine * 10 + i, m=30))
     else:
-        nn, t = (n, feuille) if L == 0 else (n // 3, feuille * 1.62)
+        nn, t = (int(n * 1.35), feuille) if L == 0 else (n // 3, feuille * 1.62)
         fs = []
         for i, (c, s) in enumerate(boules):
             co, fe = houppe(c, s, max(8, int(nn * s[0] ** 2 / aire)), t, teintes, r, graine * 10 + i, retombe=retombe)
@@ -436,7 +436,8 @@ def buisson(L=0, graine=1, h=1.1, large=1., teintes=HETRE, feuille=.13, n=1500, 
         for i, (c, s) in enumerate(boules):
             co, fe = houppe(c, s, nn // 7, t, teintes, r, graine * 10 + i, .015, .1, bosses)
             P.append(coeur(c, s, teintes, graine * 10 + i, .01, .62, 60 if L == 0 else 30, .10))
-            P[-1]["c"] *= .5                    # l'intérieur du buisson, dans l'ombre des feuilles
+            P[-1]["c"] *= .30
+            P[-1]["ao"] *= .35                  # l'intérieur du buisson, dans l'ombre des feuilles
             F.append(fe)
         fo = assemble(*P, *F)
     bas_ = fo["v"][:, 1] < .0

@@ -739,6 +739,9 @@ def pas(u, foulee, pose, leve, av, t, vif=1.):
     return foulee * pose * (-.5 + e) , leve * a ** .9 + lp * .45 * (1 - k) ** 3, pli, 42 * (1 - k) ** 1.2 + 55 * a * (1 - k * .8) - 10 * k ** 3
 
 
+TROT = 1.45                       # la foulée du trot, en foulées de pas
+
+
 def allures(t):
     g = Rig(t)
     G = t["G"]
@@ -770,6 +773,13 @@ def allures(t):
                         tete=(-9 - 6 * Cs(u - .5), 0, 0), queue=(-26 + 14 * Cs(u - .4) if not t.get("entier") else -38 + 10 * Cs(u), 4 * S(u)), oreilles=(-22, -22), pieds=P)
         b = Cs(2 * u)
         return dict(y=-.02 + .012 * b, bassin=(1.5 * S(2 * u), 2 * S(u), 2.5 * Cs(u)), torse=(0, -3 * S(u), -3 * Cs(u)), cou1=(-4 + 3 * b, 0, 0), tete=(4 - 2 * b, 0, 0), queue=(-25, 12 * S(u)), oreilles=(-20, -20), pieds=P, trompe=26 + 8 * S(u))
+
+    def trot(u):                                           # les pattes vont par diagonales, le corps rebondit deux fois
+        ph = {"ar.g": 0, "av.d": .02, "ar.d": .5, "av.g": .52}
+        P = {k: pas(u - p, fm * TROT, .43, .15, k[:2] == "av", t, .95) for k, p in ph.items()}
+        b = Cs(2 * (u - .46))
+        return dict(y=-.030 + .024 * b, bassin=(.6 * b, 1.6 * S(u), 1.4 * Cs(u)), torse=(-1.0 * b, -2.4 * S(u), -1.6 * Cs(u)), cou1=(-3 + 2.2 * Cs(2 * (u - .52)), 0, 0), cou2=(1.4 * Cs(2 * (u - .55)), 0, 0),
+                    tete=(1 - 2.6 * Cs(2 * (u - .56)), .6 * S(u), 0), queue=(-12 + 7 * Cs(2 * (u - .6)), 7 * S(u)), oreilles=(6 * Cs(2 * (u - .6)), 6 * Cs(2 * (u - .6))), pieds=P)
 
     def repos(u):
         r = S(2 * u)
@@ -840,6 +850,8 @@ def allures(t):
 
     k = G ** .5
     A = {"couche": g.film(couche, 5., 10), "repos": g.film(repos, 5., 12), "marche": g.film(marche, .95 * k + .15), "course": g.film(course, (.40 * k + .10) if not lourd else 1.1), "tombe": g.film(tombe, .9), "attaque": g.film(attaque, .7)}
+    if not lourd and not t.get("bond"):
+        A["trot"] = g.film(trot, .55 * k + .12)
     if t["broute"]:
         A["broute"] = g.film(broute, 6., 12)
     if t.get("bond"):                                   # le lapin ne marche pas, il sautille
@@ -861,7 +873,7 @@ def faire(a):
     m["s"] = np.zeros(len(m["v"]))
     ecrire(f"{dossier}/{nom}.glb", {"argile": m}, g.local, A)
     f = t["foulee"]
-    return nom, len(m["f"]), {"marche": round(f[1 if t.get("bond") else 0] * t["G"], 3), "course": round(f[1] * t["G"], 3)}
+    return nom, len(m["f"]), {"marche": round(f[1 if t.get("bond") else 0] * t["G"], 3), "trot": round(f[0] * TROT * t["G"], 3), "course": round(f[1] * t["G"], 3)}
 
 
 if __name__ == "__main__":

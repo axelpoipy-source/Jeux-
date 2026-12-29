@@ -236,13 +236,20 @@ func matiere(nom: String) -> ShaderMaterial:
 	if not _matieres.has(nom):
 		var mt := ShaderMaterial.new()
 		# mêmes matières, autres habitudes : la pierre et le bois prennent la neige, les aiguilles restent l'hiver
-		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % {"aiguilles": "feuillage", "houppes": "feuillage", "houppes_vertes": "feuillage", "vivant": "argile"}.get(nom, nom))
-		if nom == "argile":
+		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % {"aiguilles": "feuillage", "houppes": "feuillage", "houppes_vertes": "feuillage", "vivant": "argile", "roche": "argile", "ecorce": "argile"}.get(nom, nom))
+		if nom in ["roche", "ecorce"]:
+			mt.set_shader_parameter("peinte", true)
+			mt.set_shader_parameter("peinture", load("res://assets/shaders/relief/bruits/%s_peinte.png" % nom))
+			mt.set_shader_parameter("peinture_ech", Vector2(0.42, 0.42) if nom == "roche" else Vector2(1.1, 0.7))
+		if nom in ["argile", "roche", "ecorce"]:
 			mt.set_shader_parameter("dehors", true)
 		if nom.begins_with("houppes"):
 			mt.set_shader_parameter("houppe", true)
 		if nom in ["feuillage", "houppes"]:
 			mt.set_shader_parameter("caduc", true)
+		if nom == "sol_monde":
+			for t in ["herbe_peinte", "terre_peinte"]:
+				mt.set_shader_parameter(t, load("res://assets/shaders/relief/bruits/%s.png" % t))
 		if nom == "herbe":
 			mt.set_shader_parameter("teinte_recue", true)
 			mt.set_shader_parameter("portee", float(conf["herbe"]["portee_m"]))
@@ -254,15 +261,20 @@ func scene(nom: String, vivant := false) -> Node3D:
 	var ch := "res://assets/modeles/%s.glb" % nom
 	var s: Node3D = load(ch).instantiate()
 	for mi in s.find_children("*", "MeshInstance3D", true, false):
-		_habiller(mi.mesh, vivant)
+		_habiller(mi.mesh, vivant, nom)
 	return s
 
 
-func _habiller(me: Mesh, vivant: bool) -> void:
+## La pierre et le bois des arbres prennent leur matière dessinée : une roche se reconnaît à son nom (« roches »),
+## un arbre à son feuillage.
+func _habiller(me: Mesh, vivant: bool, nom := "") -> void:
+	var roche: bool = conf["roches"].any(func(d): return nom.begins_with(d))
+	var noms: Array = range(me.get_surface_count()).map(func(k): return me.surface_get_material(k).resource_name if me.surface_get_material(k) != null else "")
+	var arbre: bool = not roche and nom != "abri" and noms.any(func(x): return x in ["feuillage", "aiguilles", "houppes", "houppes_vertes"])
 	for k in me.get_surface_count():
 		var a := me.surface_get_material(k)
 		if not a is ShaderMaterial and a != null:
-			me.surface_set_material(k, matiere("vivant" if vivant and a.resource_name == "argile" else a.resource_name))
+			me.surface_set_material(k, matiere(a.resource_name if a.resource_name != "argile" else "vivant" if vivant else "roche" if roche else "ecorce" if arbre else "argile"))
 
 
 func maillage(nom: String) -> Mesh:
@@ -299,6 +311,8 @@ func echelle_de(def: Dictionary) -> float:
 
 
 func pose_de(def: Dictionary, _nom: String, p: Vector2, ici: Vector3) -> Transform3D:
+	if def.has("camp") or str(def.get("categorie", "")) in conf["poses_droites"] or str(def.get("id", "")) in conf["poses_droites"]:
+		return Transform3D(Basis.from_scale(Vector3.ONE * echelle_de(def)), ici)      # bâti, bouche de grotte : tourné vers nous
 	var h := absi(hash([Vector2i(p), "pose"]))
 	var e := echelle_de(def) * (0.86 + 0.28 * float(h % 997) / 997.0)
 	return Transform3D(Basis(Vector3.UP, float(h % 6283) / 1000.0).scaled(Vector3(e, e, e)), ici)
@@ -361,6 +375,8 @@ func _basculer(oui: bool) -> void:
 	visible = oui
 	camera.current = oui
 	var ecran := get_viewport()
+	# sans ce lissage, chaque brin et chaque contour se découpe en marches d'escalier
+	ecran.msaa_3d = Viewport.MSAA_4X if oui else Viewport.MSAA_DISABLED
 	if oui:
 		ecran.canvas_cull_mask &= ~COUCHE_PLATE
 	else:
@@ -515,7 +531,14 @@ const ObjetCarteType := preload("res://scripts/objet_carte.gd")
 func _cadrer(h: Node2D) -> void:
 	var c: Dictionary = conf["camera"]
 	var dist := clampf(float(c["distance"]) * 2.0 / maxf(partie._zoom, 0.05), float(c["distance_min"]), float(c["distance_max"]))
-	var suivi: Vector2 = partie._cam + Vector2(0, 12) if not is_nan(partie._cam.x) else h.position
+	if regarde != null and is_instance_valid(regarde):
+		h = regarde
+	# la caméra suit de près, avec un peu de douceur : à la course, le personnage reste au milieu
+	var dt := get_process_delta_time()
+	if _suivi.x == INF or _suivi.distance_to(h.position) > 25.0 * U:
+		_suivi = h.position
+	_suivi = _suivi.lerp(h.position, 1.0 - exp(-float(c["suit_par_s"]) * dt))
+	var suivi := _suivi
 	var vise := vers3(suivi, float(c["vise_m"]))
 	_haut_vise = vise.y if is_nan(_haut_vise) else lerpf(_haut_vise, vise.y, 0.12)
 	vise.y = _haut_vise
@@ -524,9 +547,13 @@ func _cadrer(h: Node2D) -> void:
 	var sol := hauteur(Vector2(ou.x, ou.z) * U + origine) + 0.4       # la caméra ne passe jamais sous le sol
 	ou.y = maxf(ou.y, sol)
 	camera.look_at_from_position(ou, vise)
+	RenderingServer.global_shader_parameter_set("oeil_vu", ou)
+	RenderingServer.global_shader_parameter_set("heros_vu", vers3(h.position, 1.0))
 
 
 var _haut_vise := NAN
+var _suivi := Vector2.INF
+var regarde: Node2D = null             # ce que la caméra suit à la place du personnage, ou null
 
 
 ## Une main libre (souris, doigt) tourne la caméra autour du personnage.

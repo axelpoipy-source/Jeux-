@@ -38,7 +38,10 @@ void fragment() {
 	r.y = abs(r.y);
 	vec3 mire = peindre_ciel(r, t, false);
 	if (reflets_vrais) {
-		vec3 rv = (VIEW_MATRIX * vec4(r, 0.0)).xyz;
+		// on cherche ce qui se mire sur une eau calme, puis la vague déforme l'image : chercher avec chaque ride
+		// donnait un semis de pixels
+		vec3 rc = reflect(-v, vec3(0.0, 1.0, 0.0));
+		vec3 rv = (VIEW_MATRIX * vec4(rc, 0.0)).xyz;
 		vec3 q = VERTEX;
 		float pas = 0.35;
 		for (int i = 0; i < 26; i++) {
@@ -52,7 +55,7 @@ void fragment() {
 			float z = w.z / w.w;
 			if (z > q.z && z - q.z < pas * 2.5 + 0.4) {
 				vec2 b = smoothstep(vec2(0.0), vec2(0.08), u) * smoothstep(vec2(1.0), vec2(0.9), u);
-				mire = mix(mire, textureLod(ecran, u, 1.5).rgb, b.x * b.y);
+				mire = mix(mire, textureLod(ecran, clamp(u + n.xz * vec2(0.10, 0.22), vec2(0.0), vec2(1.0)), 2.0).rgb, b.x * b.y);
 				break;
 			}
 		}

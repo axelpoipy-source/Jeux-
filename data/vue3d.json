@@ -1,7 +1,7 @@
 {
   "note": "La vue 3D (scripts/vue3d/). Le jeu garde ses règles en 2D (16 unités = 1 mètre) ; ici, ce qui se voit. camera : distance (m) pour le zoom de départ, plongée (degrés), hauteur visée, bornes. relief : hauteur du sol (m) selon l'altitude du générateur, points [altitude, hauteur]. sols : couleur et part d'herbe de chaque terrain. moments : le ciel selon l'heure (0 minuit, 0.5 midi) ; soleil [hauteur, cap] en degrés. modeles : fichier de assets/modeles/ par identifiant, espèce ou catégorie ; sans ligne ici, un modèle qui porte le nom de la chose sert tout seul (« nom2 » : sa variante). decor : portées (m) du modèle entier, puis de sa version légère, selon la taille. Une chose sans modèle garde son dessin, debout face à la caméra.",
   "rayon_lointain": 3,
-  "camera": {"distance": 8.5, "distance_min": 3.0, "distance_max": 26.0, "plongee": 27, "plongee_min": 8, "plongee_max": 75, "vise_m": 1.25, "ouverture": 46, "degres_par_px": 0.25},
+  "camera": {"suit_par_s": 7.0, "distance": 8.5, "distance_min": 3.0, "distance_max": 26.0, "plongee": 27, "plongee_min": 8, "plongee_max": 75, "vise_m": 1.25, "ouverture": 46, "degres_par_px": 0.25},
   "relief": {"points": [[-1.0, 0.0], [-0.22, 0.0], [0.2, 5.0], [0.4, 16.0], [0.52, 30.0], [1.2, 110.0]], "bosses_m": 0.55, "berge_m": 0.32, "gue_m": 0.38, "creux_m": 2.2},
   "sols": {
     "eau_profonde": ["5b5a48", 0], "eau": ["8a7c5c", 0], "sable": ["cdb283", 0], "rive": ["9c8359", 0.1], "marais": ["5f6b3d", 0.8], "steppe": ["b3a35f", 0.9],
@@ -22,7 +22,11 @@
   ],
   "decor": {"pres_par_m": 3.2, "pres_m": [13, 20], "moyen_par_m": 11, "moyen_m": [24, 52], "loin_petit_m": 38, "loin_moyen_m": 75, "fruits_m": 24, "ombre_m": 40},
   "demarche": {"note": "Le héros part au pas (part de la vitesse du jeu à plat, 3,5 m/s), puis trottine si la route est longue.", "au_pas": 0.48, "trot_apres_s": 3.5, "montee_s": 1.2, "trot_des_m_s": 2.6, "course_des_m_s": 4.5},
+  "betes": {"note": "Comment une bête suit la bête du jeu à plat : rattrape (par seconde), tete_seule (radians), travers (radians), elan et frein (m/s²), tourne (rad/s, au pas), penche (m/s² dans un virage), ecart_max (m), pas_par_s et trot_par_s : boucles par seconde au-delà desquelles elle change d'allure.", "rattrape": 1.6, "tete_seule": 0.85, "travers": 2.0, "elan": 6.0, "frein": 7.0, "tourne": 2.6, "penche": 9.0, "souplesse": 5.0, "ecart_max": 1.3, "pas_par_s": 1.15, "trot_par_s": 1.9},
+  "roches": ["roche", "grotte", "bloc_", "flanc_", "craie", "granit", "calcaire", "gres", "basalte", "aiguille", "dalle", "kopje", "galets", "lierre_rocher", "lichen"],
+  "poses_droites": ["grotte", "habitat", "campement_abandonne", "flanc_mine", "flanc_fer", "flanc_or", "flanc_argent", "flanc_cuivre", "flanc_etain", "flanc_houille"],
   "modeles": {
+    "grotte": ["grotte", "grotte2", "grotte3", "grotte4"],
     "coulemelle": ["coulemelle"], "arbre_a_souche": ["souche"],
     "cheval_bate": ["cheval_domestique"], "voisin_cheval": ["cheval_domestique"],
     "nomade_homme": ["homme"], "nomade_femme": ["femme"], "marchand_convoi": ["homme"],

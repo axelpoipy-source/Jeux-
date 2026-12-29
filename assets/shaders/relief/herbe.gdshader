@@ -25,11 +25,12 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 pointe = fond * mix(vec3(1.25, 1.24, 1.08), vec3(1.5, 1.42, 1.1), COLOR.g);
-	ALBEDO = mix(fond * 0.85, pointe, haut);
+	// chaque brin a sa teinte et une nervure : on les distingue les uns des autres
+	vec3 pointe = fond * mix(vec3(0.95, 1.06, 0.86), vec3(1.85, 1.68, 1.12), COLOR.g);
+	ALBEDO = mix(fond * 0.42, pointe, smoothstep(0.0, 0.75, haut)) * mix(0.84, 1.12, step(0.5, UV.x));
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	ROUGHNESS = 0.7;
-	creux = mix(0.72, 1.0, haut);
+	creux = mix(0.55, 1.0, smoothstep(0.0, 0.6, haut));
 	AO = creux;
 	reflet = 0.35 * haut;
 }

@@ -2,98 +2,122 @@
  "note": "Écrit par outils/modeles3d/faune.py : mètres parcourus par une boucle de marche ou de course de chaque modèle.",
  "biche": {
   "marche": 1.134,
+  "trot": 1.644,
   "course": 2.592
  },
  "gazelle": {
   "marche": 0.875,
+  "trot": 1.269,
   "course": 2.38
  },
  "cerf": {
   "marche": 1.312,
+  "trot": 1.903,
   "course": 3.0
  },
  "renne": {
   "marche": 1.155,
+  "trot": 1.675,
   "course": 2.64
  },
  "bouquetin": {
   "marche": 0.924,
+  "trot": 1.34,
   "course": 2.112
  },
  "mouflon": {
   "marche": 0.819,
+  "trot": 1.188,
   "course": 1.872
  },
  "chevre": {
   "marche": 0.714,
+  "trot": 1.035,
   "course": 1.632
  },
  "mouton": {
   "marche": 0.735,
+  "trot": 1.066,
   "course": 1.68
  },
  "vache": {
   "marche": 1.452,
+  "trot": 2.105,
   "course": 2.772
  },
  "aurochs": {
   "marche": 1.815,
+  "trot": 2.632,
   "course": 3.465
  },
  "buffle": {
   "marche": 1.65,
+  "trot": 2.393,
   "course": 3.15
  },
  "cheval": {
   "marche": 1.725,
+  "trot": 2.501,
   "course": 4.416
  },
  "loup": {
   "marche": 1.0,
+  "trot": 1.45,
   "course": 2.4
  },
  "chien": {
   "marche": 0.725,
+  "trot": 1.051,
   "course": 1.74
  },
  "hyene": {
   "marche": 1.062,
+  "trot": 1.541,
   "course": 2.55
  },
  "lion_cavernes": {
   "marche": 1.512,
+  "trot": 2.192,
   "course": 3.584
  },
  "ours": {
   "marche": 1.176,
+  "trot": 1.705,
   "course": 2.464
  },
  "cochon": {
   "marche": 0.72,
+  "trot": 1.044,
   "course": 1.44
  },
  "sanglier": {
   "marche": 0.85,
+  "trot": 1.232,
   "course": 1.955
  },
  "mammouth": {
   "marche": 2.301,
+  "trot": 3.336,
   "course": 3.393
  },
  "cheval_domestique": {
   "marche": 1.85,
+  "trot": 2.683,
   "course": 4.736
  },
  "lievre_desert": {
   "marche": 1.134,
+  "trot": 0.626,
   "course": 1.134
  },
  "marmotte": {
   "marche": 0.36,
+  "trot": 0.522,
   "course": 0.768
  },
  "lapin": {
   "marche": 0.924,
+  "trot": 0.51,
   "course": 0.924
  },
  "choucas": {

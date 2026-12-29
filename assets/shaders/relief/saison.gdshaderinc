@@ -14,3 +14,20 @@ float neige_ici(vec3 monde, vec3 normale, float chaud) {
 	float b = texture(bruit_monde, monde.xz * 0.35 + monde.y * 0.21).r;
 	return smoothstep(0.42, 0.62, normale.y * 0.75 + b * 0.35 - (1.0 - saison.z) * 0.9) * step(0.01, saison.z) * (1.0 - chaud);
 }
+
+// Ce qui se met entre la caméra et le personnage s'efface en rond autour de lui, d'un grain très fin : on le voit toujours.
+global uniform vec3 heros_vu;
+global uniform vec3 oeil_vu;
+
+bool devant_heros(vec3 p, vec2 pixel) {
+	vec3 d = heros_vu - oeil_vu;
+	float l = length(d);
+	d /= l;
+	float t = dot(p - oeil_vu, d);
+	float pres = 1.0 - smoothstep(1.5, 3.0, length(p - oeil_vu));        // le nez dans un feuillage : il s'écarte
+	if (t > l - 0.9 || t < -0.5) { return false; }
+	float r = length(p - oeil_vu - d * t) / (0.35 + 1.25 * max(t, 0.0) / l);
+	float voile = 1.0 * (1.0 - smoothstep(0.55, 1.0, r)) * smoothstep(l - 0.9, l - 1.7, t);
+	voile = max(voile, pres);
+	return fract(52.9829189 * fract(dot(floor(pixel), vec2(0.06711056, 0.00583715)))) < voile;
+}
