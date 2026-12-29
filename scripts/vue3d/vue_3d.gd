@@ -587,27 +587,75 @@ func a_part(def: Dictionary) -> bool:
 
 
 func _suivre_acteurs(delta: float) -> void:
-	var vus := {}
+	_image += 1
+	_recenser()
+	for id in _acteurs:
+		var a: Node3D = _acteurs[id]
+		if not is_instance_valid(a.double):
+			a.visible = false
+			continue
+		# ce que personne ne regarde avance par plus grands pas : même chemin, bien moins de calcul
+		a.attente += delta
+		if a.rythme <= 1 or (_image + a.rang) % a.rythme == 0:
+			a.suivre(a.attente)
+			a.attente = 0.0
+	_ecarter(delta)
+	_suivre_traits()
+
+
+var _image := 0
+var _rang_recense := 0
+var _vus: Dictionary = {}
+
+
+## Qui est là, et à quel rythme le montrer : à chaque image près de nous et sous nos yeux, une sur deux au loin, une sur
+## huit derrière la caméra ; une chose qui ne bouge pas, une sur douze.
+## Le tour de la carte se fait par petites parts, une par image.
+func _recenser() -> void:
+	var ici: Vector2 = partie.humain.position
+	var tous: Array = carte.objets.get_children()
+	var fin := mini(_rang_recense + maxi(150, tous.size() / 8), tous.size())
+	for k in range(_rang_recense, fin):
+		var o = tous[k]
+		if o is ObjetCarteType and ici.distance_squared_to(o.position) < 1.4e6 and (o.cle == "" or a_part(o.def)) and not Batis.famille_3d(o.def) and o.pont.is_empty() and not o.chantier.has("pont"):
+			_vus[o.get_instance_id()] = o
+	_rang_recense = fin
+	if fin < tous.size():
+		return
+	_rang_recense = 0
+	var vus := _vus
+	_vus = {}
 	for o in carte.humains():
 		if is_instance_valid(o):
 			vus[o.get_instance_id()] = o
-	for o in carte.objets.get_children():
-		if o is ObjetCarteType and not Batis.famille_3d(o.def) and o.pont.is_empty() and not o.chantier.has("pont") and (o.cle == "" or a_part(o.def)) and partie.humain.position.distance_squared_to(o.position) < 1.4e6:
-			vus[o.get_instance_id()] = o
 	for id in _acteurs.keys():
-		if not vus.has(id) or _acteurs[id].perime():
+		if not vus.has(id) or not is_instance_valid(_acteurs[id].double) or _acteurs[id].perime():
 			formes.retirer(id)
 			_acteurs[id].queue_free()
 			_acteurs.erase(id)
+	var oeil := camera.global_position
+	var av := -camera.global_basis.z
 	for id in vus:
+		if not is_instance_valid(vus[id]):
+			continue
 		if not _acteurs.has(id):
 			var a := Acteur.new()
 			add_child(a)
 			a.configurer(self, vus[id])
+			a.rang = _acteurs.size()
 			_acteurs[id] = a
-		_acteurs[id].suivre(delta)
-	_ecarter(delta)
-	_suivre_traits()
+			a.suivre(0.0)
+		var q: Node3D = _acteurs[id]
+		var vers: Vector3 = q.position - oeil
+		var d := vers.length()
+		var devant := d < 9.0 or vers.dot(av) > 0.45 * d
+		if q.double == partie.humain or q.double == regarde:
+			q.rythme = 1
+		elif q.inerte():
+			q.rythme = 12
+		else:
+			q.rythme = (1 if d < 34.0 else 2) if devant else 8
+		q.animer(devant)
 
 
 ## Flèches, sagaies et filets en l'air : le modèle suit la course de leur double et se plante où il se plante.

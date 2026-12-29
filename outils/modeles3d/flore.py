@@ -454,7 +454,7 @@ def buisson(L=0, graine=1, h=1.1, large=1., teintes=HETRE, feuille=.13, n=1500, 
             b = d * h * large * r.uniform(.35, .62) + UP * h * r.uniform(.55, .90)
             l.append(tige([d * .08 * h, d * h * .3 * large + UP * h * .45, b], .018 * h, .006 * h, "5a4030", 4))
         out["argile"] = assemble(*l)
-    def surface(k, rayon=1.10):
+    def surface(k, rayon=1.03):
         p, d = [], []
         while len(p) < k:
             c, s = boules[r.integers(len(boules))]

@@ -24,6 +24,9 @@ var _haut := 1.0
 var _rayon := 0.0                      # un corps qui bouge : sa demi-largeur et sa demi-longueur (m)
 var _demi := 0.0
 var _part := 0.0
+var rythme := 1                         # il se montre une image sur tant (vue_3d.gd « _recenser »)
+var rang := 0
+var attente := 0.0
 var _etats: Array = []                 # vide, à moitié, plein : les mêmes modèles, plus ou moins garnis
 
 
@@ -75,6 +78,17 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			_demi = maxf(_demi, b.size.z * 0.5 - _rayon) if _bete else 0.0
 	elif modele != "" and "def" in o and not o.def.has("comportement") and not o.def.has("aquatique"):
 		vue.formes.poser(o.get_instance_id(), modele, o.position, Basis.IDENTITY, o)
+
+
+## Rien n'y bouge jamais : un coffre, un four éteint.
+func inerte() -> bool:
+	return _joueur == null and _feu == null and _bati == null and "def" in double and not double.def.has("comportement") and not double.def.has("aquatique")
+
+
+## Hors de l'image, le corps garde sa pose.
+func animer(oui: bool) -> void:
+	if _joueur != null and _demarche == null and _joueur.active != oui:
+		_joueur.active = oui
 
 
 ## Homme, femme ou enfant : le corps de quelqu'un de la tribu.

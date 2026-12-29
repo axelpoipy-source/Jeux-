@@ -63,6 +63,7 @@ func _initialize() -> void:
 			await process_frame
 	var i := 0
 	var saute := int(OS.get_environment("APERCU"))
+	var des := int(OS.get_environment("DES"))        # DES=400 : rien avant l'image 400
 	for q in actes:
 		for _k in int(q[0] * PAR_S):
 			if i >= fin:
@@ -77,7 +78,7 @@ func _initialize() -> void:
 				p.joystick.direction = Vector2.ZERO
 			p.vue3d.lacet = lerp_angle(p.vue3d.lacet, deg_to_rad(q[3]), 1.0 - exp(-1.05 / PAR_S))
 			if saute > 0:                    # APERCU=60 : une image sur soixante, pour juger le décor avant de tout filmer
-				RenderingServer.render_loop_enabled = i % saute >= saute - 3 or i % saute == 0
+				RenderingServer.render_loop_enabled = i >= des and (i % saute >= saute - 3 or i % saute == 0)
 			elif DisplayServer.get_name() != "headless":
 				# avant sa part, une image vide : l'heure du vent et de l'eau avance pareil dans toutes les parts
 				RenderingServer.render_loop_enabled = true
@@ -85,7 +86,7 @@ func _initialize() -> void:
 			for d in p.vue3d.find_children("*", "Sprite3D", true, false):      # les choses encore sans modèle ne se montrent pas
 				d.scale = Vector3.ONE * 0.001
 			await process_frame
-			if DisplayServer.get_name() != "headless" and (saute == 0 or i % saute == 0):
+			if DisplayServer.get_name() != "headless" and (saute == 0 or i % saute == 0 and i >= des):
 				await RenderingServer.frame_post_draw       # à chaque image, gardée ou non : sinon les parts se décalent d'une image
 				if i >= de:
 					root.get_texture().get_image().save_jpg("%s/%04d.jpg" % [a[0], i], 0.92)

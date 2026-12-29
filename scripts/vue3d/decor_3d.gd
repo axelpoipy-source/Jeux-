@@ -199,7 +199,32 @@ func _degager_la_vue(d: float) -> void:
 	var long := oeil.distance_to(lui)
 	if long < 0.5:
 		return
+	_coup = (_coup + 1) % 3            # chercher coûte : un tiers des espèces par image ; pâlir se fait à chaque image
+	_chercher_devant(c, oeil, lui, long)
+	for nom in _effaces.keys():
+		for p in _effaces[nom].keys():
+			var e: Dictionary = _effaces[nom][p]
+			e["part"] = move_toward(e["part"], 0.0 if e["voulu"] else 1.0, d / float(c["fondu_s"]))
+			if e["part"] >= 1.0:
+				e["corps"].queue_free()
+				_effaces[nom].erase(p)
+				if _par_nom.has(nom):
+					_trier_ici(nom)
+				continue
+			e["corps"].visible = e["part"] > 0.01
+			var f := smoothstep(0.0, 1.0, float(e["part"]))
+			for mt in e["matieres"]:
+				mt.set_shader_parameter("efface", f)
+		if _effaces[nom].is_empty():
+			_effaces.erase(nom)
+
+
+func _chercher_devant(c: Dictionary, oeil: Vector3, lui: Vector3, long: float) -> void:
+	var tour := 0
 	for nom in _par_nom:
+		tour += 1
+		if tour % 3 != _coup and not nom.ends_with("_f"):
+			continue
 		var pris: Dictionary = _effaces.get(nom, {})
 		for e in pris.values():
 			e["voulu"] = false
@@ -209,9 +234,10 @@ func _degager_la_vue(d: float) -> void:
 		# la ramure est un œuf aux mesures du modèle : s'il coupe la ligne qui va de l'œil au personnage, il le cache
 		var rayons := boite.size * 0.5 * float(c["large"]) + Vector3.ONE * float(c["marge_m"])
 		var bout := lui if boite.size.y > float(c["arbre_m"]) else lui.move_toward(oeil, float(c["pres_de_lui_m"]))
+		var ampleur := boite.size.length()
 		for m in _par_nom[nom]:
 			for e in _par_nom[nom][m]:
-				if e[0].distance_to(oeil) > long + e[1] + 8.0:
+				if Geometry3D.get_closest_point_to_segment(e[0], oeil, lui).distance_to(e[0]) > e[1] + ampleur:
 					continue
 				var places: PackedVector3Array = e[2]
 				for i in places.size():
@@ -243,22 +269,9 @@ func _degager_la_vue(d: float) -> void:
 							_mettre_a_part(nom, p, e[3].slice(i * 20, i * 20 + 20))
 			if _effaces.get(nom, {}).has(p):
 				_effaces[nom][p]["voulu"] = true
-	for nom in _effaces.keys():
-		for p in _effaces[nom].keys():
-			var e: Dictionary = _effaces[nom][p]
-			e["part"] = move_toward(e["part"], 0.0 if e["voulu"] else 1.0, d / float(c["fondu_s"]))
-			if e["part"] >= 1.0:
-				e["corps"].queue_free()
-				_effaces[nom].erase(p)
-				if _par_nom.has(nom):
-					_trier_ici(nom)
-				continue
-			e["corps"].visible = e["part"] > 0.01
-			var f := smoothstep(0.0, 1.0, float(e["part"]))
-			for mt in e["matieres"]:
-				mt.set_shader_parameter("efface", f)
-		if _effaces[nom].is_empty():
-			_effaces.erase(nom)
+
+
+var _coup := 0
 
 
 func _mettre_a_part(nom: String, p: Vector3, n: PackedFloat32Array) -> void:

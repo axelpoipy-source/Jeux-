@@ -53,7 +53,7 @@ void fragment() {
 		if (coupe < 0.05) { discard; }
 		bois = f.b;
 		h = fract(h + f.g * 3.7);                                          // chaque feuille du rameau a sa teinte, et tombe à son heure
-		vec3 verte = ALBEDO * (f.r * 2.0) * mix(vec3(0.86, 0.90, 1.0), vec3(1.16, 1.08, 0.82), f.g);
+		vec3 verte = ALBEDO * vec3(0.86, 0.92, 0.70) * (f.r * 2.0) * mix(vec3(0.86, 0.90, 1.0), vec3(1.16, 1.08, 0.82), f.g);
 		ALBEDO = mix(verte, vec3(0.17, 0.10, 0.055) * (f.r * 2.0), bois);
 	}
 	if (caduc && bois < 0.5) {
