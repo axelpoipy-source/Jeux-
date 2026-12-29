@@ -451,7 +451,7 @@ func _suivre_terrain(p: Vector2) -> void:
 			formes.retirer(m)
 			_terrains.erase(m)
 	if _travail != null:
-		if _travail.avancer(4.0 if _terrains.size() > 6 else 40.0):
+		if _travail.avancer(8.0 if _prepare else (4.0 if _terrains.size() > 6 else 40.0)):
 			_travail = null
 		return
 	# le plus proche qui manque
@@ -484,6 +484,7 @@ func _suivre_terrain(p: Vector2) -> void:
 
 
 var _tour := 0
+var _prepare := false                  # derrière la cinématique, on bâtit deux fois plus vite
 
 
 ## L'herbe est drue autour de la caméra et clairsemée plus loin : le même tapis, dont on ne dessine qu'une part.
@@ -504,14 +505,15 @@ func _eclaircir_l_herbe() -> void:
 func preparer(p: Vector2) -> void:
 	if carte == null:
 		return
+	_prepare = true
 	var t0 := Time.get_ticks_msec()
 	var c: Vector2i = carte.morceau_de(p)
-	while Time.get_ticks_msec() - t0 < 30000 and not _pres_pret(c):
+	while Time.get_ticks_msec() - t0 < 20000 and not _pres_pret(c):
 		_suivre_terrain(p)
 		await get_tree().process_frame
 		if carte == null or not is_instance_valid(carte):
-			return
-	print("paysage prêt en ", Time.get_ticks_msec() - t0, " ms")
+			break
+	_prepare = false
 
 
 func _pres_pret(c: Vector2i) -> bool:
