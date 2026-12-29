@@ -9,8 +9,11 @@ uniform float vent = 1.0;
 uniform bool houppe = false;         // une masse lointaine : des feuilles peintes, un bord découpé
 uniform bool caduc = false;          // les feuilles qui roussissent en automne et tombent en hiver
 
+uniform float monte = 100000.0;
 varying vec3 monde;
 varying vec3 place;
+varying flat vec3 feuille;           // la même valeur sur toute une facette : une feuille reste ou s'en va entière
+varying flat vec3 feuille_ici;
 varying vec3 debout;
 varying float chaud;
 varying float tirage;
@@ -19,6 +22,8 @@ void vertex() {
 	vec3 q = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	monde = q;
 	place = VERTEX;
+	feuille = q;
+	feuille_ici = VERTEX;
 	debout = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	chaud = INSTANCE_CUSTOM.x;
 	tirage = fract(sin(dot(MODEL_MATRIX[3].xz, vec2(12.99, 78.23))) * 437.5);
@@ -31,10 +36,11 @@ void vertex() {
 }
 
 void fragment() {
-	if (PROJECTION_MATRIX[3][3] < 0.5 && devant_heros(monde, FRAGCOORD.xy)) { discard; }
+	if (feuille.y > monte) { discard; }
+	if (PROJECTION_MATRIX[3][3] < 0.5 && devant_heros(feuille)) { discard; }
 	ALBEDO = COLOR.rgb * teinte.rgb;
 	if (caduc) {
-		float h = fract(sin(dot(floor(place * 7.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+		float h = fract(sin(dot(floor(feuille_ici * 23.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
 		if (h < saison.y * 1.02 - chaud * 2.0) { discard; }
 		float l = dot(ALBEDO, vec3(0.3, 0.6, 0.1));
 		vec3 roux = mix(vec3(0.62, 0.40, 0.09), vec3(0.42, 0.17, 0.07), smoothstep(0.25, 0.95, tirage)) * (l * 5.0 + 0.12);

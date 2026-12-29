@@ -894,7 +894,7 @@ func entrer_dans_grotte(o: Node) -> void:
 	var g: GenerateurGrotte = monde.gen.galerie(rang)
 	monde.bientot = g.arrivee
 	# il continue vers l'ouverture pendant que l'image s'assombrit
-	humain.aller_vers(o.position + Vector2(0, o.rayon_solide / 2.0 + 4.0))
+	humain.aller_vers(o.position + Vector2(0, o.devant() + 4.0))
 	var f: Array = Donnees.grottes.get("fondu_entree_s", [0.18, 0.3])
 	await _traverser(g.arrivee, "grotte_entree", "entree", float(f[0]), float(f[1]))
 	var ob: Dictionary = Donnees.grottes.get("obscurite", {})
@@ -967,7 +967,7 @@ func _entree_a_pied(o: Node) -> void:
 		if not interieurs.devant_la_porte(o, humain):
 			return
 	elif humain.pousse.y > -0.7 or absf(d.x) > float(s.get("demi_largeur_px", 12)) or d.y < 0.0 \
-			or d.y > o.rayon_solide / 2.0 + float(s.get("profondeur_px", 5)):
+			or d.y > o.devant() + float(s.get("profondeur_px", 5)):
 		return
 	if humain.occupe() or not humain.peut_travailler() or humain.inaccessibles.get(o, -1.0) > Etat.temps_jeu:
 		return
@@ -1200,7 +1200,7 @@ func agir_le_plus_proche() -> void:
 		return
 	# un poisson visé harpon en main, plus loin que le bras : on fait les quelques pas jusqu'à la berge
 	if monde.repond_a(o, Etat.geste_vise()) and o.verifier()["ok"] \
-			and humain.position.distance_to(o.position) > maxf(humain.portee, o.portee()) + o.rayon_solide:
+			and humain.position.distance_to(o.position) > maxf(humain.portee, o.portee()) + o.emprise():
 		humain.aller_agir(o)
 	elif TriRamassage.actif() and str(o.def.get("action", "")) in TriRamassage.gestes():
 		humain.aller_agir(o)
@@ -1428,7 +1428,7 @@ func a_portee_de_clic(o: Node2D) -> bool:
 	# une bête qu'on voit se chasse : il va vers elle, ou dit ce qui lui manque
 	if o.def.has("chasse") and (Chasse.a_traquer(o) or not Chasse.est_predateur(o.def)):
 		r = maxf(r, float(Chasse.reglages("poursuite").get("toucher_px", 0)))
-	return humain.position.distance_to(o.position) <= r + o.rayon_solide
+	return humain.position.distance_to(o.position) <= r + o.emprise()
 
 
 func toucher_monde(point: Vector2) -> bool:

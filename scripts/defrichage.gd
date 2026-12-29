@@ -162,7 +162,7 @@ static func prochain(carte: Node, centre: Vector2, depuis: Vector2, exclus: Call
 	var note := INF
 	carte.ramassage_trop_lourd = false
 	for o in carte.autour(centre, r + float(conf().get("debord_px", 40))):
-		var d: float = depuis.distance_to(o.position) - o.rayon_solide
+		var d: float = depuis.distance_to(o.position) - o.emprise()
 		if d >= note or not _dans_le_cercle(o, centre, r) or not vise(o) or _reglage(o).get("a_viser", false) or exclus.call(o):
 			continue
 		var v := verifier(o)

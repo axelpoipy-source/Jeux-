@@ -22,7 +22,7 @@ void fragment() {
 	float part = UV.x;
 	// le bord d'une matière est découpé par les brins, il ne se dilue pas
 	float net = mix(smoothstep(0.20, 0.32, part + (hp - 0.45) * 0.5) * 0.6, part, smoothstep(0.5, 0.65, part));
-	c = max(c + (lin(vec3(0.42, 0.53, 0.26)) - lin(vec3(0.74, 0.64, 0.46))) * (net - part), vec3(0.01));
+	c = max(c + (lin(vec3(0.44, 0.51, 0.29)) - lin(vec3(0.74, 0.64, 0.46))) * (net - part) * 0.7, vec3(0.01));
 	c *= mix(0.35 + 1.36 * tp, 0.42 + 1.30 * hp, smoothstep(0.15, 0.45, net));
 	c = mix(c, lin(vec3(0.60, 0.51, 0.37)) * (0.35 + 1.36 * tp), smoothstep(0.28, 0.36, COLOR.a + (hp - 0.45) * 0.25) * smoothstep(0.0, 0.2, part));   // la rive est de limon
 	float raide = smoothstep(0.80, 0.60, normalize(debout).y);                        // la paroi : des bancs de roche

@@ -20,6 +20,8 @@ var rang_roche := 0
 var densite := 1.0
 var finesse := 1.0                      # portée des modèles entiers (plus petit sur un téléphone)
 var decor: Node3D
+var formes: RefCounted                 # contours vrais de tout ce qui est posé : ce qu'on voit est ce qu'on touche
+var batis: Node3D                       # clôtures, champs, ponts et plan qu'on tient
 var lacet := 0.0                       # tour de la caméra autour du personnage (radians)
 var plongee := 0.5
 var active := false
@@ -90,6 +92,11 @@ func configurer(p: Node) -> void:
 	decor = Decor.new()
 	add_child(decor)
 	decor.configurer(self)
+	formes = Formes.new()
+	formes.vue = self
+	batis = Batis.new()
+	batis.vue = self
+	add_child(batis)
 
 
 ## La carte vient d'être construite (ou reconstruite).
@@ -101,6 +108,8 @@ func montrer(c: Node2D) -> void:
 	_terrains.clear()
 	_acteurs.clear()
 	decor.vider()
+	batis.vider()
+	formes.vider()
 	if _travail:
 		_travail.abandonner()
 	_travail = null
@@ -139,6 +148,17 @@ func trouble(x: float, y: float) -> float:
 func hauteur(p: Vector2) -> float:
 	var t = _terrains.get(carte.morceau_de(p))
 	return t.hauteur(p) if t != null and t.pret else 0.0
+
+
+## Le sol de p est-il déjà modelé ?
+func pret_a(p: Vector2) -> bool:
+	var t = _terrains.get(carte.morceau_de(p))
+	return t != null and t.pret
+
+
+## Ce que l'on a sous les pieds en p : le sol, ou le tablier d'un pont.
+func pied_a(p: Vector2) -> float:
+	return maxf(hauteur(p), batis.tablier(p)) if not carte.ponts.is_empty() else hauteur(p)
 
 
 ## Hauteur de l'eau en p (loin sous terre s'il n'y en a pas).
@@ -285,6 +305,32 @@ func maillage(nom: String) -> Mesh:
 	return _maillages[nom]
 
 
+## Rend pâle tout ce que porte n : ce n'est encore qu'un plan (rouge s'il ne peut pas se poser là).
+func palir(n: Node, rouge := false) -> void:
+	var nom := "fantome_rouge" if rouge else "fantome"
+	if not _matieres.has(nom):
+		var mt := ShaderMaterial.new()
+		mt.shader = load("res://assets/shaders/relief/fantome.gdshader")
+		if rouge:
+			mt.set_shader_parameter("teinte", Color("ff6a58"))
+		_matieres[nom] = mt
+	for mi in n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else []):
+		mi.material_override = _matieres[nom]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Ce qui est déjà déposé sur un chantier, de 0 à 1.
+func part_batie(o: Node) -> float:
+	var cout: Dictionary = carte.camp.recette(str(o.chantier.get("recette", ""))).get("cout", {})
+	var d: Dictionary = carte.camp.depose(o)
+	var a := 0.0
+	var b := 0.0
+	for id in cout:
+		a += minf(float(d.get(id, 0)), float(cout[id]))
+		b += float(cout[id])
+	return a / b if b > 0.0 else 1.0
+
+
 ## Le modèle d'un objet, ou "" s'il n'en a pas encore.
 func modele_de(def: Dictionary, p: Vector2) -> String:
 	var id := str(def.get("id", ""))
@@ -361,7 +407,7 @@ func _process(delta: float) -> void:
 		return
 	if origine.distance_to(h.position) > 24000.0:
 		_recentrer(h.position)
-	_suivre_terrain(h.position)
+	_suivre_terrain(h.position + _elan_du_heros())
 	_suivre_acteurs(delta)
 	_cadrer(h)
 	_eclaircir_l_herbe()
@@ -389,6 +435,7 @@ func _recentrer(p: Vector2) -> void:
 		_terrains[m].position = vers3_plat(Vector2(m) * carte.n * carte.case_u)
 		_terrains[m].signature = ""
 		_garnir(m)
+	batis.tout_refaire()
 
 
 func _suivre_terrain(p: Vector2) -> void:
@@ -398,6 +445,7 @@ func _suivre_terrain(p: Vector2) -> void:
 		if maxi(absi(m.x - c.x), absi(m.y - c.y)) > r + 1:
 			_terrains[m].queue_free()
 			decor.oublier(m)
+			formes.retirer(m)
 			_terrains.erase(m)
 	if _travail != null:
 		if _travail.avancer(4.0 if _terrains.size() > 6 else 40.0):
@@ -412,10 +460,10 @@ func _suivre_terrain(p: Vector2) -> void:
 			if i * i + j * j < d and not _terrains.has(m):
 				d = i * i + j * j
 				voulu = m
-	if d < 1 << 30:
+	if d <= 2:
 		_travail = Souffle.Travail.new(_batir.bind(voulu))
 		return
-	# tout est là : l'herbe près du personnage, puis le décor qui a changé
+	# l'herbe près du personnage passe avant les lointains : il ne la rattrape jamais en courant
 	for m in _terrains:
 		var t = _terrains[m]
 		var pres := maxi(absi(m.x - c.x), absi(m.y - c.y)) <= 1
@@ -425,6 +473,9 @@ func _suivre_terrain(p: Vector2) -> void:
 			return
 		if not pres:
 			t.set_meta("sans_herbe", false)
+	if d < 1 << 30:
+		_travail = Souffle.Travail.new(_batir.bind(voulu))
+		return
 	_tour = (_tour + 1) % maxi(1, _terrains.size())
 	_garnir(_terrains.keys()[_tour])
 
@@ -474,9 +525,9 @@ func _garnir(m: Vector2i) -> void:
 	var charge: Dictionary = carte.morceaux.get(m, {})
 	if not charge.is_empty() and not carte._en_attente.any(func(a): return a[0] == m):
 		for o in charge["noeuds"]:
-			if is_instance_valid(o) and "def" in o and not a_part(o.def) and o.visible and (not o.epuise or o.def.get("epuisement", {}).has("animation_epuise")):
+			if is_instance_valid(o) and "def" in o and not a_part(o.def) and not Batis.famille_3d(o.def) and o.visible and (not o.epuise or o.def.get("epuisement", {}).has("animation_epuise")):
 				var plein: bool = not o.epuise and (not o.def.has("saisons_recolte") or o.en_saison())
-				liste.append([o.def["id"], o.position, o.def, plein])
+				liste.append([o.def["id"], o.position, o.def, plein, o])
 				s += "%s%d%s," % [o.def["id"], int(o.position.x), plein]
 	else:
 		if not charge.is_empty() and t.signature != "":
@@ -510,10 +561,11 @@ func _suivre_acteurs(delta: float) -> void:
 		if is_instance_valid(o):
 			vus[o.get_instance_id()] = o
 	for o in carte.objets.get_children():
-		if o is ObjetCarteType and (o.cle == "" or a_part(o.def)) and partie.humain.position.distance_squared_to(o.position) < 1.4e6:
+		if o is ObjetCarteType and not Batis.famille_3d(o.def) and o.pont.is_empty() and not o.chantier.has("pont") and (o.cle == "" or a_part(o.def)) and partie.humain.position.distance_squared_to(o.position) < 1.4e6:
 			vus[o.get_instance_id()] = o
 	for id in _acteurs.keys():
 		if not vus.has(id):
+			formes.retirer(id)
 			_acteurs[id].queue_free()
 			_acteurs.erase(id)
 	for id in vus:
@@ -523,9 +575,38 @@ func _suivre_acteurs(delta: float) -> void:
 			a.configurer(self, vus[id])
 			_acteurs[id] = a
 		_acteurs[id].suivre(delta)
+	_ecarter(delta)
 
 
+const Formes := preload("res://scripts/vue3d/formes_3d.gd")
+const Batis := preload("res://scripts/vue3d/batis_3d.gd")
 const ObjetCarteType := preload("res://scripts/objet_carte.gd")
+
+
+## Deux corps ne se mêlent jamais : bêtes et gens qui se touchent s'écartent, chacun de moitié. Un corps est long comme
+## la bête, large comme elle. Au repos, leurs doubles de la carte s'écartent aussi, pour ne pas revenir l'un dans l'autre.
+func _ecarter(delta: float) -> void:
+	var l: Array = _acteurs.values().filter(func(a): return a._rayon > 0.0 and a.visible and a._ici != Vector2.INF and a.position.distance_squared_to(camera.position) < 3600.0)
+	for i in l.size():
+		var a: Node3D = l[i]
+		for j in range(i + 1, l.size()):
+			var b: Node3D = l[j]
+			var portee: float = (a._demi + a._rayon + b._demi + b._rayon) * U
+			if a._ici.distance_squared_to(b._ici) > portee * portee:
+				continue
+			var da: Vector2 = Vector2(sin(a._cap), cos(a._cap)) * a._demi * U
+			var db: Vector2 = Vector2(sin(b._cap), cos(b._cap)) * b._demi * U
+			var q := Geometry2D.get_closest_points_between_segments(a._ici - da, a._ici + da, b._ici - db, b._ici + db)
+			var d := q[0].distance_to(q[1])
+			var trop: float = (a._rayon + b._rayon) * U - d
+			if trop <= 0.0:
+				continue
+			var n: Vector2 = (q[0] - q[1]) / d if d > 0.05 else (a._ici - b._ici + Vector2(0.1, 0.07)).normalized()
+			var v := n * minf(trop, 40.0 * delta)
+			# le personnage du joueur ne se laisse pas pousser : c'est l'autre qui s'écarte
+			var pa := 0.0 if a.double == partie.humain else (1.0 if b.double == partie.humain else 0.5)
+			a.pousser(v * pa, delta)
+			b.pousser(-v * (1.0 - pa), delta)
 
 
 func _cadrer(h: Node2D) -> void:
@@ -537,7 +618,10 @@ func _cadrer(h: Node2D) -> void:
 	var dt := get_process_delta_time()
 	if _suivi.x == INF or _suivi.distance_to(h.position) > 25.0 * U:
 		_suivi = h.position
-	_suivi = _suivi.lerp(h.position, 1.0 - exp(-float(c["suit_par_s"]) * dt))
+	var la: Vector2 = h.position
+	if _acteurs.has(h.get_instance_id()) and _acteurs[h.get_instance_id()]._ici != Vector2.INF:
+		la = _acteurs[h.get_instance_id()]._ici           # une bête se suit là où on la voit
+	_suivi = _suivi.lerp(la, 1.0 - exp(-float(c["suit_par_s"]) * dt))
 	var suivi := _suivi
 	var vise := vers3(suivi, float(c["vise_m"]))
 	_haut_vise = vise.y if is_nan(_haut_vise) else lerpf(_haut_vise, vise.y, 0.12)
@@ -548,7 +632,7 @@ func _cadrer(h: Node2D) -> void:
 	ou.y = maxf(ou.y, sol)
 	camera.look_at_from_position(ou, vise)
 	RenderingServer.global_shader_parameter_set("oeil_vu", ou)
-	RenderingServer.global_shader_parameter_set("heros_vu", vers3(h.position, 1.0))
+	RenderingServer.global_shader_parameter_set("heros_vu", vers3(la, 1.0))
 
 
 var _haut_vise := NAN
@@ -609,3 +693,9 @@ func _saison() -> Vector4:
 
 
 var _mouille := 0.0
+
+
+## Le chemin que le personnage fera dans la seconde et demie : le paysage se prépare devant lui.
+func _elan_du_heros() -> Vector2:
+	var a = _acteurs.get(partie.humain.get_instance_id()) if partie.humain != null else null
+	return a._glisse * U * 1.5 if a != null else Vector2.ZERO

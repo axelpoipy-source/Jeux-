@@ -19,7 +19,8 @@ float neige_ici(vec3 monde, vec3 normale, float chaud) {
 global uniform vec3 heros_vu;
 global uniform vec3 oeil_vu;
 
-bool devant_heros(vec3 p, vec2 pixel) {
+// Franc, jamais en semis de points (Axel : « aucun pixel ») : une feuille s'efface entière, un tronc se coupe net.
+bool devant_heros(vec3 p) {
 	vec3 d = heros_vu - oeil_vu;
 	float l = length(d);
 	d /= l;
@@ -29,5 +30,5 @@ bool devant_heros(vec3 p, vec2 pixel) {
 	float r = length(p - oeil_vu - d * t) / (0.35 + 1.25 * max(t, 0.0) / l);
 	float voile = 1.0 * (1.0 - smoothstep(0.55, 1.0, r)) * smoothstep(l - 0.9, l - 1.7, t);
 	voile = max(voile, pres);
-	return fract(52.9829189 * fract(dot(floor(pixel), vec2(0.06711056, 0.00583715)))) < voile;
+	return voile > 0.5;
 }

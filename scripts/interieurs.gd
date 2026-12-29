@@ -87,7 +87,7 @@ func devant_la_porte(o: Node, h: Node2D) -> bool:
 	var m: Dictionary = conf()["marche"]
 	var d: Vector2 = h.position - o.position - Vector2(porte_x(o), 0)
 	return h.pousse.y < -0.7 and absf(d.x) <= float(m["demi_largeur_px"]) and d.y >= 0.0 \
-		and d.y <= o.rayon_solide / 2.0 + float(m["profondeur_px"])
+		and d.y <= o.devant() + float(m["profondeur_px"])
 
 
 func porte_x(o: Node) -> float:

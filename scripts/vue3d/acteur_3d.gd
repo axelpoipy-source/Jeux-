@@ -18,6 +18,13 @@ var _flammes: Array = []
 var _hasard := 0.0
 var _pas: Dictionary = {}              # mètres parcourus par une boucle de chaque allure
 var _tombe := false
+var _bati: Node3D = null               # sur un chantier : le bâtiment qui monte, sa forme pâle par-dessus
+var _monte: Array = []                 # ses matières
+var _haut := 1.0
+var _rayon := 0.0                      # un corps qui bouge : sa demi-largeur et sa demi-longueur (m)
+var _demi := 0.0
+var _part := 0.0
+var _etats: Array = []                 # vide, à moitié, plein : les mêmes modèles, plus ou moins garnis
 
 
 func configurer(v: Node3D, o: Node2D) -> void:
@@ -36,16 +43,63 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			for a in _joueur.get_animation_list():
 				_joueur.get_animation(a).loop_mode = Animation.LOOP_NONE if a in ["tombe", "attaque"] else Animation.LOOP_LINEAR
 			_pas = Donnees.vue3d_allures.get(modele, {"marche": 1.45, "course": 2.9})
+			if Demarche.sait(_joueur):
+				_demarche = Demarche.new()
+				_demarche.configurer(_joueur, _pas)
 			_bete = "def" in o and _joueur.has_animation("couche") and o.def.has("comportement")
 			if _bete:
 				_echine = Echine.new()
 				_corps.find_children("*", "Skeleton3D", true, false)[0].add_child(_echine)
 			_hasard = float(absi(hash(double.get_instance_id())) % 1000) / 1000.0
+		if vue.existe(modele + "_e1"):
+			_etats = [_corps]
+			for k in 2:
+				_etats.append(vue.scene("%s_e%d" % [modele, k + 1]))
+				add_child(_etats[-1])
 	else:
 		_dessin = Sprite3D.new()
 		add_child(_dessin)
+	if "chantier" in o and not o.chantier.is_empty():
+		_ouvrir_chantier()
 	if "def" in o and o.def.has("flammes"):
 		_allumer()
+	if _bete or _demarche:
+		for mi in _corps.find_children("*", "MeshInstance3D", true, false):
+			var b: AABB = mi.mesh.get_aabb()
+			_rayon = maxf(_rayon, b.size.x * 0.42) if _bete else 0.24
+			_demi = maxf(_demi, b.size.z * 0.5 - _rayon) if _bete else 0.0
+	elif modele != "" and "def" in o and not o.def.has("comportement") and not o.def.has("aquatique"):
+		vue.formes.poser(o.get_instance_id(), modele, o.position, Basis.IDENTITY, o)
+
+
+## Le bâtiment à venir, pâle ; ce qui est déjà déposé le fait monter du sol, en vraie matière.
+func _ouvrir_chantier() -> void:
+	var r: Dictionary = vue.carte.camp.recette(str(double.chantier.get("recette", "")))
+	var nom: String = vue.modele_de(Donnees.objets.get(str(r.get("place_objet", "")), {}), double.position)
+	if nom == "":
+		return
+	var pale: Node3D = vue.scene(nom)
+	vue.palir(pale)
+	add_child(pale)
+	_bati = vue.scene(nom)
+	add_child(_bati)
+	for mi in _bati.find_children("*", "MeshInstance3D", true, false):
+		_haut = maxf(_haut if not _monte.is_empty() else 0.1, mi.mesh.get_aabb().end.y)
+		for k in mi.mesh.get_surface_count():
+			var mt: Material = mi.mesh.surface_get_material(k)
+			if mt is ShaderMaterial:
+				mt = mt.duplicate()
+				mi.set_surface_override_material(k, mt)
+				_monte.append(mt)
+	if _dessin:
+		_dessin.visible = false
+
+
+func _batir(delta: float) -> void:
+	_part = move_toward(_part, vue.part_batie(double) if not double.chantier.is_empty() else 1.0, delta * 0.7)
+	_bati.visible = _part > 0.0
+	for mt in _monte:
+		mt.set_shader_parameter("monte", position.y + _haut * _part)
 
 
 func _allumer() -> void:
@@ -77,7 +131,17 @@ func suivre(delta: float) -> void:
 	if not visible:
 		return
 	var p: Vector2 = double.position
+	if _demarche:
+		_promener(p, delta)
+		return
 	position = vue.vers3(p)
+	position.y = vue.pied_a(p)
+	if _bati:
+		_batir(delta)
+	if not _etats.is_empty() and double.sprite != null:
+		var e := maxi(0, ["vide", "moyen", "plein"].find(str(double.sprite.animation)))
+		for k in 3:
+			_etats[k].visible = k == e
 	if "_hauteur_vol" in double:
 		position.y += double._hauteur_vol / vue.U
 		if double.def.has("aquatique"):
@@ -127,11 +191,6 @@ func _animer() -> void:
 		a = _allure_de_bete()
 	elif a == "marche" and _allure < 0.05:
 		a = "repos"
-	# les gens : au pas, au trot ou à la course selon leur vraie vitesse, avec un peu de marge pour ne pas hésiter
-	if not _bete and _joueur.has_animation("trot") and (a in ["marche", "course"] or (a == "repos" and _allure > 0.35)):
-		var d: Dictionary = vue.conf["demarche"]
-		var h := 0.25 if _joueur.current_animation == "marche" else -0.25
-		a = "marche" if _allure < float(d["trot_des_m_s"]) + h else ("trot" if _allure < float(d["course_des_m_s"]) else "course")
 	if "_bond" in double and (double._bond > 0.0 or double._ramasse > 0.0) and _joueur.has_animation("attaque"):
 		a = "attaque"
 	elif a == "repos" and _joueur.has_animation("broute") and "_peur" in double and double._peur == "calme" and double._charge.is_empty() and not double.epuise:
@@ -155,6 +214,57 @@ func _animer() -> void:
 
 
 var _ne := Time.get_ticks_msec()
+
+
+# ------------------------------------------------------------------ les gens
+## Le corps suit celui du jeu à plat avec un peu d'inertie : il prend son élan, ralentit avant de s'arrêter, se penche en
+## avant quand il accélère, en arrière quand il freine et vers l'intérieur d'un virage. Réglé dans data/vue3d.json
+## « demarche ».
+const Demarche := preload("res://scripts/vue3d/demarche_3d.gd")
+var _demarche: AnimationTree = null
+var _glisse := Vector2.ZERO            # vitesse du corps (m/s)
+var _elan := 0.0                       # accélération lissée (m/s²)
+var _vire := 0.0                       # rotation lissée (rad/s)
+
+
+func _promener(p: Vector2, delta: float) -> void:
+	var c: Dictionary = vue.conf["demarche"]
+	if _ici == Vector2.INF or _ici.distance_to(p) > 2.5 * vue.U:
+		_ici = p
+		_glisse = Vector2.ZERO
+	var avant := _allure
+	if delta > 0.0:
+		# un ressort sans rebond : pas de départ ni d'arrêt d'un coup
+		var w := 2.0 / float(c["inertie_s"])
+		var x := w * delta
+		var e := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+		var ecart: Vector2 = (_ici - p) / vue.U
+		var tmp := (_glisse + ecart * w) * delta
+		_glisse = (_glisse - tmp * w) * e
+		_ici = p + (ecart + tmp) * e * vue.U
+		_allure = _glisse.length()
+		_elan = lerpf(_elan, clampf((_allure - avant) / delta, -9.0, 9.0), 1.0 - exp(-7.0 * delta))
+	position = vue.vers3(_ici)
+	position.y = vue.pied_a(_ici)
+	var vers := _cap
+	if _allure > 0.25:
+		vers = atan2(_glisse.x, _glisse.y)
+	elif "regard" in double and double.regard != Vector2.ZERO:
+		vers = atan2(double.regard.x, double.regard.y)
+	# il se tourne en y mettant du corps : vite mais jamais d'un coup
+	var voulu := clampf(angle_difference(_cap, vers) * float(c["tourne"]), -float(c["tourne_max"]), float(c["tourne_max"]))
+	_vire = lerpf(_vire, voulu, 1.0 - exp(-14.0 * delta))
+	_cap = wrapf(_cap + _vire * delta, -PI, PI)
+	var penche := clampf(_elan * 0.022, -0.10, 0.14)
+	var cote := clampf(-_vire * _allure * 0.016, -0.17, 0.17)
+	_corps.basis = Basis(Vector3.UP, _cap) * Basis(Vector3.RIGHT, penche) * Basis(Vector3.BACK, cote)
+	var nom := str(double.sprite.animation).trim_suffix("_face").trim_suffix("_dos") if "sprite" in double and double.sprite != null else "idle"
+	var a: String = GESTES.get(nom, "repos")
+	if _allure > 0.22:
+		a = "va"
+	elif a in ["marche", "course"] or not _joueur.has_animation(a):
+		a = "repos"
+	_demarche.jouer(a, _allure, delta)
 
 
 # ------------------------------------------------------------------ les bêtes à quatre pattes
@@ -223,7 +333,26 @@ func _mener(p: Vector2, delta: float) -> void:
 	_poser(delta, tete)
 
 
+## Écarté par un autre corps.
+func pousser(v: Vector2, delta: float) -> void:
+	if v == Vector2.ZERO or ("abattue" in double and double.abattue):
+		return
+	_ici += v
+	if _bete and _allure < 0.6 and vue.carte.libre(double.position + v * 0.5, 3.0, double):
+		double.position += v * minf(1.0, 4.0 * delta)
+
+
+## Le corps entier reste hors des arbres et des rochers, pas seulement son milieu.
+func _contourner() -> void:
+	if _allure < 0.05 or double.abattue or (Engine.get_process_frames() + int(_hasard * 100.0)) % 2 == 0:
+		return
+	var s: Vector2 = Vector2(sin(_cap), cos(_cap)) * _demi * vue.U
+	for k in [0.0, 0.9, -0.9]:
+		_ici += vue.formes.sortie(_ici + s * k, _rayon * 0.85 * vue.U, double) * 0.5
+
+
 func _poser(delta: float, tete: float) -> void:
+	_contourner()
 	var h := position.y
 	position = vue.vers3(_ici)
 	position.y = position.y if _hauteur_nulle() else h

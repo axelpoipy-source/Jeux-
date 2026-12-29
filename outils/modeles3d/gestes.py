@@ -188,22 +188,31 @@ def pas(u, foulee, pose, leve, talon, pousse, avance=.0):
     return y, z, inc
 
 
-def allure(foulee, pose, leve, talon, pousse, bas, rebond, sommet, penche, ecart, hanche, epaule, balance, coude, deport, avance=0., cambre=.4, devant=0.):
-    """sommet : l'instant du cycle où le corps est au plus haut. balance : bras (vers l'arrière, vers l'avant)."""
+def allure(v):
+    """La démarche à v mètres par seconde, d'un seul tenant de la flânerie au sprint : à chaque vitesse sa longueur de pas,
+    comme dans la vraie vie (un pas de marche ordinaire : 0,8 m). Un tour = deux pas, en une seconde du modèle ; le jeu
+    joue ces tours au rythme vitesse / foulée et passe de l'un à l'autre au même instant du pas."""
+    R = {k: float(np.interp(v, REGLE["v"], l)) for k, l in REGLE.items()}
+    foulee, pose, haut = R["foulee"], R["pose"], R["rebond"]
+    sens = haut / .03                         # à la marche, le corps est au plus haut sur la jambe d'appui ; à la course, au plus bas
     def f(t):
-        g, d = pas(t, foulee, pose, leve, talon, pousse, avance), pas(t + .5, foulee, pose, leve, talon, pousse, avance)
-        dy = -bas + rebond * (C(2 * (t - sommet)) + .16 * C(4 * (t - sommet) + .1))
-        appui = C(t - pose * .5 - .02)                   # +1 : tout le poids sur la jambe gauche
+        a = (foulee, pose, R["leve"], R["talon"], R["pousse"], R["avance"])
+        g, d = pas(t, *a), pas(t + .5, *a)
+        s = pose / 2
+        dy = -R["bas"] + haut * (C(2 * (t - s)) + .16 * C(4 * (t - s) + .1))
+        appui = C(t - s - .02)                           # +1 : tout le poids sur la jambe gauche
         tw = -C(t + .02)                                 # le bassin avance avec la jambe qui se pose
+        hanche, epaule, penche, cambre, c0, c1 = (R[k] for k in ("hanche", "epaule", "penche", "cambre", "coude", "plus"))
         bs = {}
-        for c, ph, a in (("g", 0, 1.), ("d", .5, .93)):
+        for c, ph, k in (("g", 0, 1.), ("d", .5, .93)):
             q = -C(t + ph - .05)                         # le bras suit la jambe opposée, un rien en retard
             e = -C(t + ph - .13)                         # l'avant-bras traîne derrière le bras
-            bs[c] = (5 + (balance[1] if q > 0 else balance[0]) * q * a, 8, coude[0] + coude[1] * (.5 + .5 * e) ** 1.4, 16 + coude[1] * .25 * (.5 + .5 * e))
-        tete = 1.2 * C(2 * (t - sommet) + .5)
-        return Pose((appui * deport, dy, devant + .012 * S(2 * (t - sommet))), (penche * cambre, tw * hanche, appui * 3.6), (penche * (.7 - cambre) + 1.2 * C(2 * (t - sommet) + .4), -tw * hanche * .8, -appui * 2.6),
+            bs[c] = (5 + (R["avant"] if q > 0 else R["arriere"]) * q * k, 8, c0 + c1 * (.5 + .5 * e) ** 1.4, 16 + c1 * .25 * (.5 + .5 * e))
+        tete = 1.2 * sens * C(2 * (t - s) + .5)
+        return Pose((appui * R["deport"], dy, R["devant"] + .012 * sens * S(2 * (t - s))), (penche * cambre, tw * hanche, appui * 3.6), (penche * (.7 - cambre) + 1.2 * sens * C(2 * (t - s) + .4), -tw * hanche * .8, -appui * 2.6),
                     (penche * .5, -tw * epaule, -appui * 1.8), (-penche * .4, tw * epaule * .5, appui * .4), (-penche * .45 + tete, tw * (epaule * .5 - hanche * .2), appui * .4), None, None,
-                    {"g": (ecart, *g, 7), "d": (-ecart, *d, -7)}, bras=bs, poing={"g": (-6 - 5 * C(t - .2), 0, 0), "d": (-6 + 5 * C(t - .2), 0, 0)})
+                    {"g": (R["ecart"], *g, 7), "d": (-R["ecart"], *d, -7)}, bras=bs, poing={"g": (-6 - 5 * C(t - .2), 0, 0), "d": (-6 + 5 * C(t - .2), 0, 0)})
+    f.R = R
     return f
 
 
@@ -222,17 +231,63 @@ def assis(t):
                 {"g": (.10, .075, -.235, 78, 6), "d": (-.10, .075, -.235, 78, -6)}, {"g": (.28, -.25, 1), "d": (-.28, -.25, 1)})
 
 
-PAS = {"marche": 1.72, "trot": 2.45, "course": 3.65}
+# Les réglages de la démarche selon la vitesse (m/s). foulee : deux pas, en mètres. pose : part du tour où le pied est à terre.
+REGLE = {
+    "v":       (.35, .80, 1.25, 1.70, 2.05, 2.50, 3.40, 5.70),
+    "foulee":  (.72, 1.12, 1.42, 1.66, 1.80, 1.92, 2.48, 3.68),
+    "pose":    (.72, .67, .63, .595, .55, .42, .33, .24),
+    "leve":    (.022, .028, .032, .036, .05, .10, .17, .30),
+    "talon":   (8, 14, 18, 20, 16, 7, 4, 0),
+    "pousse":  (30, 44, 54, 60, 60, 58, 62, 68),
+    "bas":     (.022, .036, .056, .076, .080, .056, .044, .052),
+    "rebond":  (.008, .014, .020, .025, .014, -.020, -.030, -.038),
+    "penche":  (1.5, 2.5, 3.2, 4, 5.5, 6.5, 7.5, 12),
+    "ecart":   (.078, .073, .070, .068, .066, .062, .058, .046),
+    "hanche":  (3, 5, 6, 7, 8, 8, 9, 11),
+    "epaule":  (4, 6, 8, 9, 10, 11, 12, 15),
+    "arriere": (8, 15, 20, 25, 27, 29, 32, 50),
+    "avant":   (9, 17, 23, 28, 26, 23, 22, 34),
+    "coude":   (10, 11, 12, 14, 27, 50, 70, 82),
+    "plus":    (6, 13, 20, 26, 26, 24, 22, 24),
+    "deport":  (.034, .032, .029, .026, .022, .016, .012, .008),
+    "avance":  (0, .01, .015, .015, -.01, -.075, -.095, -.11),
+    "cambre":  (.4, .4, .4, .4, .33, .22, .15, .12),
+    "devant":  (0, 0, 0, 0, .008, .02, .03, .05),
+}
+VITESSES = (.35, .80, 1.25, 1.70, 2.05, 2.28, 2.50, 2.95, 3.40, 4.40, 5.70)
+va = lambda v: "va_%d" % round(v * 100)
 ANIMS = {
     "repos": (repos, 4.0),
-    # un tour = deux pas ; les longueurs (m) sont dans PAS et vont au jeu par data/vue3d_allures.json
-    "marche": (allure(PAS["marche"], .61, .035, 20, 52, .072, .026, .305, 4, .068, 7, 9, (25, 28), (12, 26), .026), 1.0),
-    # à la course, le corps est grand et droit, penché d'une pièce depuis la cheville ; le pied se pose sous les hanches et
-    # pousse loin derrière, puis le talon remonte vers la fesse
-    "trot": (allure(PAS["trot"], .35, .17, 4, 58, .038, .030, .175 + .25, 7, .058, 9, 12, (32, 22), (72, 22), .012, -.13, .15, .03), .72),
-    "course": (allure(PAS["course"], .265, .30, 0, 62, .040, .038, .132 + .25, 12, .046, 11, 15, (50, 34), (82, 24), .008, -.17, .12, .05), .64),
     "assis": (assis, 5.0),
+    **{va(v): (allure(v), 1.0) for v in VITESSES},
 }
+
+
+def allures():
+    """Pour le jeu (data/vue3d_allures.json) : les vitesses et la longueur de deux pas à chacune."""
+    return {"vitesses": list(VITESSES), "foulees": [round(float(np.interp(v, REGLE["v"], REGLE["foulee"])), 3) for v in VITESSES]}
+
+
+def controle():
+    """Le pied à terre va-t-il juste à la vitesse du sol ? L'écart le plus grand (mm) par allure, et la jambe trop courte."""
+    for v in VITESSES:
+        f = allure(v)
+        pire = trop = 0.
+        for t in np.linspace(0, 1, 60, endpoint=False):
+            p = f(t)
+            G, P = {}, {}
+            hx = {}
+            G0 = tourner(*p.rot); b0 = POS["bassin"] + p.bassin
+            for c in "gd":
+                h = b0 + G0 @ (POS[f"cuisse.{c}"] - POS["bassin"])
+                l = L(f"cuisse.{c}", f"tibia.{c}") + L(f"tibia.{c}", f"pied.{c}")
+                q = np.array(p.pieds[c][:3])
+                m = (np.linalg.norm(q - h) - l * .9985) * 1000
+                u = (t + (.5 if c == "d" else 0)) % 1
+                if u < f.R["pose"]:
+                    pire = max(pire, m)
+                trop = max(trop, m)
+        print(f"{v:.2f} m/s : pas {f.R['foulee'] / 2:.2f} m, {v / f.R['foulee'] * 120:.0f} pas/min, glisse {pire:.0f} mm, jambe {trop:.0f} mm")
 
 
 def tous():

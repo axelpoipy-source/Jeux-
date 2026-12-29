@@ -13,6 +13,7 @@ uniform bool peinte = false;
 uniform sampler2D peinture : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 peinture_ech = vec2(0.5);
 uniform float peinture_force = 1.0;
+uniform float monte = 100000.0;       // ce qu'on bâtit monte du sol : rien au-dessus de cette hauteur (m)
 uniform bool dehors = false;         // ce qui reste sur place prend la neige
 
 varying float lustre;
@@ -33,9 +34,10 @@ void vertex() {
 }
 
 void fragment() {
+	if (monde.y > monte) { discard; }
 	ALBEDO = COLOR.rgb * teinte.rgb;
 	if (dehors) {
-		if (PROJECTION_MATRIX[3][3] < 0.5 && devant_heros(monde, FRAGCOORD.xy)) { discard; }
+		if (PROJECTION_MATRIX[3][3] < 0.5 && devant_heros(monde)) { discard; }
 		float g = grain(monde, normalize(debout), 1.1);          // le grain de la pierre et du bois
 		ALBEDO *= 0.80 + 0.40 * g;
 		if (peinte) {

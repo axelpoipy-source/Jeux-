@@ -811,6 +811,10 @@ func _commandes(delta: float) -> bool:
 		court = f >= float(Donnees.joystick.get("course_au_dela", 0.92))
 		_marcher(jd.normalized(), delta, INF, 1.0 if court else clampf(f / 0.9, 0.35, 1.0))
 		return true
+	# en 3D, celui qui courait fait encore quelques pas en ralentissant : personne ne s'arrête net en pleine course
+	if carte.en_3d() and is_nan(cible.x) and _allure_3d > float(Donnees.vue3d["demarche"]["au_pas"]) and Time.get_ticks_msec() - _dernier_pas < 250:
+		_marcher(_dernier_sens, delta, INF, 0.0)
+		return true
 	return false
 
 
@@ -821,7 +825,7 @@ func _vers_la_cible(delta: float) -> void:
 	if not is_nan(cible.x):
 		if cible_objet != null:
 			cible = cible_objet.position
-			var arret: float = maxf(portee, cible_objet.portee()) * 0.8 + cible_objet.rayon_solide + 2.0
+			var arret: float = maxf(portee, cible_objet.portee()) * 0.8 + cible_objet.emprise() + 2.0
 			_allure = 1.0
 			if Chasse.a_traquer(cible_objet, selectionne):
 				if not _traquer(cible_objet, delta):
@@ -844,6 +848,8 @@ func _vers_la_cible(delta: float) -> void:
 			_arrive()
 			return
 		var avant := position
+		if cible_objet == null or not Chasse.a_traquer(cible_objet, selectionne):
+			_reste_m = position.distance_to(cible) / 16.0 - 0.8
 		_marcher(vers.normalized(), delta, vers.length(), _allure if cible_objet != null else 1.0)
 		# coincé contre un obstacle : on agit si l'objet est assez près, sinon on renonce
 		var pietine := not selectionne and _pietine(delta)
@@ -854,7 +860,7 @@ func _vers_la_cible(delta: float) -> void:
 				var o := cible_objet
 				annuler()
 				sprite.play(_nom_repos())
-				if o and position.distance_to(o.position) <= maxf(portee, o.portee()) + o.rayon_solide + 14.0:
+				if o and position.distance_to(o.position) <= maxf(portee, o.portee()) + o.emprise() + 14.0:
 					_agir(o)
 				elif o == null:
 					_arrive()
@@ -1128,6 +1134,11 @@ func _pas_vers(p: Vector2, dir: Vector2, pas: float) -> Vector2:
 		# déjà pris dans l'emprise d'un rocher ou d'un flanc (morceau chargé sous ses pieds) :
 		# on le laisse en sortir, sinon il resterait figé pour toujours
 		return voulu
+	if carte.en_3d():
+		# le long du contour vrai de ce qui gêne
+		var g: Vector2 = carte.vue3d.formes.glisser(voulu, r, self)
+		if g.distance_to(p) > pas * 0.12 and g.distance_to(p) < pas * 2.0 and carte.libre(g, r - 0.05, self):
+			return g
 	if absf(dir.x) > 0.01 and carte.libre(p + Vector2(signf(dir.x) * pas, 0), r, self):
 		return p + Vector2(signf(dir.x) * pas, 0)
 	if absf(dir.y) > 0.01 and carte.libre(p + Vector2(0, signf(dir.y) * pas), r, self):
@@ -1141,19 +1152,32 @@ func _pas_vers(p: Vector2, dir: Vector2, pas: float) -> Vector2:
 
 
 var _en_marche := 0.0                # secondes de marche sans s'arrêter
+var _allure_3d := 0.0                # part de la vitesse du jeu à plat déjà prise
 var _dernier_pas := 0
+var _dernier_sens := Vector2.RIGHT
+var _reste_m := INF                  # mètres avant le but : on ralentit en arrivant
 
 
 ## En 3D, on voit les jambes : on part au pas, à une vraie allure de marche, et si la route est longue on se met à
-## trottiner (l'allure du jeu à plat). Réglé dans data/vue3d.json « demarche ».
-func _montee_en_allure(delta: float) -> float:
+## trottiner (l'allure du jeu à plat). De la marche à la course, on accélère peu à peu, comme dans la vraie vie : f est
+## l'allure voulue, on rend celle déjà prise. Réglé dans data/vue3d.json « demarche ».
+func _montee_en_allure(f: float, delta: float) -> float:
 	var c: Dictionary = Donnees.vue3d["demarche"]
 	var t := Time.get_ticks_msec()
 	if t - _dernier_pas > 250:
 		_en_marche = 0.0
+		_allure_3d = 0.0
 	_dernier_pas = t
 	_en_marche += delta
-	return lerpf(float(c["au_pas"]), 1.0, smoothstep(0.0, 1.0, (_en_marche - float(c["trot_apres_s"])) / float(c["montee_s"])))
+	var pas := float(c["au_pas"])
+	var pleine := vitesse / 16.0           # m/s du jeu à plat
+	f = minf(f, maxf(pas, sqrt(2.0 * float(c["frein"]) * maxf(_reste_m, 0.0)) / pleine))
+	_reste_m = INF
+	if not court and _en_marche < float(c["trot_apres_s"]):
+		f = minf(f, pas)
+	var elan := float(c["elan_marche"]) if _allure_3d < pas else (float(c["elan_course"]) if f > _allure_3d else float(c["frein"]))
+	_allure_3d = move_toward(_allure_3d, f, elan / pleine * delta)
+	return _allure_3d
 
 
 ## Avance dans la direction dir (unitaire), en glissant le long des obstacles. allure : part de la
@@ -1167,8 +1191,11 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		f *= Etat.allure_gourde()
 	if selectionne and Etat.creatif:
 		f *= float(Etat.monde_creatif.get("allure", 1))
-	if carte.en_3d() and not court:
-		f *= _montee_en_allure(delta)
+	_dernier_sens = dir
+	if carte.en_3d():
+		if f <= 0.0:
+			court = false
+		f = _montee_en_allure(f, delta)
 	var pas := minf(vitesse * f * carte.vitesse_a(position) * delta, max_d)
 	var voulu := position + dir * pas
 	# un long pas (appareil lent) se fait par petits bouts : d'un seul coup, on enjambait une bande de mer

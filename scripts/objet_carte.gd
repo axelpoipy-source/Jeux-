@@ -29,6 +29,8 @@ var _symbole: Node2D = null            # ce que donnera le prochain geste, devan
 var vie := -1.0
 var eteint := false           # foyer sans feu : il reste en place et se rallume (« fin_de_vie.eteint »)
 var selectionne := false : set = _set_selectionne
+var devant_3d := 0.0          # en 3D, jusqu'où avance sa façade
+var rayon_3d := 0.0           # en 3D, rayon du contour vrai de son modèle (scripts/vue3d/formes_3d.gd) ; 0 : aucun
 var rayon_solide := 0.0       # rayon de l'emprise au sol qui bloque le passage (0 : aucune)
 var invisible := false        # eau où l'on boit : pas de dessin
 var _origine := Vector2.ZERO
@@ -145,6 +147,16 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		_maj_visible_si()
 	_revoir_traitement()
 	queue_redraw()
+
+
+## Jusqu'où va son pied, à plat ou en 3D.
+func emprise() -> float:
+	return maxf(rayon_solide, rayon_3d) if rayon_3d > 0.0 and carte != null and carte.en_3d() else rayon_solide
+
+
+## De son milieu à sa façade, où l'on se tient pour entrer.
+func devant() -> float:
+	return devant_3d + 5.0 if devant_3d > 0.0 and carte != null and carte.en_3d() else rayon_solide / 2.0
 
 
 ## Bas et posé au sol : on marche dessus, il ne passe jamais devant un personnage ni une bête

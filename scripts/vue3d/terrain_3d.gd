@@ -266,6 +266,7 @@ func garnir(liste: Array) -> void:
 	for d in _decor:
 		d.queue_free()
 	_decor.clear()
+	vue.formes.retirer(m)
 	var par := {}
 	for o in liste:
 		var def: Dictionary = o[2]
@@ -279,6 +280,7 @@ func garnir(liste: Array) -> void:
 				_decor.append(s)
 			continue
 		var t: Transform3D = vue.pose_de(def, nom, o[1], ici)
+		vue.formes.poser(m, nom, o[1], t.basis, o[4] if o.size() > 4 else null)
 		var g: Vector2 = o[1] / vue.carte.case_u - Vector2(m) * n
 		var ch := _chaleur(clampf(g.x, 0.0, n - 0.01), clampf(g.y, 0.0, n - 0.01))
 		for x in ([nom, nom + "_f"] if o[3] and vue.existe(nom + "_f") else [nom]):

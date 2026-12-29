@@ -29,7 +29,11 @@ func _initialize() -> void:
 			if x is CanvasLayer or x is CanvasItem:
 				x.visible = false
 	_depart = _p.humain.position
+	if "camp" in a:
+		_camper()
 	for k in range(2, a.size()):
+		if a[k] == "camp":
+			continue
 		var v := a[k].split_floats(",")
 		_p.humain.position = _depart + Vector2(v[0], v[1])
 		_p.monde.suivre(_p.humain.position, true)
@@ -55,3 +59,47 @@ func _initialize() -> void:
 		print("vue ", k - 2, " : ", n, " images, ", Time.get_ticks_msec() - t0, " ms, triangles ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), ", tracés ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		RenderingServer.render_loop_enabled = false
 	quit()
+
+
+## « camp » : autour du départ, un campement entier, clos, avec un champ, un pont, un chantier et un plan.
+func _camper() -> void:
+	var c: Node = _p.monde
+	var o := _depart + Vector2(0, 120)
+	for x in c.autour(o, 420.0):
+		if not c.places.has(x) and x.position.distance_to(o) < 330.0 and not str(x.def.get("categorie", "")) in ["grotte"]:
+			c.retirer_objet(x)
+	for b in [["feu_tribu", 0, 0], ["remise", -80, -70], ["fumoir", 70, -80], ["grenier", 130, -20], ["four_potier", -120, 20], ["metier_tisser", -70, 60], ["puits", 60, 40], ["jarres_eau", 25, -60], ["fosse_reserve", 120, 60], ["four_fondeur", -130, 90]]:
+		if Donnees_().objets.has(b[0]):
+			c.placer_objet(b[0], o + Vector2(b[1], b[2]))
+		else:
+			print("inconnu : ", b[0])
+	var k0: Vector2i = load("res://scripts/enceinte.gd").case_de(o)
+	for i in range(-10, 11):
+		for j in range(-7, 9):
+			if absi(i) == 10 or j == -7 or j == 8:
+				if [absi(i), j] in [[10, -7], [10, 8]]:       # un angle arrondi
+					continue
+				c.placer_objet("porte_pieux" if i == 0 and j == 8 else "pieux", load("res://scripts/enceinte.gd").centre_de(k0 + Vector2i(i, j)))
+	for i in range(3, 9):
+		c.placer_objet("barriere", load("res://scripts/enceinte.gd").centre_de(k0 + Vector2i(i, 5)))
+	for i in range(-14, 15):
+		if absi(i) > 1:
+			c.placer_objet("pieux_croises" if i > 0 else "fosse_defense", load("res://scripts/enceinte.gd").centre_de(k0 + Vector2i(i, 11)))
+	var ids: Array = load("res://scripts/champs.gd").conf()["cultures"].keys()
+	for i in 12:
+		for j in 5:
+			var q: Vector2i = c.champs.case_de(o + Vector2(-100 + i * 16, 250 + j * 16))
+			c.champs._ouvrir(q, {"c": ids[(i / 3) % ids.size()], "t": root.get_node("Etat").temps_jeu - 1e6 * float(j) / 4.0 if j < 4 else 0.0, "av": ""})
+	var r: Dictionary = root.get_node("Donnees").recettes.filter(func(x): return str(x.get("place_objet", "")) == "hutte" or str(x.get("place_objet", "")) == "abri")[0]
+	print("chantier ", r.get("id", "?"))
+	if not r.is_empty():
+		var s: Node = c.placer_objet("chantier", o + Vector2(-20, 100))
+		var d := {}
+		for x in r["cout"]:
+			d[x] = int(r["cout"][x]) / 2
+		s.chantier = {"recette": r["id"], "depose": d, "pris": {}}
+		s.maj_plan()
+
+
+func Donnees_() -> Node:
+	return root.get_node("Donnees")

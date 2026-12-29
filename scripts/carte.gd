@@ -1274,6 +1274,9 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 		return false
 	if eau_bloque(p) and not sur_pont(p) and not (ignore != null and "membre_id" in ignore and embarcation_a(p) != ""):
 		return false
+	var en3 := en_3d()
+	if en3 and not vue3d.formes.libre(p, r, ignore):
+		return false               # en 3D, le contour vrai de ce qu'on voit
 	var m := morceau_de(p)
 	var cote := case_u * n
 	for dy in range(-1, 2):
@@ -1285,21 +1288,21 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 			if (dx != 0 or dy != 0) and not Rect2(Vector2(m + Vector2i(dx, dy)) * cote, Vector2(cote, cote)).grow(r + e["rayon_solides"]).has_point(p):
 				continue
 			for o in e["solides"]:
-				if o == ignore or not is_instance_valid(o) or not o.visible:
+				if o == ignore or not is_instance_valid(o) or not o.visible or en3 and o.rayon_3d > 0.0:
 					continue
 				var d: Vector2 = p - o.position
 				d.y *= 2.0       # emprise au sol aplatie (vue 3/4)
 				if d.length() < r + o.rayon_solide:
 					return false
 	for o in _poses_solides:
-		if is_instance_valid(o) and o != ignore and o.rayon_solide > 0.0:
+		if is_instance_valid(o) and o != ignore and o.rayon_solide > 0.0 and not (en3 and o.rayon_3d > 0.0):
 			var d: Vector2 = p - o.position
 			d.y *= 2.0
 			if d.length() < r + o.rayon_solide:
 				return false
 	if vivant != null:
 		for o in vivant.noeuds:
-			if is_instance_valid(o) and o != ignore and o.rayon_solide > 0.0:
+			if is_instance_valid(o) and o != ignore and o.rayon_solide > 0.0 and not (en3 and o.rayon_3d > 0.0):
 				var d: Vector2 = p - o.position
 				d.y *= 2.0
 				if d.length() < r + o.rayon_solide:
@@ -1505,7 +1508,7 @@ func autour(p: Vector2, r: float, dessin := false) -> Array:
 		candidats.append_array(vivant.noeuds)
 		candidats.append_array(vivant.murs)
 	for o in candidats:
-		if is_instance_valid(o) and o is ObjetCarte and p.distance_to(o.position) <= (minf(r, o.portee_dessin()) if dessin else r) + o.rayon_solide:
+		if is_instance_valid(o) and o is ObjetCarte and p.distance_to(o.position) <= (minf(r, o.portee_dessin()) if dessin else r) + o.emprise():
 			res.append(o)
 	return res
 
@@ -1616,14 +1619,14 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 	for o in autour(p, maxf(maxf(portee, _portee_max()), vise_px) + 6.0):
 		var d: float = p.distance_to(o.position)
 		# trop loin pour tout : inutile de demander le reste, qui coûte plus cher
-		if d > maxf(maxf(portee, o.portee()), vise_px) + o.rayon_solide + 6.0 and not o.def.has("portee_bouton_px"):
+		if d > maxf(maxf(portee, o.portee()), vise_px) + o.emprise() + 6.0 and not o.def.has("portee_bouton_px"):
 			continue
 		if not o.offert() or not o.est_interactif() or TriRamassage.ecarte(o):
 			continue
-		var lim: float = maxf(portee, o.portee()) + o.rayon_solide + 6.0
+		var lim: float = maxf(portee, o.portee()) + o.emprise() + 6.0
 		# l'entrée d'une grotte ne répond au bouton que devant sa bouche (au toucher, de partout)
 		if o.def.has("portee_bouton_px"):
-			lim = o.rayon_solide + float(o.def["portee_bouton_px"])
+			lim = o.emprise() + float(o.def["portee_bouton_px"])
 		var voulu: bool = repond_a(o, vise)
 		if voulu:
 			lim = maxf(lim, vise_px)
@@ -1672,7 +1675,7 @@ func objet_a_ramasser(p: Vector2, r: float, actions: Array, exclus: Callable) ->
 	var meilleure := INF
 	ramassage_trop_lourd = false
 	for o in autour(p, r):
-		var d: float = p.distance_to(o.position) - o.rayon_solide
+		var d: float = p.distance_to(o.position) - o.emprise()
 		if d > r:
 			continue
 		if o.def.get("a_defaut", false):
