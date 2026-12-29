@@ -759,6 +759,8 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 
 - Sous terre, chez soi et la vue haute de la cité montrent encore l'ancienne vue à plat.
 - Une chose sans modèle garde son dessin à plat, debout face à la caméra : tout ce qui vient après la préhistoire.
-- Les gestes de travail (cueillir, frapper, miner, ramer, pêcher), les outils en main et les habits d'époque ne sont pas encore en 3D.
+- Les habits d'époque, légers ou de fourrure, et les coiffes ne sont pas encore en 3D.
+- 3D : lancé droit dans un creux entre deux buissons qui se touchent, le héros s'arrête au lieu de chercher un détour.
+- 3D : jamais mesurée sur un vrai téléphone ni sur le PC d'Axel ; les paliers « allege » sont réglés à l'estime.
 - Traces au sol, particules et effets de météo ne sont pas encore repris en 3D.
 - Fluidité jamais mesurée sur un vrai téléphone.

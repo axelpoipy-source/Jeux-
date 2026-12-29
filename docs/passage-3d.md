@@ -13,6 +13,7 @@ Toutes les règles du jeu restent celles de la carte à plat (16 unités = 1 mè
 | `decor_3d.gd` | tout le décor immobile, une espèce = un seul tracé, trois niveaux de détail |
 | `acteur_3d.gd` | ce qui vit ou change : gens, bêtes, feux, bâtiments, chantiers |
 | `demarche_3d.gd` | la marche des gens, continue de la flânerie au sprint |
+| `mains_3d.gd` | ce qu'on tient : poing fermé, outil, arc et flèche, panier qui pend, torche |
 | `echine_3d.gd` | le dos des bêtes, qui suit leurs virages |
 | `batis_3d.gd` | clôtures, portes, champs, ponts, plan qu'on tient |
 | `formes_3d.gd` | les contours vrais : ce qu'on voit est ce qu'on touche |
@@ -36,6 +37,22 @@ Après tout changement d'un modèle fixe : `python empreintes.py`. Après un cha
 ## Vérifier
 
 `tests/test_formes_3d.gd` ; images : `tests/capture_3d.gd` (« camp » pose un campement entier) ; film : `outils/film3d.gd`.
+
+Outils en main et gestes : `tests/capture_gestes_3d.gd`.
+
+`outils/film3d.gd` mène le héros par la manette, jamais en appelant `_marcher` : le jeu le fait déjà avancer, il irait deux fois trop vite et l'image le rattraperait par bonds (Axel, 29/12 : « il y a des gros à-coups »). `SUIVRE=1` écrit sa place à chaque image : un saut de vitesse d'une image à l'autre est un à-coup. `APERCU=60` ne garde qu'une image sur soixante.
+
+## Fluidité
+
+- Rien de ce qui bouge ne se compte à l'horloge (`Time.get_ticks_msec`) : une image lente casserait l'élan. Le héros, son corps et la caméra avancent du même `Cadence.pas(delta)`.
+- « allege » de `data/vue3d.json` : un appareil qui peine passe de palier en palier à une image plus légère.
+- « devant » : un arbre entre la caméra et le héros s'efface tout entier, en fondu (`decor_3d._degager_la_vue`).
+- « heures » : le jour du jeu commence à l'aube, celui des « moments » à minuit.
+- Le paysage se bâtit derrière la cinématique (`vue_3d.preparer`).
+
+## Version d'essai
+
+Exporter le préréglage Web avec `custom_features="essai3d"` : la 3D s'ouvre seule et la sauvegarde est à part (`user://essai_3d.json`). Le `.pck` passe 100 Mo, limite d'un fichier sur GitHub : le couper en morceaux de 40 Mo que la page recolle (`outils/couper_essai.py`). Elle va dans `essai-3d/`, jamais à la racine.
 
 ## Ce qui reste
 
