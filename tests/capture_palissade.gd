@@ -32,11 +32,22 @@ func _process(_d: float) -> bool:
 
 
 func _attendre(images: int) -> void:
+	RenderingServer.render_loop_enabled = _p.vue3d == null or not _p.vue3d.active
 	for i in images:
 		await process_frame
+	RenderingServer.render_loop_enabled = true
 
 
 func _photo(nom: String) -> void:
+	if _p.vue3d != null and _p.vue3d.active:        # « vue3d » : on attend que le pays soit posé, sans rien dessiner
+		RenderingServer.render_loop_enabled = false
+		var n := 0
+		while n < 900 and (n < 20 or not _p.vue3d.complet()):
+			await process_frame
+			n += 1
+		RenderingServer.render_loop_enabled = true
+		for i in 3:
+			await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/%s%s.png" % [_dossier, nom, _suffixe])
 	print("photo ", nom)

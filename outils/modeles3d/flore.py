@@ -228,19 +228,23 @@ def conifere(L=0, graine=1, h=9., teintes=SAPIN, etages=13, large=.23, n=3300, e
     m = _teinte(f.maille(max(.026, .04 * tronc / .24), [1300, 420, 60][L], ecorce(.022, 9, graine) if L < 2 else None), *ec, 4, graine)
     if L == 2:
         parts = []
-        k = 5
-        for e in range(k):                      # des cônes empilés, au bord festonné
+        k = 9
+        for e in range(k):                      # des étages de branches qui retombent, chacune sa longueur et son ombre
             t = e / (k - 1)
-            y, R = h * (base + (.80 - base) * t), h * large * (1 - t) ** .85 * 1.02 + .24
-            q = 11
-            a = np.arange(q) / q * 6.2832 + e
-            rx = R * (1 + .16 * np.cos(a * 5 + e * 2))
-            v = np.vstack([np.stack([np.cos(a) * rx, np.full(q, y - R * .42 * tombe), np.sin(a) * rx], 1), [[0, y + h * .24 * (1 - .3 * t), 0]], [[0, y - R * .05, 0]]])
+            y, R = h * (base + (.90 - base) * t), h * large * (1 - t) ** .85 * .95 + .16
+            nb = max(6, int(13 * (1 - t) + 5))
+            q = nb * 2                          # une pointe, un creux
+            a = np.arange(q) / q * 6.2832 + e * 1.3 + rr.uniform(-.5, .5, q) / nb
+            pointe = np.arange(q) % 2 == 0
+            rx = R * np.where(pointe, rr.uniform(.82, 1.14, q), rr.uniform(.44, .60, q))
+            bas = y - R * np.where(pointe, rr.uniform(.18, .34, q), .10) * tombe
+            v = np.vstack([np.stack([np.cos(a) * rx, bas, np.sin(a) * rx], 1), [[0, y + h * .13 * (1 - .4 * t), 0]], [[0, y - R * .04, 0]]])
             i = np.arange(q)
             f_ = np.concatenate([np.stack([i, np.full(q, q), (i + 1) % q], 1), np.stack([(i + 1) % q, np.full(q, q + 1), i], 1)])
-            n_ = np.vstack([_u(np.stack([np.cos(a), np.full(q, .55), np.sin(a)], 1)), [UP], [-UP]])
-            parts.append({"v": v, "n": n_, "f": f_, "c": np.vstack([melange(teintes, np.full(q, .62 + .1 * t)), melange(teintes, np.array([.30, .0]))]),
-                          "g": np.zeros(q + 2), "ao": np.r_[np.full(q, .95), .6, .3], "s": np.full(q + 2, .02 + .03 * t)})
+            n_ = np.vstack([_u(np.stack([np.cos(a), np.where(pointe, .75, .35), np.sin(a)], 1)), [UP], [-UP]])
+            ton = np.where(pointe, rr.uniform(.58, .95, q), rr.uniform(.10, .30, q))
+            parts.append({"v": v, "n": n_, "f": f_, "c": np.vstack([melange(teintes, ton), melange(teintes, np.array([.22, .0]))]),
+                          "g": np.zeros(q + 2), "ao": np.r_[np.where(pointe, 1., .55), .45, .3], "s": np.full(q + 2, .02 + .03 * t)})
         return {"argile": _sol(m), "feuillage": assemble(*parts)}
     r = np.random.default_rng(graine * 5 + L)
     n = int(n * .95)

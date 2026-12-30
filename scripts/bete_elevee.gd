@@ -209,13 +209,15 @@ func _signe() -> String:
 	return ""
 
 
-func _draw() -> void:
-	super._draw()
-	if abattue or sprite == null:
-		return
-	var s := _signe()
+func a_dire() -> bool:
+	return super.a_dire() or not abattue and sprite != null and _signe() != ""
+
+
+func dessiner_signes(sur: CanvasItem, haut: float) -> void:
+	super.dessiner_signes(sur, haut)
+	var s := _signe() if not abattue and sprite != null else ""
 	if s != "":
-		_pastille(self, Donnees.texture(s), Vector2(0, _haut_dessin() - 10.0))
+		_pastille(sur, Donnees.texture(s), Vector2(0, haut - 10.0))
 
 
 # ------------------------------------------------------------------ sauvegarde, jeu à plusieurs

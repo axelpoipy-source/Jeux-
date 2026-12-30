@@ -28,6 +28,7 @@ func vider() -> void:
 	_ponts.clear()
 	_faits.clear()
 	_signe_plans = ""
+	_signe_trait = 0
 
 
 func _process(delta: float) -> void:
@@ -35,6 +36,7 @@ func _process(delta: float) -> void:
 		return
 	_suivre_portes()
 	_suivre_placement()
+	_suivre_le_trait()
 	_t -= delta
 	if _t <= 0.0:
 		_t = 0.25
@@ -120,6 +122,87 @@ func _clore() -> void:
 		if s["porte"] and not _portes.has(k) and vue.existe("porte_%s_cadre" % s["famille"]):
 			_portes[k] = _porte(k, s, u)
 			add_child(_portes[k]["noeud"])
+
+
+var _signe_trait := 0
+var _trait: Node3D = null
+
+
+## Ce que le doigt trace (scripts/trace_enceinte.gd) : la clôture, le fossé ou le canal à venir, pâles, en rouge les cases
+## refusées, en bleu le champ que l'eau atteindrait ; et les cases du champ qu'on va semer ou moissonner.
+func _suivre_le_trait() -> void:
+	var t = vue.partie.hud.trace if vue.partie.hud != null else null
+	var champs: Node = vue.carte.champs
+	var actif: bool = t != null and t.actif
+	var cases: Array = champs.trace["cases"].keys() if champs != null and champs.trace["action"] != "becher" else []
+	var eau: Dictionary = t._eau.get("coule", {}) if actif else {}
+	var signe := hash([t.neuf, t._refus.keys(), eau.size(), t.famille, vue.origine]) if actif else 0
+	signe = hash([signe, cases]) if not cases.is_empty() else signe
+	if signe == _signe_trait:
+		return
+	_signe_trait = signe
+	if _trait != null:
+		_trait.queue_free()
+		_trait = null
+	if signe == 0:
+		return
+	_trait = Node3D.new()
+	add_child(_trait)
+	var u: float = Enceinte.pas()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for c in cases:
+		_dalle(st, champs.rect(c).grow(-2.0), Color(Donnees.couleur("sable_3"), 0.45))
+	if actif:
+		for k in t._refus:
+			_dalle(st, Rect2(Enceinte.centre_de(k) - Vector2(u, u) / 2.0, Vector2(u, u)), Color(Donnees.couleur("ocre_rouge_4"), 0.5))
+		if t._canal():
+			for c in champs.cases:
+				if t.enceinte().arrose(champs.centre(c), eau):
+					_dalle(st, champs.rect(c), Color(Donnees.couleur("eau_2"), 0.4))
+		for k in t.neuf:
+			var f: String = t.famille
+			if t._canal() and not eau.has(k) and vue.existe("bras_%s_sec" % f):
+				f += "_sec"
+			if t.neuf[k] == "porte":
+				if vue.existe("porte_%s_cadre" % f):
+					_trait.add_child(_porte(k, {"famille": f, "axe": Enceinte.axe_pour(k, t.existe)}, u)["noeud"])
+				continue
+			var bras: Array
+			if t._au_sol() and not t._canal():
+				bras = t.enceinte().liens(k, func(q): return t.neuf.has(q) or t.enceinte().a(q).get("famille", "") == t.famille)
+			else:
+				bras = t.enceinte().liens(k, t.existe).filter(func(d): return not t._porte(k + d) if t.existe(k + d) else true)
+			for x in _sections(k, f, bras, u):
+				if vue.existe(x[0]):
+					var mi := MeshInstance3D.new()
+					mi.mesh = vue.maillage(x[0])
+					mi.transform = x[1]
+					_trait.add_child(mi)
+		vue.palir(_trait)
+	var sol := MeshInstance3D.new()
+	sol.mesh = st.commit()
+	if sol.mesh != null and sol.mesh.get_surface_count() > 0:
+		if _mt_dalle == null:
+			_mt_dalle = StandardMaterial3D.new()
+			_mt_dalle.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_mt_dalle.vertex_color_use_as_albedo = true
+			_mt_dalle.vertex_color_is_srgb = true
+			_mt_dalle.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			_mt_dalle.cull_mode = BaseMaterial3D.CULL_DISABLED
+		sol.material_override = _mt_dalle
+		sol.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_trait.add_child(sol)
+
+
+var _mt_dalle: StandardMaterial3D = null
+
+
+func _dalle(st: SurfaceTool, r: Rect2, c: Color) -> void:
+	var l := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)].map(func(q): return vue.vers3(q) + Vector3(0, 0.12, 0))
+	for i in [0, 1, 2, 0, 2, 3]:
+		st.set_color(c)
+		st.add_vertex(l[i])
 
 
 ## Un canal où l'eau ne passe pas montre son fond sec.

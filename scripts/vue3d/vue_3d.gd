@@ -429,8 +429,6 @@ func scene(nom: String, vivant := false) -> Node3D:
 	var s: Node3D = load(ch).instantiate()
 	for mi in s.find_children("*", "MeshInstance3D", true, false):
 		_habiller(mi.mesh, vivant, nom)
-	if conf["mobiles"].has(nom):
-		s.add_child(Rouage.monter(self, nom))
 	return s
 
 

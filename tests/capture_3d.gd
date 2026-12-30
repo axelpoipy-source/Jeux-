@@ -288,8 +288,8 @@ func _amenager(quoi: String) -> void:
 			s.position.y = _p.vue3d.pied_a(ou)
 			s.rotation.y = float(OS.get_environment("TOUR")) + (k - 2) * 0.12
 			var j: AnimationPlayer = s.find_children("*", "AnimationPlayer", true, false)[0]
-			j.play(geste)
-			j.seek(t * j.get_animation(geste).length, true)
+			j.play(geste if j.has_animation(geste) else "va_140" if j.has_animation("va_140") else j.get_animation_list()[1])
+			j.seek(t * j.current_animation_length, true)
 			j.pause()
 		var la := Node2D.new()
 		la.position = _p.humain.position + Vector2(0, -22)

@@ -1340,24 +1340,29 @@ func _draw() -> void:
 		for k in 12:
 			if k % 2 == 0:
 				draw_line(pts[k] * 1.4, pts[(k + 1) % 12] * 1.4, c, 0.5)
+	dessiner_signes(self)
+
+
+## Au-dessus de la tête : ce qui lui manque, la plume d'un ami et son nom, ou la tâche confiée (aussi dans la vue en 3D).
+func dessiner_signes(sur: CanvasItem) -> void:
 	if _icone_manque:
 		# palpite au-dessus de la tête, à la place de la tâche ou de la plume
 		var c2 := Color.WHITE
 		c2.a = 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() / 220.0))
-		draw_texture(_icone_manque, Vector2(-5, -42), c2)
+		sur.draw_texture(_icone_manque, Vector2(-5, -42), c2)
 	elif couleur_joueur != "":
 		# la plume du joueur, plantée au-dessus de la tête
 		var haut := Vector2(0, -34)
 		var plume := PackedVector2Array([haut, haut + Vector2(-2.5, -4), haut + Vector2(0, -9), haut + Vector2(2.5, -4)])
-		draw_colored_polygon(plume, Donnees.couleur(couleur_joueur))
+		sur.draw_colored_polygon(plume, Donnees.couleur(couleur_joueur))
 		plume.append(haut)
-		draw_polyline(plume, Donnees.couleur("terre_1"), 0.5)
-		draw_line(haut + Vector2(0, 2), haut + Vector2(0, -7), Donnees.couleur("terre_1"), 0.5)
+		sur.draw_polyline(plume, Donnees.couleur("terre_1"), 0.5)
+		sur.draw_line(haut + Vector2(0, 2), haut + Vector2(0, -7), Donnees.couleur("terre_1"), 0.5)
 	elif not selectionne and _icone_tache:
-		draw_texture(_icone_tache, Vector2(-5, -42))
+		sur.draw_texture(_icone_tache, Vector2(-5, -42))
 	# le nom de l'ami au-dessus de sa plume : on le reconnaît parmi les villageois
 	if couleur_joueur != "" and not selectionne:
-		_ecrire_nom(nom_joueur, Vector2(0, -45))
+		_ecrire_nom(sur, nom_joueur, Vector2(0, -45))
 
 
 ## Sa vie baisse faute d'eau, de nourriture ou de sommeil : l'icône de ce qui manque, en petit
@@ -1449,15 +1454,16 @@ func rendre() -> void:
 	sprite.play(_nom_repos())
 
 
-func _ecrire_nom(nom: String, bas: Vector2) -> void:
+func _ecrire_nom(sur: CanvasItem, nom: String, bas: Vector2) -> void:
 	const FIN := 4.0                       # écrit en grand puis réduit : net même de près
 	var police := ThemeDB.fallback_font
 	var corps := int(float(Donnees.ensemble.get("nom_corps", 6)) * FIN)
 	var ou := Vector2(-police.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x / 2.0, 0)
-	draw_set_transform(bas, 0.0, Vector2.ONE / FIN)
-	draw_string_outline(police, ou, nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, 6, Donnees.couleur("nuit_1"))
-	draw_string(police, ou, nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Donnees.couleur("ciel_4"))
-	draw_set_transform(Vector2.ZERO)
+	var depuis: Transform2D = sur.get_meta("place", Transform2D.IDENTITY)
+	sur.draw_set_transform_matrix(depuis * Transform2D(0.0, Vector2.ONE / FIN, 0.0, bas))
+	sur.draw_string_outline(police, ou, nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, 6, Donnees.couleur("nuit_1"))
+	sur.draw_string(police, ou, nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Donnees.couleur("ciel_4"))
+	sur.draw_set_transform_matrix(depuis)
 
 
 func marquer_joueur(couleur: String, nom := "") -> void:

@@ -2478,12 +2478,8 @@ func _draw() -> void:
 		pts.append(Vector2(round(cos(ang) * l), round(sin(ang) * hh - 1)))
 	if not est_bati() and not dans_la_crue:
 		draw_colored_polygon(pts, ombre)
-	if confiance > 0 or selectionne and Elevage.nourrissable(self):
-		_dessiner_confiance()
-	elif def.has("chasse") and (selectionne or blessures > 0):
-		_dessiner_chasse()
-	if selectionne:
-		_dessiner_outil_manquant()
+	if a_dire():
+		dessiner_signes(self, _haut_dessin())
 	if _symbole != null:
 		_symbole.queue_redraw()
 	if selectionne:
@@ -2491,6 +2487,21 @@ func _draw() -> void:
 		for k in 16:
 			if k % 2 == 0:
 				draw_line(pts[k] * 1.25, pts[(k + 1) % 16] * 1.25, c, 1.0)
+
+
+## Y a-t-il quelque chose à montrer au-dessus : cœurs d'une bête qu'on nourrit, sa vigueur, l'outil qu'il faut ?
+func a_dire() -> bool:
+	return selectionne or confiance > 0 or blessures > 0
+
+
+## Ce qui se montre au-dessus, le bas du signe à la hauteur haut de l'élément sur (la vue en 3D les pose à l'écran).
+func dessiner_signes(sur: CanvasItem, haut: float) -> void:
+	if confiance > 0 or selectionne and Elevage.nourrissable(self):
+		_dessiner_confiance(sur, haut)
+	elif def.has("chasse") and (selectionne or blessures > 0):
+		_dessiner_chasse(sur, haut)
+	if selectionne:
+		_dessiner_outil_manquant(sur, haut)
 
 
 func _creer_lumiere(l: Dictionary) -> void:
@@ -3032,39 +3043,39 @@ func _haut_dessin() -> float:
 
 ## Au-dessus d'une bête, sans texte : la vigueur qui lui reste une fois touchée, et, pour une bête
 ## qui se chasse en groupe, une silhouette par chasseur qu'il faut (pâle tant qu'il n'est pas là).
-func _dessiner_chasse() -> void:
+func _dessiner_chasse(sur: CanvasItem, haut: float) -> void:
 	if epuise or abattue:
 		return
-	var y := _haut_dessin() - 6.0
+	var y := haut - 6.0
 	if blessures > 0:
 		var l := 20.0
 		var part := clampf(1.0 - float(blessures) / Chasse.robustesse(def), 0.0, 1.0)
-		draw_rect(Rect2(-l / 2 - 1, y - 1, l + 2, 4), Donnees.couleur("nuit_1"))
-		draw_rect(Rect2(-l / 2, y, l, 2), Donnees.couleur("terre_1"))
-		draw_rect(Rect2(-l / 2, y, maxf(1.0, round(l * part)), 2), Donnees.couleur("sable_3"))
+		sur.draw_rect(Rect2(-l / 2 - 1, y - 1, l + 2, 4), Donnees.couleur("nuit_1"))
+		sur.draw_rect(Rect2(-l / 2, y, l, 2), Donnees.couleur("terre_1"))
+		sur.draw_rect(Rect2(-l / 2, y, maxf(1.0, round(l * part)), 2), Donnees.couleur("sable_3"))
 	var n := Chasse.chasseurs_requis(def)
 	if not selectionne or n < 2 or outil_manquant() != "":
 		return
 	var tex: Texture2D = Donnees.texture("ui/chasseur.png")
 	var la := Chasse.chasseurs(self).size()
 	for i in n:
-		draw_texture_rect(tex, Rect2(-n * 5.0 + i * 10.0, y - 14.0, 10, 12), false,
+		sur.draw_texture_rect(tex, Rect2(-n * 5.0 + i * 10.0, y - 14.0, 10, 12), false,
 			Color.WHITE if i < la else Color(1, 1, 1, 0.35))
 
 
 ## Bête qu'on apprivoise : un cœur par bouchée, plein une fois mangée.
-func _dessiner_confiance() -> void:
+func _dessiner_confiance(sur: CanvasItem, haut: float) -> void:
 	if epuise or abattue:
 		return
 	var n := int(Elevage.espece(def)["repas"])
 	var coeur: Texture2D = Donnees.texture("ui/coeur.png")
-	var y := roundf(_haut_dessin() - 11.0)
+	var y := roundf(haut - 11.0)
 	for i in n:
-		draw_texture_rect(coeur, Rect2(roundf((i - n / 2.0) * 9.0), y, 10, 10), false, Color.WHITE if i < confiance else Color(0.3, 0.24, 0.24))
+		sur.draw_texture_rect(coeur, Rect2(roundf((i - n / 2.0) * 9.0), y, 10, 10), false, Color.WHITE if i < confiance else Color(0.3, 0.24, 0.24))
 
 
 ## Icône de l'outil requis, sur une pastille de peau, au-dessus de l'objet visé.
-func _dessiner_outil_manquant() -> void:
+func _dessiner_outil_manquant(sur: CanvasItem, haut: float) -> void:
 	var id := outil_manquant()
 	if id == "":
 		return
@@ -3074,7 +3085,7 @@ func _dessiner_outil_manquant() -> void:
 	var tex: Texture2D = Donnees.texture(chemin)
 	if tex == null:
 		return
-	_pastille(self, tex, Vector2(0, _haut_dessin() - 10.0))
+	_pastille(sur, tex, Vector2(0, haut - 10.0))
 
 
 ## Une icône sur sa pastille de peau, centrée en c, dessinée sur l'élément sur.
@@ -3088,8 +3099,8 @@ static func _pastille(sur: CanvasItem, tex: Texture2D, c: Vector2) -> void:
 
 ## Arbre à résine visé, outil prêt : contre le tronc, ce que donnera le prochain geste (la résine
 ## d'abord, puis le bois quand on l'abattrait), pour ne pas couper un pin sans le vouloir.
-func _dessiner_prochain_geste() -> void:
+func _dessiner_prochain_geste(sur: CanvasItem = _symbole) -> void:
 	if not selectionne or epuise or not verifier()["ok"]:
 		return
 	var donne: Dictionary = def["entaille"]["ressource"] if entaillable() else def["ressource"]
-	_pastille(_symbole, Donnees.texture(Donnees.icone_ressource(str(donne.keys()[0]))), Vector2.ZERO)
+	_pastille(sur, Donnees.texture(Donnees.icone_ressource(str(donne.keys()[0]))), Vector2.ZERO)

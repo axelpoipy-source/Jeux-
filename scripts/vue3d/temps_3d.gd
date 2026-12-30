@@ -43,6 +43,46 @@ func _ready() -> void:
 	add_child(_trait)
 
 
+## Les nuits douces, des lucioles errent au-dessus de l'herbe, plus nombreuses près de l'eau.
+var _lucioles: MultiMeshInstance3D = null
+var _allumees := 0.0
+var _tour := 0
+
+
+func _allumer_les_lucioles(delta: float, h: Node2D) -> void:
+	var c: Dictionary = vue.conf["temps"]["lucioles"]
+	var veut := 1.0 if vue.nuit > 0.6 and str(Etat.saison().get("id", "")) in c["saisons"] and str(Etat.meteo().get("id", "")) in ["clair", "nuageux"] and vue.carte.au_grand_air(h.position) else 0.0
+	_allumees = move_toward(_allumees, veut, delta * 0.3)
+	if _lucioles == null:
+		if veut == 0.0:
+			return
+		_lucioles = MultiMeshInstance3D.new()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		var q := QuadMesh.new()
+		q.size = Vector2(2, 2)
+		mm.mesh = q
+		mm.instance_count = int(c["n"])
+		for i in mm.instance_count:
+			mm.set_instance_transform(i, Transform3D(Basis(), Vector3(0, -500, 0)))
+			mm.set_instance_custom_data(i, Color(_rng.randf(), 0, 0, 0))
+		_poser(_lucioles, mm, "luciole")
+	_lucioles.visible = _allumees > 0.0
+	if not _lucioles.visible:
+		return
+	_lucioles.material_override.set_shader_parameter("force", _allumees)
+	var mm: MultiMesh = _lucioles.multimesh
+	var ici: Vector3 = vue.vers3(h.position)
+	for k in 4:                                  # quelques-unes par image rejoignent le promeneur
+		_tour = (_tour + 1) % mm.instance_count
+		if mm.get_instance_transform(_tour).origin.distance_to(ici) < float(c["rayon_m"]):
+			continue
+		var p: Vector2 = h.position + Vector2.from_angle(_rng.randf() * TAU) * sqrt(_rng.randf()) * float(c["rayon_m"]) * vue.U
+		if vue.pret_a(p) and (_tour % 3 == 0 or vue.eau(p + Vector2(60, 0)) > -50.0 or vue.eau(p - Vector2(60, 0)) > -50.0):
+			mm.set_instance_transform(_tour, Transform3D(Basis(), Vector3(0, maxf(vue.eau(p), vue.hauteur(p)) + _rng.randf_range(0.5, 1.7), 0) + vue.vers3(p) * Vector3(1, 0, 1)))
+
+
 func _poser(n: MultiMeshInstance3D, mm: MultiMesh, matiere: String) -> void:
 	n.multimesh = mm
 	n.material_override = vue.matiere(matiere).duplicate()
@@ -92,6 +132,7 @@ func _goutte_ecrasee() -> ArrayMesh:
 ## Avance d'une image. « h » : le personnage que la caméra suit.
 func avancer(delta: float, h: Node2D) -> void:
 	_t += delta
+	_allumer_les_lucioles(delta, h)
 	var c: Dictionary = vue.conf["temps"]
 	var m := Etat.meteo()
 	var id := str(m.get("id", "clair"))

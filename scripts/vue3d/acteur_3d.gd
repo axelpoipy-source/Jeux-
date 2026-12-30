@@ -46,6 +46,9 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			_habits = vue.robes.lire(o, modele)
 			vue.robes.vetir(_corps, _habits)
 		add_child(_corps)
+		var rang_r := absi(hash(str(o.position)))
+		if "def" in o and (not "chantier" in o or o.chantier.is_empty()) and vue.Rouage.vaut(vue, modele, rang_r, o):
+			_corps.add_child(vue.Rouage.monter(vue, modele, rang_r, o))
 		var js := _corps.find_children("*", "AnimationPlayer", true, false)
 		if not js.is_empty():
 			_joueur = js[0]

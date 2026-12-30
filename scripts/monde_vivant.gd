@@ -582,9 +582,11 @@ func _passages(s: Dictionary) -> Array:
 func disposer(s: Dictionary, e: Dictionary) -> Array:
 	var poses: Array = []
 	var rects: Array = []
+	var serres: Array = []         # les mêmes, sans ce que chacun avance devant lui
 	if e["centre"] != "":
 		poses.append([e["centre"], s["centre"]])
 		rects.append(_rect(e["centre"], s["centre"]))
+		serres.append(_rect(e["centre"], s["centre"], false))
 	var prises := {}
 	# les monuments (agora, thermes…) prennent d'abord les places du cœur ; le reste suit son ordre
 	var ordre: Array = e["batiments"].filter(func(x): return x in conf().get("monuments", []))
@@ -605,20 +607,29 @@ func disposer(s: Dictionary, e: Dictionary) -> Array:
 		for i in s["places"].size():
 			if prises.has(i):
 				continue
-			var r := _rect(id, s["places"][i])
-			var libre := true
-			for q in rects:
-				if q.intersects(r):
-					libre = false
-					break
-			if libre and carte.touche_l_eau(r) and i < s["places"].size() - 1:      # rien ne se bâtit dans l'eau, pas chez eux non plus
-				libre = false
-			if libre:
+			var p: Vector2 = s["places"][i]
+			if serres.any(func(q): return q.intersects(_rect(id, p, false))):
+				continue
+			var ou := _s_ecarter(id, p, rects, i == s["places"].size() - 1)
+			if ou != Vector2.INF:
 				prises[i] = true
-				rects.append(r)
-				poses.append([id, s["places"][i]])
+				serres.append(_rect(id, p, false))
+				rects.append(_rect(id, ou))
+				poses.append([id, ou])
 				break
 	return poses
+
+
+## La place p, ou un pas à côté si le devant d'une hutte ronde y touche : l'étendue du village ne change pas (son rempart
+## et ses sièges en dépendent). INF s'il faut chercher ailleurs.
+func _s_ecarter(id: String, p: Vector2, rects: Array, derniere: bool) -> Vector2:
+	for d in [Vector2.ZERO, Vector2(0, -16), Vector2(0, 16), Vector2(-18, 0), Vector2(18, 0), Vector2(-14, -26), Vector2(14, -26), Vector2(-14, 26), Vector2(14, 26), Vector2(-34, 0), Vector2(34, 0), Vector2(0, -38), Vector2(0, 38)]:
+		var r := _rect(id, p + d)
+		if rects.any(func(q): return q.intersects(r)):
+			continue
+		if derniere or not carte.touche_l_eau(r):       # rien ne se bâtit dans l'eau, pas chez eux non plus
+			return p + d
+	return Vector2.INF
 
 
 ## Un champ se fait juste au dehors de l'enceinte que demanderaient les maisons : la première terre libre en
@@ -646,13 +657,26 @@ func _place_du_champ(s: Dictionary, maisons: Array, rects: Array) -> Vector2:
 	return Vector2.INF
 
 
-## Rectangle du dessin d'un bâtiment posé en p (pied au milieu du bas), avec une marge.
-func _rect(id: String, p: Vector2) -> Rect2:
+## Rectangle du dessin d'un bâtiment posé en p (pied au milieu du bas), avec une marge et ce qu'il avance « devant ».
+func _rect(id: String, p: Vector2, devant := true) -> Rect2:
 	var c: Array = carte.def_carte(id).get("sprite", {}).get("cadre", [32, 32])
 	var w := float(c[0])
 	var h := float(c[1])
-	var toit := w * 0.42 if w >= 60.0 and id != "voisin_champ" else 0.0      # un toit rond, un enclos avancent aussi devant leur porte
-	return Rect2(p.x - w * 0.5 - 3.0, p.y - h * 0.9, w + 6.0, h * 0.9 + 6.0 + toit)
+	return Rect2(p.x - w * 0.5 - 3.0, p.y - h * 0.9, w + 6.0, h * 0.9 + (maxf(6.0, _devant(id) + 2.0) if devant else 6.0))
+
+
+## Ce qu'une hutte ronde ou un enclos avance devant son pied, d'après son vrai contour.
+static var _devants: Dictionary = {}
+
+
+func _devant(id: String) -> float:
+	if not _devants.has(id):
+		var d := 0.0
+		for c in Donnees.vue3d_empreintes.get(str(carte.def_carte(id).get("herite_de", id)), {}).get("f", []):
+			for i in range(1, c.size(), 2):
+				d = maxf(d, float(c[i]) * 16.0)
+		_devants[id] = d
+	return _devants[id]
 
 
 func _reserver(b: Dictionary, r: Rect2) -> void:

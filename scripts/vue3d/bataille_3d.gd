@@ -9,6 +9,7 @@ var vue: Node3D
 var _sol: MeshInstance3D
 var _brume: MeshInstance3D
 var _ecran: Control
+var _signes: RefCounted                # ce qui se montre au-dessus des têtes, et l'anneau de ce qu'on vise
 var _feux: Dictionary = {}             # nœud du jeu à plat -> [flammes, lueur, fumée]
 var _buttes: Array = []
 
@@ -46,6 +47,8 @@ func _ready() -> void:
 	_ecran.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ecran.draw.connect(_dessiner)
 	couche.add_child(_ecran)
+	_signes = preload("res://scripts/vue3d/signes_3d.gd").new()
+	_signes.vue = vue
 
 
 func champ() -> Node:
@@ -59,6 +62,7 @@ func _process(_delta: float) -> void:
 		return
 	var c := champ()
 	_ecran.queue_redraw()
+	_signes.entourer()
 	_sol.mesh = null
 	if c == null or c.combat == null:
 		_brume.visible = false
@@ -143,6 +147,7 @@ func _rond(st: SurfaceTool, p: Vector2, r: float, large: float, c: Color) -> voi
 
 # ------------------------------------------------------------------ à l'écran
 func _dessiner() -> void:
+	_signes.dessiner(_ecran)
 	var cite = vue.carte.cite if vue.carte != null and is_instance_valid(vue.carte) else null
 	if cite == null or Etat.cite.is_empty():
 		return
