@@ -304,6 +304,8 @@ func _chercher_devant(c: Dictionary, oeil: Vector3, lui: Vector3, long: float) -
 		var rayons := boite.size * 0.5 * float(c["large"]) + Vector3.ONE * float(c["marge_m"])
 		var bout := lui if boite.size.y > float(c["arbre_m"]) else lui.move_toward(oeil, float(c["pres_de_lui_m"]))
 		var ampleur := boite.size.length()
+		var antre: bool = nom.begins_with("grotte")            # qui se tient sur le seuil, ou en sort, n'est pas caché par sa grotte
+		var loin := (lui - oeil) * Vector3(1, 0, 1)
 		for m in _par_nom[nom]:
 			for e in _par_nom[nom][m]:
 				if Geometry3D.get_closest_point_to_segment(e[0], oeil, lui).distance_to(e[0]) > e[1] + ampleur:
@@ -312,6 +314,8 @@ func _chercher_devant(c: Dictionary, oeil: Vector3, lui: Vector3, long: float) -
 				for i in places.size():
 					var p := places[i]
 					if absf(p.x - oeil.x) > long + rayons.x or absf(p.z - oeil.z) > long + rayons.z:
+						continue
+					if antre and (lui - p).dot(loin) < 0.0:
 						continue
 					var deja := pris.has(p)
 					var r := rayons * (1.15 if deja else 1.0)    # il ne revient pas dès qu'il est au bord

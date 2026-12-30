@@ -92,7 +92,7 @@ sont adoucis sur l'image finie par `lissage.gdshader` (`vue_3d._lisser`), car le
 Elles remplacent les dessins au pixel quand la 3D est ouverte (`assets/lisse/`, 4 points par unité), sans rien changer aux
 fenêtres. `outils/lisse/` : `rendus.gd` photographie un modèle, `lisser.py` lisse un dessin d'avant (sa liste SAUF protège ce
 qui est refait ailleurs), `marines.gd` (navires dans l'eau) et `icones_navires.py`, `espace.py` (astres, missions ; modèles
-photographiés de `outils/modeles3d/espace.py`), `figurants.gd` (les gens de la cinématique, « AUTRES » : ceux des autres époques).
+photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langues), `figurants.gd` (les gens de la cinématique, « AUTRES » : ceux des autres époques).
 
 ## Voir son personnage, ne rien traverser
 
