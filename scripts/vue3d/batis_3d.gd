@@ -5,6 +5,7 @@ extends Node3D
 const BLOC := 8                        # sections et cases rangées par carrés, pour ne refaire que ce qui change
 const CLOTURES := 1 << 24              # clés de ces carrés dans le décor, loin des morceaux de carte
 const CHAMPS := 1 << 25
+const LAMPES := 1 << 26
 var vue: Node3D
 var _faits: Dictionary = {}            # clé -> signature
 var _portes: Dictionary = {}           # case -> {"noeud", "vantail"}
@@ -14,6 +15,8 @@ var _signe_plans := ""
 var _tenu: Node3D = null               # le plan au bout du doigt
 var _tenu_id := ""
 var _t := 0.0
+var _halos: MultiMeshInstance3D        # la lumière des réverbères
+var _signe_lampes := ""
 
 
 func vider() -> void:
@@ -36,6 +39,7 @@ func _process(delta: float) -> void:
 		_clore()
 		_cultiver()
 		_enjamber()
+		_eclairer()
 
 
 # ------------------------------------------------------------------ clôtures
@@ -68,13 +72,13 @@ func _clore() -> void:
 		voulues[cle] = true
 		var signe := str(vue.origine) + str(par[b].filter(func(q): return vue.pret_a(Vector2(q[0]) * u)).size())      # le sol n'arrive pas partout d'un coup
 		for q in par[b]:
-			signe += "%s%s%s;" % [q[0], q[1]["famille"], q[2]]
+			signe += "%s%s%s%d;" % [q[0], q[1]["famille"], q[2], Enceinte.etat_de(q[1])]
 		if _faits.get(cle, "") == signe:
 			continue
 		_faits[cle] = signe
 		var quoi := {}
 		for q in par[b]:
-			for x in _sections(q[0], str(q[1]["famille"]), q[2], u):
+			for x in _sections(q[0], str(q[1]["famille"]), q[2], u, Enceinte.etat_de(q[1])):
 				if not quoi.has(x[0]):
 					quoi[x[0]] = []
 				quoi[x[0]].append([x[1], 0.0])
@@ -117,7 +121,7 @@ func _clore() -> void:
 
 
 ## Les demi-sections de la case k, vers chacune de ses voisines, posées sur la pente du terrain.
-func _sections(k: Vector2i, f: String, bras: Array, u: float) -> Array:
+func _sections(k: Vector2i, f: String, bras: Array, u: float, etat := 0) -> Array:
 	if bras.is_empty():
 		bras = [Vector2i(1, 0), Vector2i(-1, 0)]
 	var res := []
@@ -129,7 +133,11 @@ func _sections(k: Vector2i, f: String, bras: Array, u: float) -> Array:
 		var plat := Vector2(v.x, v.z)
 		var x := v / plat.length()                      # la pente penche les lisses, les pieux restent droits
 		var z := Vector3(-plat.y, 0, plat.x).normalized()
-		res.append([nom, Transform3D(Basis(x, Vector3.UP, z), o)])
+		var haut := Vector3.UP
+		if etat > 0:                                    # les coups l'ont couché et raccourci, chaque pan à sa façon
+			var g := float(absi(hash([k, d])) % 100) / 100.0
+			haut = (Vector3.UP + z * (g - 0.5) * (0.35 if etat == 1 else 1.1) + plat.x * Vector3(0.03, 0, 0)).normalized() * ((0.97 if etat == 1 else 0.72) - 0.12 * g)
+		res.append([nom, Transform3D(Basis(x, haut, z), o)])
 	return res
 
 
@@ -150,6 +158,9 @@ func _suivre_portes() -> void:
 		var s: Dictionary = vue.carte.enceinte.murs.get(k, {})
 		if not s.is_empty():
 			_portes[k]["vantail"].rotation.y = lerp_angle(_portes[k]["vantail"].rotation.y, deg_to_rad(98.0) * smoothstep(0.0, 1.0, float(s["u"])), 0.2)
+			var etat := Enceinte.etat_de(s)              # une porte forcée pend sur ses gonds
+			_portes[k]["vantail"].rotation.z = lerpf(_portes[k]["vantail"].rotation.z, [0.0, -0.05, -0.16][etat], 0.2)
+			_portes[k]["vantail"].rotation.x = lerpf(_portes[k]["vantail"].rotation.x, [0.0, 0.03, 0.12][etat], 0.2)
 
 
 func _oublier(famille: int, voulues: Dictionary) -> void:
@@ -246,6 +257,19 @@ func _enjamber() -> void:
 			_ponts[id]["noeud"].queue_free()
 		_ponts[id] = {"noeud": pont(Vector2(l[0], l[1]), Vector2(l[2], l[3]), part), "signature": signe}
 		add_child(_ponts[id]["noeud"])
+	# le ponton du port, qui avance seul sur l'eau
+	for q in vue.carte.quais if "quais" in vue.carte else []:
+		var a: Vector2 = q[0]
+		var b: Vector2 = q[1]
+		var id := hash([a, b])
+		vus[id] = true
+		var signe := "%s%s" % [vue.origine, vue.pret_a(a) and vue.pret_a(b)]
+		if _ponts.has(id):
+			if _ponts[id]["signature"] == signe:
+				continue
+			_ponts[id]["noeud"].queue_free()
+		_ponts[id] = {"noeud": ponton(a, b), "signature": signe}
+		add_child(_ponts[id]["noeud"])
 	for id in _ponts.keys():
 		if not vus.has(id):
 			_ponts[id]["noeud"].queue_free()
@@ -284,6 +308,68 @@ func pont(a: Vector2, b: Vector2, part := 1.0) -> Node3D:
 	return n
 
 
+## Le ponton reste à plat, un peu au-dessus de l'eau, jusqu'au navire.
+func ponton(a: Vector2, b: Vector2) -> Node3D:
+	var n := Node3D.new()
+	var pa: Vector3 = vue.vers3(a)
+	var pb: Vector3 = vue.vers3(b)
+	pa.y = maxf(vue.eau(b), vue.eau(a))
+	pb.y = pa.y
+	var m := maxi(1, roundi(pa.distance_to(pb)))
+	var z := (pb - pa) / m
+	for i in m:
+		var tr := vue.scene("ponton") as Node3D
+		tr.transform = Transform3D(Basis(Vector3(z.z, 0, -z.x).normalized(), Vector3.UP, z), pa + z * (i + 1))
+		n.add_child(tr)
+	return n
+
+
+# ------------------------------------------------------------------ réverbères
+func _eclairer() -> void:
+	var c = vue.carte.cite.courant if vue.carte.cite != null and "courant" in vue.carte.cite else null
+	var l: Array = c._reverberes.filter(func(r): return is_instance_valid(r)) if c != null else []
+	var signe := str(vue.origine)
+	for r in l:
+		signe += "%s%s" % [r.position, vue.pret_a(r.position)]
+	if _halos != null:
+		_halos.visible = not l.is_empty()
+		if c != null:
+			_halos.material_override.set_shader_parameter("force", c._fenetres.get_shader_parameter("force"))
+	if signe == _signe_lampes:
+		return
+	_signe_lampes = signe
+	var cle := Vector2i(LAMPES, 0)
+	if l.is_empty():
+		vue.decor.oublier(cle)
+		return
+	if _halos == null:
+		_halos = MultiMeshInstance3D.new()
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for genre in 2:
+			for k in [0, 1, 2, 0, 2, 3]:
+				var q: Vector2 = [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)][k]
+				st.set_uv(q * 0.5 + Vector2.ONE * 0.5)
+				st.set_uv2(Vector2(genre, 0))
+				st.add_vertex(Vector3(q.x * 4.6, 0.14, q.y * 4.6) if genre == 0 else Vector3(q.x * 0.8, q.y * 0.8, 2.62))
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = st.commit()
+		_halos.multimesh = mm
+		var mt := ShaderMaterial.new()
+		mt.shader = load("res://assets/shaders/relief/halo_lampe.gdshader")
+		_halos.material_override = mt
+		_halos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_halos)
+	_halos.multimesh.instance_count = l.size()
+	var places := []
+	for i in l.size():
+		var p: Vector3 = vue.vers3(l[i].position)
+		places.append([Transform3D(Basis.IDENTITY, p), 0.0])
+		_halos.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, p))
+	vue.decor.poser(cle, {"reverbere": places})
+
+
 ## Hauteur du tablier sous les pieds de celui qui est en p, ou -100.
 func tablier(p: Vector2) -> float:
 	for pt in vue.carte.ponts:
@@ -291,6 +377,9 @@ func tablier(p: Vector2) -> float:
 		if q.distance_to(p) < float(Pont.conf()["largeur_px"]) * 0.6:
 			var t: float = pt[0].distance_to(q) / maxf(1.0, pt[0].distance_to(pt[1]))
 			return lerpf(vue.hauteur(pt[0]), vue.hauteur(pt[1]), t) + 0.07
+	for pt in vue.carte.quais:
+		if Geometry2D.get_closest_point_to_segment(p, pt[0], pt[1]).distance_to(p) < float(Pont.conf()["largeur_px"]) * 0.6:
+			return maxf(vue.eau(pt[0]), vue.eau(pt[1])) + 0.35
 	return -100.0
 
 

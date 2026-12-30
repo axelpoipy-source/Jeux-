@@ -251,6 +251,10 @@ func _amenager(quoi: String) -> void:
 		return
 	if quoi.begins_with("camp"):                          # LIEU=camp:remise=bois*20,silex*8 ratelier_outils=hache_polie*2 : posés côte à côte, garnis
 		var x := -70.0
+		if quoi.contains("caravane"):                     # les marchands n'existent qu'une fois le bronze su
+			for t in ["bronze", "commerce_etain"]:
+				root.get_node("Technologies").etats[t]["etat"] = "maitrisee"
+			root.get_node("Technologies").progression_changee.emit()
 		for mot in quoi.substr(5).split(" "):
 			var o: Node = c.placer_objet(mot.get_slice("=", 0), _p.humain.position + Vector2(x, -20))
 			x += 60.0

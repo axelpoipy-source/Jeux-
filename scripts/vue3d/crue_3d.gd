@@ -61,7 +61,8 @@ func _tendre(c: Node, coin: Vector2) -> void:
 		for i in COTE:
 			var p := coin + Vector2(i, j) * PAS
 			var k := j * COTE + i
-			prof[k] = c.nappe(p)
+			# le bord de l'eau serpente, il n'est pas tiré à la règle
+			prof[k] = c.nappe(p + Vector2(sin(p.y * 0.043) + sin(p.y * 0.017 + p.x * 0.021), sin(p.x * 0.039 + 1.7) + sin(p.x * 0.019 - p.y * 0.023)) * 9.0)
 			fond[k] = maxf(vue.hauteur(p), vue.eau(p)) if prof[k].x > 0.0 or prof[k].y > 0.0 or (i + j) % 2 == 0 else vue.hauteur(p)
 		if Souffle.trop():
 			await Souffle.pause()
@@ -91,6 +92,7 @@ func _tendre(c: Node, coin: Vector2) -> void:
 			var k := j * COTE + i
 			var p := coin + Vector2(i, j) * PAS
 			var h := fond[k] + haut * prof[k].x - 0.12
+			h = maxf(h, vue.hauteur(p) + 0.34 * prof[k].x * prof[k].x - 0.12)       # au large, aucune butte ni aucun champ ne reste au sec
 			y[k] = h if prof[k].x > 0.05 else -99.0
 			vs[k] = Vector3((p.x - vue.origine.x) / vue.U, h, (p.y - vue.origine.y) / vue.U)
 			ns[k] = Vector3.UP

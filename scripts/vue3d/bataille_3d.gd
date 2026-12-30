@@ -302,3 +302,19 @@ func _allumer(n: Node2D, foyer: bool) -> Node3D:
 		e.add_child(f)
 		e.set_meta("fumee", f)
 	return e
+
+
+## Là où il y a des combattants à voir : un point par petit groupe, pour que les arbres s'écartent au-dessus d'eux.
+func a_montrer() -> PackedVector3Array:
+	var c := champ()
+	var l := PackedVector3Array()
+	if c == null or c.combat == null:
+		return l
+	var vus := {}
+	for h in c.combat.b["hommes"]:
+		var p := Vector2(float(h["x"]), float(h["y"]))
+		var k := Vector2i((p / 40.0).floor())
+		if not vus.has(k) and (int(h["c"]) == 0 or c.combat.visible(h)):
+			vus[k] = true
+			l.append(vue.vers3(p))
+	return l

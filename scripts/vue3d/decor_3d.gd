@@ -159,9 +159,9 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 				var q := w.length_squared()
 				if q > c2:
 					continue
-				if q < 900.0 and not a_part.is_empty() and a_part.has(places[i]):
-					if q < ombre2:
-						l[3].append_array(nombres.slice(i * 20, i * 20 + 20))       # il ne se montre plus ici, mais son ombre reste
+				if q < 8100.0 and not a_part.is_empty() and a_part.has(places[i]):
+					if q < ombre2 and not vue.partie.vue_haute:
+						l[3].append_array(nombres.slice(i * 20, i * 20 + 20))       # il ne se montre plus ici, mais son ombre reste (pas sur une mêlée)
 					continue
 				var un := nombres.slice(i * 20, i * 20 + 20)
 				if q >= b2:
@@ -199,12 +199,17 @@ func _degager_la_vue(d: float) -> void:
 	var long := oeil.distance_to(lui)
 	if long < 0.5:
 		return
-	_coup = (_coup + 1) % 3            # chercher coûte : un tiers des espèces par image ; pâlir se fait à chaque image
-	_chercher_devant(c, oeil, lui, long)
+	_coup = (_coup + 1) % 12           # chercher coûte : un tiers des espèces par image ; pâlir se fait à chaque image
+	var gens: PackedVector3Array = vue.bataille.a_montrer() if vue.partie.vue_haute else PackedVector3Array()
+	if vue.partie.vue_haute:
+		_chercher_au_dessus(gens, oeil, lui)
+	else:
+		_chercher_devant(c, oeil, lui, long)
+	var reste := 0.14 if vue.partie.vue_haute else 0.0
 	for nom in _effaces.keys():
 		for p in _effaces[nom].keys():
 			var e: Dictionary = _effaces[nom][p]
-			e["part"] = move_toward(e["part"], 0.0 if e["voulu"] else 1.0, d / float(c["fondu_s"]))
+			e["part"] = move_toward(e["part"], reste if e["voulu"] else 1.0, d / float(c["fondu_s"]))
 			if e["part"] >= 1.0:
 				e["corps"].queue_free()
 				_effaces[nom].erase(p)
@@ -219,17 +224,56 @@ func _degager_la_vue(d: float) -> void:
 			_effaces.erase(nom)
 
 
-func _chercher_devant(c: Dictionary, oeil: Vector3, lui: Vector3, long: float) -> void:
+## D'en haut, une bataille se lit : les arbres pâlissent au-dessus des combattants, jamais au point qu'on oublie le bois.
+func _chercher_au_dessus(gens: PackedVector3Array, oeil: Vector3, lui: Vector3) -> void:
 	var tour := 0
+	var vers := oeil - lui
+	var couche := Vector2(vers.x, vers.z) / maxf(vers.y, 0.5)       # de combien l'œil se décale quand on monte d'un mètre
 	for nom in _par_nom:
 		tour += 1
-		if tour % 3 != _coup and not nom.ends_with("_f"):
+		if tour % 12 != _coup or nom.ends_with("_f"):
 			continue
 		var pris: Dictionary = _effaces.get(nom, {})
 		for e in pris.values():
 			e["voulu"] = false
-		if vue.partie.vue_haute:           # d'en haut, rien ne cache rien
+		var boite: AABB = vue.maillage(nom).get_aabb()
+		if gens.is_empty() or boite.size.y < 2.6:
 			continue
+		var r := maxf(boite.size.x, boite.size.z) * 0.5 + 0.6
+		var glisse := couche * boite.get_center().y
+		var cases := {}
+		var n := ceili(r / 1.5)
+		for g in gens:
+			var q := Vector2(g.x, g.z) + glisse
+			for j in range(-n, n + 1):
+				for i in range(-n, n + 1):
+					if Vector2(i, j).length() * 1.5 <= r:
+						cases[Vector2i((q / 1.5).round()) + Vector2i(i, j)] = true
+		for m in _par_nom[nom]:
+			for e in _par_nom[nom][m]:
+				if e[0].distance_to(lui) > e[1] + 70.0:
+					continue
+				var places: PackedVector3Array = e[2]
+				for i in places.size():
+					var p := places[i]
+					if not cases.has(Vector2i((Vector2(p.x, p.z) / 1.5).round())):
+						continue
+					if not pris.has(p):
+						_mettre_a_part(nom, p, e[3].slice(i * 20, i * 20 + 20))
+						pris = _effaces[nom]
+					pris[p]["voulu"] = true
+	_fruits_avec_l_arbre()
+
+
+func _chercher_devant(c: Dictionary, oeil: Vector3, lui: Vector3, long: float) -> void:
+	var tour := 0
+	for nom in _par_nom:
+		tour += 1
+		if tour % 3 != _coup % 3 and not nom.ends_with("_f"):
+			continue
+		var pris: Dictionary = _effaces.get(nom, {})
+		for e in pris.values():
+			e["voulu"] = false
 		var boite: AABB = vue.maillage(nom).get_aabb()
 		if boite.size.y < float(c["haut_m"]) or nom.ends_with("_f"):
 			continue
@@ -255,7 +299,11 @@ func _chercher_devant(c: Dictionary, oeil: Vector3, lui: Vector3, long: float) -
 						_mettre_a_part(nom, p, e[3].slice(i * 20, i * 20 + 20))
 						pris = _effaces[nom]
 					pris[p]["voulu"] = true
-	# les fruits s'en vont avec leur arbre
+	_fruits_avec_l_arbre()
+
+
+## Les fruits s'en vont avec leur arbre.
+func _fruits_avec_l_arbre() -> void:
 	for nom in _par_nom:
 		if not nom.ends_with("_f"):
 			continue
