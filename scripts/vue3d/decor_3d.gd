@@ -73,8 +73,8 @@ func _creer(nom: String) -> void:
 	var fruits := nom.ends_with("_f")
 	var t := []
 	_mesurer(nom)
-	for k in 4:
-		var suf: String = ["", "_moyen", "_loin", "_moyen"][k]
+	for k in 5:
+		var suf: String = ["", "_moyen", "_loin", "_moyen", "_loin"][k]
 		if fruits and k > 0:
 			t.append(null)
 			continue
@@ -88,7 +88,7 @@ func _creer(nom: String) -> void:
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(8000, 1000, 8000))
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if k == 3 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if k >= 3 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visible = false
 		add_child(mi)
 		t.append(mi)
@@ -140,7 +140,8 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 	var c2: float = p[2] * p[2]
 	var portee_ombre := float(vue.conf["decor"]["ombre_m"])
 	var ombre2 := portee_ombre * portee_ombre
-	var l := [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
+	var ombre_nette2 := pow(float(vue.conf["decor"]["ombre_nette_m"]) * vue.finesse, 2.0)      # au-delà, l'ombre d'une silhouette
+	var l := [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
 	var a_part: Dictionary = _effaces.get(nom, {})
 	for m in _par_nom[nom]:
 		for e in _par_nom[nom][m]:
@@ -164,15 +165,18 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 						l[3].append_array(nombres.slice(i * 20, i * 20 + 20))       # il ne se montre plus ici, mais son ombre reste (pas sur une mêlée)
 					continue
 				var un := nombres.slice(i * 20, i * 20 + 20)
-				if q >= b2:
+				# hors de l'image, une silhouette suffit : elle est déjà là si la caméra tourne
+				if q >= b2 or q > 36.0 and w.dot(av) < bord * sqrt(q):
 					l[2].append_array(un)
-				elif q < a2 and (q < 36.0 or w.dot(av) > bord * sqrt(q)):
+				elif q < a2:
 					l[0].append_array(un)
 				else:
 					l[1].append_array(un)
-				if q < ombre2:
+				if q < ombre_nette2 and not vue.partie.vue_haute:
 					l[3].append_array(un)
-	for k in 4:
+				elif q < ombre2:
+					l[4].append_array(un)
+	for k in 5:
 		var mi: MultiMeshInstance3D = _traits[nom][k]
 		if mi == null:
 			continue

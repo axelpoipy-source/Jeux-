@@ -324,6 +324,19 @@ func herber(oui: bool) -> void:
 				mi.visible = avant.is_empty()
 				add_child(mi)
 				neufs.append(mi)
+				# au loin, les mêmes brins d'une seule pointe chacun : cinq fois moins à dessiner
+				var ml := mi.duplicate() as MultiMeshInstance3D
+				ml.multimesh = MultiMesh.new()
+				ml.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+				ml.multimesh.use_custom_data = true
+				ml.multimesh.mesh = vue.maillage(nom + "_loin")
+				ml.multimesh.instance_count = mm.instance_count
+				ml.multimesh.buffer = mm.buffer
+				ml.visibility_range_begin = float(h["pres_m"])
+				mi.remove_from_group("herbe_3d")
+				mi.visibility_range_end = float(h["pres_m"])
+				add_child(ml)
+				neufs.append(ml)
 	for h0 in avant:
 		h0.queue_free()
 	for mi in neufs:

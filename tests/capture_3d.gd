@@ -84,6 +84,8 @@ func _initialize() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(a[0].replace(".png", "%d.png" % (k - 2)))
 		print("vue ", k - 2, " : ", n, " images, ", Time.get_ticks_msec() - t0, " ms, triangles ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), ", tracés ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		if OS.get_environment("PESE") != "":              # PESE=1 : ce qui coûte le plus de triangles
+			await _peser()
 		RenderingServer.render_loop_enabled = false
 	quit()
 
@@ -93,6 +95,48 @@ var _haut := false
 
 
 ## Une ville entière, d'un coup : deux rues de maisons autour d'une place, des ateliers, des champs, un chantier en cours.
+func _peser() -> void:
+	var l := []
+	var sommes := {}
+	for mi in _p.vue3d.find_children("*", "MeshInstance3D", true, false) + _p.vue3d.find_children("*", "MultiMeshInstance3D", true, false):
+		var me: Mesh = mi.mesh if mi is MeshInstance3D else mi.multimesh.mesh
+		if me == null or not mi.is_visible_in_tree():
+			continue
+		var n := 0
+		for k in me.get_surface_count():
+			if me is ArrayMesh:
+				n += maxi(me.surface_get_array_index_len(k), 0) / 3
+		if mi is MultiMeshInstance3D:
+			n *= mi.multimesh.instance_count
+		var ombre: bool = mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var genre := "%s%s" % [mi.get_parent().get_script().resource_path.get_file() if mi.get_parent().get_script() else str(mi.get_parent().name).left(12), " ombre" if ombre else ""]
+		if n > 20000 and mi.get_parent() != _p.vue3d.decor:
+			l.append([n, "%s %s/%s %d m" % [genre, mi.get_parent().get_parent().name, mi.name, _p.vue3d.camera.global_position.distance_to(mi.global_position)]])
+		sommes[genre] = sommes.get(genre, 0) + n
+		if mi is MultiMeshInstance3D and mi.get_parent() == _p.vue3d.decor:
+			for nom in _p.vue3d.decor._traits:
+				var r: int = _p.vue3d.decor._traits[nom].find(mi)
+				if r >= 0:
+					l.append([n, "%s%s x%d" % [nom, ["", " moyen", " loin", " OMBRE", " ombre"][r], mi.multimesh.instance_count]])
+	l.sort_custom(func(x, y): return x[0] > y[0])
+	print(sommes)
+	print(l.slice(0, 40))
+	var v: Node = _p.vue3d
+	var quoi := {"tout": [], "sans décor": [v.decor], "sans herbe ni sol": v._terrains.values(), "sans gens": v._acteurs.values()}
+	for q in quoi:
+		for n in quoi[q]:
+			n.visible = false
+		for i in 3:
+			await RenderingServer.frame_post_draw
+		print(q, " : ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		for n in quoi[q]:
+			n.visible = true
+	v._soleil.shadow_enabled = false
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	print("sans ombres : ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+
+
 func _fonder(quoi: String) -> void:
 	var aide: GDScript = load("res://tests/aide_cite.gd")
 	var etat := root.get_node("Etat")

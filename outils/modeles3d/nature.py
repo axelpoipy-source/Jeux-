@@ -366,7 +366,7 @@ def touffe(graine=1, n=16, h=.42, largeur=.022, rayon=.16, courbe=.5, epi=None, 
             for x in pts:
                 v.append(x)
                 nn.append(nor)
-                c.append([.55 + .45 * u + .0 * i, r.uniform(0, 1) if e == 0 else c[o][1], 0])
+                c.append([.55 + (.45 if etages > 1 else .17) * u, r.uniform(0, 1) if e == 0 else c[o][1], 0])
                 s.append(u ** 1.5)
         for e in range(etages):
             x = o + e * 2
