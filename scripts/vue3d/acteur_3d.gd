@@ -462,18 +462,23 @@ func _mener(p: Vector2, delta: float) -> void:
 	_poser(delta, tete)
 
 
+var _pousse := 0
+
+
 ## Écarté par un autre corps.
 func pousser(v: Vector2, delta: float) -> void:
 	if v == Vector2.ZERO or ("abattue" in double and double.abattue):
 		return
 	_ici += v
+	_pousse = 8                          # on l'a déplacé : son corps cherche encore où tenir pendant quelques images
 	if _bete and _allure < 0.6 and vue.carte.libre(double.position + v * 0.5, 3.0, double):
 		double.position += v * minf(1.0, 4.0 * delta)
 
 
 ## Le corps entier reste hors des arbres et des rochers, pas seulement son milieu.
 func _contourner() -> void:
-	if _allure < 0.05 or double.abattue or (Engine.get_process_frames() + int(_hasard * 100.0)) % 2 == 0:
+	_pousse = maxi(0, _pousse - 1)
+	if (_allure < 0.05 and _pousse == 0) or double.abattue or (Engine.get_process_frames() + int(_hasard * 100.0)) % 2 == 0:
 		return
 	var s: Vector2 = Vector2(sin(_cap), cos(_cap)) * _demi * vue.U
 	for k in [0.0, 0.9, -0.9]:

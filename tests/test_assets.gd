@@ -34,6 +34,8 @@ func _initialize() -> void:
 	for chemin: String in _lister("res://assets"):
 		n += 1
 		var rel: String = chemin.trim_prefix("res://assets/")
+		if rel.begins_with("shaders/relief/") or rel.begins_with("modeles/"):
+			continue                     # les matières peintes de la 3D : lisses, sans grille ni palette (docs/passage-3d.md)
 		var img := Image.load_from_file(ProjectSettings.globalize_path(chemin))
 		if img.get_width() % 4 != 0 or (img.get_height() % 4 != 0 and not rel.begins_with("backgrounds/")):
 			erreurs.append("%s : %dx%d hors grille de 4 px" % [rel, img.get_width(), img.get_height()])

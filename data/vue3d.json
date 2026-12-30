@@ -16,16 +16,16 @@
     {"finesse": 0.55, "herbe": 0.5, "msaa": 1, "image": 0.7, "ombre_m": 24},
     {"finesse": 0.45, "herbe": 0.35, "msaa": 0, "image": 0.6, "ombre_m": 18}]},
   "moments": [
-    {"h": 0.0, "soleil": [38, 150], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 0.5, "ambc": "5a78b8", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0},
-    {"h": 0.20, "soleil": [20, 110], "teinte": "9ab0f0", "force": 0.45, "haut": "1b2a55", "bas": "4a5a86", "amb": 0.5, "ambc": "6a80b8", "brume": 0.0072, "brumec": "3a4a70", "nuit": 0.8},
-    {"h": 0.27, "soleil": [14, 100], "teinte": "ffc6a0", "force": 0.97, "haut": "5a78b0", "bas": "f6c9b0", "amb": 0.43, "ambc": "a0a8d8", "brume": 0.0072, "brumec": "e6c0b0", "nuit": 0.0},
+    {"h": 0.0, "soleil": [38, 150], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 1.15, "ambc": "6484c4", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0},
+    {"h": 0.20, "soleil": [20, 110], "teinte": "9ab0f0", "force": 0.45, "haut": "1b2a55", "bas": "4a5a86", "amb": 0.9, "ambc": "7088c0", "brume": 0.0072, "brumec": "3a4a70", "nuit": 0.8},
+    {"h": 0.27, "soleil": [14, 100], "teinte": "ffd0a4", "force": 1.05, "haut": "5a78b0", "bas": "f6c9b0", "amb": 0.50, "ambc": "a4b4e0", "brume": 0.0030, "brumec": "d8d0c8", "nuit": 0.0},
     {"h": 0.36, "soleil": [34, 70], "teinte": "ffeccc", "force": 1.19, "haut": "3a7cc6", "bas": "c4dfea", "amb": 0.53, "ambc": "b0c4e8", "brume": 0.0044, "brumec": "c6d8de", "nuit": 0.0},
     {"h": 0.5, "soleil": [56, 30], "teinte": "fff0d6", "force": 1.19, "haut": "2f74c4", "bas": "b9dcec", "amb": 0.54, "ambc": "b0c8ea", "brume": 0.0039, "brumec": "bcd6e2", "nuit": 0.0},
     {"h": 0.66, "soleil": [34, -40], "teinte": "ffe9c0", "force": 1.23, "haut": "3f7cc2", "bas": "d6e2e0", "amb": 0.52, "ambc": "a9bee4", "brume": 0.0039, "brumec": "cfd6cc", "nuit": 0.0},
     {"h": 0.75, "soleil": [16, -62], "teinte": "ffc98a", "force": 1.19, "haut": "4a74b0", "bas": "f4cfa4", "amb": 0.45, "ambc": "9fa8d6", "brume": 0.0050, "brumec": "e2c4a0", "nuit": 0.0},
-    {"h": 0.82, "soleil": [14, -80], "teinte": "b9a8e0", "force": 0.44, "haut": "24356a", "bas": "8a6a86", "amb": 0.36, "ambc": "7080b8", "brume": 0.0060, "brumec": "5a5a80", "nuit": 0.6},
-    {"h": 0.9, "soleil": [30, -160], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 0.5, "ambc": "5a78b8", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0},
-    {"h": 1.0, "soleil": [38, -210], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 0.5, "ambc": "5a78b8", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0}
+    {"h": 0.82, "soleil": [14, -80], "teinte": "b9a8e0", "force": 0.44, "haut": "24356a", "bas": "8a6a86", "amb": 0.85, "ambc": "7c8cc4", "brume": 0.0060, "brumec": "5a5a80", "nuit": 0.6},
+    {"h": 0.9, "soleil": [30, -160], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 1.15, "ambc": "6484c4", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0},
+    {"h": 1.0, "soleil": [38, -210], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 1.15, "ambc": "6484c4", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0}
   ],
   "decor": {"pres_par_m": 3.2, "pres_m": [13, 20], "moyen_par_m": 11, "moyen_m": [24, 52], "loin_petit_m": 38, "loin_moyen_m": 75, "fruits_m": 24, "ombre_m": 40,
     "devant": {"note": "Ce qui vient entre la caméra et le personnage pâlit puis disparaît : à partir de haut_m ; large : part des mesures du modèle qui cache vraiment ; marge_m autour de la ligne de vue ; plus bas que arbre_m, ce qui est à pres_de_lui_m de lui reste.", "haut_m": 1.1, "arbre_m": 2.6, "large": 1.0, "marge_m": 0.35, "pres_de_lui_m": 1.1, "fondu_s": 0.3}},

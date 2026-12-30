@@ -1345,3 +1345,20 @@ func depuis_dict(d: Dictionary) -> void:
 	for id in d.get("ponts", []):
 		ponts[id] = true
 	traces.depuis_liste(d.get("traces", []))
+
+
+## Du monde à l'écran et retour : l'interface les demande à toute carte (voir scripts/carte.gd).
+func vers_ecran(p: Vector2, haut := 0.0) -> Vector2:
+	return get_canvas_transform() * (p - Vector2(0, haut))
+
+
+func rect_ecran(r: Rect2) -> Rect2:
+	return get_canvas_transform() * r
+
+
+func vers_monde(q: Vector2, _viser := true) -> Vector2:
+	return get_canvas_transform().affine_inverse() * q
+
+
+func en_3d() -> bool:
+	return false

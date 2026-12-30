@@ -32,7 +32,9 @@ void fragment() {
 	// le fond, brisé par les vagues
 	vec3 dessous = texture(ecran, SCREEN_UV + n.xz * 0.035 * prof).rgb;
 	vec3 corps = mix(claire.rgb, sombre.rgb, smoothstep(0.1, 0.85, prof)) * (0.35 + 0.65 * clamp(ciel_bas.r + ciel_bas.g, 0.0, 1.0));
-	vec3 c = mix(dessous * mix(vec3(1.0), claire.rgb * 1.5, 0.55), corps, smoothstep(0.0, 0.75, prof) * 0.88);
+	// au bord, l'eau est claire : le sable se voit au travers et le jour y joue ; elle fonce avec le fond, jamais l'inverse
+	float peu = smoothstep(0.0, 0.10, prof);
+	vec3 c = mix(dessous * mix(vec3(1.0), claire.rgb * 1.5 + 0.35, 0.55 * peu) * (1.0 + 0.45 * peu), corps, max(smoothstep(0.0, 0.75, prof) * 0.88, 0.42 * peu));
 	// ce qui se mire
 	vec3 r = reflect(-v, n);
 	r.y = abs(r.y);
