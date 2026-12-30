@@ -30,6 +30,7 @@ var vie := -1.0
 var eteint := false           # foyer sans feu : il reste en place et se rallume (« fin_de_vie.eteint »)
 var selectionne := false : set = _set_selectionne
 var devant_3d := 0.0          # en 3D, jusqu'où avance sa façade
+var ecart_3d := Vector2.ZERO  # en 3D, le pas de côté d'une pierre ou d'un buisson que gênait un tronc
 var rayon_3d := 0.0           # en 3D, rayon du contour vrai de son modèle (scripts/vue3d/formes_3d.gd) ; 0 : aucun
 var rayon_solide := 0.0       # rayon de l'emprise au sol qui bloque le passage (0 : aucune)
 var invisible := false        # eau où l'on boit : pas de dessin

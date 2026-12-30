@@ -70,7 +70,7 @@ func _designer(a: MeshInstance3D, o) -> void:
 	if not a.visible:
 		return
 	var r: float = maxf(0.55, maxf(o.rayon_3d if "rayon_3d" in o else 0.0, o.rect_clic().size.x * 0.5) / vue.U * 1.25)
-	a.position = _place(o.position)
+	a.position = _place(o.position + (o.ecart_3d if "ecart_3d" in o else Vector2.ZERO))
 	a.scale = Vector3(r, 1.0, r)
 	(a.material_override as ShaderMaterial).set_shader_parameter("finesse", clampf(0.07 / r, 0.03, 0.14))
 

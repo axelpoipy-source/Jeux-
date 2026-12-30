@@ -358,7 +358,7 @@ func modele_de(def: Dictionary, p: Vector2) -> String:
 	var id := str(def.get("id", ""))
 	if not _choix.has(id):
 		var l: Array = []
-		for cle in [id, str(def.get("espece", "")), str(def.get("categorie", ""))]:
+		for cle in [id, str(def.get("herite_de", "")), str(def.get("espece", "")), str(def.get("categorie", ""))]:      # chez les voisins, on bâtit comme chez nous
 			if conf["modeles"].has(cle):
 				l = conf["modeles"][cle]
 			elif cle != "" and existe(cle):         # un modèle porte le nom de la chose ; « nom2 » en est une variante

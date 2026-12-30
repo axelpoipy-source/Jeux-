@@ -77,6 +77,24 @@ func _initialize() -> void:
 
 func _amenager(quoi: String) -> void:
 	var c: Node = _p.monde
+	if quoi.begins_with("village"):                       # LIEU=village : le plus proche voisin, avec tous ses savoirs de la préhistoire
+		var vi: Node = c.vivant
+		vi.eveille = true
+		vi.eveil = -900000.0
+		for e in Donnees_().technologies:
+			if str(e.get("age", "")) == "prehistoire":
+				vi.maitrises[e["id"]] = -800000.0
+		vi.invalider()
+		var mieux := {}
+		for tx in range(-12, 13):
+			for ty in range(-12, 13):
+				var s: Dictionary = vi.site(Vector2i(tx, ty) + Vector2i((_depart / vi.taille_territoire()).floor()))
+				if not s.is_empty() and float(s["importance"]) > 0.7 and float(s["u"]) < 0.4 and (mieux.is_empty() or s["centre"].distance_to(_depart) < mieux["centre"].distance_to(_depart)):
+					mieux = s
+		_p.humain.position = mieux["centre"] + Vector2(0, 60)
+		vi.batir(mieux["cle"])
+		print("village ", mieux["cle"], " ", mieux["centre"], " ", vi.batiments(mieux["cle"]).map(func(o): return o.def["id"]), " murs ", vi.murs.size())
+		return
 	var pont: GDScript = load("res://scripts/pont.gd")
 	for r in range(2, 120):
 		for a in 20:

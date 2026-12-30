@@ -165,19 +165,22 @@ func _cultiver() -> void:
 	if ch == null:
 		return
 	var par := {}
+	var ages: Array = Champs.conf()["ages"]
+	var semes := _champs_d_un_bloc(ch)              # case -> [âge, culture]
 	for c in ch.cases:
+		semes[c] = [ch.age(c), str(ch.cases[c]["c"]) if str(ch.cases[c]["c"]) != "" else str(ch.cases[c]["av"])]
+	for c in semes:
 		var b := Vector2i((Vector2(c) / BLOC).floor())
 		if not par.has(b):
 			par[b] = []
 		par[b].append(c)
 	var voulues := {}
-	var ages: Array = Champs.conf()["ages"]
 	for b in par:
 		var cle: Vector2i = b + Vector2i(CHAMPS, 0)
 		voulues[cle] = true
 		var signe := str(vue.origine) + str(vue.pret_a(ch.centre(par[b][0])))
 		for c in par[b]:
-			signe += "%s%d%s;" % [c, ch.age(c), ch.cases[c]["c"]]
+			signe += "%s%d%s;" % [c, semes[c][0], semes[c][1]]
 		if _faits.get(cle, "") == signe:
 			continue
 		_faits[cle] = signe
@@ -188,10 +191,10 @@ func _cultiver() -> void:
 			var x: Vector3 = (vue.vers3(p + Vector2(8, 0)) - vue.vers3(p - Vector2(8, 0)))
 			var z: Vector3 = (vue.vers3(p + Vector2(0, 8)) - vue.vers3(p - Vector2(0, 8)))
 			quoi["sillons"].append([Transform3D(Basis(x, Vector3.UP, z), o), 0.0])
-			var a: int = ch.age(c)
+			var a: int = semes[c][0]
 			if a < 0:
 				continue
-			var id := str(ch.cases[c]["c"]) if str(ch.cases[c]["c"]) != "" else str(ch.cases[c]["av"])
+			var id: String = semes[c][1]
 			var nom := str(vue.conf["cultures"].get(id, "engrain_sauvage"))
 			if not vue.existe(nom):
 				nom = "engrain_sauvage"
@@ -206,6 +209,22 @@ func _cultiver() -> void:
 				quoi[nom].append([Transform3D(Basis(Vector3.UP, float(h % 6283) / 1000.0).scaled(Vector3(minf(1.0, e * 1.5), e, minf(1.0, e * 1.5))), o + x * g.x + z * g.y + Vector3(0, 0.09, 0)), 0.0])
 		vue.decor.poser(cle, quoi)
 	_oublier(CHAMPS, voulues)
+
+
+## Les champs que les voisins ont déjà semés : posés d'un bloc sur la carte, ils se montrent case par case comme les nôtres.
+func _champs_d_un_bloc(ch) -> Dictionary:
+	var res := {}
+	if vue.carte.vivant == null:
+		return res
+	for o in vue.carte.vivant.noeuds:
+		if not is_instance_valid(o) or not "def" in o or str(o.def.get("id", "")) != "voisin_champ":
+			continue
+		var h := absi(hash(Vector2i(o.position)))
+		var ids: Array = Champs.conf()["cultures"].keys()
+		for i in 6:
+			for j in 4:
+				res[ch.case_de(o.position + Vector2(-40 + i * 16, -48 + j * 16))] = [3 + (h / 7 + i / 3) % 2, ids[(h + j / 2) % ids.size()]]
+	return res
 
 
 # ------------------------------------------------------------------ ponts

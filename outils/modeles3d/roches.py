@@ -198,17 +198,17 @@ def flanc(L, graine, t, teintes, genre="", veine=None, **k):
 
 ROCHES = {
     "grotte": (grotte, V(graine=1)), "grotte2": (grotte, V(graine=2)), "grotte3": (grotte, V(graine=3, teintes=CALC)), "grotte4": (grotte, V(graine=5)),
-    "bloc_granite": (bloc_, V(graine=1, t=(.92, 1.3, .7), teintes=GRANIT)), "bloc_gres": (bloc_, V(graine=2, t=(1.2, .8, .75), teintes=GRES, genre="strates")),
+    "bloc_granite": (bloc_, V(graine=1, t=(.92, 1.3, .7), teintes=GRANIT)), "bloc_gres": (bloc_, V(graine=2, t=(1.2, .8, .75), teintes=GRES, strates=.17)),
     "bloc_basalte": (bloc_, V(graine=3, t=(.8, 1.7, .65), teintes=BASALTE, genre="orgues")), "bloc_calcaire": (bloc_, V(graine=4, t=(1.05, 1.25, .75), teintes=CALC, strates=.38)),
     "craie_ronde": (craie, V(graine=1, t=(.95, 1.15, .75))), "craie_petite": (craie, V(graine=2, t=(.6, .85, .5))), "craie_eboulee": (craie, V(graine=3, t=(1.35, 1.3, .8))),
     "flanc_gris": (flanc, V(graine=1, t=(1.95, 2.4, 1.1), teintes=GRANIT)), "flanc_sombre": (flanc, V(graine=2, t=(1.75, 2.9, 1.0), teintes=BASALTE, genre="orgues")),
-    "flanc_gres": (flanc, V(graine=3, t=(2.2, 1.7, 1.1), teintes=GRES, genre="strates")),
+    "flanc_gres": (flanc, V(graine=3, t=(2.2, 1.7, 1.1), teintes=GRES, strates=.24)),
     "flanc_cuivre": (flanc, V(graine=4, t=(1.75, 2.8, 1.05), teintes=("4c4f55", "858a8a"), veine=[("3f8a74", .55, .16, .5), ("9a5f42", 1.1, .09, .8)])),
     "flanc_etain": (flanc, V(graine=5, t=(1.75, 2.8, 1.05), teintes=("8a857b", "c2bbae"), veine=[("1f1c1d", 1.3, .10, .95), ("f0ece2", .6, .06, .6)])),
     "flanc_fer": (flanc, V(graine=6, t=(1.75, 2.8, 1.05), teintes=("5a4238", "93705a"), veine=[("7c3a28", .5, .24, .3), ("3a2a2c", 1.0, .09, .8)])),
     "flanc_or": (flanc, V(graine=7, t=(1.75, 2.8, 1.05), teintes=("6f6b66", "a39d94"), veine=[("f2efe6", .5, .15, .6), ("e8b02e", .52, .035, 1.)])),
     "flanc_argent": (flanc, V(graine=8, t=(1.75, 2.8, 1.05), teintes=("7a6a4e", "b39d74"), veine=[("e4e6ea", .7, .08, 1.), ("4a4a55", 1.1, .07, .9)])),
-    "flanc_houille": (flanc, V(graine=9, t=(1.9, 2.5, 1.15), teintes=("5c5a57", "938f88"), genre="strates", veine=[("141316", .45, .15, .9)])),
+    "flanc_houille": (flanc, V(graine=9, t=(1.9, 2.5, 1.15), teintes=("5c5a57", "938f88"), strates=.62, veine=[("141316", .45, .15, .9)])),
 }
 
 

@@ -611,6 +611,8 @@ func disposer(s: Dictionary, e: Dictionary) -> Array:
 				if q.intersects(r):
 					libre = false
 					break
+			if libre and carte.touche_l_eau(r) and i < s["places"].size() - 1:      # rien ne se bâtit dans l'eau, pas chez eux non plus
+				libre = false
 			if libre:
 				prises[i] = true
 				rects.append(r)
@@ -649,7 +651,8 @@ func _rect(id: String, p: Vector2) -> Rect2:
 	var c: Array = carte.def_carte(id).get("sprite", {}).get("cadre", [32, 32])
 	var w := float(c[0])
 	var h := float(c[1])
-	return Rect2(p.x - w * 0.5 - 3.0, p.y - h * 0.9, w + 6.0, h * 0.9 + 6.0)
+	var toit := w * 0.42 if str(carte.def_carte(id).get("categorie", "")) == "habitat" else 0.0      # un toit rond avance aussi devant la porte
+	return Rect2(p.x - w * 0.5 - 3.0, p.y - h * 0.9, w + 6.0, h * 0.9 + 6.0 + toit)
 
 
 func _reserver(b: Dictionary, r: Rect2) -> void:

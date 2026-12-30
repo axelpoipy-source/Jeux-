@@ -20,7 +20,7 @@ func poser(qui: Variant, nom: String, p: Vector2, base: Basis, noeud: Node = nul
 		return
 	if noeud != null and "rayon_3d" in noeud:
 		noeud.rayon_3d = float(e["r"]) * base.x.length() * vue.U
-	var f := {"p": p, "r": float(e["r"]) * base.x.length() * vue.U, "f": [], "trous": [], "noeud": noeud, "cases": []}
+	var f := {"nom": nom, "p": p, "r": float(e["r"]) * base.x.length() * vue.U, "f": [], "trous": [], "noeud": noeud, "cases": []}
 	for cle in ["f", "trous"]:
 		for l in e.get(cle, []):
 			var q := PackedVector2Array()
@@ -47,6 +47,69 @@ func poser(qui: Variant, nom: String, p: Vector2, base: Basis, noeud: Node = nul
 	if not _par.has(qui):
 		_par[qui] = []
 	_par[qui].append(f)
+
+
+var _ecarts: Dictionary = {}           # chose -> son décalage, trouvé une fois pour toutes : rien ne bouge sous nos yeux
+
+
+## De combien décaler la chose id, posée en p, pour qu'elle n'entre dans rien de ce qui est déjà là (« ecart_max_m »).
+func ecart(id: String, nom: String, p: Vector2, base: Basis) -> Vector2:
+	var cle := "%s%d,%d" % [id, int(p.x), int(p.y)]
+	if _ecarts.has(cle):
+		return _ecarts[cle]
+	var e := de(nom)
+	var res := Vector2.ZERO
+	if not e.is_empty() and not e.get("f", []).is_empty():
+		var l: Array = []
+		for c in e["f"]:
+			var q := PackedVector2Array()
+			for k in range(0, c.size(), 2):
+				var v: Vector3 = base * Vector3(c[k], 0, c[k + 1])
+				q.append(Vector2(v.x, v.z) * vue.U)
+			l.append(q)
+		var r: float = float(e["r"]) * base.x.length() * vue.U
+		var portee: float = float(vue.conf["decor"]["ecart_max_m"]) * vue.U
+		var mieux := _mord(l, p, r)
+		if mieux > 1.5:
+			var a0 := float(absi(hash(cle)) % 628) / 100.0
+			for d in [0.25, 0.5, 0.75, 1.0]:
+				for k in 10:
+					var v: Vector2 = Vector2.from_angle(a0 + k * TAU / 10.0) * portee * d
+					if vue.eau(p + v) > vue.hauteur(p + v) and vue.eau(p) <= vue.hauteur(p):
+						continue
+					var m := _mord(l, p + v, r)
+					if m < mieux - 0.5:
+						mieux = m
+						res = v
+				if mieux <= 1.5:
+					break
+	_ecarts[cle] = res
+	return res
+
+
+## Surface partagée entre les contours l, posés en p, et tout ce qui est déjà là.
+func _mord(l: Array, p: Vector2, r: float) -> float:
+	var s := 0.0
+	var vus := []
+	var a := Vector2i(((p - Vector2.ONE * r) / CASE).floor())
+	var b := Vector2i(((p + Vector2.ONE * r) / CASE).floor())
+	for y in range(a.y, b.y + 1):
+		for x in range(a.x, b.x + 1):
+			for f in _cases.get(Vector2i(x, y), []):
+				if f in vus or p.distance_squared_to(f["p"]) > (r + f["r"]) * (r + f["r"]):
+					continue
+				vus.append(f)
+				for c in l:
+					var q := PackedVector2Array()
+					for v in c:
+						q.append(v + p)
+					for t in f["f"]:
+						for z in Geometry2D.intersect_polygons(q, t):
+							var u := 0.0
+							for k in z.size():
+								u += (z[k] - p).cross(z[(k + 1) % z.size()] - p)
+							s += absf(u) * 0.5
+	return s
 
 
 func retirer(qui: Variant) -> void:
