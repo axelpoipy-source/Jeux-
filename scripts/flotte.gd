@@ -9,6 +9,7 @@ const LOIN := 1100.0                 # au-delà de ce qu'on regarde, rien n'est 
 var marine: Node = null
 var _ponton: Pont = null
 var _vus: Dictionary = {}            # clé -> Navire
+var _en_file := {}                       # flottes déjà mises en file
 var _attente := 0.0
 var _salve := 0.0                    # la prochaine bordée
 var _tour := 0
@@ -128,6 +129,7 @@ func ou(cle: String) -> Dictionary:
 	var v: Dictionary
 	var x: Dictionary = marine.en_voyage(n)
 	if not x.is_empty():
+		_mettre_en_file(x)
 		v = sur_la_ligne(x, x["navires"].map(func(j): return int(j)).find(int(n["k"])), marine.mouillage(n))
 	elif Marine.type(n["t"])["genre"] == "peche":
 		v = _contourner(marine.sortie(n))
@@ -151,13 +153,14 @@ func sur_la_ligne(x: Dictionary, i: int, m: Array) -> Dictionary:
 	var convois: Node = marine.cite.diplomatie.caravanes.convois
 	var tr: Array = convois.trait_de(x)
 	var tt: Array = convois.tete(x)
-	var pts := PackedVector2Array([m[0], m[0] + Vector2.from_angle(m[1]) * 26.0])
-	pts.append_array(tr[0])
-	var avant: float = m[0].distance_to(tr[0][0])
+	var pts := _route(m, tr[0])
 	var long := Marine.longueur(pts)
 	var u: float = float(tt[0]) / maxf(1.0, float(tr[1][-1]))
 	var s := long * u
-	s -= _derriere(x, i) * clampf(s / (avant + 500.0), 0.0, 1.0)
+	if i > 0:                                 # compté depuis l'arrivée, où leurs routes n'en font qu'une : l'écart y est le vrai
+		var tete: Array = marine.mouillage(marine.navire(int(x["navires"][0])))
+		var devant := Marine.longueur(_route(tete, tr[0])) if not tete.is_empty() else long
+		s = long - devant * (1.0 - u) - _derriere(x, i)
 	if s <= 1.0:
 		return {"p": m[0], "cap": m[1], "quai": true}
 	var v := Marine._en_route(pts, s, float(tt[1]))
@@ -187,6 +190,42 @@ func _contourner(v: Dictionary) -> Dictionary:
 		if pres.distance_to(v["p"]) < large:
 			v["p"] = pres + (v["p"] - pres).normalized() * large if v["p"] != pres else pres + axe.orthogonal().normalized() * large
 	return v
+
+
+## Le navire quitte sa place tout droit, tant qu'il a de l'eau devant lui, avant de tourner.
+func _sortie(m: Array) -> PackedVector2Array:
+	var cap := Vector2.from_angle(m[1])
+	var r := 26.0
+	while r < 220.0 and marine.cite.carte.eau_bloque(m[0] + cap * (r + 110.0)):
+		r += 24.0
+	return PackedVector2Array([m[0], m[0] + cap * r])
+
+
+## Les navires d'une flotte partent dans l'ordre où ils sont rangés : le plus près de la route d'abord, pour que
+## personne ne traverse celui qui attend encore à quai.
+func _mettre_en_file(x: Dictionary) -> void:
+	if x["navires"].size() < 2 or _en_file.has(str(x["k"])):
+		return
+	var route: PackedVector2Array = marine.cite.diplomatie.caravanes.convois.trait_de(x)[0]
+	var chemin := {}
+	for k in x["navires"]:
+		var m: Array = marine.mouillage(marine.navire(int(k)))
+		if m.is_empty() or route.size() < 2:
+			return
+		chemin[int(k)] = Marine.longueur(_route(m, route))
+	_en_file[str(x["k"])] = true
+	x["navires"].sort_custom(func(a, b): return chemin[int(a)] < chemin[int(b)])
+
+
+## De sa place au bout de la route : tout droit hors du rang des navires à quai, puis la route.
+func _route(m: Array, route: PackedVector2Array) -> PackedVector2Array:
+	var pts := _sortie(m)
+	var large: float = pts[1].distance_to(m[0]) + 40.0
+	for k in route.size():
+		if k >= route.size() - 2 or (route[k] - m[0]).dot(Vector2.from_angle(m[1])) > large or route[k].distance_to(m[0]) > 600.0:
+			pts.append_array(route.slice(k))
+			break
+	return pts
 
 
 ## Ce qui sépare le navire de rang i du premier de la file : assez d'eau entre deux coques, si longues soient-elles.
@@ -227,10 +266,24 @@ func _pirate(x: Dictionary) -> Dictionary:
 	if v.is_empty():
 		return {}
 	var d := Vector2.from_angle(v["cap"])
-	for r in [150.0, -150.0, 120.0, -120.0, 90.0, -90.0]:
-		var p: Vector2 = v["p"] + d.orthogonal() * r
-		if marine.cite.carte.eau_bloque(p) and marine.cite.carte.eau_bloque(p + d * 60.0) and marine.cite.carte.eau_bloque(p - d * 60.0):
-			return {"p": p, "cap": v["cap"], "arret": true, "blason": -1, "canons": Marine._selon(Marine.conf()["guerre"]["pirates"]).get("canons", false)}
+	var coque := float(Marine.type(Marine._selon(Marine.conf()["guerre"]["pirates"])["t"])["long_u"]) / 2.0
+	var autres := []                        # les coques de la flotte qu'il ne doit pas toucher : [un bout, l'autre]
+	for k in x["navires"].slice(1) if x.has("navires") else []:
+		var o := ou("n:%d" % int(k))
+		if not o.is_empty():
+			var axe := Vector2.from_angle(o["cap"]) * float(Marine.type(marine.navire(int(k))["t"])["long_u"]) / 2.0
+			autres.append([o["p"] - axe, o["p"] + axe])
+	for marge in [85.0, 0.0]:
+		for avance in [0.0, 60.0, 110.0, 170.0]:
+			for r in [150.0, -150.0, 120.0, -120.0, 90.0, -90.0]:
+				var p: Vector2 = v["p"] + d.orthogonal() * r + d * avance
+				if not range(-1, 2).all(func(k): return marine.cite.carte.eau_bloque(p + d * 60.0 * k)):
+					continue
+				if marge > 0.0 and autres.any(func(o):
+						var g := Geometry2D.get_closest_points_between_segments(p - d * coque, p + d * coque, o[0], o[1])
+						return g[0].distance_to(g[1]) < marge):
+					continue
+				return {"p": p, "cap": v["cap"], "arret": true, "blason": -1, "canons": Marine._selon(Marine.conf()["guerre"]["pirates"]).get("canons", false)}
 	return {}
 
 
