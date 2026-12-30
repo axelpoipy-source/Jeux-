@@ -46,6 +46,7 @@ func configurer(j: AnimationPlayer, allures: Dictionary) -> void:
 	j.get_parent().add_child(self)
 	tree_root = b
 	anim_player = get_path_to(j)
+	callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL      # on l'avance quand on le montre
 	active = true
 
 
@@ -69,6 +70,7 @@ func jouer(geste: String, v: float, delta: float, ou := -1.0) -> void:
 	_v = lerpf(_v, v, 1.0 - exp(-6.0 * delta))
 	set("parameters/pas/blend_position", clampf(_v, float(_vitesses[0]), float(_vitesses[-1])))
 	set("parameters/cadence/scale", v / foulee(_v))
+	advance(delta)
 
 
 ## Longueur de deux pas à la vitesse v ; plus lentement que la flânerie, les pas raccourcissent encore.

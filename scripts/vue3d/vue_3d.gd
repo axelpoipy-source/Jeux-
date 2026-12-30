@@ -116,6 +116,9 @@ func configurer(p: Node) -> void:
 	add_child(plans)
 	chemins = Chemins.new()
 	chemins.vue = self
+	effets = Effets.new()
+	effets.vue = self
+	add_child(effets)
 	var reperes := Reperes3D.new()
 	reperes.vue = self
 	add_child(reperes)
@@ -146,6 +149,7 @@ func montrer(c: Node2D) -> void:
 	_travail = null
 	carte = c
 	carte.vue3d = self
+	effets.guetter(carte.objets)
 	_gen = GenerateurCarte.new(carte.gen.graine)
 	_bosses.seed = carte.gen.graine & 0xffff
 	sols.clear()
@@ -763,6 +767,8 @@ func _recenser() -> void:
 		var o = tous[k]
 		if o is ObjetCarteType and pres.distance_squared_to(o.position) < 1.4e6 and (o.cle == "" or a_part(o.def)) and not Batis.famille_3d(o.def) and o.pont.is_empty() and not o.chantier.has("pont"):
 			_vus[o.get_instance_id()] = o
+		elif not o is ObjetCarteType and pres.distance_squared_to(o.position) < 1.4e6 and (o.has_meta("en3d") if o.has_meta("en3d") else _reconnaitre(o)):
+			_vus[o.get_instance_id()] = o
 	_rang_recense = fin
 	if fin < tous.size():
 		return
@@ -783,7 +789,7 @@ func _recenser() -> void:
 		if not is_instance_valid(vus[id]):
 			continue
 		if not _acteurs.has(id):
-			var a := Acteur.new()
+			var a: Node3D = Vehicules.new() if vus[id].has_meta("en3d") and vus[id].get_meta("en3d") == "chose" else Acteur.new()
 			add_child(a)
 			a.configurer(self, vus[id])
 			a.rang = _acteurs.size()
@@ -801,6 +807,15 @@ func _recenser() -> void:
 		else:
 			q.rythme = (1 if d < 34.0 else 2) if devant else 8
 		q.animer(devant)
+
+
+## Un habitant, un soldat, ou une chose qui roule, flotte ou se dresse, sans être un objet de la carte.
+func _reconnaitre(o: Node) -> bool:
+	if "_decl" in o and "sprite" in o and o.sprite != null and not o._decl.is_empty():
+		o.set_meta("en3d", "gens")
+	elif Vehicules.sorte(o) != "":
+		o.set_meta("en3d", "chose")
+	return o.has_meta("en3d")
 
 
 ## Flèches, sagaies et filets en l'air : le modèle suit la course de leur double et se plante où il se plante.
@@ -842,6 +857,9 @@ func _suivre_traits() -> void:
 var _traits: Dictionary = {}
 
 
+const Effets := preload("res://scripts/vue3d/effets_3d.gd")
+const Vehicules := preload("res://scripts/vue3d/vehicules_3d.gd")
+var effets: Node3D
 const Formes := preload("res://scripts/vue3d/formes_3d.gd")
 const Traces3D := preload("res://scripts/vue3d/traces_3d.gd")
 const Reperes3D := preload("res://scripts/vue3d/reperes_3d.gd")

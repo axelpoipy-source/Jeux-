@@ -51,10 +51,28 @@ func lire(o: Variant, qui: String) -> Dictionary:
 		if "sprite" in o and o.sprite != null:
 			for q in o.sprite.get_children():
 				if q is Coiffe:
-					r["plastron" if q.id.begins_with("cuirasse") else "tete"] = q.id
+					r["plastron" if q.id.begins_with("cuirasse") else ("panache" if q.id.begins_with("panache") else "tete")] = q.id
+		var camp := str(o._voulu.get("couleur", "")) if "_voulu" in o else ""
+		if camp != "":                       # à la bataille, chaque camp porte sa couleur
+			traits["vetement"] = camp
+			if r.has("etoffe"):
+				r["etoffe"] = str(c["teintes"]["vetement"][camp])
 	for k in ["peau", "cheveux", "vetement"]:
 		if str(traits.get(k, "")) != "":
 			r[k] = str(traits[k])
+	return r
+
+
+## Quelqu'un d'ici et d'aujourd'hui, tiré au sort par n.
+func quelconque(qui: String, n: int) -> Dictionary:
+	var c: Dictionary = vue.conf["habits"]
+	n = absi(n)
+	var r := {"qui": qui, "corps": "vetement_leger", "dessus": "", "tete": "", "cou": "", "peau": "halee", "cheveux": "", "vetement": "cuir"}
+	for k in ["peau", "cheveux", "vetement"]:
+		var l: Array = c["hasard"][k]
+		r[k] = l[n % l.size()]
+		n /= 7
+	_a_l_epoque(r, TenuesEpoque.actuelle(), "leger", TenuesEpoque.teinture("", n), n / 7)
 	return r
 
 
@@ -73,7 +91,7 @@ func _a_l_epoque(r: Dictionary, epoque: String, coupe: String, teinture: Diction
 ## Habille ce corps (homme, femme ou enfant posé dans la scène) ; loin : le maillage allégé.
 func vetir(corps: Node3D, p: Dictionary, loin := false) -> void:
 	var mi: MeshInstance3D = corps.find_children("*", "MeshInstance3D", true, false)[0]
-	var k := "|".join([p["qui"], p["corps"], p["dessus"], p["tete"], p["cou"], p.get("coiffure", ""), p.get("plastron", "")])
+	var k := "|".join([p["qui"], p["corps"], p["dessus"], p["tete"], p["cou"], p.get("coiffure", ""), p.get("plastron", ""), p.get("panache", "")])
 	if not _cousus.has(k):
 		_cousus[k] = _coudre(p)
 	mi.mesh = _cousus[k][1 if loin else 0]
@@ -103,7 +121,7 @@ func _teindre(p: Dictionary) -> ShaderMaterial:
 func _coudre(p: Dictionary) -> Array:
 	var c: Dictionary = vue.conf["habits"]
 	var porte: Array = []
-	for k in ["corps", "dessus", "plastron", "tete", "cou"]:
+	for k in ["corps", "dessus", "plastron", "tete", "panache", "cou"]:
 		if vue.existe("habit_%s_%s" % [p.get(k, ""), p["qui"]]):
 			porte.append(p[k])
 	var cache: Array = []
@@ -114,12 +132,15 @@ func _coudre(p: Dictionary) -> Array:
 		cache += c["cache"]["peau_de_bete"]
 	else:
 		cache.append("peau_de_bete")
-	var sources: Array = [[_maillage(p["qui"]), cache]]
+	var sources: Array = [[_maillage(p["qui"]), cache, false]]
 	for id in porte:
-		sources.append([_maillage("habit_%s_%s" % [id, p["qui"]]), []])
+		sources.append([_maillage("habit_%s_%s" % [id, p["qui"]]), [], id == p["corps"]])
+	var cuir := AABB()                                        # ce que la cuirasse couvre
+	if p.get("plastron", "") in porte:
+		cuir = _maillage("habit_%s_%s" % [p["plastron"], p["qui"]]).get_aabb()
 	var coupe := "habit_coiffure_%s_%s" % [p.get("coiffure", ""), p["qui"]]
 	if vue.existe(coupe):                                     # d'autres cheveux ; un chapeau en cache toujours le dessus
-		sources.append([_maillage(coupe), cache.duplicate()])
+		sources.append([_maillage(coupe), cache.duplicate(), false])
 		cache.append_array(["cheveux", "dessus"])
 	var res: Array = []
 	for loin in [false, true]:
@@ -134,6 +155,8 @@ func _coudre(p: Dictionary) -> Array:
 					continue
 				var b := me.surface_get_arrays(k)
 				var idx: PackedInt32Array = b[Mesh.ARRAY_INDEX]
+				if p.get("plastron", "") in porte and s[2]:
+					idx = _sous_la_cuirasse(idx, b[Mesh.ARRAY_VERTEX], cuir)
 				if n > 0:
 					for i in idx.size():
 						idx[i] += n
@@ -148,6 +171,20 @@ func _coudre(p: Dictionary) -> Array:
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		res.append(m)
 	return res
+
+
+## L'étoffe que la cuirasse couvre s'en va : elle ne la traverse donc jamais.
+func _sous_la_cuirasse(idx: PackedInt32Array, v: PackedVector3Array, c: AABB) -> PackedInt32Array:
+	var r := PackedInt32Array()
+	var bas := c.position.y + 0.012
+	var haut := c.end.y - 0.02
+	var large := c.size.x * 0.5
+	for i in range(0, idx.size(), 3):
+		var m := (v[idx[i]] + v[idx[i + 1]] + v[idx[i + 2]]) / 3.0
+		if m.y > bas and m.y < haut and absf(m.x) < large:
+			continue
+		r.append_array([idx[i], idx[i + 1], idx[i + 2]])
+	return r
 
 
 func _maillage(nom: String) -> ArrayMesh:

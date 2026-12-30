@@ -81,6 +81,36 @@ func tenir(id: String) -> void:
 		_allumer()
 
 
+var _pavois: Node3D = null             # le bouclier, au bras gauche
+var _nom_pavois := ""
+var _os_bras := [-1, -1]
+
+
+func bouclier(nom: String) -> void:
+	if nom == _nom_pavois:
+		return
+	_nom_pavois = nom
+	if _pavois != null:
+		_pavois.queue_free()
+		_pavois = null
+	if nom != "" and vue.existe(nom):
+		_pavois = vue.scene(nom, true)
+		os.add_child(_pavois)
+		_os_bras = [os.find_bone("avant.g"), os.find_bone("main.g")]
+
+
+## Sanglé à l'avant-bras, sa face vers le dehors.
+func _tenir_le_bouclier() -> void:
+	var a := os.get_bone_global_pose(_os_bras[0]).origin
+	var b := os.get_bone_global_pose(_os_bras[1]).origin
+	var d := (b - a).normalized()
+	var n := Vector3(0.72, 0.0, 0.69)
+	n = (n - d * n.dot(d)).normalized()
+	var haut := (Vector3.UP - n * n.y)
+	haut = haut.normalized() if haut.length() > 0.1 else d
+	_pavois.transform = Transform3D(Basis(haut.cross(n), haut, n), a.lerp(b, 0.72) + n * 0.085)
+
+
 func _nom(o: String) -> String:
 	return "%s.%s" % [o, _cote] if os.find_bone("%s.%s" % [o, _cote]) >= 0 else "%s_%s" % [o, _cote]
 
@@ -110,6 +140,8 @@ func _process_modification() -> void:
 		for k in 2:
 			var plie := Quaternion(axe, deg_to_rad([80.0, 92.0][k]))
 			os.set_bone_pose_rotation(_doigts[k], os.get_bone_pose_rotation(_doigts[k]).slerp(plie, _serre))
+	if _pavois != null:
+		_tenir_le_bouclier()
 	if _objet == null:
 		return
 	var t := _creux(_cote)

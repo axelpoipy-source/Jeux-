@@ -40,7 +40,7 @@
     "herbes_hautes_fauche": ["graminees", "herbe_haute"], "herbes_savane_fauche": ["herbe_savane"], "etranger": ["homme"], "nomade_enfant": ["enfant"], "voisin_enfant": ["enfant"], "voisin_enfant_leger": ["enfant"], "voisin_enfant_fourrure": ["enfant"], "palmier_nain_fibres": ["palmier_nain"], "joncs_fibres": ["joncs"], "cereales_sauvages": ["ble_sauvage", "engrain_sauvage"],
     "grotte": ["grotte", "grotte2", "grotte3", "grotte4"],
     "coulemelle": ["coulemelle"], "arbre_a_souche": ["souche"],
-    "cheval_bate": ["cheval_domestique"], "voisin_cheval": ["cheval_domestique"],
+    "cheval_bate": ["ane"], "voisin_cheval": ["cheval_domestique"],
     "nomade_homme": ["homme"], "nomade_femme": ["femme"], "marchand_convoi": ["homme"],
     "voisin_homme": ["homme"], "voisin_homme_leger": ["homme"], "voisin_homme_fourrure": ["homme"], "voisin_marchand": ["homme"],
     "voisin_femme": ["femme"], "voisin_femme_leger": ["femme"], "voisin_femme_fourrure": ["femme"],
@@ -77,5 +77,34 @@
     "petit_m": 0.17, "fonds": {"radeau": 0.19, "pirogue": 0.05}, "vergues": {"radeau": [0, 2.2, 0.42], "pirogue": [0, 2.22, 0.87]}, "pendent": ["panier", "seau_plein", "seau_vide", "filet"],
     "choses": {"bois": "branches_sol", "silex": "silex_sol", "pyrite": "pyrite_sol", "argile": "argile_sol", "bois_cerf": "andouiller_sol"},
     "traits": {"tir_arc": {"de": 0.13, "a": 0.70}, "tir_propulseur": {"de": 0.10, "a": 0.51}},
-    "gestes": {"action": "ramasser", "ramasser": "ramasser", "abattre": "coup_court", "miner": "percuteur", "miner_percuteur": "percuteur", "miner_pic_pierre": "pic", "miner_pic_andouiller": "pic", "chasser": "lancer", "laver": "batee", "pecher": "hamecon", "degager": "ramasser", "becher": "ramasser", "semer": "ramasser", "dormir": "couche", "moissonner": "cueillir"}}
+    "gestes": {"action": "ramasser", "ramasser": "ramasser", "abattre": "coup_court", "miner": "percuteur", "miner_percuteur": "percuteur", "miner_pic_pierre": "pic", "miner_pic_andouiller": "pic", "chasser": "lancer", "laver": "batee", "pecher": "hamecon", "degager": "ramasser", "becher": "ramasser", "semer": "ramasser", "dormir": "couche", "moissonner": "cueillir"}},
+  "vehicules": {
+    "note": "Ce qui porte, roule, flotte ou se dresse (scripts/vue3d/vehicules_3d.gd), en mètres. betes : la bête de la carte -> son modèle et son harnais ; chars : hauteur d'essieu, places de chaque bête [x, z] ; engins : corps, essieux, bras [pièce, pivot] ; selle : le bassin du cavalier au-dessus du dos [y, z] ; mors : la bouche du cheval debout ; equipage : [x, z, tourné de, geste] ; trains : l'avancée des essieux, en unités de leur dessin ; dessins : une image posée sur la carte -> son modèle.",
+    "betes": {"cheval_bate": {"modele": "ane", "harnais": ["harnais_bat", "bride_ane"]}, "cheval": {"modele": "cheval_domestique", "harnais": ["bride"]}, "vache": {"modele": "vache", "harnais": ["harnais_joug"]}},
+    "chars": {"char_boeufs": {"rayon": 0.6, "essieux": [0], "bete": "vache", "harnais": ["harnais_joug"], "places": [[-0.44, 2.0], [0.44, 2.0]]}, "chariot_rayons": {"rayon": 0.56, "essieux": [-0.75, 0.75], "bete": "vache", "harnais": ["harnais_joug"], "places": [[0, 2.45]]}, "chariot_bache": {"rayon": 0.6, "essieux": [-0.75, 0.75], "bete": "cheval", "harnais": ["harnais_trait", "bride"], "places": [[0, 2.45]]}, "char_guerre": {"rayon": 0.6, "essieux": [0], "bete": "cheval", "harnais": ["harnais_trait", "bride"], "places": [[-0.42, 1.95], [0.42, 1.95]]}, "belier": {"rayon": 0.42, "essieux": [], "bete": "vache", "harnais": ["harnais_joug"], "places": [[-0.44, 3.2], [0.44, 3.2]]}},
+    "engins": {"belier": {"corps": ["belier"], "essieux": [-1.25, 1.25], "bras": ["belier_poutre", [0, 1.38, 0]]}, "catapulte": {"corps": ["catapulte"], "essieux": [-0.95, 0.95], "bras": ["catapulte_bras", [0, 0.78, 0.15]]}, "bombarde": {"corps": ["bombarde_affut", "bombarde_fut"], "essieux": [0.15], "rayon": 0.6, "roue": "char_boeufs_roue", "bras": ["boulet_pierre", [0, -3, 0]]}},
+    "plancher": 0.755,
+    "selle": [0.59, -0.12],
+    "mors": [1.52, 1.2],
+    "rames": {"triere": 0.62, "barque": 0.42},
+    "poupe": {"marchand": 1.6, "triere": 1.6, "cogue": 2.6, "nef": 2.8, "caraque": 3.6, "galion": 4.2, "vapeur": 1.3},
+    "equipage": {"barque": [[0, -1.0, 0, "assis"]], "marchand": [[0.4, 1.8, 40, "repos"], [-0.5, -0.4, -90, "repos"], [0, -3.6, 0, "guider"]], "triere": [[0, 2.6, 0, "repos"], [0.3, -1.0, 60, "repos"], [-0.3, -2.6, -60, "repos"], [0, -5.0, 0, "guider"]], "cogue": [[0.6, 1.4, 60, "repos"], [-0.6, 0.2, -90, "repos"], [0, -3.8, 0, "guider"]], "nef": [[0.6, 1.4, 60, "repos"], [-0.6, 0.2, -90, "repos"], [0.4, 3.8, 20, "repos"], [0, -4.2, 0, "guider"]], "caraque": [[0.8, 1.4, 70, "repos"], [-0.8, 0.2, -90, "repos"], [0.3, -1.4, 160, "repos"], [0, -5.0, 0, "guider"]], "galion": [[0.9, 1.6, 70, "repos"], [-0.9, 0.2, -90, "repos"], [0.4, -1.6, 160, "repos"], [-0.4, 2.8, -30, "repos"], [0, -5.6, 0, "guider"]], "vapeur": [[0.6, 4.2, 40, "repos"], [-0.6, 3.0, -90, "repos"], [0.5, -3.8, 150, "repos"], [0, -5.4, 0, "guider"]]},
+    "trains": {"locomotive": {"petites": [15.5], "grandes": [1.5, -14.0], "bielle": true}, "tender": {"petites": [-7.5, 7.5]}, "houille": {"petites": [-8, 8]}, "vide": {"petites": [-8, 8]}, "couvert": {"petites": [-10.5, 10.5]}, "voiture": {"petites": [-12.5, 12.5]}},
+    "trophee": [[-0.3, 1.75, 0.12], [0.3, 1.7, 0.12], [0, 1.25, 0.16], [-0.32, 0.95, 0.14], [0.32, 0.9, 0.14]],
+    "dessins": {"trophee": "trophee", "tente_1": "camp_tente_1", "tente_2": "camp_tente_2", "vivres": "camp_vivres", "ratelier": "camp_ratelier", "pieux": "camp_pieux"}
+  },
+  "bouffees": {
+    "note": "Fumées, poussières et éclats (scripts/vue3d/effets_3d.gd) : n, vie_s, rayon du départ, ouvre (degrés), vitesse (m/s), pousse (m/s²), taille [au départ, à la fin] en mètres, teinte, force ; grain : un éclat solide de cette taille.",
+    "train": {"n": 34, "vie_s": 2.8, "rayon": 0.08, "ouvre": 12, "vitesse": [1.6, 2.4], "pousse": [0.25, 0.35, 0], "freine": 0.5, "taille": [0.45, 1.9], "teinte": "d9d6d0", "force": 0.62},
+    "vapeur": {"n": 44, "vie_s": 3.6, "rayon": 0.12, "ouvre": 12, "vitesse": [1.4, 2.2], "pousse": [0.3, 0.35, 0], "freine": 0.4, "taille": [0.5, 2.4], "teinte": "8b8680", "force": 0.55},
+    "canon": {"n": 14, "vie_s": 1.6, "rayon": 0.1, "ouvre": 16, "vitesse": [1.5, 5.0], "pousse": [0.2, 0.5, 0], "freine": 3.0, "taille": [0.3, 1.5], "teinte": "e2dfd8", "force": 0.75, "doux": false},
+    "bombarde": {"n": 26, "vie_s": 2.6, "rayon": 0.15, "ouvre": 20, "vitesse": [1.5, 7.0], "pousse": [0.2, 0.5, 0], "freine": 3.2, "taille": [0.5, 2.6], "teinte": "dcd8d0", "force": 0.8, "doux": false},
+    "poussiere": {"n": 12, "vie_s": 1.1, "rayon": 0.25, "ouvre": 80, "vitesse": [0.4, 1.4], "pousse": [0, 0.1, 0], "freine": 1.6, "taille": [0.25, 1.0], "teinte": "b9a384", "force": 0.5},
+    "ecume": {"n": 40, "vie_s": 1.4, "rayon": 1.4, "ouvre": 50, "vitesse": [0.5, 1.6], "pousse": [0, -1.6, 0], "freine": 0.5, "taille": [0.3, 1.1], "teinte": "eef5f6", "force": 0.6},
+    "gerbe": {"n": 22, "vie_s": 0.95, "rayon": 0.12, "ouvre": 14, "vitesse": [2.5, 5.5], "pousse": [0, -9, 0], "taille": [0.2, 0.5], "teinte": "eef5f6", "force": 0.8},
+    "seau": {"n": 26, "vie_s": 0.55, "rayon": 0.1, "ouvre": 7, "vitesse": [4.6, 5.6], "pousse": [0, -9, 0], "taille": [0.12, 0.26], "teinte": "cfe4ea", "force": 0.8, "plein": 0.5},
+    "vapeur_seau": {"n": 10, "vie_s": 1.6, "rayon": 0.4, "ouvre": 30, "vitesse": [0.5, 1.2], "pousse": [0, 0.6, 0], "taille": [0.4, 1.4], "teinte": "eceae6", "force": 0.5, "coup": 0.3},
+    "copeaux": {"n": 14, "vie_s": 0.9, "rayon": 0.15, "ouvre": 60, "vitesse": [1.5, 4.0], "pousse": [0, -9, 0], "taille": [1, 1], "teinte": "b08a5a", "force": 1.0, "doux": false, "grain": [0.03, 0.16, 0.02]},
+    "etincelles": {"n": 9, "vie_s": 0.28, "rayon": 0.03, "ouvre": 85, "vitesse": [1.5, 3.5], "pousse": [0, -4, 0], "taille": [1, 1], "teinte": "fff0c0", "force": 1.0, "doux": false, "grain": [0.008, 0.07, 0.008]}
+  }
 }

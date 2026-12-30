@@ -245,17 +245,21 @@ func _montrer(u: float, delta: float) -> void:
 			if float(w["allure"]) > 5.0:
 				w["vers"] = s.position.direction_to(la)
 			p = pas
+		var haut := 0.0
+		var grimpe := 0.0
 		if not sol.tertres.is_empty():       # il monte sur la butte
-			p.y -= sol.hauteur(p) * float(conf()["terrain"]["tertre"]["haut_u"])
+			haut = sol.hauteur(p) * float(conf()["terrain"]["tertre"]["haut_u"])
+			p.y -= haut
 		s.z_index = 0
 		if float(w["leve"]) > 0.0 or float(w["leve_avant"]) > 0.0:      # sur l'échelle : devant le mur ou derrière lui, selon le côté
 			var e: Dictionary = combat.echelle("e:%d" % int(w["monte"].get("e", 0)))
 			s.z_index = 1 if not e.is_empty() and p.y > float(e["y"]) else 0
-			p.y -= lerpf(float(w["leve_avant"]), float(w["leve"]), u)
+			grimpe = lerpf(float(w["leve_avant"]), float(w["leve"]), u)
+			p.y -= grimpe
 		var part := -1.0
 		if float(w["coup"]) >= 0.0:
 			part = clampf((_reel - float(w["coup"])) / geste_s, 0.0, 0.999)
-		s.vouloir(s._voulu.merged({"p": p, "eau": w["terrain"] == "gue", "vers": w["vers"], "allure": w["allure"], "part": part, "geste": "lancer",
+		s.vouloir(s._voulu.merged({"p": p, "eau": w["terrain"] == "gue", "vers": w["vers"], "allure": w["allure"], "part": part, "geste": "lancer", "haut": haut + grimpe, "grimpe": grimpe,
 			"tendue": Combat.lance_pierre(h) and float(b["t"]) > float(w["pret"]) - 3.0, "joie": b["issue"] != "" and int(h["c"]) == (0 if b["issue"] == "gagne" else 1)}, true))
 		s.choisi = choisis.has(i)
 		_montrer_la_torche(i, s, bool(w["torche"]))
@@ -283,6 +287,7 @@ func _montrer_la_torche(i: int, s: Node2D, allumee: bool) -> void:
 		if is_instance_valid(_torches[i]):
 			_torches[i].queue_free()
 		_torches.erase(i)
+		s.remove_meta("torche")
 		return
 	var n := Node2D.new()
 	n.z_index = 1
@@ -299,6 +304,7 @@ func _montrer_la_torche(i: int, s: Node2D, allumee: bool) -> void:
 	n.position = Vector2(-7 if (combat.vif(i)["vers"] as Vector2).x < 0.0 else 7, -9)
 	n.rotation = 0.5 * signf(n.position.x)
 	s.add_child(n)
+	s.set_meta("torche", true)
 	Sons.moment("feu_gagne", s.position)
 	_torches[i] = n
 

@@ -187,7 +187,7 @@ func _passer_l_eau(cle: String, p: Vector2, v: Dictionary, voulus: Dictionary) -
 func _atteler(cle: String, m: Dictionary, v: Dictionary, tr: Array, tt: Array, voulus: Dictionary) -> void:
 	var avance := float(Donnees.caravanes["attelages"]["chars"][m["char"]]["avance_u"])
 	var p: Vector2 = v["p"] + v["vers"] * avance * Vector2(1.0, 0.72)
-	voulus[cle + ":bete"] = {"p": p, "vers": v["vers"], "allure": v["allure"], "s": v["s"], "qui": {"bete": m["tire"]}}
+	voulus[cle + ":bete"] = {"p": p, "vers": v["vers"], "allure": v["allure"], "s": v["s"], "qui": {"bete": m["tire"], "attelee": true}}
 
 
 ## L'ordre de marche : chacun avec la place qu'il prend (avant, apres) dans la file.
@@ -312,9 +312,16 @@ class Marcheur extends Node2D:
 	var _vue := "face"
 	var _large := 6.0
 	var _cadence := 34.0
+	var quoi := ""                            # quel char ou quelle bête (scripts/vue3d/vehicules_3d.gd)
+	var attelee := false
+	var _decl: Dictionary = {}                # un marchand à pied : son corps en 3D
+	var sprite: AnimatedSprite2D = null
+	var _voulu: Dictionary = {}
 
 	func configurer(qui: Dictionary) -> void:
 		_char = qui.has("char")
+		quoi = str(qui.get("char", qui.get("bete", "")))
+		attelee = qui.has("attelee")
 		var decl: Dictionary = _decl_char(str(qui["char"])) if _char else Donnees.objets[str(qui["bete"])]["sprite"]
 		var cle := str(qui.get("char", qui.get("bete", "")))
 		_sprite = FabriqueSprites.creer(decl)
@@ -325,6 +332,9 @@ class Marcheur extends Node2D:
 		var m: Dictionary = decl["animations"]["marche"]
 		_cadence = float(m.get("pas_px", 26.0)) * float(m["fps"]) / float(m["frames"])
 		_large = 15.0 if _char else float(decl["cadre"][0]) * 0.2
+		if quoi == "marchand_convoi":
+			_decl = decl
+			sprite = _sprite
 		add_child(_sprite)
 		modulate.a = 0.0
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.5)
@@ -339,6 +349,7 @@ class Marcheur extends Node2D:
 		return {"feuille": "sprites/caravanes/%s.png" % id, "cadre": c["cadre"], "animations": a, "directions": dirs}
 
 	func vouloir(v: Dictionary) -> void:
+		_voulu = v
 		position = v["p"]
 		var d: Vector2 = v["vers"]
 		_vue = FabriqueSprites.vue(d, _vue)

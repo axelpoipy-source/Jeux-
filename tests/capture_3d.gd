@@ -41,7 +41,7 @@ func _initialize() -> void:
 		_p.humain.position = _lieu + Vector2(v[0], v[1])
 		if OS.get_environment("LIEU") != "" and k == 2:            # LIEU=pont : au pied d'un pont jeté sur l'eau voisine ; LIEU=champ : au bord d'un champ
 			await _amenager(OS.get_environment("LIEU"))
-			_lieu = _p.humain.position if OS.get_environment("LIEU").begins_with("cite") else _lieu
+			_lieu = _p.humain.position if OS.get_environment("LIEU").begins_with("cite") or OS.get_environment("LIEU").begins_with("parade") else _lieu
 		if _haut:
 			_p.ouvrir_vue_haute()
 			_p.vue3d.plongee_haute = deg_to_rad(v[5])
@@ -274,6 +274,9 @@ func _amenager(quoi: String) -> void:
 		_p.humain.position = o.position + Vector2(20, 60)
 		print("feu ", o.def["id"])
 		return
+	if quoi.begins_with("parade"):                        # LIEU=parade:route|troupe|mer|rail|siege|dressage+fer : tout ce qui marche, roule ou flotte, sans attendre la partie
+		await _defiler(quoi.trim_prefix("parade:"))
+		return
 	if quoi.begins_with("cite"):                          # LIEU=cite:briques|colombages|ouvriere|immeuble|tour_jardin : une ville de ce temps ; +fer : sa voie ferrée
 		await _fonder(quoi.trim_prefix("cite:"))
 		return
@@ -386,3 +389,111 @@ func _camper() -> void:
 
 func Donnees_() -> Node:
 	return root.get_node("Donnees")
+
+
+# ------------------------------------------------------------------ une parade
+class Meneur extends Node:
+	var l: Array = []                          # [ce qui avance, ce qu'on lui demande, sa vitesse]
+	var t := 0.0
+
+	func _process(delta: float) -> void:
+		t += delta
+		for x in l:
+			if not is_instance_valid(x[0]):
+				continue
+			var v: Dictionary = x[1]
+			v["p"] = v["de"] + (v["vers"] as Vector2) * float(x[2]) * t
+			if v.has("tour"):                  # un coup qui recommence
+				v["part"] = fposmod(t / 1.1 + float(v["tour"]), 1.0)
+			x[0].vouloir(v) if x[0].has_method("vouloir") else x[0].montrer(v, delta, true)
+
+
+func _defiler(quoi: String) -> void:
+	var c: Node = _p.monde
+	var tech := root.get_node("Technologies")
+	var jusque := ["prehistoire", "antiquite", "ages_intermediaires"].find(quoi.get_slice("+", 1)) if quoi.contains("+") else 1
+	for e in Donnees_().technologies:
+		if ["prehistoire", "antiquite", "ages_intermediaires", "industriel"].find(str(e.get("age", ""))) in range(0, jusque + 1):
+			tech.etats[e["id"]]["etat"] = "maitrisee"
+	tech.progression_changee.emit()
+	var m := Meneur.new()
+	root.add_child(m)
+	var h: Vector2 = _p.humain.position
+	if not quoi.begins_with("mer"):            # un pré sec et large
+		for r in range(200, 4000, 40):
+			var bon := false
+			for a in 16:
+				var q: Vector2 = _depart + Vector2.from_angle(a * TAU / 16.0) * r
+				if range(12).all(func(k): return c.eau_a(q + Vector2.from_angle(k * TAU / 12.0) * 190.0) == 0 and c.eau_a(q + Vector2.from_angle(k * TAU / 12.0) * 90.0) == 0):
+					h = q
+					bon = true
+					break
+			if bon:
+				break
+		_p.humain.position = h
+		_lieu = h
+		c.suivre(h, true)
+		for i in 5:
+			await process_frame
+	var Troupe: GDScript = load("res://scripts/troupe.gd")
+	var ajoute := func(o: Node2D, v: Dictionary, vite: float) -> void:
+		c.objets.add_child(o)
+		v["de"] = v["p"]
+		v["allure"] = vite
+		if o.has_method("configurer") and o.get_script().resource_path != "":
+			o.configurer(hash(v["p"]), v, 30.0)
+		else:
+			o.configurer(hash(v["p"]), v, 30.0) if v.has("outil") else o.configurer(v["qui"])
+		m.l.append([o, v, vite])
+	for q in c.autour(h, 260.0):
+		if q.def.get("categorie", "") != "":
+			q.visible = false
+			c.retirer_objet(q)
+	match quoi.get_slice("+", 0):
+		"troupe":
+			for i in 10:
+				var v := {"p": h + Vector2(-60 + (i % 5) * 26, 20 + (i / 5) * 24), "vers": Vector2.RIGHT, "blason": i % 9, "outil": ["lance_bronze", "epee_fer", "arc", "hache_fer", "epieu"][i % 5], "bouclier": i % 5 != 2,
+					"casque": ["casque_bronze", "casque_fer", ""][i % 3], "cuirasse": ["cuirasse_bronze", "cuirasse_cuir", ""][i % 3], "panache": "panache_2" if i == 1 else "", "geste": "lancer", "part": -1.0, "couleur": ["ocre_rouge", "gris"][i % 2], "ennemi": i % 2 == 1}
+				if i >= 5:
+					v["tour"] = i * 0.17
+				if i == 1:
+					v["etendard"] = 0
+				ajoute.call(Troupe.Soldat.new(), v, 22.0 if i < 5 else 0.0)
+			for i in 4:
+				var v := {"p": h + Vector2(-70 + i * 46, 84), "vers": Vector2.RIGHT, "blason": 0, "outil": ["lance_bronze", "arc", "epee_fer", "lance_fer"][i], "bouclier": i != 1, "casque": "casque_bronze", "geste": "lancer", "part": -1.0,
+					"couleur": "ocre_rouge", "monture": "char_guerre" if i == 3 else "cheval_selle"}
+				if i > 0:
+					v["tour"] = i * 0.21
+				ajoute.call(load("res://scripts/monte.gd").new(), v, [34.0, 0.0, 0.0, 26.0][i])
+		"route":
+			var Marcheur: GDScript = load("res://scripts/convois.gd").Marcheur
+			for x in [["marchand_convoi", -70, 30, true], ["cheval_bate", -40, 30, true], ["char_boeufs", -70, 60, false], ["chariot_rayons", 10, 60, false], ["chariot_bache", 10, 96, false], ["char_guerre", -90, 96, false]]:
+				ajoute.call(Marcheur.new(), {"p": h + Vector2(x[1], x[2]), "vers": Vector2.RIGHT, "qui": {"bete" if x[3] else "char": x[0]}}, 18.0)
+		"siege":
+			for i in 3:
+				ajoute.call(load("res://scripts/belier.gd").new(), {"p": h + Vector2(-70 + i * 66, 50), "vers": Vector2.RIGHT, "outil": "", "engin": ["belier", "catapulte", "bombarde"][i], "part": -1.0, "tour": i * 0.2}, 0.0)
+			for i in 7:
+				var s := Sprite2D.new()
+				s.texture = root.get_node("Donnees").texture(["props/campement/tente_1.png", "props/campement/tente_2.png", "props/campement/vivres.png", "props/campement/ratelier.png", "props/campement/pieux.png", "sprites/guerre/trophee.png", "sprites/guerre/bouclier_1.png"][i])
+				s.position = h + Vector2(-110 + i * 40, 100 + (i % 2) * 14)
+				c.objets.add_child(s)
+		"mer":
+			var bon := Vector2.INF
+			for r in range(100, 6000, 60):
+				for a in 24:
+					var q: Vector2 = _depart + Vector2.from_angle(a * TAU / 24.0) * r
+					if bon == Vector2.INF and [Vector2.ZERO, Vector2(260, 0), Vector2(-260, 0), Vector2(0, 260), Vector2(0, -260), Vector2(130, 130), Vector2(-130, 130)].all(func(d): return c.eau_bloque(q + d)):
+						bon = q
+			print("mer ", bon - _depart)
+			_p.humain.position = bon
+			_p.humain.visible = false
+			var l := ["barque", "marchand", "triere", "cogue", "nef", "caraque", "galion", "vapeur"]
+			for i in l.size():
+				var n: Node2D = load("res://scripts/navire.gd").new()
+				c.objets.add_child(n)
+				n.configurer(l[i], i * 31)
+				var v := {"p": bon + Vector2(-255 + (i % 4) * 170, -90 + (i / 4) * 130), "vers": Vector2.RIGHT.rotated(-0.5), "cap": -0.5, "canons": l[i] in ["caraque", "galion"], "blason": [0, 0, 2, 0, 3, 0, -1, 0][i], "quai": l[i] == "marchand"}
+				v["de"] = v["p"]
+				m.l.append([n, v, 0.0 if v["quai"] else 12.0])
+	for i in 6:
+		await process_frame

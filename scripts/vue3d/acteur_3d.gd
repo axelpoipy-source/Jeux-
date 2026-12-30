@@ -33,7 +33,8 @@ var _etats: Array = []                 # vide, à moitié, plein : les mêmes mo
 func configurer(v: Node3D, o: Node2D) -> void:
 	vue = v
 	double = o
-	if "membre_id" in o:
+	_quidam = "sprite" in o and "_decl" in o and not "def" in o and not "membre_id" in o
+	if "membre_id" in o or _quidam:
 		modele = corps_de(o)
 	else:
 		modele = vue.modele_de(o.def, o.position)
@@ -66,7 +67,7 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			for k in 2:
 				_etats.append(vue.scene("%s_e%d" % [modele, k + 1]))
 				add_child(_etats[-1])
-	elif not str(o.def.get("id", "")) in vue.conf["invisibles"]:
+	elif "def" in o and not str(o.def.get("id", "")) in vue.conf["invisibles"]:
 		_dessin = Sprite3D.new()
 		add_child(_dessin)
 	if "chantier" in o and not o.chantier.is_empty():
@@ -99,7 +100,7 @@ func eloigner(d: float) -> void:
 	var c: Dictionary = vue.conf["habits"]
 	var loin := d > float(c["loin_m"]) + (-2.0 if _loin else 2.0)
 	var h := _habits
-	if vue.horloge > _revoir and "membre_id" in double:
+	if vue.horloge > _revoir and ("membre_id" in double or _quidam):
 		_revoir = vue.horloge + float(c["revoir_s"])
 		h = vue.robes.lire(double, modele)
 	if loin != _loin or h != _habits:
@@ -110,7 +111,7 @@ func eloigner(d: float) -> void:
 
 ## Rien n'y bouge jamais : un coffre, un four éteint.
 func inerte() -> bool:
-	return _joueur == null and _feu == null and _bati == null and "def" in double and not double.def.has("comportement") and not double.def.has("aquatique")
+	return not _quidam and _joueur == null and _feu == null and _bati == null and "def" in double and not double.def.has("comportement") and not double.def.has("aquatique")
 
 
 ## Hors de l'image, le corps garde sa pose.
@@ -121,13 +122,13 @@ func animer(oui: bool) -> void:
 
 ## Homme, femme ou enfant : le corps de quelqu'un de la tribu.
 static func corps_de(o: Node) -> String:
-	var f := str(o.feuille()) if o.has_method("feuille") else ""
+	var f := str(o.feuille()) if o.has_method("feuille") else (str(o._decl.get("feuille", "")) if "_decl" in o and not "membre_id" in o else "")
 	return "enfant" if f.contains("enfant") else ("femme" if f.contains("femme") else "homme")
 
 
 ## L'enfant a grandi : son corps est à refaire.
 func perime() -> bool:
-	return "membre_id" in double and modele != corps_de(double)
+	return ("membre_id" in double or _quidam) and modele != corps_de(double)
 
 
 ## Le bâtiment à venir, pâle ; ce qui est déjà déposé le fait monter du sol, en vraie matière.
@@ -275,7 +276,9 @@ func suivre(delta: float) -> void:
 		if n >= 0.0:
 			for q in _flammes:
 				q.material_override.set_shader_parameter("jour", part)
-	visible = double.visible
+	visible = double.visible and (not _quidam or double.modulate.a > 0.35)
+	if _quidam and visible and assise == null:
+		_en_armes()
 	if not visible:
 		return
 	var p: Vector2 = double.position
@@ -378,7 +381,11 @@ var _vire := 0.0                       # rotation lissée (rad/s)
 
 
 func _promener(p: Vector2, delta: float) -> void:
+	if assise != null:
+		_tenir_assis(delta)
+		return
 	var c: Dictionary = vue.conf["demarche"]
+	p.y += _leve
 	if _ici == Vector2.INF or _ici.distance_to(p) > 8.0 * vue.U:      # il a changé d'endroit d'un coup (chargement, porte)
 		_ici = p
 		_glisse = Vector2.ZERO
@@ -395,8 +402,12 @@ func _promener(p: Vector2, delta: float) -> void:
 		_allure = _glisse.length()
 		_elan = lerpf(_elan, clampf((_allure - avant) / delta, -9.0, 9.0), 1.0 - exp(-7.0 * delta))
 	position = vue.vers3(_ici)
-	position.y = vue.pied_a(_ici)
-	var barque := _embarquer()
+	position.y = vue.pied_a(_ici) + _leve / vue.U
+	if _quidam and _coucher():
+		_demarche.jouer("tombe", 0.0, delta, 0.999 * _chute)
+		_mains.tenir("")
+		return
+	var barque := "" if _quidam else _embarquer()
 	var occupe: bool = double.has_method("occupe") and double.occupe()
 	var vers := _cap
 	if _allure > 0.25:
@@ -407,6 +418,10 @@ func _promener(p: Vector2, delta: float) -> void:
 		vers = atan2(double._arbre.position.x - _ici.x, double._arbre.position.y - _ici.y)
 	elif "regard" in double and double.regard != Vector2.ZERO:
 		vers = atan2(double.regard.x, double.regard.y)
+	elif _quidam:
+		var q := _regarde()
+		if q != Vector2.ZERO:
+			vers = atan2(q.x, q.y)
 	# il se tourne en y mettant du corps : vite mais jamais d'un coup
 	var voulu := clampf(angle_difference(_cap, vers) * float(c["tourne"]), -float(c["tourne_max"]), float(c["tourne_max"]))
 	_vire = lerpf(_vire, voulu, 1.0 - exp(-14.0 * delta))
@@ -418,9 +433,11 @@ func _promener(p: Vector2, delta: float) -> void:
 	var ou := -1.0
 	if barque != "":
 		a = "ramer" if _allure > 0.2 else "ramer_repos"
-	elif _allure > 0.22 and a != "couche":
+	elif _leve_monte:
+		a = "grimper"
+	elif _allure > 0.22 and a != "couche" and not (_quidam and _ou >= 0.0):
 		a = "va"
-	elif occupe and _ou >= 0.0:
+	elif (occupe or _quidam) and _ou >= 0.0:
 		ou = _ou
 	_demarche.jouer(a, _allure, delta, ou)
 	_mains.geste = a
@@ -428,6 +445,99 @@ func _promener(p: Vector2, delta: float) -> void:
 	_mains.tenir("pagaie" if barque != "" else ("" if a == "couche" else _tenu()))
 	if a == "va" and double.has_method("empreinte_en"):
 		_marquer()
+
+
+# ------------------------------------------------------------------ habitants, soldats, cavaliers
+var _quidam := false                   # un passant ou un soldat : ni membre de la tribu, ni objet de la carte
+var assise: Node3D = null              # sa monture ou son char le porte (vehicules_3d.gd)
+var cocher := false
+var _leve := 0.0                       # de combien d'unités il est au-dessus du sol : une butte, une échelle
+var _leve_monte := false
+var _chute := 0.0
+var _anneaux: Array = []               # à ses pieds : l'ennemi, celui qu'on a choisi
+
+
+## Où il regarde quand il ne marche pas.
+func _regarde() -> Vector2:
+	if "_voulu" in double:
+		return double._voulu.get("vers", Vector2.ZERO)
+	if "_porteur" in double and double._porteur != null and not double._porteur._but.is_empty() and double._porteur._jet >= 0.0:
+		return double.cite._pos(double._porteur._but) - double.position
+	var v := str(double._vue) if "_vue" in double else ""
+	return Vector2(0, 1) if v == "face" else (Vector2(0, -1) if v == "dos" else (Vector2(-1, 0) if double.sprite.flip_h else Vector2(1, 0)))
+
+
+## Le coup de son arme à l'instant où il en est, sa joie, ou le seau qu'il lance.
+func _geste_du_quidam() -> String:
+	if "_porteur" in double and double._porteur != null and double._porteur._jet >= 0.0:
+		_ou = clampf(double._porteur._jet / float(Outillage.reglages("jeter_seau")["duree"]), 0.0, 0.999)
+		return "jeter_seau"
+	if not "_bouclier" in double:
+		return ""
+	var v: Dictionary = double._voulu
+	if float(v.get("part", -1.0)) >= 0.0:
+		_ou = clampf(float(v["part"]), 0.0, 0.999)
+		var m := str(double._mouvement())
+		m = str(vue.conf["mains"]["gestes"].get(m, m))
+		return m if _joueur.has_animation(m) else "coup_court"
+	return "joie" if v.get("joie", false) else ""
+
+
+## Tombé : il bascule en arrière et reste étendu.
+func _coucher() -> bool:
+	var r: float = absf(double.sprite.rotation) / (PI / 2.0)
+	if r < 0.01 or not "_voulu" in double:
+		return false
+	_chute = minf(1.0, r)
+	_corps.basis = Basis(Vector3.UP, _cap) * Basis(Vector3.RIGHT, -deg_to_rad(86.0) * _chute * _chute)
+	position.y += 0.13 * _chute
+	for a in _anneaux:
+		a.visible = false
+	return true
+
+
+## Son bouclier au bras, son étendard au dos, l'anneau à ses pieds.
+func _en_armes() -> void:
+	if not "_bouclier" in double:
+		return
+	var v: Dictionary = double._voulu
+	_leve = float(v.get("haut", 0.0))
+	_leve_monte = float(v.get("grimpe", 0.0)) > 0.0
+	_mains.bouclier("bouclier_%d" % int(v["blason"]) if double._bouclier != null else "")
+	if v.has("etendard") and not has_meta("etendard"):
+		set_meta("etendard", true)
+		var os := _corps.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var a := BoneAttachment3D.new()
+		a.bone_name = "torse"
+		os.add_child(a)
+		var e: Node3D = vue.scene("etendard_%d" % int(v["etendard"]), true)
+		a.add_child(e)
+		e.transform = os.get_bone_global_rest(os.find_bone("torse")).affine_inverse() * Transform3D(Basis(Vector3.RIGHT, -0.06), Vector3(0.05, 0.75, -0.19))
+	if double.choisi or v.get("ennemi", false) or not _anneaux.is_empty():
+		if _anneaux.is_empty():
+			_anneaux = [vue.effets.anneau("fruit_2", 0.52, 0.10), vue.effets.anneau("ciel_4", 0.62, 0.07)]
+			for a in _anneaux:
+				add_child(a)
+		_anneaux[0].visible = v.get("ennemi", false)
+		_anneaux[1].visible = double.choisi
+
+
+## En selle ou debout dans un char : le corps suit sa monture, les bras suivent son arme.
+func _tenir_assis(delta: float) -> void:
+	var a := _geste_du_quidam()
+	var ou := _ou if a != "" and a != "joie" else -1.0
+	_corps.basis = Basis.IDENTITY
+	if cocher:
+		if a == "" or a == "joie":
+			a = "guider" if a == "" else "joie"
+	else:
+		a = str({"": "selle", "joie": "selle", "estoc": "selle_estoc", "lancer": "selle_estoc", "tir_arc": "selle_tir"}.get(a, "selle_taille"))
+	_demarche.jouer(a, 0.0, delta, ou)
+	_mains.geste = "tir_arc" if a == "selle_tir" else a
+	_mains.instant = ou
+	_mains.tenir(_tenu())
+	if "_voulu" in double:
+		_mains.bouclier("bouclier_%d" % int(double._voulu["blason"]) if double._bouclier != null else "")
 
 
 var _pieds: Array = []                 # le squelette, puis les deux chevilles
@@ -467,6 +577,10 @@ func _geste_du_corps(occupe: bool) -> String:
 		return "repos"
 	if "_couche" in double and double._couche:
 		return "couche"
+	if _quidam:
+		var g := _geste_du_quidam()
+		if g != "":
+			return g
 	var nom := str(sp.animation).trim_suffix("_face").trim_suffix("_dos")
 	if nom.begins_with("outil_"):
 		nom = nom.trim_prefix("outil_")
@@ -487,6 +601,12 @@ func _geste_du_corps(occupe: bool) -> String:
 func _tenu() -> String:
 	if "_outil_main" in double and double._outil_main != null and double._outil_main.visible:
 		return double._outil_id
+	if _quidam:
+		if "_outil" in double:                 # un soldat et son arme ; la torche de celui qui met le feu
+			return "torche" if double.has_meta("torche") else str(double._outil)
+		if "_porteur" in double and double._porteur != null:
+			return "seau_plein" if double._porteur._plein else "seau_vide"
+		return ""
 	if "outil" in double and "_main" in double and double._main != null and double._main.visible:
 		return double.outil                    # un voisin au travail
 	return ""

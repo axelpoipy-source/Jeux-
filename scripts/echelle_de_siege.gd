@@ -23,12 +23,16 @@ func suivre(e: Dictionary, pied: Vector2, porteurs: Array) -> void:
 	_dehors = Vector2(float(e["n"][0]), float(e["n"][1]))
 	var u := float(e["u"])
 	_dressee = u >= 1.0
+	set_meta("leve", u)                           # la vue en 3D lit ces trois-là
+	set_meta("pousse", float(e["pousse"]))
 	if u <= 0.0 and not porteurs.is_empty():      # sur leurs épaules, dans le sens de la marche
 		var vers: Vector2 = porteurs[0]._voulu.get("vers", -_dehors)
+		set_meta("portee", vers)
 		position = porteurs[0].position + Vector2(0, 0.5) - vers * 26.0
 		_s.position.y = -15.0
 		_image(0, vers)
 		return
+	remove_meta("portee")
 	position = pied
 	_s.position.y = 0.0
 	_image(clampi(floori(u * PAS), 0, PAS - 1), -_dehors)
@@ -47,6 +51,7 @@ func _image(k: int, vers: Vector2) -> void:
 func tomber() -> void:
 	var t := create_tween()
 	if _dressee:
+		create_tween().tween_method(func(x: float): set_meta("tombe", x), 0.0, 1.0, 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 		if absf(_dehors.x) > 0.5:
 			t.tween_property(_s, "rotation", _dehors.x * 1.2, 0.55).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 		else:

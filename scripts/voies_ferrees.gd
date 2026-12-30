@@ -558,6 +558,8 @@ class Wagon extends Node2D:
 	var _gauche := false
 	var a := 0.0
 	var _long := 40.0
+	var quoi := ""                         # le véhicule, et le chemin qu'ont fait ses roues
+	var roule := 0.0
 
 	func _init() -> void:
 		modulate.a = 0.0
@@ -567,6 +569,8 @@ class Wagon extends Node2D:
 
 	## qui : le véhicule ; angle au sol ; s : le chemin fait, qui tourne les roues.
 	func montrer(qui: String, p: Vector2, angle: float, s: float) -> void:
+		quoi = qui
+		roule = s
 		position = p
 		a = wrapf(angle, -PI, PI)
 		var d: Dictionary = Donnees.trains["vehicules"][qui]
