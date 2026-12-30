@@ -66,7 +66,7 @@ func _clore() -> void:
 	for b in par:
 		var cle: Vector2i = b + Vector2i(CLOTURES, 0)
 		voulues[cle] = true
-		var signe := str(vue.origine) + str(vue.pret_a(Vector2(par[b][0][0]) * u))
+		var signe := str(vue.origine) + str(par[b].filter(func(q): return vue.pret_a(Vector2(q[0]) * u)).size())      # le sol n'arrive pas partout d'un coup
 		for q in par[b]:
 			signe += "%s%s%s;" % [q[0], q[1]["famille"], q[2]]
 		if _faits.get(cle, "") == signe:
@@ -178,7 +178,7 @@ func _cultiver() -> void:
 	for b in par:
 		var cle: Vector2i = b + Vector2i(CHAMPS, 0)
 		voulues[cle] = true
-		var signe := str(vue.origine) + str(vue.pret_a(ch.centre(par[b][0])))
+		var signe := str(vue.origine) + str(par[b].filter(func(c): return vue.pret_a(ch.centre(c))).size())
 		for c in par[b]:
 			signe += "%s%d%s;" % [c, semes[c][0], semes[c][1]]
 		if _faits.get(cle, "") == signe:

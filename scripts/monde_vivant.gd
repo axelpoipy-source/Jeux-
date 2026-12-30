@@ -651,7 +651,7 @@ func _rect(id: String, p: Vector2) -> Rect2:
 	var c: Array = carte.def_carte(id).get("sprite", {}).get("cadre", [32, 32])
 	var w := float(c[0])
 	var h := float(c[1])
-	var toit := w * 0.42 if str(carte.def_carte(id).get("categorie", "")) == "habitat" else 0.0      # un toit rond avance aussi devant la porte
+	var toit := w * 0.42 if w >= 60.0 and id != "voisin_champ" else 0.0      # un toit rond, un enclos avancent aussi devant leur porte
 	return Rect2(p.x - w * 0.5 - 3.0, p.y - h * 0.9, w + 6.0, h * 0.9 + 6.0 + toit)
 
 
