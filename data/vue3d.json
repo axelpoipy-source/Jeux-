@@ -49,6 +49,7 @@
     "gouttes": 5200, "flocons": 4200, "plein": {"pluie": 460, "neige": 220}, "boite_m": [26, 14], "goutte_m": [0.007, 0.5], "flocon_m": [0.032, 0.0], "vitesse": {"pluie": 11.0, "neige": 1.3}, "opacite": {"pluie": 0.50, "neige": 0.95}, "impacts": 150, "impacts_m": 9.0},
   "grotte": {"note": "Sous terre : morceaux montrés autour de soi, lumière du noir, clarté de l'oeil les mains vides, portée de la torche.",
     "rayon": 2, "ambiance": "4a5070", "ambiance_force": 0.75, "reflet": "05060a", "oeil": "a9bfe0", "oeil_force": 0.55, "oeil_m": 6.5, "torche_m": 14.0, "torche_force": 2.8},
+  "flammes": {"note": "[taille, hauteur du pied] d'une flamme qui n'est pas celle d'un feu de camp.", "lampe_posee": [0.17, 0.085], "foyer_hutte": [0.62, 0.10]},
   "interieur": {"note": "Chez soi : teintes et forces [de jour, de nuit] ; penombre : à quel point il y fait sombre en plein jour (les lampes y éclairent d'autant).",
     "vide": "000000", "reflet": "05060a", "penombre": 0.55, "ambiance": ["d8c9b4", "5f6690"], "ambiance_force": [0.42, 0.30], "porte": ["fff0d2", "8fa6e0"], "porte_force": [3.6, 0.9], "toit": ["ffe2b8", "7f90c8"], "toit_force": [0.85, 0.30]},
   "effets": {"note": "Ce qui vole quand on travaille et ce qui reste au sol (scripts/vue3d/traces_3d.gd). formes : la forme de chaque effet de data/effets.json (0 éclat, 1 feuille, 2 goutte, 3 bouffée, 4 étincelle) et sa taille en mètres ; par défaut un éclat. modeles : le modèle de chaque trace de data/traces/. empreintes et flaques sont peintes à même le sol, tailles en mètres.",

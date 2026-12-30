@@ -71,6 +71,7 @@ void fragment() {
 		}
 		ALBEDO = mix(ALBEDO, vec3(0.80, 0.87, 0.95), neige_ici(monde, normalize(debout), chaud));
 	}
+	if (dehors) { ALBEDO = mix(ALBEDO, vec3(0.012, 0.010, 0.009), 0.94 * roussi(monde)); }
 	AO = COLOR.a;
 	AO_LIGHT_AFFECT = 0.45;
 	ROUGHNESS = mix(0.95, 0.12, lustre);

@@ -72,6 +72,11 @@ void fragment() {
 		if (abs(dot(normalize(NORMAL), VIEW)) < 0.12 + 0.45 * (1.0 - g)) { discard; }
 		ALBEDO *= mix(vec3(0.42, 0.50, 0.50), vec3(1.45, 1.40, 1.10), g);
 	}
+	float brule = roussi(feuille);
+	if (brule > 0.0) {
+		if (bois < 0.5 && h < brule * 1.15 - 0.2) { discard; }           // les feuilles partent en fumée, une à une
+		ALBEDO = mix(ALBEDO, vec3(0.03, 0.018, 0.010), brule * 0.92);
+	}
 	ALBEDO = mix(ALBEDO, vec3(0.80, 0.87, 0.95), neige_ici(monde, normalize(debout), chaud) * 0.9);
 	vec3 n = normalize(NORMAL);
 	if (!FRONT_FACING) { n = -n; }

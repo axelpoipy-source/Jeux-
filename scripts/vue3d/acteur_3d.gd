@@ -141,6 +141,10 @@ func _allumer() -> void:
 	_feu.omni_attenuation = 1.1
 	_feu.position = Vector3(0, 0.85, 0)
 	add_child(_feu)
+	# un feu de camp, ou la petite mèche d'une lampe : sa taille et sa hauteur (data/vue3d.json « flammes »)
+	var f: Array = vue.conf["flammes"].get(str(double.def.get("id", "")), [1.0, 0.10])
+	_feu.set_meta("force", clampf(float(f[0]) * 2.2, 0.0, 1.0))
+	_feu.omni_range = lerpf(5.5, 10.0, _feu.get_meta("force"))
 	for k in 3:
 		var q := MeshInstance3D.new()
 		var qm := QuadMesh.new()
@@ -152,8 +156,8 @@ func _allumer() -> void:
 		fm.set_shader_parameter("force", 0.8)
 		q.material_override = fm
 		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		q.position = Vector3([0.0, 0.13, -0.12][k], 0.10, [0.0, 0.1, -0.08][k])
-		q.scale = Vector3(0.95, 1.25, 1.0) * [1.0, 0.72, 0.66][k]
+		q.position = Vector3([0.0, 0.13, -0.12][k] * float(f[0]), float(f[1]), [0.0, 0.1, -0.08][k] * float(f[0]))
+		q.scale = Vector3(0.95, 1.25, 1.0) * [1.0, 0.72, 0.66][k] * float(f[0])
 		add_child(q)
 		_flammes.append(q)
 
@@ -246,7 +250,7 @@ func suivre(delta: float) -> void:
 	if _feu:
 		var vif: bool = not double.eteint and double.chantier.is_empty()
 		_feu.visible = vif
-		_feu.light_energy = 1.6 + 0.25 * sin(vue.horloge * 11.0) + 0.15 * sin(vue.horloge * 27.0)
+		_feu.light_energy = (1.6 + 0.25 * sin(vue.horloge * 11.0) + 0.15 * sin(vue.horloge * 27.0)) * float(_feu.get_meta("force"))
 		for q in _flammes:
 			q.visible = vif
 

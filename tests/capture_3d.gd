@@ -107,6 +107,22 @@ func _amenager(quoi: String) -> void:
 			if ou != Vector2.INF and c.interieurs.place_valide(re, ou).get("ok", false):
 				print("meuble ", x, " ", c.placer_objet(str(re["place_objet"]), ou.round()) != null)
 		_p.humain.position = c.gen.porte(r) + Vector2(4, -float(g["hauteur"]) * 0.42)
+		if quoi.contains("+brule"):
+			o.embraser(Donnees_().flammes["incendie_batiment"], 36.0)
+		return
+	if quoi.begins_with("incendie"):                      # LIEU=incendie:abri_branches:0.4 : il brûle, à cette avancée ; « arbre » : l'arbre le plus proche
+		var id := quoi.get_slice(":", 1)
+		var o: Node = null
+		if id == "arbre":
+			for x in c.autour(_depart, 400.0):
+				if "def" in x and str(x.def.get("categorie", "")) == "arbre" and (o == null or x.position.distance_to(_depart) < o.position.distance_to(_depart)):
+					o = x
+		else:
+			o = c.placer_objet(id, _depart + Vector2(0, -10))
+		var conf: Dictionary = Donnees_().flammes["incendie_arbre" if id == "arbre" else "incendie_batiment"]
+		o.embraser(conf, float(conf["duree_s"]) * (1.0 - float(quoi.get_slice(":", 2))) + 1.5)
+		_p.humain.position = o.position + Vector2(20, 60)
+		print("feu ", o.def["id"])
 		return
 	if quoi.begins_with("village"):                       # LIEU=village : le plus proche voisin, avec tous ses savoirs de la préhistoire
 		var vi: Node = c.vivant

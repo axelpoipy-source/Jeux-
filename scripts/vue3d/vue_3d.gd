@@ -96,6 +96,9 @@ func configurer(p: Node) -> void:
 	decor.configurer(self)
 	formes = Formes.new()
 	formes.vue = self
+	var incendie: Node3D = preload("res://scripts/vue3d/incendie_3d.gd").new()
+	incendie.vue = self
+	add_child(incendie)
 	batis = Batis.new()
 	batis.vue = self
 	add_child(batis)

@@ -120,6 +120,14 @@ nuit={
 "type": "float",
 "value": 0.0
 }
+feu_ici={
+"type": "vec4",
+"value": Vector4(0, -9999, 0, 0)
+}
+feu_part={
+"type": "float",
+"value": 0.0
+}
 heros_vu={
 "type": "vec3",
 "value": Vector3(0, -9999, 0)

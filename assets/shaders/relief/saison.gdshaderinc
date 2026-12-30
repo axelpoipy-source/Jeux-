@@ -23,3 +23,16 @@ global uniform vec3 oeil_vu;
 bool devant_heros(vec3 p) {
 	return length(p - oeil_vu) < 1.7;        // le nez dans un feuillage : il s'écarte ; le reste pâlit tout entier (decor_3d.gd)
 }
+
+// Le feu (scripts/vue3d/incendie_3d.gd) : pied et rayon de ce qui brûle, avancée de 0 à 1. Rend à quel point p est charbonné.
+global uniform vec4 feu_ici;
+global uniform float feu_part;
+
+float roussi(vec3 p) {
+	if (feu_part <= 0.0) { return 0.0; }
+	float d = length(p.xz - feu_ici.xz);
+	float w = feu_ici.w > 0.0 ? feu_ici.w : min(-feu_ici.w, 0.9 + max(p.y - feu_ici.y - 0.8, 0.0) * 1.3);      // un arbre : son pied, puis sa couronne
+	if (d > w || p.y < feu_ici.y - 0.5) { return 0.0; }
+	float b = texture(bruit_monde, p.xz * 0.22 + p.y * 0.19).r;
+	return smoothstep(0.0, 0.22, feu_part * 1.5 - (p.y - feu_ici.y) * 0.10 - b * 0.75) * smoothstep(w, w * 0.9, d);
+}
