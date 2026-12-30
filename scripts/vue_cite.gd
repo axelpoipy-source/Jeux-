@@ -247,7 +247,9 @@ func _process(delta: float) -> void:
 		_suivre_le_bord(delta)
 	var d := Input.get_vector("gauche", "droite", "haut", "bas") if InputMap.has_action("haut") else Vector2.ZERO
 	if d != Vector2.ZERO:
-		var large: float = get_viewport_rect().size.x / partie.monde.get_canvas_transform().get_scale().x
+		var large: float = partie.monde.large_vue()
+		if partie.monde.en_3d():
+			d = partie.vue3d.tourner(d)
 		partie.deplacer_regard(d * large * float(Donnees.cite["vue"]["vitesse"]) * delta / maxf(0.01, Engine.time_scale))
 
 
@@ -257,6 +259,8 @@ func _suivre_le_bord(delta: float) -> void:
 	var bord := float(Donnees.cite["vue"]["bord_px"]) * get_global_transform_with_canvas().get_scale().y
 	var d := Vector2(float(_dernier.x > e.x - bord) - float(_dernier.x < bord), float(_dernier.y > e.y - bord) - float(_dernier.y < bord))
 	if d != Vector2.ZERO:
+		if partie.monde.en_3d():
+			d = partie.vue3d.tourner(d)
 		partie.deplacer_regard(d * 160.0 * delta / maxf(0.01, Engine.time_scale), true)
 		if outil == "deplacer":
 			_porter(hud._point_du_monde(_dernier))
@@ -357,7 +361,7 @@ func _glisser(ecran: Vector2) -> void:
 	if _appui != Vector2.INF and ecran.distance_to(_appui) > float(Donnees.cite["vue"]["toucher_px"]):
 		_appui = Vector2.INF
 	if outil == "":
-		partie.deplacer_regard((_dernier - ecran) / partie.monde.get_canvas_transform().get_scale(), true)
+		partie.deplacer_regard(partie.monde.glisse(_dernier, ecran), true)
 	elif outil == "deplacer":
 		_porter(hud._point_du_monde(ecran))
 	else:

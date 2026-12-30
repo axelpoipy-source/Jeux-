@@ -29,16 +29,27 @@ func _initialize() -> void:
 			if x is CanvasLayer or x is CanvasItem:
 				x.visible = false
 	_depart = _p.humain.position
+	_lieu = _depart
+	if "haut" in a:                            # la cité vue d'en haut (dernier angle : la plongée d'en haut)
+		_haut = true
 	if "camp" in a:
 		_camper()
 	for k in range(2, a.size()):
-		if a[k] == "camp":
+		if a[k] in ["camp", "haut"]:
 			continue
 		var v := a[k].split_floats(",")
-		_p.humain.position = _depart + Vector2(v[0], v[1])
-		if OS.get_environment("LIEU") != "":            # LIEU=pont : au pied d'un pont jeté sur l'eau voisine ; LIEU=champ : au bord d'un champ
-			_amenager(OS.get_environment("LIEU"))
-		_p.monde.suivre(_p.humain.position, true)
+		_p.humain.position = _lieu + Vector2(v[0], v[1])
+		if OS.get_environment("LIEU") != "" and k == 2:            # LIEU=pont : au pied d'un pont jeté sur l'eau voisine ; LIEU=champ : au bord d'un champ
+			await _amenager(OS.get_environment("LIEU"))
+			_lieu = _p.humain.position if OS.get_environment("LIEU").begins_with("cite") else _lieu
+		if _haut:
+			_p.ouvrir_vue_haute()
+			_p.vue3d.plongee_haute = deg_to_rad(v[5])
+			_p.deplacer_regard(_p.humain.position - _p.monde.regard, true)
+			for l in 3:
+				_p.monde.cite.lots()[l * 5]["r"] = ""
+				_p.monde.cite.lots()[l * 5]["v"] = ""
+		_p.monde.suivre(_p.monde.point_vu(), true)
 		_p._cadrer()
 		_p._zoom_cible = v[2]
 		etat.temps_jeu = v[3] * float(etat._tribu()["duree_jour_s"])
@@ -73,6 +84,89 @@ func _initialize() -> void:
 		print("vue ", k - 2, " : ", n, " images, ", Time.get_ticks_msec() - t0, " ms, triangles ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), ", tracés ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		RenderingServer.render_loop_enabled = false
 	quit()
+
+
+var _lieu: Vector2
+var _haut := false
+
+
+## Une ville entière, d'un coup : deux rues de maisons autour d'une place, des ateliers, des champs, un chantier en cours.
+func _fonder(quoi: String) -> void:
+	var aide: GDScript = load("res://tests/aide_cite.gd")
+	var etat := root.get_node("Etat")
+	var tech := root.get_node("Technologies")
+	var c: Node = _p.monde
+	var temps := quoi.get_slice("+", 0)
+	var age := {"briques": 1, "colombages": 2, "ouvriere": 3, "immeuble": 4, "tour_jardin": 5}[temps] as int
+	var ages := ["prehistoire", "antiquite", "ages_intermediaires", "industriel", "moderne", "futurisme"]
+	for e in Donnees_().technologies:
+		if ages.find(str(e.get("age", ""))) <= age:
+			tech.etats[e["id"]]["etat"] = "maitrisee"
+	tech.progression_changee.emit()
+	c.placer_objet("feu_tribu", (_depart + Vector2(40, 0)).round())
+	_p.camp.zone_de_pose({})
+	etat.gestion_tribu = true
+	etat.etat_tribu = 100.0
+	var cite: Node = c.cite
+	if not cite.existe():
+		cite.fonder()
+	etat.cite["population"] = 400.0
+	for q in [["maisons", Vector2(620, 330)], ["champs", Vector2(330, 180)], ["ateliers", Vector2(260, 130)]] + ([["usines", Vector2(420, 200)]] if age >= 3 else []):
+		aide.tracer(cite, q[0], aide.site(cite, q[0], q[1], [150, 900]))
+	var n := 0
+	for l in cite.lots():
+		if l["t"] == "maisons":
+			l["r"] = "construire_maison_torchis" if temps == "torchis" else "batir_" + ("maison_" if temps in ["briques", "colombages", "ouvriere"] else "") + temps
+			n += 1
+			if n % 9 == 4:                     # celle-là sort de terre
+				l["v"] = l["r"]
+				l["r"] = ""
+				l["n"] = cite._matieres("maisons", l["v"]).size() / 2
+		else:
+			var b: Array = cite.quartier(l["t"])["batiments"]
+			l["r"] = str(b[int(l["k"]) % b.size()]["recette"])
+		if l["t"] == "ateliers":
+			print(l["r"])
+	for l in cite.lots():
+		cite._raser(cite.zone_de(l).grow(14.0))
+	cite._tout_redessiner()
+	cite._refaire_rues()
+	for r in cite._rues.values():
+		for i in r.trait_.size():
+			cite._raser(Rect2(r.trait_[i], Vector2.ZERO).grow(24.0))
+	if quoi.contains("+fer"):
+		var bo: Vector2 = cite.centre()
+		var brut := PackedVector2Array()
+		for dy in range(100, 1400, 40):          # la première longue bande sèche et dégagée
+			for sens in [1, -1]:
+				if not brut.is_empty():
+					continue
+				var essai := PackedVector2Array()
+				for i in 60:
+					essai.append(bo + Vector2(-350 + i * 12, dy * sens + 40.0 * sin(i / 9.0)))
+				if Array(essai).all(func(q): return not c.eau_bloque(q) and not cite.dans_un_quartier(q)):
+					brut = essai
+		c.placer_objet("gare", (brut[4] + Vector2(0, -20)).round())
+		c.placer_objet("houillere", (brut[-8] + Vector2(0, -20)).round())
+		c.placer_objet("bureau_telegraphe", (brut[25] + Vector2(0, -30)).round())
+		for q in brut:
+			cite._raser(Rect2(q, Vector2.ZERO).grow(40.0))
+		print("rails ", cite.voies.tracer(brut))
+		while cite.voies.avancer(func(_id): return true):
+			pass
+		cite.voies.montrer()
+		_lieu = brut[12] + Vector2(0, 40)
+	print(cite.lots().size(), " terrains, rues ", cite._rues.size(), " places ", cite._places.size())
+	var m: Array = cite.lots().filter(func(l): return l["t"] == "maisons")
+	_p.humain.position = Vector2(float(m[m.size() / 2]["s"][0]), float(m[m.size() / 2]["s"][1]))
+	if quoi.contains("+fer"):
+		_p.humain.position = _lieu
+	if quoi.contains("+usine"):
+		var us: Array = cite.lots().filter(func(l): return l["t"] == "usines")
+		if not us.is_empty():
+			_p.humain.position = Vector2(us[0]["x"], float(us[0]["y"]) + 40.0)
+	for i in 10:
+		await process_frame
 
 
 func _amenager(quoi: String) -> void:
@@ -179,6 +273,9 @@ func _amenager(quoi: String) -> void:
 		o.embraser(conf, float(conf["duree_s"]) * (1.0 - float(quoi.get_slice(":", 2))) + 1.5)
 		_p.humain.position = o.position + Vector2(20, 60)
 		print("feu ", o.def["id"])
+		return
+	if quoi.begins_with("cite"):                          # LIEU=cite:briques|colombages|ouvriere|immeuble|tour_jardin : une ville de ce temps ; +fer : sa voie ferrée
+		await _fonder(quoi.trim_prefix("cite:"))
 		return
 	if quoi.begins_with("village"):                       # LIEU=village : le plus proche voisin, avec tous ses savoirs de la préhistoire
 		var vi: Node = c.vivant

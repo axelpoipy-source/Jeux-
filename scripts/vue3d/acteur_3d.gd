@@ -286,7 +286,7 @@ func suivre(delta: float) -> void:
 	position.y = vue.pied_a(p) if not ("def" in double and double.def.has("aquatique")) else vue.hauteur(p)      # le poisson passe sous le pont
 	if _bati:
 		_batir(delta)
-	if "contenu" in double and double.def.get("camp", {}).has("colonnes_x") and hash(double.contenu) != _vu_pendu:
+	if "contenu" in double and double.def.get("camp") is Dictionary and double.def["camp"].has("colonnes_x") and hash(double.contenu) != _vu_pendu:
 		_pendre()
 	if not _etats.is_empty() and double.sprite != null:
 		var e := maxi(0, ["vide", "moyen", "plein"].find(str(double.sprite.animation)))

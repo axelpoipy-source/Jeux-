@@ -901,7 +901,32 @@ def ponton(b, l=1.):
         b.bloc((0, .352, -.1 - i * .2), (1.98, .012, .012), "enduit", "3a2a1c")
 
 
+def voie_travee(b):
+    """Un mètre de voie, le long de z : le lit de pierres, deux traverses, deux rails dont le dessus est à HR."""
+    r = np.random.default_rng(5)
+    c = "8b857b"
+    for s in (1, -1):
+        b.poly([(s * .62, .015, .5), (s * 1.02, -.10, .5), (s * 1.02, -.10, -.5), (s * .62, .015, -.5)][::s], "moellon", c, u=(0, 0, 1))
+    b.poly([(-.62, .015, .5), (.62, .015, .5), (.62, .015, -.5), (-.62, .015, -.5)], "moellon", "827c72", u=(0, 0, 1))
+    if b.L == 0:
+        for k in range(26):
+            x = r.uniform(-.9, .9)
+            y = .02 - max(0, abs(x) - .62) * .28
+            b.boule((x, y, r.uniform(-.48, .48)), r.uniform(.025, .05), "enduit", ["9a948a", "7c766d", "a8a196"][k % 3], .1, n=5)
+    if b.L < 2:
+        for z in (-.25, .25):
+            b.bloc((r.uniform(-.02, .02), .025, z), (1.36, .07, .17), "planche", "4d3a2b", rot=(0, r.uniform(-.03, .03), 0), sans=(2,))
+            for s in (1, -1):
+                b.bloc((s * 5.2 * KT, .064, z), (.17, .014, .10), "metal", "4a3b32", g=.2, sans=(2,))
+    for s in (1, -1):
+        x = s * 5.2 * KT
+        b.bloc((x, HR - .012, 0), (.055, .024, 1.0), "metal", "b9bcbd", g=.85, sans=(2, 4, 5))
+        b.bloc((x, HR - .036, 0), (.024, .03, 1.0), "metal", "5d4a3f", g=.25, sans=(2, 3, 4, 5))
+        b.bloc((x, HR - .055, 0), (.09, .012, 1.0), "metal", "5d4a3f", g=.25, sans=(2, 4, 5))
+
+
 ENGINS = {
+    "piece_voie": (voie_travee, {}),
     "char_boeufs": (char_boeufs, {}), "char_boeufs_roue": (roue_pleine, {}), "chariot_rayons": (chariot_rayons, {}), "chariot_rayons_roue": (roue_bois, V(r=.56, rais=10, axe=1.42)), "chariot_bache": (chariot_bache, {}), "chariot_bache_roue": (roue_bois, V(r=.60, rais=12, axe=1.52)),
     "char_guerre": (char_guerre, {}), "char_guerre_roue": (roue_bois, V(r=.60, rais=6, axe=1.44, c="a8703f", l=.07)),
     "belier": (belier, {}), "belier_poutre": (belier_poutre, {}), "siege_roue": (roue_pleine, V(r=.42, axe=1.75, l=.15)), "bombarde_affut": (bombarde_corps, {}), "bombarde_fut": (bombarde_fut, {}), "catapulte": (catapulte, {}), "catapulte_bras": (catapulte_bras, {}), "boulet_pierre": (boulet_pierre, {}),

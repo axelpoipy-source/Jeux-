@@ -8,6 +8,28 @@ uniform sampler2D terre_peinte : filter_linear_mipmap_anisotropic, repeat_enable
 varying vec3 monde;
 varying vec3 debout;
 
+float h1(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+// Des pavés sans rang : (distance au joint, tirage, pente).
+vec4 pierres(vec2 p) {
+	vec2 g = floor(p), f = fract(p);
+	float a = 9.0, b = 9.0; vec2 ra = vec2(0.0), rb = vec2(0.0), ia = vec2(0.0);
+	for (int y = -1; y <= 1; y++) { for (int x = -1; x <= 1; x++) {
+		vec2 o = vec2(float(x), float(y));
+		vec2 i = g + o;
+		vec2 r = o + 0.18 + 0.64 * vec2(h1(i), h1(i + 31.7)) - f;
+		float d = dot(r, r);
+		if (d < a) { b = a; rb = ra; a = d; ra = r; ia = i; } else if (d < b) { b = d; rb = r; }
+	} }
+	vec2 n = normalize(rb - ra + 1e-5);
+	float d = dot(0.5 * (ra + rb), n);
+	return vec4(d, h1(ia + 3.0), n * (1.0 - smoothstep(0.05, 0.24, d)));
+}
+
 void vertex() { debout = NORMAL; monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
 void fragment() {
@@ -25,22 +47,44 @@ void fragment() {
 	c = max(c + (lin(vec3(0.44, 0.51, 0.29)) - lin(vec3(0.74, 0.64, 0.46))) * (net - part) * 0.7, vec3(0.01));
 	c *= mix(0.35 + 1.36 * tp, 0.42 + 1.30 * hp, smoothstep(0.15, 0.45, net));
 	c = mix(c, lin(vec3(0.60, 0.51, 0.37)) * (0.35 + 1.36 * tp), smoothstep(0.28, 0.36, COLOR.a + (hp - 0.45) * 0.25) * smoothstep(0.0, 0.2, part));   // la rive est de limon
+	// les chemins : la terre battue que l'herbe mange au bord, les pavés dont les dernières pierres s'égrènent
+	vec2 creuse = vec2(0.0);
+	float foule = 0.0;
+	if (max(UV2.x, UV2.y) > -0.9 && UV2 != vec2(0.0)) {
+		foule = smoothstep(-0.05, 0.07, UV2.x + (hp - 0.45) * 0.22 + (b - 0.5) * 0.25);
+		vec3 t = mix(lin(COLOR.rgb), lin(vec3(0.66, 0.56, 0.42)), 0.35 + 0.65 * part) * (0.42 + 1.22 * tp) * (0.86 + 0.28 * b);
+		t *= 1.0 - 0.10 * smoothstep(0.25, 0.0, abs(UV2.x - 0.35));                    // deux ornières à peine marquées
+		c = mix(c, t, foule * 0.95);
+		if (UV2.y > -0.35) {
+			vec4 k = pierres(p / 0.21);
+			float px = length(fwidth(p)) / 0.21;
+			float pav = step(0.0, UV2.y + (k.y - 0.5) * 0.22);
+			float loin = smoothstep(0.7, 0.2, px);
+			float plein = smoothstep(0.02, 0.075 + px, k.x);
+			vec3 gris = mix(lin(vec3(0.62, 0.60, 0.56)), lin(vec3(0.82, 0.78, 0.70)), k.y) * (0.82 + 0.40 * f) * (0.86 + 0.28 * a);
+			gris = mix(gris, gris * vec3(1.10, 0.97, 0.84), step(0.6, fract(k.y * 7.3)));
+			vec3 joint = mix(lin(vec3(0.47, 0.41, 0.32)), lin(vec3(0.38, 0.45, 0.24)), smoothstep(0.55, 0.7, b));
+			c = mix(c, mix(gris * 0.90, mix(joint, gris, plein), loin), pav);
+			creuse = k.zw * plein * pav * loin * 0.55;
+			foule = max(foule, pav);
+		}
+	}
 	float raide = smoothstep(0.80, 0.60, normalize(debout).y);                        // la paroi : des bancs de roche
 	if (raide > 0.0) {
 		float s = grain(monde * vec3(0.35, 1.6, 0.35), normalize(debout), 0.45);
 		float r = grain(monde, normalize(debout), 0.5);
 		c = mix(c, c * (0.45 + 1.1 * (0.55 * s + 0.45 * r)), raide);
 	}
-	c = mix(c, c * vec3(1.18, 1.08, 0.80), smoothstep(0.5, 0.75, b) * 0.5 * UV.x);
+	c = mix(c, c * vec3(1.18, 1.08, 0.80), smoothstep(0.5, 0.75, b) * 0.5 * UV.x * (1.0 - foule));
 	c *= mix(1.0, 0.55, smoothstep(0.45, 0.7, COLOR.a + (b - 0.5) * 0.2));
-	c = mix(c, c * vec3(1.06, 0.95, 0.72), saison.x * 0.7 * UV.x * (1.0 - UV.y));       // l'herbe jaunit
+	c = mix(c, c * vec3(1.06, 0.95, 0.72), saison.x * 0.7 * UV.x * (1.0 - foule) * (1.0 - UV.y));       // l'herbe jaunit
 	c *= 1.0 - 0.35 * saison.w;
 	float ng = saison.z * (1.0 - UV.y) * (1.0 - smoothstep(0.35, 0.7, COLOR.a));
-	c = mix(c, vec3(0.80, 0.87, 0.95) * (0.93 + 0.07 * b), smoothstep(0.30, 0.55, ng * 0.95 - (b - 0.5) * 0.7));
+	c = mix(c, vec3(0.80, 0.87, 0.95) * (0.93 + 0.07 * b), smoothstep(0.30, 0.55, ng * mix(0.95, 0.72, foule) - (b - 0.5) * 0.7));
 	ALBEDO = c;
 	float h0 = texture(bruit_monde, p * 0.55).r;
 	vec2 g = vec2(texture(bruit_monde, (p + vec2(0.06, 0.0)) * 0.55).r, texture(bruit_monde, (p + vec2(0.0, 0.06)) * 0.55).r) - h0;
-	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(-g.x, 0.0, -g.y, 0.0)).xyz * 1.3);
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(-g.x * 1.3 - creuse.x, 0.0, -g.y * 1.3 - creuse.y, 0.0)).xyz);
 	ROUGHNESS = 0.95;
 	creux = 1.0;
 	reflet = smoothstep(0.5, 0.75, COLOR.a) * 0.6;

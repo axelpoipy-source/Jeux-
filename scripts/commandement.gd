@@ -716,7 +716,7 @@ func _bouger(ecran: Vector2) -> void:
 	if not _milieu and not _glisse and ecran.distance_to(_de) > float(conf()["toucher_px"]) * get_global_transform_with_canvas().get_scale().y / 2.0:
 		_glisse = true
 	if _milieu or _glisse and _doigt and not _cadrer:
-		partie.deplacer_regard((_ici - ecran) / partie.monde.get_canvas_transform().get_scale(), true)
+		partie.deplacer_regard(partie.monde.glisse(_ici, ecran), true)
 	_ici = ecran
 
 

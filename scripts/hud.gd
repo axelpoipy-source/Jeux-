@@ -1896,6 +1896,24 @@ func _input(event: InputEvent) -> void:
 var _vue_tournee := 0.0
 
 
+## D'en haut, le bouton droit tenu fait tourner la cité ; un clic droit sans bouger pose l'outil.
+func _tourner_d_en_haut(event: InputEvent) -> bool:
+	if _panneau != null or commandement.actif:
+		return false
+	if event is InputEventMouseMotion and event.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+		_vue_tournee += event.relative.length()
+		if _vue_tournee > 6.0:
+			partie.vue3d.tourner_camera(event.relative)
+		return true
+	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+		if event.pressed:
+			_vue_tournee = 0.0
+		elif _vue_tournee <= 6.0 and event.button_index == MOUSE_BUTTON_RIGHT:
+			vue_cite.choisir("")
+		return true
+	return false
+
+
 func _tourner_la_vue(event: InputEvent) -> bool:
 	if _panneau != null or _anneau != null:
 		return false
@@ -1936,6 +1954,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if outils.entree(event):
 		get_viewport().set_input_as_handled()
+		return
+	if _vue_haute() and partie.monde.en_3d() and _tourner_d_en_haut(event):
 		return
 	if _vue_haute() and (commandement.entree(event) or vue_cite.entree(event)):
 		get_viewport().set_input_as_handled()
@@ -2190,7 +2210,9 @@ func _montrer_longueur() -> void:
 ## Point du monde sous un évènement : sa propre position, pas celle du pointeur (un deuxième doigt
 ## touche ailleurs que le premier, resté sur la manette).
 func _point_du_monde(p: Vector2) -> Vector2:
-	return partie.monde.vers_monde(p, partie.placement.is_empty())
+	# qui trace une rue ou une enceinte vise le sol, même devant une maison
+	var viser: bool = partie.placement.is_empty() and not trace.actif and not (partie.vue_haute and vue_cite.outil not in ["", "effacer", "deplacer"])
+	return partie.monde.vers_monde(p, viser)
 
 
 ## La molette seule choisit la case de la barre d'inventaire.

@@ -164,11 +164,61 @@ func _sol(q: int) -> void:
 				w += 1
 	_sol_c = cs
 	_sol_u = us
+	_sol_n = ns
 	_ajouter(vs, ns, cs, us, idx, "sol_monde", true)
 
 
 var _sol_c: PackedColorArray
 var _sol_u: PackedVector2Array
+var _sol_n: PackedVector3Array
+var _nu := PackedVector2Array()        # en chaque sommet, à combien de mètres on est du bord d'un chemin de terre, de pavés (positif : dessus)
+var chemins := 0                       # ce qui est déjà peint (scripts/vue3d/chemins_3d.gd)
+var a_reherber := false
+
+
+## Peint les chemins dans le sol. points : (x, y, rayon) en unités du monde ; rayon négatif : des pavés.
+func battre(points: PackedVector3Array) -> void:
+	var q := n * FIN + 1
+	_nu.resize(q * q)
+	_nu.fill(Vector2(-1, -1))
+	var u: float = vue.carte.case_u
+	var pas := u / FIN
+	var o := Vector2(m) * n * u
+	for e in points:
+		var r := absf(e.z)
+		var g := Vector2(e.x, e.y) - o
+		var a := ((g - Vector2.ONE * (r + 16.0)) / pas).ceil().clamp(Vector2.ZERO, Vector2.ONE * (q - 1))
+		var b := ((g + Vector2.ONE * (r + 16.0)) / pas).floor().clamp(-Vector2.ONE, Vector2.ONE * (q - 1))
+		for j in range(int(a.y), int(b.y) + 1):
+			for i in range(int(a.x), int(b.x) + 1):
+				var d: float = (r - g.distance_to(Vector2(i, j) * pas)) / u
+				var k := j * q + i
+				if e.z < 0.0:
+					_nu[k].y = maxf(_nu[k].y, d)
+				else:
+					_nu[k].x = maxf(_nu[k].x, d)
+	var me: ArrayMesh = (get_child(0) as MeshInstance3D).mesh
+	var l := me.surface_get_arrays(0)
+	l[Mesh.ARRAY_TEX_UV2] = _nu
+	var neuf := ArrayMesh.new()
+	neuf.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, l)
+	neuf.surface_set_material(0, me.surface_get_material(0))
+	(get_child(0) as MeshInstance3D).mesh = neuf
+	a_reherber = not _herbe.is_empty()
+
+
+## La distance au bord du chemin en g (cases du morceau) : l'herbe ne pousse pas dessus.
+func _foule(g: Vector2) -> float:
+	if _nu.is_empty():
+		return -1.0
+	var q := n * FIN + 1
+	var i := mini(int(g.x * FIN), q - 2)
+	var j := mini(int(g.y * FIN), q - 2)
+	var a := g.x * FIN - i
+	var b := g.y * FIN - j
+	var k := j * q + i
+	var v := _nu[k].lerp(_nu[k + 1], a).lerp(_nu[k + q].lerp(_nu[k + q + 1], a), b)
+	return maxf(v.x, v.y)
 
 
 func _eau(q: int, eau_y: PackedFloat32Array) -> void:
@@ -221,8 +271,12 @@ func herber(oui: bool) -> void:
 			h.queue_free()
 		_herbe.clear()
 		return
-	if not _herbe.is_empty() or not pret:
+	if not _herbe.is_empty() and not a_reherber or not pret:
 		return
+	a_reherber = false
+	var avant := _herbe                   # l'ancien tapis reste jusqu'à ce que le nouveau soit prêt
+	_herbe = []
+	var neufs := []
 	var h: Dictionary = vue.conf["herbe"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([vue.carte.gen.graine, "herbe3d", m])
@@ -242,7 +296,7 @@ func herber(oui: bool) -> void:
 				var tire := rng.randf()
 				var k := int(g.y * FIN) * q + int(g.x * FIN)
 				var part: float = _sol_u[k].x
-				if tire > part or vue.carte.nus.has(Vector2i(m.x * n + int(g.x), m.y * n + int(g.y))):
+				if tire > part or vue.carte.nus.has(Vector2i(m.x * n + int(g.x), m.y * n + int(g.y))) or _foule(g) > -0.06 - 0.12 * ec:
 					continue
 				var p: Vector2 = (Vector2(m) * n + g) * float(vue.carte.case_u)
 				var tb := Basis(Vector3.UP, ang).scaled(Vector3(ec, ec * (0.7 + 0.55 * part) * (0.75 + 0.6 * vue.trouble(p.x * 0.6, p.y * 0.6)), ec))
@@ -265,8 +319,14 @@ func herber(oui: bool) -> void:
 				mi.visibility_range_end = float(h["portee_m"]) * vue.portee_herbe
 				mi.add_to_group("herbe_3d")
 				mi.set_meta("milieu", Vector3(pi + 0.5, 0, pj + 0.5) * PAN)
+				mi.visible = avant.is_empty()
 				add_child(mi)
-				_herbe.append(mi)
+				neufs.append(mi)
+	for h0 in avant:
+		h0.queue_free()
+	for mi in neufs:
+		mi.visible = true
+	_herbe = neufs
 
 
 ## Le décor immobile : liste de [identifiant, place (unités du monde), clé]. Un modèle se dessine d'un seul trait

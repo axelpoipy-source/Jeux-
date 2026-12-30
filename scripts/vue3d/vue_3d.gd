@@ -25,6 +25,9 @@ var decor: Node3D
 var formes: RefCounted                 # contours vrais de tout ce qui est posé : ce qu'on voit est ce qu'on touche
 var temps: Node3D                       # pluie, neige, brouillard, éclairs
 var batis: Node3D                       # clôtures, champs, ponts et plan qu'on tient
+var cite: Node3D                        # la ville : maisons, chantiers, rails (scripts/vue3d/cite_3d.gd)
+var plans: Node3D                       # ce qu'on projette d'en haut
+var chemins: RefCounted                # rues et sentiers peints dans le sol
 var lacet := 0.0                       # tour de la caméra autour du personnage (radians)
 var plongee := 0.5
 var active := false
@@ -105,6 +108,14 @@ func configurer(p: Node) -> void:
 	batis = Batis.new()
 	batis.vue = self
 	add_child(batis)
+	cite = Cite3D.new()
+	cite.vue = self
+	add_child(cite)
+	plans = Plans.new()
+	plans.vue = self
+	add_child(plans)
+	chemins = Chemins.new()
+	chemins.vue = self
 	var reperes := Reperes3D.new()
 	reperes.vue = self
 	add_child(reperes)
@@ -126,6 +137,9 @@ func montrer(c: Node2D) -> void:
 	_acteurs.clear()
 	decor.vider()
 	batis.vider()
+	cite.vider()
+	plans.vider()
+	chemins.vider()
 	formes.vider()
 	if _travail:
 		_travail.abandonner()
@@ -176,6 +190,57 @@ func pret_a(p: Vector2) -> bool:
 ## Ce que l'on a sous les pieds en p : le sol, ou le tablier d'un pont.
 func pied_a(p: Vector2) -> float:
 	return maxf(hauteur(p), batis.tablier(p)) if not carte.ponts.is_empty() else hauteur(p)
+
+
+## Où passe le dessous des rails en p : sur leur lit de pierres, ou sur le pont.
+func voie_a(p: Vector2) -> float:
+	return pied_a(p) + 0.08
+
+
+## La bouche d'une cheminée du modèle nom : son point le plus haut autour de l'abscisse x (mètres).
+func bouche(nom: String, x: float) -> Vector3:
+	var cle := "%s %.1f" % [nom, x]
+	if not _bouches.has(cle):
+		var me := maillage(nom)
+		var haut := -1.0
+		for k in me.get_surface_count():
+			for v in (me.surface_get_arrays(k)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				if absf(v.x - x) < 1.6:
+					haut = maxf(haut, v.y)
+		var s := Vector3.ZERO
+		var n := 0
+		for k in me.get_surface_count():
+			for v in (me.surface_get_arrays(k)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				if absf(v.x - x) < 1.6 and v.y > haut - 0.12:
+					s += v
+					n += 1
+		_bouches[cle] = s / maxi(1, n)
+	return _bouches[cle]
+
+
+var _bouches: Dictionary = {}
+
+
+## La fumée d'une cheminée (data/vue3d.json « fumees » : teinte, force, largeur, hauteur).
+func fumee(sorte: String, graine: int) -> Node3D:
+	var c: Dictionary = conf["fumees"][sorte]
+	var n := Node3D.new()
+	for k in int(c.get("voiles", 3)):
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2.ONE
+		qm.center_offset = Vector3(0, 0.5, 0)
+		q.mesh = qm
+		var mt: ShaderMaterial = matiere("vapeur").duplicate()
+		mt.set_shader_parameter("graine", float(graine % 97) * 0.37 + k * 2.3)
+		mt.set_shader_parameter("force", float(c["force"]))
+		mt.set_shader_parameter("teinte", Color(str(c["teinte"])))
+		q.material_override = mt
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		q.position = Vector3([0.0, 0.12, -0.10][k] * float(c["taille"][0]) * 0.3, -0.15, 0.0)
+		q.scale = Vector3(float(c["taille"][0]), float(c["taille"][1]), 1.0) * [1.0, 0.8, 0.9][k]
+		n.add_child(q)
+	return n
 
 
 ## Part d'herbe du sol en p, de 0 à 1.
@@ -251,9 +316,27 @@ func point_vise(q: Vector2) -> Vector2:
 		if r.has_point(q) and d < pres:
 			pres = d
 			meilleur = o
+	if carte.cite != null and carte.cite.existe():
+		for l in carte.cite.lots():
+			var s = carte.cite._noeuds.get(int(l["k"]))
+			if s == null or not is_instance_valid(s) or not s.visible or s.position.distance_squared_to(sol) > 90000.0:
+				continue
+			var n: String = cite.modele(l, str(l["r"]) if str(l["r"]) != "" else str(l["v"])) if l["t"] != "champs" else ""
+			var pied := vers3(s.position)
+			if n == "" or camera.global_position.distance_to(pied) > pres:
+				continue
+			if _dans_la_boite(q, pied, maillage(n).get_aabb()):
+				pres = camera.global_position.distance_to(pied)
+				meilleur = null
+				sol = s.position - Vector2(0, 10)
 	if meilleur == null:
 		return sol
 	return meilleur.rect_clic().get_center()
+
+
+func _dans_la_boite(q: Vector2, pied: Vector3, b: AABB) -> bool:
+	var o := camera.project_ray_origin(q) - pied
+	return b.intersects_ray(o, camera.project_ray_normal(q)) != null
 
 
 ## Largeur et hauteur d'une chose, en mètres.
@@ -452,17 +535,23 @@ func _process(delta: float) -> void:
 	var h: Node2D = partie.humain
 	sous_terre = carte.gen.sous_terre(h.position)
 	dedans = carte.gen.rang_interieur(h.position) if carte.dedans(h.position) else -1
-	_basculer((sous_terre or dedans >= 0 or carte.au_grand_air(h.position)) and not partie.vue_haute and carte.visible)
+	_basculer((sous_terre or dedans >= 0 or carte.au_grand_air(h.position)) and carte.visible)
 	if not active:
 		return
-	if origine.distance_to(h.position) > 24000.0:
-		_recentrer(h.position)
-	_suivre_terrain(h.position + _elan_du_heros())
+	if origine.distance_to(ici()) > 24000.0:
+		_recentrer(ici())
+	_suivre_terrain(ici() + (_elan_du_heros() if not partie.vue_haute else Vector2.ZERO))
 	_suivre_acteurs(delta)
+	chemins.suivre(delta)
 	_cadrer(h)
 	_eclaircir_l_herbe()
 	temps.avancer(delta, h)
 	_eclairer()
+
+
+## Le milieu de ce qu'on regarde : le personnage, ou la cité vue d'en haut.
+func ici() -> Vector2:
+	return partie._cam if partie.vue_haute and not is_nan(partie._cam.x) else partie.humain.position
 
 
 func _basculer(oui: bool) -> void:
@@ -488,6 +577,7 @@ func _recentrer(p: Vector2) -> void:
 		_terrains[m].signature = ""
 		_garnir(m)
 	batis.tout_refaire()
+	cite.tout_refaire()
 
 
 func _rayon(p: Vector2) -> int:
@@ -523,6 +613,9 @@ func _suivre_terrain(p: Vector2) -> void:
 	for m in _terrains:
 		var t = _terrains[m]
 		var pres := maxi(absi(m.x - c.x), absi(m.y - c.y)) <= 1
+		if pres and t.pret and "a_reherber" in t and t.a_reherber:
+			_travail = Souffle.Travail.new(t.herber.bind(true))
+			return
 		if pres != not t._herbe.is_empty() and t.pret and not t.get_meta("sans_herbe", false):
 			t.set_meta("sans_herbe", pres)       # un morceau sans herbe ne se redemande pas
 			_travail = Souffle.Travail.new(t.herber.bind(pres))
@@ -580,9 +673,9 @@ func _pres_pret(c: Vector2i) -> bool:
 
 ## Tout le paysage autour du personnage est-il posé ?
 func complet() -> bool:
-	var r := _rayon(partie.humain.position)
+	var r := _rayon(ici())
 	return _travail == null and _terrains.size() >= (2 * r + 1) * (2 * r + 1) and _terrains.values().all(func(t): return t.pret) \
-		and _terrains.keys().all(func(m): return maxi(absi(m.x - carte.morceau_de(partie.humain.position).x), absi(m.y - carte.morceau_de(partie.humain.position).y)) > 1 or not _terrains[m]._herbe.is_empty() or _terrains[m].get_meta("sans_herbe", false))
+		and _terrains.keys().all(func(m): return maxi(absi(m.x - carte.morceau_de(ici()).x), absi(m.y - carte.morceau_de(ici()).y)) > 1 or not _terrains[m]._herbe.is_empty() or _terrains[m].get_meta("sans_herbe", false))
 
 
 func _batir(m: Vector2i) -> void:
@@ -663,12 +756,12 @@ var _vus: Dictionary = {}
 ## huit derrière la caméra ; une chose qui ne bouge pas, une sur douze.
 ## Le tour de la carte se fait par petites parts, une par image.
 func _recenser() -> void:
-	var ici: Vector2 = partie.humain.position
+	var pres: Vector2 = ici()
 	var tous: Array = carte.objets.get_children()
 	var fin := mini(_rang_recense + maxi(150, tous.size() / 8), tous.size())
 	for k in range(_rang_recense, fin):
 		var o = tous[k]
-		if o is ObjetCarteType and ici.distance_squared_to(o.position) < 1.4e6 and (o.cle == "" or a_part(o.def)) and not Batis.famille_3d(o.def) and o.pont.is_empty() and not o.chantier.has("pont"):
+		if o is ObjetCarteType and pres.distance_squared_to(o.position) < 1.4e6 and (o.cle == "" or a_part(o.def)) and not Batis.famille_3d(o.def) and o.pont.is_empty() and not o.chantier.has("pont"):
 			_vus[o.get_instance_id()] = o
 	_rang_recense = fin
 	if fin < tous.size():
@@ -754,6 +847,9 @@ const Traces3D := preload("res://scripts/vue3d/traces_3d.gd")
 const Reperes3D := preload("res://scripts/vue3d/reperes_3d.gd")
 const Temps := preload("res://scripts/vue3d/temps_3d.gd")
 const Galerie := preload("res://scripts/vue3d/galerie_3d.gd")
+const Cite3D := preload("res://scripts/vue3d/cite_3d.gd")
+const Plans := preload("res://scripts/vue3d/plans_3d.gd")
+const Chemins := preload("res://scripts/vue3d/chemins_3d.gd")
 const Batis := preload("res://scripts/vue3d/batis_3d.gd")
 const ObjetCarteType := preload("res://scripts/objet_carte.gd")
 
@@ -790,29 +886,55 @@ func _ecarter(delta: float) -> void:
 
 func _cadrer(h: Node2D) -> void:
 	var c: Dictionary = conf["camera"]
+	var dt := _pas_image
+	_haute = move_toward(_haute, 1.0 if partie.vue_haute else 0.0, dt / float(c["monte_s"]))
+	var part := smoothstep(0.0, 1.0, _haute)
 	var dist := clampf(float(c["distance"]) * 2.0 / maxf(partie._zoom, 0.05), float(c["distance_min"]), float(c["distance_max"]))
+	dist = lerpf(dist, clampf(float(c["haute_distance"]) / maxf(partie._zoom, 0.05), float(c["haute_min"]), float(c["haute_max"])), part)
 	if regarde != null and is_instance_valid(regarde):
 		h = regarde
 	# la caméra suit de près, avec un peu de douceur : à la course, le personnage reste au milieu
-	var dt := _pas_image
-	if _suivi.x == INF or _suivi.distance_to(h.position) > 25.0 * U:
-		_suivi = h.position
-	var la: Vector2 = h.position
-	if _acteurs.has(h.get_instance_id()) and _acteurs[h.get_instance_id()]._ici != Vector2.INF:
+	var la: Vector2 = ici() if partie.vue_haute else h.position if is_nan(partie.regard_trace.x) else partie.regard_trace
+	if la == h.position and _acteurs.has(h.get_instance_id()) and _acteurs[h.get_instance_id()]._ici != Vector2.INF:
 		la = _acteurs[h.get_instance_id()]._ici           # une bête se suit là où on la voit
-	_suivi = _suivi.lerp(la, 1.0 - exp(-float(c["suit_par_s"]) * dt))
-	var suivi := _suivi
-	var vise := vers3(suivi, float(c["vise_m"]))
+	if _suivi.x == INF or _suivi.distance_to(la) > (25.0 if _haute <= 0.0 else 90.0) * U:
+		_suivi = la
+	_suivi = _suivi.lerp(la, 1.0 if partie.vue_haute and _haute >= 1.0 else 1.0 - exp(-float(c["suit_par_s"]) * dt))
+	var vise := vers3(_suivi, lerpf(float(c["vise_m"]), 0.0, part))
 	_haut_vise = vise.y if is_nan(_haut_vise) else lerpf(_haut_vise, vise.y, 0.12)
 	vise.y = _haut_vise
-	var arriere := Vector3(sin(lacet) * cos(plongee), sin(plongee), cos(lacet) * cos(plongee))
+	var pl := lerpf(plongee, plongee_haute, part)
+	var arriere := Vector3(sin(lacet) * cos(pl), sin(pl), cos(lacet) * cos(pl))
 	var ou := vise + arriere * dist
 	var sol := hauteur(Vector2(ou.x, ou.z) * U + origine) + 0.4       # la caméra ne passe jamais sous le sol
 	ou.y = maxf(ou.y, sol)
 	camera.look_at_from_position(ou, vise)
+	recul = dist
+	var large := lerpf(1.0, float(c["haute_portee"]), part)
+	if absf(large - portee_haute) > 0.05:
+		portee_haute = large
+		decor.revoir_les_portees()
 	vise_vu = vers3(la, 1.0)
+	_soleil.directional_shadow_max_distance = lerpf(_ombre_m, maxf(_ombre_m, dist * 2.0), part)
 	RenderingServer.global_shader_parameter_set("oeil_vu", ou)
 	RenderingServer.global_shader_parameter_set("heros_vu", vers3(la, 1.0))
+
+
+var _haute := 0.0                      # 0 : à hauteur d'homme ; 1 : au-dessus de la cité
+var plongee_haute := 0.95
+var portee_haute := 1.0                # d'en haut, les arbres gardent leurs feuilles plus loin
+var recul := 8.0                       # mètres entre la caméra et ce qu'elle vise
+var _ombre_m := 45.0
+
+
+## De combien glisse le sol sous un doigt qui va de a à b (écran), en unités du monde.
+func glisse(a: Vector2, b: Vector2) -> Vector2:
+	var sol := Plane(Vector3.UP, _haut_vise)
+	var p = sol.intersects_ray(camera.project_ray_origin(a), camera.project_ray_normal(a))
+	var q = sol.intersects_ray(camera.project_ray_origin(b), camera.project_ray_normal(b))
+	if p == null or q == null:
+		return Vector2.ZERO
+	return (Vector2(p.x, p.z) - Vector2(q.x, q.z)).limit_length(recul) * U
 
 
 var _pas_image := 0.0
@@ -827,6 +949,9 @@ var regarde: Node2D = null             # ce que la caméra suit à la place du p
 func tourner_camera(d: Vector2) -> void:
 	var c: Dictionary = conf["camera"]
 	lacet = wrapf(lacet - d.x * deg_to_rad(float(c["degres_par_px"])), -PI, PI)
+	if partie.vue_haute:
+		plongee_haute = clampf(plongee_haute + d.y * deg_to_rad(float(c["degres_par_px"])), 0.6, 1.45)
+		return
 	plongee = clampf(plongee + d.y * deg_to_rad(float(c["degres_par_px"])), deg_to_rad(float(c["plongee_min"])), deg_to_rad(float(c["plongee_max"])))
 
 
@@ -865,7 +990,7 @@ func regler_la_qualite(k: int) -> void:
 	var p: Dictionary = conf["allege"]["paliers"][k]
 	finesse = float(p["finesse"])
 	portee_herbe = float(p["herbe"])
-	_soleil.directional_shadow_max_distance = float(p["ombre_m"])
+	_ombre_m = float(p["ombre_m"])
 	var ecran := get_viewport()
 	ecran.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][int(p["msaa"])] if active else Viewport.MSAA_DISABLED
 	ecran.scaling_3d_scale = float(p["image"])
@@ -1031,7 +1156,7 @@ func _eclairer() -> void:
 	_soleil.light_energy = fl.call("force") * (1.0 - 0.80 * g) * (1.0 - 0.5 * br)
 	_env.ambient_light_color = (co.call("ambc") as Color).lerp(Color(0.84, 0.90, 1.0), eclat)
 	_env.ambient_light_energy = fl.call("amb") * (1.0 + 0.10 * g + 0.25 * br) + eclat * 0.9
-	_env.fog_density = fl.call("brume") * (1.0 + 1.6 * g) + br * float(conf["temps"]["brume_dense"])
+	_env.fog_density = minf(1.0, float(conf["camera"]["distance"]) * 1.4 / recul) * fl.call("brume") * (1.0 + 1.6 * g) + br * float(conf["temps"]["brume_dense"])
 	_env.fog_light_color = voile.call(co.call("brumec"), maxf(g, br) * 0.85)
 	_env.fog_sky_affect = br * 0.9
 	RenderingServer.global_shader_parameter_set("ciel_haut", voile.call(co.call("haut"), g * 0.88))

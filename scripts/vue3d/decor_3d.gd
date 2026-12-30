@@ -101,8 +101,8 @@ func _mesurer(nom: String) -> void:
 	var haut: float = vue.maillage(nom).get_aabb().size.y
 	var large: float = maxf(haut, vue.maillage(nom).get_aabb().size.x)
 	var c: Dictionary = vue.conf["decor"]
-	_portees[nom] = [clampf(large * float(c["pres_par_m"]), c["pres_m"][0], c["pres_m"][1]) * vue.finesse, clampf(large * float(c["moyen_par_m"]), c["moyen_m"][0], c["moyen_m"][1]) * vue.finesse,
-		float(c["loin_petit_m"]) if large < 1.0 else (float(c["loin_moyen_m"]) if large < 2.4 else 1000.0)]
+	_portees[nom] = [clampf(large * float(c["pres_par_m"]), c["pres_m"][0], c["pres_m"][1]) * vue.finesse, clampf(large * float(c["moyen_par_m"]), c["moyen_m"][0], c["moyen_m"][1]) * vue.finesse * vue.portee_haute,
+		float(c["loin_petit_m"]) * vue.portee_haute if large < 1.0 else (float(c["loin_moyen_m"]) if large < 2.4 else 1000.0)]
 	if fruits:
 		_portees[nom] = [float(c["fruits_m"]), 0.0, float(c["fruits_m"])]
 
@@ -228,6 +228,8 @@ func _chercher_devant(c: Dictionary, oeil: Vector3, lui: Vector3, long: float) -
 		var pris: Dictionary = _effaces.get(nom, {})
 		for e in pris.values():
 			e["voulu"] = false
+		if vue.partie.vue_haute:           # d'en haut, rien ne cache rien
+			continue
 		var boite: AABB = vue.maillage(nom).get_aabb()
 		if boite.size.y < float(c["haut_m"]) or nom.ends_with("_f"):
 			continue

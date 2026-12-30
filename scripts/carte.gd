@@ -844,11 +844,24 @@ func _masque_morceau(d: Dictionary) -> Image:
 	return img
 
 
+## De combien glisse le sol quand le doigt va de a à b (écran).
+func glisse(a: Vector2, b: Vector2) -> Vector2:
+	return vue3d.glisse(a, b) if en_3d() else (a - b) / get_canvas_transform().get_scale()
+
+
+## Largeur du pays que montre l'écran, en unités du monde.
+func large_vue() -> float:
+	if en_3d():
+		var e := get_viewport_rect().size
+		return vue3d.recul * 2.0 * tan(deg_to_rad(vue3d.camera.fov) / 2.0) * e.aspect() * vue3d.U
+	return get_viewport_rect().size.x / get_canvas_transform().get_scale().x
+
+
 var _t_reflets := 0.0
 var _pas_reflets := 0.0
 
 
-## La 3D est-elle à l'écran ? (Sous terre, chez soi et au-dessus de la cité, la carte plate se dessine encore.)
+## La 3D est-elle à l'écran ? 
 func en_3d() -> bool:
 	return vue3d != null and vue3d.active
 
@@ -878,7 +891,8 @@ func vers_monde(q: Vector2, viser := true) -> Vector2:
 
 func _process(delta: float) -> void:
 	if en_3d():
-		_vue = Rect2(point_vu() - Vector2(560, 560), Vector2(1120, 1120))      # on voit de tous les côtés
+		var portee := 560.0 if is_nan(regard.x) else 900.0
+		_vue = Rect2(point_vu(), Vector2.ZERO).grow(portee)      # on voit de tous les côtés
 	else:
 		_vue = (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(96.0)
 	_suivre_au_loin(delta)
@@ -1318,7 +1332,7 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 					return false
 	if enceinte.bloque(p, r, ignore):
 		return false
-	return cite == null or not cite.bloque(p, r)
+	return cite == null or en3 or not cite.bloque(p, r)      # en 3D, les murs de la ville ont leur contour vrai
 
 
 # ------------------------------------------------------------------ eau : bords, ponts, embarcations
