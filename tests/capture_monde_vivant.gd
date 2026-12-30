@@ -3,13 +3,14 @@ extends SceneTree
 ## moments (campement de la préhistoire, village de l'âge du bronze, ville antique), puis une route
 ## pavée avec un convoi de marchands.
 ## Usage (avec un affichage, ex. xvfb-run) :
-##   godot --path . -s tests/capture_monde_vivant.gd -- dossier_de_sortie [graine] [loin]
+##   godot --path . -s tests/capture_monde_vivant.gd -- dossier_de_sortie [graine] [loin] [vue3d]  (« vue3d » demande --fixed-fps 60 : rien ne se dessine entre deux images)
 
 var _partie: Node
 var _n := 0
 var _args: PackedStringArray
 var _dossier := "user://"
 var _etape := 0
+var _pose := 0
 var _attente := 0
 var _site: Dictionary = {}
 var _t_fin := 0.0
@@ -26,6 +27,8 @@ func _initialize() -> void:
 	root.get_node("Etat").effacer_sauvegarde()
 	_partie = load("res://scenes/carte.tscn").instantiate()
 	root.add_child(_partie)
+	if "vue3d" in _args:
+		RenderingServer.render_loop_enabled = false
 
 
 func _capture(nom: String) -> void:
@@ -86,6 +89,15 @@ func _process(_delta: float) -> bool:
 		print("étape ", _etape, " image ", _n, " ", Time.get_ticks_msec() / 1000)
 	if _n < _attente:
 		return false
+	var v = _partie.vue3d
+	if v != null and v.active and _attente > 0 and _etape in [5, 11, 12, 13]:      # le pays posé, puis quatre images dessinées
+		if _pose == 0 and (not v.complet() or not v.a_refaire.is_empty()) and _n < _attente + 900:
+			return false
+		_pose += 1
+		RenderingServer.render_loop_enabled = _pose < 5
+		if _pose < 5:
+			return false
+		_pose = 0
 	match _etape:
 		0:
 			_partie.hud.fermer_panneau()

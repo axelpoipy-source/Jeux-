@@ -130,7 +130,7 @@ func ou(cle: String) -> Dictionary:
 	if not x.is_empty():
 		v = sur_la_ligne(x, x["navires"].map(func(j): return int(j)).find(int(n["k"])), marine.mouillage(n))
 	elif Marine.type(n["t"])["genre"] == "peche":
-		v = marine.sortie(n)
+		v = _contourner(marine.sortie(n))
 	else:
 		var m: Array = marine.mouillage(n)
 		if m.is_empty():
@@ -157,13 +157,48 @@ func sur_la_ligne(x: Dictionary, i: int, m: Array) -> Dictionary:
 	var long := Marine.longueur(pts)
 	var u: float = float(tt[0]) / maxf(1.0, float(tr[1][-1]))
 	var s := long * u
-	s -= i * float(Marine.conf()["voyage"]["ecart_u"]) * clampf(s / (avant + 500.0), 0.0, 1.0)
+	s -= _derriere(x, i) * clampf(s / (avant + 500.0), 0.0, 1.0)
 	if s <= 1.0:
 		return {"p": m[0], "cap": m[1], "quai": true}
 	var v := Marine._en_route(pts, s, float(tt[1]))
 	if x.get("halte", 0.0) > 0.0 or x.has("assaut"):
 		v["arret"] = true
 	return v
+
+
+## Une barque de pêche glisse le long d'un navire ennemi ou d'un naufrage, jamais dessous.
+func _contourner(v: Dictionary) -> Dictionary:
+	if v.is_empty():
+		return v
+	var gros := []                          # [position, cap, sorte]
+	if not attaque().is_empty():
+		for i in _combien(attaque()):
+			var e := _ennemi(i)
+			if not e.is_empty():
+				gros.append([e["p"], e["cap"], Marine._selon(Marine.conf()["guerre"]["types"])["t"]])
+	for x in marine.epaves():
+		var e := _epave(int(x["k"]))
+		gros.append([e["p"], e["cap"], x["t"]])
+	for g in gros:
+		var t: Dictionary = Marine.type(g[2])
+		var axe := Vector2.from_angle(g[1]) * float(t["long_u"]) * 0.5
+		var pres := Geometry2D.get_closest_point_to_segment(v["p"], g[0] - axe, g[0] + axe)
+		var large := float(t["large_u"]) * 0.5 + 40.0
+		if pres.distance_to(v["p"]) < large:
+			v["p"] = pres + (v["p"] - pres).normalized() * large if v["p"] != pres else pres + axe.orthogonal().normalized() * large
+	return v
+
+
+## Ce qui sépare le navire de rang i du premier de la file : assez d'eau entre deux coques, si longues soient-elles.
+func _derriere(x: Dictionary, i: int) -> float:
+	var res := 0.0
+	for j in i:
+		var l := 0.0
+		for k in [x["navires"][j], x["navires"][j + 1]]:
+			var n: Dictionary = marine.navire(int(k))
+			l += float(Marine.type(n["t"])["long_u"]) / 2.0 if not n.is_empty() else 0.0
+		res += maxf(float(Marine.conf()["voyage"]["ecart_u"]), l + 60.0)
+	return res
 
 
 ## Un marchand venu de chez eux : il s'amarre à une place libre, ou jette l'ancre devant.
@@ -192,7 +227,7 @@ func _pirate(x: Dictionary) -> Dictionary:
 	if v.is_empty():
 		return {}
 	var d := Vector2.from_angle(v["cap"])
-	for r in [120.0, -120.0, 90.0, -90.0]:
+	for r in [150.0, -150.0, 120.0, -120.0, 90.0, -90.0]:
 		var p: Vector2 = v["p"] + d.orthogonal() * r
 		if marine.cite.carte.eau_bloque(p) and marine.cite.carte.eau_bloque(p + d * 60.0) and marine.cite.carte.eau_bloque(p - d * 60.0):
 			return {"p": p, "cap": v["cap"], "arret": true, "blason": -1, "canons": Marine._selon(Marine.conf()["guerre"]["pirates"]).get("canons", false)}
@@ -216,14 +251,15 @@ func _ancrages(a: Dictionary) -> Array:
 		for j in range(-16, 17):
 			essais.append(base + Vector2(i, j) * 48.0)
 	essais.sort_custom(func(p, r): return p.distance_squared_to(base) < r.distance_squared_to(base))
+	var long := float(Marine.type(Marine._selon(g["types"])["t"])["long_u"])
 	var gene: Array = q["grands"].map(func(m): return m[0]) + [q["b"]]
 	# flanc au port, au large ; dans une rivière étroite, dans le sens du courant et plus près de nous
 	for serre in [1.0, 0.6]:
 		for p in essais:
 			if res.size() >= _combien(a):
 				break
-			if not marine.cite.carte.eau_bloque(p) or gene.any(func(z): return z.distance_to(p) < 200.0 * serre) \
-					or res.any(func(z): return z[0].distance_to(p) < float(g["ecart_u"])):
+			if not marine.cite.carte.eau_bloque(p) or gene.any(func(z): return z.distance_to(p) < maxf(200.0, long + 40.0) * serre) \
+					or res.any(func(z): return z[0].distance_to(p) < maxf(float(g["ecart_u"]), long + 40.0)):
 				continue
 			for tour in (1 if serre == 1.0 else 4):
 				var cap: float = (q["b"] - p).orthogonal().angle() + tour * PI / 4.0
@@ -251,6 +287,7 @@ func _ennemi(i: int) -> Dictionary:
 	if i >= places.size():
 		return {}
 	var g: Dictionary = Marine.conf()["guerre"]
+	var long := float(Marine.type(Marine._selon(g["types"])["t"])["long_u"])
 	var t := _instant(a)
 	var la := float(marine.cite.perils.decl("attaque")["annonce_s"]) - 12.0
 	var v := {"p": places[i][0], "cap": places[i][1], "arret": true}
@@ -264,7 +301,7 @@ func _ennemi(i: int) -> Dictionary:
 		reste = (la - t) * float(g["vitesse_u_s"])
 	if reste > 0.0:
 		var pts: PackedVector2Array = marine.cite.diplomatie.caravanes.points(a)
-		var s := float(g["loin_u"]) + reste + i * 120.0 * clampf(reste / 300.0, 0.0, 1.0)
+		var s := float(g["loin_u"]) + reste + i * maxf(120.0, long + 60.0) * clampf(reste / 300.0, 0.0, 1.0)
 		if s > Marine.longueur(pts):
 			return {}
 		var sur := Marine._en_route(pts, s, 1.0 if fuit else -1.0)

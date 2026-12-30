@@ -197,7 +197,7 @@ func _jouer() -> void:
 		if d.voisins().keys().all(func(cle): return m.cherchee(cle)):
 			break
 	var joints: Array = d.voisins().keys().filter(func(cle): return not m.ligne(cle).is_empty())
-	RenderingServer.render_loop_enabled = true
+	RenderingServer.render_loop_enabled = _partie.vue3d == null or not _partie.vue3d.active
 	print("par la mer : ", joints)
 	if joints.is_empty():
 		quit()

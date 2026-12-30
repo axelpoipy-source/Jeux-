@@ -2,13 +2,21 @@ extends SceneTree
 ## Filme les gens et les bêtes en 3D pour la cinématique de la version 3D : une planche par personne
 ## (assets/lisse/figurants/), avec les seuls gestes que ses scènes demandent (data/cinematique.json), et
 ## data/vue3d_figurants.json qui les déclare. scripts/cinematique.gd les prend à la place des dessins au pixel.
-## godot --path . --rendering-driver opengl3 --fixed-fps 60 -s outils/lisse/figurants.gd -- <part> <parts>
+## godot --path . --rendering-driver opengl3 --fixed-fps 60 -s outils/lisse/figurants.gd -- <part> <parts> [figurant,figurant…]
 
 const DOSSIER := "res://assets/lisse/figurants/"
 const PLONGEE := 13.0
 const GESTES := {"idle": "repos", "marche": "va_125", "course": "va_340", "cueillir": "cueillir", "tailler": "tailler",
 	"frapper": "frapper", "boire": "boire", "action": "batir"}
 const ANGLES := {"": 76.0, "_face": 8.0, "_dos": 188.0}
+## Les gens des autres époques, qui ont leur propre feuille au pixel (« anime ») : corps, époque, coupe, teinture, tête, peau, cheveux.
+const AUTRES := {
+	"serf_a": ["homme", "moyen_age", "leger", "gris", "chapeau_tresse", "", "brun"], "serf_b": ["homme", "moyen_age", "leger", "fume", "", "doree", "chatain"],
+	"serve_a": ["femme", "moyen_age", "leger", "ocre_rouge", "", "", "blond"], "serve_b": ["femme", "moyen_age", "leger", "blanchi", "", "", "chatain"],
+	"tisse_h": ["homme", "bronze", "leger", "cuir", "", "", "brun"], "tisse_h2": ["homme", "bronze", "chaud", "fume", "", "doree", "noir"],
+	"tisse_f": ["femme", "bronze", "leger", "blanchi", "", "", "chatain"], "tisse_f2": ["femme", "bronze", "leger", "ocre_rouge", "", "doree", "brun"], "tisse_e": ["enfant", "bronze", "leger", "ocre_jaune", "", "", "chatain"],
+	"cite_h": ["homme", "classique", "leger", "blanchi", "", "", "brun"], "cite_h2": ["homme", "classique", "chaud", "gris", "", "doree", "noir"],
+	"cite_f": ["femme", "classique", "leger", "blanchi", "", "", "roux"], "cite_f2": ["femme", "classique", "leger", "ocre_rouge", "", "brune", "noir"], "cite_e": ["enfant", "classique", "leger", "cuir", "", "", "brun"]}
 var _vue: Node3D
 var _sv: SubViewport
 var _cam: Camera3D
@@ -26,20 +34,22 @@ func _initialize() -> void:
 	var qui := {}                                    # clé -> {"decl": couche, "anims": {nom: true}}
 	for s in d.cinematique["scenes"]:
 		for c in s["couches"]:
-			if not (c.has("humain") or c.has("bete")):
+			var ci: GDScript = load("res://scripts/cinematique.gd")
+			if not (c.has("humain") or c.has("bete") or c.has("anime") and AUTRES.has(ci.cle_figurant(c))):
 				continue
-			var cle: String = load("res://scripts/cinematique.gd").cle_figurant(c)
+			var cle: String = ci.cle_figurant(c)
+			var cote: String = ci.vue_figurant(c)
 			if not qui.has(cle):
 				qui[cle] = {"decl": c, "anims": {}}
-			qui[cle]["anims"][str(c.get("anim", "marche"))] = true
+			qui[cle]["anims"][str(c.get("anim", "marche")) + cote] = true
 			for e in c.get("etapes", []):
-				qui[cle]["anims"][str(e[3])] = true
+				qui[cle]["anims"][str(e[3]) + cote] = true
 	# « Qui es-tu ? » montre le personnage de toutes les vues
 	var fiche := {}
 	var cles: Array = qui.keys()
 	cles.sort()
 	for k in cles.size():
-		var decl: Dictionary = await _filmer(cles[k], qui[cles[k]], k % int(a[1]) == int(a[0]))
+		var decl: Dictionary = await _filmer(cles[k], qui[cles[k]], cles[k] in a[2].split(",") if a.size() > 2 else k % int(a[1]) == int(a[0]))
 		fiche[cles[k]] = decl
 	if int(a[0]) == 0:
 		var f := FileAccess.open("res://data/vue3d_figurants.json", FileAccess.WRITE)
@@ -161,6 +171,8 @@ func _geste(ap: AnimationPlayer, base: String, bete: bool) -> String:
 
 
 func _corps(c: Dictionary) -> String:
+	if c.has("anime"):
+		return AUTRES[load("res://scripts/cinematique.gd").cle_figurant(c)][0]
 	if c["humain"] is String:
 		return "homme" if c["humain"] == "heros" else str(c["humain"])
 	return "femme" if int(c["humain"]) == 2 else "homme"
@@ -168,6 +180,11 @@ func _corps(c: Dictionary) -> String:
 
 ## Chacun a ses traits (« traits » de sa couche) ; l'habit change de l'un à l'autre.
 func _tenue(c: Dictionary, cle: String) -> Dictionary:
+	if AUTRES.has(cle):
+		var a: Array = AUTRES[cle]
+		var r := {"qui": a[0], "corps": "", "dessus": "", "tete": a[4], "cou": "", "peau": a[5], "cheveux": a[6], "vetement": "cuir"}
+		_vue.robes._a_l_epoque(r, a[1], a[2], root.get_node("Donnees").tenues_epoque["teintures"][a[3]], hash(cle))
+		return r
 	var t: Dictionary = c.get("traits", {})
 	var n := absi(hash(cle))
 	var heros := cle == "heros"

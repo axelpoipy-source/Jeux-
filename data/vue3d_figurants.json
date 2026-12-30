@@ -1,4 +1,184 @@
 {
+	"cite_e": {
+		"animations": {
+			"cueillir": {
+				"fps": 14.0,
+				"frames": 21,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"idle_dos": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 2,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 3,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 4,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/cite_e.png",
+		"fin": 4,
+		"foulee": 14.99,
+		"pied": 5
+	},
+	"cite_f": {
+		"animations": {
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 2,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/cite_f.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"cite_f2": {
+		"animations": {
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle_dos": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 2,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 3,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/cite_f2.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"cite_h": {
+		"animations": {
+			"action": {
+				"fps": 10.42,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"idle_dos": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 2,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 3,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 4,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/cite_h.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"cite_h2": {
+		"animations": {
+			"action": {
+				"fps": 10.42,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 2,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/cite_h2.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
 	"enfant": {
 		"animations": {
 			"course": {
@@ -346,5 +526,287 @@
 		"fin": 4,
 		"foulee": 36.82,
 		"pied": 8
+	},
+	"serf_a": {
+		"animations": {
+			"cueillir": {
+				"fps": 14.0,
+				"frames": 21,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 2,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/serf_a.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"serf_b": {
+		"animations": {
+			"cueillir": {
+				"fps": 14.0,
+				"frames": 21,
+				"ligne": 0,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 1,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/serf_b.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"serve_a": {
+		"animations": {
+			"cueillir": {
+				"fps": 14.0,
+				"frames": 21,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 2,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/serve_a.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"serve_b": {
+		"animations": {
+			"cueillir": {
+				"fps": 14.0,
+				"frames": 21,
+				"ligne": 0,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/serve_b.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"tisse_e": {
+		"animations": {
+			"cueillir": {
+				"fps": 14.0,
+				"frames": 21,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"idle_dos": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 2,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 3,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 4,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/tisse_e.png",
+		"fin": 4,
+		"foulee": 14.99,
+		"pied": 5
+	},
+	"tisse_f": {
+		"animations": {
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle_dos": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 2,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 3,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/tisse_f.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"tisse_f2": {
+		"animations": {
+			"cueillir": {
+				"fps": 14.0,
+				"frames": 21,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/tisse_f2.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"tisse_h": {
+		"animations": {
+			"action": {
+				"fps": 10.42,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 2,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/tisse_h.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"tisse_h2": {
+		"animations": {
+			"action": {
+				"fps": 10.42,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			},
+			"cueillir": {
+				"fps": 14.0,
+				"frames": 21,
+				"ligne": 1,
+				"par": 25
+			},
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 2,
+				"par": 25
+			},
+			"idle_dos": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 3,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 4,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 5,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/tisse_h2.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
 	}
 }

@@ -302,7 +302,9 @@ func _creer_couche(parent: Node2D, c: Dictionary) -> Node2D:
 		n = FabriqueSprites.creer({"feuille": f["feuille"], "cadre": f["cadre"],
 			"animations": {"feu": {"ligne": 0, "frames": f["frames"], "fps": f["fps"]}}})
 	elif c.has("anime"):
-		n = FabriqueSprites.creer(c["anime"])
+		n = _figurant(c)
+		if n == null:
+			n = FabriqueSprites.creer(c["anime"])
 		if c.has("anim"):
 			n.play(c["anim"])
 	elif c.has("lueur"):
@@ -401,10 +403,18 @@ func _tracer_marche(couche: Dictionary, longueur: float) -> void:
 static func cle_figurant(c: Dictionary) -> String:
 	if c.has("bete"):
 		return str(c["bete"])
+	if c.has("anime"):                 # un habitant d'une autre époque : la même personne, de profil, de face ou de dos
+		return str(c["anime"]["feuille"]).get_file().get_basename().trim_suffix(vue_figurant(c))
 	if c["humain"] is String:
 		return c["humain"]
 	var t: Dictionary = c.get("traits", {})
 	return "_".join(["gens%d" % int(c["humain"]), t.get("peau", "halee"), t.get("cheveux", "brun"), t.get("vetement", "cuir")])
+
+
+## « _face », « _dos » ou rien : le côté d'où l'on voit quelqu'un qui a une feuille par côté.
+static func vue_figurant(c: Dictionary) -> String:
+	var f: String = c["anime"]["feuille"].get_file().get_basename() if c.has("anime") else ""
+	return "_face" if f.ends_with("_face") else ("_dos" if f.ends_with("_dos") else "")
 
 
 ## La version 3D montre des gens et des bêtes filmés en 3D ; null à plat, ou si celui-là n'a pas été filmé.
@@ -412,6 +422,14 @@ static func _figurant(c: Dictionary) -> AnimatedSprite2D:
 	var d: Dictionary = Donnees.figurants.get(cle_figurant(c), {}) if Donnees.lisse else {}
 	if d.is_empty():
 		return null
+	var cote := vue_figurant(c)
+	if cote != "":
+		d = d.duplicate()
+		var a := {}
+		for nom: String in d["animations"]:
+			if nom.ends_with(cote):
+				a[nom.trim_suffix(cote)] = d["animations"][nom]
+		d["animations"] = a
 	var sp := FabriqueSprites.creer(d)
 	sp.set_meta("fin", float(d["fin"]))
 	return sp
@@ -419,7 +437,7 @@ static func _figurant(c: Dictionary) -> AnimatedSprite2D:
 
 ## Le sol que couvre un tour de ses pas (deux pas), en unités à l'échelle 1.
 static func _foulee(c: Dictionary) -> float:
-	if Donnees.lisse and (c.has("humain") or c.has("bete")):
+	if Donnees.lisse and (c.has("humain") or c.has("bete") or c.has("anime")):
 		var d: Dictionary = Donnees.figurants.get(cle_figurant(c), {})
 		if d.has("foulee"):
 			return float(d["foulee"])
@@ -474,6 +492,7 @@ func _incruster(couche: Dictionary, gens: Dictionary) -> void:
 		var o := ShaderMaterial.new()
 		o.shader = OMBRE_PORTEE
 		o.set_shader_parameter("teinte", Color(str(gens.get("ombre", "000000"))))
+		o.set_shader_parameter("doux", 0.3 if n.has_meta("fin") else 0.0)
 		o.set_shader_parameter("force", float(gens.get("force_ombre", 0.55)))
 		n.get_node("Projetee").material = o
 		n.get_node("Projetee").modulate = Color.WHITE
