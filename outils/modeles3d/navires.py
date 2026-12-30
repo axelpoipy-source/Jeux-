@@ -364,7 +364,7 @@ def barque(b):
     k = K_barque(b)
     k.tout("clin", "9a7048", dedans="8f6a45", creux=.12)
     k.etrave(haut=.14, l=.08)
-    k.pont_(-.8, .8, .02, c="8f6e4a")
+    k.pont_(-.8, .8, .08, c="8f6e4a")
     for t in (-.55, -.05, .45):
         w = float(np.ravel(k.w(t))[0])
         b.bloc((0, .26, k.z(t)), (w * 1.95, .05, .24), "planche", "a8835a")

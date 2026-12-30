@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --path . --rendering-driver opengl3 -s outils/lisse/rendus.gd -- <part> <parts> [modèle,modèle…]
 ## Puis outils/lisse/lisser.py objets : ceux qui n'ont pas encore de modèle gardent leur dessin, lissé.
 
-const COTE := 176               # pixels du plus grand côté : quatre par unité, jusqu'à 44 unités
+var COTE := 176               # pixels du plus grand côté : quatre par unité, jusqu'à 44 unités
 const DOSSIER := "res://assets/lisse/objets/"
 var _vue: Node3D
 var _sv: SubViewport
@@ -19,6 +19,7 @@ func _initialize() -> void:
 	var part := int(a[0]) if a.size() > 0 else 0
 	var parts := int(a[1]) if a.size() > 1 else 1
 	var seuls: Array = Array(a[2].split(",")) if a.size() > 2 else []
+	COTE = int(a[3]) if a.size() > 3 else COTE
 	var d := root.get_node("Donnees")
 	_vue = load("res://scripts/vue3d/vue_3d.gd").new()
 	_vue.conf = d.vue3d
@@ -88,13 +89,26 @@ func _photo(id: String, nom: String, vivant: bool) -> void:
 	for c in _pied.get_children():
 		c.free()
 	var bb := AABB()
-	for f in [nom, nom + "_f"]:
+	var pieces := [[nom, Vector3.ZERO, 0.0], [nom + "_f", Vector3.ZERO, 0.0]]
+	if nom.begins_with("navire_"):                       # un navire, toutes voiles dehors (outils/lisse/icones_navires.py)
+		vivant = true
+		pieces.append_array([[nom + "_mats", Vector3.ZERO, 0.0], [nom + "_voiles", Vector3.ZERO, 0.0]])
+		if nom == "navire_barque":
+			pieces.append([nom + "_rames", Vector3(0, 0.42, 0), 0.0])
+		for s in [1.0, -1.0]:
+			if nom == "navire_triere":
+				pieces.append([nom + "_rames", Vector3(1.25 * s, 0.62, 0), 0.0 if s > 0.0 else PI])
+			elif nom == "navire_vapeur":
+				pieces.append([nom + "_roue", Vector3(1.94 * s, 0.92, -0.42), 0.0])
+	for piece in pieces:
+		var f: String = piece[0]
 		if not _vue.existe(f):
 			continue
 		var s: Node3D = _vue.scene(f, vivant)
 		_pied.add_child(s)
+		s.transform = Transform3D(Basis(Vector3.UP, piece[2]), piece[1]) * s.transform
 		for mi in s.find_children("*", "MeshInstance3D", true, false):
-			var b: AABB = mi.transform * mi.mesh.get_aabb()
+			var b: AABB = s.transform * mi.transform * mi.mesh.get_aabb()
 			bb = b if bb.size == Vector3.ZERO else bb.merge(b)
 		var ap: Array = s.find_children("*", "AnimationPlayer", true, false)
 		if not ap.is_empty():

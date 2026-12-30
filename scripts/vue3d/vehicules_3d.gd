@@ -123,7 +123,7 @@ func inerte() -> bool:
 
 
 func perime() -> bool:
-	return _sorte == "wagon" and double.quoi != get_meta("quoi", "") or _sorte == "navire" and str([double.type, double.canons]) != get_meta("quoi", "")
+	return _sorte == "wagon" and double.quoi != get_meta("quoi", "") or _sorte == "navire" and str([double.type, double.canons, Navire.epoque_a_bord()]) != get_meta("quoi", "")
 
 
 func pousser(_v: Vector2, _delta: float) -> void:
@@ -338,7 +338,7 @@ func _servir_l_engin(v: Dictionary) -> void:
 
 # ------------------------------------------------------------------ les navires
 func _monter_navire() -> void:
-	set_meta("quoi", str([double.type, double.canons]))
+	set_meta("quoi", str([double.type, double.canons, Navire.epoque_a_bord()]))
 	var n := "navire_" + str(double.type)
 	_poser(_caisse, n)
 	for s in ["mats", "voiles", "serrees"]:
@@ -413,7 +413,7 @@ func _voguer(delta: float) -> void:
 	var gros := float(Marine.type(b.type)["long_u"]) / 200.0
 	var danse := 0.035 / maxf(0.4, gros)
 	_caisse.basis = Basis(Vector3.UP, _cap) * Basis(Vector3.RIGHT, danse * 0.5 * sin(t * 0.9)) * Basis(Vector3.BACK, danse * sin(t * 1.15 + 1.0))
-	_caisse.position = Vector3(0, 0.05 * sin(t * 1.0), 0)
+	_caisse.position = Vector3(0, 0.05 * sin(t * 1.0) + (0.10 if b.type == "barque" else 0.0), 0)      # la barque, basse sur l'eau, ne laisse pas la vague passer par son fond
 	var va: float = b.avance
 	var serre: bool = b.serree
 	var pont: bool = serre and b.z_index != 0

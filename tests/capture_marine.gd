@@ -163,7 +163,7 @@ func _jouer() -> void:
 	print("route ", cite.routes.toutes()[-1]["fait"], "/", tr.size(), " ", tr[0], " ", tr[-1], " feu ", cite.centre(), " port ", p, " relié ", m.relie())
 	for k in 2000:                         # un temps clair, en plein jour
 		var t: Dictionary = etat.meteo(cite.carte.biome_a(p))
-		if t["id"] == "clair" and absf(etat.heure() - 0.5) < 0.1:
+		if t["id"] == "clair" and absf(etat.heure() - 0.5) < 0.1 and (not "tableau" in OS.get_cmdline_user_args() or etat.saison()["id"] == "ete"):
 			break
 		etat.temps_jeu += 45.0
 	etat.reserve.merge({"voile": 90, "cordelette": 200, "bronze": 90, "fer": 90, "houille": 30}, true)
@@ -178,6 +178,10 @@ func _jouer() -> void:
 	hud.basculer("camp")
 	for i in 40:
 		cite._suivre_passants()
+	if "tableau" in OS.get_cmdline_user_args():
+		await _tableau(m, p)
+		quit()
+		return
 	if not "mer" in OS.get_cmdline_user_args():
 		await _au_port(hud, cite, p)
 		etat.effacer_sauvegarde()
@@ -271,6 +275,40 @@ func _jouer() -> void:
 		await prendre("9_il_coule_%d" % (i + 1))
 	etat.effacer_sauvegarde()
 	quit()
+
+
+## « tableau vue3d » : le port et sa flotte, une image par époque, pour la fenêtre du port de la version 3D
+## (assets/lisse/ui/marine/gens/tableau_port_<époque>.lisse, voir outils/lisse/marines.gd).
+func _tableau(m: Node, p: Vector2) -> void:
+	var v: Node = _partie.vue3d
+	var prise: Node = load("res://outils/lisse/prise.gd").new()
+	prise.vue = v
+	root.add_child(prise)
+	aller(m.quai()["b"])
+	var techno := root.get_node("Technologies")
+	var epoques: Array = root.get_node("Donnees").tenues_epoque["epoques"]
+	for e in root.get_node("Donnees").marine_naufrages["epoques"]:
+		var passe := true
+		for x in epoques:
+			techno.etats[x["savoir"]]["etat"] = "maitrisee" if passe else "cachee"
+			passe = passe and x["id"] != e
+		for y in v.find_children("*", "Node3D", true, false):       # l'équipage se rhabille
+			if "double" in y and is_instance_valid(y.double) and y.double.has_method("montrer") and "type" in y.double:
+				y.set_meta("quoi", "")
+		var o: Vector3 = v.vers3(p.lerp(m.quai()["b"], 0.75), 4.0)
+		prise.viser(o, Vector3(0.16, 0.30, 0.94), 50.0)
+		for i in 40:
+			await process_frame
+		for i in 900:
+			if v.complet():
+				break
+			await process_frame
+		RenderingServer.render_loop_enabled = true
+		await images(4)
+		await prise.prendre("ui/marine/gens/tableau_port_" + e, Vector2i(1224, 280))
+		if e == epoques[0]["id"]:
+			await prise.prendre("ui/marine/tableau_port", Vector2i(1224, 280))
+		RenderingServer.render_loop_enabled = false
 
 
 func _au_port(hud: Node, cite: Node, p: Vector2) -> void:
