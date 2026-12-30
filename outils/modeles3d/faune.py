@@ -209,6 +209,7 @@ ESPECES = {
 }
 ESPECES["lievre_desert"] = var(ESPECES["lapin"], G=.27, dos="b08a5a", flanc="c9a676", bas="f2e6cf", pattes="d2b388", oreille=(.62, .105, 76, -18))
 ESPECES["cheval_domestique"] = var(ESPECES["cheval"], G=1.48, dos="5f3419", flanc="7b4726", bas="8a5533", pattes="2a1a12", mufle_c="4a2f20", raie=None, crin=("longue", "1d130e"))
+ESPECES["ane"] = var(ESPECES["cheval"], G=1.16, tri=6000, dos="6b5f55", flanc="87796b", bas="ddd2c0", pattes="7d7065", mufle_c="e6dccb", raie="2e2520", crin=("brosse", "2e2520"), oreille=(.27, .046, 70, 0), lt=.42, poil=.007, foulee=(1.15, 2.6))
 
 
 # ------------------------------------------------------------- le corps

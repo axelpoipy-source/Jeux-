@@ -43,7 +43,7 @@ class Pose:
     """bassin (décalage, angles), dos et tête (angles), mains et pieds (points du modèle)."""
 
     def __init__(self, bassin=(0, 0, 0), rot=(0, 0, 0), ventre=(0, 0, 0), torse=(0, 0, 0), cou=(0, 0, 0), tete=(0, 0, 0),
-                 mains=None, coudes=None, pieds=None, genoux=None, plante=None, poing=None, bras=None, outil=None, deux=None, doigts=None, couche=None):
+                 mains=None, coudes=None, pieds=None, genoux=None, plante=None, poing=None, bras=None, outil=None, deux=None, doigts=None, couche=None, ample=.018):
         self.__dict__.update(locals())
 
     def _serre(self, G, P, c, s):
@@ -140,7 +140,7 @@ class Pose:
                     w = v - u
                     t = np.clip((pts - u) @ w / (w @ w), 0, 1)
                     d = np.minimum(d, np.linalg.norm(pts - u - t[..., None] * w, axis=-1) - (r0 + (r1 - r0) * t))
-            libre = d.min(1) > .018
+            libre = d.min(1) > self.ample
             # le plus petit angle à partir duquel le pan reste dégagé
             mauvais = np.where(~libre)[0]
             i = mauvais.max() + 1 if len(mauvais) else 0

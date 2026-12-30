@@ -3,7 +3,7 @@ suit, l'outil porte, puis tout revient. Chaque geste est une suite de poses {ins
 l'instant « impact » de data/outils_en_main.json. x vers sa gauche, y en haut, z devant."""
 import numpy as np
 from scipy.interpolate import PchipInterpolator
-from gestes import Pose, Y
+from gestes import Pose, Y, POS
 
 DEBOUT = dict(bassin=(0, -.03, 0), rot=(0, 0, 0), ventre=(3, 0, 0), torse=(3, 0, 0), cou=(2, 0, 0), tete=(3, 0, 0),
               pg=(.15, Y, .17, 0, 10), pd=(-.16, Y, -.15, 0, -24), gg=(.25, 0, 1), gd=(-.35, 0, 1),
@@ -40,7 +40,7 @@ def geste(duree, base, cles):
         ou = {c: q["o" + c] for c in "gd" if "o" + c in q}
         return Pose(q["bassin"], q["rot"], q["ventre"], q["torse"], q["cou"], q["tete"], {"g": q["mg"], "d": q["md"]}, {"g": q["cg"], "d": q["cd"]},
                     {"g": q["pg"], "d": q["pd"]}, {"g": q["gg"], "d": q["gd"]}, outil=ou or None, deux=float(q["deux"][0]) if "deux" in q else None,
-                    doigts={"g": float(q["dg"][0]), "d": float(q["dd"][0])})
+                    doigts={"g": float(q["dg"][0]), "d": float(q["dd"][0])}, ample=float(q["am"][0]) if "am" in q else .018)
     return pose, duree
 
 
@@ -333,6 +333,67 @@ T["ramer_repos"] = geste(4.0, dict(RAME, od=(1, .12, .1), deux=(.44,), og=(-1, 0
     (0, dict(md=(-.20, .58, .28))),
     (2.0, dict(torse=(8, 3, 0), tete=(-4, 8, 0), bassin=(0, -.620, -.12))),
     (4.0, {})])
+
+
+# ---- en selle : les jambes embrassent la bête, la main gauche tient les rênes ; le jeu pose le bassin sur son dos
+B = POS["bassin"][1]
+SELLE = dict(DEBOUT, am=(.05,), bassin=(0, 0, 0), rot=(-3, 0, 0), ventre=(4, 0, 0), torse=(4, 0, 0), cou=(2, 0, 0), tete=(2, 0, 0),
+             pg=(.37, B - .67, .11, -8, 14), pd=(-.37, B - .67, .11, -8, -14), gg=(.62, .15, 1), gd=(-.62, .15, 1),
+             mg=(.07, B + .15, .33), cg=(.8, -.6, -.4), dg=(.95,), md=(-.30, B + .13, .22), cd=(-.9, -.4, -.6), dd=F, od=(-.05, 1, .12))
+T["selle"] = geste(4.0, SELLE, [(0, dict(tete=(2, -4, 0))), (1.3, dict(ventre=(6, 0, 0), torse=(5, 2, 0))), (2.4, dict(tete=(1, 9, 0), md=(-.30, B + .14, .23))), (4.0, {})])
+T["selle_estoc"] = geste(.85, dict(SELLE, od=(.03, -.20, 1)), [
+    (0, dict(md=(-.30, B + .32, .02), torse=(5, -8, 0))),
+    (.24, dict(md=(-.33, B + .38, -.16), rot=(-6, -6, 0), torse=(0, -22, 0), tete=(3, 26, 0))),
+    (.36, dict(md=(-.20, B + .28, .48), rot=(5, 4, 0), ventre=(10, 4, 0), torse=(12, 14, 0), tete=(-6, -14, 0), od=(.05, -.26, 1))),
+    (.46, dict(md=(-.19, B + .26, .50))),
+    (.66, dict(md=(-.27, B + .30, .16), rot=(-2, 0, 0), torse=(6, -2, 0), tete=(1, 4, 0))),
+    (.85, {})])
+T["selle_taille"] = geste(.8, dict(SELLE, od=(-.1, .9, .4)), [
+    (0, dict(md=(-.34, B + .44, .20))),
+    (.22, dict(md=(-.40, B + .86, .0), od=(-.35, .8, -.5), torse=(-2, -20, 3), tete=(4, 24, 0), rot=(-5, -4, 0))),
+    (.36, dict(md=(-.42, B + .26, .42), od=(-.5, -.35, .8), torse=(14, 10, -12), ventre=(9, 2, -7), tete=(-2, -8, 4))),
+    (.47, dict(md=(-.38, B + .02, .20), od=(-.4, -.8, .1), torse=(15, 6, -14))),
+    (.62, dict(md=(-.38, B + .26, .10), od=(-.5, .5, .4), torse=(7, 0, -4), ventre=(5, 0, 0), tete=(2, 2, 0))),
+    (.8, {})])
+T["selle_tir"] = geste(1.4, dict(SELLE, og=(0, 1, .05), dg=F, dd=(.7,), od=(0, .2, 1), rot=(0, -10, 0), torse=(2, -34, 0), ventre=(3, -14, 0), cou=(0, 22, 0), tete=(0, 32, 0), cg=(1, -.6, -.1), cd=(-1, .15, -.7)), [
+    (0, dict(mg=(.10, B + .22, .42), md=(-.08, B + .20, .30), og=(.2, 1, .3), dd=(.5,))),
+    (.38, dict(mg=(.10, B + .52, .56), md=(.03, B + .52, .28), og=(0, 1, .05), dd=(.75,))),
+    (.75, dict(mg=(.10, B + .53, .59), md=(-.07, B + .56, .02))),
+    (.97, dict(mg=(.10, B + .53, .59), md=(-.07, B + .56, .0))),
+    (1.02, dict(md=(-.12, B + .56, -.10), dd=(.10,))),
+    (1.18, dict(mg=(.10, B + .46, .56), dd=(.16,))),
+    (1.4, {})])
+
+# ---- debout sur un char, les rênes dans les deux mains
+T["guider"] = geste(3.0, dict(DEBOUT, am=(.03,), dg=F, dd=F, bassin=(0, -.09, -.03), rot=(5, 0, 0), ventre=(6, 0, 0), torse=(4, 0, 0), pg=(.17, Y, .10, 0, 14), pd=(-.17, Y, -.08, 0, -14),
+                         mg=(.13, 1.08, .40), md=(-.13, 1.08, .40), cg=(.7, -.8, -.4), cd=(-.7, -.8, -.4)), [
+    (0, {}), (.8, dict(mg=(.13, 1.11, .37), bassin=(0, -.10, -.03))), (1.5, dict(mg=(.13, 1.08, .40), md=(-.13, 1.11, .37), tete=(2, -8, 0))), (2.3, dict(md=(-.13, 1.08, .40), bassin=(0, -.085, -.03), tete=(3, 6, 0))), (3.0, {})])
+
+# ---- la victoire : il plie, bondit, le bras levé
+T["joie"] = geste(1.05, dict(DEBOUT, dd=F, dg=(.8,), od=(.05, 1, .1), cd=(-1, -.3, .2), cg=(1, -.3, .2)), [
+    (0, dict(bassin=(0, -.13, -.03), md=(-.32, 1.34, .16), mg=(.32, 1.20, .18), rot=(8, 0, 0))),
+    (.26, dict(bassin=(0, .0, 0), md=(-.27, 1.72, .08), mg=(.28, 1.62, .10), rot=(-2, 0, 0), torse=(-3, 0, 0), tete=(-10, 0, 0))),
+    (.44, dict(bassin=(0, .17, 0), md=(-.24, 1.98, .04), mg=(.27, 1.86, .06), pg=(.15, Y + .17, .08, 26, 10), pd=(-.16, Y + .20, -.12, 34, -18), torse=(-6, 0, 0), tete=(-16, 0, 0))),
+    (.62, dict(bassin=(0, .0, 0), pg=(.15, Y, .10, 4, 10), pd=(-.16, Y, -.08, 6, -18), md=(-.27, 1.80, .06), mg=(.29, 1.66, .08))),
+    (.78, dict(bassin=(0, -.15, -.04), pg=(.15, Y, .10, 0, 10), pd=(-.16, Y, -.08, 0, -18), rot=(9, 0, 0), torse=(3, 0, 0), tete=(-6, 0, 0), md=(-.31, 1.44, .14), mg=(.32, 1.30, .16))),
+    (1.05, {})])
+
+# ---- à l'échelle : une main, l'autre pied, puis l'inverse ; les barreaux sont à trente centimètres
+GRIMPE = dict(DEBOUT, am=(.05,), dg=F, dd=F, bassin=(0, -.06, -.10), rot=(9, 0, 0), ventre=(3, 0, 0), torse=(-2, 0, 0), tete=(-16, 0, 0), cg=(1, -.5, -.3), cd=(-1, -.5, -.3), gg=(.4, 0, 1), gd=(-.4, 0, 1), og=(-1, 0, 0), od=(1, 0, 0))
+T["grimper"] = geste(1.2, GRIMPE, [
+    (0, dict(mg=(.16, 1.62, .34), md=(-.16, 1.32, .30), pd=(-.13, Y + .30, .20, 8, -4), pg=(.13, Y, .14, 14, 4))),
+    (.30, dict(mg=(.16, 1.47, .32), md=(-.18, 1.56, .22), pd=(-.13, Y + .15, .17, 10, -4), pg=(.15, Y + .26, .04, 22, 4), bassin=(-.03, -.05, -.10))),
+    (.60, dict(mg=(.16, 1.32, .30), md=(-.16, 1.62, .34), pd=(-.13, Y, .14, 14, -4), pg=(.13, Y + .30, .20, 8, 4), bassin=(0, -.06, -.10))),
+    (.90, dict(mg=(.18, 1.56, .22), md=(-.16, 1.47, .32), pd=(-.15, Y + .26, .04, 22, -4), pg=(.13, Y + .15, .17, 10, 4), bassin=(.03, -.05, -.10))),
+    (1.2, {})])
+
+# ---- il tombe : le coup le plie, ses genoux cèdent, il part en arrière (le jeu couche le corps entier) et ne bouge plus
+T["tombe"] = geste(1.0, dict(DEBOUT, am=(.05,), dd=(.3,), dg=(.2,)), [
+    (0, dict(md=(-.26, 1.06, .24), mg=(.24, 1.10, .26))),
+    (.14, dict(rot=(14, 6, 0), ventre=(16, 0, 0), torse=(14, 8, 0), tete=(10, -8, 0), bassin=(0, -.10, -.10), md=(-.10, 1.12, .26), mg=(.12, 1.06, .28))),
+    (.42, dict(rot=(-2, 8, 0), ventre=(2, 0, 0), torse=(-6, 6, 0), tete=(-18, 6, 0), bassin=(0, -.20, -.10), md=(-.52, 1.20, .16), mg=(.55, 1.28, .10), dd=(.1,), pg=(.16, Y, .14, 0, 12), pd=(-.17, Y, .10, 0, -16))),
+    (.72, dict(rot=(0, 4, 0), ventre=(0, 0, 0), torse=(0, 3, 0), cou=(0, 6, 0), tete=(-3, 24, 0), bassin=(0, -.05, .0), md=(-.62, 1.10, -.06), mg=(.60, 1.42, -.08), pg=(.17, Y + .02, .05, 28, 26), pd=(-.15, Y + .17, .30, 20, -8), gd=(-.7, 0, 1))),
+    (.99, dict(md=(-.62, 1.08, -.09), mg=(.60, 1.42, -.10)))])
 
 
 def dormir():
