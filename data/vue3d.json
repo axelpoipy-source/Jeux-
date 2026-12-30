@@ -100,7 +100,7 @@
     "houillere": [{"modele": "houillere_roue", "en": [0.9, 5.55, -1.8], "fait": "tourne", "axe": "x", "vite": 1.6}],
     "pompe_a_feu": [{"modele": "pompe_a_feu_balancier", "en": [0.6, 4.55, -1.9], "fait": "balance", "angle": 0.17, "vite": 1.1}, {"modele": "pompe_a_feu_tige", "en": [2.22, 4.1, -1.9], "fait": "monte", "course": 0.27, "vite": 1.1}],
     "puits_petrole": [{"modele": "puits_petrole_balancier", "en": [0.75, 1.98, -2.0], "fait": "balance", "angle": 0.16, "vite": 1.5}],
-    "fontaine": [{"modele": "fontaine_jet", "en": [0, 0, 0], "fait": "jet"}],
+    "fontaine": [{"modele": "fontaine_jet", "en": [0, 0, -1.3], "fait": "jet"}],
     "centre_spatial": [{"en": [0.3, 0.42, -3.62], "fait": "fusee"}]
   },
   "attelages": {"note": "La bête attelée à la charrette, le cheval et les poulains devant l'écurie (scripts/ecuries.gd) : places sur le modèle, en mètres.", "charrette": [0, 0, 2.15], "ecurie": [[-2.6, 0, 1.1], [0.5, 0, 1.2], [1.9, 0, 0.9]], "poulain": 0.62, "harnais": {"cheval_domestique": ["harnais_trait", "bride"], "vache": ["harnais_joug"]}},

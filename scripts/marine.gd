@@ -358,6 +358,10 @@ func _mouiller() -> void:
 		for i in ceili(avance.distance_to(sortie) / 4.0):
 			if not cite.carte.eau_bloque(avance.move_toward(sortie, i * 4.0)):
 				return false
+		if ou == "grands":                         # personne ne ferme la sortie du ponton
+			var g := Geometry2D.get_closest_points_between_segments(deux[0], deux[1], b, b + d * 240.0)
+			if g[0].distance_to(g[1]) < demi_b + 16.0:
+				return false
 		for x in pris:
 			var l := Geometry2D.get_closest_points_between_segments(deux[0], deux[1], x[0], x[1])
 			if l[0].distance_to(l[1]) < demi_b + x[2] + (large if x[2] != 11.0 else 5.0):
@@ -393,38 +397,52 @@ func _mouiller() -> void:
 			for k in [0, 2, -2]:
 				if essayer.call(p, sens + k * PI / 6.0, 31.0, 11.0, "petits"):
 					break
-	# les coins de pêche, avec leur chemin depuis le bout du ponton
-	var pe: Dictionary = conf()["peche"]
+	# les coins de pêche, avec leur chemin depuis le bout du ponton, puis depuis chaque barque, au large des autres coques
 	var large: Vector2 = b + d * 34.0
-	var vus: Dictionary = Souffle.d_une_traite(func(): return _voisines(large, int(pe["cases"]), float(pe["loin_u"][1])))
-	_quai["coins"] = []
-	var cases: Array = vus.keys().filter(func(x): return _milieu(x).distance_to(b) > float(pe["loin_u"][0]))
+	_quai["coins"] = _coins(large, b, [])
+	for x in _quai["petits"]:
+		var devant: Vector2 = x[0] + Vector2.from_angle(x[1]) * 26.0
+		var autres: Array = pris.filter(func(q): return q[2] > 11.0) + [pris[0]]
+		x.append(_coins(devant, b, autres, 13.0))
+		if x[2].is_empty():                    # serrée entre deux coques : elle sort au plus juste
+			x[2] = _coins(devant, b, autres, 10.5)
+
+
+## Les lieux de pêche qu'on atteint depuis p sans toucher aucun de ces navires : un chemin chacun.
+func _coins(p: Vector2, b: Vector2, coques: Array, ecart := 13.0) -> Array:
+	var pe: Dictionary = conf()["peche"]
+	var pas := float(conf()["port"]["case_u"]) * (1.0 if coques.is_empty() else 0.5)      # entre les coques, un pas plus fin
+	var vus: Dictionary = Souffle.d_une_traite(func(): return _voisines(p, int(pe["cases"]) * (1 if coques.is_empty() else 3), float(pe["loin_u"][1]), coques, pas, ecart))
+	var cases: Array = vus.keys().filter(func(x): return (Vector2(x) * pas).distance_to(b) > float(pe["loin_u"][0]))
+	var res := []
 	for i in mini(16, cases.size()):
 		var k: int = i * cases.size() / mini(16, cases.size())
-		var chemin: PackedVector2Array = Souffle.d_une_traite(func(): return _chemin_direct(vus, cases[k], large))
-		_quai["coins"].append(chemin)
+		var chemin: PackedVector2Array = Souffle.d_une_traite(func(): return _chemin_direct(vus, cases[k], p, pas))
+		res.append(chemin)
+	return res
 
 
-func _voisines(p: Vector2, n: int, r: float) -> Dictionary:
-	var debut := _case(p)
+func _voisines(p: Vector2, n: int, r: float, coques: Array, pas: float, ecart: float) -> Dictionary:
+	var debut := Vector2i((p / pas).round())
 	var vus := {debut: debut}
 	var file := [debut]
 	var i := 0
 	while i < file.size() and file.size() < n:
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
 			var v: Vector2i = file[i] + d
-			if not vus.has(v) and _milieu(v).distance_to(p) <= r and navigable(cite.carte, _milieu(v)):
+			if not vus.has(v) and (Vector2(v) * pas).distance_to(p) <= r and navigable(cite.carte, (Vector2(v) * pas)) \
+					and coques.all(func(x): return Geometry2D.get_closest_point_to_segment((Vector2(v) * pas), x[0], x[1]).distance_to((Vector2(v) * pas)) > x[2] + ecart):
 				vus[v] = file[i]
 				file.append(v)
 		i += 1
 	return vus
 
 
-func _chemin_direct(vus: Dictionary, c: Vector2i, depuis: Vector2) -> PackedVector2Array:
-	var res := PackedVector2Array([_milieu(c)])
+func _chemin_direct(vus: Dictionary, c: Vector2i, depuis: Vector2, pas: float) -> PackedVector2Array:
+	var res := PackedVector2Array([(Vector2(c) * pas)])
 	while vus[c] != c:
 		c = vus[c]
-		res.append(_milieu(c))
+		res.append((Vector2(c) * pas))
 	res.append(depuis)
 	res.reverse()
 	return cite.adoucir(res, 2000.0)
@@ -729,6 +747,8 @@ func sortie(n: Dictionary) -> Dictionary:
 	var h := hash([Etat.graine, "barque", int(n["k"])])
 	var t := Etat.temps_jeu + float(h % 1000) / 1000.0 * tour
 	var amarree := {"p": m[0], "cap": m[1], "peche": false, "quai": true}
+	if m.size() > 2 and not m[2].is_empty():
+		coins = m[2]
 	if coins.is_empty() or not fini(n) or not relie() or equipage() <= 0.0:
 		return amarree
 	var u := fposmod(t, tour)

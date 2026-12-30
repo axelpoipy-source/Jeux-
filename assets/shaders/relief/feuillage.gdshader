@@ -62,7 +62,8 @@ void fragment() {
 	if (caduc && bois < 0.5) {
 		if (h < saison.y * 1.02 - chaud * 2.0) { discard; }
 		float l = dot(ALBEDO, vec3(0.3, 0.6, 0.1));
-		vec3 roux = mix(vec3(0.62, 0.40, 0.09), vec3(0.42, 0.17, 0.07), smoothstep(0.25, 0.95, tirage)) * (l * 5.0 + 0.12);
+		vec3 roux = mix(vec3(0.62, 0.40, 0.09), vec3(0.42, 0.17, 0.07), smoothstep(0.25, 0.95, tirage));
+		roux *= (l * 5.0 + 0.12) / (1.0 + 0.8 * l * 5.0);                  // au grand soleil, l'or reste de l'or
 		ALBEDO = mix(ALBEDO, roux, clamp(saison.x * 1.5 - h * 0.5, 0.0, 1.0) * (1.0 - chaud) * 0.85);
 	}
 	if (houppe) {
@@ -72,6 +73,7 @@ void fragment() {
 		if (abs(dot(normalize(NORMAL), VIEW)) < 0.12 + 0.45 * (1.0 - g)) { discard; }
 		ALBEDO *= mix(vec3(0.42, 0.50, 0.50), vec3(1.45, 1.40, 1.10), g);
 	}
+	ALBEDO /= 1.0 + 0.8 * max(0.0, dot(ALBEDO, vec3(0.3, 0.6, 0.1)) - 0.24);   // les feuilles claires gardent leur vert au soleil
 	float brule = roussi(feuille);
 	if (brule > 0.0) {
 		if (bois < 0.5 && h < brule * 1.15 - 0.2) { discard; }           // les feuilles partent en fumée, une à une

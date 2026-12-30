@@ -207,10 +207,15 @@ func _filmer(perils: Node) -> void:
 	for f in perils.actif()["feux"]:           # qu'il dure le temps du film
 		f["b"] = 0.35
 	perils.ordonner("chaine")
+	var saut := 60 if "apercu" in OS.get_cmdline_user_args() else 2       # aperçu : une image sur soixante, le reste sans dessiner
 	for n in 480:
 		perils.compter(PAS / 30.0)
+		RenderingServer.render_loop_enabled = saut == 2 or n % saut == 0      # demande --fixed-fps 60
+		if not RenderingServer.render_loop_enabled:
+			await process_frame
+			continue
 		await RenderingServer.frame_post_draw
-		if n % 2 == 0:
+		if n % saut == 0:
 			root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, n / 2], 0.92)
 
 

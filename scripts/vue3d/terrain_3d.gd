@@ -284,6 +284,10 @@ func herber(oui: bool) -> void:
 	rng.seed = hash([vue.carte.gen.graine, "herbe3d", m])
 	var q := n * FIN + 1
 	var noms: Array = h["modeles"]
+	var creuses := {}                     # rien ne pousse au fond d'un canal ou d'un fossé
+	for sys in [vue.carte.canaux, vue.carte.fosses]:
+		if sys != null:
+			creuses.merge(sys.murs)
 	const PAN := 8
 	for pj in n / PAN:
 		for pi in n / PAN:
@@ -301,6 +305,8 @@ func herber(oui: bool) -> void:
 				if tire > part or vue.carte.nus.has(Vector2i(m.x * n + int(g.x), m.y * n + int(g.y))) or _foule(g) > -0.06 - 0.12 * ec:
 					continue
 				var p: Vector2 = (Vector2(m) * n + g) * float(vue.carte.case_u)
+				if creuses.has(Enceinte.case_de(p)):
+					continue
 				var tb := Basis(Vector3.UP, ang).scaled(Vector3(ec, ec * (0.7 + 0.55 * part) * (0.75 + 0.6 * vue.trouble(p.x * 0.6, p.y * 0.6)), ec))
 				if not par.has(nom):
 					par[nom] = []

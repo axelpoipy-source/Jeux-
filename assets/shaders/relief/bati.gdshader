@@ -235,7 +235,7 @@ void fragment() {
 		NORMAL = normalize(NORMAL + (t * pente.x + s * pente.y) * k * relief);
 	}
 	c /= 1.0 + 0.75 * max(0.0, dot(c, vec3(0.3, 0.59, 0.11)) - 0.42);        // les blancs gardent leur dessin au grand soleil
-	float ng = neige_ici(monde, normalize(debout), 0.0);
+	float ng = m == 20 ? 0.0 : neige_ici(monde, normalize(debout), 0.0);      // elle fond dans l'eau
 	c = mix(c, vec3(0.80, 0.87, 0.95), ng);
 	g *= 1.0 - ng;
 	c = mix(c, vec3(0.012, 0.010, 0.009), 0.94 * roussi(monde));

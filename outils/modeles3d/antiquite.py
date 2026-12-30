@@ -335,7 +335,7 @@ def jet(b):
         for r0, r1, y0, y1, h in ((.04, .34, 1.82, 1.33, .22), (.60, .80, 1.32, .48, .05)):
             p = np.stack([e * (r0 + (r1 - r0) * x) + Y * (y0 + (y1 - y0) * x * x + h * 4 * x * (1 - x) * (1 - x)) for x in t])
             for q0, q1 in zip(p[:-1], p[1:]):
-                b.barre(q0 + (0, 0, -1.3), q1 + (0, 0, -1.3), .020, .020, "eau", "a9d6de", g=.95)
+                b.barre(q0, q1, .020, .020, "eau", "cfe8ec", g=.95)            # centrée : elle tourne sur elle-même
 
 
 def four_a_chaux(b):

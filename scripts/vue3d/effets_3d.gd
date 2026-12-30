@@ -158,14 +158,24 @@ func souffle(sorte: String, p: Vector3, d: Vector3, fort := 1.0) -> void:
 
 ## Un anneau au sol, autour des pieds de quelqu'un.
 func anneau(couleur: String, rayon: float, large: float) -> MeshInstance3D:
+	var l := PackedVector2Array()
+	for i in 40:
+		l.append(Vector2.from_angle(TAU * i / 40.0) * rayon)
+	return ruban(couleur, l, large)
+
+
+## Un trait clair au sol, le long de ce contour fermé.
+func ruban(couleur: String, l: PackedVector2Array, large: float) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 40:
-		var a := Vector3(cos(TAU * i / 40.0), 0, sin(TAU * i / 40.0))
-		var b := Vector3(cos(TAU * (i + 1) / 40.0), 0, sin(TAU * (i + 1) / 40.0))
-		for q in [a * rayon, b * rayon, b * (rayon - large), a * rayon, b * (rayon - large), a * (rayon - large)]:
-			st.add_vertex(q)
+	var n := l.size()
+	var sens := -1.0 if Geometry2D.is_polygon_clockwise(l) else 1.0
+	var dedans: Array = range(n).map(func(i): return l[i] + ((l[(i + 1) % n] - l[i]).normalized() + (l[i] - l[i - 1]).normalized()).normalized().orthogonal() * -large * sens)
+	for i in n:
+		var k := (i + 1) % n
+		for q in [l[i], l[k], dedans[k], l[i], dedans[k], dedans[i]]:
+			st.add_vertex(Vector3(q.x, 0, q.y))
 	m.mesh = st.commit()
 	var mt := StandardMaterial3D.new()
 	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

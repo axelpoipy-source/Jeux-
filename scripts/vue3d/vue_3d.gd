@@ -608,6 +608,16 @@ func _rayon(p: Vector2) -> int:
 	return 1 if carte.dedans(p) else int(conf["grotte"]["rayon"] if carte.gen.sous_terre(p) else conf["rayon_lointain"]) + int(partie.vue_haute)
 
 
+## On a creusé là : l'herbe y est refaite.
+func reherber(coin: Vector2, cote: float) -> void:
+	for m in _terrains:
+		var t = _terrains[m]
+		if "a_reherber" in t and not t._herbe.is_empty():
+			var l: float = t.n * carte.case_u
+			if Rect2(Vector2(m) * l, Vector2(l, l)).grow(2.0).intersects(Rect2(coin, Vector2(cote, cote))):
+				t.a_reherber = true
+
+
 func _suivre_terrain(p: Vector2) -> void:
 	var c: Vector2i = carte.morceau_de(p)
 	var r := _rayon(p)

@@ -54,7 +54,7 @@ static func famille_3d(def: Dictionary) -> bool:
 func _clore() -> void:
 	var murs := {}
 	var plans := {}
-	for sys in [vue.carte.enceinte, vue.carte.fosses]:       # fossés et pieux croisés ne se raccordent qu'entre eux
+	for sys in [vue.carte.canaux, vue.carte.fosses, vue.carte.enceinte]:       # fossés et pieux croisés ne se raccordent qu'entre eux
 		if sys != null:
 			for k in sys.murs:
 				murs[k] = [sys.murs[k], sys._bras(k, sys.murs[k]["liens"])]
@@ -80,6 +80,8 @@ func _clore() -> void:
 		if _faits.get(cle, "") == signe:
 			continue
 		_faits[cle] = signe
+		if par[b].any(func(q): return Enceinte.famille(q[1]["famille"]).get("au_sol", false)):
+			vue.reherber(Vector2(b) * BLOC * u, BLOC * u)
 		var quoi := {}
 		for q in par[b]:
 			for x in _sections(q[0], _famille(q), q[2], u, Enceinte.etat_de(q[1])):

@@ -5,7 +5,7 @@ extends RefCounted
 ## l'anneau de lumière au pied de ce qu'on vise.
 
 var vue: Node3D
-var _anneaux: Dictionary = {}          # rayon arrondi -> anneau
+var _anneaux: Dictionary = {}          # rayon arrondi, ou nom d'un bâtiment -> trait au sol
 var _montre: MeshInstance3D = null
 var _moi: MeshInstance3D = null
 
@@ -47,6 +47,7 @@ func dessiner(ci: Control) -> void:
 
 
 const ObjetCarte_ := preload("res://scripts/objet_carte.gd")
+const Formes := preload("res://scripts/vue3d/formes_3d.gd")
 const Intrus_ := preload("res://scripts/intrus.gd")
 
 
@@ -81,14 +82,32 @@ func entourer() -> void:
 	if nom == "" or not vue.existe(nom):
 		return
 	var b: AABB = vue.maillage(nom).get_aabb()
-	var pied: float = maxf(b.size.x, b.size.z) * vue.echelle_de(vise.def) * 0.5
-	if b.size.y > 2.6 and not vise.est_bati():               # un arbre : le tour du tronc, pas de la ramure
-		pied = 0.75
-	var r := snappedf(clampf(pied + 0.14, 0.32, 5.0), 0.12)
-	if not _anneaux.has(r):
-		_anneaux[r] = vue.effets.anneau("sable_3", r, 0.045 + 0.02 * r)
-		vue.add_child(_anneaux[r])
-	_montre = _anneaux[r]
+	var e: float = vue.echelle_de(vise.def)
+	var cle: Variant = nom
+	if vise.est_bati() and not Formes.de(nom).get("f", []).is_empty():       # un bâtiment : un trait le long de ses murs
+		if not _anneaux.has(cle):
+			_anneaux[cle] = vue.effets.ruban("sable_3", _contour(nom, e), 0.07)
+			vue.add_child(_anneaux[cle])
+	else:
+		var pied: float = maxf(b.size.x, b.size.z) * e * 0.5
+		if b.size.y > 2.6 and not vise.est_bati():           # un arbre : le tour du tronc, pas de la ramure
+			pied = 0.75
+		cle = snappedf(clampf(pied + 0.14, 0.32, 5.0), 0.12)
+		if not _anneaux.has(cle):
+			_anneaux[cle] = vue.effets.anneau("sable_3", cle, 0.045 + 0.02 * float(cle))
+			vue.add_child(_anneaux[cle])
+	_montre = _anneaux[cle]
 	_montre.visible = true
-	_montre.position = vue.vers3(vise.position) + Vector3(0, 0.07, (b.get_center().z if vise.est_bati() else 0.0))
-	_montre.scale = Vector3.ONE * (1.0 + 0.025 * sin(vue.horloge * 4.0))
+	_montre.position = vue.vers3(vise.position) + Vector3(0, 0.07, 0)
+	_montre.scale = Vector3.ONE * (1.0 + (0.006 if cle is String else 0.025) * sin(vue.horloge * 4.0))
+
+
+## Le tour de ce bâtiment au sol, à une main de ses murs.
+func _contour(nom: String, e: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for l in Formes.de(nom)["f"]:
+		for k in range(0, l.size(), 2):
+			pts.append(Vector2(l[k], l[k + 1]) * e)
+	var tour := Geometry2D.convex_hull(pts)
+	tour.remove_at(tour.size() - 1)
+	return Geometry2D.offset_polygon(tour, 0.22, Geometry2D.JOIN_ROUND)[0]

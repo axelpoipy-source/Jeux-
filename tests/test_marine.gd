@@ -97,6 +97,20 @@ func _jouer() -> void:
 	var q: Dictionary = m.quai()
 	verifier(carte.eau_a(q["a"]) == 0 and carte.eau_bloque(q["b"]) and carte.sur_pont(q["a"].lerp(q["b"], 0.7)), "son ponton part de la rive et l'on y marche")
 	verifier(q["grands"].size() >= 3 and q["petits"].size() >= 2, "%d grands navires et %d barques y tiennent" % [q["grands"].size(), q["petits"].size()])
+	# une barque qui sort ne passe sous aucun des grands navires à l'ancre
+	var libres := 0
+	for x in q["petits"]:
+		var touche := 0
+		for ch in x[2]:
+			for g in q["grands"]:
+				var v := Vector2.from_angle(g[1]) * 81.0
+				for p0 in ch:
+					if Geometry2D.get_closest_point_to_segment(p0, g[0] - v, g[0] + v).distance_to(p0) < 31.0 + 8.0:
+						touche += 1
+		if touche == 0 and not x[2].is_empty():
+			libres += 1
+		print("  barque : ", x[0], x[1], " ", x[2].size(), " chemins, ", touche, " points contre une coque")
+	verifier(libres == q["petits"].size(), "les barques contournent les grands navires")
 	verifier(q["grands"].all(func(x): return carte.eau_bloque(x[0])) and q["petits"].all(func(x): return carte.eau_bloque(x[0])), "tous mouillent dans l'eau profonde")
 	verifier(not camp.verifier(r)["ok"], "un seul port")
 

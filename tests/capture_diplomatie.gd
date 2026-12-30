@@ -593,6 +593,8 @@ func _terres(hud: Node, cite: Node, d: Node, rival: String) -> void:
 	hud._alertes.clear()
 	hud._phrase.visible = false
 	for a in [["1_liste", {"page": "terres"}], ["2_libre", {"page": "terres", "terre": l[3]}], ["3_nous", {"page": "terres", "terre": l[0]}], ["4_eux", {"page": "terres", "terre": l[2]}]]:
+		if "bornes" in OS.get_cmdline_user_args():      # seulement les bornes sur le terrain
+			break
 		hud._ouvrir("voisins", a[1])
 		await images(24)
 		await prendre("t" + a[0])
@@ -610,9 +612,10 @@ func _terres(hud: Node, cite: Node, d: Node, rival: String) -> void:
 	d.voisin(rival)["guerriers_max"] = 9
 	for k in [l[0], l[2]]:
 		_partie.regarder_terre(k)
-		_partie.zoom_libre(1.4)
+		_partie.zoom_libre(1.4 if not "bornes" in OS.get_cmdline_user_args() else 3.0)
 		secondes(20)
 		await images(60)
+		hud._phrase.visible = false
 		await prendre("t7_borne_%s" % ("nous" if k == l[0] else "eux"))
 	hud._ouvrir("voisins", {"page": "terres", "terre": l[0]})
 	await images(24)

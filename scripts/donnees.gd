@@ -568,6 +568,7 @@ func texture(chemin: String) -> Texture2D:
 		var tl := ImageTexture.create_from_image(_avec_mipmaps(fine))
 		var par: int = int(figurants.get(chemin.get_file().get_basename(), {}).get("fin", FINESSE_LISSE)) if chemin.begins_with("figurants/") else FINESSE_LISSE
 		tl.set_size_override(fine.get_size() / par)
+		tl.resource_name = chemin
 		_textures[chemin] = tl
 		return tl
 	var t = load("res://assets/" + chemin)
@@ -579,6 +580,7 @@ func texture(chemin: String) -> Texture2D:
 		img.decompress()
 	var it := ImageTexture.create_from_image(img)
 	it.set_size_override(Vector2i(img.get_width() / ECHELLE_ART, img.get_height() / ECHELLE_ART))
+	it.resource_name = chemin                    # la 3D y lit de quoi il s'agit (vehicules_3d.gd)
 	_textures[chemin] = it
 	return it
 

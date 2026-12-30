@@ -60,13 +60,18 @@ static func sorte(o: Node) -> String:
 	return ""
 
 
+## De quel dessin vient cette texture.
+static func _nom(t: Texture2D) -> String:
+	return (t.resource_path if t.resource_path != "" else t.resource_name).get_file().get_basename()
+
+
 ## Un simple dessin posé sur la carte -> [modèle, couché au sol].
 static func dessin(o: Node2D) -> Array:
 	if o.has_meta("modele3d"):
 		return [o.get_meta("modele3d")[0], false]
 	if o is Troupe.Etendard:
-		return [str(o.texture.resource_path).get_file().get_basename(), false]
-	var f := str(o.texture.resource_path).get_file().get_basename()
+		return [_nom(o.texture), false]
+	var f := _nom(o.texture)
 	if f == "borne":
 		return ["borne_%s" % ("nue" if o.frame > 9 else str(o.frame)), false]
 	var c: Dictionary = Donnees.vue3d["vehicules"]
@@ -608,7 +613,7 @@ func _dresser(d: Array) -> void:
 		for i in double.get_child_count():
 			var b: Node = double.get_child(i)
 			var p: Array = conf()["trophee"][i % conf()["trophee"].size()]
-			var s := _poser(_caisse, str(b.texture.resource_path).get_file().get_basename(), Vector3(p[0], p[1], p[2]))
+			var s := _poser(_caisse, _nom(b.texture), Vector3(p[0], p[1], p[2]))
 			if s != null:
 				s.scale = Vector3.ONE * 0.85
 

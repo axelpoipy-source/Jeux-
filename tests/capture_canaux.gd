@@ -15,7 +15,7 @@ func _initialize() -> void:
 	En = load("res://scripts/enceinte.gd")
 	var a := OS.get_cmdline_user_args()
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	DisplayServer.window_set_size(Vector2i(1920, 1080) if not "doigt" in a else Vector2i(1600, 720))
+	DisplayServer.window_set_size(Vector2i(1280, 720) if "vue3d" in a else Vector2i(1920, 1080) if not "doigt" in a else Vector2i(1600, 720))
 	if a.size() > 0:
 		_dossier = a[0]
 	if a.size() > 1:
@@ -24,6 +24,8 @@ func _initialize() -> void:
 	root.get_node("Etat").effacer_sauvegarde()
 	_p = load("res://scenes/carte.tscn").instantiate()
 	root.add_child(_p)
+	if "vue3d" in a:
+		RenderingServer.render_loop_enabled = false
 
 
 func _process(_d: float) -> bool:
@@ -42,9 +44,19 @@ func _attendre(images: int) -> void:
 
 func _photo(nom: String) -> void:
 	_p.hud._phrase.visible = false
+	var v = _p.vue3d if _p != null else null
+	if v != null and v.active:                 # « vue3d » : rien ne se dessine entre deux images ; on attend que le pays soit posé
+		for i in 900:
+			if v.complet() and v.a_refaire.is_empty():
+				break
+			await process_frame
+		RenderingServer.render_loop_enabled = true
+		await _attendre(4)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/%s%s.png" % [_dossier, nom, _suffixe])
 	print("photo ", nom)
+	if v != null:
+		RenderingServer.render_loop_enabled = false      # demande --fixed-fps 60
 
 
 func _batir(id: String, p: Vector2) -> void:
