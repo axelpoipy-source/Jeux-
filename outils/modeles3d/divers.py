@@ -258,14 +258,17 @@ def cascade(L):
     return {"argile": tout(m, *o), "chute": e}
 
 
-def _voile(L, h=2.3, l=1.5, z=.35):
-    """Un mât, une vergue, une peau cousue que le vent gonfle."""
+def _voile(L, h=2.3, l=1.5, z=.35, toile=False):
+    """Un mât et sa vergue ; toile : la peau cousue que le vent gonfle, à part, pour que le jeu la remonte à la vergue."""
     f = lambda u, v: np.stack([(u - .5) * l * (1 - .10 * v), .55 + v * (h - .75), z + .10 + .34 * np.sin(np.pi * v) * np.clip(np.sin(np.pi * u), 0, 1) ** .7], 1)
     c = lambda p, u, v: melange(("8a6a48", "c9a87a", "e2cba0"), np.clip(.55 + .3 * nuage(p, 3, 4) - .35 * (np.abs((u * 3) % 1 - .5) > .47) - .3 * (np.abs(v - .5) < .012), 0, 1))
+    if toile:
+        o = [rondin((-l * .5, .55, z + .07), (l * .5, .55, z + .07), .020, .020, L, 6, noeuds=0), nappe(f, [18, 10, 4][L], [14, 8, 4][L], c, .008, False, .15)]
+        o += [corde(pendre((s * l * .5, .55, z + .07), (s * .45, .12, -.85), .10), .007, L) for s in (-1, 1)]
+        return poser(tout(*o), (0, .20 - h, -z - .07))
     o = [rondin((0, 0, z), (0, h + .12, z), .038, .026, L, 4, noeuds=.05), rondin((-l * .52, h - .20, z + .07), (l * .52, h - .20, z + .07), .022, .020, L, 5, noeuds=0),
-         rondin((-l * .5, .55, z + .07), (l * .5, .55, z + .07), .020, .020, L, 6, noeuds=0), nappe(f, [18, 10, 4][L], [14, 8, 4][L], c, .008, False, .15), ligature((0, h - .20, z + .02), (0, 1, 0), .045, L, 4, .011)]
+         ligature((0, h - .20, z + .02), (0, 1, 0), .045, L, 4, .011)]
     for s in (-1, 1):
-        o.append(corde(pendre((s * l * .5, .55, z + .07), (s * .45, .12, -.85), .10), .007, L))
         o.append(corde([(0, h + .02, z), (s * .62, .12, z - .55)], .007, L))
     return o
 
@@ -408,7 +411,7 @@ def plan_geometre(L):
 
 DIVERS = {
           "disque_pose": (disque_ciel, {}), "plan_pose": (plan_geometre, {}),
-    "radeau": (radeau, {}), "radeau_voile": (radeau, V(voile=True)), "pirogue": (pirogue, {}), "pirogue_voile": (pirogue, V(voile=True)), "tenu_torche": (torche, {}),"lin_sauvage": (lin, {}), "source_chaude": (source_chaude, {}), "hibou": (hibou, {}), "natte": (natte, {}), "siege_rondin": (siege, {}), "table_basse": (table, {}),
+    "radeau": (radeau, {}), "radeau_voile": (radeau, V(voile=True)), "pirogue": (pirogue, {}), "pirogue_voile": (pirogue, V(voile=True)), "toile_radeau": (_voile, V(toile=True)), "toile_pirogue": (_voile, V(l=1.3, toile=True)), "tenu_torche": (torche, {}), "lin_sauvage": (lin, {}), "source_chaude": (source_chaude, {}), "hibou": (hibou, {}), "natte": (natte, {}), "siege_rondin": (siege, {}), "table_basse": (table, {}),
           "ratelier_outils": (ratelier, {}), "panier_provisions": (panier_provisions, {}), "jarre_provisions": (jarre_provisions, {}), "lampe_posee": (lampe, {}),
           **{f"piste_ours_{i}": (piste, V(graine=i)) for i in range(4)}, "abords_taniere": (abords, {}), "cascade": (cascade, {})}
 

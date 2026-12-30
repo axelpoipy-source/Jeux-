@@ -135,6 +135,37 @@ func _amenager(quoi: String) -> void:
 		_p.vue3d.regarde = la
 		_p.humain.position += Vector2(200, 60)
 		return
+	if quoi.begins_with("dormir"):                        # LIEU=dormir:lit_feuilles : allongé dessus (dormir:sol : par terre)
+		var lit := quoi.get_slice(":", 1)
+		var ici: Vector2 = _p.humain.position + Vector2(-30, 20)
+		if lit != "sol":
+			c.placer_objet(lit, ici)
+		_p.humain.position = ici
+		_p.humain._coucher(ici, 600.0)
+		return
+	if quoi.begins_with("camp"):                          # LIEU=camp:remise=bois*20,silex*8 ratelier_outils=hache_polie*2 : posés côte à côte, garnis
+		var x := -70.0
+		for mot in quoi.substr(5).split(" "):
+			var o: Node = c.placer_objet(mot.get_slice("=", 0), _p.humain.position + Vector2(x, -20))
+			x += 60.0
+			for r in mot.get_slice("=", 1).split(",") if mot.contains("=") else []:
+				o.contenu[r.get_slice("*", 0)] = int(r.get_slice("*", 1))
+			o.maj_ratelier()
+		return
+	if quoi.begins_with("barque"):                        # LIEU=barque:pirogue : sur la première eau profonde à l'est
+		var et := root.get_node("Etat")
+		et.inventaire[quoi.get_slice(":", 1).get_slice("+", 0)] = 1
+		et.inventaire["pagaie"] = 1
+		if quoi.contains("+voile"):
+			et.inventaire["voile"] = 1
+		for r in range(40, 4000, 20):
+			for a in 24:
+				var q: Vector2 = _depart + Vector2.from_angle(a * TAU / 24.0) * r
+				if c.embarcation_a(q) != "" and c.eau_bloque(q + Vector2(70, 0)) and c.eau_bloque(q - Vector2(70, 0)) and c.eau_bloque(q + Vector2(0, 50)):
+					_p.humain.position = q
+					print("eau ", q - _depart, " ", c.embarcation_a(q))
+					return
+		return
 	if quoi.begins_with("incendie"):                      # LIEU=incendie:abri_branches:0.4 : il brûle, à cette avancée ; « arbre » : l'arbre le plus proche
 		var id := quoi.get_slice(":", 1)
 		var o: Node = null

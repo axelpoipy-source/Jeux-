@@ -153,6 +153,45 @@ func _ouvrir_chantier() -> void:
 		_dessin.visible = false
 
 
+var _vu_pendu := 0
+var _pendus: Array = []
+
+
+## Les outils rangés au râtelier pendent à ses chevilles : deux courts l'un sous l'autre, un long tout seul.
+func _pendre() -> void:
+	_vu_pendu = hash(double.contenu)
+	for x in _pendus:
+		x.queue_free()
+	_pendus = []
+	var c: Dictionary = vue.conf["ratelier"]
+	var col := 0
+	var dessus := false                     # la cheville du haut de cette colonne porte déjà un outil court
+	for long in [false, true]:
+		for id in double.contenu:
+			var nom := "tenu_" + str(id)
+			if not vue.existe(nom):
+				continue
+			var b: AABB = vue.maillage(nom).get_aabb()
+			if (b.size.y > float(c["court_m"])) != long:
+				continue
+			for i in int(double.contenu[id]):
+				if long and dessus:
+					col += 1
+					dessus = false
+				if col >= int(c["colonnes"]):
+					return
+				var m: Node3D = vue.scene(nom)
+				_corps.add_child(m)
+				var haut: float = c["rangs_y"][1 if dessus else 0]
+				m.position = Vector3(float(c["x0"]) + col * float(c["pas"]) - b.get_center().x, haut + 0.05 - b.end.y if not long else maxf(haut + 0.05 - b.end.y, 0.03 - b.position.y), float(c["z"]) - b.get_center().z)
+				_pendus.append(m)
+				if long or dessus:
+					col += 1
+					dessus = false
+				else:
+					dessus = true
+
+
 func _batir(delta: float) -> void:
 	_part = move_toward(_part, vue.part_batie(double) if not double.chantier.is_empty() else 1.0, delta * 0.7)
 	_bati.visible = _part > 0.0
@@ -247,6 +286,8 @@ func suivre(delta: float) -> void:
 	position.y = vue.pied_a(p) if not ("def" in double and double.def.has("aquatique")) else vue.hauteur(p)      # le poisson passe sous le pont
 	if _bati:
 		_batir(delta)
+	if "contenu" in double and double.def.get("camp", {}).has("colonnes_x") and hash(double.contenu) != _vu_pendu:
+		_pendre()
 	if not _etats.is_empty() and double.sprite != null:
 		var e := maxi(0, ["vide", "moyen", "plein"].find(str(double.sprite.animation)))
 		for k in 3:
@@ -414,6 +455,8 @@ var _mains: SkeletonModifier3D = null
 var _ou := -1.0                        # où en est son geste
 var _coque: Node3D = null              # l'embarcation sous lui
 var _nom_coque := ""
+var _toile: Node3D = null
+var _hisse := 1.0
 
 
 ## Le geste du corps pour ce que fait son double : le mouvement de son outil, sinon le geste demandé.
@@ -466,9 +509,21 @@ func _embarquer() -> String:
 		_coque = vue.scene(nom, true)
 		add_child(_coque)
 		_nom_coque = nom
+		_toile = null
+		if nom.ends_with("_voile"):
+			_toile = vue.scene("toile_" + b, true)
+			_coque.add_child(_toile)
+			var q: Array = vue.conf["mains"]["vergues"][b]
+			_toile.position = Vector3(q[0], q[1], q[2])
 	var t: float = vue.horloge + _hasard * 9.0
 	var danse := 0.022 * sin(t * 1.3)
 	position.y = maxf(vue.eau(_ici), vue.pied_a(_ici)) + danse + float(vue.conf["mains"]["fonds"].get(b, 0.1))
+	if _toile != null and is_instance_valid(_toile):
+		# la voile qui viendrait se mettre entre lui et nos yeux remonte à sa vergue
+		var vers_oeil: Vector3 = vue.camera.global_position - global_position
+		var face := Vector2(sin(_cap), cos(_cap)).dot(Vector2(vers_oeil.x, vers_oeil.z).normalized())
+		_hisse = lerpf(_hisse, 1.0 - smoothstep(-0.15, 0.45, face) * 0.88, 1.0 - exp(-3.0 * get_process_delta_time()))
+		_toile.scale = Vector3(1, _hisse, lerpf(0.35, 1.0, _hisse))
 	if _coque != null:
 		_coque.position = Vector3(0, -float(vue.conf["mains"]["fonds"].get(b, 0.1)), 0)
 		_coque.basis = Basis(Vector3.UP, _cap) * Basis(Vector3.RIGHT, 0.018 * sin(t * 1.1 + 1.0) - _elan * 0.01) * Basis(Vector3.BACK, 0.022 * sin(t * 0.9))
