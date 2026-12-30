@@ -13,13 +13,13 @@ func _init(v: Node3D) -> void:
 	vue = v
 
 
-## Ce que porte le double du jeu à plat : {corps, dessus, tete, cou, peau, cheveux, vetement, qui}.
-func lire(o: Node, qui: String) -> Dictionary:
+## Ce que porte le double du jeu à plat, ou le membre {"m": …} dont on fait le portrait : {corps, dessus, tete, cou, peau, cheveux, vetement, qui}.
+func lire(o: Variant, qui: String) -> Dictionary:
 	var c: Dictionary = vue.conf["habits"]
 	var r := {"qui": qui, "corps": "", "dessus": "", "tete": "", "cou": "", "peau": "halee", "cheveux": "", "vetement": "cuir"}
 	var traits := {}
-	if "membre_id" in o:
-		var m: Dictionary = Etat.membre(o.membre_id)
+	if o is Dictionary or "membre_id" in o:
+		var m: Dictionary = o["m"] if o is Dictionary else Etat.membre(o.membre_id)
 		if m.is_empty():
 			return r
 		var t: Dictionary = Etat.tenue_de(m)

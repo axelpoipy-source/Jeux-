@@ -935,7 +935,7 @@ func taille_boite(q: Dictionary) -> Array:
 			if b.get("monte", false):
 				continue
 			for d in b.get("dessins", [Donnees.objets[_recettes[b["recette"]]["place_objet"]]["sprite"]["feuille"]]):
-				t = t.max(Vector2(Donnees.texture(d).get_image().get_used_rect().size) / Donnees.ECHELLE_ART)
+				t = t.max(Vector2(Donnees.image_art(Donnees.habillage_textures.get(d, d)).get_used_rect().size) / Donnees.ECHELLE_ART)
 		var part: Dictionary = q["boite"]
 		_boites[q["id"]] = [ceilf(t.x * float(part["large"])), ceilf(t.y * float(part["haut"])), float(part["devant_u"])]
 	return _boites[q["id"]]

@@ -47,6 +47,7 @@ var _points: Array = []
 func configurer(p: Node) -> void:
 	partie = p
 	conf = Donnees.vue3d
+	Portrait3D.vue = self
 	plongee = deg_to_rad(float(conf["camera"]["plongee"]))
 	_points = conf["relief"]["points"]
 	_bosses.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH

@@ -37,7 +37,7 @@ def lin(L):
                 e = j * 2.09 + i
                 u = A(np.cos(e), 1.1, np.sin(e))
                 o.append(lame(np.stack([haut, haut + u * .005, haut + u * .009]), np.array([.003, .004, .001]), ("d8b44a", "f0d878"), (np.sin(e), 0, -np.cos(e)), .5, .1, .35))
-    return {"herbe": tout(*o)}
+    return {"aiguilles": tout(*o)}
 
 
 def source_chaude(L):

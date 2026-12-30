@@ -45,6 +45,8 @@ func _ready() -> void:
 	ensemble.partie = self
 	add_child(ensemble)
 	if voulue_en_3d():
+		Donnees.passer_au_lisse(true)
+		get_viewport().canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		vue3d = preload("res://scripts/vue3d/vue_3d.gd").new()
 		add_child(vue3d)
 		vue3d.configurer(self)

@@ -471,7 +471,7 @@ func _image(parent: Control, tex: Texture2D, taille: Vector2) -> TextureRect:
 	# à sa taille, pixels nets ; un dessin plus grand que sa place est réduit
 	var tient := tex == null or (tex.get_width() <= taille.x and tex.get_height() <= taille.y)
 	t.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED if tient else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.texture_filter = Donnees.filtre()
 	t.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(t)
 	return t

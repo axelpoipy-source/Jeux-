@@ -68,8 +68,8 @@ var outils: Control                # déplacer, annuler, déconstruire (scripts/
 var _onglet_maj: Button           # icône « Réglages et options » (le rouleau des mises à jour est dedans)
 var _bouton_arbre: Button
 var _points_compte: Label         # points de savoir à dépenser, dans le coin du bouton de l'arbre
-var _livre_point: ColorRect       # pastille tant qu'une ressource débloquée n'a pas été vue au livre
-var _onglet_maj_point: ColorRect  # pastille tant que la dernière mise à jour n'a pas été lue
+var _livre_point: Control       # pastille tant qu'une ressource débloquée n'a pas été vue au livre
+var _onglet_maj_point: Control  # pastille tant que la dernière mise à jour n'a pas été lue
 var _boutons_par_nom: Dictionary = {}   # icône -> bouton de la barre du haut (flèche du guide)
 var guide: Guide                  # la Main des Anciens : objectifs du début de partie (scripts/guide.gd)
 const FICHIER_MAJ_VUE := "user://mise_a_jour_lue"
@@ -283,11 +283,7 @@ func _ready() -> void:
 	_taille_barre(_barre_tactile)     # la bulle prend la même taille que les icônes du haut
 
 	# pastille sur l'icône des réglages tant qu'une nouvelle mise à jour n'a pas été lue
-	_onglet_maj_point = ColorRect.new()
-	_onglet_maj_point.color = Donnees.couleur("vegetation_4")
-	_onglet_maj_point.size = Vector2(2, 2)
-	_onglet_maj_point.position = Vector2(_cote_barre() - 4, 1)
-	_onglet_maj_point.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_onglet_maj_point = _pastille(Vector2(_cote_barre() - 4, 1))
 	_onglet_maj.add_child(_onglet_maj_point)
 	var lueur := _onglet_maj_point.create_tween().set_loops()
 	lueur.tween_property(_onglet_maj_point, "modulate:a", 0.3, 0.8)
@@ -726,16 +722,14 @@ var _cadres_cuits: Dictionary = {}
 ## Image d'un cadre à 9 tranches à la taille donnée (unités d'interface). marge : en pixels de la
 ## texture. Les bords et le centre se répètent à leur pas (dernier motif coupé), comme TILE.
 func cuire_9_tranches(tex: Texture2D, marge: int, taille: Vector2, centre := true) -> ImageTexture:
-	var e: int = Donnees.ECHELLE_ART
+	var e := Donnees.finesse(tex)
+	marge = marge * e / Donnees.ECHELLE_ART
 	var w := maxi(int(ceil(taille.x)) * e, marge * 2 + 1)
 	var h := maxi(int(ceil(taille.y)) * e, marge * 2 + 1)
 	var cle := "%s|%d|%d|%d|%s" % [tex.get_rid(), marge, w, h, centre]
 	if _cadres_cuits.has(cle):
 		return _cadres_cuits[cle]
-	var src: Image = tex.get_image()
-	if src.is_compressed():
-		src.decompress()
-	src.convert(Image.FORMAT_RGBA8)
+	var src := Donnees.pixels(tex)
 	var sw := src.get_width()
 	var sh := src.get_height()
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
@@ -759,8 +753,7 @@ func cuire_9_tranches(tex: Texture2D, marge: int, taille: Vector2, centre := tru
 					img.blit_rect(src, Rect2i(c[0], r[0], ww, hh), Vector2i(x, y))
 					x += c[1]
 				y += r[1]
-	var t := ImageTexture.create_from_image(img)
-	t.set_size_override(Vector2i(w / e, h / e))
+	var t := Donnees.texture_composee(img, e)
 	if _cadres_cuits.size() > 40:
 		_cadres_cuits.clear()
 	_cadres_cuits[cle] = t
@@ -783,10 +776,9 @@ func _paroi_cuite(paroi: Dictionary, taille: Vector2) -> TextureRect:
 	var bord := cadre_cuit(paroi["bord"], marge, taille)
 	var cle := "paroi|%s|%s" % [paroi["image"], bord.texture.get_size()]
 	if not _cadres_cuits.has(cle):
-		var ombre: Image = bord.texture.get_image()
-		var masque: Image = cuire_9_tranches(Donnees.texture(paroi["masque"]), marge, taille).get_image()
-		var roche: Image = Donnees.image_art(paroi["image"]).duplicate()
-		roche.convert(Image.FORMAT_RGBA8)
+		var ombre := Donnees.pixels(bord.texture)
+		var masque := Donnees.pixels(cuire_9_tranches(Donnees.texture(paroi["masque"]), marge, taille))
+		var roche := Donnees.pixels(Donnees.texture(paroi["image"]))
 		var t := ombre.get_size()
 		var r := roche.get_size()
 		var fond := Image.create(t.x, t.y, false, Image.FORMAT_RGBA8)
@@ -798,9 +790,7 @@ func _paroi_cuite(paroi: Dictionary, taille: Vector2) -> TextureRect:
 		var img := Image.create(t.x, t.y, false, Image.FORMAT_RGBA8)
 		img.blit_rect_mask(fond, masque, Rect2i(Vector2i.ZERO, t), Vector2i.ZERO)
 		img.blend_rect(ombre, Rect2i(Vector2i.ZERO, t), Vector2i.ZERO)
-		var cuite := ImageTexture.create_from_image(img)
-		cuite.set_size_override(t / Donnees.ECHELLE_ART)
-		_cadres_cuits[cle] = cuite
+		_cadres_cuits[cle] = Donnees.texture_composee(img, Donnees.finesse(bord.texture))
 	bord.texture = _cadres_cuits[cle]
 	return bord
 
@@ -827,19 +817,16 @@ func _cuire_panneau(p: PanelContainer) -> void:
 
 ## Un cadre cuit, son fronton posé au milieu du haut ; un petit panneau, trop étroit, s'en passe.
 func _couronner(cadre: ImageTexture, chemin: String, marge: int) -> ImageTexture:
-	var motif: Image = Donnees.image_art(chemin)
+	var fin := Donnees.finesse(cadre)
+	var motif := Donnees.pixels(Donnees.texture(chemin))
 	var taille: Vector2i = cadre.get_image().get_size()
 	if taille.x < marge * 2 + motif.get_width() * 2 or taille.y < motif.get_height() * 5:
 		return cadre
 	var cle := "couronne|%s|%s" % [chemin, cadre.get_rid()]
 	if not _cadres_cuits.has(cle):
-		var img := cadre.get_image()
-		motif = motif.duplicate()
-		motif.convert(Image.FORMAT_RGBA8)
+		var img := Donnees.pixels(cadre)
 		img.blend_rect(motif, Rect2i(Vector2i.ZERO, motif.get_size()), Vector2i((taille.x - motif.get_width()) / 2, 0))
-		var t := ImageTexture.create_from_image(img)
-		t.set_size_override(taille / Donnees.ECHELLE_ART)
-		_cadres_cuits[cle] = t
+		_cadres_cuits[cle] = Donnees.texture_composee(img, fin)
 	return _cadres_cuits[cle]
 
 
@@ -1210,7 +1197,7 @@ func _zone_contenu(base: String, plein: Texture2D) -> Vector2:
 		var y1 := -1
 		for y in ip.get_height():
 			for x in ip.get_width():
-				if iv.get_pixel(x, y) != ip.get_pixel(x, y):
+				if iv.get_pixel(x, y) != ip.get_pixel(x, y) and _differents(iv.get_pixel(x, y), ip.get_pixel(x, y)):
 					if y0 < 0:
 						y0 = y
 					y1 = y
@@ -1220,6 +1207,11 @@ func _zone_contenu(base: String, plein: Texture2D) -> Vector2:
 			z = Vector2(y0 * k, (y1 + 1) * k)
 	_zones_contenu[base] = z
 	return z
+
+
+## Deux teintes vraiment différentes : une image lisse porte des écarts infimes que l'œil ne voit pas.
+func _differents(a: Color, b: Color) -> bool:
+	return not Donnees.lisse or absf(a.a - b.a) + (absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)) * maxf(a.a, b.a) > 0.25
 
 
 ## Le cadran des saisons (scripts/cadran_saisons.gd), centré sur la ligne des réservoirs. Survolé ou
@@ -3177,11 +3169,16 @@ func au_toucher(c: Control, action: Callable) -> void:
 			action.call_deferred())
 
 
-func _pastille(pos: Vector2) -> ColorRect:
-	var p := ColorRect.new()
-	p.color = Donnees.couleur("vegetation_4")
-	p.size = Vector2(2, 2)
+func _pastille(pos: Vector2, cote := 2.0) -> Control:
+	var p := Control.new()
+	p.size = Vector2(cote, cote)
 	p.position = pos
+	p.draw.connect(func():
+		if Donnees.lisse:
+			p.draw_circle(p.size / 2, cote * 0.85, Donnees.couleur("nuit_1"), true, -1.0, true)
+			p.draw_circle(p.size / 2, cote * 0.62, Donnees.couleur("vegetation_4"), true, -1.0, true)
+		else:
+			p.draw_rect(Rect2(Vector2.ZERO, p.size), Donnees.couleur("vegetation_4")))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
 
@@ -3971,6 +3968,10 @@ func _icone_objet(id: String, taille := 12, large := 0) -> Texture2D:
 	var sp: Dictionary = Donnees.objets.get(id, {}).get("sprite", {})
 	if not sp.has("feuille"):
 		return null
+	var photo := Donnees.photo(id, large if large > 0 else taille, taille)
+	if photo:
+		_icones_objets[cle] = photo
+		return photo
 	var img := Donnees.image_art(sp["feuille"])
 	var e := Donnees.ECHELLE_ART
 	if sp.has("cadre"):
@@ -4145,7 +4146,7 @@ func _image_meuble(parent: Control, id: String, cote: int) -> TextureRect:
 	var img := TextureRect.new()
 	img.name = "Image"
 	img.texture = _icone_objet(id, cote)
-	img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	img.texture_filter = Donnees.filtre()
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode = TextureRect.STRETCH_SCALE
 	var t := img.texture.get_size()
@@ -4433,6 +4434,7 @@ func _carte_batiment(r: Dictionary) -> Button:
 			var u := Button.new()
 			u.name = "Usage"
 			u.icon = Donnees.texture(usage)
+			u.expand_icon = true                                     # sinon le bouton grandit avec elle, et elle sort de sa pastille
 			u.add_theme_constant_override("icon_max_width", 12)      # une grande icône débordait de sa pastille
 			u.flat = true
 			for etat in ["normal", "hover", "pressed", "focus"]:
@@ -5038,12 +5040,7 @@ func _remplir_menu(boite: Control) -> void:
 		_tuile(grille, "ui/reglages/son.png", Langue.t("Couper le son"), func(): Etat.couper_son(true); _remplir(null))
 	var maj := _tuile(grille, "ui/icone_mises_a_jour.png", Langue.t("Nouveautés"), func(): _ouvrir("maj"))
 	if maj_non_lue():
-		var point := ColorRect.new()
-		point.color = Donnees.couleur("vegetation_4")
-		point.size = Vector2(3, 3)
-		point.position = Vector2(32, 3)
-		point.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		maj.add_child(point)
+		maj.add_child(_pastille(Vector2(32, 3), 3.0))
 	# le guide du début de partie : l'éteindre, ou le rallumer (il reprend où il en était)
 	var guide_on := Etat.option("guide")
 	var tg: Button = null if Etat.creatif else _tuile(grille, "ui/guide/main.png", Langue.t("Guide") if guide_on else Langue.t("Sans guide"), func():

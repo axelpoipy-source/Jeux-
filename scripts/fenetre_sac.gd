@@ -77,7 +77,11 @@ func _personnage(parent: Control) -> void:
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scene.add_child(fond)
 	var m := Etat.membre(Etat.id_meneur())
-	if not m.is_empty():
+	if not m.is_empty() and Portrait3D.possible():
+		var corps3 := Portrait3D.corps(m, NICHE - Vector2(4, 4))
+		corps3.position = fond.position + Vector2(2, 2)
+		scene.add_child(corps3)
+	elif not m.is_empty():
 		var sp := Apparence.sprite_membre(m, Etat.vetement_porte(m), Etat.est_adulte(m))
 		var anim := FabriqueSprites.nom(sp, "idle", "face")
 		# le corps, et non l'image qui l'entoure, est au milieu du cadre ; ses pieds sont au moins au sol

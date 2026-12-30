@@ -94,7 +94,7 @@ func _allumer() -> void:
 	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_feu.material = m
 	add_child(_feu)
-	var mur: Image = Donnees.texture("%s%s.png" % [Donnees.interieurs["dessin"]["dossier"], id]).get_image()
+	var mur: Image = Donnees.image_art("%s%s.png" % [Donnees.interieurs["dessin"]["dossier"], id])
 	mur = mur.get_region(Rect2i(0, 0, mur.get_width(), int(float(c["mur"]) * Donnees.ECHELLE_ART)))
 	mur.convert(Image.FORMAT_RGBA8)
 	var pret := func(k: int, images: Array): Incendie.ajouter_etape(_feu.sprite_frames, k, images, float(_conf_feu["fps"]))

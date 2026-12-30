@@ -471,6 +471,9 @@ func _bouton_icone(parent: Control, icone: String, texte: String, action: Callab
 ## Première image du bâtiment (feuille du sprite).
 func _image_batiment() -> Texture2D:
 	var sp: Dictionary = poste.def["sprite"]
+	var photo := Donnees.photo(str(poste.def["id"]), float(sp["cadre"][0]), float(sp["cadre"][1]))
+	if photo:
+		return photo
 	var at := AtlasTexture.new()
 	at.atlas = Donnees.texture(sp["feuille"])
 	at.region = Rect2(0, 0, float(sp["cadre"][0]), float(sp["cadre"][1]))

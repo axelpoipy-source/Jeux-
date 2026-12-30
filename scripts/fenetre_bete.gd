@@ -83,7 +83,9 @@ func etats() -> Array:
 
 func _portrait(fond: TextureRect) -> void:
 	var t := TextureRect.new()
-	t.texture = image_de(bete.def["sprite"])
+	t.texture = Donnees.photo(str(bete.def["id"]), 44, 44)
+	if t.texture == null:
+		t.texture = image_de(bete.def["sprite"])
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE

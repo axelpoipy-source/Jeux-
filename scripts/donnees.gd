@@ -561,6 +561,12 @@ func texture(chemin: String) -> Texture2D:
 	chemin = habillage_textures.get(chemin, chemin)
 	if _textures.has(chemin):
 		return _textures[chemin]
+	var fine := _image_lisse(chemin) if lisse else null
+	if fine:
+		var tl := ImageTexture.create_from_image(_avec_mipmaps(fine))
+		tl.set_size_override(fine.get_size() / FINESSE_LISSE)
+		_textures[chemin] = tl
+		return tl
 	var t = load("res://assets/" + chemin)
 	if t == null:
 		erreurs.append("Texture introuvable : " + chemin)
@@ -572,6 +578,85 @@ func texture(chemin: String) -> Texture2D:
 	it.set_size_override(Vector2i(img.get_width() / ECHELLE_ART, img.get_height() / ECHELLE_ART))
 	_textures[chemin] = it
 	return it
+
+
+## La version 3D ne montre aucun pixel : chaque dessin de l'interface y a sa version lisse
+## (assets/lisse/, outils/lisse/), deux fois plus fine que l'art au pixel, qui le remplace partout.
+var lisse := false
+const FINESSE_LISSE := 4        # pixels d'une image lisse par unité
+
+
+func passer_au_lisse(oui: bool) -> void:
+	if lisse == oui:
+		return
+	lisse = oui
+	_textures.clear()
+
+
+func _image_lisse(chemin: String) -> Image:
+	var f := "res://assets/lisse/" + chemin.get_basename() + ".lisse"
+	if not FileAccess.file_exists(f):
+		return null
+	var img := Image.new()
+	if img.load_webp_from_buffer(FileAccess.get_file_as_bytes(f)) != OK:
+		return null
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+func _avec_mipmaps(img: Image) -> Image:
+	var m: Image = img.duplicate()
+	m.generate_mipmaps()
+	return m
+
+
+## Les pixels d'une texture du jeu, prêts à être recopiés (RGBA, sans réductions).
+func pixels(tex: Texture2D) -> Image:
+	var img: Image = tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.clear_mipmaps()
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+## Combien de pixels d'une texture font une unité d'interface : 2 pour l'art au pixel, 4 pour une image lisse.
+func finesse(tex: Texture2D) -> int:
+	return maxi(1, roundi(tex.get_image().get_width() / maxf(1.0, tex.get_size().x)))
+
+
+## Une texture faite d'une image composée à la main, à tant de pixels par unité.
+func texture_composee(img: Image, fin: int) -> ImageTexture:
+	var t := ImageTexture.create_from_image(_avec_mipmaps(img) if lisse else img)
+	t.set_size_override(Vector2i(maxi(1, img.get_width() / fin), maxi(1, img.get_height() / fin)))
+	return t
+
+
+## Le modèle d'un objet photographié (assets/lisse/objets/), ou null hors de la version 3D.
+func rendu(id: String) -> Image:
+	if not lisse:
+		return null
+	if _photos.is_empty():
+		_photos = JSON.parse_string(FileAccess.get_file_as_string("res://data/vue3d_photos.json"))
+	return _image_lisse("objets/" + str(_photos.get(id, id)) + ".png")
+
+
+var _photos: Dictionary = {}       # objet -> le modèle qui le montre (outils/lisse/rendus.gd)
+
+
+## La même photo en texture, à la taille voulue (unités) ; null hors de la version 3D.
+func photo(id: String, large: float, haut: float) -> ImageTexture:
+	var img := rendu(id)
+	if img == null:
+		return null
+	var k := minf(large * FINESSE_LISSE / img.get_width(), haut * FINESSE_LISSE / img.get_height())
+	img.resize(maxi(4, roundi(img.get_width() * k)), maxi(4, roundi(img.get_height() * k)), Image.INTERPOLATE_LANCZOS)
+	return texture_composee(img, FINESSE_LISSE)
+
+
+## Un dessin au pixel se montre net ; une image lisse se réduit et s'agrandit sans escalier.
+func filtre() -> CanvasItem.TextureFilter:
+	return CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if lisse else CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 ## Rend la mémoire des images d'un dossier d'assets qui ne servent plus (les grands décors de la cinématique).

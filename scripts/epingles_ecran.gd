@@ -12,7 +12,7 @@ var _montres: Array[Dictionary] = []   # {cle, tex, pied: Vector2, bord: vers qu
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = Donnees.filtre()
 
 
 func _process(_delta: float) -> void:

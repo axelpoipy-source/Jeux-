@@ -60,7 +60,7 @@ func _init() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = Donnees.filtre()
 
 
 func _ready() -> void:

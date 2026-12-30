@@ -24,7 +24,7 @@ var _apres: Array = []                # âges appris en plus après l'imprimerie
 
 
 func _initialize() -> void:
-	_args = Array(OS.get_cmdline_user_args()).filter(func(a): return not a.begins_with("langue="))   # « langue=en » : dans cette langue
+	_args = Array(OS.get_cmdline_user_args()).filter(func(a): return not a.begins_with("langue=") and a != "vue3d")   # « langue=en » : dans cette langue
 	if _args.size() > 2:
 		DisplayServer.window_set_size(Vector2i(int(_args[1]), int(_args[2])))
 	_liste = Array(_args.slice(3)) if _args.size() > 3 else TOUTES.duplicate()
@@ -83,6 +83,8 @@ func _ouvrir(nom: String) -> void:
 
 func _process(_delta: float) -> bool:
 	_n += 1
+	# rien n'est peint pendant qu'une fenêtre s'installe : seules les dernières images comptent (demande --fixed-fps 60)
+	RenderingServer.render_loop_enabled = not ("vue3d" in OS.get_cmdline_user_args()) or _n < 3 or (_n >= 10 and (_n - 10) % 30 in [0, 27, 28, 29])
 	if _n == 3:
 		_partie.nouvelle_partie(7)
 	if _n == 6:

@@ -140,9 +140,8 @@ static func largeurs(signes: Dictionary) -> Array:
 	var image := str(signes["image"])
 	if not _largeurs.has(image):
 		var liste := []
-		var img := Donnees.texture(image).get_image()
-		if img.is_compressed():
-			img.decompress()
+		# lue dans le dessin d'origine : sa version lisse est plus fine, mais prend la même place
+		var img := Donnees.image_art(Donnees.habillage_textures.get(image, image))
 		var l := int(signes["case"][0])
 		for k in str(_conf()["alphabet"]).length():
 			var r := img.get_region(Rect2i(k * l, 0, l, img.get_height())).get_used_rect()

@@ -77,6 +77,9 @@ func _portrait(boite: Control, m: Dictionary) -> void:
 	cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	boite.add_child(cadre)
+	if Portrait3D.possible():
+		cadre.add_child(Portrait3D.corps(m, cadre.custom_minimum_size))
+		return
 	var sp := Apparence.sprite_membre(m, Etat.vetement_porte(m), Etat.est_adulte(m))
 	sp.position = Vector2(16, 39)
 	sp.play(FabriqueSprites.nom(sp, "idle", "face"))

@@ -22,7 +22,7 @@ var _froid_cache: Dictionary = {}   # biome -> [temps de jeu du calcul, froid ?]
 
 func _init() -> void:
 	z_index = 2            # au-dessus des personnages et des objets, sous l'interface
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = Donnees.filtre()
 
 
 func configurer(k: Node) -> void:

@@ -13,6 +13,7 @@ uniform vec4 encre : source_color;
 uniform vec2 toile = vec2(880.0, 460.0);
 uniform vec2 coin = vec2(0.0);
 uniform float px = 4.0;
+uniform int fin = 1;             // 2 pour la carte lisse, deux fois plus fine
 
 float alea(ivec2 p) {
 	uvec2 q = uvec2(p + ivec2(1048576)) * uvec2(1597334673u, 3812015801u);
@@ -61,11 +62,11 @@ void fragment() {
 			bool dehors = false;
 			for (int k = 0; k < 4; k++) {
 				vec2 d = k == 0 ? vec2(1.0, 0.0) : (k == 1 ? vec2(-1.0, 0.0) : (k == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0)));
-				dehors = dehors || maitre(vec2(p) + d) != m;
-				lisiere = lisiere || maitre(vec2(p) + d * 3.0) != m;
+				dehors = dehors || maitre(vec2(p) + d * float(fin)) != m;
+				lisiere = lisiere || maitre(vec2(p) + d * 3.0 * float(fin)) != m;
 			}
-			int pas = 7;
-			bool trait = ((p.x + p.y) % pas + pas) % pas < 2;
+			int pas = 7 * fin;
+			bool trait = ((p.x + p.y) % pas + pas) % pas < 2 * fin;
 			if (dehors) {
 				COLOR = encre;
 			} else if (lisiere) {

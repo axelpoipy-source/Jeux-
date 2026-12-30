@@ -182,14 +182,12 @@ func _mission(liste: Control, m: Dictionary) -> void:
 
 ## L'icône sur un carré de ciel noir : les fusées blanches y ressortent.
 func _sur_la_nuit(chemin: String) -> Texture2D:
-	var im := Image.create(48, 48, false, Image.FORMAT_RGBA8)
+	var tex := Donnees.texture(chemin)
+	var fin := Donnees.finesse(tex)
+	var im := Image.create(24 * fin, 24 * fin, false, Image.FORMAT_RGBA8)
 	im.fill(Donnees.couleur("nuit_2"))
-	var dessin: Image = Donnees.texture(chemin).get_image()
-	dessin.convert(Image.FORMAT_RGBA8)
-	im.blend_rect(dessin, Rect2i(0, 0, 48, 48), Vector2i.ZERO)
-	var t := ImageTexture.create_from_image(im)
-	t.set_size_override(Vector2i(24, 24))
-	return t
+	im.blend_rect(Donnees.pixels(tex), Rect2i(Vector2i.ZERO, im.get_size()), Vector2i.ZERO)
+	return Donnees.texture_composee(im, fin)
 
 
 func _duree(jours: float) -> String:

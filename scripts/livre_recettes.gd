@@ -156,7 +156,7 @@ func _ligne_livre(p: Control, tex: Texture2D, nom: String, fin: String, action: 
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	var tient := tex == null or (tex.get_width() <= 18 and tex.get_height() <= HAUT_LIGNE - 1)
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED if tient else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ic.texture_filter = Donnees.filtre()
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(ic)
 	var l := _etiquette(h, nom, 8)
@@ -265,7 +265,7 @@ func _remplir_page(p: VBoxContainer, i: int) -> void:
 		grand.custom_minimum_size = tex.get_size() * 2.0
 		grand.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if petite else TextureRect.STRETCH_KEEP_CENTERED
-	grand.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	grand.texture_filter = Donnees.filtre()
 	grand.mouse_filter = Control.MOUSE_FILTER_PASS
 	p.add_child(grand)
 	var nom := Label.new()

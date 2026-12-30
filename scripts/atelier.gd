@@ -816,18 +816,16 @@ func _lacher_betes(decor: Dictionary, terrain: Rect2, pays: Dictionary) -> void:
 
 
 func _images_bete(chemin: String, case_px: int) -> Array:
-	var tex = load("res://assets/" + chemin)
+	var tex := Donnees.texture(chemin)
 	if tex == null:
 		return []
-	var img: Image = tex.get_image()
-	if img.is_compressed():
-		img.decompress()
+	var img := Donnees.pixels(tex)
+	var fin := Donnees.finesse(tex)
+	case_px = case_px * fin / Donnees.ECHELLE_ART
 	var res := []
 	for d in 8:
 		for f in 2:
-			var it := ImageTexture.create_from_image(img.get_region(Rect2i(f * case_px, d * case_px, case_px, case_px)))
-			it.set_size_override(Vector2i(case_px, case_px) / Donnees.ECHELLE_ART)
-			res.append(it)
+			res.append(Donnees.texture_composee(img.get_region(Rect2i(f * case_px, d * case_px, case_px, case_px)), fin))
 	return res
 
 

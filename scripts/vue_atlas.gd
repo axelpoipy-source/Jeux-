@@ -36,6 +36,7 @@ var _traces: Node2D = null          # routes
 var _planche: Texture2D = null
 var _pays: ColorRect = null          # les terres de chacun (assets/shaders/territoires.gdshader)
 const FOND := preload("res://assets/shaders/carte_monde.gdshader")
+const FOND_LISSE := preload("res://assets/shaders/carte_monde_lisse.gdshader")
 const PAYS := preload("res://assets/shaders/territoires.gdshader")
 
 
@@ -43,7 +44,7 @@ func preparer(a: Atlas, h: Node, p: Node) -> void:
 	atlas = a
 	hud = h
 	partie = p
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = Donnees.filtre()
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
@@ -108,12 +109,12 @@ func _monter_atelier() -> void:
 	_atelier = SubViewport.new()
 	_atelier.disable_3d = true
 	_atelier.gui_disable_input = true
-	_atelier.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	_atelier.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR if Donnees.lisse else Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	_atelier.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(_atelier)
 	_sol = ColorRect.new()
 	var mat := ShaderMaterial.new()
-	mat.shader = FOND
+	mat.shader = FOND_LISSE if Donnees.lisse else FOND
 	for c in [["fond", "peau_5"], ["grain_sombre", "peau_4"], ["grain_clair", "sable_3"], ["encre", "terre_1"],
 			["encre_berge", "eau_1"], ["hachure", "peau_3"]]:
 		mat.set_shader_parameter(c[0], Donnees.couleur(str(conf.get(c[0], c[1]))))
@@ -140,7 +141,7 @@ func _monter_atelier() -> void:
 	_teindre_les_pays(parts)
 	_calque = Node2D.new()
 	_atelier.add_child(_calque)
-	_planche = ImageTexture.create_from_image(Donnees.image_art(str(Donnees.symboles_carte["feuille"])))
+	_planche = ImageTexture.create_from_image(Donnees.pixels(Donnees.texture(str(Donnees.symboles_carte["feuille"]))))
 
 
 ## Les terres entre les cités, et qui les tient (scripts/territoires.gd) ; null hors d'une cité ou sous terre.
@@ -178,17 +179,22 @@ func _teindre_les_pays(parts: Array) -> void:
 
 ## Pixels fins par case, au zoom courant.
 func _finesse() -> float:
-	return _zoom() * Donnees.ECHELLE_ART
+	return _zoom() * _fin()
+
+
+## Pixels peints par unité d'interface : la carte lisse est deux fois plus fine.
+func _fin() -> int:
+	return Donnees.FINESSE_LISSE if Donnees.lisse else Donnees.ECHELLE_ART
 
 
 ## Peint la carte là où elle est : le sol, puis ce qui y est semé dans les morceaux en vue (chacun
 ## n'est semé qu'une fois par zoom, ensuite le calque ne fait que glisser).
 func _peindre() -> void:
-	var toile := Vector2i(size * Donnees.ECHELLE_ART)
+	var toile := Vector2i(size * _fin())
 	if toile.x < 2 or toile.y < 2:
 		return
 	var f := _finesse()
-	var coin := (_a_l_ecran(Vector2(_coin)) * Donnees.ECHELLE_ART).round()
+	var coin := (_a_l_ecran(Vector2(_coin)) * _fin()).round()
 	_atelier.size = toile
 	_sol.size = Vector2(toile)
 	var mat: ShaderMaterial = _sol.material
@@ -201,6 +207,7 @@ func _peindre() -> void:
 		_pays.material.set_shader_parameter("toile", Vector2(toile))
 		_pays.material.set_shader_parameter("coin", coin)
 		_pays.material.set_shader_parameter("px", f)
+		_pays.material.set_shader_parameter("fin", _fin() / Donnees.ECHELLE_ART)
 	if _tex:
 		var cote := atlas.n * f
 		# un morceau de plus en bas : la cime d'un mont dépasse du sien
@@ -225,18 +232,19 @@ func _semer(m: Vector2i, rang: int) -> void:
 	var no := Node2D.new()
 	no.z_index = mini(rang, 3999)
 	var f := _finesse()
-	var niveau := str(maxi(2, int(f)))
+	var plus := _fin() / Donnees.ECHELLE_ART       # les symboles lisses ont deux fois plus de pixels
+	var niveau := str(maxi(2, int(f / plus)))
 	var plan: Dictionary = Donnees.symboles_carte["symboles"]
 	# de très loin, un symbole sur quelques-uns suffit
-	var garde := float(Donnees.atlas.get("semis_de_loin", 0.25)) if f < 2.0 else 1.0
+	var garde := float(Donnees.atlas.get("semis_de_loin", 0.25)) if f / plus < 2.0 else 1.0
 	no.draw.connect(func():
 		for s in atlas.semis(m):
 			if garde < 1.0 and float((s[1] >> 3) % 100) >= garde * 100.0:
 				continue
 			var l: Array = plan[s[0]][niveau]
 			var r: Array = l[s[1] % l.size()]
-			var p: Vector2 = ((s[2] - Vector2(_coin)) * f).round() - Vector2(int(r[2]) / 2, int(r[3]))
-			no.draw_texture_rect_region(_planche, Rect2(p, Vector2(r[2], r[3])), Rect2(r[0], r[1], r[2], r[3])))
+			var p: Vector2 = ((s[2] - Vector2(_coin)) * f).round() - Vector2(int(r[2]) / 2, int(r[3])) * plus
+			no.draw_texture_rect_region(_planche, Rect2(p, Vector2(r[2], r[3]) * plus), Rect2(Vector2(r[0], r[1]) * plus, Vector2(r[2], r[3]) * plus)))
 	_calque.add_child(no)
 	_semes[m] = no
 
@@ -545,7 +553,12 @@ func _miniature(id: String, taille: int) -> Texture2D:
 	var sp: Dictionary = atlas.carte.def_carte(id).get("sprite", {}) if Donnees.objets.has(id) else {}
 	if not sp.has("feuille"):
 		return null
-	var img := Donnees.image_art(str(sp["feuille"]))
+	var img := Donnees.rendu(id)
+	if img:
+		var tient := float(taille * Donnees.FINESSE_LISSE) / maxi(img.get_width(), img.get_height())
+		img.resize(maxi(1, roundi(img.get_width() * tient)), maxi(1, roundi(img.get_height() * tient)), Image.INTERPOLATE_LANCZOS)
+		return Donnees.texture_composee(img, Donnees.FINESSE_LISSE)
+	img = Donnees.image_art(str(sp["feuille"]))
 	var e := Donnees.ECHELLE_ART
 	if sp.has("cadre"):
 		img = img.get_region(Rect2i(0, 0, int(sp["cadre"][0]) * e, int(sp["cadre"][1]) * e))

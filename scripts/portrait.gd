@@ -18,6 +18,8 @@ static func de(h: Node, cercle: String, pointe: bool, grand: bool) -> Texture2D:
 	if h == null or not is_instance_valid(h) or h.sprite == null or h.sprite.sprite_frames == null:
 		return null
 	var m := Etat.membre(h.membre_id)
+	if Portrait3D.possible() and not m.is_empty():
+		return Portrait3D.medaillon(m, cercle, pointe, grand)
 	var enfant: bool = m.is_empty() or not Etat.est_adulte(m)
 	var traits: Dictionary = {} if enfant else m.get("apparence", {})
 	var tenue := Etat.vetement_porte(m) if not m.is_empty() else ""
