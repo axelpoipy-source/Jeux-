@@ -98,6 +98,10 @@ func _creux(cote: String) -> Transform3D:
 
 
 func _process_modification() -> void:
+	if _feu != null and _feu.top_level and _flamme != null:       # la lumière d'une torche levée : son porteur ne s'y fait pas d'ombre
+		var q := _flamme.global_position
+		var pied := os.global_position.y
+		_feu.global_position = Vector3(q.x, maxf(q.y + 0.2, pied + 2.15), q.z)
 	var tient := _objet != null and _id != "hotte"
 	_serre = move_toward(_serre, 1.0 if tient else 0.0, get_process_delta_time() * 6.0)
 	if _serre > 0.0 and _doigts[0] >= 0:
@@ -182,3 +186,12 @@ func _allumer() -> void:
 	_feu.light_energy = 1.3
 	_feu.position = Vector3(0, 0.62, 0)
 	_objet.add_child(_feu)
+	var c: Dictionary = vue.conf["grotte"]
+	if vue.sous_terre:                    # sous terre, elle est seule à éclairer : plus loin, et avec de vraies ombres
+		_feu.light_color = Color("ffb274")
+		_feu.top_level = true
+		_feu.omni_range = float(c["torche_m"])
+		_feu.light_energy = float(c["torche_force"])
+		_feu.omni_attenuation = 0.8
+		_feu.shadow_enabled = true
+		_feu.shadow_bias = 0.06

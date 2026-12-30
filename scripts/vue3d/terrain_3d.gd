@@ -2,7 +2,7 @@ extends Node3D
 ## Un morceau de la carte en 3D : son sol, son eau, son herbe et son décor immobile. Tout vient des données du
 ## générateur (scripts/generateur_carte.gd) ; le travail se partage entre les images (scripts/souffle.gd).
 
-const FIN := 2                     # sommets du sol par case
+var FIN := 2                       # sommets du sol par case (4 sous terre)
 var vue: Node3D
 var m: Vector2i
 var donnees: Dictionary
@@ -13,6 +13,7 @@ var pret := false
 var signature := ""
 var _decor: Array = []
 var _herbe: Array = []
+var sous_terre := false
 
 
 func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:

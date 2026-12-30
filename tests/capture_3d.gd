@@ -77,6 +77,22 @@ func _initialize() -> void:
 
 func _amenager(quoi: String) -> void:
 	var c: Node = _p.monde
+	if quoi.begins_with("grotte"):                        # LIEU=grotte:sanctuaire : dans cette salle, une torche en main
+		var etat := root.get_node("Etat")
+		if c.gen.grottes.is_empty():
+			c.gen.ouvrir_grotte("essai", _depart, "plaine", "")
+		var gal = c.gen.galerie(0)
+		var role := quoi.get_slice(":", 1)
+		var ou: Vector2 = gal.arrivee
+		for s in gal.salles:
+			if s["role"] == role:
+				ou = gal._monde(s["c"])
+		print("salles ", gal.salles.map(func(s): return s["role"]))
+		_p.humain.position = ou
+		if not quoi.ends_with("noir"):
+			etat.inventaire["torche"] = 1
+			etat.equiper("torche")
+		return
 	if quoi.begins_with("village"):                       # LIEU=village : le plus proche voisin, avec tous ses savoirs de la préhistoire
 		var vi: Node = c.vivant
 		vi.eveille = true

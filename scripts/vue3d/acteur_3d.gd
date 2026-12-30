@@ -68,6 +68,8 @@ func configurer(v: Node3D, o: Node2D) -> void:
 		_ouvrir_chantier()
 	if "def" in o and o.def.has("flammes"):
 		_allumer()
+	elif "def" in o and o.def.has("lumiere"):
+		_eclaircir(o.def["lumiere"])
 	var fume: Node3D = vue.vapeur(str(o.def.get("id", ""))) if "def" in o else null
 	if fume != null:
 		add_child(fume)
@@ -156,7 +158,54 @@ func _allumer() -> void:
 		_flammes.append(q)
 
 
+## Le jour qui tombe dans une grotte, par sa bouche ou par un trou de la voûte ; ou une petite lampe, qui veille la nuit.
+func _eclaircir(l: Dictionary) -> void:
+	_jour = OmniLight3D.new()
+	_jour.omni_range = float(l.get("rayon_px", 100)) / 16.0 * 1.25
+	_jour.set_meta("force", float(l.get("energie", 1.0)))
+	_jour.set_meta("nuit", float(l.get("nuit", 0.12)) if l.get("selon_jour", false) else -1.0)
+	add_child(_jour)
+	if not l.get("selon_jour", false):
+		_jour.light_color = Color("ffb060")
+		_jour.position = Vector3(0, 0.6, 0)
+		return
+	var puits: bool = modele != ""
+	_jour.light_color = Color("cfe2ff")
+	_jour.omni_attenuation = 0.7
+	_jour.position = Vector3(0, 2.6, 0.3) if puits else Vector3(0, 1.7, 1.2)
+	_jour.shadow_enabled = true
+	for k in 3 if puits else 2:                 # le faisceau, sa poussière
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2.ONE
+		qm.center_offset = Vector3(0, 0.5, 0)
+		q.mesh = qm
+		var mt := ShaderMaterial.new()
+		mt.shader = load("res://assets/shaders/relief/rayon.gdshader")
+		mt.set_shader_parameter("graine", k * 2.3)
+		mt.set_shader_parameter("penche", [0.10, -0.06, 0.02][k])
+		mt.set_shader_parameter("force", 0.26 if puits else 0.30)
+		q.material_override = mt
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		q.position = Vector3([0.0, 0.25, -0.3][k], 0.05, [0.0, 0.2, -0.15][k] + (0.0 if puits else 0.7))
+		q.scale = Vector3([2.0, 1.1, 1.3][k], 4.6, 1.0) if puits else Vector3([4.2, 2.8][k], 3.0, 1.0)
+		add_child(q)
+		_flammes.append(q)
+
+
+var _jour: OmniLight3D = null
+
+
 func suivre(delta: float) -> void:
+	if _jour != null:
+		var nuit: float = vue.nuit
+		var n: float = _jour.get_meta("nuit")
+		var part := lerpf(1.0, n * 0.5, nuit) if n >= 0.0 else maxf(nuit, float(vue.sous_terre))
+		_jour.light_energy = float(_jour.get_meta("force")) * 1.5 * part
+		_jour.visible = part > 0.02
+		if n >= 0.0:
+			for q in _flammes:
+				q.material_override.set_shader_parameter("jour", part)
 	visible = double.visible
 	if not visible:
 		return

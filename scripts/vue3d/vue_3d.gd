@@ -290,6 +290,9 @@ func matiere(nom: String) -> ShaderMaterial:
 		if nom == "sol_monde":
 			for t in ["herbe_peinte", "terre_peinte"]:
 				mt.set_shader_parameter(t, load("res://assets/shaders/relief/bruits/%s.png" % t))
+		if nom == "galerie":
+			for t in ["roche_peinte", "terre_peinte"]:
+				mt.set_shader_parameter(t, load("res://assets/shaders/relief/bruits/%s.png" % t))
 		if nom == "herbe":
 			mt.set_shader_parameter("teinte_recue", true)
 			mt.set_shader_parameter("portee", float(conf["herbe"]["portee_m"]))
@@ -428,7 +431,8 @@ func _process(delta: float) -> void:
 		_basculer(false)
 		return
 	var h: Node2D = partie.humain
-	_basculer(carte.au_grand_air(h.position) and not partie.vue_haute and carte.visible)
+	sous_terre = carte.gen.sous_terre(h.position)
+	_basculer((sous_terre or carte.au_grand_air(h.position)) and not partie.vue_haute and carte.visible)
 	if not active:
 		return
 	if origine.distance_to(h.position) > 24000.0:
@@ -468,7 +472,7 @@ func _recentrer(p: Vector2) -> void:
 
 func _suivre_terrain(p: Vector2) -> void:
 	var c: Vector2i = carte.morceau_de(p)
-	var r := int(conf["rayon_lointain"])
+	var r := int(conf["grotte"]["rayon"] if carte.gen.sous_terre(p) else conf["rayon_lointain"])
 	for m in _terrains.keys():
 		if maxi(absi(m.x - c.x), absi(m.y - c.y)) > r + 1:
 			_terrains[m].queue_free()
@@ -552,14 +556,14 @@ func _pres_pret(c: Vector2i) -> bool:
 
 ## Tout le paysage autour du personnage est-il posé ?
 func complet() -> bool:
-	var r := int(conf["rayon_lointain"])
+	var r := int(conf["grotte"]["rayon"] if sous_terre else conf["rayon_lointain"])
 	return _travail == null and _terrains.size() >= (2 * r + 1) * (2 * r + 1) and _terrains.values().all(func(t): return t.pret) \
 		and _terrains.keys().all(func(m): return maxi(absi(m.x - carte.morceau_de(partie.humain.position).x), absi(m.y - carte.morceau_de(partie.humain.position).y)) > 1 or not _terrains[m]._herbe.is_empty() or _terrains[m].get_meta("sans_herbe", false))
 
 
 func _batir(m: Vector2i) -> void:
 	var d: Dictionary = carte.morceaux[m]["donnees"] if carte.morceaux.has(m) else await _gen.morceau_etale(m.x, m.y)
-	var t := Terrain.new()
+	var t: Node3D = (Galerie if carte.gen.sous_terre(Vector2(m) * carte.n * carte.case_u) else Terrain).new()
 	t.visible = false
 	add_child(t)
 	_terrains[m] = t
@@ -723,6 +727,7 @@ const Formes := preload("res://scripts/vue3d/formes_3d.gd")
 const Traces3D := preload("res://scripts/vue3d/traces_3d.gd")
 const Reperes3D := preload("res://scripts/vue3d/reperes_3d.gd")
 const Temps := preload("res://scripts/vue3d/temps_3d.gd")
+const Galerie := preload("res://scripts/vue3d/galerie_3d.gd")
 const Batis := preload("res://scripts/vue3d/batis_3d.gd")
 const ObjetCarteType := preload("res://scripts/objet_carte.gd")
 
@@ -862,7 +867,55 @@ func _lisser() -> void:
 	_lissage.visible = active and int(conf["allege"]["paliers"][_palier]["msaa"]) > 0
 
 
+## Sous terre : ni ciel ni soleil. Le noir, la lampe qu'on porte, et la faible clarté à laquelle l'oeil s'habitue.
+func _eclairer_sous_terre() -> void:
+	var c: Dictionary = conf["grotte"]
+	_env.background_mode = Environment.BG_COLOR
+	_env.background_color = Color.BLACK
+	_soleil.visible = false
+	_env.ambient_light_color = Color(str(c["ambiance"]))
+	_env.ambient_light_energy = float(c["ambiance_force"])
+	_env.fog_density = 0.0
+	for g in ["ciel_haut", "ciel_bas", "soleil_teinte"]:
+		RenderingServer.global_shader_parameter_set(g, Color(str(c["reflet"])))
+	RenderingServer.global_shader_parameter_set("nuit", 0.0)
+	nuit = _nuit_du_ciel()
+	RenderingServer.global_shader_parameter_set("saison", Vector4.ZERO)
+	if _oeil == null:
+		_oeil = OmniLight3D.new()
+		add_child(_oeil)
+	var s: Dictionary = carte._lumiere_portee.source() if carte._lumiere_portee != null else {}
+	_oeil.visible = not s.has("ressource")
+	_oeil.light_color = Color(str(c["oeil"]))
+	_oeil.light_energy = float(c["oeil_force"])
+	_oeil.omni_range = float(c["oeil_m"])
+	_oeil.position = vise_vu + Vector3(0, 1.1, 0.5)
+
+
+## Ce qu'il fait dehors : 0 le jour, 1 la nuit.
+func _nuit_du_ciel() -> float:
+	var h := _heure_du_ciel(Etat.heure())
+	var l: Array = conf["moments"]
+	var k := 1
+	while k < l.size() - 1 and h > float(l[k]["h"]):
+		k += 1
+	return lerpf(float(l[k - 1]["nuit"]), float(l[k]["nuit"]), smoothstep(0.0, 1.0, clampf((h - float(l[k - 1]["h"])) / (float(l[k]["h"]) - float(l[k - 1]["h"])), 0.0, 1.0)))
+
+
+var nuit := 0.0
+var sous_terre := false
+var _oeil: OmniLight3D = null
+
+
 func _eclairer() -> void:
+	temps.visible = not sous_terre
+	if sous_terre:
+		_eclairer_sous_terre()
+		return
+	_env.background_mode = Environment.BG_SKY
+	_soleil.visible = true
+	if _oeil != null:
+		_oeil.visible = false
 	var h := _heure_du_ciel(Etat.heure())
 	var l: Array = conf["moments"]
 	var k := 1
@@ -875,7 +928,7 @@ func _eclairer() -> void:
 	var fl := func(n: String) -> float: return lerpf(float(a[n]), float(b[n]), t)
 	_soleil.rotation = Vector3(-deg_to_rad(lerpf(a["soleil"][0], b["soleil"][0], t)), deg_to_rad(lerpf(a["soleil"][1], b["soleil"][1], t)), 0)
 	# le temps qu'il fait : les nuages ternissent le ciel et adoucissent le soleil, le brouillard noie les lointains
-	var nuit: float = fl.call("nuit")
+	nuit = fl.call("nuit")
 	var g: float = temps.couvert
 	var br: float = temps.brume
 	var eclat: float = temps.flash
