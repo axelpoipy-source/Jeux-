@@ -8,6 +8,7 @@ extends Node3D
 const U := 16.0
 const COUCHE_PLATE := 1 << 10          # la carte plate vit sur cette couche, que l'écran ne dessine plus
 const Terrain := preload("res://scripts/vue3d/terrain_3d.gd")
+const Piece := preload("res://scripts/vue3d/piece_3d.gd")
 const Decor := preload("res://scripts/vue3d/decor_3d.gd")
 const Acteur := preload("res://scripts/vue3d/acteur_3d.gd")
 
@@ -268,21 +269,31 @@ func tourner(d: Vector2) -> Vector2:
 
 
 # ------------------------------------------------------------------ matières et modèles
-func matiere(nom: String) -> ShaderMaterial:
+func matiere(nom: String) -> Material:
+	if nom == "vitre":
+		if _vitre == null:
+			_vitre = StandardMaterial3D.new()
+			_vitre.albedo_color = Color(0.05, 0.06, 0.08)
+			_vitre.roughness = 0.15
+			_vitre.emission_enabled = true
+			_vitre.emission = Color("cfe0ec")
+		return _vitre
 	if not _matieres.has(nom):
 		var mt := ShaderMaterial.new()
 		# mêmes matières, autres habitudes : la pierre et le bois prennent la neige, les aiguilles restent l'hiver
-		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % {"aiguilles": "feuillage", "houppes": "feuillage", "houppes_vertes": "feuillage", "vivant": "argile", "roche": "argile", "ecorce": "argile"}.get(nom, nom))
+		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % {"aiguilles": "feuillage", "houppes": "feuillage", "houppes_vertes": "feuillage", "vivant": "argile", "roche": "argile", "ecorce": "argile", "mur": "argile", "sol_dedans": "argile"}.get(nom, nom))
 		if nom in ["roche", "ecorce"]:
 			mt.set_shader_parameter("peinte", true)
 			mt.set_shader_parameter("peinture", load("res://assets/shaders/relief/bruits/%s_peinte.png" % nom))
 			mt.set_shader_parameter("peinture_ech", Vector2(0.42, 0.42) if nom == "roche" else Vector2(1.1, 0.7))
-		if nom in ["argile", "roche", "ecorce"]:
+		if nom in ["argile", "roche", "ecorce", "mur", "sol_dedans"]:
 			mt.set_shader_parameter("dehors", true)
-		if nom in ["feuillage", "aiguilles", "argile", "roche", "ecorce", "vivant"]:
+		if nom in ["feuillage", "aiguilles", "argile", "roche", "ecorce", "vivant", "mur", "sol_dedans"]:
 			mt.set_shader_parameter("feuilles", load("res://assets/modeles/feuilles.png"))
 		if nom in ["vivant", "argile"]:
 			mt.set_shader_parameter("pelage", load("res://assets/shaders/relief/bruits/pelage_peint.png"))
+		if nom == "mur":
+			mt.set_shader_parameter("coupe", true)
 		if nom.begins_with("houppes"):
 			mt.set_shader_parameter("houppe", true)
 		if nom in ["feuillage", "houppes"]:
@@ -318,7 +329,7 @@ func _habiller(me: Mesh, vivant: bool, nom := "") -> void:
 		var a := me.surface_get_material(k)
 		if vivant and a == _matieres.get("argile"):       # déjà montré une fois comme une chose posée là : c'est un vivant
 			me.surface_set_material(k, matiere("vivant"))
-		elif not a is ShaderMaterial and a != null:
+		elif not a is ShaderMaterial and a != null and a != _vitre:
 			me.surface_set_material(k, matiere(a.resource_name if a.resource_name != "argile" else "vivant" if vivant else "roche" if roche else "ecorce" if arbre else "argile"))
 
 
@@ -432,7 +443,8 @@ func _process(delta: float) -> void:
 		return
 	var h: Node2D = partie.humain
 	sous_terre = carte.gen.sous_terre(h.position)
-	_basculer((sous_terre or carte.au_grand_air(h.position)) and not partie.vue_haute and carte.visible)
+	dedans = carte.gen.rang_interieur(h.position) if carte.dedans(h.position) else -1
+	_basculer((sous_terre or dedans >= 0 or carte.au_grand_air(h.position)) and not partie.vue_haute and carte.visible)
 	if not active:
 		return
 	if origine.distance_to(h.position) > 24000.0:
@@ -470,9 +482,13 @@ func _recentrer(p: Vector2) -> void:
 	batis.tout_refaire()
 
 
+func _rayon(p: Vector2) -> int:
+	return 1 if carte.dedans(p) else int(conf["grotte"]["rayon"] if carte.gen.sous_terre(p) else conf["rayon_lointain"])
+
+
 func _suivre_terrain(p: Vector2) -> void:
 	var c: Vector2i = carte.morceau_de(p)
-	var r := int(conf["grotte"]["rayon"] if carte.gen.sous_terre(p) else conf["rayon_lointain"])
+	var r := _rayon(p)
 	for m in _terrains.keys():
 		if maxi(absi(m.x - c.x), absi(m.y - c.y)) > r + 1:
 			_terrains[m].queue_free()
@@ -556,14 +572,15 @@ func _pres_pret(c: Vector2i) -> bool:
 
 ## Tout le paysage autour du personnage est-il posé ?
 func complet() -> bool:
-	var r := int(conf["grotte"]["rayon"] if sous_terre else conf["rayon_lointain"])
+	var r := _rayon(partie.humain.position)
 	return _travail == null and _terrains.size() >= (2 * r + 1) * (2 * r + 1) and _terrains.values().all(func(t): return t.pret) \
 		and _terrains.keys().all(func(m): return maxi(absi(m.x - carte.morceau_de(partie.humain.position).x), absi(m.y - carte.morceau_de(partie.humain.position).y)) > 1 or not _terrains[m]._herbe.is_empty() or _terrains[m].get_meta("sans_herbe", false))
 
 
 func _batir(m: Vector2i) -> void:
 	var d: Dictionary = carte.morceaux[m]["donnees"] if carte.morceaux.has(m) else await _gen.morceau_etale(m.x, m.y)
-	var t: Node3D = (Galerie if carte.gen.sous_terre(Vector2(m) * carte.n * carte.case_u) else Terrain).new()
+	var ou: Vector2 = (Vector2(m) + Vector2(0.5, 0.5)) * carte.n * carte.case_u
+	var t: Node3D = (Piece if carte.dedans(ou) else (Galerie if carte.gen.sous_terre(ou) else Terrain)).new()
 	t.visible = false
 	add_child(t)
 	_terrains[m] = t
@@ -892,6 +909,67 @@ func _eclairer_sous_terre() -> void:
 	_oeil.position = vise_vu + Vector3(0, 1.1, 0.5)
 
 
+## Chez soi : la pièce autour de lui, le jour qui entre par la porte et les fenêtres, le noir au-delà des murs.
+var _piece: Node3D = null
+var _porte: SpotLight3D = null
+var _vitre: StandardMaterial3D = null
+
+func _suivre_piece() -> void:
+	var id := str(carte.gen.interieurs[dedans]["id"]) if dedans >= 0 else ""
+	if _piece != null and _piece.get_meta("id") != [dedans, id]:
+		_piece.queue_free()
+		_piece = null
+	if id == "" or not ResourceLoader.exists("res://assets/modeles/piece_%s.glb" % id):
+		return
+	var c: Dictionary = conf["interieur"]
+	if _piece == null:
+		_piece = Node3D.new()
+		_piece.set_meta("id", [dedans, id])
+		_piece.add_child(scene("piece_" + id))
+		_porte = SpotLight3D.new()
+		_porte.shadow_enabled = true
+		_porte.spot_angle = 52.0
+		_porte.spot_range = 13.0
+		_porte.spot_attenuation = 0.7
+		_porte.shadow_bias = 0.12
+		_porte.shadow_normal_bias = 3.0
+		_porte.position = Vector3(0.7, 2.9, 2.2)
+		_porte.rotation = Vector3(deg_to_rad(-38.0), deg_to_rad(12.0), 0)
+		_piece.add_child(_porte)
+		var g: Dictionary = carte.gen.piece(dedans)
+		var plafond := OmniLight3D.new()              # le jour que laisse passer le toit, ou les fenêtres
+		plafond.name = "Toit"
+		plafond.omni_range = float(g["largeur"]) / U * 0.75 + 2.5
+		plafond.omni_attenuation = 0.8
+		plafond.position = Vector3(0, 2.9, -float(g["hauteur"]) / U * 0.5)
+		_piece.add_child(plafond)
+		add_child(_piece)
+	_piece.position = vers3_plat(carte.gen.porte(dedans))
+	var n := _nuit_du_ciel()
+	nuit = maxf(n, float(c["penombre"]))                 # sous un toit, les lampes et le foyer éclairent aussi le jour
+	var de := func(q: String) -> Color: return Color(str(c[q][0])).lerp(Color(str(c[q][1])), n)
+	var force := func(q: String) -> float: return lerpf(float(c[q][0]), float(c[q][1]), n)
+	_env.background_mode = Environment.BG_COLOR
+	_env.background_color = Color(str(c["vide"]))
+	_env.ambient_light_color = de.call("ambiance")
+	_env.ambient_light_energy = force.call("ambiance_force")
+	_env.fog_density = 0.0
+	_soleil.visible = false
+	if _oeil != null:
+		_oeil.visible = false
+	for g in ["ciel_haut", "ciel_bas", "soleil_teinte"]:
+		RenderingServer.global_shader_parameter_set(g, Color(str(c["reflet"])))
+	RenderingServer.global_shader_parameter_set("nuit", 0.0)
+	RenderingServer.global_shader_parameter_set("saison", Vector4.ZERO)
+	_porte.light_color = de.call("porte")
+	_porte.light_energy = force.call("porte_force")
+	var toit: OmniLight3D = _piece.get_node("Toit")
+	toit.light_color = de.call("toit")
+	toit.light_energy = force.call("toit_force")
+	if _vitre != null:
+		_vitre.emission_energy_multiplier = lerpf(1.0, 0.10, n)
+
+
 ## Ce qu'il fait dehors : 0 le jour, 1 la nuit.
 func _nuit_du_ciel() -> float:
 	var h := _heure_du_ciel(Etat.heure())
@@ -904,11 +982,15 @@ func _nuit_du_ciel() -> float:
 
 var nuit := 0.0
 var sous_terre := false
+var dedans := -1                       # rang de l'habitation où il se tient, ou -1
 var _oeil: OmniLight3D = null
 
 
 func _eclairer() -> void:
-	temps.visible = not sous_terre
+	temps.visible = not sous_terre and dedans < 0
+	_suivre_piece()
+	if dedans >= 0:
+		return
 	if sous_terre:
 		_eclairer_sous_terre()
 		return

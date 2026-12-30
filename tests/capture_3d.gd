@@ -93,6 +93,21 @@ func _amenager(quoi: String) -> void:
 			etat.inventaire["torche"] = 1
 			etat.equiper("torche")
 		return
+	if quoi.begins_with("piece"):                         # LIEU=piece:hutte_herbes : chez soi, meublé ; +feu : le foyer allumé
+		var id := quoi.get_slice(":", 1).get_slice("+", 0)
+		var o: Node = c.placer_objet(id, _depart + Vector2(60, -60))
+		var r: int = c.interieurs.ouvrir(o)
+		var g: Dictionary = c.gen.piece(r)
+		var ids: Array = Donnees_().interieurs["fenetre"]["recettes"].duplicate()
+		for x in ids:
+			var re: Dictionary = _p.camp.recette(x)
+			if re.is_empty() or (x == "poser_foyer" or x == "poser_lampe") and not quoi.contains("+feu"):
+				continue
+			var ou: Vector2 = c.interieurs.proposer(re, c.gen.porte(r) + Vector2(0, -float(g["hauteur"]) * 0.6))
+			if ou != Vector2.INF and c.interieurs.place_valide(re, ou).get("ok", false):
+				print("meuble ", x, " ", c.placer_objet(str(re["place_objet"]), ou.round()) != null)
+		_p.humain.position = c.gen.porte(r) + Vector2(4, -float(g["hauteur"]) * 0.42)
+		return
 	if quoi.begins_with("village"):                       # LIEU=village : le plus proche voisin, avec tous ses savoirs de la préhistoire
 		var vi: Node = c.vivant
 		vi.eveille = true

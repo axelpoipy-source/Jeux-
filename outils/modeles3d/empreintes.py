@@ -107,7 +107,7 @@ def empreinte(nom, surf):
 
 if __name__ == "__main__":
     M = os.path.join(ICI, "../../assets/modeles")
-    noms = [n for n in sorted(os.path.basename(f)[:-4] for f in glob.glob(M + "/*.glb")) if not n.endswith(("_moyen", "_loin", "_f")) and not n.startswith(("bras_", "porte_", "pont_", "touffe"))]
+    noms = [n for n in sorted(os.path.basename(f)[:-4] for f in glob.glob(M + "/*.glb")) if not n.endswith(("_moyen", "_loin", "_f")) and not n.startswith(("piece_", "bras_", "porte_", "pont_", "touffe"))]
     res = {}
     for n in noms:
         ch = f"{M}/{n}_moyen.glb"

@@ -15,6 +15,7 @@ uniform sampler2D peinture : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 peinture_ech = vec2(0.5);
 uniform float peinture_force = 1.0;
 uniform float monte = 100000.0;       // ce qu'on bâtit monte du sol : rien au-dessus de cette hauteur (m)
+uniform bool coupe = false;          // les murs d'une pièce : ce qui se dresse entre l'oeil et le personnage s'efface
 uniform bool dehors = false;         // ce qui reste sur place prend la neige
 
 uniform sampler2D feuilles : filter_linear_mipmap_anisotropic, repeat_disable;   // les feuilles d'un tas ou d'un lierre (feuilles_peintes.py)
@@ -40,6 +41,12 @@ void vertex() {
 
 void fragment() {
 	if (monde.y > monte) { discard; }
+	if (coupe && COLOR.a < 0.24) { discard; }
+	if (coupe) {
+		vec3 v = oeil_vu - heros_vu;
+		float d = dot(monde.xz - heros_vu.xz, normalize(v.xz));
+		if (d > 0.35 && monde.y > heros_vu.y - 0.85 + d * v.y / max(length(v.xz), 0.1) * 0.55) { discard; }
+	}
 	ALBEDO = COLOR.rgb * teinte.rgb;
 	bool feuille = UV2.x > 0.0;
 	if (feuille) {

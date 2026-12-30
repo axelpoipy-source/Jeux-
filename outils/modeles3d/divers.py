@@ -343,7 +343,71 @@ def torche(L):
     return tout(*o)
 
 
+def disque_ciel(L):
+    """Le disque de bronze verdi, sa lune, son soleil et ses étoiles d'or, dressé sur un chevalet de bois."""
+    R = .30
+    def f(u, v):
+        a, q = u * 2 * np.pi, (1 - v) * R
+        return np.stack([np.cos(a) * q, np.sin(a) * q, .012 * (1 - (q / R) ** 2)], 1)
+    vert = lambda p, u, v: melange(("1f4a4c", "2f6e6a", "55958a"), np.clip(.5 + .5 * nuage(p, 6, 2) + .2 * bruit(p, 30, 3), 0, 1))
+    o = [nappe(f, [56, 28, 14][L], [8, 4, 2][L], vert, .018, True, .55)]
+    def or_(pts):
+        c = np.mean(pts, 0)
+        v = np.array([[x, y, .024] for x, y in [c] + list(pts)])
+        k = len(pts)
+        return nu(v, np.tile([0, 0, 1.], (k + 1, 1)), [[0, 1 + i, 1 + (i + 1) % k] for i in range(k)], rgb("e8b94a"), .9)
+    rond = lambda x, y, r, k=16: [(x + np.cos(a) * r, y + np.sin(a) * r) for a in np.arange(k) / k * 2 * np.pi]
+    o.append(or_(rond(-.10, .03, .075, 24)))
+    t = np.linspace(-1.9, 1.9, 14)
+    P, Q = np.stack([.10 + .09 * np.cos(t), .02 + .09 * np.sin(t)], 1), np.stack([.075 + .062 * np.cos(t) * .55, .02 + .085 * np.sin(t)], 1)
+    v = np.array([[x, y, .024] for x, y in np.r_[P, Q]])
+    o.append(nu(v, np.tile([0, 0, 1.], (28, 1)), [g for i in range(13) for g in ([i, i + 1, i + 14], [i + 1, i + 15, i + 14])], rgb("e8b94a"), .9))
+    r = _r(6)
+    for i in range([22, 12, 5][L]):
+        a, q = i * 2.4, .27 * np.sqrt((i + 1.5) / 24)
+        x, y = np.cos(a) * q, np.sin(a) * q
+        if np.hypot(x + .10, y - .03) > .10 and np.hypot(x - .12, y - .02) > .115:
+            o.append(or_(rond(x, y, .012, 8)))
+    d = poser(tout(*o), (0, .58, .02), (-12, 0, 0))
+    b = [d]
+    for s in (-1, 1):
+        b.append(rondin((s * .27, 0, .12), (s * .10, .98, -.10), .024, .018, L, 3 + s, BOIS))
+    b.append(rondin((0, 0, -.34), (0, .95, -.10), .022, .018, L, 7, BOIS))
+    b.append(poutre((-.30, .27, .10), (.30, .27, .10), .05, .07, L, 5, (0, 1, 0)))
+    b.append(ligature((0, .94, -.10), (0, 1, 0), .11, L, 4, .009))
+    return tout(*b)
+
+
+def plan_geometre(L):
+    """Une feuille de papyrus déroulée sur une planche, ses tracés, son équerre et ses poids."""
+    def f(u, v):
+        x, z = (u - .5) * .86, (.5 - v) * .52
+        b = np.clip((np.abs(u - .5) - .43) / .07, 0, 1)
+        return np.stack([x * (1 - .05 * b), .305 + .035 * np.sin(b * 2.4) + .003 * np.sin(x * 14), z], 1)
+    def c(p, u, v):
+        k = melange(("c9a868", "e3c98e", "f0deae"), np.clip(.5 + .4 * nuage(p, 5, 2) + .15 * np.sin(v * 160), 0, 1))
+        x, z = p[:, 0], p[:, 2]
+        t = np.zeros(len(p), bool)
+        for a, b, w, h in ((-.18, 0, .30, .30), (.14, .06, .26, .18), (.14, -.10, .26, .10)):
+            m = np.maximum(np.abs(x - a) - w / 2, np.abs(z - b) - h / 2)
+            t |= np.abs(m) < .006
+        t |= np.abs((x + .18) * .30 - z * .30) < .0016
+        t &= np.abs(x) < .34
+        return np.where(t[:, None], rgb("6b2f22"), k)
+    o = [nappe(f, [110, 50, 12][L], [68, 32, 6][L], c, .006, False, .15)]
+    o.append(pave((0, .27, 0), (1.0, .05, .62), (0, 0, 0), L, 3, ("5a3d28", "98714a"), .012))
+    for x in (-.42, .42):
+        for z in (-.24, .24):
+            o.append(rondin((x, 0, z), (x * .98, .25, z * .98), .032, .028, L, int(x * 9 + z * 30) + 40, BOIS))
+    o.append(poutre((.10, .325, .20), (.36, .325, .20), .03, .014, L, 1, (0, 0, 1), teintes=("6b4527", "b08050")))
+    o.append(poutre((.36, .325, .215), (.36, .325, -.02), .03, .014, L, 2, (1, 0, 0), teintes=("6b4527", "b08050")))
+    for x, z in ((-.30, .19), (.02, -.21)):
+        o.append(pierre((x, .335, z), (.032, .025, .032), min(2, L + 1), 4))
+    return tout(*o)
+
+
 DIVERS = {
+          "disque_pose": (disque_ciel, {}), "plan_pose": (plan_geometre, {}),
     "radeau": (radeau, {}), "radeau_voile": (radeau, V(voile=True)), "pirogue": (pirogue, {}), "pirogue_voile": (pirogue, V(voile=True)), "tenu_torche": (torche, {}),"lin_sauvage": (lin, {}), "source_chaude": (source_chaude, {}), "hibou": (hibou, {}), "natte": (natte, {}), "siege_rondin": (siege, {}), "table_basse": (table, {}),
           "ratelier_outils": (ratelier, {}), "panier_provisions": (panier_provisions, {}), "jarre_provisions": (jarre_provisions, {}), "lampe_posee": (lampe, {}),
           **{f"piste_ours_{i}": (piste, V(graine=i)) for i in range(4)}, "abords_taniere": (abords, {}), "cascade": (cascade, {})}
