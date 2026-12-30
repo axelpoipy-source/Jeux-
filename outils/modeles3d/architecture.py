@@ -71,6 +71,8 @@ class Bat:
         a, b = np.asarray(a, float), np.asarray(b, float)
         d = b - a
         L_ = np.linalg.norm(d)
+        if L_ < 1e-5:
+            return
         d = d / L_
         z = np.array([0, 0, 1.]) if cote is None else np.asarray(cote, float)
         if abs(d @ _u(z)) > .95:
