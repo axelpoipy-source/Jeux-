@@ -320,6 +320,8 @@ func _commencer(p: Vector2, personne: Dictionary, creatif := false) -> void:
 	monde.visible = true
 	_lancer(p)
 	_montrer_jeu(true)
+	if vue3d != null:
+		await vue3d.poser_tout()
 	creation.effacer()
 	creation = null
 	Suivi.commencer()
@@ -515,6 +517,8 @@ func _sortir_au_jour() -> void:
 	h.set_process(false)
 	h.position = Vector2(_grotte_depart.position.x, _grotte_depart.position.y + 1.0)
 	h.vue = "face"
+	if vue3d != null and vue3d._acteurs.has(h.get_instance_id()):
+		vue3d._acteurs[h.get_instance_id()].placer(Vector2.DOWN)
 	h.sprite.play(FabriqueSprites.nom(h.sprite, "marche", "face"))
 	h.sprite.speed_scale = 0.6
 	h.modulate = Color(0.05, 0.05, 0.08, 0.0)

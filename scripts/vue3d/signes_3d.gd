@@ -76,7 +76,7 @@ func entourer() -> void:
 	var vise = vue.partie.hud._selection if vue.partie != null and vue.partie.hud != null else null
 	if _montre != null:
 		_montre.visible = false
-	if vise == null or not is_instance_valid(vise) or not vise.visible or not "def" in vise or vise.def.has("aquatique"):
+	if vise == null or not is_instance_valid(vise) or not vue.partie.hud.visible or not vise.visible or not "def" in vise or vise.def.has("aquatique"):
 		return
 	var nom: String = vue.modele_de(vise.def, vise.position)
 	if nom == "" or not vue.existe(nom):

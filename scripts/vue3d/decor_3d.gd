@@ -152,6 +152,15 @@ func _process(d: float) -> void:
 			break
 
 
+## Un tour complet des espèces, sans attendre que chacune ait son image.
+func trier_tout() -> void:
+	for nom in _par_nom.keys():
+		if _par_nom.has(nom):
+			_trier_ici(nom)
+		if Souffle.trop():
+			await get_tree().process_frame
+
+
 func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 	var p: Array = _portees[nom]
 	var a2: float = p[0] * p[0]

@@ -160,7 +160,8 @@ var _masse := AABB()                    # la place que prend un bâtiment assez 
 func degager_la_vue(oeil: Vector3, lui: Vector3, delta: float, chercher: bool) -> void:
 	if chercher:
 		_cache = false
-		if lui != Vector3.INF and position.distance_to(lui) < oeil.distance_to(lui) + _masse.size.length():
+		var antre: bool = modele.begins_with("grotte") and lui != Vector3.INF and (lui - position).dot((lui - oeil) * Vector3(1, 0, 1)) < 0.0
+		if not antre and lui != Vector3.INF and position.distance_to(lui) < oeil.distance_to(lui) + _masse.size.length():
 			var t := _corps.global_transform.affine_inverse()
 			var m := _masse.grow(0.25 if _pale < 1.0 else 0.0)
 			for q in [lui, lui - Vector3(0, 0.8, 0)]:             # de la poitrine aux pieds
@@ -511,6 +512,17 @@ func _promener(p: Vector2, delta: float) -> void:
 	_mains.tenir("pagaie" if barque != "" else ("" if a == "couche" else _tenu()))
 	if a == "va" and double.has_method("empreinte_en"):
 		_marquer()
+
+
+## Posé là d'un coup, immobile, tourné vers « vers » : il n'y est pas venu en marchant.
+func placer(vers: Vector2) -> void:
+	_ici = double.position
+	_avant = _ici
+	_glisse = Vector2.ZERO
+	_allure = 0.0
+	_elan = 0.0
+	_vire = 0.0
+	_cap = atan2(vers.x, vers.y)
 
 
 # ------------------------------------------------------------------ habitants, soldats, cavaliers

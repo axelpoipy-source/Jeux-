@@ -701,6 +701,23 @@ func preparer(p: Vector2) -> void:
 	_prepare = false
 
 
+## Tout ce qui se voit d'ici se pose avant que l'écran du départ s'efface : rien ne doit surgir sous les yeux.
+func poser_tout() -> void:
+	for k in 2:
+		await get_tree().process_frame
+	if not active:
+		return
+	_rang_recense = 0
+	for k in 60:
+		_recenser()
+		if _rang_recense == 0:
+			break
+		await get_tree().process_frame
+		if not active:
+			return
+	await decor.trier_tout()
+
+
 func _pres_pret(c: Vector2i) -> bool:
 	for j in range(-1, 2):
 		for i in range(-1, 2):
