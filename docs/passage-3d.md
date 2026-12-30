@@ -86,3 +86,15 @@ planche `assets/modeles/feuilles.png` (14 rameaux, 8 feuilles seules). Une espè
 (`flore.py`) ; les tas, les lits, le lierre et l'abri prennent une feuille seule (`feuilles(…, sorte="f_chene")`). Un modèle
 sans feuille peinte n'a pas de seconde place de texture (UV2) : rien ne change pour lui. Leurs bords, comme ceux de l'herbe,
 sont adoucis sur l'image finie par `lissage.gdshader` (`vue_3d._lisser`), car le lissage du moteur ne les voit pas.
+
+## Les images des fenêtres et de la cinématique
+
+Elles remplacent les dessins au pixel quand la 3D est ouverte (`assets/lisse/`, 4 points par unité), sans rien changer aux
+fenêtres. `outils/lisse/` : `rendus.gd` photographie un modèle, `lisser.py` lisse un dessin d'avant (sa liste SAUF protège ce
+qui est refait ailleurs), `marines.gd` (navires dans l'eau) et `icones_navires.py`, `espace.py` (astres, missions ; modèles
+photographiés de `outils/modeles3d/espace.py`), `figurants.gd` (les gens de la cinématique, « AUTRES » : ceux des autres époques).
+
+## Voir son personnage, ne rien traverser
+
+- Un bâtiment entre la caméra et le héros pâlit (`acteur_3d.degager_la_vue`, « decor » « devant » « bati_reste »).
+- Deux navires gardent de l'eau entre leurs coques, à la mesure de leur longueur (`flotte.gd` `_derriere`, `_ancrages`, `_contourner`).

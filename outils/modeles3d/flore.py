@@ -136,35 +136,31 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
     aire = sum(b[1][0] ** 2 for b in boules)
     n = int(min(6600, 31 * aire / feuille ** 2 * (n / 5000) ** .25))
     parts = []
-    if L == 2:
-        for i, (c, s) in enumerate(boules):
-            parts.append(coeur(c, s * (1.05, 1.05, 1.05), teintes, graine * 10 + i, m=30))
-    else:
-        nn, t = (int(n * .42), feuille * 2.5) if L == 0 else (n // 7, feuille * 3.9)       # des rameaux entiers, peints feuille à feuille
-        fs = []
-        for i, (c, s) in enumerate(boules):
-            co, fe = houppe(c, s, max(8, int(nn * s[0] ** 2 / aire)), t, teintes, r, graine * 10 + i, retombe=retombe, sorte=sorte)
-            parts.append(co if L == 0 else coeur(c, s, tuple(teintes[:2]), graine * 10 + i, m=60, gros=.68, clair=.10))
-            fs.append(fe)
-        parts += fs
-        if genre == "pleureur":                    # les rameaux qui pendent
-            C, D, N, K, S = [], [], [], [], []
-            nb = 230 if L == 0 else 90
-            for k in range(nb):
-                a = k * 2.399
-                R = h * .36 * large * r.uniform(.62, 1.04)
-                y0 = h * r.uniform(.50, .84)
-                l = y0 - h * r.uniform(.10, .26)
-                q = 9 if L == 0 else 5
-                u = np.linspace(0, 1, q)
-                d = np.array([np.cos(a), 0, np.sin(a)])
-                C.append(d * (R * (1 + .06 * np.sin(u * 3)))[:, None] + np.outer(y0 - u * l, UP) + r.normal(0, .03, (q, 3)))
-                D.append(np.tile(-UP, (q, 1)) + r.normal(0, .35, (q, 3)))
-                N.append(np.tile(d, (q, 1)) + UP * .3)
-                K.append(.35 + .5 * u + r.normal(0, .08, q))
-                S.append(.02 + .10 * u)
-            C, D, N, K, S = map(np.concatenate, (C, D, N, K, S))
-            parts.append(rameaux(C, D, N, feuille * (2.6 if L == 0 else 4.2) * r.uniform(.8, 1.2, len(C)), melange(teintes, K), np.clip(.55 + .4 * K, 0, 1), S, r, sorte))
+    nn, t = (int(n * .42), feuille * 2.5) if L == 0 else ((n // 7, feuille * 3.9) if L == 1 else (n // 32, feuille * 7.4))       # des rameaux entiers, peints feuille à feuille
+    fs = []
+    for i, (c, s) in enumerate(boules):
+        co, fe = houppe(c, s, max([8, 8, 5][L], int(nn * s[0] ** 2 / aire)), t, teintes, r, graine * 10 + i, retombe=retombe, sorte=sorte)
+        parts.append(co if L == 0 else coeur(c, s, tuple(teintes[:2]), graine * 10 + i, m=60 if L == 1 else 14, gros=.68, clair=.10))
+        fs.append(fe)
+    parts += fs
+    if genre == "pleureur":                    # les rameaux qui pendent
+        C, D, N, K, S = [], [], [], [], []
+        nb = [230, 90, 34][L]
+        for k in range(nb):
+            a = k * 2.399
+            R = h * .36 * large * r.uniform(.62, 1.04)
+            y0 = h * r.uniform(.50, .84)
+            l = y0 - h * r.uniform(.10, .26)
+            q = [9, 5, 3][L]
+            u = np.linspace(0, 1, q)
+            d = np.array([np.cos(a), 0, np.sin(a)])
+            C.append(d * (R * (1 + .06 * np.sin(u * 3)))[:, None] + np.outer(y0 - u * l, UP) + r.normal(0, .03, (q, 3)))
+            D.append(np.tile(-UP, (q, 1)) + r.normal(0, .35, (q, 3)))
+            N.append(np.tile(d, (q, 1)) + UP * .3)
+            K.append(.35 + .5 * u + r.normal(0, .08, q))
+            S.append(.02 + .10 * u)
+        C, D, N, K, S = map(np.concatenate, (C, D, N, K, S))
+        parts.append(rameaux(C, D, N, feuille * [2.6, 4.2, 7.][L] * r.uniform(.8, 1.2, len(C)), melange(teintes, K), np.clip(.55 + .4 * K, 0, 1), S, r, sorte))
     fo = assemble(*parts)
     ce = np.mean([c for c, _ in boules], axis=0)
     ey = np.array([max(abs(c[i] - ce[i]) + s[i] for c, s in boules) for i in range(3)])
@@ -226,40 +222,22 @@ def conifere(L=0, graine=1, h=9., teintes=SAPIN, etages=13, large=.23, n=3300, e
         d = np.array([np.cos(a), 0, np.sin(a)]) * tronc / .24
         f.ajoute(meche([d * .1 + (0, .35, 0), d * .38 + (0, .02, 0), d * .6 + (0, -.12, 0)], .11 * tronc / .24, .03), "5d4433", .1)
     m = _teinte(f.maille(max(.026, .04 * tronc / .24), [1300, 420, 60][L], ecorce(.022, 9, graine) if L < 2 else None), *ec, 4, graine)
-    if L == 2:
-        parts = []
-        k = 9
-        for e in range(k):                      # des étages de branches qui retombent, chacune sa longueur et son ombre
-            t = e / (k - 1)
-            y, R = h * (base + (.90 - base) * t), h * large * (1 - t) ** .85 * .95 + .16
-            nb = max(6, int(13 * (1 - t) + 5))
-            q = nb * 2                          # une pointe, un creux
-            a = np.arange(q) / q * 6.2832 + e * 1.3 + rr.uniform(-.5, .5, q) / nb
-            pointe = np.arange(q) % 2 == 0
-            rx = R * np.where(pointe, rr.uniform(.82, 1.14, q), rr.uniform(.44, .60, q))
-            bas = y - R * np.where(pointe, rr.uniform(.18, .34, q), .10) * tombe
-            v = np.vstack([np.stack([np.cos(a) * rx, bas, np.sin(a) * rx], 1), [[0, y + h * .13 * (1 - .4 * t), 0]], [[0, y - R * .04, 0]]])
-            i = np.arange(q)
-            f_ = np.concatenate([np.stack([i, np.full(q, q), (i + 1) % q], 1), np.stack([(i + 1) % q, np.full(q, q + 1), i], 1)])
-            n_ = np.vstack([_u(np.stack([np.cos(a), np.where(pointe, .75, .35), np.sin(a)], 1)), [UP], [-UP]])
-            ton = np.where(pointe, rr.uniform(.58, .95, q), rr.uniform(.10, .30, q))
-            parts.append({"v": v, "n": n_, "f": f_, "c": np.vstack([melange(teintes, ton), melange(teintes, np.array([.22, .0]))]),
-                          "g": np.zeros(q + 2), "ao": np.r_[np.where(pointe, 1., .55), .45, .3], "s": np.full(q + 2, .02 + .03 * t)})
-        return {"argile": _sol(m), "feuillage": assemble(*parts)}
     r = np.random.default_rng(graine * 5 + L)
     n = int(n * .95)
     if L == 1:
-        n, aig, etages = n // 4, aig * 1.7, max(5, int(etages * .8))
+        n, aig = n // 4, aig * 1.7
+    if L == 2:                                  # au loin, les mêmes rameaux peints : peu, mais grands et serrés
+        n, aig, etages = n // 17, aig * 3.3, max(6, int(etages * .75))
     C, D, N, T, K, A = [], [], [], [], [], []
     for e in range(etages):
         t = e / (etages - 1)
         y = h * (base + (.98 - base) * t)
         R = h * large * (1 - t) ** .85 + .22 * h / 9
-        nb = max(5, int((13 if L == 0 else 9) * (1 - t) + 4))
+        nb = max([5, 5, 4][L], int([13, 9, 5][L] * (1 - t) + 4))
         for b in range(nb):
             a = b / nb * 2 * np.pi + e * 1.1 + r.uniform(-.15, .15)
             l = R * r.uniform(.8, 1.12)
-            q = max(5 if L == 0 else 3, int(n * l / (etages * nb * h * large * .55)))
+            q = max([5, 3, 2][L], int(n * l / (etages * nb * h * large * .55)))
             u = np.sort(r.uniform(.12, 1, q))
             d = np.array([np.cos(a), 0, np.sin(a)])
             lat = np.array([-d[2], 0, d[0]])
@@ -271,7 +249,7 @@ def conifere(L=0, graine=1, h=9., teintes=SAPIN, etages=13, large=.23, n=3300, e
             K.append(.16 + .62 * u + .2 * r.uniform(-1, 1, q) + .1 * t)
             A.append(np.clip(.32 + .62 * u + .1 * t, 0, 1))
             T.append(np.full(q, aig * (1 - .4 * t)))
-    q = 40 if L == 0 else 12
+    q = [40, 12, 5][L]
     u, a = r.uniform(0, 1, q), r.uniform(0, 6.283, q)
     d = np.stack([np.cos(a), np.zeros(q), np.sin(a)], 1)
     C.append(np.stack([np.zeros(q), h * (.90 + .12 * u), np.zeros(q)], 1) + d * (.10 * (1.1 - u))[:, None])
@@ -1305,7 +1283,7 @@ def un(a):
         fr = o.pop("_fruits", None)
         if nom not in CADUCS and "feuillage" in o:
             o["aiguilles"] = o.pop("feuillage")
-        if L == 2 and f in (feuillu, buisson):          # au loin : des masses, que la matière découpe en feuilles
+        if L == 2 and f is buisson:          # au loin, un buisson n'est que des masses, que la matière découpe en feuilles
             for c in ("feuillage", "aiguilles"):
                 if c in o:
                     o[{"feuillage": "houppes", "aiguilles": "houppes_vertes"}[c]] = o.pop(c)

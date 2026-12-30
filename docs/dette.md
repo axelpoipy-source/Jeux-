@@ -759,6 +759,6 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 
 - 3D : jamais mesurée sur un vrai téléphone ni sur le PC d'Axel ; les paliers « allege » sont réglés à l'estime.
 - 3D : lancé droit dans un creux entre deux buissons qui se touchent, le héros s'arrête au lieu de chercher un détour.
-- 3D : la cinématique garde ses décors peints ; seuls ses gens sont filmés en 3D (`outils/lisse/figurants.gd`).
+- 3D : la cinématique garde ses décors peints ; lissés ; tous ses gens, de toutes les époques, sont filmés en 3D (`outils/lisse/figurants.gd`).
 - 3D : les cartes, tableaux et bannières des fenêtres sont les dessins d'avant, lissés (`outils/lisse/lisser.py`), pas refaits.
 - 3D : la clarté des fenêtres d'un bâtiment du camp suit l'heure, pas sa propre panne de courant (celle de la cité, si).
