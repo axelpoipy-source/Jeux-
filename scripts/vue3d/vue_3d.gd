@@ -11,6 +11,7 @@ const Terrain := preload("res://scripts/vue3d/terrain_3d.gd")
 const Piece := preload("res://scripts/vue3d/piece_3d.gd")
 const Decor := preload("res://scripts/vue3d/decor_3d.gd")
 const Acteur := preload("res://scripts/vue3d/acteur_3d.gd")
+const GardeRobe := preload("res://scripts/vue3d/garde_robe_3d.gd")
 
 var partie: Node
 var carte: Node2D
@@ -33,6 +34,7 @@ var _env: Environment
 var _terrains: Dictionary = {}         # Vector2i -> Terrain
 var _gen: GenerateurCarte              # générateur à part, pour les morceaux lointains
 var _travail: Souffle.Travail = null
+var robes := GardeRobe.new(self)
 var _acteurs: Dictionary = {}          # identifiant d'instance -> Acteur
 var _matieres: Dictionary = {}
 var _maillages: Dictionary = {}
@@ -325,6 +327,8 @@ func scene(nom: String, vivant := false) -> Node3D:
 ## La pierre et le bois des arbres prennent leur matière dessinée : une roche se reconnaît à son nom (« roches »),
 ## un arbre à son feuillage.
 func _habiller(me: Mesh, vivant: bool, nom := "") -> void:
+	if nom in ["homme", "femme", "enfant"]:                 # la garde-robe s'en charge
+		return
 	var roche: bool = conf["roches"].any(func(d): return nom.begins_with(d))
 	var noms: Array = range(me.get_surface_count()).map(func(k): return me.surface_get_material(k).resource_name if me.surface_get_material(k) != null else "")
 	var arbre: bool = not roche and nom != "abri" and noms.any(func(x): return x in ["feuillage", "aiguilles", "houppes", "houppes_vertes"])
@@ -695,6 +699,7 @@ func _recenser() -> void:
 		var vers: Vector3 = q.position - oeil
 		var d := vers.length()
 		var devant := d < 9.0 or vers.dot(av) > 0.45 * d
+		q.eloigner(d)
 		if q.double == partie.humain or q.double == regarde:
 			q.rythme = 1
 		elif q.inerte():

@@ -37,8 +37,13 @@ func configurer(v: Node3D, o: Node2D) -> void:
 		modele = corps_de(o)
 	else:
 		modele = vue.modele_de(o.def, o.position)
+	if modele == "homme" and "_decl" in o and str(o._decl.get("feuille", "")).contains("femme"):
+		modele = "femme"
 	if modele != "" and ResourceLoader.exists("res://assets/modeles/%s.glb" % modele):
 		_corps = vue.scene(modele, not "def" in o or o.def.has("comportement"))
+		if modele in ["homme", "femme", "enfant"]:
+			_habits = vue.robes.lire(o, modele)
+			vue.robes.vetir(_corps, _habits)
 		add_child(_corps)
 		var js := _corps.find_children("*", "AnimationPlayer", true, false)
 		if not js.is_empty():
@@ -80,6 +85,27 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			_demi = maxf(_demi, b.size.z * 0.5 - _rayon) if _bete else 0.0
 	elif modele != "" and "def" in o and not o.def.has("comportement") and not o.def.has("aquatique"):
 		vue.formes.poser(o.get_instance_id(), modele, o.position, Basis.IDENTITY, o)
+
+
+var _habits: Dictionary = {}
+var _loin := false
+var _revoir := 0.0
+
+
+## De loin, un maillage allégé ; de temps en temps, on regarde s'il s'est changé.
+func eloigner(d: float) -> void:
+	if _habits.is_empty():
+		return
+	var c: Dictionary = vue.conf["habits"]
+	var loin := d > float(c["loin_m"]) + (-2.0 if _loin else 2.0)
+	var h := _habits
+	if vue.horloge > _revoir and "membre_id" in double:
+		_revoir = vue.horloge + float(c["revoir_s"])
+		h = vue.robes.lire(double, modele)
+	if loin != _loin or h != _habits:
+		_loin = loin
+		_habits = h
+		vue.robes.vetir(_corps, h, loin)
 
 
 ## Rien n'y bouge jamais : un coffre, un four éteint.

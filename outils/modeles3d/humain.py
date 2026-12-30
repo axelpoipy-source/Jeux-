@@ -78,7 +78,9 @@ def corps(t):
     f.ajoute(oeuf((0, 1.27, -.012), (.155 * e, .165, .108)), p, .07)
     f.ajoute(fuseau((-.13 * e, 1.40, -.03), (.13 * e, 1.40, -.03), .062, .062), p, .06)
     for s in (-1, 1):
-        if fem:
+        if t.get("plat"):                      # un enfant : un buste tout simple
+            f.ajoute(oeuf((s * .06, 1.30, .055), (.075, .075, .035)), p, .05)
+        elif fem:
             f.ajoute(oeuf((s * .068, 1.275, .085), (.062, .062, .056)), p, .025)
         else:
             f.ajoute(oeuf((s * .07, 1.315, .066), (.082 * m, .058, .042), (8, s * 12, s * -8)), p, .022)     # pectoraux
@@ -484,48 +486,105 @@ def _nuances(m, graine, force=.10, haut=.0):
     return m
 
 
+PEAU, POIL, HABIT = -.1, -.2, -.3            # UV2.x : ce que le jeu teinte (peau, cheveux, habit)
+
+
+def marque(m, k):
+    m["uv2"] = np.tile([k, 0.], (len(m["v"]), 1))
+    return m
+
+
+def morceaux(m, x, fem):
+    """La peau en morceaux : le jeu retire ceux que l'habit cache, ils ne le percent donc jamais.
+    nu : tête, cou et mains ; buste : sous la peau de bête ; epaule : ce qu'elle laisse voir."""
+    y, ax = x[:, 1], np.abs(x[:, 0])
+    a, b, c = (np.array(J[n]) for n in ("bras.g", "avant.g", "main.g"))
+    q = np.stack([ax, y, x[:, 2]], 1)
+    l1 = np.linalg.norm(b - a)
+    t = (q - a) @ _u(b - a)
+    t = np.where(t < l1, t, l1 + np.maximum((q - b) @ _u(c - b), 0))
+    bras = (ax > .15) & (ax * 1.12 + y > 1.17)
+    hb = _u((-.62, .78, 0))
+    couvert = (y > .77) & (y < .965)
+    couvert |= (y >= .965) & (y < (1.30 if fem else 1.5)) & ((x @ hb < (1.165 if fem else 1.105) - .165 - .02) | (bool(fem) & (y < 1.31)))
+    nom = np.full(len(x), "nu", object)
+    nom[y < 1.415] = "epaule"
+    nom[couvert] = "buste"
+    nom[bras] = "bras"
+    nom[bras & (t < .13)] = "epaule"
+    nom[bras & (t > .415)] = "nu"
+    nom[(y <= .77) & ~bras] = "cuisses"
+    nom[(y < .60) & ~bras] = "genoux"
+    nom[(y < .29) & ~bras] = "pieds"
+    out = {}
+    f = m["f"]
+    # une face va au morceau de ses trois points ; à cheval, à celui qui reste le plus longtemps visible
+    ordre = ["buste", "epaule", "cuisses", "bras", "genoux", "pieds", "nu"]
+    r = np.array([ordre.index(n) for n in nom])[f].max(1)
+    for i, n in enumerate(ordre):
+        g = f[r == i]
+        if len(g):
+            u, k = np.unique(g, return_inverse=True)
+            out[n] = {c: (k.reshape(-1, 3) if c == "f" else v[u]) for c, v in m.items()}
+    return out
+
+
+def de_loin(m, part=.2):
+    """Le même maillage en bien moins de triangles, pour qui est loin ; chaque point garde sa couleur, ses os et sa matière."""
+    from scipy.spatial import cKDTree
+    v, f = m["v"], m["f"]
+    for agg in (5, 8):
+        v2, f2 = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), 1 - part, agg=agg)
+        if len(f2) < len(f) * part * 1.3:
+            break
+    k = cKDTree(v).query(v2)[1]
+    return {c: f2.astype(np.int64) if c == "f" else v2.astype(float) if c == "v" else a[k] for c, a in m.items()}
+
+
 def construire(t, detail=1.0):
+    """-> {morceau: maillage}, os."""
     noms, par, pos, seg = squelette()
-    if t["femme"]:
-        pass
     rang = {n: i for i, n in enumerate(noms)}
-    out = []
     tr = lambda n: int(n * detail)
     m = corps(t).maille(.0062, tr(15000))
-    x = m["v"]
+    x = m["v"].copy()
     _membres(m, rang, pos)
-    # le corps caché par le vêtement est retiré : il ne perce jamais
     bras_ = (np.abs(x[:, 0]) > .15) & (np.abs(x[:, 0]) * 1.12 + x[:, 1] > 1.17)
-    hb = _u((-.62, .78, 0))
-    couvert = (x[:, 1] > .77) & (x[:, 1] < .965)
-    couvert |= (x[:, 1] >= .965) & (x[:, 1] < (1.30 if t["femme"] else 1.5)) & ((x @ hb < (1.165 if t["femme"] else 1.105) - .165 - .02) | (bool(t["femme"]) & (x[:, 1] < 1.31)))
-    couvert &= ~bras_
-    m["f"] = m["f"][~couvert[m["f"]].all(1)]
     k = _lisse((x[:, 1] - .67) / .10) * (x[:, 1] < .95) * ~bras_ * .16        # sous la jupe, la cuisse est un peu plus fine
+    v = m["v"]
     for s in (-1, 1):
         z = s * x[:, 0] > 0
-        x[z, 0] += (s * .098 - x[z, 0]) * k[z]
-        x[z, 2] += (.0 - x[z, 2]) * k[z]
-    out.append(_nuances(m, 1))
+        v[z, 0] += (s * .098 - v[z, 0]) * k[z]
+        v[z, 2] += (.0 - v[z, 2]) * k[z]
+    m = marque(_nuances(m, 1), PEAU)
+    m["x"] = x
+    out, loin = morceaux(m, x, t["femme"]), de_loin(m, .24)
+    loin = morceaux(loin, loin["x"], t["femme"])
     h = visage(t, tete(t).maille(.0033, tr(11000)))
     attache(h, rang["tete"])
     y = h["v"][:, 1]
     k = np.clip((TETE[1] - .075 - y) / .05, 0, 1)
     h["j"][:, 1], h["w"][:, 1], h["w"][:, 0] = rang["cou"], k, 1 - k
-    out.append(_nuances(h, 2, .06))
-    for e in yeux(t):
-        out.append(attache(e, rang["tete"]))
-    c = poils(t).maille(.0036, tr(17000))
-    out.append(attache(_nuances(c, 4, .22), rang["tete"]))
+    h = marque(_nuances(h, 2, .06), PEAU)
+    yy = [marque(attache(e, rang["tete"]), 0.) for e in yeux(t)]
+    out["nu"], loin["nu"] = assemble(out["nu"], h, *yy), assemble(loin["nu"], de_loin(h, .17), *[de_loin(e, .15) for e in yy])
+    c = marque(attache(_nuances(poils(t).maille(.0036, tr(17000)), 4, .22), rang["tete"]), POIL)
+    for c, o in ((c, out), (de_loin(c, .17), loin)):
+        haut = c["v"][:, 1] - TETE[1] > .062 - .10 * np.clip(-(c["v"][:, 2] - TETE[2]) / .1, -1, 0)
+        g = haut[c["f"]].all(1)                                 # le dessus des cheveux, qu'un bonnet cache
+        for n, f in (("cheveux", c["f"][~g]), ("dessus", c["f"][g])):
+            u, k = np.unique(f, return_inverse=True)
+            o[n] = {q: (k.reshape(-1, 3) if q == "f" else w[u]) for q, w in c.items()}
     r = peau_de_bete(t).maille(.0056, tr(17000))
     poids(r, seg, [rang[n] for n in ("bassin", "ventre", "torse")], .05)
     jupe(r, rang)
     v = r["v"]                                          # le poil peint (pelage_peint.py) : il tombe droit, tout autour du corps
     r["uv2"] = np.stack([-v[:, 1] * 1.5 - 40, np.arctan2(v[:, 2], np.abs(v[:, 0]) + 1e-6) * .26 * 1.5], 1)
-    out.append(_nuances(r, 6, .16))
-    m = assemble(*out)
+    out["peau_de_bete"] = _nuances(r, 6, .16)
+    loin["peau_de_bete"] = de_loin(r)
+    out.update({n + "~": m for n, m in loin.items()})
     os = [(n, par[n], pos[n] - (pos[par[n]] if par[n] else 0)) for n in noms]
-    return m, os
+    return out, os
 
 
 FEMME = dict(HOMME, barbe=0, femme=1, muscle=.8, peau="bd8258", peau2="9f6142", levre="ad5a4e", poil="3a2014", poil2="6e4426", fourrure="5e3f2c", fourrure2="2e1d15", iris="46602f")

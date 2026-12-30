@@ -22,6 +22,10 @@ uniform sampler2D feuilles : filter_linear_mipmap_anisotropic, repeat_disable;  
 
 uniform sampler2D pelage : filter_linear_mipmap_anisotropic, repeat_enable;     // le poil des bêtes (pelage_peint.py) : UV2 négatif, en mètres le long du poil
 
+uniform vec3 teint_peau = vec3(1.0);     // les gens : peau, cheveux et habit choisis (UV2.x : -0.1, -0.2, -0.3 ; le poil peint est un habit)
+uniform vec3 teint_cheveux = vec3(1.0);
+uniform vec3 teint_vetement = vec3(1.0);
+
 varying float lustre;
 varying vec3 monde;
 varying vec3 debout;
@@ -48,6 +52,7 @@ void fragment() {
 		if (d > 0.35 && monde.y > heros_vu.y - 0.85 + d * v.y / max(length(v.xz), 0.1) * 0.55) { discard; }
 	}
 	ALBEDO = COLOR.rgb * teinte.rgb;
+	if (UV2.x < -0.05) { ALBEDO *= UV2.x > -0.15 ? teint_peau : (UV2.x > -0.25 ? teint_cheveux : teint_vetement); }
 	bool feuille = UV2.x > 0.0;
 	if (feuille) {
 		vec4 f = texture(feuilles, UV2);

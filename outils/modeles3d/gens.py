@@ -10,21 +10,20 @@ from humain import HOMME, FEMME, construire, MAIN_D, MAIN_L, PRISE
 from glb import ecrire
 from gestes import allures, tous
 
-QUI = {"homme": HOMME, "femme": FEMME, "enfant": dict(FEMME, poil="4a2c1b", poil2="7d5030", muscle=.7)}
+QUI = {"homme": HOMME, "femme": FEMME, "enfant": dict(FEMME, poil="4a2c1b", poil2="7d5030", muscle=.7, plat=1)}
 PETIT, TETE = .66, 1.30                       # un enfant de six ans : plus petit, la tête plus grosse
 
 
-def rapetisse(m, os_, a):
+def rapetisse(ms, os_, a):
     """Le même corps à la taille d'un enfant : tout rapetisse, la tête moins que le reste."""
     noms = [o[0] for o in os_]
     monde = {}
     for n, par, p in os_:
         monde[n] = np.asarray(p, float) + (monde[par] if par else 0)
     t = noms.index("tete")
-    k = ((m["j"] == t) * m["w"]).sum(1)[:, None]
-    m = dict(m, v=(m["v"] + (m["v"] - monde["tete"]) * (TETE - 1) * k) * PETIT)
+    ms = {n: dict(m, v=(m["v"] + (m["v"] - monde["tete"]) * (TETE - 1) * ((m["j"] == t) * m["w"]).sum(1)[:, None]) * PETIT) for n, m in ms.items()}
     os_ = [(n, par, np.asarray(p, float) * PETIT) for n, par, p in os_]
-    return m, os_, {n: (x[0], x[1], {o: q * PETIT for o, q in x[2].items()}) for n, x in a.items()}
+    return ms, os_, {n: (x[0], x[1], {o: q * PETIT for o, q in x[2].items()}) for n, x in a.items()}
 
 
 def un(a):
@@ -36,8 +35,8 @@ def un(a):
     a = tous()
     if n == "enfant":
         m, os_, a = rapetisse(m, os_, a)
-    ecrire(f"{d}/{n}.glb", {"argile": m}, os_, a)
-    return n, len(m["f"])
+    ecrire(f"{d}/{n}.glb", m, os_, a)
+    return n, {k: len(x["f"]) for k, x in m.items()}
 
 
 if __name__ == "__main__":

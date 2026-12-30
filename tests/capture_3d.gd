@@ -110,6 +110,31 @@ func _amenager(quoi: String) -> void:
 		if quoi.contains("+brule"):
 			o.embraser(Donnees_().flammes["incendie_batiment"], 36.0)
 		return
+	if quoi.begins_with("defile"):                        # LIEU=defile:femme:marche : une personne par tenue, à cet instant du geste (defile:homme:marche:0.4)
+		var qui := quoi.get_slice(":", 1)
+		var geste := quoi.get_slice(":", 2) if quoi.get_slice_count(":") > 2 else "repos"
+		var t := float(quoi.get_slice(":", 3)) if quoi.get_slice_count(":") > 3 else 0.3
+		var l := [["", "", "", ""], ["vetement_leger", "", "chapeau_tresse", "gourde_peau"], ["vetement_chaud", "", "bonnet_fourrure", ""], ["", "cape_fourrure", "", "collier"], ["vetement_leger", "cape_fourrure", "", "gourde_terre"]]
+		var peaux := ["halee", "claire", "doree", "foncee", "ebene"]
+		var tetes := ["", "blond", "roux", "noir", "gris"]
+		for k in l.size():
+			var s: Node3D = _p.vue3d.scene(qui, true)
+			_p.vue3d.robes.vetir(s, {"qui": qui, "corps": l[k][0], "dessus": l[k][1], "tete": l[k][2], "cou": l[k][3], "peau": peaux[k], "cheveux": tetes[k], "vetement": ["cuir", "cuir", "cuir", "gris", "ocre_rouge"][k]}, quoi.ends_with("loin"))
+			_p.vue3d.add_child(s)
+			var ou: Vector2 = _p.humain.position + Vector2((k - 2) * 17.0, -22.0)
+			s.position = _p.vue3d.vers3(ou)
+			s.position.y = _p.vue3d.pied_a(ou)
+			s.rotation.y = float(OS.get_environment("TOUR")) + (k - 2) * 0.12
+			var j: AnimationPlayer = s.find_children("*", "AnimationPlayer", true, false)[0]
+			j.play(geste)
+			j.seek(t * j.get_animation(geste).length, true)
+			j.pause()
+		var la := Node2D.new()
+		la.position = _p.humain.position + Vector2(0, -22)
+		c.add_child(la)
+		_p.vue3d.regarde = la
+		_p.humain.position += Vector2(200, 60)
+		return
 	if quoi.begins_with("incendie"):                      # LIEU=incendie:abri_branches:0.4 : il brûle, à cette avancée ; « arbre » : l'arbre le plus proche
 		var id := quoi.get_slice(":", 1)
 		var o: Node = null
