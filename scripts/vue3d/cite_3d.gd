@@ -135,14 +135,20 @@ func _ranger(quoi: Dictionary, nom: String, p: Vector2, qui: String, base := Bas
 	vue.formes.poser(qui, nom, p, base)
 
 
+## Jamais deux façades au cordeau.
+func tour_de(l: Dictionary, nom: String) -> Basis:
+	var k := int(l["k"])
+	var base := Basis(Vector3.UP, float(absi(hash([k, "tour"])) % 100 - 50) * 0.0012)
+	if nom in ["hutte_herbes", "maison_torchis"]:
+		base = base.scaled(Vector3.ONE * (0.94 + 0.12 * float(absi(hash([k, "taille"])) % 100) / 100.0))
+	return base
+
+
 func _dresser(quoi: Dictionary, l: Dictionary, s: Sprite2D) -> void:
 	var cite: Node = vue.carte.cite
 	var k := int(l["k"])
 	var nom := modele(l, str(l["r"]))
-	var tour := float(absi(hash([k, "tour"])) % 100 - 50) * 0.0012          # jamais deux façades au cordeau
-	var base := Basis(Vector3.UP, tour)
-	if nom in ["hutte_herbes", "maison_torchis"]:
-		base = base.scaled(Vector3.ONE * (0.94 + 0.12 * float(absi(hash([k, "taille"])) % 100) / 100.0))
+	var base := tour_de(l, nom)
 	_ranger(quoi, nom, s.position, "lot%d" % k, base)
 	_formes[k] = true
 	if s.has_node("vie"):                # sa cour, et ce que ses gens posent dehors

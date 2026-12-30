@@ -119,6 +119,12 @@ func configurer(p: Node) -> void:
 	effets = Effets.new()
 	effets.vue = self
 	add_child(effets)
+	bataille = Bataille3D.new()
+	bataille.vue = self
+	add_child(bataille)
+	crue = Crue3D.new()
+	crue.vue = self
+	add_child(crue)
 	var reperes := Reperes3D.new()
 	reperes.vue = self
 	add_child(reperes)
@@ -174,6 +180,19 @@ func relief(a: float) -> float:
 
 func bosse(x: float, y: float) -> float:
 	return _bosses.get_noise_2d(x, y)
+
+
+## Les buttes d'un champ de bataille : [centre, demi-axes], et les morceaux de sol à refaire pour elles.
+var buttes: Array = []
+var a_refaire: Dictionary = {}
+
+
+## De combien de mètres une butte soulève le sol en ce point.
+func butte(p: Vector2) -> float:
+	var h := 0.0
+	for b in buttes:
+		h = maxf(h, 1.0 - smoothstep(0.25, 1.0, ((p - b[0]) / b[1]).length()))
+	return h * float(conf["relief"].get("butte_m", 1.7))
 
 
 func trouble(x: float, y: float) -> float:
@@ -585,7 +604,7 @@ func _recentrer(p: Vector2) -> void:
 
 
 func _rayon(p: Vector2) -> int:
-	return 1 if carte.dedans(p) else int(conf["grotte"]["rayon"] if carte.gen.sous_terre(p) else conf["rayon_lointain"])
+	return 1 if carte.dedans(p) else int(conf["grotte"]["rayon"] if carte.gen.sous_terre(p) else conf["rayon_lointain"]) + int(partie.vue_haute)
 
 
 func _suivre_terrain(p: Vector2) -> void:
@@ -601,6 +620,11 @@ func _suivre_terrain(p: Vector2) -> void:
 		if _travail.avancer(8.0 if _prepare else (4.0 if _terrains.size() > 6 else 40.0)):
 			_travail = null
 		return
+	for m in a_refaire.keys():             # une butte s'élève : le nouveau sol prend la place de l'ancien d'un coup
+		a_refaire.erase(m)
+		if _terrains.has(m) and _terrains[m].pret:
+			_travail = Souffle.Travail.new(_refaire.bind(m))
+			return
 	# le plus proche qui manque
 	var voulu := Vector2i.ZERO
 	var d := 1 << 30
@@ -694,6 +718,26 @@ func _batir(m: Vector2i) -> void:
 		_garnir(m)
 
 
+func _refaire(m: Vector2i) -> void:
+	var vieux: Node3D = _terrains[m]
+	var t: Node3D = vieux.get_script().new()
+	t.visible = false
+	add_child(t)
+	await t.batir(self, m, vieux.donnees)
+	if not vieux._herbe.is_empty():
+		t.visible = false
+		await t.herber(true)
+	if not is_instance_valid(t):
+		return
+	if not is_instance_valid(vieux) or _terrains.get(m) != vieux:
+		t.queue_free()
+		return
+	t.visible = true
+	_terrains[m] = t
+	vieux.queue_free()
+	_garnir(m)
+
+
 ## Ce qui ne bouge pas dans ce morceau, à l'état où le jeu le tient. Refait seulement quand quelque chose a changé.
 func _garnir(m: Vector2i) -> void:
 	var t = _terrains.get(m)
@@ -731,7 +775,7 @@ func _garnir(m: Vector2i) -> void:
 
 ## Vit et bouge, ou change d'image : à montrer à part, pas avec le décor du morceau.
 func a_part(def: Dictionary) -> bool:
-	return def.has("comportement") or def.has("aquatique") or def.has("flammes") or def.has("lumiere")
+	return conf["etapes"].has(def.get("id", "")) or def.has("comportement") or def.has("aquatique") or def.has("flammes") or def.has("lumiere")
 
 
 func _suivre_acteurs(delta: float) -> void:
@@ -789,7 +833,7 @@ func _recenser() -> void:
 		if not is_instance_valid(vus[id]):
 			continue
 		if not _acteurs.has(id):
-			var a: Node3D = Vehicules.new() if vus[id].has_meta("en3d") and vus[id].get_meta("en3d") == "chose" else Acteur.new()
+			var a: Node3D = Vehicules.new() if vus[id].has_meta("en3d") and vus[id].get_meta("en3d") == "chose" or "def" in vus[id] and conf["etapes"].has(vus[id].def.get("id", "")) else Acteur.new()
 			add_child(a)
 			a.configurer(self, vus[id])
 			a.rang = _acteurs.size()
@@ -857,6 +901,10 @@ func _suivre_traits() -> void:
 var _traits: Dictionary = {}
 
 
+const Bataille3D := preload("res://scripts/vue3d/bataille_3d.gd")
+const Crue3D := preload("res://scripts/vue3d/crue_3d.gd")
+var bataille: Node3D
+var crue: Node3D
 const Effets := preload("res://scripts/vue3d/effets_3d.gd")
 const Vehicules := preload("res://scripts/vue3d/vehicules_3d.gd")
 var effets: Node3D

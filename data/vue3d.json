@@ -93,8 +93,17 @@
     "trophee": [[-0.3, 1.75, 0.12], [0.3, 1.7, 0.12], [0, 1.25, 0.16], [-0.32, 0.95, 0.14], [0.32, 0.9, 0.14]],
     "dessins": {"trophee": "trophee", "tente_1": "camp_tente_1", "tente_2": "camp_tente_2", "vivres": "camp_vivres", "ratelier": "camp_ratelier", "pieux": "camp_pieux"}
   },
+  "etapes": {
+    "note": "Un marchand de passage : ce qu'il pose autour de lui, son âne et lui-même [x, z, tourné de tant de degrés].",
+    "caravane_marchande_1": {"modele": "etape_1", "ane": [-0.55, -0.25, 80], "gens": [0.95, 0.05, -25]},
+    "caravane_marchande_2": {"modele": "etape_2", "ane": [-1.95, -0.1, 25], "gens": [0.35, -0.35, 5]},
+    "caravane_marchande_3": {"modele": "etape_3", "ane": [0.35, -0.1, 80], "gens": [-1.0, 0.35, 40]},
+    "caravane_de_passage_1": {"modele": "etape_1", "ane": [-0.55, -0.25, 80], "gens": [0.95, 0.05, -25]},
+    "caravane_de_passage_2": {"modele": "etape_3", "ane": [0.35, -0.1, 80], "gens": [-1.0, 0.35, 40]}
+  },
   "bouffees": {
     "note": "Fumées, poussières et éclats (scripts/vue3d/effets_3d.gd) : n, vie_s, rayon du départ, ouvre (degrés), vitesse (m/s), pousse (m/s²), taille [au départ, à la fin] en mètres, teinte, force ; grain : un éclat solide de cette taille.",
+    "incendie": {"n": 26, "vie_s": 3.4, "rayon": 0.6, "ouvre": 14, "vitesse": [1.4, 2.4], "pousse": [0.35, 0.5, 0.1], "freine": 0.35, "taille": [0.7, 2.8], "teinte": "2e2a28", "force": 0.55},
     "train": {"n": 34, "vie_s": 2.8, "rayon": 0.08, "ouvre": 12, "vitesse": [1.6, 2.4], "pousse": [0.25, 0.35, 0], "freine": 0.5, "taille": [0.45, 1.9], "teinte": "d9d6d0", "force": 0.62},
     "vapeur": {"n": 44, "vie_s": 3.6, "rayon": 0.12, "ouvre": 12, "vitesse": [1.4, 2.2], "pousse": [0.3, 0.35, 0], "freine": 0.4, "taille": [0.5, 2.4], "teinte": "8b8680", "force": 0.55},
     "canon": {"n": 14, "vie_s": 1.6, "rayon": 0.1, "ouvre": 16, "vitesse": [1.5, 5.0], "pousse": [0.2, 0.5, 0], "freine": 3.0, "taille": [0.3, 1.5], "teinte": "e2dfd8", "force": 0.75, "doux": false},

@@ -114,6 +114,7 @@ func _abattre_la_porte(m: Dictionary, p: Vector2) -> void:
 		return
 	var base := 0 if m["axe"] == "face" else Enceinte.VUES_SIEGE
 	var s := _poser(Enceinte.dessin_porte(m["famille"], base + 5, false, "vues_siege"), p)
+	s.set_meta("modele3d", ["debris_porte", 0.0 if m["axe"] == "face" else PI / 2.0])
 	var t := s.create_tween()
 	for i in [6, 7, 8]:
 		t.tween_interval(0.16)
@@ -124,7 +125,7 @@ func _abattre_la_porte(m: Dictionary, p: Vector2) -> void:
 func _abattre_la_section(k: Vector2i, m: Dictionary, p: Vector2) -> void:
 	var bras: Array = _carte().enceinte._bras(k, m["liens"])
 	var variante := absi(hash([Etat.graine, "pieux", k])) % 6
-	_poser(Enceinte.dessin_section(m["famille"], bras, variante, false, 3), p)
+	_poser(Enceinte.dessin_section(m["famille"], bras, variante, false, 3), p).set_meta("modele3d", ["debris_pieux", 0.0 if m["axe"] == "face" else PI / 2.0])
 	var s := _poser(Enceinte.dessin_section(m["famille"], bras, variante, false, 2), p)
 	_debris.erase(s)
 	var t := s.create_tween()
@@ -145,13 +146,38 @@ func _poser(d: Dictionary, p: Vector2) -> Sprite2D:
 	return s
 
 
-## Les jauges, au-dessus de ce qu'on frappe et de ce qu'on a désigné.
+## Quatre coins autour de ce qu'on attaque.
 func dessiner(ou: Node2D, combat: Combat) -> void:
+	var r := cadre(combat)
+	if not r.has_area():
+		return
+	for q in coins(r, 7.0):
+		ou.draw_polyline(q, Donnees.couleur("fruit_2"), 1.5)
+
+
+## La place de l'ouvrage désigné, ou rien.
+func cadre(combat: Combat) -> Rect2:
+	var q := combat.ouvrage(vise) if vise != "" else {}
+	return Rect2() if q.is_empty() or not champ.connu(q["p"]) else Rect2(q["a"], Vector2.ZERO).expand(q["z"]).grow_individual(5, 46, 5, 5)
+
+
+static func coins(r: Rect2, l: float) -> Array:
+	var tous: Array = []
+	for x in [r.position.x, r.end.x]:
+		for y in [r.position.y, r.end.y]:
+			var s := Vector2(l if x == r.position.x else -l, l if y == r.position.y else -l)
+			tous.append(PackedVector2Array([Vector2(x + s.x, y), Vector2(x, y), Vector2(x, y + s.y)]))
+	return tous
+
+
+## Les jauges de ce qu'on frappe, de ce qui brûle et de ce qu'on a désigné : [pied, hauteur, ce qui reste, largeur, ""].
+func jauges(combat: Combat) -> Array:
+	var l: Array = []
 	for f in combat.b["feux"]:                # un toit qui brûle s'en va aussi
 		var dure := float(Combat.conf()["loin" if combat.chez() == 1 else "ennemi"]["brule_s"])
 		var u := 1.0 - (float(combat.b["t"]) - float(f["t"])) / dure
 		if u > 0.0:
-			_jauge(ou, Vector2(float(f["x"]), float(f["y"])) + Vector2(0, -34 if f["champ"] else -58), u, 34.0)
+			l.append([Vector2(float(f["x"]), float(f["y"])), 34.0 if f["champ"] else 58.0, u, 34.0, ""])
 	for cle in _touches.keys() + ([vise] if vise != "" and not _touches.has(vise) else []):
 		if cle != vise and champ._t - float(_touches[cle]) > 6.0:
 			_touches.erase(cle)
@@ -160,21 +186,18 @@ func dessiner(ou: Node2D, combat: Combat) -> void:
 		if q.is_empty() or not champ.connu(q["p"]):
 			continue
 		var mur: bool = cle.begins_with("m:")
-		_jauge(ou, q["p"] + Vector2(0, -56 if mur else -64), combat.pv(cle), 26.0 if mur and q["max"] > 600.0 else 40.0)
-		if cle == vise:                       # quatre coins autour de ce qu'on attaque
-			var r := Rect2(q["a"], Vector2.ZERO).expand(q["z"]).grow_individual(5, 46, 5, 5)
-			var c := Donnees.couleur("fruit_2")
-			for x in [r.position.x, r.end.x]:
-				for y in [r.position.y, r.end.y]:
-					var s := Vector2(1.0 if x == r.position.x else -1.0, 1.0 if y == r.position.y else -1.0)
-					ou.draw_line(Vector2(x, y), Vector2(x + 7.0 * s.x, y), c, 1.5)
-					ou.draw_line(Vector2(x, y), Vector2(x, y + 7.0 * s.y), c, 1.5)
+		l.append([q["p"], 56.0 if mur else 64.0, combat.pv(cle), 26.0 if mur and q["max"] > 600.0 else 40.0, ""])
+	return l
+
+
+static func couleur_de(u: float) -> String:
+	return "vegetation_5" if u > 0.6 else "sable_3" if u > 0.3 else "fruit_2"
 
 
 static func _jauge(ou: Node2D, p: Vector2, u: float, large: float) -> void:
 	p = (p - Vector2(large / 2.0, 0)).round()
 	ou.draw_rect(Rect2(p, Vector2(large, 4)), Donnees.couleur("nuit_1"))
-	ou.draw_rect(Rect2(p + Vector2(0.5, 0.5), Vector2(maxf(1.0, (large - 1.0) * u), 3)), Donnees.couleur("vegetation_5" if u > 0.6 else "sable_3" if u > 0.3 else "fruit_2"))
+	ou.draw_rect(Rect2(p + Vector2(0.5, 0.5), Vector2(maxf(1.0, (large - 1.0) * u), 3)), Donnees.couleur(couleur_de(u)))
 
 
 ## Des éclats de bois qui sautent et retombent.

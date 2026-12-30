@@ -40,6 +40,20 @@ func _process(_delta: float) -> void:
 			d = 0.0 if chez else o.position.distance_to(ici)
 			fort = Vector4(la.x, foyer.position.y, la.z, foyer.get_meta("rayon") * (-1.0 if str(o.def.get("categorie", "")) == "arbre" else 1.0))
 			part_forte = part
+	for x in _murs_en_feu():               # une maison de la cité, un toit qu'on brûle chez l'ennemi
+		var cle: Array = x["cle"]
+		vus[cle] = true
+		if not _feux.has(cle):
+			_feux[cle] = _bruler(x["nom"], false)
+		var foyer: Node3D = _feux[cle]
+		var ou: Vector3 = vue.vers3(x["p"])
+		_attiser(foyer, x["part"], ou)
+		foyer.basis = x["base"]
+		if x["p"].distance_to(ici) < d:
+			d = x["p"].distance_to(ici)
+			var la: Vector3 = foyer.to_global(foyer.get_meta("milieu"))
+			fort = Vector4(la.x, ou.y, la.z, foyer.get_meta("rayon"))
+			part_forte = x["part"]
 	for k in _feux.keys():
 		if not vus.has(k):
 			_feux[k].queue_free()
@@ -50,8 +64,47 @@ func _process(_delta: float) -> void:
 
 func _allumer(o: Node, chez: bool) -> Node3D:
 	var nom: String = "piece_" + str(vue.carte.gen.interieurs[vue.dedans]["id"]) if chez else vue.modele_de(o.def, o.position)
-	if nom == "":
-		return null
+	return null if nom == "" else _bruler(nom, chez)
+
+
+## Ce que la cité et la bataille ont mis en feu : [{cle, nom du modèle, p, base, part de l'incendie}].
+func _murs_en_feu() -> Array:
+	var l: Array = []
+	var cite: Node = vue.carte.cite if "cite" in vue.carte else null
+	if cite == null or Etat.cite.is_empty() or vue.sous_terre or vue.dedans >= 0:
+		return l
+	if cite.perils.en_cours("incendie"):
+		for f in cite.perils.actif().get("feux", []):
+			var lot: Dictionary = cite.perils._lot(int(f["k"]))
+			var s = cite._noeuds.get(int(f["k"]))
+			if lot.is_empty() or not is_instance_valid(s) or not cite.bati(lot):
+				continue
+			var nom: String = vue.cite.modele(lot, str(lot["r"]))
+			if nom != "" and vue.existe(nom):
+				l.append({"cle": ["lot", int(f["k"])], "nom": nom, "p": s.position, "base": vue.cite.tour_de(lot, nom), "part": clampf(0.10 + 0.70 * float(f["b"]), 0.0, 0.84) * (1.0 - 0.75 * float(f["e"]))})
+	var c: Node = vue.bataille.champ()
+	if c != null and c.combat != null:
+		var toits: Array = vue.carte.vivant.batiments(str(c.attaque().get("v", "")))
+		var dure := float(Donnees.combat["loin" if c.combat.chez() == 1 else "ennemi"]["brule_s"])
+		for f in c.combat.b["feux"]:
+			var u := (float(c.combat.b["t"]) - float(f["t"])) / dure
+			if f["champ"] or u > 1.6:
+				continue
+			var p := Vector2(float(f["x"]), float(f["y"]))
+			if c.combat.chez() == 1:
+				var o = toits[int(f["k"])] if int(f["k"]) < toits.size() else null
+				if is_instance_valid(o) and vue.modele_de(o.def, o.position) != "":
+					l.append({"cle": ["toit", int(f["k"])], "nom": vue.modele_de(o.def, o.position), "p": o.position, "base": Basis.IDENTITY, "part": clampf(0.08 + 0.9 * u, 0.0, 1.0)})
+			else:
+				var lot: Dictionary = cite.perils._lot(int(f["k"]))
+				if not lot.is_empty():
+					var nom: String = vue.cite.modele(lot, str(lot["r"]))
+					if nom != "" and vue.existe(nom):
+						l.append({"cle": ["toit", int(f["k"])], "nom": nom, "p": p, "base": vue.cite.tour_de(lot, nom), "part": clampf(0.08 + 0.9 * u, 0.0, 1.0)})
+	return l
+
+
+func _bruler(nom: String, chez: bool) -> Node3D:
 	if not _points.has(nom):
 		_points[nom] = _chercher(nom)
 	var pts: Array = _points[nom]

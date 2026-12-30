@@ -53,13 +53,17 @@ static func sorte(o: Node) -> String:
 		return "navire"
 	if o is Voies.Wagon:
 		return "wagon"
-	if o is Sprite2D and o.texture != null and dessin(o)[0] != "":
+	if "def" in o:
+		return "etape"
+	if o.has_meta("modele3d") or o is Sprite2D and o.texture != null and dessin(o)[0] != "":
 		return "dessin"
 	return ""
 
 
 ## Un simple dessin posé sur la carte -> [modèle, couché au sol].
-static func dessin(o: Sprite2D) -> Array:
+static func dessin(o: Node2D) -> Array:
+	if o.has_meta("modele3d"):
+		return [o.get_meta("modele3d")[0], false]
 	if o is Troupe.Etendard:
 		return [str(o.texture.resource_path).get_file().get_basename(), false]
 	var f := str(o.texture.resource_path).get_file().get_basename()
@@ -93,6 +97,7 @@ func configurer(v: Node3D, o: Node2D) -> void:
 		"radeau": _poser(_caisse, "radeau")
 		"wagon": _monter_wagon(o.quoi)
 		"dessin": _dresser(dessin(o))
+		"etape": _faire_etape(o)
 
 
 func conf() -> Dictionary:
@@ -572,6 +577,20 @@ func _rouler_sur_les_rails(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ tentes, bornes, trophées, armes à terre
+## Un marchand arrêté : son étal, son âne qui attend, et lui.
+func _faire_etape(o: Node2D) -> void:
+	var c: Dictionary = vue.conf["etapes"][o.def["id"]]
+	_poser(_caisse, str(c["modele"]))
+	var a := _atteler(_caisse, "cheval_bate", Vector3(c["ane"][0], 0, c["ane"][1]))
+	a.corps.rotation.y = deg_to_rad(float(c["ane"][2]))
+	_betes.append(a)
+	var g: Node3D = vue.effets.figurant("homme", hash(o.cle if o.cle != "" else str(o.position)), "repos")
+	_caisse.add_child(g)
+	g.position = Vector3(c["gens"][0], 0, c["gens"][1])
+	g.rotation.y = deg_to_rad(float(c["gens"][2]))
+	vue.formes.poser(o.get_instance_id(), str(c["modele"]), o.position, Basis.IDENTITY, o)
+
+
 func _dresser(d: Array) -> void:
 	var n := _poser(_caisse, d[0])
 	if n == null:
@@ -581,6 +600,10 @@ func _dresser(d: Array) -> void:
 		n.position.y = 0.07
 	elif "flip_h" in double and double.flip_h and not str(d[0]).begins_with("ruine"):
 		n.rotation.y = 0.55
+	elif double.has_meta("modele3d"):
+		n.rotation.y = float(double.get_meta("modele3d")[1])
+	if str(d[0]).begins_with("camp_tente"):        # l'entrée vers le feu
+		n.rotation.y = 0.7 if not double.flip_h else -0.7
 	if str(d[0]) == "trophee":
 		for i in double.get_child_count():
 			var b: Node = double.get_child(i)
@@ -602,8 +625,17 @@ func suivre(delta: float) -> void:
 		"wagon":
 			_rouler_sur_les_rails(delta)
 			return
+		"etape":
+			position = vue.vers3(double.position)
+			for b in _betes:
+				b.aller(0.0)
+			return
 		"dessin":
 			position = vue.vers3(double.position)
+			if double.has_meta("modele3d") and double.get_meta("modele3d").size() > 2:      # emporté par la crue
+				position.y = maxf(position.y, vue.crue.niveau(double.position)) - 0.12 + 0.05 * sin(vue.horloge * 1.9 + _hasard * 9.0)
+				rotation = Vector3(0.05 * sin(vue.horloge * 1.3 + _hasard * 5.0), 0.25 * sin(vue.horloge * 0.4 + _hasard * 7.0), 0.06 * sin(vue.horloge * 1.7 + _hasard * 3.0))
+				return
 			position.y += double.modulate.a - 1.0 if double.modulate.a < 1.0 else 0.0
 			scale.y = clampf(double.scale.y, 0.2, 1.0)
 			return

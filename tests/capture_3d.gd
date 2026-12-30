@@ -156,6 +156,18 @@ func _fonder(quoi: String) -> void:
 			pass
 		cite.voies.montrer()
 		_lieu = brut[12] + Vector2(0, 40)
+		var voie := brut
+		var cumul := PackedFloat32Array([0.0])
+		for i in range(1, voie.size()):
+			cumul.append(cumul[-1] + voie[i].distance_to(voie[i - 1]))
+		var s := 330.0
+		for q in ["locomotive", "tender", "houille", "houille", "couvert", "voiture"]:
+			var w: Node2D = load("res://scripts/voies_ferrees.gd").Wagon.new()
+			c.objets.add_child(w)
+			var long := float(root.get_node("Donnees").trains["vehicules"][q]["long_u"])
+			var la: float = s - long / 2.0
+			s -= long + 3.0
+			w.montrer(q, cite.voies.place(voie, cumul, la), cite.voies.cap(voie, cumul, la, long * 0.3), la)
 	print(cite.lots().size(), " terrains, rues ", cite._rues.size(), " places ", cite._places.size())
 	var m: Array = cite.lots().filter(func(l): return l["t"] == "maisons")
 	_p.humain.position = Vector2(float(m[m.size() / 2]["s"][0]), float(m[m.size() / 2]["s"][1]))

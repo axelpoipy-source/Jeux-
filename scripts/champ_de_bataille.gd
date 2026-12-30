@@ -248,7 +248,7 @@ func _montrer(u: float, delta: float) -> void:
 		var haut := 0.0
 		var grimpe := 0.0
 		if not sol.tertres.is_empty():       # il monte sur la butte
-			haut = sol.hauteur(p) * float(conf()["terrain"]["tertre"]["haut_u"])
+			haut = 0.0 if diplo.cite.carte.en_3d() else sol.hauteur(p) * float(conf()["terrain"]["tertre"]["haut_u"])      # en 3D, le sol monte vraiment
 			p.y -= haut
 		s.z_index = 0
 		if float(w["leve"]) > 0.0 or float(w["leve_avant"]) > 0.0:      # sur l'échelle : devant le mur ou derrière lui, selon le côté
@@ -583,12 +583,33 @@ func _dessiner() -> void:
 		return
 	_dessiner_les_regards()
 	ouvrages.dessiner(_dessus, combat)
+	_dessiner_les_cris()
+	for j in jauges():
+		if j[4] == "":
+			Ouvrages._jauge(_dessus, j[0] + Vector2(0, -float(j[1])), j[2], j[3])
+			continue
+		var p: Vector2 = (j[0] + Vector2(-7, -float(j[1]))).round()
+		_dessus.draw_rect(Rect2(p, Vector2(14, 3)), Donnees.couleur("nuit_1"))
+		_dessus.draw_rect(Rect2(p + Vector2(0.5, 0.5), Vector2(maxf(1.0, 13.0 * float(j[2])), 2)), Donnees.couleur(j[4]))
+	var o := ordre()
+	if not o.is_empty():
+		var c := Donnees.couleur(o["couleur"])
+		c.a = 1.0 - float(o["age"])
+		_dessus.draw_set_transform(o["p"], 0.0, Vector2(1.0, 0.5))
+		for r in o["rayons"]:
+			_dessus.draw_arc(Vector2.ZERO, r, 0.0, TAU, 28, c, 2.0)
+		_dessus.draw_set_transform(Vector2.ZERO)
+		if o["icone"] != "":
+			_dessus.draw_texture(Donnees.texture(o["icone"]), (o["p"] + Vector2(-8, -34 - 6.0 * float(o["age"]))).round(), Color(1, 1, 1, minf(1.0, 2.0 - 2.0 * float(o["age"]))))
+
+
+## Les jauges à montrer : [au pied de qui, à quelle hauteur, ce qui reste, largeur, couleur ou "" pour celle d'un ouvrage].
+func jauges() -> Array:
+	var l: Array = []
 	for e in combat.b["echelles"]:            # on la redresse ; ou bien ils la repoussent
 		var u := 1.0 - float(e["pousse"]) if float(e["u"]) >= 1.0 else float(e["u"])
 		if u > 0.0 and u < 0.97:
-			Ouvrages._jauge(_dessus, combat._pied(e) + Vector2(0, -66), u, 26.0)
-	_dessiner_les_cris()
-	var fond := Donnees.couleur("nuit_1")
+			l.append([combat._pied(e), 66.0, u, 26.0, ""])
 	for i in gens:
 		var h := combat.homme(i)
 		if h.is_empty() or not is_instance_valid(gens[i]) or not gens[i].visible:
@@ -596,30 +617,34 @@ func _dessiner() -> void:
 		var blesse := float(combat.b["t"]) - float(combat.vif(i)["touche"]) < 3.0
 		if not blesse and not (choisis.has(i) and float(h["v"]) < 0.995):
 			continue
-		if Combat.engin(h):
-			Ouvrages._jauge(_dessus, gens[i].position + Vector2(0, -46), clampf(float(h["v"]), 0.0, 1.0), 36.0)
-			continue
-		var p: Vector2 = (gens[i].position + Vector2(-7, -34)).round()
 		var v := clampf(float(h["v"]), 0.0, 1.0)
-		_dessus.draw_rect(Rect2(p, Vector2(14, 3)), fond)
-		_dessus.draw_rect(Rect2(p + Vector2(0.5, 0.5), Vector2(maxf(1.0, 13.0 * v), 2)), Donnees.couleur(("vegetation_5" if v > 0.45 else "sable_3") if int(h["c"]) == 0 else "fruit_2"))
-	if not _ordre.is_empty():
-		var age := (_t - float(_ordre["t"])) / 0.9
-		if age < 1.0:
-			var c := Donnees.couleur("fruit_2" if _ordre["attaque"] else "ciel_4")
-			c.a = 1.0 - age
-			_dessus.draw_set_transform(_ordre["p"], 0.0, Vector2(1.0, 0.5))
-			for r in [16.0 - 9.0 * age, 9.0 - 5.0 * age]:
-				_dessus.draw_arc(Vector2.ZERO, r, 0.0, TAU, 28, c, 2.0)
-			_dessus.draw_set_transform(Vector2.ZERO)
-			var la := sol.lieu(_ordre["p"])       # ce que ce terrain leur vaudra
-			if la != "":
-				var im := Donnees.texture(str(conf()["terrain"][la]["icone"]))
-				_dessus.draw_texture(im, (_ordre["p"] + Vector2(-8, -34 - 6.0 * age)).round(), Color(1, 1, 1, minf(1.0, 2.0 - 2.0 * age)))
+		if Combat.engin(h):
+			l.append([gens[i].position, 46.0, v, 36.0, ""])
+		else:
+			l.append([gens[i].position, 34.0, v, 14.0, ("vegetation_5" if v > 0.45 else "sable_3") if int(h["c"]) == 0 else "fruit_2"])
+	return l + ouvrages.jauges(combat)
+
+
+## L'ordre qu'on vient de donner, tant qu'il se voit : {p, age (0 à 1), couleur, rayons, icone de ce que ce terrain leur vaudra}, ou {}.
+func ordre() -> Dictionary:
+	var age := (_t - float(_ordre["t"])) / 0.9 if not _ordre.is_empty() else 1.0
+	if age >= 1.0 or combat == null:
+		return {}
+	var la := sol.lieu(_ordre["p"])
+	return {"p": _ordre["p"], "age": age, "couleur": "fruit_2" if _ordre["attaque"] else "ciel_4", "rayons": [16.0 - 9.0 * age, 9.0 - 5.0 * age], "icone": str(conf()["terrain"][la]["icone"]) if la != "" else ""}
 
 
 ## L'appel d'un chef : un cercle qui s'élargit de son étendard ; et, quand on l'a choisi, jusqu'où il rassure.
 func _dessiner_les_cris() -> void:
+	for x in ronds():
+		_dessus.draw_set_transform(x[0], 0.0, Vector2(1.0, 0.6))
+		_dessus.draw_arc(Vector2.ZERO, x[1], 0.0, TAU, 64, x[2], x[3])
+		_dessus.draw_set_transform(Vector2.ZERO)
+
+
+## [centre, rayon, couleur, largeur du trait]
+func ronds() -> Array:
+	var l: Array = []
 	for x in _cris.duplicate():
 		var h := combat.homme(int(x[3]))
 		var u := (_t - float(x[1])) / 1.1
@@ -627,28 +652,38 @@ func _dessiner_les_cris() -> void:
 			_cris.erase(x)
 			continue
 		var c := Donnees.couleur("sable_3" if int(x[0]) == 0 else "fruit_2")
-		_dessus.draw_set_transform(Combat.lieu(h), 0.0, Vector2(1.0, 0.6))
 		for k in 2:
 			c.a = (1.0 - u) * (0.8 - 0.4 * k)
-			_dessus.draw_arc(Vector2.ZERO, float(x[2]) * maxf(0.05, sqrt(u) - k * 0.12), 0.0, TAU, 48, c, 3.0 - k)
-		_dessus.draw_set_transform(Vector2.ZERO)
+			l.append([Combat.lieu(h), float(x[2]) * maxf(0.05, sqrt(u) - k * 0.12), c, 3.0 - k])
 	var chef := combat.chef(0)
 	if not chef.is_empty() and choisis.has(int(chef["i"])) and not chef["fuit"] and gens.has(int(chef["i"])):
-		_dessus.draw_set_transform(gens[int(chef["i"])].position, 0.0, Vector2(1.0, 0.6))
-		_dessus.draw_arc(Vector2.ZERO, combat.aura(0), 0.0, TAU, 64, Color(Donnees.couleur("sable_3"), 0.4), 1.5)
-		_dessus.draw_set_transform(Vector2.ZERO)
+		l.append([gens[int(chef["i"])].position, combat.aura(0), Color(Donnees.couleur("sable_3"), 0.4), 1.5])
+	return l
 
 
 ## Ce que voient les guetteurs, au sol : une nappe claire qui rougit à mesure qu'ils se méfient.
 func _dessiner_les_regards() -> void:
-	if not combat.a_couvert():
-		return
+	for g in regards():
+		var pts: PackedVector2Array = g["pts"]
+		_dessus.draw_colored_polygon(pts, Color(g["teinte"], 0.16 + 0.14 * float(g["alarme"])))
+		pts.append(pts[0])
+		_dessus.draw_polyline(pts, Color(g["teinte"], 0.55), 1.0)
+		_dessus.draw_arc(g["p"], g["dos"], 0.0, TAU, 28, Color(g["teinte"], 0.4), 1.0)
+		if float(g["alarme"]) > 0.02:         # au-dessus de sa tête, sa méfiance
+			Ouvrages._jauge(_dessus, g["p"] + Vector2(0, -44), g["alarme"], 20.0)
+
+
+## Un guetteur : {p, pts (l'éventail qu'il voit, lui d'abord), dos (rayon où il entend), teinte, alarme}
+func regards() -> Array:
+	if combat == null or not combat.a_couvert():
+		return []
 	var c: Dictionary = conf()["discretion"]
 	var alarme := float(combat.b["repere"])
 	var teinte := Donnees.couleur("sable_3").lerp(Donnees.couleur("fruit_2"), minf(1.0, alarme * 1.6))
 	var baisse := float(c["accroupi"]) if combat.b["discret"] else 1.0
 	if combat.b.get("nuit", false):
 		baisse *= float(c["nuit"])
+	var l: Array = []
 	for g in combat.guetteurs():
 		if not gens.has(int(g["i"])) or not gens[int(g["i"])].visible:
 			continue
@@ -658,12 +693,8 @@ func _dessiner_les_regards() -> void:
 		var pts := PackedVector2Array([p])
 		for i in 25:
 			pts.append(p + Vector2.from_angle(vers.angle() + lerpf(-demi, demi, i / 24.0)) * float(c["vue_u"]) * baisse)
-		_dessus.draw_colored_polygon(pts, Color(teinte, 0.16 + 0.14 * alarme))
-		pts.append(p)
-		_dessus.draw_polyline(pts, Color(teinte, 0.55), 1.0)
-		_dessus.draw_arc(p, float(c["vue_u"]) * baisse * float(c["dos"]), 0.0, TAU, 28, Color(teinte, 0.4), 1.0)
-		if alarme > 0.02:                     # au-dessus de sa tête, sa méfiance
-			Ouvrages._jauge(_dessus, p + Vector2(0, -44), alarme, 20.0)
+		l.append({"p": p, "pts": pts, "dos": float(c["vue_u"]) * baisse * float(c["dos"]), "teinte": teinte, "alarme": alarme})
+	return l
 
 
 ## Un arbre ou un toit derrière lequel on se bat devient transparent.

@@ -270,6 +270,7 @@ func _charrier(delta: float) -> void:
 			modele.free()
 			var s := Epave.new()
 			s.preparer(t, float(d["epave_hors_de_l_eau"]), rng.randf() < 0.5)
+			s.set_meta("modele3d", [id, rng.randf() * TAU, "flotte"])
 			perils.cite.carte.objets.add_child(s)
 			_epaves.append([s, Vector2(rng.randf(), rng.randf())])
 	# ils filent autour de ce qu'on regarde, et reviennent par l'autre bord, hors de la vue
@@ -378,6 +379,60 @@ func mouille(p: Vector2) -> bool:
 		return false
 	var c := _image.get_pixelv(Vector2i(((p - _zone.position) / float(perils.decl("crue")["dessin"]["pas_u"])).round()).clamp(Vector2i.ZERO, _image.get_size() - Vector2i.ONE))
 	return c.r8 > 0 and c.r8 < _eau - 6.0 and not _derriere_la_digue(c)
+
+
+## Pour la 3D : [profondeur de l'eau en ce point, de 0 à 1 ; distance à son bord, en unités], sans à-coups d'une case à l'autre.
+func nappe(p: Vector2) -> Vector2:
+	if _image == null or not _zone.has_point(p):
+		return Vector2.ZERO
+	var g := (p - _zone.position) / float(perils.decl("crue")["dessin"]["pas_u"])
+	var fin := _image.get_size() - Vector2i.ONE
+	var a := Vector2i(g.floor()).clamp(Vector2i.ZERO, fin)
+	var b := (a + Vector2i.ONE).clamp(Vector2i.ZERO, fin)
+	var f := g - Vector2(a)
+	var c := _image.get_pixelv(a).lerp(_image.get_pixel(b.x, a.y), f.x).lerp(_image.get_pixel(a.x, b.y).lerp(_image.get_pixelv(b), f.x), f.y)
+	var bord := (p - _zone.position).min(_zone.end - p)
+	var w := _eau * smoothstep(20.0, 150.0, minf(bord.x, bord.y)) - c.r8
+	var digue: Dictionary = perils.etat()["digue"]
+	if float(digue.get("n", 0.0)) >= 1.0:
+		w = minf(w, maxf(float(digue["l"]) - c.r8, c.g8 - float(perils.decl("crue")["digue"]["autour_u"])))
+	w -= 60.0 * smoothstep(0.2, 0.9, c.b)          # un lac ne déborde pas
+	return Vector2(smoothstep(-6.0, 14.0, w), maxf(0.0, w + 6.0))
+
+
+## Où passe la digue : des points de son talus, tous les pas_u unités, et la direction qu'elle y suit.
+func talus(pas_u: float) -> Array:
+	var digue: Dictionary = perils.etat()["digue"]
+	if _image == null or digue.is_empty():
+		return []
+	var pas := float(perils.decl("crue")["dessin"]["pas_u"])
+	var autour := float(perils.decl("crue")["digue"]["autour_u"])
+	var loin := float(perils.decl("crue")["etendue_u"][1]) + 16.0
+	var bord := func(q: Vector2i) -> float:              # positif : derrière la digue
+		var c := _image.get_pixelv(q.clamp(Vector2i.ZERO, _image.get_size() - Vector2i.ONE))
+		return minf(c.r8 - float(digue["l"]), autour - c.g8)
+	var l: Array = []
+	for j in _image.get_height() - 1:
+		for i in _image.get_width() - 1:
+			var v := [bord.call(Vector2i(i, j)), bord.call(Vector2i(i + 1, j)), bord.call(Vector2i(i + 1, j + 1)), bord.call(Vector2i(i, j + 1))]
+			var coins := [Vector2(i, j), Vector2(i + 1, j), Vector2(i + 1, j + 1), Vector2(i, j + 1)]
+			var pts: Array = []
+			for k in 4:
+				var a: float = v[k]
+				var b: float = v[(k + 1) % 4]
+				if (a > 0.0) != (b > 0.0):
+					pts.append((coins[k] as Vector2).lerp(coins[(k + 1) % 4], a / (a - b)))
+			if pts.size() < 2:
+				continue
+			var de: Vector2 = _zone.position + pts[0] * pas
+			var la: Vector2 = _zone.position + pts[1] * pas
+			var c := _image.get_pixel(i, j)
+			if c.r8 >= loin or c.r8 == 0 or c.b > 0.5:
+				continue
+			var n := maxi(1, roundi(de.distance_to(la) / pas_u))
+			for k in n:
+				l.append([de.lerp(la, (k + 0.5) / n), de.angle_to_point(la), de.distance_to(la) / n])
+	return l
 
 
 func _derriere_la_digue(c: Color) -> bool:

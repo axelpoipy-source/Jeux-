@@ -28,6 +28,8 @@ func _initialize() -> void:
 	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://capture_diplomatie_%s_%s.json" % [_tactile, "guerre" in args]
 	_partie = load("res://scenes/carte.tscn").instantiate()
 	root.add_child(_partie)
+	if "vue3d" in args:
+		RenderingServer.render_loop_enabled = false
 	_jouer.call_deferred()
 
 
@@ -37,9 +39,19 @@ func images(n: int) -> void:
 
 
 func prendre(nom: String) -> void:
+	var v = _partie.vue3d if _partie != null else null
+	if v != null and v.active:                 # « vue3d » : rien ne se dessine entre deux images ; on attend que le pays soit posé
+		for i in 900:
+			if v.complet() and v.a_refaire.is_empty():
+				break
+			await process_frame
+		RenderingServer.render_loop_enabled = true
+		await images(4)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/%s%s.png" % [_dossier, "tel_" if _tactile else "", nom])
 	print(nom)
+	if v != null:
+		RenderingServer.render_loop_enabled = false      # demande --fixed-fps 60
 
 
 func secondes(n: int) -> void:

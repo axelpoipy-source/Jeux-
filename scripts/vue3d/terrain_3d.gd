@@ -56,6 +56,8 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 			h -= float(rl["berge_m"]) * smoothstep(-1.3, 0.0, nv)
 			if nv > 0.0:
 				h -= minf(nv, 1.5) / 1.5 * lerpf(float(rl["gue_m"]), float(rl["creux_m"]), smoothstep(0.15, 0.8, fd))
+			if not vue.buttes.is_empty():
+				h += vue.butte(Vector2(x, y))
 			hauts[j * q + i] = h
 			niveaux[j * q + i] = nv
 			eau_y[j * q + i] = base - float(rl["berge_m"])

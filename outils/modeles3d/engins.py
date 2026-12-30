@@ -454,7 +454,7 @@ def houille(b, a, d, large, z, haut, graine=5):
             q = [T(x0, y0, h(x0, y0)), T(x1, y0, h(x1, y0)), T(x1, y1, h(x1, y1)), T(x0, y1, h(x0, y1))]
             b.poly(q, "terre", "191a1c", .3)
     for i in range([46, 14, 4][b.L]):
-        x, y = r.uniform(a + 1, d - 1), r.uniform(-large * .95, large * .95)
+        x, y = r.uniform(a + 3.2, d - 3.2), r.uniform(-large * .62, large * .62)      # rien ne passe à travers les planches
         t = r.uniform(.16, .30) * [1, 1.3, 2][b.L]
         m = pierre(T(x, y, h(x, y) + .3), (t, t * .8, t), 1, i, ("121315", "3a3d42"))
         m["g"][:] = .55

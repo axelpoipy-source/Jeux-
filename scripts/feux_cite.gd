@@ -9,7 +9,7 @@ var perils: Node = null
 var _brasiers: Dictionary = {}        # numéro de lot -> {"lot": son dessin, "noeuds": flammes, fumée, lumière}
 var _ruines: Dictionary = {}          # numéro de lot -> dessin de la ruine
 var _signes: Node2D = null
-var _malades: Array = []              # points où se dessine le signe
+var _malades: Array = []              # [pied de la maison, hauteur] où se dessine le signe
 var _temps := 0.0
 
 
@@ -169,16 +169,16 @@ func _suivre_malades() -> void:
 		maisons.sort_custom(func(a, b): return hash([int(a["k"]), k0]) < hash([int(b["k"]), k0]))
 		for l in maisons.slice(0, ceili(maisons.size() * float(perils.actif()["m"]))):
 			var n = perils.cite._noeuds.get(int(l["k"]))
-			_malades.append(perils.cite._pos(l) - Vector2(0, (n.texture.get_size().y if is_instance_valid(n) and n.texture else 50.0) + 4.0))
+			_malades.append([perils.cite._pos(l), (n.texture.get_size().y if is_instance_valid(n) and n.texture else 50.0) + 4.0])
 	if avant != _malades.size():
 		_signes.queue_redraw()
 
 
 func _dessiner_signes() -> void:
 	var t := Donnees.texture(str(perils.decl("maladie")["dessin"]["signe"]))
-	for p in _malades:
-		var haut := roundf(sin(_temps * 2.0 + p.x) * 3.0) / 2.0
-		var c: Vector2 = p + Vector2(0, haut)
+	for m in _malades:
+		var haut := roundf(sin(_temps * 2.0 + m[0].x) * 3.0) / 2.0
+		var c: Vector2 = m[0] - Vector2(0, float(m[1]) - haut)
 		_signes.draw_circle(c, 14.0, Donnees.couleur("brun_1"))
 		_signes.draw_circle(c, 13.0, Donnees.couleur("sable_3"))
 		_signes.draw_texture_rect(t, Rect2(c - Vector2(10, 11), Vector2(20, 20)), false)
