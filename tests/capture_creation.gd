@@ -1,14 +1,14 @@
 extends SceneTree
 ## Captures d'une nouvelle partie : cinématique, « Démarrer », création du personnage, sortie de la grotte, pour la validation visuelle.
 ## Usage (avec un affichage, ex. xvfb-run) :
-##   godot --path . --fixed-fps 30 -s tests/capture_creation.gd -- dossier_sortie [largeur] [hauteur]
+##   godot --path . --fixed-fps 30 -s tests/capture_creation.gd -- dossier_sortie [largeur] [hauteur] [vue3d]
 
-var _args: PackedStringArray
+var _args: Array
 var _p: Node
 
 
 func _initialize() -> void:
-	_args = OS.get_cmdline_user_args()
+	_args = Array(OS.get_cmdline_user_args()).filter(func(x): return x != "vue3d")
 	if _args.size() > 2:
 		DisplayServer.window_set_size(Vector2i(int(_args[1]), int(_args[2])))
 	_p = load("res://scenes/carte.tscn").instantiate()
@@ -17,9 +17,13 @@ func _initialize() -> void:
 	_jouer()
 
 
+## Seules les dernières images avant une photo se dessinent (à lancer avec --fixed-fps ; à retirer si le jeu prend
+## des particules de carte graphique).
 func _attendre(n: int) -> void:
 	for i in n:
+		RenderingServer.render_loop_enabled = n - i <= 5
 		await process_frame
+	RenderingServer.render_loop_enabled = true
 
 
 func _photo(nom: String) -> void:
@@ -36,6 +40,7 @@ func _jouer() -> void:
 	await _attendre(240)
 	await _photo("0_cinematique")
 	c._recit.passer()
+	RenderingServer.render_loop_enabled = false
 	while not c._recit._demarrer.visible:
 		await process_frame
 	await _attendre(150)

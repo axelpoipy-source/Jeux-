@@ -26,6 +26,7 @@ var _peint: Texture2D            # gardée ici : la cinématique oublie ses imag
 var _herbe: Control             # l'herbe du décor devant ses pieds
 var _scene: Node2D              # le personnage et son ombre
 var _sprite: AnimatedSprite2D
+var _corps: Portrait3D             # à la place du dessin, dans la version 3D
 var _vue := 0
 var _panneau: PanelContainer
 var _croix: TextureButton
@@ -251,6 +252,11 @@ func _dessiner_ombre() -> void:
 	var c := Color(str(_reg["decor"]["gens"]["ombre"]))
 	c.a = 0.45
 	var k: float = _sprite.scale.x if _sprite else GRAND
+	if _corps:                          # une ombre aux bords fondus
+		for i in 6:
+			_scene.draw_set_transform(Vector2(-4 * signf(_reg["decor"]["gens"]["source"][0]), -0.6) * k, 0.0, Vector2(1.4, 0.24))
+			_scene.draw_circle(Vector2.ZERO, (6.0 + i) * k, Color(c, 0.13), true, -1.0, true)
+		return
 	# couchée du côté opposé au soleil
 	_scene.draw_set_transform(Vector2(-4 * signf(_reg["decor"]["gens"]["source"][0]), -0.6) * k, 0.0, Vector2(1.4, 0.24))
 	_scene.draw_circle(Vector2.ZERO, 10.0 * k, c)
@@ -317,12 +323,16 @@ func _creer_panneau() -> void:
 		b.pressed.connect(func(): _choisir_silhouette(s["id"]))
 		rs.add_child(b)
 		var im := TextureRect.new()
-		im.texture = _buste(int(s["variante"]))
-		im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		im.stretch_mode = TextureRect.STRETCH_SCALE
-		im.position = Vector2(5, 3)
-		im.size = im.texture.get_size() * 2.0
-		im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if Portrait3D.possible():
+			im = Portrait3D.compose(personne.merged({"silhouette": s["id"]}, true), Vector2(40, 32), 22.0, true)
+			im.position = Vector2(5, 3)
+		else:
+			im.texture = _buste(int(s["variante"]))
+			im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			im.stretch_mode = TextureRect.STRETCH_SCALE
+			im.position = Vector2(5, 3)
+			im.size = im.texture.get_size() * 2.0
+			im.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(im)
 		_portraits[s["id"]] = {"bouton": b, "image": im}
 
@@ -442,6 +452,8 @@ func _buste(variante: int) -> Texture2D:
 
 ## Un galet de la teinte, cerclé d'os s'il est choisi (pixels d'art).
 func _galet(teintes: Array, choisi: bool) -> Texture2D:
+	if Donnees.lisse:
+		return _galet_lisse(teintes, choisi)
 	var img := Image.create(36, 36, false, Image.FORMAT_RGBA8)
 	var bord := Donnees.couleur("nuit_1")
 	var os := Donnees.couleur("sable_3")
@@ -468,6 +480,30 @@ func _galet(teintes: Array, choisi: bool) -> Texture2D:
 	return t
 
 
+## Le même galet en rond parfait, bombé, éclairé d'en haut à gauche (version 3D).
+func _galet_lisse(teintes: Array, choisi: bool) -> Texture2D:
+	const N := 72
+	var img := Image.create(N, N, false, Image.FORMAT_RGBA8)
+	var bord := Donnees.couleur("nuit_1")
+	var os := Donnees.couleur("sable_3")
+	for y in N:
+		for x in N:
+			var p := Vector2(x + 0.5, y + 0.5) - Vector2(N, N) / 2.0
+			var r := p.length()
+			var q := p / 24.0
+			var jour := clampf(0.5 - (q.x * 0.5 + q.y * 0.65) * 0.75, 0.0, 1.0)
+			var c: Color = teintes[0].lerp(teintes[1], smoothstep(0.0, 0.5, jour)).lerp(teintes[2], smoothstep(0.62, 1.0, jour) * 0.8)
+			c = c.lerp(Color.WHITE, 0.45 * (1.0 - smoothstep(2.0, 6.5, (p - Vector2(-8, -10)).length())))
+			c = c.lerp(bord, smoothstep(23.0, 25.0, r))
+			if choisi:
+				c = c.lerp(os, smoothstep(27.0, 28.5, r)).lerp(bord, smoothstep(31.5, 33.0, r))
+			c.a = 1.0 - smoothstep(34.0, 35.5, r) if choisi else 1.0 - smoothstep(26.5, 28.0, r)
+			img.set_pixel(x, y, c)
+	var t := ImageTexture.create_from_image(img)
+	t.set_size_override(Vector2i(18, 18))
+	return t
+
+
 # ------------------------------------------------------------------ choix
 func _choisir_silhouette(id: String) -> void:
 	personne["silhouette"] = id
@@ -486,7 +522,10 @@ func _maj() -> void:
 		p["silhouette"] = id
 		if not _touches.has("cheveux"):
 			p["cheveux"] = Apparence.silhouette(id)["defaut"]["cheveux"]
-		_portraits[id]["image"].material = Apparence.materiau(int(Apparence.silhouette(id)["variante"]), p)
+		if _portraits[id]["image"] is Portrait3D:
+			_portraits[id]["image"].recomposer(p, 22.0)
+		else:
+			_portraits[id]["image"].material = Apparence.materiau(int(Apparence.silhouette(id)["variante"]), p)
 		_portraits[id]["bouton"].self_modulate = Color(1.35, 1.25, 1.05) if id == personne["silhouette"] else Color(0.7, 0.68, 0.68)
 	for t in _pastilles:
 		for id in _pastilles[t]:
@@ -496,7 +535,19 @@ func _maj() -> void:
 	_poser_vue()
 
 
+const ANGLES := [10.0, 76.0, 188.0, -76.0]        # les mêmes vues que VUES, en 3D
+
+
 func _poser_sprite(taille: float) -> void:
+	if Portrait3D.possible():
+		if _corps == null:
+			_corps = Portrait3D.compose(personne, Vector2(100, 110), ANGLES[_vue], false, Vector3(-40, 42, 0))
+			_corps.position = Vector2(-50, -105)
+			_scene.add_child(_corps)
+			_scene.queue_redraw()
+		else:
+			_corps.recomposer(personne, ANGLES[_vue])
+		return
 	if _sprite:
 		_sprite.queue_free()
 	_sprite = Apparence.sprite(personne)
@@ -511,6 +562,9 @@ func _poser_sprite(taille: float) -> void:
 
 
 func _poser_vue() -> void:
+	if _corps:
+		_corps.tourner(ANGLES[_vue])
+		return
 	_sprite.flip_h = VUES[_vue][1]
 	_sprite.material.set_shader_parameter("sens", -1.0 if _sprite.flip_h else 1.0)
 	_sprite.play(FabriqueSprites.nom(_sprite, "idle", VUES[_vue][0]))

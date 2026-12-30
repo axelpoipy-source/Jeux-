@@ -1,0 +1,350 @@
+{
+	"enfant": {
+		"animations": {
+			"course": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 0,
+				"par": 25
+			},
+			"cueillir": {
+				"fps": 14.0,
+				"frames": 21,
+				"ligne": 1,
+				"par": 25
+			},
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 2,
+				"par": 25
+			},
+			"idle_dos": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 3,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 4,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/enfant.png",
+		"fin": 4,
+		"foulee": 14.99,
+		"pied": 5
+	},
+	"gens1_foncee_noir_blanchi": {
+		"animations": {
+			"boire": {
+				"fps": 12.5,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"marche_face": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 2,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/gens1_foncee_noir_blanchi.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"gens1_halee_chatain_gris": {
+		"animations": {
+			"frapper": {
+				"fps": 14.29,
+				"frames": 10,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/gens1_halee_chatain_gris.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"gens1_halee_chatain_ocre_jaune": {
+		"animations": {
+			"idle_dos": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/gens1_halee_chatain_ocre_jaune.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"gens1_halee_gris_fume": {
+		"animations": {
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 2,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/gens1_halee_gris_fume.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"gens1_halee_roux_fume": {
+		"animations": {
+			"action": {
+				"fps": 10.42,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/gens1_halee_roux_fume.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"gens2_foncee_noir_ocre_jaune": {
+		"animations": {
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 2,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/gens2_foncee_noir_ocre_jaune.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"gens2_halee_chatain_blanchi": {
+		"animations": {
+			"cueillir": {
+				"fps": 14.0,
+				"frames": 21,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/gens2_halee_chatain_blanchi.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"gens2_halee_gris_gris": {
+		"animations": {
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/gens2_halee_gris_gris.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"gens2_halee_roux_gris": {
+		"animations": {
+			"idle_dos": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/gens2_halee_roux_gris.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"gens2_halee_roux_ocre_jaune": {
+		"animations": {
+			"idle": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 0,
+				"par": 25
+			},
+			"idle_face": {
+				"fps": 6.25,
+				"frames": 25,
+				"ligne": 1,
+				"par": 25
+			},
+			"marche_face": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 2,
+				"par": 25
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/gens2_halee_roux_ocre_jaune.png",
+		"fin": 4,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"heros": {
+		"animations": {
+			"cueillir": {
+				"fps": 11.33,
+				"frames": 17,
+				"ligne": 0,
+				"par": 17
+			},
+			"idle": {
+				"fps": 4.25,
+				"frames": 17,
+				"ligne": 1,
+				"par": 17
+			},
+			"idle_dos": {
+				"fps": 4.25,
+				"frames": 17,
+				"ligne": 2,
+				"par": 17
+			},
+			"marche": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 3,
+				"par": 17
+			},
+			"marche_dos": {
+				"fps": 24.0,
+				"frames": 24,
+				"ligne": 5,
+				"par": 17
+			},
+			"tailler": {
+				"fps": 10.62,
+				"frames": 17,
+				"ligne": 7,
+				"par": 17
+			}
+		},
+		"cadre": [
+			40,
+			40
+		],
+		"feuille": "figurants/heros.png",
+		"fin": 6,
+		"foulee": 22.72,
+		"pied": 5
+	},
+	"mammouth": {
+		"animations": {
+			"marche": {
+				"fps": 4.0,
+				"frames": 20,
+				"ligne": 0,
+				"par": 10
+			}
+		},
+		"cadre": [
+			100,
+			74
+		],
+		"feuille": "figurants/mammouth.png",
+		"fin": 4,
+		"foulee": 36.82,
+		"pied": 8
+	}
+}

@@ -4,18 +4,20 @@ extends Sprite2D
 ## chapka, chapeau… data/coiffes.json dit où est la tête dans chaque image (outils/assets_vetements.py).
 ## Enfant du personnage : il le suit, change d'échelle et disparaît avec lui.
 
+var id := ""                        # la coiffe portée (la version 3D pose son modèle)
 var _corps: AnimatedSprite2D
 var _sources: Dictionary = {}
 var _place: Vector2                  # décalage habituel du dessin du corps
 
 
-static func poser(corps: AnimatedSprite2D, decl: Dictionary, id: String) -> void:
+static func poser(corps: AnimatedSprite2D, decl: Dictionary, quoi: String) -> void:
 	var conf: Dictionary = Donnees.coiffes
-	if not conf.get("coiffes", {}).has(id):
+	if not conf.get("coiffes", {}).has(quoi):
 		return
 	var c := Coiffe.new()
 	c.name = "Coiffe"
-	c.texture = Donnees.texture(str(conf["coiffes"][id]))
+	c.id = quoi
+	c.texture = Donnees.texture(str(conf["coiffes"][quoi]))
 	c.hframes = 3
 	c.centered = false
 	c._corps = corps

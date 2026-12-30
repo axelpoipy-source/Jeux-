@@ -35,7 +35,7 @@ static func creer(decl: Dictionary) -> AnimatedSprite2D:
 				_ajouter(frames, "%s_%s" % [geste, v], anims[eq[geste]], tv, w, h)
 	sp.sprite_frames = frames
 	sp.centered = false
-	sp.offset = Vector2(-w / 2, -h)
+	sp.offset = Vector2(-w / 2, -h + int(decl.get("pied", 0)))
 	sp.animation = premiere
 	sp.play()
 	return sp
@@ -48,7 +48,8 @@ static func _ajouter(frames: SpriteFrames, nom: String, a: Dictionary, tex: Text
 	for i in int(a["frames"]):
 		var at := AtlasTexture.new()
 		at.atlas = tex
-		at.region = Rect2((int(a.get("debut", 0)) + i) * w, int(a["ligne"]) * h, w, h)
+		var par: int = int(a.get("par", 100000))            # images par rangée : les suivantes passent à la rangée du dessous
+		at.region = Rect2((int(a.get("debut", 0)) + i % par) * w, (int(a["ligne"]) + i / par) * h, w, h)
 		frames.add_frame(nom, at)
 
 

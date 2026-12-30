@@ -5,8 +5,12 @@ extends SceneTree
 ##   godot --path . --write-movie film.avi --fixed-fps 30 -s tests/capture_cinematique.gd -- film silhouette
 
 func _initialize() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args := Array(OS.get_cmdline_user_args())
 	await process_frame
+	if "vue3d" in args:                 # comme dans la version 3D : aucun pixel
+		args.erase("vue3d")
+		root.get_node("Donnees").passer_au_lisse(true)
+		root.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var A = load("res://scripts/apparence.gd")
 	var couche := CanvasLayer.new()
 	couche.scale = Vector2(2, 2)

@@ -42,6 +42,7 @@ var apparence: Dictionary = {}         # personnalisation du personnage (data/ap
 var controles: Dictionary = {}
 var controles_defaut: Dictionary = {}
 var vue3d: Dictionary = {}             # la vue en 3D (data/vue3d.json)
+var figurants: Dictionary = {}         # les gens de la cinématique filmés en 3D (outils/lisse/figurants.gd)
 var vue3d_allures: Dictionary = {}     # mètres par boucle de marche ou de course (outils/modeles3d/faune.py)
 var vue3d_empreintes: Dictionary = {}  # contour au sol de chaque modèle (outils/modeles3d/empreintes.py)
 var camera: Dictionary = {}            # suivi de la caméra (data/controles.json)
@@ -203,6 +204,7 @@ func charger() -> void:
 	population = _lire(RACINE + "population.json")
 	apparence = _lire(RACINE + "apparence.json")
 	vue3d = _lire(RACINE + "vue3d.json")
+	figurants = _lire(RACINE + "vue3d_figurants.json")
 	vue3d_allures = _lire(RACINE + "vue3d_allures.json")
 	vue3d_empreintes = _lire(RACINE + "vue3d_empreintes.json")
 	tenues_epoque = _lire(RACINE + "tenues_epoque.json")
@@ -564,7 +566,8 @@ func texture(chemin: String) -> Texture2D:
 	var fine := _image_lisse(chemin) if lisse else null
 	if fine:
 		var tl := ImageTexture.create_from_image(_avec_mipmaps(fine))
-		tl.set_size_override(fine.get_size() / FINESSE_LISSE)
+		var par: int = int(figurants.get(chemin.get_file().get_basename(), {}).get("fin", FINESSE_LISSE)) if chemin.begins_with("figurants/") else FINESSE_LISSE
+		tl.set_size_override(fine.get_size() / par)
 		_textures[chemin] = tl
 		return tl
 	var t = load("res://assets/" + chemin)

@@ -10,11 +10,12 @@ const BANDE_HAUT := 14.0
 const BANDE_BAS := 28.0
 const FONDU := 0.9              # secondes, d'une scène à l'autre
 const ECLAIR := 0.45
-const BOUFFEES := preload("res://assets/cinematique/bouffees.png")
+const BOUFFEES := "cinematique/bouffees.png"
 const DESSINEES := ["lueur", "fumee", "grains", "herbes", "rayons", "eclats", "drapeau", "foule", "boulets"]
 const LUMIERE := 1 << 8         # calque de lumière réservé à la cinématique
 
 const INCRUSTE := preload("res://assets/shaders/incruste.gdshader")
+const INCRUSTE_LISSE := preload("res://assets/shaders/incruste_lisse.gdshader")
 const OMBRE_PORTEE := preload("res://assets/shaders/ombre_portee.gdshader")
 const PROFONDEUR := 4.5         # une unité vers le fond de l'image vaut autant de sol que 4,5 en travers
 const FOULEE := 24.0            # sol parcouru en un cycle de marche (deux pas) par un adulte à l'échelle 1
@@ -222,8 +223,8 @@ func _creer_plans() -> void:
 		var a := SubViewport.new()
 		a.size = Vector2i(int(_reg["largeur_decor"]), int(HAUTEUR)) * 2 * _finesse
 		a.disable_3d = true
-		a.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-		a.snap_2d_transforms_to_pixel = true
+		a.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if Donnees.lisse else Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+		a.snap_2d_transforms_to_pixel = not Donnees.lisse
 		a.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		add_child(a)
 		var v := TextureRect.new()
@@ -292,7 +293,9 @@ func _creer_couche(parent: Node2D, c: Dictionary) -> Node2D:
 	elif c.has("humain"):
 		n = _creer_humain(c)
 	elif c.has("bete"):
-		n = FabriqueSprites.creer(Donnees.objets[c["bete"]]["sprite"])
+		n = _figurant(c)
+		if n == null:
+			n = FabriqueSprites.creer(Donnees.objets[c["bete"]]["sprite"])
 		n.play(c.get("anim", "marche"))
 	elif c.has("flammes"):
 		var f: Dictionary = Donnees.flammes["types"][c["flammes"]]
@@ -335,8 +338,10 @@ func _creer_couche(parent: Node2D, c: Dictionary) -> Node2D:
 
 
 func _creer_humain(c: Dictionary) -> AnimatedSprite2D:
-	var sp: AnimatedSprite2D
-	if c["humain"] is String and c["humain"] == "heros":
+	var sp: AnimatedSprite2D = _figurant(c)
+	if sp != null:
+		pass
+	elif c["humain"] is String and c["humain"] == "heros":
 		sp = Apparence.sprite(personne)
 	elif c["humain"] is String:
 		sp = FabriqueSprites.creer(Donnees.population["variante_enfant"]["tenues"][""])
@@ -377,7 +382,7 @@ func _tracer_marche(couche: Dictionary, longueur: float) -> void:
 	for k in range(1, trajet.size()):
 		trajet[k][4] = trajet[k - 1][4] + sol_parcouru(trajet[k - 1], trajet[k])
 	var pas: Array = []
-	var demi := float(c.get("foulee", FOULEE)) / 2.0
+	var demi := _foulee(c) / 2.0
 	for k in range(1, trajet.size()):
 		var a: Array = trajet[k - 1]
 		var b: Array = trajet[k]
@@ -390,6 +395,35 @@ func _tracer_marche(couche: Dictionary, longueur: float) -> void:
 			n += 1
 	couche["trajet"] = trajet
 	couche["pas"] = pas
+
+
+## Qui est ce figurant : son nom dans data/vue3d_figurants.json, où outils/lisse/figurants.gd range chacun d'eux.
+static func cle_figurant(c: Dictionary) -> String:
+	if c.has("bete"):
+		return str(c["bete"])
+	if c["humain"] is String:
+		return c["humain"]
+	var t: Dictionary = c.get("traits", {})
+	return "_".join(["gens%d" % int(c["humain"]), t.get("peau", "halee"), t.get("cheveux", "brun"), t.get("vetement", "cuir")])
+
+
+## La version 3D montre des gens et des bêtes filmés en 3D ; null à plat, ou si celui-là n'a pas été filmé.
+static func _figurant(c: Dictionary) -> AnimatedSprite2D:
+	var d: Dictionary = Donnees.figurants.get(cle_figurant(c), {}) if Donnees.lisse else {}
+	if d.is_empty():
+		return null
+	var sp := FabriqueSprites.creer(d)
+	sp.set_meta("fin", float(d["fin"]))
+	return sp
+
+
+## Le sol que couvre un tour de ses pas (deux pas), en unités à l'échelle 1.
+static func _foulee(c: Dictionary) -> float:
+	if Donnees.lisse and (c.has("humain") or c.has("bete")):
+		var d: Dictionary = Donnees.figurants.get(cle_figurant(c), {})
+		if d.has("foulee"):
+			return float(d["foulee"])
+	return float(c.get("foulee", FOULEE))
 
 
 static func _marche(anim: String) -> bool:
@@ -415,7 +449,9 @@ static func _sol_a(trajet: Array, t: float) -> float:
 static func fondre(n: AnimatedSprite2D, gens: Dictionary, grain: float) -> void:
 	var ancien := n.material as ShaderMaterial
 	var m := ShaderMaterial.new()
-	m.shader = INCRUSTE
+	m.shader = INCRUSTE_LISSE if n.has_meta("fin") else INCRUSTE
+	if n.has_meta("fin"):
+		m.set_shader_parameter("fin", n.get_meta("fin"))
 	if ancien != null:
 		for cle in ["de", "vers", "nombre"]:
 			m.set_shader_parameter(cle, ancien.get_shader_parameter(cle))
@@ -498,7 +534,7 @@ func _dessiner_pas(n: Node2D, couche: Dictionary, gens: Dictionary) -> void:
 			for q in 2:
 				var ou := Vector2(p[1] + (q * 2 - 1) * (1.5 + 3.0 * f) * k, p[2] - (0.8 + 2.6 * f * (0.6 + 0.4 * ((tirage + q) % 3))) * k)
 				var taille := clampi(roundi((1.4 + 2.2 * f) * k) - 1, 0, 17)
-				n.draw_texture_rect_region(BOUFFEES, Rect2((ou * 2.0).round() / 2.0 - Vector2(21, 21), Vector2(42, 42)), Rect2(taille * 84, ((tirage + q) % 4) * 84, 84, 84), sol)
+				n.draw_texture_rect_region(Donnees.texture(BOUFFEES), Rect2((ou * 2.0).round() / 2.0 - Vector2(21, 21), Vector2(42, 42)), Rect2(taille * 42, ((tirage + q) % 4) * 42, 42, 42), sol)
 
 
 ## Un morceau du décor lui-même (« points » en pixels de l'image), reposé à sa place : il peut bouger (recul, balance)
@@ -673,7 +709,7 @@ func _dessiner_fumee(n: Node2D, c: Dictionary) -> void:
 		if fond:
 			r *= minf(1.0, minf(age * 6.0, (1.0 - age) * 2.5))
 		var taille := clampi(roundi(r) - 1, 0, 17)      # une forme par grosseur : jamais de pixel agrandi
-		n.draw_texture_rect_region(BOUFFEES, Rect2((p * 2.0).round() / 2.0 - Vector2(21, 21), Vector2(42, 42)), Rect2(taille * 84, (tirage / 7 % 4) * 84, 84, 84), teinte)
+		n.draw_texture_rect_region(Donnees.texture(BOUFFEES), Rect2((p * 2.0).round() / 2.0 - Vector2(21, 21), Vector2(42, 42)), Rect2(taille * 42, (tirage / 7 % 4) * 42, 42, 42), teinte)
 
 
 ## Un tirage de 0 à 1, toujours le même pour les mêmes nombres.
@@ -1211,7 +1247,7 @@ func _poser_scene(s: Dictionary, vue: TextureRect) -> void:
 			var marche: bool = _marche(n.animation) and couche["trajet"].size() > 1
 			if marche:                # l'image suit le sol parcouru, jamais l'horloge
 				var images: int = n.sprite_frames.get_frame_count(n.animation)
-				var tour: float = _sol_a(couche["trajet"], t) / float(c.get("foulee", FOULEE)) * images + float(c.get("decale", 0.0))
+				var tour: float = _sol_a(couche["trajet"], t) / _foulee(c) * images + float(c.get("decale", 0.0))
 				if n.is_playing():
 					n.pause()
 				n.frame = posmod(int(floorf(tour)), images)

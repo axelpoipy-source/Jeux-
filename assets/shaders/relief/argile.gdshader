@@ -25,6 +25,41 @@ uniform sampler2D pelage : filter_linear_mipmap_anisotropic, repeat_enable;     
 uniform vec3 teint_peau = vec3(1.0);     // les gens : peau, cheveux et habit choisis (UV2.x : -0.1, -0.2, -0.3 ; le poil peint est un habit)
 uniform vec3 teint_cheveux = vec3(1.0);
 uniform vec3 teint_vetement = vec3(1.0);
+uniform vec3 teint_etoffe = vec3(1.0);   // les habits d'époque, deux étoffes (UV2.x < -99 : laquelle, son dessin, et la place au repos ; habits_epoques.py)
+uniform vec3 teint_seconde = vec3(1.0);
+
+// Un trait net à toute distance : large de l (m), tous les pas (m) ; il se fond dans la moyenne quand il devient trop fin.
+float trait(float x, float pas, float l) {
+	float q = x / pas;
+	float w = fwidth(q);
+	float d = abs(fract(q) - 0.5) - 0.5 + l / pas * 0.5;
+	return mix(smoothstep(-w, w, d), l / pas, smoothstep(0.35, 0.9, w));
+}
+
+// Le tissage d'une étoffe et ses dessins, d'après la place p du point sur le corps au repos.
+vec3 tisse(vec3 p, int quoi, int dessin) {
+	vec3 n = pow(abs(normalize(cross(dFdx(p), dFdy(p)) + vec3(1e-9))), vec3(4.0));
+	n /= n.x + n.y + n.z;
+	vec3 c = quoi == 0 ? teint_etoffe : teint_seconde;
+	float cote = n.x > n.z ? p.z : p.x;
+	if (dessin == 1) {                       // carreaux
+		float a = trait(p.y + 0.012, 0.092, 0.020);
+		float b = trait(cote + 0.010, 0.080, 0.018);
+		float f = trait(p.y + 0.058, 0.092, 0.0045) + trait(cote + 0.050, 0.080, 0.0045);
+		vec3 s = teint_seconde * vec3(0.663, 0.635, 0.580) / vec3(0.796, 0.749, 0.627);
+		c = mix(c, s, clamp((a + b) * 0.5, 0.0, 1.0) * 0.85);
+		c = mix(c, s * 0.55 + vec3(0.25, 0.20, 0.08), clamp(f, 0.0, 1.0) * 0.55);
+	} else if (dessin == 3) {                // fines rayures
+		c *= mix(1.0, 1.55, trait(cote, 0.021, 0.0022));
+	}
+	if (dessin != 4) {                       // les fils
+		float e = dessin == 2 ? 0.0075 : 0.0046;
+		float fil = sin((p.y + (dessin == 5 ? cote : 0.0)) / e * 6.2832) * 0.6 + sin(cote / e * 6.2832) * 0.4;
+		float loin = smoothstep(0.55, 0.15, length(fwidth(p)) / e);
+		c *= 1.0 + fil * loin * (dessin == 2 ? 0.16 : 0.10);
+	}
+	return c;
+}
 
 varying float lustre;
 varying vec3 monde;
@@ -52,14 +87,20 @@ void fragment() {
 		if (d > 0.35 && monde.y > heros_vu.y - 0.85 + d * v.y / max(length(v.xz), 0.1) * 0.55) { discard; }
 	}
 	ALBEDO = COLOR.rgb * teinte.rgb;
-	if (UV2.x < -0.05) { ALBEDO *= UV2.x > -0.15 ? teint_peau : (UV2.x > -0.25 ? teint_cheveux : teint_vetement); }
+	float luit = 0.0;
+	if (UV2.x < -99.0) {
+		float k = floor(-UV2.x / 10.0);
+		int quoi = int(k / 10.0) - 1;
+		if (quoi > 1) { luit = 1.0; }
+		else { ALBEDO *= tisse(vec3(-UV2.x - k * 10.0 - 5.0, UV2.y, UV.y * 2.0 - 1.0), quoi, int(mod(k, 10.0))); }
+	} else if (UV2.x < -0.05) { ALBEDO *= UV2.x > -0.15 ? teint_peau : (UV2.x > -0.25 ? teint_cheveux : teint_vetement); }
 	bool feuille = UV2.x > 0.0;
 	if (feuille) {
 		vec4 f = texture(feuilles, UV2);
 		if (f.a < 0.45) { discard; }
 		ALBEDO *= f.r * 2.0;
 	}
-	if (UV2.x < -0.5) {
+	if (UV2.x < -0.5 && UV2.x > -99.0) {
 		float p = texture(pelage, UV2 * vec2(2.6, 3.4)).r;
 		float g = texture(pelage, UV2 * vec2(0.55, 0.80) + 0.3).r;     // de grandes mèches, qu'on lit encore de loin
 		ALBEDO *= mix(1.0, (0.36 + 1.28 * p) * (0.52 + 0.96 * g), smoothstep(0.42, 0.18, lustre));
@@ -83,7 +124,7 @@ void fragment() {
 	SPECULAR = 0.5;
 	reflet = lustre;
 	creux = COLOR.a;
-	EMISSION = lisere(NORMAL, VIEW, ALBEDO, COLOR.a);
+	EMISSION = lisere(NORMAL, VIEW, ALBEDO, COLOR.a) + ALBEDO * luit * 1.6;
 }
 
 void light() {

@@ -38,15 +38,58 @@ static func corps(m: Dictionary, taille: Vector2, angle := -14.0) -> Portrait3D:
 	return p
 
 
+## Celui qu'on compose au début d'une partie (data/apparence.json : silhouette, peau, cheveux, vêtement), qui n'est
+## encore personne dans la tribu : en pied sur « taille », ou son visage seul. soleil : d'où vient la lumière du décor.
+static func compose(perso: Dictionary, taille: Vector2, angle: float, visage := false, soleil := Vector3.ZERO) -> Portrait3D:
+	var p := Portrait3D.new()
+	p.name = "Compose"
+	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	p.size = taille
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p._monter(Vector2i(taille * FIN))
+	p.recomposer(perso, angle)
+	if soleil != Vector3.ZERO:
+		p._sv.get_node("Soleil").rotation_degrees = soleil
+	var cam := p._cam()
+	if visage:
+		var haut := 1.50 if p._modele == "femme" else 1.58
+		cam.look_at_from_position(Vector3(0, haut + 0.04, 1.75), Vector3(0, haut - 0.02, 0))
+	else:                                    # les pieds au bas de l'image, 1 m = 50 unités (taille.y = 2 m)
+		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		cam.size = taille.y / 50.0
+		var y := cam.size * 0.5 - 0.10
+		cam.look_at_from_position(Vector3(0, y + 1.2, 12), Vector3(0, y, 0))
+		p._sv.get_node("Ombre").visible = false
+	p.texture = p._sv.get_texture()
+	return p
+
+
+func recomposer(perso: Dictionary, angle: float) -> void:
+	var qui := "femme" if str(Apparence.silhouette(str(perso["silhouette"])).get("genre", "")) == "femme" else "homme"
+	_vetir({"qui": qui, "corps": "", "dessus": "", "tete": "", "cou": "", "peau": str(perso["peau"]),
+		"cheveux": str(perso["cheveux"]), "vetement": str(perso["vetement"])}, angle)
+
+
+## Il pivote sur ses pieds, par le plus court.
+func tourner(angle: float) -> void:
+	var tw := create_tween()
+	var va := _pied.rotation.y + wrapf(deg_to_rad(angle) - _pied.rotation.y, -PI, PI)
+	tw.tween_property(_pied, "rotation:y", va, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 func montrer(m: Dictionary, angle: float) -> void:
-	var qui := modele(m)
+	_vetir(vue.robes.lire({"m": m}, modele(m)), angle)
+
+
+func _vetir(tenue: Dictionary, angle: float) -> void:
+	var qui: String = tenue["qui"]
 	if qui != _modele:
 		for c in _pied.get_children():
 			c.queue_free()
 		_modele = qui
 		_pied.add_child(vue.scene(qui, true))
 	var s: Node3D = _pied.get_child(-1)
-	vue.robes.vetir(s, vue.robes.lire({"m": m}, qui))
+	vue.robes.vetir(s, tenue)
 	_pied.rotation.y = deg_to_rad(angle)
 	var ap: AnimationPlayer = s.find_children("*", "AnimationPlayer", true, false)[0]
 	ap.get_animation("repos").loop_mode = Animation.LOOP_LINEAR
@@ -77,6 +120,7 @@ func _monter(px: Vector2i) -> void:
 	we.environment = e
 	_sv.add_child(we)
 	var soleil := DirectionalLight3D.new()
+	soleil.name = "Soleil"
 	soleil.light_color = Color("fff0d6")
 	soleil.light_energy = 0.95
 	soleil.shadow_enabled = true
@@ -100,6 +144,7 @@ func _monter(px: Vector2i) -> void:
 	g.fill_from = Vector2(0.5, 0.5)
 	g.fill_to = Vector2(1.0, 0.5)
 	var ombre := Sprite3D.new()
+	ombre.name = "Ombre"
 	ombre.texture = g
 	ombre.axis = Vector3.AXIS_Y
 	ombre.pixel_size = 1.0 / g.width
