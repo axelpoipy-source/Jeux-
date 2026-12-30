@@ -93,6 +93,18 @@
     "trophee": [[-0.3, 1.75, 0.12], [0.3, 1.7, 0.12], [0, 1.25, 0.16], [-0.32, 0.95, 0.14], [0.32, 0.9, 0.14]],
     "dessins": {"trophee": "trophee", "tente_1": "camp_tente_1", "tente_2": "camp_tente_2", "vivres": "camp_vivres", "ratelier": "camp_ratelier", "pieux": "camp_pieux"}
   },
+  "mobiles": {
+    "note": "Ce qui bouge sur un bâtiment (scripts/vue3d/rouage_3d.gd) : « en » où est son axe sur le modèle ; vite : radians par seconde.",
+    "moulin_vent": [{"modele": "moulin_vent_ailes", "en": [0, 4.27, -0.12], "fait": "tourne", "axe": "z", "vite": -0.55}],
+    "moulin_eau": [{"modele": "moulin_eau_roue", "en": [2.05, 1.45, -1.75], "fait": "tourne", "axe": "x", "vite": 0.7}],
+    "houillere": [{"modele": "houillere_roue", "en": [0.9, 5.55, -1.8], "fait": "tourne", "axe": "x", "vite": 1.6}],
+    "pompe_a_feu": [{"modele": "pompe_a_feu_balancier", "en": [0.6, 4.55, -1.9], "fait": "balance", "angle": 0.17, "vite": 1.1}, {"modele": "pompe_a_feu_tige", "en": [2.22, 4.1, -1.9], "fait": "monte", "course": 0.27, "vite": 1.1}],
+    "puits_petrole": [{"modele": "puits_petrole_balancier", "en": [0.75, 1.98, -2.0], "fait": "balance", "angle": 0.16, "vite": 1.5}],
+    "fontaine": [{"modele": "fontaine_jet", "en": [0, 0, 0], "fait": "jet"}],
+    "centre_spatial": [{"en": [0.3, 0.42, -3.62], "fait": "fusee"}]
+  },
+  "attelages": {"note": "La bête attelée à la charrette, le cheval et les poulains devant l'écurie (scripts/ecuries.gd) : places sur le modèle, en mètres.", "charrette": [0, 0, 2.15], "ecurie": [[-2.6, 0, 1.1], [0.5, 0, 1.2], [1.9, 0, 0.9]], "poulain": 0.62, "harnais": {"cheval_domestique": ["harnais_trait", "bride"], "vache": ["harnais_joug"]}},
+  "foyers": {"note": "Les maisons dont le feu fume au toit : une sur « un_sur », toujours les mêmes.", "un_sur": 3, "modeles": ["hutte_herbes", "maison_torchis", "maison_colombages", "maison_ouvriere", "maison_briques"]},
   "etapes": {
     "note": "Un marchand de passage : ce qu'il pose autour de lui, son âne et lui-même [x, z, tourné de tant de degrés].",
     "caravane_marchande_1": {"modele": "etape_1", "ane": [-0.55, -0.25, 80], "gens": [0.95, 0.05, -25]},
@@ -106,6 +118,8 @@
     "incendie": {"n": 26, "vie_s": 3.4, "rayon": 0.6, "ouvre": 14, "vitesse": [1.4, 2.4], "pousse": [0.35, 0.5, 0.1], "freine": 0.35, "taille": [0.7, 2.8], "teinte": "2e2a28", "force": 0.55},
     "train": {"n": 34, "vie_s": 2.8, "rayon": 0.08, "ouvre": 12, "vitesse": [1.6, 2.4], "pousse": [0.25, 0.35, 0], "freine": 0.5, "taille": [0.45, 1.9], "teinte": "d9d6d0", "force": 0.62},
     "vapeur": {"n": 44, "vie_s": 3.6, "rayon": 0.12, "ouvre": 12, "vitesse": [1.4, 2.2], "pousse": [0.3, 0.35, 0], "freine": 0.4, "taille": [0.5, 2.4], "teinte": "8b8680", "force": 0.55},
+    "fusee_feu": {"n": 60, "vie_s": 0.42, "rayon": 0.16, "ouvre": 4, "vitesse": [-15, -10], "taille": [0.75, 0.35], "teinte": "ffb347", "force": 0.95, "doux": false, "clair": 2.2, "plein": 0.5},
+    "fusee_nuage": {"n": 90, "vie_s": 4.5, "rayon": 0.7, "ouvre": 88, "vitesse": [2.0, 6.5], "pousse": [0.2, 0.35, 0], "freine": 1.6, "taille": [0.9, 4.4], "teinte": "e8e4dc", "force": 0.75},
     "canon": {"n": 14, "vie_s": 1.6, "rayon": 0.1, "ouvre": 16, "vitesse": [1.5, 5.0], "pousse": [0.2, 0.5, 0], "freine": 3.0, "taille": [0.3, 1.5], "teinte": "e2dfd8", "force": 0.75, "doux": false},
     "bombarde": {"n": 26, "vie_s": 2.6, "rayon": 0.15, "ouvre": 20, "vitesse": [1.5, 7.0], "pousse": [0.2, 0.5, 0], "freine": 3.2, "taille": [0.5, 2.6], "teinte": "dcd8d0", "force": 0.8, "doux": false},
     "poussiere": {"n": 12, "vie_s": 1.1, "rayon": 0.25, "ouvre": 80, "vitesse": [0.4, 1.4], "pousse": [0, 0.1, 0], "freine": 1.6, "taille": [0.25, 1.0], "teinte": "b9a384", "force": 0.5},

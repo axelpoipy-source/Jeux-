@@ -95,6 +95,7 @@ var _revoir := 0.0
 
 ## De loin, un maillage allégé ; de temps en temps, on regarde s'il s'est changé.
 func eloigner(d: float) -> void:
+	_s_effacer(d)
 	if _habits.is_empty():
 		return
 	var c: Dictionary = vue.conf["habits"]
@@ -107,6 +108,37 @@ func eloigner(d: float) -> void:
 		_loin = loin
 		_habits = h
 		vue.robes.vetir(_corps, h, loin)
+
+
+var _pale := 1.0
+var _pales: Array = []
+
+
+## Une bête ou quelqu'un tout contre l'objectif laisse voir derrière : il pâlit, puis revient.
+func _s_effacer(d: float) -> void:
+	if modele == "" or double == vue.partie.humain or not ("def" in double and double.def.has("comportement") or not "def" in double):
+		return
+	var pres := maxf(1.3, _demi + 0.9)
+	var veut := clampf((d - pres) / 1.0, 0.12, 1.0)
+	if veut >= 1.0 and _pale >= 1.0 or absf(veut - _pale) < 0.01:
+		return
+	_pale = move_toward(_pale, veut, 0.12)
+	if _pale >= 1.0:
+		for x in _pales:
+			if is_instance_valid(x[0]):
+				x[0].set_surface_override_material(x[1], x[3])
+		_pales.clear()
+		return
+	if _pales.is_empty():
+		for mi in _corps.find_children("*", "MeshInstance3D", true, false):
+			for k in mi.mesh.get_surface_count():
+				var avant: Material = mi.get_surface_override_material(k)
+				var mt: ShaderMaterial = vue.decor._pali(mi.get_active_material(k))
+				if mt != null:
+					mi.set_surface_override_material(k, mt)
+					_pales.append([mi, k, mt, avant])
+	for x in _pales:
+		x[2].set_shader_parameter("efface", _pale)
 
 
 ## Rien n'y bouge jamais : un coffre, un four éteint.

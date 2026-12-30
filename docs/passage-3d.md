@@ -17,14 +17,33 @@ Toutes les règles du jeu restent celles de la carte à plat (16 unités = 1 mè
 | `echine_3d.gd` | le dos des bêtes, qui suit leurs virages |
 | `batis_3d.gd` | clôtures, portes, champs, ponts, plan qu'on tient |
 | `formes_3d.gd` | les contours vrais : ce qu'on voit est ce qu'on touche |
+| `rouage_3d.gd` | ce qui bouge sur un bâtiment (« mobiles »), les cheminées (« foyers »), la bête attelée, la fusée |
+| `garde_robe_3d.gd`, `portrait_3d.gd` | habits, coiffes et cheveux cousus sur le corps ; les gens dans les fenêtres |
+| `cite_3d.gd`, `chemins_3d.gd`, `plans_3d.gd` | la cité, ses rues peintes dans le sol, ce qu'on projette d'en haut |
+| `vehicules_3d.gd` | chars, cavaliers, engins, navires, trains, marchands à l'étape, bornes, trophées |
+| `bataille_3d.gd`, `reperes_3d.gd` | ordres, jauges, brouillard de guerre ; cercles et repères au sol |
+| `crue_3d.gd`, `incendie_3d.gd`, `temps_3d.gd` | l'eau qui monte, le feu qui prend, le temps qu'il fait |
+| `traces_3d.gd`, `effets_3d.gd` | ce qui vole au travail et reste au sol ; fumées, poussières, gerbes |
+| `galerie_3d.gd`, `piece_3d.gd` | sous terre, et chez soi |
 
 Réglages : `data/vue3d.json`. Longueur des pas : `data/vue3d_allures.json`. Contours : `data/vue3d_empreintes.json`.
 
 ## Les modèles
 
-Faits par code dans `outils/modeles3d/`, un fichier par famille (`flore`, `faune`, `gens`, `roches`, `prehistoire`, `village`, `divers`), chacun s'appelle `python <famille>.py dossier [noms]` ; copier ensuite les `.glb` dans `assets/modeles/`. Un modèle qui porte l'identifiant d'un objet, de son espèce ou de sa catégorie est pris tout seul ; sinon « modeles » de `data/vue3d.json`. Suffixes : `_moyen` et `_loin` (moins de détail), `_f` (fruits), `2` (variante), `_e1` et `_e2` (à moitié plein, plein).
+Faits par code dans `outils/modeles3d/`, un fichier par famille (`flore`, `faune`, `volatiles`, `gens`, `habits`, `roches`, `prehistoire`, `village`, `antiquite`, `cites`, `engins`, `navires`, `interieurs`, `grotte`, `restes`, `divers`), chacun s'appelle `python <famille>.py dossier [noms]` ; copier ensuite les `.glb` dans `assets/modeles/`. Un modèle qui porte l'identifiant d'un objet, de son espèce ou de sa catégorie est pris tout seul ; sinon « modeles » de `data/vue3d.json`. Suffixes : `_moyen` et `_loin` (moins de détail), `_f` (fruits), `2` (variante), `_e1` et `_e2` (à moitié plein, plein).
 
-Après tout changement d'un modèle fixe : `python empreintes.py`. Après un changement de geste : `python gens.py`.
+Un bâtiment regarde +z, sa façade à z = -0,2 m, son corps derrière ; un véhicule, un navire ou une bête regardent +z.
+
+Après tout nouveau modèle, dans cet ordre :
+
+1. `alleger.py 2 nom…` pour les corps, les habits (`habit_*`), les pièces et les parois : ôte les triangles qui ne se voient pas (2 mm au plus).
+2. `vitres.py` : donne à chaque fenêtre son tirage, elle s'allume ainsi à son heure la nuit.
+3. Dans les `.glb.import` : `create_shadow_meshes=false` partout ; `generate_lods=true` seulement pour un modèle sans `_moyen`.
+4. L'import (`godot --headless --path . --import`) jusqu'à ce qu'il finisse seul : coupé, il laisse d'anciens modèles en place.
+5. `empreintes.py` pour ce qui ne bouge pas. Après un changement de geste : `gens.py`.
+6. `outils/lisse/rendus.gd` puis `lisser.py objets` : l'image de la chose dans les fenêtres.
+
+Ce qui bouge sur un bâtiment est un modèle à part (`moulin_vent_ailes`), posé par « mobiles » de `data/vue3d.json`.
 
 ## Règles d'Axel
 
@@ -37,6 +56,8 @@ Après tout changement d'un modèle fixe : `python empreintes.py`. Après un cha
 ## Vérifier
 
 `tests/test_formes_3d.gd` ; images : `tests/capture_3d.gd` (« camp » pose un campement entier) ; film : `outils/film3d.gd`.
+
+`LIEU=` pose ce qu'on veut voir : `camp:moulin_eau fontaine`, `cite:immeuble+courant`, `piece:hutte_herbes+feu`, `grotte:sanctuaire`, `defile:enfant:marche`, `barque:pirogue`, `champ`, `pont`. `METEO=pluie`, `PESE=1` (ce qui coûte des triangles). Une vue : `dx,dy,zoom,jour,lacet,plongée`. Batailles et dangers : `tests/capture_diplomatie.gd` et `capture_perils.gd` avec `vue3d`.
 
 Outils en main et gestes : `tests/capture_gestes_3d.gd`.
 

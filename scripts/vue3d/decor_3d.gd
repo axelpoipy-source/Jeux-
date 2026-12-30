@@ -27,6 +27,10 @@ func vider() -> void:
 		for mi in t:
 			if mi:
 				mi.queue_free()
+	for l in _rouages.values():
+		for r in l:
+			r.queue_free()
+	_rouages.clear()
 	_par_nom.clear()
 	_traits.clear()
 	_file.clear()
@@ -37,6 +41,18 @@ func poser(m: Vector2i, quoi: Dictionary) -> void:
 	for nom in _par_nom:
 		if _par_nom[nom].erase(m) and not quoi.has(nom):
 			_presser(nom)
+	for r in _rouages.get(m, []):
+		r.queue_free()
+	_rouages.erase(m)
+	for nom in quoi:
+		for e in quoi[nom]:
+			if e.size() > 3 and vue.Rouage.vaut(vue, nom, e[3], e[2]):
+				var r: Node3D = vue.Rouage.monter(vue, nom, e[3], e[2])
+				r.transform = e[0]
+				add_child(r)
+				if not _rouages.has(m):
+					_rouages[m] = []
+				_rouages[m].append(r)
 	for nom in quoi:
 		var carres := {}
 		for e in quoi[nom]:
@@ -58,6 +74,9 @@ func poser(m: Vector2i, quoi: Dictionary) -> void:
 			_creer(nom)
 		_par_nom[nom][m] = l
 		_presser(nom)
+
+
+var _rouages: Dictionary = {}          # morceau -> ailes, roues et balanciers de ce qu'il montre
 
 
 func oublier(m: Vector2i) -> void:

@@ -74,13 +74,13 @@ func _clore() -> void:
 		voulues[cle] = true
 		var signe := str(vue.origine) + str(par[b].filter(func(q): return vue.pret_a(Vector2(q[0]) * u)).size())      # le sol n'arrive pas partout d'un coup
 		for q in par[b]:
-			signe += "%s%s%s%d;" % [q[0], q[1]["famille"], q[2], Enceinte.etat_de(q[1])]
+			signe += "%s%s%s%d;" % [q[0], _famille(q), q[2], Enceinte.etat_de(q[1])]
 		if _faits.get(cle, "") == signe:
 			continue
 		_faits[cle] = signe
 		var quoi := {}
 		for q in par[b]:
-			for x in _sections(q[0], str(q[1]["famille"]), q[2], u, Enceinte.etat_de(q[1])):
+			for x in _sections(q[0], _famille(q), q[2], u, Enceinte.etat_de(q[1])):
 				if not quoi.has(x[0]):
 					quoi[x[0]] = []
 				quoi[x[0]].append([x[1], 0.0])
@@ -122,6 +122,12 @@ func _clore() -> void:
 			add_child(_portes[k]["noeud"])
 
 
+## Un canal où l'eau ne passe pas montre son fond sec.
+func _famille(q: Array) -> String:
+	var f := str(q[1]["famille"])
+	return f + "_sec" if f.begins_with("canal") and not vue.carte.canaux.coule.has(q[0]) and vue.existe("bras_%s_sec" % f) else f
+
+
 ## Les demi-sections de la case k, vers chacune de ses voisines, posées sur la pente du terrain.
 func _sections(k: Vector2i, f: String, bras: Array, u: float, etat := 0) -> Array:
 	if bras.is_empty():
@@ -130,7 +136,7 @@ func _sections(k: Vector2i, f: String, bras: Array, u: float, etat := 0) -> Arra
 	var c := Enceinte.centre_de(k)
 	var o: Vector3 = vue.vers3(c)
 	for d in bras:
-		var nom := "bras_" + f + ("_d" if d.x != 0 and d.y != 0 and vue.existe("bras_%s_d" % f) else "")
+		var nom := "bras_" + f.trim_suffix("_sec") + ("_d" if d.x != 0 and d.y != 0 and vue.existe("bras_%s_d" % f.trim_suffix("_sec")) else "") + ("_sec" if f.ends_with("_sec") else "")
 		var v: Vector3 = vue.vers3(c + Vector2(d) * u / 2.0) - o
 		var plat := Vector2(v.x, v.z)
 		var x := v / plat.length()                      # la pente penche les lisses, les pieux restent droits

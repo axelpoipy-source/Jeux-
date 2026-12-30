@@ -563,7 +563,7 @@ def un(a, modeles):
     for L in range(3):
         b = Bat(L)
         o = f(b, **k)
-        o = o if isinstance(o, dict) else b.rendre(0. if nom.startswith(("bras_", "pont_")) or nom.endswith(("_roue", "_ailes", "_balancier")) else -.2)
+        o = o if isinstance(o, dict) else b.rendre(0. if nom.startswith(("bras_", "pont_")) or nom.endswith(("_roue", "_ailes", "_balancier", "_tige")) else -.2)
         if "argile" in o:
             m = o["argile"]
             m["ao"] = np.clip(m["ao"], 0, 1)

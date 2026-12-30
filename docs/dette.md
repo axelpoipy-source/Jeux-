@@ -757,10 +757,8 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 
 ## Passage en 3D (en cours, 29/12)
 
-- Sous terre, chez soi et la vue haute de la cité montrent encore l'ancienne vue à plat.
-- Une chose sans modèle garde son dessin à plat, debout face à la caméra : tout ce qui vient après la préhistoire.
-- Les habits d'époque, légers ou de fourrure, et les coiffes ne sont pas encore en 3D.
-- 3D : lancé droit dans un creux entre deux buissons qui se touchent, le héros s'arrête au lieu de chercher un détour.
 - 3D : jamais mesurée sur un vrai téléphone ni sur le PC d'Axel ; les paliers « allege » sont réglés à l'estime.
-- Traces au sol, particules et effets de météo ne sont pas encore repris en 3D.
-- Fluidité jamais mesurée sur un vrai téléphone.
+- 3D : lancé droit dans un creux entre deux buissons qui se touchent, le héros s'arrête au lieu de chercher un détour.
+- 3D : la cinématique garde ses décors peints ; seuls ses gens sont filmés en 3D (`outils/lisse/figurants.gd`).
+- 3D : les cartes, tableaux et bannières des fenêtres sont les dessins d'avant, lissés (`outils/lisse/lisser.py`), pas refaits.
+- 3D : la clarté des fenêtres d'un bâtiment du camp suit l'heure, pas sa propre panne de courant (celle de la cité, si).

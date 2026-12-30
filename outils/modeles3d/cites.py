@@ -732,7 +732,7 @@ def puits_petrole(b):
     b.boite(1.7, 1.6, 1.6, "planche", "8a6844", [por(1.2, .7, 1.45, c="5a3a24", seuil=False)], x=2.3, z=-1.4, pignon=.6)
     b.toit2(1.7, 1.6, 1.6, .6, "tole", "7a7f80", x=2.3, z=-1.4, deb=.18, cote=.14)
     b.rond((2.7, 1.9, -2.3), .12, .12, 1.7, "metal", "3a3f44", 10, .4, c_haut="0c0a0a")
-    b.rond((-2.2, 0, -.7), .62, .60, .95, "planche", "7a5638", c_haut="14100e", matiere_haut="eau")
+    b.rond((-2.2, 0, -.7), .62, .60, .95, "planche", "7a5638", c_haut="14100e", matiere_haut="tole")
     for y in (.2, .72):
         b.rond((-2.2, y, -.7), .64, .64, .06, "metal", FER, haut=False, g=.5)
     for i, (X, Z) in enumerate(((-1.35, .15), (-.95, .3), (-1.12, -.15))):
@@ -1243,7 +1243,7 @@ def tour_jardin(b, l=4.4, p=4.0, n=9, e=1.55, graine=1, c="8fa9b3", dalle="e6e8e
 
 CITES = {
     "monastere": (monastere, {}), "chateau_fort": (chateau_fort, {}), "draperie": (draperie, {}), "hotel_de_ville": (hotel_de_ville, {}), "universite": (universite, {}), "cathedrale": (cathedrale, {}), "halle": (halle, {}), "hotel_dieu": (hotel_dieu, {}), "nitriere": (nitriere, {}), "bombarde": (bombarde, {}),
-    "houillere": (houillere, {}), "houillere_roue": (houillere_roue, {}), "pompe_a_feu": (pompe_a_feu, {}), "pompe_a_feu_balancier": (pompe_a_feu_balancier, {}), "observatoire": (observatoire, {}), "haut_fourneau_coke": (haut_fourneau_coke, {}), "atelier_machines": (atelier_machines, {}),
+    "houillere": (houillere, {}), "houillere_roue": (houillere_roue, {}), "pompe_a_feu": (pompe_a_feu, {}), "pompe_a_feu_balancier": (pompe_a_feu_balancier, {}), "pompe_a_feu_tige": (pompe_a_feu_tige, {}), "observatoire": (observatoire, {}), "haut_fourneau_coke": (haut_fourneau_coke, {}), "atelier_machines": (atelier_machines, {}),
     "filature": (filature, {}), "gare": (gare, {}), "hopital": (hopital, {}), "cabinet_physique": (cabinet_physique, {}), "bureau_telegraphe": (bureau_telegraphe, {}), "acierie": (acierie, {}), "puits_petrole": (puits_petrole, {}), "puits_petrole_balancier": (puits_petrole_balancier, {}), "halle_dynamos": (halle_dynamos, {}),
     "maison_ouvriere": (maison_ouvriere, {}), "maison_ouvriere2": (maison_ouvriere, V(graine=2, c="7d4438", porte="33506a", bow=True)), "maison_ouvriere3": (maison_ouvriere, V(graine=3, c="9a5a40", porte="7a2f2a", n=3)), "maison_ouvriere4": (maison_ouvriere, V(graine=4, c="a08a6a", porte="46584c", toit="6a4a40")), "maison_ouvriere5": (maison_ouvriere, V(graine=5, c="84402f", porte="2f4a3a", bow=True, l=4.7)), "maison_ouvriere6": (maison_ouvriere, V(graine=6, c="8f5644", porte="5a3a5a", n=3, bow=True)),
     "centrale_electrique": (centrale_electrique, {}), "fonderie_aluminium": (fonderie_aluminium, {}), "hangar_tracteurs": (hangar_tracteurs, {}), "antenne_radio": (antenne_radio, {}), "garage": (garage, {}), "aerodrome": (aerodrome, {}), "usine_engrais": (usine_engrais, {}), "laboratoire": (laboratoire, {}),

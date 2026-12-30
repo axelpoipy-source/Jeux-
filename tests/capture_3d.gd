@@ -62,9 +62,13 @@ func _initialize() -> void:
 		_p.vue3d.plongee = deg_to_rad(v[5])
 		var t0 := Time.get_ticks_msec()
 		var n := 0
+		RenderingServer.render_loop_enabled = false       # rien à dessiner en attendant (demande --fixed-fps 60)
 		while n < 1500 and (n < 90 or not _p.vue3d.complet()):
 			await process_frame
 			n += 1
+		RenderingServer.render_loop_enabled = true
+		for i in 4:
+			await process_frame
 		if v.size() > 6:
 			for i in int(v[6] * 60):
 				_p.humain._marcher(Vector2.RIGHT, 1.0 / 60.0)
@@ -308,11 +312,22 @@ func _amenager(quoi: String) -> void:
 				root.get_node("Technologies").etats[t]["etat"] = "maitrisee"
 			root.get_node("Technologies").progression_changee.emit()
 		for mot in quoi.substr(5).split(" "):
-			var o: Node = c.placer_objet(mot.get_slice("=", 0), _p.humain.position + Vector2(x, -20))
+			var o: Node = c.placer_objet(mot.get_slice("=", 0), _p.humain.position + Vector2(x, float(OS.get_environment("EN_Y")) if OS.get_environment("EN_Y") != "" else -20.0))
 			x += 60.0
 			for r in mot.get_slice("=", 1).split(",") if mot.contains("=") else []:
 				o.contenu[r.get_slice("*", 0)] = int(r.get_slice("*", 1))
 			o.maj_ratelier()
+			if mot == "charrette":                         # une vache entre les brancards
+				o.suivi["tire"] = {"id": OS.get_environment("BETE") if OS.get_environment("BETE") != "" else "vache", "etat": {"n": 0}}
+			if mot == "ecurie":
+				o.suivi["petits"] = [1, 2]
+				root.get_node("Etat").ajouter({"cheval": 5})
+			if mot == "centre_spatial":                    # la fusée monte depuis T secondes
+				for e in Donnees_().technologies:
+					root.get_node("Technologies").etats[e["id"]]["etat"] = "maitrisee"
+				c.cite.espace._passer("montee")
+				c.cite.espace._depuis = float(OS.get_environment("T"))
+				c.cite.espace.set_process(false)
 		return
 	if quoi.begins_with("barque"):                        # LIEU=barque:pirogue : sur la première eau profonde à l'est
 		var et := root.get_node("Etat")

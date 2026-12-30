@@ -130,7 +130,7 @@ func _ranger(quoi: Dictionary, nom: String, p: Vector2, qui: String, base := Bas
 		return
 	if not quoi.has(nom):
 		quoi[nom] = []
-	quoi[nom].append([Transform3D(base, vue.vers3(p)), 0.0])
+	quoi[nom].append([Transform3D(base, vue.vers3(p)), 0.0, null, absi(hash(qui))])
 	vue.formes.retirer(qui)
 	vue.formes.poser(qui, nom, p, base)
 

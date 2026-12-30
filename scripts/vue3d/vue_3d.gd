@@ -220,21 +220,21 @@ func voie_a(p: Vector2) -> float:
 	return pied_a(p) + 0.08
 
 
-## La bouche d'une cheminée du modèle nom : son point le plus haut autour de l'abscisse x (mètres).
-func bouche(nom: String, x: float) -> Vector3:
+## La bouche d'une cheminée du modèle nom : son point le plus haut autour de l'abscisse x (mètres), ou partout.
+func bouche(nom: String, x := INF) -> Vector3:
 	var cle := "%s %.1f" % [nom, x]
 	if not _bouches.has(cle):
 		var me := maillage(nom)
 		var haut := -1.0
 		for k in me.get_surface_count():
 			for v in (me.surface_get_arrays(k)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
-				if absf(v.x - x) < 1.6:
+				if (x == INF or absf(v.x - x) < 1.6):
 					haut = maxf(haut, v.y)
 		var s := Vector3.ZERO
 		var n := 0
 		for k in me.get_surface_count():
 			for v in (me.surface_get_arrays(k)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
-				if absf(v.x - x) < 1.6 and v.y > haut - 0.12:
+				if (x == INF or absf(v.x - x) < 1.6) and v.y > haut - 0.12:
 					s += v
 					n += 1
 		_bouches[cle] = s / maxi(1, n)
@@ -423,11 +423,14 @@ func matiere(nom: String) -> Material:
 	return _matieres[nom]
 
 
+const Rouage = preload("res://scripts/vue3d/rouage_3d.gd")
 func scene(nom: String, vivant := false) -> Node3D:
 	var ch := "res://assets/modeles/%s.glb" % nom
 	var s: Node3D = load(ch).instantiate()
 	for mi in s.find_children("*", "MeshInstance3D", true, false):
 		_habiller(mi.mesh, vivant, nom)
+	if conf["mobiles"].has(nom):
+		s.add_child(Rouage.monter(self, nom))
 	return s
 
 

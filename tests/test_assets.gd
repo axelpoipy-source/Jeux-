@@ -102,7 +102,8 @@ func _images_nommees(x, fichier: String) -> void:
 		for k in x:
 			var v = x[k]
 			if k in ["feuille", "icone"] and v is String and v.ends_with(".png"):
-				if not FileAccess.file_exists("res://assets/" + v):
+				# les gens de la cinématique, filmés en 3D, n'ont que leur image lisse
+				if not FileAccess.file_exists("res://assets/" + v) and not FileAccess.file_exists("res://assets/lisse/%s.lisse" % str(v).get_basename()):
 					erreurs.append("%s : image introuvable %s" % [fichier, v])
 			else:
 				_images_nommees(v, fichier)

@@ -393,5 +393,5 @@ func garnir(liste: Array) -> void:
 		for x in ([nom, nom + "_f"] if o[3] and vue.existe(nom + "_f") else [nom]):
 			if not par.has(x):
 				par[x] = []
-			par[x].append([t, ch])
+			par[x].append([t, ch, noeud, absi(hash(str(o[0])))])
 	vue.decor.poser(m, par)
