@@ -165,7 +165,7 @@ func suivre(delta: float) -> void:
 		_promener(p, delta)
 		return
 	position = vue.vers3(p)
-	position.y = vue.pied_a(p)
+	position.y = vue.pied_a(p) if not ("def" in double and double.def.has("aquatique")) else vue.hauteur(p)      # le poisson passe sous le pont
 	if _bati:
 		_batir(delta)
 	if not _etats.is_empty() and double.sprite != null:

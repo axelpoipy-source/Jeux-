@@ -247,7 +247,7 @@ func herber(oui: bool) -> void:
 				var tb := Basis(Vector3.UP, ang).scaled(Vector3(ec, ec * (0.7 + 0.55 * part) * (0.75 + 0.6 * vue.trouble(p.x * 0.6, p.y * 0.6)), ec))
 				if not par.has(nom):
 					par[nom] = []
-				par[nom].append([Transform3D(tb, Vector3(g.x, hauteur(p), g.y)), _sol_c[k]])
+				par[nom].append([Transform3D(tb, Vector3(g.x, hauteur(p), g.y)), Color(_sol_c[k], 1.0 - _sol_u[k].y)])      # a : ce que l'hiver y peut
 			for nom in par:
 				var mm := MultiMesh.new()
 				mm.transform_format = MultiMesh.TRANSFORM_3D

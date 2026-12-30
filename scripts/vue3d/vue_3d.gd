@@ -313,7 +313,9 @@ func _habiller(me: Mesh, vivant: bool, nom := "") -> void:
 	var arbre: bool = not roche and nom != "abri" and noms.any(func(x): return x in ["feuillage", "aiguilles", "houppes", "houppes_vertes"])
 	for k in me.get_surface_count():
 		var a := me.surface_get_material(k)
-		if not a is ShaderMaterial and a != null:
+		if vivant and a == _matieres.get("argile"):       # déjà montré une fois comme une chose posée là : c'est un vivant
+			me.surface_set_material(k, matiere("vivant"))
+		elif not a is ShaderMaterial and a != null:
 			me.surface_set_material(k, matiere(a.resource_name if a.resource_name != "argile" else "vivant" if vivant else "roche" if roche else "ecorce" if arbre else "argile"))
 
 

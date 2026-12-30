@@ -36,6 +36,8 @@ func _initialize() -> void:
 			continue
 		var v := a[k].split_floats(",")
 		_p.humain.position = _depart + Vector2(v[0], v[1])
+		if OS.get_environment("LIEU") != "":            # LIEU=pont : au pied d'un pont jeté sur l'eau voisine ; LIEU=champ : au bord d'un champ
+			_amenager(OS.get_environment("LIEU"))
 		_p.monde.suivre(_p.humain.position, true)
 		_p._cadrer()
 		_p._zoom_cible = v[2]
@@ -71,6 +73,32 @@ func _initialize() -> void:
 		print("vue ", k - 2, " : ", n, " images, ", Time.get_ticks_msec() - t0, " ms, triangles ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), ", tracés ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		RenderingServer.render_loop_enabled = false
 	quit()
+
+
+func _amenager(quoi: String) -> void:
+	var c: Node = _p.monde
+	var pont: GDScript = load("res://scripts/pont.gd")
+	for r in range(2, 120):
+		for a in 20:
+			var q: Vector2 = (_depart + Vector2.from_angle(TAU * a / 20.0) * r * 24.0).round()
+			if quoi == "pont" and c.eau_a(q) != 0:
+				var t: Dictionary = pont.franchir(c, q)
+				if t.has("a") and t["a"].distance_to(t["b"]) > 90.0:
+					c.poser_pont(t["a"], t["b"])
+					_p.humain.position = t["a"].lerp(t["b"], 0.35)
+					print("pont ", t)
+					return
+			elif quoi == "champ" and range(-6, 7).all(func(i): return range(-4, 5).all(func(j): return c.eau_a(q + Vector2(i, j) * 16.0) == 0)):
+				for x in c.autour(q, 170.0):
+					if not c.places.has(x):
+						c.retirer_objet(x)
+				var ids: Array = load("res://scripts/champs.gd").conf()["cultures"].keys()
+				for i in 12:
+					for j in 6:
+						var k: Vector2i = c.champs.case_de(q + Vector2(-88 + i * 16, -50 + j * 16))
+						c.champs._ouvrir(k, {"c": ids[(i / 2) % ids.size()], "t": root.get_node("Etat").temps_jeu - 6.0 * float(Donnees_().population["tribu"]["duree_jour_s"]) * j, "av": ""})
+				_p.humain.position = q + Vector2(0, 66)
+				return
 
 
 func _tracer(pas: String) -> void:
