@@ -56,6 +56,8 @@ func _initialize() -> void:
 		if OS.get_environment("METEO") != "":           # le temps voulu, d'un bout à l'autre
 			etat.creatif = true
 			etat.monde_creatif["temps"] = OS.get_environment("METEO")
+		if OS.get_environment("LIEU").contains("+courant"):
+			process_frame.connect(func(): etat.cite["courant"] = {"part": 1.0, "usines": true, "du": {}})
 		_p.vue3d.lacet = deg_to_rad(v[4])
 		_p.vue3d.plongee = deg_to_rad(v[5])
 		var t0 := Time.get_ticks_msec()
@@ -168,6 +170,10 @@ func _fonder(quoi: String) -> void:
 			var la: float = s - long / 2.0
 			s -= long + 3.0
 			w.montrer(q, cite.voies.place(voie, cumul, la), cite.voies.cap(voie, cumul, la, long * 0.3), la)
+	if quoi.contains("+courant"):                         # la ville éclairée
+		etat.cite["courant"] = {"part": 1.0, "usines": true, "du": {}}
+		cite.courant._planter()
+		print("réverbères ", cite.courant._reverberes.size())
 	print(cite.lots().size(), " terrains, rues ", cite._rues.size(), " places ", cite._places.size())
 	var m: Array = cite.lots().filter(func(l): return l["t"] == "maisons")
 	_p.humain.position = Vector2(float(m[m.size() / 2]["s"][0]), float(m[m.size() / 2]["s"][1]))
@@ -179,6 +185,8 @@ func _fonder(quoi: String) -> void:
 			_p.humain.position = Vector2(us[0]["x"], float(us[0]["y"]) + 40.0)
 	for i in 10:
 		await process_frame
+	if quoi.contains("+courant"):
+		etat.cite["courant"] = {"part": 1.0, "usines": true, "du": {}}
 
 
 func _amenager(quoi: String) -> void:

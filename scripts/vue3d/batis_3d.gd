@@ -17,6 +17,8 @@ var _tenu_id := ""
 var _t := 0.0
 var _halos: MultiMeshInstance3D        # la lumière des réverbères
 var _signe_lampes := ""
+var _lampes: Array = []                # les vraies lumières, aux réverbères les plus proches de l'œil
+var _places_lampes: Array = []
 
 
 func vider() -> void:
@@ -325,6 +327,31 @@ func ponton(a: Vector2, b: Vector2) -> Node3D:
 
 
 # ------------------------------------------------------------------ réverbères
+## Six lumières suffisent : elles vont aux réverbères proches de ce qu'on regarde et s'éteignent en douceur au loin.
+func _porter_la_lumiere(n: int, force: float) -> void:
+	if n == 0 or force <= 0.02:
+		for x in _lampes:
+			x.visible = false
+		return
+	while _lampes.size() < 6:
+		var o := OmniLight3D.new()
+		o.light_color = Color(1.0, 0.78, 0.50)
+		o.omni_range = 7.5
+		o.omni_attenuation = 1.1
+		o.light_specular = 0.2
+		add_child(o)
+		_lampes.append(o)
+	var lui: Vector3 = vue.vise_vu
+	var pres := _places_lampes.duplicate()
+	pres.sort_custom(func(a, b): return a.distance_squared_to(lui) < b.distance_squared_to(lui))
+	var loin: float = pres[6].distance_to(lui) if pres.size() > 6 else 60.0
+	for i in 6:
+		_lampes[i].visible = i < pres.size()
+		if i < pres.size():
+			_lampes[i].position = pres[i]
+			_lampes[i].light_energy = 2.4 * force * smoothstep(0.0, 8.0, loin - pres[i].distance_to(lui))
+
+
 func _eclairer() -> void:
 	var c = vue.carte.cite.courant if vue.carte.cite != null and "courant" in vue.carte.cite else null
 	var l: Array = c._reverberes.filter(func(r): return is_instance_valid(r)) if c != null else []
@@ -335,6 +362,7 @@ func _eclairer() -> void:
 		_halos.visible = not l.is_empty()
 		if c != null:
 			_halos.material_override.set_shader_parameter("force", c._fenetres.get_shader_parameter("force"))
+	_porter_la_lumiere(l.size() if c != null else 0, float(c._fenetres.get_shader_parameter("force")) if c != null else 0.0)
 	if signe == _signe_lampes:
 		return
 	_signe_lampes = signe
@@ -346,7 +374,7 @@ func _eclairer() -> void:
 		_halos = MultiMeshInstance3D.new()
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for genre in 2:
+		for genre in [1]:
 			for k in [0, 1, 2, 0, 2, 3]:
 				var q: Vector2 = [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)][k]
 				st.set_uv(q * 0.5 + Vector2.ONE * 0.5)
@@ -356,6 +384,7 @@ func _eclairer() -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = st.commit()
 		_halos.multimesh = mm
+		_halos.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(8000, 1000, 8000))
 		var mt := ShaderMaterial.new()
 		mt.shader = load("res://assets/shaders/relief/halo_lampe.gdshader")
 		_halos.material_override = mt
@@ -363,9 +392,11 @@ func _eclairer() -> void:
 		add_child(_halos)
 	_halos.multimesh.instance_count = l.size()
 	var places := []
+	_places_lampes.clear()
 	for i in l.size():
 		var p: Vector3 = vue.vers3(l[i].position)
 		places.append([Transform3D(Basis.IDENTITY, p), 0.0])
+		_places_lampes.append(p + Vector3(0, 2.45, 0))
 		_halos.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, p))
 	vue.decor.poser(cle, {"reverbere": places})
 

@@ -55,7 +55,15 @@ void fragment() {
 			float d = texture(profondeur, u).r;
 			vec4 w = INV_PROJECTION_MATRIX * vec4(vec3(u, d) * 2.0 - 1.0, 1.0);
 			float z = w.z / w.w;
-			if (z > q.z && z - q.z < pas * 2.5 + 0.4) {
+			if (z > q.z && z - q.z < pas * abs(rv.z) * 1.3 + 0.5) {
+				vec3 bas = q - rv * pas / 1.16, haut = q;           // le bord exact de ce qui se mire, sans marches
+				for (int e = 0; e < 5; e++) {
+					vec3 mi = 0.5 * (bas + haut);
+					vec4 km = PROJECTION_MATRIX * vec4(mi, 1.0);
+					vec2 um = km.xy / km.w * 0.5 + 0.5;
+					vec4 wm = INV_PROJECTION_MATRIX * vec4(vec3(um, texture(profondeur, um).r) * 2.0 - 1.0, 1.0);
+					if (wm.z / wm.w > mi.z) { haut = mi; u = um; } else { bas = mi; }
+				}
 				vec2 b = smoothstep(vec2(0.0), vec2(0.08), u) * smoothstep(vec2(1.0), vec2(0.9), u);
 				mire = mix(mire, textureLod(ecran, clamp(u + n.xz * vec2(0.10, 0.22), vec2(0.0), vec2(1.0)), 2.0).rgb, b.x * b.y);
 				break;

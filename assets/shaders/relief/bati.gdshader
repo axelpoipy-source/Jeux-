@@ -14,7 +14,7 @@ uniform float allume = 1.0;          // les vitres éclairées la nuit ; 0 : plu
 
 varying vec3 monde;
 varying vec3 debout;
-varying vec3 centre;
+varying flat vec3 centre;
 varying float lustre;
 
 void vertex() {
@@ -181,7 +181,7 @@ void fragment() {
 		c = mix(c, vitre, verre);
 		g = mix(0.25, 0.92, verre);
 		if (m != 14) {
-			float qui = m == 10 ? h1(floor(monde.xz * 0.7) + floor(monde.y / 1.6) * 13.0) : h1(vec2(floor(p.x / 2.85), floor(p.y / 1.45)) + centre.xz);
+			float qui = h1(vec2(floor(fract(UV.y * 64.0) * 40.0) * 1.37, 3.0) + floor(centre.xz * 4.0));      // chaque vitre a son tirage (outils/modeles3d/vitres.py)
 			float vit = step(m == 10 ? 0.30 : 0.45, qui) * smoothstep(0.35, 0.75, nuit) * allume;
 			lueur = vec3(1.0, 0.62, 0.26) * (m == 18 && fract(qui * 9.0) > 0.5 ? vec3(0.75, 1.15, 1.9) : vec3(1.0)) * vit * verre * (0.75 + 0.5 * bruit2(p * 0.4 + qui)) * 1.15;
 		}

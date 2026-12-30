@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
-// La lumière d'un réverbère : une nappe douce au sol (UV2.x = 0) et un éclat autour du verre (UV2.x = 1, tourné vers l'œil).
+// La lumière d'un réverbère : un éclat autour du verre, tourné vers l'œil (UV2.x = 1).
 uniform float force = 0.0;
 uniform vec3 teinte : source_color = vec3(1.0, 0.80, 0.50);
 
