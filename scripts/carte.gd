@@ -891,7 +891,7 @@ func vers_monde(q: Vector2, viser := true) -> Vector2:
 
 func _process(delta: float) -> void:
 	if en_3d():
-		var portee := 560.0 if is_nan(regard.x) else 900.0
+		var portee := 560.0 * lerpf(1.0, vue3d.finesse, 0.55) if is_nan(regard.x) else 900.0
 		_vue = Rect2(point_vu(), Vector2.ZERO).grow(portee)      # on voit de tous les côtés
 	else:
 		_vue = (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(96.0)
@@ -1032,6 +1032,25 @@ func eau_a(p: Vector2) -> int:
 	var j := floori(fy)
 	var u := fx - i
 	var v := fy - j
+	var m := Vector2i(floori(float(i) / n), floori(float(j) / n))
+	if morceaux.has(m) and i - m.x * n < n - 1 and j - m.y * n < n - 1:      # le cas courant : la case entière est dans un morceau
+		var d: Dictionary = morceaux[m]["donnees"]
+		var cote: int = d["cote"]
+		var k: int = (j - int(d["j0"])) * cote + i - int(d["i0"])
+		var e: Variant = d["eau"]
+		var a0: int = e[k]
+		var a1: int = e[k + 1]
+		var a2: int = e[k + cote]
+		var a3: int = e[k + cote + 1]
+		if a0 + a1 + a2 + a3 == 0:
+			return 0
+		var niv: PackedFloat32Array = d["niveau"]
+		if lerpf(lerpf(niv[k], niv[k + 1], u), lerpf(niv[k + cote], niv[k + cote + 1], u), v) <= 0.0:
+			return 0
+		for c in [2, 1, 4, 3]:
+			if a0 == c or a1 == c or a2 == c or a3 == c:
+				return c
+		return 0
 	var s00 := sommet(i, j)
 	var s10 := sommet(i + 1, j)
 	var s01 := sommet(i, j + 1)

@@ -1187,7 +1187,17 @@ func _process(delta: float) -> void:
 			au_loin = true
 			carte.endormir(self)
 		return
+	# en 3D, on voit de tous les côtés : une bête un peu loin vit une image sur deux, son modèle lisse son chemin
+	if carte.en_3d() and def.has("comportement") and carte.heros != null and position.distance_squared_to(carte.heros.position) > 57600.0:
+		_en_retard += delta
+		if (Engine.get_process_frames() + index) % 2 == 0:
+			return
+		delta = _en_retard
+	_en_retard = 0.0
 	_vivre(delta)
+
+
+var _en_retard := 0.0
 
 
 ## Revenue près de l'écran : elle bouge de nouveau à chaque image.
@@ -1274,7 +1284,7 @@ func _vivre(delta: float) -> void:
 			carte.effets.souffler(self, delta, _largeur, _hauteur_image(), sprite.flip_h)
 	elif def.has("aquatique") and not epuise and sprite:
 		_nager(delta)
-	if sprite:
+	if sprite and not carte.en_3d():
 		# un grand élément qui cache le personnage devient translucide
 		var h: Node2D = carte.heros
 		var devant := _surveille and _cache_le_but()
@@ -2345,13 +2355,19 @@ func _lacher_proie() -> void:
 
 
 # ------------------------------------------------------------------ poissons
+var _regard_eau := 0
+
+
 ## Un poisson nage d'un point à l'autre de son eau (même nature d'eau : rivière, lac, mer), sans
 ## jamais en sortir (le corps entier reste dans l'eau, pas seulement son centre), et file plus vite
 ## quand quelqu'un s'approche de la berge.
 func _nager(delta: float) -> void:
-	if not dans_l_eau_entier(position):
-		_remettre_a_l_eau()
-		return
+	_regard_eau -= 1
+	if _regard_eau <= 0:                 # son chemin a été vérifié d'avance (plus bas) : un regard de temps en temps suffit
+		_regard_eau = 20 + index % 7
+		if not dans_l_eau_entier(position):
+			_remettre_a_l_eau()
+			return
 	var aq: Dictionary = def["aquatique"]
 	var v := float(aq.get("vitesse_px_s", 10))
 	var h: Node2D = carte.heros
@@ -2380,7 +2396,7 @@ func _nager(delta: float) -> void:
 				break
 		return
 	var pas := vers.normalized() * minf(v * delta, vers.length())
-	if not dans_l_eau_entier(position + pas):
+	if _regard_eau % 5 == 0 and not dans_l_eau_entier(position + pas):
 		_cible = position      # la rive, à un pixel près : il change de route
 		return
 	position += pas

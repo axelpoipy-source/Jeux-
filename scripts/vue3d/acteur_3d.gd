@@ -106,7 +106,7 @@ func eloigner(d: float) -> void:
 	if _habits.is_empty():
 		return
 	var c: Dictionary = vue.conf["habits"]
-	var loin := d > float(c["loin_m"]) + (-2.0 if _loin else 2.0)
+	var loin: bool = d > float(c["loin_m"]) * vue.finesse + (-2.0 if _loin else 2.0)
 	var h := _habits
 	if vue.horloge > _revoir and ("membre_id" in double or _quidam):
 		_revoir = vue.horloge + float(c["revoir_s"])
@@ -179,10 +179,29 @@ func inerte() -> bool:
 	return not _quidam and _joueur == null and _feu == null and _bati == null and "def" in double and not double.def.has("comportement") and not double.def.has("aquatique")
 
 
+func avancer(delta: float) -> void:
+	if _joueur != null and _demarche == null and _joueur.active and _joueur.callback_mode_process == AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL:
+		_joueur.advance(delta)
+
+
+func petit() -> bool:
+	return "def" in double and (double.def.has("aquatique") or _rayon < 0.16)
+
+
 ## Hors de l'image, le corps garde sa pose.
 func animer(oui: bool) -> void:
 	if _joueur != null and _demarche == null and _joueur.active != oui:
 		_joueur.active = oui
+	if _joueur != null and _demarche == null:              # vu de loin, il ne change de pose que quand on le déplace
+		var seul := AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if rythme > 1 else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+		if _joueur.callback_mode_process != seul:
+			_joueur.callback_mode_process = seul
+	if _corps != null and _anime != oui:                 # ni l'échine, ni les mains, ni les doigts
+		_anime = oui
+		_corps.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
+
+
+var _anime := true
 
 
 ## Homme, femme ou enfant : le corps de quelqu'un de la tribu.

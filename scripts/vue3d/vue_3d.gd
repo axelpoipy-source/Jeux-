@@ -76,7 +76,7 @@ func configurer(p: Node) -> void:
 	_env.background_mode = Environment.BG_SKY
 	var ciel := Sky.new()
 	ciel.sky_material = matiere("ciel")
-	ciel.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+	ciel.process_mode = Sky.PROCESS_MODE_QUALITY       # ses reflets ne servent pas : ne jamais les recalculer
 	ciel.radiance_size = Sky.RADIANCE_SIZE_32
 	_env.sky = ciel
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -393,7 +393,7 @@ func matiere(nom: String) -> Material:
 	if not _matieres.has(nom):
 		var mt := ShaderMaterial.new()
 		# mêmes matières, autres habitudes : la pierre et le bois prennent la neige, les aiguilles restent l'hiver
-		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % {"aiguilles": "feuillage", "houppes": "feuillage", "houppes_vertes": "feuillage", "vivant": "argile", "roche": "argile", "ecorce": "argile", "mur": "argile", "sol_dedans": "argile"}.get(nom, nom))
+		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % {"aiguilles": "feuillage", "houppes": "feuillage", "houppes_vertes": "feuillage", "houppes_aiguilles": "feuillage", "vivant": "argile", "roche": "argile", "ecorce": "argile", "mur": "argile", "sol_dedans": "argile"}.get(nom, nom))
 		if nom in ["roche", "ecorce"]:
 			mt.set_shader_parameter("peinte", true)
 			mt.set_shader_parameter("peinture", load("res://assets/shaders/relief/bruits/%s_peinte.png" % nom))
@@ -408,6 +408,7 @@ func matiere(nom: String) -> Material:
 			mt.set_shader_parameter("coupe", true)
 		if nom.begins_with("houppes"):
 			mt.set_shader_parameter("houppe", true)
+			mt.set_shader_parameter("masse", load("res://assets/shaders/relief/bruits/masse_%s.png" % ("aiguilles" if nom == "houppes_aiguilles" else "feuilles")))
 		if nom in ["feuillage", "houppes"]:
 			mt.set_shader_parameter("caduc", true)
 		if nom == "sol_monde":
@@ -439,7 +440,7 @@ func _habiller(me: Mesh, vivant: bool, nom := "") -> void:
 		return
 	var roche: bool = conf["roches"].any(func(d): return nom.begins_with(d))
 	var noms: Array = range(me.get_surface_count()).map(func(k): return me.surface_get_material(k).resource_name if me.surface_get_material(k) != null else "")
-	var arbre: bool = not roche and nom != "abri" and noms.any(func(x): return x in ["feuillage", "aiguilles", "houppes", "houppes_vertes"])
+	var arbre: bool = not roche and nom != "abri" and noms.any(func(x): return x in ["feuillage", "aiguilles"] or x.begins_with("houppes"))
 	for k in me.get_surface_count():
 		var a := me.surface_get_material(k)
 		if vivant and a == _matieres.get("argile"):       # déjà montré une fois comme une chose posée là : c'est un vivant
@@ -570,7 +571,8 @@ func _process(delta: float) -> void:
 	_cadrer(h)
 	_eclaircir_l_herbe()
 	temps.avancer(delta, h)
-	_eclairer()
+	if _image % 3 == 0 or temps.flash > 0.0 or sous_terre or dedans >= 0 or _ciel_change:      # le soleil n'avance pas d'une image à l'autre
+		_eclairer()
 
 
 ## Le milieu de ce qu'on regarde : le personnage, ou la cité vue d'en haut.
@@ -579,14 +581,22 @@ func ici() -> Vector2:
 
 
 func _basculer(oui: bool) -> void:
+	_ciel_change = _image < 30
 	if oui == active and visible == oui:
 		return
+	_ciel_change = true
 	active = oui
 	visible = oui
 	camera.current = oui
 	var ecran := get_viewport()
 	# sans ce lissage, chaque brin et chaque contour se découpe en marches d'escalier
-	ecran.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][int(conf["allege"]["paliers"][_palier]["msaa"])] if oui else Viewport.MSAA_DISABLED
+	if oui and not _partie_la:
+		_partie_la = true
+		var k := _palier_de_depart()
+		if k > 0:
+			regler_la_qualite(k)
+		get_tree().root.size_changed.connect(_tailler_l_image)
+	_tailler_l_image()
 	_lisser()
 	if oui:
 		ecran.canvas_cull_mask &= ~COUCHE_PLATE
@@ -664,6 +674,8 @@ func _suivre_terrain(p: Vector2) -> void:
 	if d < 1 << 30:
 		_travail = Souffle.Travail.new(_batir.bind(voulu))
 		return
+	if _image % 3 != 0:
+		return
 	_tour = (_tour + 1) % maxi(1, _terrains.size())
 	_garnir(_terrains.keys()[_tour])
 
@@ -676,14 +688,22 @@ var _prepare := false                  # derrière la cinématique, on bâtit de
 func _eclaircir_l_herbe() -> void:
 	var o := camera.global_position
 	var h: Dictionary = conf["herbe"]
-	for m in _terrains:
-		for mi in _terrains[m]._herbe:
+	var tous := _terrains.keys()               # un morceau par image, chacun son tour
+	for _k in tous.size():
+		_rang_herbe = (_rang_herbe + 1) % tous.size()
+		if _terrains[tous[_rang_herbe]]._herbe.is_empty():
+			continue
+		for mi in _terrains[tous[_rang_herbe]]._herbe:
 			var c: Vector3 = mi.global_position + mi.get_meta("milieu")
 			var d := maxf(0.0, Vector2(o.x - c.x, o.z - c.z).length() - 5.0)
-			var part := lerpf(1.0, float(h["loin"]), smoothstep(float(h["pres_m"]) * 0.5, float(h["pres_m"]) * 1.5, d))
-			var n: int = roundi(mi.multimesh.instance_count * part)
+			var part := lerpf(1.0, float(h["loin"]), smoothstep(float(h["pres_m"]) * 0.5, float(h["pres_m"]) * 1.5, d / lerpf(1.0, finesse, 0.5)))
+			var n: int = roundi(mi.multimesh.instance_count * part * brins)
 			if absi(n - mi.multimesh.visible_instance_count) > 8 or mi.multimesh.visible_instance_count < 0:
 				mi.multimesh.visible_instance_count = n
+		break
+
+
+var _rang_herbe := 0
 
 
 ## Pendant la cinématique : le paysage des alentours et son herbe, pour qu'il sorte de sa grotte dans un pays fini.
@@ -810,8 +830,9 @@ func _suivre_acteurs(delta: float) -> void:
 	_image += 1
 	_recenser()
 	var abrite: bool = partie.humain != null and partie.humain.get("_sommeil") != null and partie.humain._sommeil.dedans()     # il dort dans sa hutte : elle reste entière
-	for id in _acteurs:
-		var a: Node3D = _acteurs[id]
+	for a in _vifs:
+		if not is_instance_valid(a) or a.is_queued_for_deletion():
+			continue
 		if not is_instance_valid(a.double):
 			a.visible = false
 			continue
@@ -819,16 +840,26 @@ func _suivre_acteurs(delta: float) -> void:
 		a.attente += delta
 		if a.rythme <= 1 or (_image + a.rang) % a.rythme == 0:
 			a.suivre(a.attente)
+			if a.rythme > 1 and a is Acteur:
+				a.avancer(a.attente)
 			a.attente = 0.0
-		if a is Acteur and a._masse.size.y > 0.0:              # un bâtiment ne cache pas le personnage
+	for a in _masses:                                          # un bâtiment ne cache pas le personnage
+		if is_instance_valid(a) and is_instance_valid(a.double):
 			a.degager_la_vue(camera.global_position, Vector3.INF if partie.vue_haute or abrite else vise_vu, delta, (_image + a.rang) % 6 == 0)
-	_ecarter(delta)
+	if _image % 2 == 0:
+		_ecarter(delta * 2.0)
 	_suivre_traits()
 
 
 var _image := 0
+var _ciel_change := true
 var _rang_recense := 0
 var _vus: Dictionary = {}
+var _vifs: Array = []                  # ceux qu'il faut suivre d'image en image ; un coffre, un four éteint : au recensement
+var _masses: Array = []                # ceux qui peuvent cacher le personnage
+var intrus: Array = []
+var _intrus_vus: Array = []
+const IntrusType := preload("res://scripts/intrus.gd")
 
 
 ## Qui est là, et à quel rythme le montrer : à chaque image près de nous et sous nos yeux, une sur deux au loin, une sur
@@ -837,19 +868,26 @@ var _vus: Dictionary = {}
 func _recenser() -> void:
 	var pres: Vector2 = ici()
 	var tous: Array = carte.objets.get_children()
-	var fin := mini(_rang_recense + maxi(150, tous.size() / 8), tous.size())
+	var portee := 1.4e6 * minf(1.0, finesse * finesse * 1.6)
+	var fin := mini(_rang_recense + maxi(80, tous.size() / 24), tous.size())
 	for k in range(_rang_recense, fin):
 		var o = tous[k]
-		if o is ObjetCarteType and pres.distance_squared_to(o.position) < 1.4e6 and (o.cle == "" or a_part(o.def)) and not Batis.famille_3d(o.def) and o.pont.is_empty() and not o.chantier.has("pont"):
+		if o is ObjetCarteType and pres.distance_squared_to(o.position) < portee and (o.cle == "" or a_part(o.def)) and not Batis.famille_3d(o.def) and o.pont.is_empty() and not o.chantier.has("pont"):
 			_vus[o.get_instance_id()] = o
-		elif not o is ObjetCarteType and pres.distance_squared_to(o.position) < 1.4e6 and (o.has_meta("en3d") if o.has_meta("en3d") else _reconnaitre(o)):
+		elif not o is ObjetCarteType and pres.distance_squared_to(o.position) < portee and (o.has_meta("en3d") if o.has_meta("en3d") else _reconnaitre(o)):
 			_vus[o.get_instance_id()] = o
+		if o is IntrusType:
+			_intrus_vus.append(o)
 	_rang_recense = fin
 	if fin < tous.size():
 		return
 	_rang_recense = 0
 	var vus := _vus
 	_vus = {}
+	intrus = _intrus_vus
+	_intrus_vus = []
+	_vifs = []
+	_masses = []
 	for o in carte.humains():
 		if is_instance_valid(o):
 			vus[o.get_instance_id()] = o
@@ -875,12 +913,20 @@ func _recenser() -> void:
 		var d := vers.length()
 		var devant := d < 9.0 or vers.dot(av) > 0.45 * d
 		q.eloigner(d)
+		if q is Acteur and q._masse.size.y > 0.0:
+			_masses.append(q)
 		if q.double == partie.humain or q.double == regarde:
 			q.rythme = 1
 		elif q.inerte():
-			q.rythme = 12
+			q.rythme = 1
+			q.suivre(q.attente)
+			q.attente = 0.0
+			q.animer(devant)
+			continue
 		else:
-			q.rythme = (1 if d < 34.0 else 2) if devant else 8
+			var pres_m := (14.0 if q is Acteur and q.petit() else 34.0) * finesse       # un poisson se voit moins loin qu'un cerf
+			q.rythme = (1 if d < pres_m else (2 if d < pres_m * 1.8 else 4)) if devant else 10
+		_vifs.append(q)
 		q.animer(devant)
 
 
@@ -954,7 +1000,7 @@ const ObjetCarteType := preload("res://scripts/objet_carte.gd")
 ## Deux corps ne se mêlent jamais : bêtes et gens qui se touchent s'écartent, chacun de moitié. Un corps est long comme
 ## la bête, large comme elle. Au repos, leurs doubles de la carte s'écartent aussi, pour ne pas revenir l'un dans l'autre.
 func _ecarter(delta: float) -> void:
-	var l: Array = _acteurs.values().filter(func(a): return a._rayon > 0.0 and a.visible and a._ici != Vector2.INF and a.position.distance_squared_to(camera.position) < 3600.0)
+	var l: Array = _vifs.filter(func(a): return is_instance_valid(a) and a._rayon > 0.0 and a.visible and a._ici != Vector2.INF and a.position.distance_squared_to(camera.position) < 3600.0)
 	for i in l.size():
 		var a: Node3D = l[i]
 		for j in range(i + 1, l.size()):
@@ -1062,21 +1108,65 @@ func _heure_du_ciel(h: float) -> float:
 
 
 # ------------------------------------------------------------------ un appareil qui peine
+const FICHIER_QUALITE := "user://qualite_3d.json"
 var _palier := 0
+var _plafond := 0                      # le palier au-dessus duquel cet appareil peine
 var _peine_s := 0.0
+var _aise_s := 0.0
 var _moy_ms := 16.0
+var _partie_la := false                # la qualité de départ est réglée
+var _essai_s := 1000.0                 # depuis quand il est à ce palier
+
+
+## Le palier d'où partir : celui où l'appareil s'était arrêté, sinon léger sur un téléphone, moyen sur un ordinateur.
+func _palier_de_depart() -> int:
+	if DisplayServer.get_name() == "headless" or OS.has_feature("movie") or Engine.max_fps > 0 or fige_la_qualite or OS.get_cmdline_args().has("-s"):
+		return 0
+	var k := -1
+	if FileAccess.file_exists(FICHIER_QUALITE):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(FICHIER_QUALITE))
+		if d is Dictionary:
+			k = int(d.get("palier", -1))
+			_plafond = clampi(int(d.get("plafond", 0)) - 1, 0, 5)       # on lui redonne une chance à chaque partie
+	if k < 0:
+		k = int(conf["allege"]["depart"]["telephone" if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") else "ordinateur"])
+	return clampi(k, 0, conf["allege"]["paliers"].size() - 1)
 
 
 func _alleger(vrai: float) -> void:
 	var c: Dictionary = conf["allege"]
 	if vrai > 0.25 or DisplayServer.get_name() == "headless" or OS.has_feature("movie") or Engine.max_fps > 0 or fige_la_qualite:
 		return                     # un gel (chargement, onglet caché) ne dit rien de la machine
-	_moy_ms = lerpf(_moy_ms, vrai * 1000.0, 0.03)
+	_essai_s += vrai
+	_moy_ms = lerpf(_moy_ms, vrai * 1000.0, 1.0 - exp(-vrai * 2.0))
 	_peine_s = _peine_s + vrai if _moy_ms > float(c["trop_ms"]) else 0.0
+	_aise_s = _aise_s + vrai if _moy_ms < 17.6 else 0.0
 	if _peine_s > float(c["attend_s"]) and _palier < c["paliers"].size() - 1:
+		# c'est le calcul qui prend le temps, pas le dessin : enlever encore du détail n'y changerait presque rien
+		if _palier >= 4 and Cadence.calcul() > 14.0:
+			_peine_s = 0.0
+			Cadence.poser()
+			return
+		if _essai_s < 30.0:
+			_plafond = _palier + 1                     # il vient d'essayer mieux : ce n'est pas pour lui
+		_noter_la_qualite(mini(_palier + (2 if _moy_ms > 36.0 else 1), c["paliers"].size() - 1))
+	elif _peine_s > float(c["attend_s"]):
 		_peine_s = 0.0
-		_moy_ms = 16.0
-		regler_la_qualite(_palier + 1)
+		Cadence.poser()
+	elif _aise_s > float(c["aise_s"]) and _palier > _plafond:
+		_noter_la_qualite(_palier - 1)
+
+
+func _noter_la_qualite(k: int) -> void:
+	_peine_s = 0.0
+	_aise_s = 0.0
+	_essai_s = 0.0
+	_moy_ms = 17.0
+	regler_la_qualite(k)
+	Cadence.relancer()
+	var f := FileAccess.open(FICHIER_QUALITE, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"palier": k, "plafond": _plafond}))
 
 
 var fige_la_qualite := false           # les captures lentes gardent la plus belle image
@@ -1087,20 +1177,48 @@ func regler_la_qualite(k: int) -> void:
 	var p: Dictionary = conf["allege"]["paliers"][k]
 	finesse = float(p["finesse"])
 	portee_herbe = float(p["herbe"])
+	brins = float(p["brins"])
+	fond_m = float(p["fond_m"])
 	_ombre_m = float(p["ombre_m"])
-	var ecran := get_viewport()
-	ecran.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][int(p["msaa"])] if active else Viewport.MSAA_DISABLED
-	ecran.scaling_3d_scale = float(p["image"])
+	_env.glow_enabled = int(p["halo"]) > 0
+	_soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if int(p["ombre_deux"]) else DirectionalLight3D.SHADOW_ORTHOGONAL
+	RenderingServer.directional_shadow_atlas_set_size(int(p["ombre_px"]), true)
+	_tailler_l_image()
 	_lisser()
 	decor.revoir_les_portees()
-	get_tree().call_group("herbe_3d", "set", "visibility_range_end", float(conf["herbe"]["portee_m"]) * portee_herbe)
+	matiere("herbe").set_shader_parameter("portee", float(conf["herbe"]["portee_m"]) * portee_herbe)
+	for mi in get_tree().get_nodes_in_group("herbe_3d"):
+		etendre_l_herbe(mi)
 
 
+## Jusqu'où se voit un carré d'herbe : ses vrais brins de près, une seule pointe chacun plus loin.
+func etendre_l_herbe(mi: MultiMeshInstance3D) -> void:
+	var pres := float(conf["herbe"]["pres_m"]) * lerpf(1.0, finesse, 0.8)
+	if mi.has_meta("loin"):
+		mi.visibility_range_begin = pres
+		mi.visibility_range_end = float(conf["herbe"]["portee_m"]) * portee_herbe
+	else:
+		mi.visibility_range_end = pres
+
+
+## Sur un écran très fin, le paysage se dessine sur moins de points que l'écran n'en a : l'interface, elle, reste au point près.
+func _tailler_l_image() -> void:
+	var p: Dictionary = conf["allege"]["paliers"][_palier]
+	var ecran := get_viewport()
+	ecran.mesh_lod_threshold = float(p["ecart_px"])
+	var points: Vector2 = Vector2(get_window().size)
+	ecran.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][int(p["msaa"])] if active else Viewport.MSAA_DISABLED
+	var part := sqrt(float(p["mpx"]) * 1.0e6 / maxf(1.0, points.x * points.y))
+	ecran.scaling_3d_scale = 1.0 if part > 0.94 or fige_la_qualite else maxf(part, 0.35)
+
+
+var brins := 1.0                       # part de l'herbe dessinée
+var fond_m := 48.0                     # au-delà, les arbres d'horizon
 var portee_herbe := 1.0
 var _lissage: CanvasLayer = null
 
 
-## Un dernier lissage sur l'image finie, sous l'interface : les bords des feuilles (lissage.gdshader). Le dernier palier s'en passe.
+## Un dernier lissage sur l'image finie, sous l'interface : les bords des feuilles (lissage.gdshader). Le dernier palier s'en passe (« lisse »).
 func _lisser() -> void:
 	if _lissage == null:
 		_lissage = CanvasLayer.new()
@@ -1112,7 +1230,7 @@ func _lisser() -> void:
 		r.material.shader = load("res://assets/shaders/relief/lissage.gdshader")
 		_lissage.add_child(r)
 		add_child(_lissage)
-	_lissage.visible = active and int(conf["allege"]["paliers"][_palier]["msaa"]) > 0
+	_lissage.visible = active and int(conf["allege"]["paliers"][_palier]["lisse"]) > 0
 
 
 ## Sous terre : ni ciel ni soleil. Le noir, la lampe qu'on porte, et la faible clarté à laquelle l'oeil s'habitue.
@@ -1277,7 +1395,7 @@ func _saison() -> Vector4:
 	var t := smoothstep(0.0, 1.0, clampf(Etat.avancement_saison(), 0.0, 1.0))
 	var de := func(s: Dictionary) -> Vector4: return Vector4(float(s.get("id", "") in ["automne", "hiver"]), float(s.get("id", "") == "hiver"), float(s.get("neige", false)), 0.0)
 	var v: Vector4 = (de.call(avant) as Vector4).lerp(de.call(ici), t)
-	_mouille = move_toward(_mouille, 1.0 if carte.au_grand_air(partie.humain.position) and str(Etat.meteo()["id"]) in ["pluie", "orage"] else 0.0, 0.002)
+	_mouille = move_toward(_mouille, 1.0 if carte.au_grand_air(partie.humain.position) and str(Etat.meteo()["id"]) in ["pluie", "orage"] else 0.0, 0.006)
 	v.w = _mouille
 	return v
 

@@ -39,6 +39,9 @@ window.requestAnimationFrame=function(f){return natif(function tour(t){
 	cache=false;
 	if(t-debut>1500&&lot.length>10)juger(t);
 });};
+// la 3D vient de s'alléger : on retente tout de suite toutes les images de l'écran
+C.relancer=function(){C.n=1;change=performance.now();attente=reg.remonter_s*1000;lot=[];debut=change;};
+C.poser=function(){reg.images_min=28;};
 // à chaque image, le moteur demande un état que la carte graphique connaît seule et attend sa réponse ; le
 // navigateur en garde une copie, lue sans attendre
 var P=window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype;
@@ -78,6 +81,24 @@ func _process(delta: float) -> void:
 ## Temps à faire avancer dans cette image pour ce que suit l'œil : le personnage dirigé et la caméra.
 func pas(delta: float) -> float:
 	return _delta if _js != null and delta > 0.0 and _image == Engine.get_process_frames() else delta
+
+
+## Calcul d'une image, en ms, dans le navigateur (0 ailleurs) : s'il est court et que l'image tarde, c'est la carte
+## graphique qui peine.
+func calcul() -> float:
+	return float(_js.travail) if _js != null else 0.0
+
+
+## La vue vient de s'alléger : retenter la pleine cadence.
+func relancer() -> void:
+	if _js != null:
+		_js.relancer()
+
+
+## Même au plus léger, l'appareil ne tient pas 60 images : 30 régulières glissent mieux que 45 en désordre.
+func poser() -> void:
+	if _js != null:
+		_js.poser()
 
 
 ## Ce que montre le relevé : [images par seconde, images de l'écran par seconde, part d'images en retard,

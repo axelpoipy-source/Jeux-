@@ -71,6 +71,13 @@ Outils en main et gestes : `tests/capture_gestes_3d.gd`.
 - « heures » : le jour du jeu commence à l'aube, celui des « moments » à minuit.
 - Le paysage se bâtit derrière la cinématique (`vue_3d.preparer`).
 
+### Allègement du 30/12 (Axel : « le jeu saccade carrément sur téléphone, il faudrait alléger la chose »)
+
+- **Six paliers de qualité** (`data/vue3d.json` « allege ») : un téléphone part du cinquième, un ordinateur du troisième, puis `vue_3d._alleger` descend en 1,6 s si l'image tarde et ne remonte qu'après 14 s sans peine, sans revenir où il a peiné (gardé dans `user://qualite_3d.json`). « mpx » plafonne les points dessinés, quel que soit l'écran. Voir un palier : `PALIER=4` avec `tests/capture_3d.gd`.
+- **Arbres d'horizon** (`nom_fond.glb`, `flore.py dossier fond`) : des masses où le shader peint de vraies feuilles et découpe le bord (`masses_peintes.py`, « houppe » de `feuillage.gdshader`). 250 à 480 triangles au lieu de 1 200.
+- **Ce qui ne change pas ne se recalcule pas** : une chose immobile se suit au recensement, une bête lointaine une image sur deux ou quatre, le ciel une sur trois, le tri du décor seulement quand l'œil bouge. Toute nouvelle boucle sur les acteurs passe par `vue._vifs`.
+- **Mesurer** : `godot --headless --fixed-fps 60 --path . -s tests/mesure_3d.gd -- palier=4` (`plat` pour la 2D). Le 30/12 : 7 ms à l'arrêt et 9 en marche contre 20 et 23 le matin (2D : 3 et 5) ; de 3,3 millions de triangles à 0,5 ou 0,65.
+
 ## Version d'essai
 
 Exporter le préréglage Web avec `custom_features="essai3d"` : la 3D s'ouvre seule et la sauvegarde est à part (`user://essai_3d.json`). Le `.pck` passe 100 Mo, limite d'un fichier sur GitHub : le couper en morceaux de 40 Mo que la page recolle (`outils/couper_essai.py`). Elle va dans `essai-3d/`, jamais à la racine.

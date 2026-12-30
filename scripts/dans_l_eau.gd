@@ -36,6 +36,7 @@ var _bord: Node2D = null          # le bord proche de la coque, devant lui
 var _sillage: Array = []          # [âge, point de la poupe, travers de la route]
 var bateau := ""
 var _attente := 0.0               # temps avant de regarder à nouveau l'eau (hors de l'eau)
+var _en_retard := 0.0
 var _trace := false               # quelque chose est dessiné (écume, rides)
 
 
@@ -71,6 +72,12 @@ func _process(delta: float) -> void:
 	# une bête hors de l'écran : personne ne voit ses pattes
 	if not ("membre_id" in corps) and is_instance_valid(corps.get("carte")) and not corps.carte.en_vue(corps.position):
 		return
+	if not ("membre_id" in corps) and corps.get("carte") != null and corps.carte.en_3d():      # l'eau du modèle est celle du décor : ici, seulement les clapotis
+		_en_retard += delta
+		if (Engine.get_process_frames() + get_instance_id()) % 6 != 0:
+			return
+		delta = _en_retard
+		_en_retard = 0.0
 	var sp: AnimatedSprite2D = corps.get("sprite")
 	if sp != _sprite:
 		# nouvelle tenue, nouvelle image : on reprend le shader

@@ -46,7 +46,8 @@ func _process(delta: float) -> void:
 		_grains.visible_instance_count = 0
 		return
 	_voler()
-	_fouler()
+	if Engine.get_process_frames() % 2 == 0:
+		_fouler()
 	_attente -= delta
 	if _attente <= 0.0:
 		_attente = 0.1

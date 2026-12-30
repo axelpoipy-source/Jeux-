@@ -326,8 +326,6 @@ func herber(oui: bool) -> void:
 				var mi := MultiMeshInstance3D.new()
 				mi.multimesh = mm
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				mi.visibility_range_end = float(h["portee_m"]) * vue.portee_herbe
-				mi.add_to_group("herbe_3d")
 				mi.set_meta("milieu", Vector3(pi + 0.5, 0, pj + 0.5) * PAN)
 				mi.visible = avant.is_empty()
 				add_child(mi)
@@ -340,9 +338,11 @@ func herber(oui: bool) -> void:
 				ml.multimesh.mesh = vue.maillage(nom + "_loin")
 				ml.multimesh.instance_count = mm.instance_count
 				ml.multimesh.buffer = mm.buffer
-				ml.visibility_range_begin = float(h["pres_m"])
-				mi.remove_from_group("herbe_3d")
-				mi.visibility_range_end = float(h["pres_m"])
+				mi.add_to_group("herbe_3d")
+				ml.add_to_group("herbe_3d")
+				ml.set_meta("loin", true)
+				vue.etendre_l_herbe(mi)
+				vue.etendre_l_herbe(ml)
 				add_child(ml)
 				neufs.append(ml)
 	for h0 in avant:

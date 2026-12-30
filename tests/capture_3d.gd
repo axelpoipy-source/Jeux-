@@ -24,6 +24,8 @@ func _initialize() -> void:
 	for i in 4:
 		await process_frame
 	_p.hud.fermer_panneau()
+	if OS.get_environment("PALIER") != "":      # PALIER=4 : la qualité d'un téléphone (data/vue3d.json « allege »)
+		_p.vue3d.regler_la_qualite(int(OS.get_environment("PALIER")))
 	if a[0].contains("nu"):                    # sans interface
 		for x in [_p.hud, _p.get("guide")]:
 			if x is CanvasLayer or x is CanvasItem:
@@ -111,7 +113,7 @@ func _peser() -> void:
 			if me is ArrayMesh:
 				n += maxi(me.surface_get_array_index_len(k), 0) / 3
 		if mi is MultiMeshInstance3D:
-			n *= mi.multimesh.instance_count
+			n *= mi.multimesh.visible_instance_count if mi.multimesh.visible_instance_count >= 0 else mi.multimesh.instance_count
 		var ombre: bool = mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var genre := "%s%s" % [mi.get_parent().get_script().resource_path.get_file() if mi.get_parent().get_script() else str(mi.get_parent().name).left(12), " ombre" if ombre else ""]
 		if n > 20000 and mi.get_parent() != _p.vue3d.decor:
@@ -121,7 +123,7 @@ func _peser() -> void:
 			for nom in _p.vue3d.decor._traits:
 				var r: int = _p.vue3d.decor._traits[nom].find(mi)
 				if r >= 0:
-					l.append([n, "%s%s x%d" % [nom, ["", " moyen", " loin", " OMBRE", " ombre"][r], mi.multimesh.instance_count]])
+					l.append([n, "%s%s x%d" % [nom, ["", " moyen", " loin", " OMBRE", " ombre", " fond"][r], mi.multimesh.visible_instance_count]])
 	l.sort_custom(func(x, y): return x[0] > y[0])
 	print(sommes)
 	print(l.slice(0, 40))

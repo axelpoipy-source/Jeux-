@@ -12,12 +12,15 @@ uniform bool caduc = false;          // les feuilles qui roussissent en automne 
 
 uniform sampler2D feuilles : filter_linear_mipmap_anisotropic, repeat_disable;   // les rameaux peints (outils/modeles3d/feuilles_peintes.py)
 
+uniform sampler2D masse : filter_linear_mipmap, repeat_enable;            // les feuilles serrées des masses lointaines (masses_peintes.py)
+
 uniform float monte = 100000.0;
 varying vec3 monde;
 varying vec3 place;
 varying flat vec3 feuille;           // la même valeur sur toute une facette : une feuille reste ou s'en va entière
 varying flat vec3 feuille_ici;
 varying vec3 debout;
+varying vec3 cote;
 varying float chaud;
 varying float tirage;
 
@@ -25,6 +28,7 @@ void vertex() {
 	vec3 q = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	monde = q;
 	place = VERTEX;
+	cote = NORMAL;
 	feuille = q;
 	feuille_ici = VERTEX;
 	debout = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -59,19 +63,24 @@ void fragment() {
 		vec3 verte = ALBEDO * vec3(0.86, 0.92, 0.70) * (f.r * 2.0) * mix(vec3(0.86, 0.90, 1.0), vec3(1.16, 1.08, 0.82), f.g);
 		ALBEDO = mix(verte, vec3(0.17, 0.10, 0.055) * (f.r * 2.0), bois);
 	}
+	if (houppe) {
+		// la face la plus tournée vers nous choisit d'où l'on peint ; les creux s'ouvrent au bord, la silhouette devient feuillue
+		vec3 c = abs(cote);
+		vec3 k = place * 0.34 + tirage;
+		vec3 kx = dFdx(place) * 0.34;
+		vec3 ky = dFdy(place) * 0.34;
+		vec4 f = c.y > c.x && c.y > c.z ? textureGrad(masse, k.xz, kx.xz, ky.xz) : c.x > c.z ? textureGrad(masse, k.zy, kx.zy, ky.zy) : textureGrad(masse, k.xy, kx.xy, ky.xy);
+		float face = abs(dot(normalize(NORMAL), VIEW));
+		if (f.a < 1.02 - 1.25 * face) { discard; }
+		h = fract(h * 0.2 + f.g);
+		ALBEDO *= (f.r * f.r * 3.6 + f.r * 0.75) * mix(vec3(0.86, 0.90, 1.0), vec3(1.16, 1.08, 0.82), f.g);
+	}
 	if (caduc && bois < 0.5) {
 		if (h < saison.y * 1.02 - chaud * 2.0) { discard; }
 		float l = dot(ALBEDO, vec3(0.3, 0.6, 0.1));
 		vec3 roux = mix(vec3(0.62, 0.40, 0.09), vec3(0.42, 0.17, 0.07), smoothstep(0.25, 0.95, tirage));
 		roux *= (l * 5.0 + 0.12) / (1.0 + 0.8 * l * 5.0);                  // au grand soleil, l'or reste de l'or
 		ALBEDO = mix(ALBEDO, roux, clamp(saison.x * 1.5 - h * 0.5, 0.0, 1.0) * (1.0 - chaud) * 0.85);
-	}
-	if (houppe) {
-		vec3 k = place * 0.42;
-		float g = texture(bruit_monde, k.xy + k.z * 0.37).r * 0.5 + texture(bruit_monde, k.zy * 1.7 + k.x * 0.53).r * 0.5;
-		g = smoothstep(0.30, 0.70, g);
-		if (abs(dot(normalize(NORMAL), VIEW)) < 0.12 + 0.45 * (1.0 - g)) { discard; }
-		ALBEDO *= mix(vec3(0.42, 0.50, 0.50), vec3(1.45, 1.40, 1.10), g);
 	}
 	ALBEDO /= 1.0 + 0.8 * max(0.0, dot(ALBEDO, vec3(0.3, 0.6, 0.1)) - 0.24);   // les feuilles claires gardent leur vert au soleil
 	float brule = roussi(feuille);

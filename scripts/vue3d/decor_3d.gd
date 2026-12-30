@@ -7,7 +7,7 @@ const BUDGET_US := 1100
 const CARRE := 8.0
 var vue: Node3D
 var _par_nom: Dictionary = {}          # modèle -> {morceau: [[milieu, rayon, places, 20 nombres par place], …]}, un par carré de 8 m
-var _traits: Dictionary = {}           # modèle -> [près, moyen, loin, ombre] (MultiMeshInstance3D)
+var _traits: Dictionary = {}           # modèle -> [près, moyen, loin, ombre, ombre au loin, horizon] (MultiMeshInstance3D)
 var _portees: Dictionary = {}          # modèle -> [près, moyen, plus rien] (mètres)
 var _file: Array = []
 var _av := Vector3.FORWARD
@@ -34,6 +34,7 @@ func vider() -> void:
 	_par_nom.clear()
 	_traits.clear()
 	_file.clear()
+	_tries.clear()
 
 
 ## Ce que le morceau m montre : {modèle: [[Transform3D, chaleur du pays], …]}.
@@ -83,22 +84,33 @@ func oublier(m: Vector2i) -> void:
 	poser(m, {})
 
 
+var _tries: Dictionary = {}            # modèle -> [place de l'œil, son cap] quand sa liste a été faite
+
+
 func _presser(nom: String) -> void:
+	_tries.erase(nom)
 	_file.erase(nom)
 	_file.push_front(nom)
+
+
+## Le modèle de chaque liste : de près, à mi-distance, au loin, les deux ombres (près, loin), et l'horizon.
+func _suffixe(nom: String, k: int) -> String:
+	var leger: bool = vue.finesse < 0.75               # un appareil modeste : des ombres plus simples
+	for suf in [[""], ["_moyen"], ["_loin"], ["_loin" if leger else "_moyen"], ["_fond", "_loin"] if leger else ["_loin"], ["_fond", "_loin"]][k]:
+		if suf == "" or ResourceLoader.exists("res://assets/modeles/%s%s.glb" % [nom, suf]):
+			return suf
+	return ""
 
 
 func _creer(nom: String) -> void:
 	var fruits := nom.ends_with("_f")
 	var t := []
 	_mesurer(nom)
-	for k in 5:
-		var suf: String = ["", "_moyen", "_loin", "_moyen", "_loin"][k]
+	for k in 6:
+		var suf := _suffixe(nom, k)
 		if fruits and k > 0:
 			t.append(null)
 			continue
-		if suf != "" and not ResourceLoader.exists("res://assets/modeles/%s%s.glb" % [nom, suf]):
-			suf = ""
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true                     # sans elles, ce rendu multiplie les couleurs du modèle par zéro
@@ -107,7 +119,7 @@ func _creer(nom: String) -> void:
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(8000, 1000, 8000))
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if k >= 3 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if k == 3 or k == 4 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visible = false
 		add_child(mi)
 		t.append(mi)
@@ -121,14 +133,19 @@ func _mesurer(nom: String) -> void:
 	var large: float = maxf(haut, vue.maillage(nom).get_aabb().size.x)
 	var c: Dictionary = vue.conf["decor"]
 	_portees[nom] = [clampf(large * float(c["pres_par_m"]), c["pres_m"][0], c["pres_m"][1]) * vue.finesse, clampf(large * float(c["moyen_par_m"]), c["moyen_m"][0], c["moyen_m"][1]) * vue.finesse * vue.portee_haute,
-		float(c["loin_petit_m"]) * vue.portee_haute if large < 1.0 else (float(c["loin_moyen_m"]) if large < 2.4 else 1000.0)]
+		float(c["loin_petit_m"]) * sqrt(vue.finesse) * vue.portee_haute if large < 1.0 else (float(c["loin_moyen_m"]) * sqrt(vue.finesse) * maxf(1.0, vue.portee_haute) if large < 2.4 else 1000.0)]
 	if fruits:
 		_portees[nom] = [float(c["fruits_m"]), 0.0, float(c["fruits_m"])]
 
 
 func revoir_les_portees() -> void:
+	_tries.clear()
 	for nom in _portees:
 		_mesurer(nom)
+	for nom in _traits:
+		for k in [3, 4]:
+			if _traits[nom][k] != null:
+				_traits[nom][k].multimesh.mesh = vue.maillage(nom + _suffixe(nom, k))
 
 
 func _process(d: float) -> void:
@@ -147,7 +164,11 @@ func _process(d: float) -> void:
 	for _k in _par_nom.size():
 		if _file.is_empty():
 			_file = _par_nom.keys()
-		_trier(_file.pop_front(), o, av, bord)
+		var nom: String = _file.pop_front()
+		var vu: Array = _tries.get(nom, [])
+		if not vu.is_empty() and o.distance_squared_to(vu[0]) < 1.4 and av.angle_to(vu[1]) < 0.12:
+			continue                                 # l'œil n'a pas bougé : la même liste sert encore
+		_trier(nom, o, av, bord)
 		if Time.get_ticks_usec() - t0 > budget:
 			break
 
@@ -162,14 +183,18 @@ func trier_tout() -> void:
 
 
 func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
+	_tries[nom] = [o, av]
 	var p: Array = _portees[nom]
 	var a2: float = p[0] * p[0]
 	var b2: float = p[1] * p[1]
 	var c2: float = p[2] * p[2]
-	var portee_ombre := float(vue.conf["decor"]["ombre_m"])
+	var portee_ombre := minf(float(vue.conf["decor"]["ombre_m"]), vue._ombre_m + 4.0)
+	var f2: float = maxf(p[1], vue.fond_m * vue.portee_haute)
+	f2 *= f2
+	var sobre: bool = vue.finesse < 0.65 and not vue.partie.vue_haute       # un téléphone ne dessine que ce qui est devant lui
 	var ombre2 := portee_ombre * portee_ombre
 	var ombre_nette2 := pow(float(vue.conf["decor"]["ombre_nette_m"]) * vue.finesse, 2.0)      # au-delà, l'ombre d'une silhouette
-	var l := [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
+	var l := [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
 	var a_part: Dictionary = _effaces.get(nom, {})
 	for m in _par_nom[nom]:
 		for e in _par_nom[nom][m]:
@@ -179,7 +204,11 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 			if d - r > p[2]:
 				continue
 			if d - r > p[1] and d - r > portee_ombre and d + r < p[2]:       # tout le carré est loin
-				l[2].append_array(e[3])
+				var derriere := d > r * 2.0 + 6.0 and v.dot(av) < (bord * d if sobre else 0.0) - r
+				if not derriere:
+					l[5 if d * d > f2 else 2].append_array(e[3])
+				elif not sobre:
+					l[5].append_array(e[3])
 				continue
 			var places: PackedVector3Array = e[2]
 			var nombres: PackedFloat32Array = e[3]
@@ -194,7 +223,12 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 					continue
 				var un := nombres.slice(i * 20, i * 20 + 20)
 				# hors de l'image, une silhouette suffit : elle est déjà là si la caméra tourne
-				if q >= b2 or q > 36.0 and w.dot(av) < bord * sqrt(q):
+				if q > 36.0 and w.dot(av) < bord * sqrt(q):
+					if not sobre:
+						l[5].append_array(un)
+				elif q > f2:
+					l[5].append_array(un)
+				elif q >= b2:
 					l[2].append_array(un)
 				elif q < a2:
 					l[0].append_array(un)
@@ -204,7 +238,7 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 					l[3].append_array(un)
 				elif q < ombre2:
 					l[4].append_array(un)
-	for k in 5:
+	for k in 6:
 		var mi: MultiMeshInstance3D = _traits[nom][k]
 		if mi == null:
 			continue
@@ -212,9 +246,12 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 		mi.visible = n > 0
 		if n == 0:
 			continue
-		if mi.multimesh.instance_count != n:
-			mi.multimesh.instance_count = n
-		mi.multimesh.buffer = l[k]
+		var mm := mi.multimesh             # de la place d'avance : changer la taille de la liste coûte cher au téléphone
+		if mm.instance_count < n or mm.instance_count > n * 3 + 64:
+			mm.instance_count = n + n / 4 + 8
+		l[k].resize(mm.instance_count * 20)
+		mm.buffer = l[k]
+		mm.visible_instance_count = n
 
 
 # ------------------------------------------------------------------ ce qui passe devant
@@ -231,9 +268,16 @@ func _degager_la_vue(d: float) -> void:
 	var long := oeil.distance_to(lui)
 	if long < 0.5:
 		return
+	# rien n'a bougé depuis un tour complet : ce qui cachait le personnage le cache toujours
+	if vue.partie.vue_haute or oeil.distance_squared_to(_vu_d_ici[0]) + lui.distance_squared_to(_vu_d_ici[1]) > 0.02:
+		_vu_d_ici = [oeil, lui]
+		_calme = 0
+	_calme += 1
 	_coup = (_coup + 1) % 12           # chercher coûte : un tiers des espèces par image ; pâlir se fait à chaque image
 	var gens: PackedVector3Array = vue.bataille.a_montrer() if vue.partie.vue_haute else PackedVector3Array()
-	if vue.partie.vue_haute:
+	if _coup % 2 == 1 or _calme > 14 and _calme % 120 > 12:
+		pass
+	elif vue.partie.vue_haute:
 		_chercher_au_dessus(gens, oeil, lui)
 	else:
 		_chercher_devant(c, oeil, lui, long)
@@ -263,7 +307,7 @@ func _chercher_au_dessus(gens: PackedVector3Array, oeil: Vector3, lui: Vector3) 
 	var couche := Vector2(vers.x, vers.z) / maxf(vers.y, 0.5)       # de combien l'œil se décale quand on monte d'un mètre
 	for nom in _par_nom:
 		tour += 1
-		if tour % 12 != _coup or nom.ends_with("_f"):
+		if tour % 6 * 2 != _coup or nom.ends_with("_f"):
 			continue
 		var pris: Dictionary = _effaces.get(nom, {})
 		for e in pris.values():
@@ -301,7 +345,7 @@ func _chercher_devant(c: Dictionary, oeil: Vector3, lui: Vector3, long: float) -
 	var tour := 0
 	for nom in _par_nom:
 		tour += 1
-		if tour % 3 != _coup % 3 and not nom.ends_with("_f"):
+		if tour % 3 != _coup / 2 % 3 and not nom.ends_with("_f"):
 			continue
 		var pris: Dictionary = _effaces.get(nom, {})
 		for e in pris.values():
@@ -358,6 +402,8 @@ func _fruits_avec_l_arbre() -> void:
 
 
 var _coup := 0
+var _calme := 0
+var _vu_d_ici := [Vector3.INF, Vector3.INF]
 
 
 func _mettre_a_part(nom: String, p: Vector3, n: PackedFloat32Array) -> void:

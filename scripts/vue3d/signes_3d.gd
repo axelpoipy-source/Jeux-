@@ -19,8 +19,9 @@ func dessiner(ci: Control) -> void:
 		if is_instance_valid(h) and h.get("_sommeil") != null and _poser(ci, h.position, 0.0):
 			_ronfler(ci, h)
 	var vise = vue.partie.hud._selection if vue.partie.hud != null else null
-	for id in vue._acteurs:
-		var a: Node3D = vue._acteurs[id]
+	for a in vue._vifs:
+		if not is_instance_valid(a):
+			continue
 		var o = a.double
 		if a.visible and o != vise and is_instance_valid(o) and o.has_method("a_dire") and o.a_dire() and _poser(ci, o.position, _haut(o)):
 			o.dessiner_signes(ci, 0.0)
@@ -30,7 +31,9 @@ func dessiner(ci: Control) -> void:
 		if vise._symbole != null and _poser(ci, vise.position, 26.0):
 			vise._dessiner_prochain_geste(ci)
 	var cite: Node = vue.carte.cite
-	if cite != null and vue.carte.camp != null:
+	_tour += 1
+	if cite != null and vue.carte.camp != null and _tour % 20 == 1:       # qui manque d'eau ou de courant : trois fois par seconde
+		_manques.clear()
 		for o in vue.carte.camp.batiments():
 			if o.sprite == null or vue.partie.humain.position.distance_squared_to(o.position) > 640000.0 and not vue.partie.vue_haute:
 				continue
@@ -39,10 +42,13 @@ func dessiner(ci: Control) -> void:
 				t = str(vue.carte.canaux.reglages()["signe"])
 			elif cite.courant != null and cite.courant.coupe(o):
 				t = str(cite.courant.conf()["signe_sec" if cite.courant.a_sec(o) else "signe"])
-			if t != "" and _poser(ci, o.position, _haut(o)):
-				ObjetCarte_._pastille(ci, Donnees.texture(t), Vector2(0, -10))
-	for o in vue.carte.objets.get_children():
-		if o is Intrus_ and o._signe != null and o._signe.visible and _poser(ci, o.position, 30.0):
+			if t != "":
+				_manques.append([o, t])
+	for x in _manques:
+		if is_instance_valid(x[0]) and _poser(ci, x[0].position, _haut(x[0])):
+			ObjetCarte_._pastille(ci, Donnees.texture(x[1]), Vector2(0, -10))
+	for o in vue.intrus:
+		if is_instance_valid(o) and o._signe != null and o._signe.visible and _poser(ci, o.position, 30.0):
 			ObjetCarte_._pastille(ci, o._signe.texture, Vector2(0, -10.0 + 1.5 * sin(vue.horloge * 4.0)))
 	ci.draw_set_transform(Vector2.ZERO)
 	ci.remove_meta("place")
@@ -62,7 +68,8 @@ func _ronfler(ci: Control, h: Node2D) -> void:
 
 const ObjetCarte_ := preload("res://scripts/objet_carte.gd")
 const Formes := preload("res://scripts/vue3d/formes_3d.gd")
-const Intrus_ := preload("res://scripts/intrus.gd")
+var _tour := 0
+var _manques: Array = []               # [bâtiment, signe]
 
 
 ## Le haut de la chose, en unités du monde.

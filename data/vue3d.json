@@ -9,12 +9,13 @@
   },
   "herbe": {"par_m2": 13.0, "loin": 0.3, "pres_m": 15, "portee_m": 34, "modeles": ["touffe1", "touffe1", "touffe2"]},
   "heures": [[0.0, 0.31], [0.08, 0.36], [0.3, 0.5], [0.55, 0.68], [0.66, 0.765], [0.74, 0.83], [0.8, 0.9], [0.87, 1.0], [0.93, 1.17], [1.0, 1.31]],
-  "allege": {"note": "Un appareil qui peine (image de plus de trop_ms en moyenne pendant attend_s) passe au palier suivant, plus léger : finesse des modèles, portée de l'herbe, contours lissés, taille d'image, portée des ombres.", "trop_ms": 21.0, "attend_s": 4.0, "paliers": [
-    {"finesse": 1.0, "herbe": 1.0, "msaa": 2, "image": 1.0, "ombre_m": 45},
-    {"finesse": 0.8, "herbe": 0.8, "msaa": 1, "image": 1.0, "ombre_m": 36},
-    {"finesse": 0.7, "herbe": 0.65, "msaa": 1, "image": 0.85, "ombre_m": 30},
-    {"finesse": 0.55, "herbe": 0.5, "msaa": 1, "image": 0.7, "ombre_m": 24},
-    {"finesse": 0.45, "herbe": 0.35, "msaa": 0, "image": 0.6, "ombre_m": 18}]},
+  "allege": {"note": "Un appareil qui peine (image de plus de trop_ms en moyenne pendant attend_s) passe au palier suivant, plus léger ; celui qui tient aise_s sans peine essaie le précédent, et n'y revient pas s'il y a peiné. depart : palier de la première fois (telephone, ordinateur), ensuite celui où il s'était arrêté. Par palier : finesse des modèles, ecart_px (ce qu'un modèle allégé peut s'écarter du vrai), portée de l'herbe, brins (part de l'herbe dessinée), msaa (contours), lisse (dernier lissage), halo (autour des lumières), mpx (millions de points dessinés au plus, l'écran en montre autant qu'il veut), ombre_m (portée), ombre_px (finesse), ombre_deux (deux ombres emboîtées, plus nettes de près, deux fois plus chères), fond_m (au-delà, l'arbre d'horizon).", "trop_ms": 20.5, "attend_s": 1.6, "aise_s": 14.0, "depart": {"telephone": 4, "ordinateur": 2}, "paliers": [
+    {"finesse": 1.0, "ecart_px": 1, "herbe": 1.0, "brins": 1.0, "msaa": 2, "lisse": 1, "halo": 1, "mpx": 4.2, "ombre_m": 45, "ombre_px": 4096, "ombre_deux": 1, "fond_m": 48},
+    {"finesse": 0.8, "ecart_px": 1.5, "herbe": 0.9, "brins": 0.8, "msaa": 1, "lisse": 1, "halo": 1, "mpx": 2.1, "ombre_m": 36, "ombre_px": 4096, "ombre_deux": 1, "fond_m": 36},
+    {"finesse": 0.7, "ecart_px": 2, "herbe": 0.75, "brins": 0.65, "msaa": 1, "lisse": 1, "halo": 1, "mpx": 1.5, "ombre_m": 28, "ombre_px": 2048, "ombre_deux": 0, "fond_m": 32},
+    {"finesse": 0.58, "ecart_px": 3, "herbe": 0.65, "brins": 0.5, "msaa": 0, "lisse": 1, "halo": 1, "mpx": 1.1, "ombre_m": 24, "ombre_px": 2048, "ombre_deux": 0, "fond_m": 28},
+    {"finesse": 0.48, "ecart_px": 4, "herbe": 0.55, "brins": 0.4, "msaa": 0, "lisse": 1, "halo": 0, "mpx": 0.8, "ombre_m": 20, "ombre_px": 2048, "ombre_deux": 0, "fond_m": 24},
+    {"finesse": 0.4, "ecart_px": 6, "herbe": 0.45, "brins": 0.28, "msaa": 0, "lisse": 0, "halo": 0, "mpx": 0.55, "ombre_m": 15, "ombre_px": 1024, "ombre_deux": 0, "fond_m": 16}]},
   "moments": [
     {"h": 0.0, "soleil": [38, 150], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 1.15, "ambc": "6484c4", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0},
     {"h": 0.20, "soleil": [20, 110], "teinte": "9ab0f0", "force": 0.45, "haut": "1b2a55", "bas": "4a5a86", "amb": 0.9, "ambc": "7088c0", "brume": 0.0072, "brumec": "3a4a70", "nuit": 0.8},

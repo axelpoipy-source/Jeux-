@@ -1,5 +1,5 @@
 """Toute la nature du jeu, espèce par espèce. Chaque modèle a trois finesses : de près (nom), à mi-distance (nom_1), au
-loin (nom_2) ; les fruits sont à part (nom_f), pour disparaître une fois cueillis.
+loin (nom_2), à l'horizon pour les arbres (nom_fond) ; les fruits sont à part (nom_f), pour disparaître une fois cueillis.
 
     python flore.py dossier [noms…]        tout, ou seulement ces modèles
 """
@@ -89,6 +89,42 @@ def couronne(genre, h, rr, large, haut):
     return [(np.array(c), np.array(s)) for c, s in B]
 
 
+def fut(points, r0, r1, couleur, clair, graine, cotes=6):
+    """Un tronc d'horizon : quelques pans, rien de plus."""
+    p = np.array(points, float)
+    k = len(p)
+    a = np.arange(cotes) / cotes * 2 * np.pi
+    d = np.stack([np.cos(a), np.zeros(cotes), np.sin(a)], 1)
+    ray = np.linspace(r0, r1, k)
+    v = (p[:, None] + d[None] * ray[:, None, None]).reshape(-1, 3)
+    q = np.arange(cotes)
+    f = np.concatenate([np.concatenate([np.stack([q, q + cotes, (q + 1) % cotes], 1), np.stack([(q + 1) % cotes, q + cotes, (q + 1) % cotes + cotes], 1)]) + i * cotes for i in range(k - 1)])
+    t = np.random.default_rng(graine).uniform(.2, .75, len(v))[:, None]
+    m = len(v)
+    return {"v": v, "n": np.tile(d, (k, 1)), "f": f, "c": rgb(couleur) * (1 - t) + rgb(clair) * t, "g": np.full(m, .1), "ao": np.repeat(np.linspace(.65, 1, k), cotes), "s": np.zeros(m)}
+
+
+def jupe(etages, teintes, graine, cotes=7, souple=.05):
+    """Des volants de feuillage autour d'un axe : [(haut, rayon du haut, bas, rayon du bas)]. Pour l'horizon seulement."""
+    r = np.random.default_rng(graine)
+    P = []
+    for k, (y0, r0, y1, r1) in enumerate(etages):
+        m = cotes * 2
+        a = np.arange(m) / m * 2 * np.pi + k * .7
+        d = np.stack([np.cos(a), np.zeros(m), np.sin(a)], 1)
+        dent = np.where(np.arange(m) % 2, .80, 1.06) * r.uniform(.92, 1.08, m)
+        v = np.concatenate([d * r0 + UP * y0, d * (r1 * dent)[:, None] + UP * (y1 + (1.06 - dent) * abs(y0 - y1) * 1.1)[:, None]])
+        q = np.arange(m)
+        z = (q + 1) % m
+        f = np.concatenate([np.stack([q, z, q + m], 1), np.stack([z, z + m, q + m], 1)])
+        if r0 < 1e-3:
+            f = f[m:]
+        n = np.concatenate([_u(d + UP * .8)] * 2)
+        t = np.concatenate([np.full(m, .14), np.full(m, .62)]) + r.normal(0, .06, 2 * m) + .12 * k / len(etages)
+        P.append({"v": v, "n": n, "f": f, "c": melange(teintes, t), "g": np.full(2 * m, .1), "ao": np.concatenate([np.full(m, .45), np.full(m, .95)]), "s": np.full(2 * m, souple)})
+    return assemble(*P)
+
+
 def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d6750"), feuille=.235, n=5000, large=1., tronc=.42, haut=.36,
             tors=1., pointe=.5, forme=.55, taches=None, epines=False, fruits=None, tetard=False, mousse=.6, retombe=.35, sorte="ovale"):
     rr = np.random.default_rng(graine)
@@ -121,7 +157,7 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
             m = (dep + c) / 2 + (0, -h * .035 if genre != "parasol" else h * .02, 0)
             f.ajoute(meche([dep, m, c], tronc * (.42 if genre in ("rond", "pleureur", "parasol") else .22), .03), br, .08 * min(1, tronc / .3))
     pas = max(.024, .045 * min(1., tronc / .36))
-    m = f.maille(pas, [4200, 1100, 150][L], ecorce(.035 * min(1, tronc / .4), 7 * (.42 / tronc) ** .5, graine) if L < 2 else None)
+    m = f.maille(pas, [4200, 1100, 150, 36][L], ecorce(.035 * min(1, tronc / .4), 7 * (.42 / tronc) ** .5, graine) if L < 2 else None)
     _teinte(m, *ec, 3.0, graine)
     m["c"] *= .72 if not taches else .92
     if taches:                                 # l'écorce blanche du bouleau, barrée de noir
@@ -138,12 +174,12 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
     parts = []
     nn, t = (int(n * .42), feuille * 2.5) if L == 0 else ((n // 7, feuille * 3.9) if L == 1 else (n // 32, feuille * 7.4))       # des rameaux entiers, peints feuille à feuille
     fs = []
-    for i, (c, s) in enumerate(boules):
+    for i, (c, s) in enumerate(boules if L < 3 else []):
         co, fe = houppe(c, s, max([8, 8, 5][L], int(nn * s[0] ** 2 / aire)), t, teintes, r, graine * 10 + i, retombe=retombe, sorte=sorte)
         parts.append(co if L == 0 else coeur(c, s, tuple(teintes[:2]), graine * 10 + i, m=60 if L == 1 else 14, gros=.68, clair=.10))
         fs.append(fe)
     parts += fs
-    if genre == "pleureur":                    # les rameaux qui pendent
+    if genre == "pleureur" and L < 3:          # les rameaux qui pendent
         C, D, N, K, S = [], [], [], [], []
         nb = [230, 90, 34][L]
         for k in range(nb):
@@ -161,6 +197,13 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
             S.append(.02 + .10 * u)
         C, D, N, K, S = map(np.concatenate, (C, D, N, K, S))
         parts.append(rameaux(C, D, N, feuille * [2.6, 4.2, 7.][L] * r.uniform(.8, 1.2, len(C)), melange(teintes, K), np.clip(.55 + .4 * K, 0, 1), S, r, sorte))
+    if L == 3:
+        m = fut([(0, -.2, 0), fourche * .5 + (0, .05, 0), fourche, np.mean([c for c, _ in boules], 0)], tronc * 1.3, tronc * .45, ec[0], "cfc9bc" if taches else ec[1], graine)
+        m["c"] *= .85
+    if L == 3:                                 # à l'horizon, des masses seulement : la matière y peint les feuilles et découpe leur bord
+        parts = [coeur(c, s, teintes, graine * 10 + i, m=18, gros=1.12, clair=.62) for i, (c, s) in enumerate(boules)]
+        if genre == "pleureur":
+            parts.append(jupe([(h * .72, h * .30 * large, h * .34, h * .40 * large), (h * .60, h * .22 * large, h * .20, h * .30 * large)], teintes, graine, 6))
     fo = assemble(*parts)
     ce = np.mean([c for c, _ in boules], axis=0)
     ey = np.array([max(abs(c[i] - ce[i]) + s[i] for c, s in boules) for i in range(3)])
@@ -221,7 +264,12 @@ def conifere(L=0, graine=1, h=9., teintes=SAPIN, etages=13, large=.23, n=3300, e
         a = i * 1.257 + rr.uniform(-.3, .3)
         d = np.array([np.cos(a), 0, np.sin(a)]) * tronc / .24
         f.ajoute(meche([d * .1 + (0, .35, 0), d * .38 + (0, .02, 0), d * .6 + (0, -.12, 0)], .11 * tronc / .24, .03), "5d4433", .1)
-    m = _teinte(f.maille(max(.026, .04 * tronc / .24), [1300, 420, 60][L], ecorce(.022, 9, graine) if L < 2 else None), *ec, 4, graine)
+    m = _teinte(f.maille(max(.026, .04 * tronc / .24), [1300, 420, 60, 24][L], ecorce(.022, 9, graine) if L < 2 else None), *ec, 4, graine)
+    if L == 3:                                  # à l'horizon, des volants superposés que la matière découpe en rameaux
+        e = np.linspace(base, .93, 7)
+        m = fut([(0, -.2, 0), (0, .5, 0), (0, h * .8, 0)], tronc * 1.25, tronc * .3, *ec, graine)
+        larg = lambda t: (h * large * (1 - t) ** .85 + .26 * h / 9) * 1.05
+        return {"argile": _sol(m), "feuillage": jupe([(h * min(1.01, t + .20), h * large * .12 * (1 - t), h * (t - .035 * tombe), larg((t - base) / (.98 - base))) for t in e], teintes, graine)}
     r = np.random.default_rng(graine * 5 + L)
     n = int(n * .95)
     if L == 1:
@@ -1272,24 +1320,29 @@ SORTES = {n: s for s, l in {
     "f_dentee": "ortie", "f_palme": "igname_sauvage panicaut"}.items() for n in l.split()}
 
 
+FOND = "fond" in sys.argv               # « fond » : seulement les modèles d'horizon, sans refaire les autres
+
+
 def un(a):
     nom, dossier = a
     f, k = MODELES[nom]
     if nom in SORTES:
         k = {**k, ("feuillage" if f is buisson else "sorte"): SORTES[nom]}
     dit = []
-    for L in range(3):
+    for L in range(4 if f in (feuillu, conifere) else 3):       # un arbre a en plus son modèle d'horizon
+        if FOND and L != 3:
+            continue
         o = f(L, **k)
         fr = o.pop("_fruits", None)
         if nom not in CADUCS and "feuillage" in o:
             o["aiguilles"] = o.pop("feuillage")
-        if L == 2 and f is buisson:          # au loin, un buisson n'est que des masses, que la matière découpe en feuilles
+        if L == 3 or L == 2 and f is buisson:          # au loin, un buisson n'est que des masses, que la matière découpe en feuilles
             for c in ("feuillage", "aiguilles"):
                 if c in o:
-                    o[{"feuillage": "houppes", "aiguilles": "houppes_vertes"}[c]] = o.pop(c)
+                    o["houppes_aiguilles" if f is conifere and nom not in CADUCS or nom in ("pin", "cedre") else {"feuillage": "houppes", "aiguilles": "houppes_vertes"}[c]] = o.pop(c)
         for m in o.values():
             m["ao"] = np.clip(m["ao"], 0, 1)
-        ecrire(f"{dossier}/{nom}{['', '_moyen', '_loin'][L]}.glb", o)
+        ecrire(f"{dossier}/{nom}{['', '_moyen', '_loin', '_fond'][L]}.glb", o)
         dit.append(sum(len(m["f"]) for m in o.values()))
         if fr is not None and L < 2:
             if L == 0:
@@ -1300,7 +1353,7 @@ def un(a):
 
 if __name__ == "__main__":
     from multiprocessing import Pool
-    d, noms = sys.argv[1], sys.argv[2:] or list(MODELES)
+    d, noms = sys.argv[1], [n for n in sys.argv[2:] if n != "fond"] or [n for n in MODELES if not FOND or MODELES[n][0] in (feuillu, conifere)]
     os.makedirs(d, exist_ok=True)
     with Pool(4) as p:
         for nom, dit in p.imap_unordered(un, [(n, d) for n in noms]):

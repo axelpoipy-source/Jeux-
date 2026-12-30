@@ -757,6 +757,7 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 
 ## Passage en 3D (en cours, 29/12)
 
+- 30/12 : la fluidité de la 3D n'est mesurée que sur la machine de travail, sans carte graphique ; à confirmer sur le téléphone et le PC d'Axel (Réglages, « Fluidité »). Le téléchargement reste lourd (environ 280 Mo).
 - 3D : jamais mesurée sur un vrai téléphone ni sur le PC d'Axel ; les paliers « allege » sont réglés à l'estime.
 - 3D : lancé droit dans un creux entre deux buissons qui se touchent, le héros s'arrête au lieu de chercher un détour.
 - 3D : la cinématique garde ses décors peints ; lissés ; tous ses gens, de toutes les époques, sont filmés en 3D (`outils/lisse/figurants.gd`).
