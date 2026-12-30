@@ -736,6 +736,7 @@ func poser_tout() -> void:
 		if not active:
 			return
 	await decor.trier_tout()
+	await decor.chauffer()
 
 
 func _pres_pret(c: Vector2i) -> bool:

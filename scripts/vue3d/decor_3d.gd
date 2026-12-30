@@ -430,6 +430,28 @@ func _trier_ici(nom: String) -> void:
 	_trier(nom, cam.global_position, -cam.global_basis.z, cos(deg_to_rad(cam.fov * 0.5 * maxf(1.0, get_viewport().get_visible_rect().size.aspect())) + 0.4))
 
 
+## Chaque matière qui pâlit se prépare d'avance, un grain devant l'objectif : la première fois qu'un arbre s'efface, la
+## carte graphique n'a plus rien à apprendre et l'image ne s'arrête pas.
+func chauffer() -> void:
+	var grains: Array = []
+	for nom in ["feuillage", "aiguilles", "houppes", "houppes_vertes", "houppes_aiguilles", "argile", "vivant", "roche", "ecorce", "mur"]:
+		var mt := _pali(vue.matiere(nom))
+		if mt == null:
+			continue
+		var mi := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3.ONE * 0.002
+		mi.mesh = b
+		mi.material_override = mt
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		mi.global_position = vue.camera.global_position - vue.camera.global_basis.z * 2.0
+		grains.append(mi)
+		await get_tree().process_frame
+	for mi in grains:
+		mi.queue_free()
+
+
 ## La même matière, mais qui sait pâlir (« efface » : 1 pleine, 0 disparue).
 func _pali(de: Material) -> ShaderMaterial:
 	if not de is ShaderMaterial:
