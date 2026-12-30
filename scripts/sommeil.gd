@@ -65,6 +65,11 @@ func rhabiller() -> void:
 	_montrer()
 
 
+## Endormi dans une hutte : on ne le voit plus.
+func dedans() -> bool:
+	return _reglage.get("dedans", false)
+
+
 func finir() -> void:
 	# retiré seulement en fin d'image : sans cet arrêt, il reposerait sa scène sur le personnage déjà
 	# levé (invisible au sortir d'une hutte, décalé au sortir d'un lit)
@@ -145,20 +150,42 @@ func _cadre() -> Vector2:
 	return -Vector2(_offset_debout.x * 2.0, _offset_debout.y)
 
 
-## Les z : chacun naît près de la tête, monte en se balançant et s'efface.
-func _draw() -> void:
+## Les z : chacun naît près de la tête, monte en se balançant et s'efface. Rend [place, force] pour chacun.
+func _les_z() -> Array:
 	var c := _conf("z")
-	if _z == null or _t > _duree - _reveil:
-		return
+	var res := []
+	if _t > _duree - _reveil:
+		return res
 	var pas := float(c.get("toutes_les_s", 1.2))
 	var vie := float(c.get("vie_s", 2.0))
-	var o: Array = _reglage.get("z", c.get("tete", [-10, -14]))
-	var pose: Array = _reglage.get("decalage", [0, 0])
-	var decal := Vector2(pose[0], pose[1])
 	for n in range(maxi(0, int((_t - _coucher - vie) / pas)), int(maxf(-1.0, (_t - _coucher) / pas)) + 1):
 		var age := (_t - _coucher - n * pas) / vie
-		if age < 0.0 or age > 1.0:
-			continue
-		var p := Vector2(-o[0] if _miroir else o[0], o[1]) + decal + Vector2(sin(age * TAU) * float(c.get("balance_px", 2.0)) + age * 3.0, -age * float(c.get("montee_px", 13)))
-		var teinte := Color(1, 1, 1, clampf(minf(age * 6.0, (1.0 - age) * 2.5), 0.0, 1.0))
-		draw_texture(_z, (p * Donnees.ECHELLE_ART).round() / Donnees.ECHELLE_ART, teinte)
+		if age >= 0.0 and age <= 1.0:
+			res.append([Vector2(sin(age * TAU) * float(c.get("balance_px", 2.0)) + age * 3.0, -age * float(c.get("montee_px", 13))),
+				clampf(minf(age * 6.0, (1.0 - age) * 2.5), 0.0, 1.0), age])
+	return res
+
+
+func _draw() -> void:
+	if _z == null:
+		return
+	var o: Array = _reglage.get("z", _conf("z").get("tete", [-10, -14]))
+	var pose: Array = _reglage.get("decalage", [0, 0])
+	for z in _les_z():
+		var p: Vector2 = Vector2(-o[0] if _miroir else o[0], o[1]) + Vector2(pose[0], pose[1]) + z[0]
+		draw_texture(_z, (p * Donnees.ECHELLE_ART).round() / Donnees.ECHELLE_ART, Color(1, 1, 1, z[1]))
+
+
+## Les mêmes z d'un trait lisse, pour la vue en 3D : ci est déjà posé à la tête du dormeur.
+func dessiner_lisse(ci: CanvasItem) -> void:
+	for z in _les_z():
+		var e: float = 2.0 + 1.6 * float(z[2])
+		var trait_ := PackedVector2Array()
+		for q in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			trait_.append(z[0] + q * e * Vector2(0.85, 1.0))
+		for t in [["terre_1", 1.9], ["sable_3", 0.95]]:
+			var teinte: Color = Donnees.couleur(t[0])
+			teinte.a = z[1]
+			ci.draw_polyline(trait_, teinte, t[1], true)
+			for q in trait_:                      # des bouts ronds
+				ci.draw_circle(q, float(t[1]) / 2.0, teinte, true, -1.0, true)

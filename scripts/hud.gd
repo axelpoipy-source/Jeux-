@@ -1766,7 +1766,8 @@ func _placer_phrase() -> void:
 	var bas := _taille_ecran().y
 	if _panneau == null:
 		bas = minf(bas, vue_cite.haut_de_la_barre())      # jamais par-dessus les boutons de la cité
-	_phrase.position = pos.clamp(Vector2(2, 2), Vector2(_taille_ecran().x, bas) - t - Vector2(2, 2)).round()
+	var haut: float = vue_cite.bas_de_la_tete() + 2.0 if _panneau == null else 2.0      # ni sur ce qu'elle a en réserve
+	_phrase.position = pos.clamp(Vector2(2, haut), Vector2(_taille_ecran().x, bas) - t - Vector2(2, 2)).round()
 
 
 func _elever_icone(parent: Node2D, p: Vector2, t: Texture2D) -> Sprite2D:

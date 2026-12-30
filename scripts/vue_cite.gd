@@ -561,6 +561,10 @@ func haut_de_la_barre() -> float:
 	return _barre.position.y if _barre.is_visible_in_tree() else hud._taille_ecran().y
 
 
+func bas_de_la_tete() -> float:
+	return _tete.position.y + _tete.size.y if _tete.is_visible_in_tree() else 0.0
+
+
 func _mesurer_decalage() -> void:
 	var haut := _bas_du_guide() if _guide_parle() else _tete.position.y + _tete.size.y
 	var e: float = hud._taille_ecran().y

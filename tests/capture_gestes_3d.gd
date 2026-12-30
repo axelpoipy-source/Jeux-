@@ -6,7 +6,7 @@ extends SceneTree
 
 const CAS := [["hache_polie", "abattre", 0], ["pic_andouiller", "miner_pic_pierre", 40], ["percuteur", "miner_pic_pierre", 200], ["biface", "abattre", 0], ["lance", "lancer", 30],
 	["arc", "lancer", 60], ["propulseur", "lancer", 60], ["harpon", "pecher", 30], ["filet", "pecher", 60], ["batee", "laver", 20], ["faucille", "cueillir", 0], ["panier", "cueillir", 40],
-	["baton_fouir", "degager", 20], ["houe", "becher", 20], ["", "cueillir_haut", 0], ["", "action", 40], ["", "boire", 40], ["", "tailler", 40], ["", "batir", 0], ["", "dormir", 0], ["torche", "", 0], ["hotte", "", 180], ["lance", "", 40]]
+	["baton_fouir", "degager", 20], ["houe", "becher", 20], ["", "cueillir_haut", 0], ["", "action", 40], ["", "boire", 40], ["", "tailler", 40], ["", "batir", 0], ["", "dormir", 0], ["torche", "", 0], ["torche", "marche", 0], ["hotte", "", 180], ["lance", "", 40]]
 const COTE := 300
 
 
@@ -52,11 +52,14 @@ func _initialize() -> void:
 			etat.ajouter({c[0]: 1})
 			etat.equipement[etat.case_main] = c[0]
 		var cap := Vector2.from_angle(deg_to_rad(c[2]))
+		Input.action_release("droite")
 		h.annuler()
 		for i in 40:
 			await process_frame
 		var duree := 3.2
-		if c[1] != "":
+		if c[1] == "marche":
+			Input.action_press("droite")
+		elif c[1] != "":
 			h.geste(duree, func(): pass, h.position + cap * 22.0, c[1])
 		for q in 4:
 			for i in 26 + 9 * q:

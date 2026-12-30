@@ -144,6 +144,9 @@ func _process_modification() -> void:
 		_tenir_le_bouclier()
 	if _objet == null:
 		return
+	_haute = move_toward(_haute, 1.0 if _id == "torche" and instant < 0.0 else 0.0, get_process_delta_time() * 3.0)
+	if _id == "torche" and _haute > 0.0:
+		_lever_la_torche(smoothstep(0.0, 1.0, _haute))
 	var t := _creux(_cote)
 	if _pend and geste != "jeter_seau":
 		# ce qui pend par une anse pend vraiment, avec un peu de balancement
@@ -155,6 +158,28 @@ func _process_modification() -> void:
 		t = os.get_bone_global_pose(os.find_bone("torse")) * Transform3D(Basis.IDENTITY, Vector3(0, 0.13, -0.02))
 	_objet.transform = t
 	_tendre()
+
+
+## Qui marche ou s'arrête une torche en main la tient haut, à l'écart de ses yeux, la flamme droite ; le bras garde un
+## peu du balancement de la marche.
+var _haute := 0.0
+
+
+func _lever_la_torche(part: float) -> void:
+	var c: Dictionary = vue.conf["mains"]["torche"]
+	for x in [["bras", "avant"], ["avant", "main"]]:
+		var k := os.find_bone(_nom(x[0]))
+		var vers: Array = c[x[0]]
+		_orienter(k, os.get_bone_global_pose(os.find_bone(_nom(x[1]))).origin - os.get_bone_global_pose(k).origin, Vector3(vers[0], vers[1], vers[2]), part * float(c["tenue"]))
+	var bois: Array = c["bois"]
+	_orienter(_os_main, _creux(_cote).basis.y, Vector3(bois[0], bois[1], bois[2]), part)
+
+
+## Tourne un os pour que ce qui pointait vers « de » pointe vers « a », en entier ou en partie.
+func _orienter(k: int, de: Vector3, a: Vector3, part: float) -> void:
+	var g := os.get_bone_global_pose(k)
+	g.basis = Basis(Quaternion.IDENTITY.slerp(Quaternion(de.normalized(), a.normalized()), part)) * g.basis
+	os.set_bone_global_pose(k, g)
 
 
 ## La corde va d'une poupée à la main qui tire, puis à l'autre poupée ; la flèche part de la corde.

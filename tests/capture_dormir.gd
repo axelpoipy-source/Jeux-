@@ -2,6 +2,7 @@ extends SceneTree
 ## Film du sommeil (validation visuelle) : lits, sol et hutte, joueur, femme, homme et enfant.
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . --resolution 960x540 -s tests/capture_dormir.gd -- dossier_de_sortie
+## « vue3d » après le dossier : quatre images de la vue en 3D, de jour et de nuit (demande --fixed-fps 60).
 ## Sortie : dormir_000.png… (vingt-cinq images par seconde).
 
 var _dossier := "user://"
@@ -18,6 +19,9 @@ func _initialize() -> void:
 	root.add_child(p)
 	for i in 3:
 		await process_frame
+	if "vue3d" in a:
+		p.forcer_3d = true
+		RenderingServer.render_loop_enabled = false      # rien ne se dessine entre deux images : --fixed-fps 60 obligatoire
 	p.nouvelle_partie(7)
 	for i in 3:
 		await process_frame
@@ -53,6 +57,8 @@ func _initialize() -> void:
 				and o.global_position.distance_to(centre) < 200.0:
 			o.visible = false
 	var lits := ["lit_feuilles", "couche_feuilles", "couche_peaux", "litiere_herbes", "", "hutte_herbes"]
+	if "hutte" in a:                    # le joueur dans la hutte
+		lits = ["hutte_herbes", "", "", "", "", ""]
 	var gens: Array = p.humains.values()
 	gens.erase(h)
 	gens.push_front(h)
@@ -75,6 +81,27 @@ func _initialize() -> void:
 	p.hud.visible = false
 	for i in 60:
 		await process_frame
+	if "vue3d" in a:
+		p.hud.visible = true
+		for k in 4:
+			E.temps_jeu = [0.4, 0.4, 0.9, 0.9][k] * float(E._tribu()["duree_jour_s"])
+			p._zoom_cible = [4.0, 2.0, 2.0, 1.3][k]
+			for s in scenes:
+				s._t = 4.0
+				s._duree = INF
+				s._montrer()
+			for i in 150:
+				await process_frame
+			for s in scenes:
+				s._t = 4.0
+			RenderingServer.render_loop_enabled = true
+			for i in 5:
+				await process_frame
+			root.get_texture().get_image().save_png(_dossier.path_join("dormir3d_%d.png" % k))
+			RenderingServer.render_loop_enabled = false
+		E.effacer_sauvegarde()
+		quit()
+		return
 	for k in 200:
 		for s in scenes:
 			s._t = k * 0.04

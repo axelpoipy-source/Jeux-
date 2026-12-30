@@ -98,3 +98,9 @@ photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langu
 
 - Un bâtiment entre la caméra et le héros pâlit (`acteur_3d.degager_la_vue`, « decor » « devant » « bati_reste »).
 - Deux navires gardent de l'eau entre leurs coques, à la mesure de leur longueur (`flotte.gd` `_derriere`, `_ancrages`, `_contourner`).
+
+## Dormir, porter la torche, les bêtes et le décor
+
+- Le dormeur a ses « z » d'un trait lisse au-dessus de sa vraie tête (`signes_3d._ronfler`, `Sommeil.dessiner_lisse`) ; dans une hutte, on ne le voit plus et la hutte reste entière. Voir : `tests/capture_dormir.gd -- dossier vue3d [hutte]`.
+- La torche se tient haut, bras levé, flamme droite, dès qu'aucun geste n'occupe la main : `data/vue3d.json` « mains » « torche » (direction du bras, de l'avant-bras et du bois).
+- Une bête s'écarte des troncs selon le temps passé, jamais selon le nombre d'images : sur un appareil lent, elle n'entre plus dans un arbre (`acteur_3d._contourner`).

@@ -16,6 +16,8 @@ func dessiner(ci: Control) -> void:
 	for h in vue.carte.humains():
 		if is_instance_valid(h) and h.visible and h.has_method("dessiner_signes") and _poser(ci, h.position, 0.0):
 			h.dessiner_signes(ci)
+		if is_instance_valid(h) and h.get("_sommeil") != null and _poser(ci, h.position, 0.0):
+			_ronfler(ci, h)
 	var vise = vue.partie.hud._selection if vue.partie.hud != null else null
 	for id in vue._acteurs:
 		var a: Node3D = vue._acteurs[id]
@@ -44,6 +46,18 @@ func dessiner(ci: Control) -> void:
 			ObjetCarte_._pastille(ci, o._signe.texture, Vector2(0, -10.0 + 1.5 * sin(vue.horloge * 4.0)))
 	ci.draw_set_transform(Vector2.ZERO)
 	ci.remove_meta("place")
+
+
+## Les z du dormeur, au-dessus de sa vraie tête ; dans une hutte, au-dessus du toit.
+func _ronfler(ci: Control, h: Node2D) -> void:
+	var a: Node3D = vue._acteurs.get(h.get_instance_id())
+	var place: Transform2D = ci.get_meta("place")
+	if a != null and a.visible:
+		place.origin = vue.camera.unproject_position(a.ou_est_la_tete() + Vector3(0, 0.28, 0))
+	else:
+		place.origin = vue.vers_ecran(h.position, 34.0)
+	ci.draw_set_transform_matrix(place)
+	h._sommeil.dessiner_lisse(ci)
 
 
 const ObjetCarte_ := preload("res://scripts/objet_carte.gd")

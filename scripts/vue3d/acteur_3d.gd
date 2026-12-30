@@ -341,7 +341,7 @@ func suivre(delta: float) -> void:
 		if n >= 0.0:
 			for q in _flammes:
 				q.material_override.set_shader_parameter("jour", part)
-	visible = double.visible and (not _quidam or double.modulate.a > 0.35)
+	visible = double.visible and (not _quidam or double.modulate.a > 0.35) and not (_quidam and double.get("_sommeil") != null and double._sommeil.dedans())
 	if _quidam and visible and assise == null:
 		_en_armes()
 	if not visible:
@@ -622,6 +622,15 @@ var _pieds: Array = []                 # le squelette, puis les deux chevilles
 var _au_sol := [true, true]
 
 
+## Où est sa tête, telle qu'on la voit : couché, elle n'est plus au-dessus de ses pieds.
+func ou_est_la_tete() -> Vector3:
+	var l := _corps.find_children("*", "Skeleton3D", true, false)
+	if l.is_empty():
+		return global_position
+	var k: int = l[0].find_bone("tete")
+	return (l[0].global_transform * l[0].get_bone_global_pose(k)).origin if k >= 0 else global_position
+
+
 ## Une empreinte là où le pied vient vraiment de se poser.
 func _marquer() -> void:
 	if _pieds.is_empty():
@@ -795,6 +804,7 @@ func _mener(p: Vector2, delta: float) -> void:
 
 
 var _pousse := 0
+var _cherche := 0.0
 
 
 ## Écarté par un autre corps.
@@ -808,17 +818,21 @@ func pousser(v: Vector2, delta: float) -> void:
 
 
 ## Le corps entier reste hors des arbres et des rochers, pas seulement son milieu.
-func _contourner() -> void:
+func _contourner(delta: float) -> void:
 	_pousse = maxi(0, _pousse - 1)
-	if (_allure < 0.05 and _pousse == 0) or double.abattue or (Engine.get_process_frames() + int(_hasard * 100.0)) % 2 == 0:
+	_cherche += delta
+	# une image sur deux suffit ; quand les images sont rares, à chacune, et d'un pas plus franc
+	if (_allure < 0.05 and _pousse == 0) or double.abattue or _cherche < 0.024:
 		return
+	var part := 0.5 if _cherche < 0.045 else 0.9
+	_cherche = 0.0
 	var s: Vector2 = Vector2(sin(_cap), cos(_cap)) * _demi * vue.U
 	for k in [0.0, 0.9, -0.9]:
-		_ici += vue.formes.sortie(_ici + s * k, _rayon * 0.85 * vue.U, double) * 0.5
+		_ici += vue.formes.sortie(_ici + s * k, _rayon * 0.85 * vue.U, double) * part
 
 
 func _poser(delta: float, tete: float) -> void:
-	_contourner()
+	_contourner(delta)
 	var h := position.y
 	position = vue.vers3(_ici)
 	position.y = position.y if _hauteur_nulle() else h

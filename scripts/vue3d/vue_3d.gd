@@ -809,6 +809,7 @@ func a_part(def: Dictionary) -> bool:
 func _suivre_acteurs(delta: float) -> void:
 	_image += 1
 	_recenser()
+	var abrite: bool = partie.humain != null and partie.humain.get("_sommeil") != null and partie.humain._sommeil.dedans()     # il dort dans sa hutte : elle reste entière
 	for id in _acteurs:
 		var a: Node3D = _acteurs[id]
 		if not is_instance_valid(a.double):
@@ -820,7 +821,7 @@ func _suivre_acteurs(delta: float) -> void:
 			a.suivre(a.attente)
 			a.attente = 0.0
 		if a is Acteur and a._masse.size.y > 0.0:              # un bâtiment ne cache pas le personnage
-			a.degager_la_vue(camera.global_position, Vector3.INF if partie.vue_haute else vise_vu, delta, (_image + a.rang) % 6 == 0)
+			a.degager_la_vue(camera.global_position, Vector3.INF if partie.vue_haute or abrite else vise_vu, delta, (_image + a.rang) % 6 == 0)
 	_ecarter(delta)
 	_suivre_traits()
 
