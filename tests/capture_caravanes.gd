@@ -12,6 +12,7 @@ var _partie: Node
 var _dossier := "/tmp"
 var _tactile := false
 var _graine := 7
+var _figer := Callable()                 # ce qu'on tient immobile pendant qu'on attend l'image
 
 
 func _initialize() -> void:
@@ -25,6 +26,7 @@ func _initialize() -> void:
 	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://capture_caravanes_%s.json" % "_".join(args.slice(1))
 	_partie = load("res://scenes/carte.tscn").instantiate()
 	root.add_child(_partie)
+	RenderingServer.render_loop_enabled = not "vue3d" in args
 	_jouer.call_deferred()
 
 
@@ -34,8 +36,22 @@ func images(n: int) -> void:
 
 
 func prendre(nom: String) -> void:
+	var v = _partie.vue3d
+	if v != null and v.active:                 # « vue3d » : rien ne se dessine entre deux images ; on attend que le pays soit posé
+		RenderingServer.render_loop_enabled = false
+		for i in 900:
+			if v.complet() and v.a_refaire.is_empty():
+				break
+			await process_frame
+		for i in 60:
+			if _figer.is_valid():
+				_figer.call()
+			await process_frame
+		RenderingServer.render_loop_enabled = true
+		await images(4)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/%s%s.png" % [_dossier, "tel_" if _tactile else "", nom])
+	RenderingServer.render_loop_enabled = v == null or not v.active      # demande --fixed-fps 60
 	print(nom)
 
 
@@ -269,7 +285,7 @@ func _sans_pont(hud: Node, d: Node) -> void:
 		var x: Dictionary = c.convois._troupe_ennemie(a)
 		var tr: Array = c.convois.trait_de(x)
 		var long := float(tr[1][-1])
-		for genre in ["gue", "radeau"]:
+		for genre in (["radeau"] if "radeau" in OS.get_cmdline_user_args() else ["gue", "radeau"]):
 			var s := 60.0
 			while not faits.has(genre) and s < long:
 				var ou: Vector2 = c.point_a(tr[0], tr[1], s)
@@ -289,12 +305,17 @@ func _sans_pont(hud: Node, d: Node) -> void:
 						vu["t"] = float(vu["d"]) * (1.0 - maxf(0.0, (s + fin) / 2.0 - 50.0) / long)
 						c.convois._traits[vu["k"]] = tr
 						var milieu: Vector2 = c.point_a(tr[0], tr[1], (s + fin) / 2.0)
-						_partie.humain.position = _partie.monde.au_sec(milieu + Vector2(-50, 40), 260.0)
+						var place: Vector2 = _partie.monde.au_sec(milieu + Vector2(-50, 40), 260.0)
+						print(genre, " ", milieu, " vu de ", place)
 						hud.fermer_panneau()
 						_partie._zoom_cible = 1.5
-						for i in 60:
+						for i in 900 if _partie.vue3d != null and _partie.vue3d.active else 60:
 							c.convois._temps[vu["k"]] = vu["t"]
+							_partie.humain.position = place
 							await process_frame
+							_figer = func(): c.convois._temps[vu["k"]] = vu["t"]
+							if i > 60 and _partie.vue3d != null and _partie.vue3d.complet():
+								break
 						_calme(hud)
 						await images(4)
 						await prendre("11_" + genre)

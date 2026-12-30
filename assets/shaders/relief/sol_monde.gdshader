@@ -46,7 +46,7 @@ void fragment() {
 	float net = mix(smoothstep(0.20, 0.32, part + (hp - 0.45) * 0.5) * 0.6, part, smoothstep(0.5, 0.65, part));
 	c = max(c + (lin(vec3(0.44, 0.51, 0.29)) - lin(vec3(0.74, 0.64, 0.46))) * (net - part) * 0.7, vec3(0.01));
 	c *= mix(0.35 + 1.36 * tp, 0.42 + 1.30 * hp, smoothstep(0.15, 0.45, net));
-	c = mix(c, lin(vec3(0.60, 0.51, 0.37)) * (0.35 + 1.36 * tp), smoothstep(0.28, 0.36, COLOR.a + (hp - 0.45) * 0.25) * smoothstep(0.0, 0.2, part));   // la rive est de limon
+	c = mix(c, lin(vec3(0.60, 0.51, 0.37)) * (0.35 + 1.36 * tp), smoothstep(0.28, 0.36, COLOR.a + (hp - 0.45) * 0.25) * max(smoothstep(0.0, 0.2, part), smoothstep(0.62, 0.80, COLOR.a)));   // la rive est de limon, et le fond aussi
 	// les chemins : la terre battue que l'herbe mange au bord, les pavés dont les dernières pierres s'égrènent
 	vec2 creuse = vec2(0.0);
 	float foule = 0.0;
@@ -69,14 +69,14 @@ void fragment() {
 			foule = max(foule, pav);
 		}
 	}
-	float raide = smoothstep(0.80, 0.60, normalize(debout).y);                        // la paroi : des bancs de roche
+	float raide = smoothstep(0.80, 0.60, normalize(debout).y) * (1.0 - smoothstep(0.2, 0.6, COLOR.a));                        // la paroi : des bancs de roche, jamais la grève
 	if (raide > 0.0) {
 		float s = grain(monde * vec3(0.35, 1.6, 0.35), normalize(debout), 0.45);
 		float r = grain(monde, normalize(debout), 0.5);
 		c = mix(c, c * (0.45 + 1.1 * (0.55 * s + 0.45 * r)), raide);
 	}
 	c = mix(c, c * vec3(1.18, 1.08, 0.80), smoothstep(0.5, 0.75, b) * 0.5 * UV.x * (1.0 - foule));
-	c *= mix(1.0, 0.55, smoothstep(0.45, 0.7, COLOR.a + (b - 0.5) * 0.2));
+	c *= mix(1.0, 0.78, smoothstep(0.45, 0.7, COLOR.a + (b - 0.5) * 0.2));
 	c = mix(c, c * vec3(1.06, 0.95, 0.72), saison.x * 0.7 * UV.x * (1.0 - foule) * (1.0 - UV.y));       // l'herbe jaunit
 	c *= 1.0 - 0.35 * saison.w;
 	float ng = saison.z * (1.0 - UV.y) * (1.0 - smoothstep(0.35, 0.7, COLOR.a));

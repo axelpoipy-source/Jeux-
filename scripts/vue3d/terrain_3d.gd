@@ -151,8 +151,10 @@ func _sol(q: int) -> void:
 			var mt := _matiere(i * pas, j * pas, (m.x * n + i * pas) * u, (m.y * n + j * pas) * u)
 			var c: Color = mt[0]
 			var raide := smoothstep(0.25, 0.55, 1.0 - ns[k].y)      # une pente trop raide montre la roche
+			var greve := smoothstep(-0.9, 0.15, niveaux[k])
+			raide *= 1.0 - smoothstep(0.2, 0.6, greve)
 			c = c.lerp(vue.sols[vue.rang_roche][0], raide)
-			c.a = smoothstep(-0.9, 0.15, niveaux[k])
+			c.a = greve
 			cs[k] = c
 			us[k] = Vector2(mt[1] * (1.0 - raide) * (1.0 - smoothstep(-1.0, -0.35, niveaux[k])), _chaleur(i * pas, j * pas))
 	var idx := PackedInt32Array()

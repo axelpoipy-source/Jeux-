@@ -391,4 +391,5 @@ func _pali(de: Material) -> ShaderMaterial:
 		_palis[sh] = n
 	var mt: ShaderMaterial = de.duplicate()
 	mt.shader = _palis[sh]
+	mt.render_priority = 8             # après l'eau et les fumées, sinon elles disparaîtraient derrière ce qui pâlit
 	return mt

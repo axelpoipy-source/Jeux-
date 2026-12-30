@@ -79,6 +79,10 @@ func configurer(v: Node3D, o: Node2D) -> void:
 		_allumer()
 	elif "def" in o and o.def.has("lumiere"):
 		_eclaircir(o.def["lumiere"])
+	if _corps != null and "def" in o and not o.def.has("comportement") and not o.def.has("aquatique"):
+		var b: AABB = vue.maillage(modele).get_aabb()
+		if b.size.y >= float(vue.conf["decor"]["devant"]["arbre_m"]) - 0.6:
+			_masse = AABB(b.position, b.size * Vector3(1.0, 0.90, 1.0))
 	var fume: Node3D = vue.vapeur(str(o.def.get("id", ""))) if "def" in o else null
 	if fume != null:
 		add_child(fume)
@@ -125,7 +129,11 @@ func _s_effacer(d: float) -> void:
 	var veut := clampf((d - pres) / 1.0, 0.12, 1.0)
 	if veut >= 1.0 and _pale >= 1.0 or absf(veut - _pale) < 0.01:
 		return
-	_pale = move_toward(_pale, veut, 0.12)
+	_palir(move_toward(_pale, veut, 0.12))
+
+
+func _palir(part: float) -> void:
+	_pale = part
 	if _pale >= 1.0:
 		for x in _pales:
 			if is_instance_valid(x[0]):
@@ -142,6 +150,27 @@ func _s_effacer(d: float) -> void:
 					_pales.append([mi, k, mt, avant])
 	for x in _pales:
 		x[2].set_shader_parameter("efface", _pale)
+
+
+var _cache := false                     # ce bâtiment est entre la caméra et le personnage
+var _masse := AABB()                    # la place que prend un bâtiment assez haut pour cacher quelqu'un ; vide sinon
+
+
+## Un bâtiment qui vient entre la caméra et le personnage pâlit, puis revient (data/vue3d.json « decor » « devant »).
+func degager_la_vue(oeil: Vector3, lui: Vector3, delta: float, chercher: bool) -> void:
+	if chercher:
+		_cache = false
+		if lui != Vector3.INF and position.distance_to(lui) < oeil.distance_to(lui) + _masse.size.length():
+			var t := _corps.global_transform.affine_inverse()
+			var m := _masse.grow(0.25 if _pale < 1.0 else 0.0)
+			for q in [lui, lui - Vector3(0, 0.8, 0)]:             # de la poitrine aux pieds
+				_cache = _cache or m.intersects_segment(t * oeil, t * q.move_toward(oeil, 0.5)) != null
+	if not _cache and _pale >= 1.0:
+		return
+	var c: Dictionary = vue.conf["decor"]["devant"]
+	var veut := float(c["bati_reste"]) if _cache else 1.0
+	if _pale != veut:
+		_palir(move_toward(_pale, veut, delta / float(c["fondu_s"])))
 
 
 ## Rien n'y bouge jamais : un coffre, un four éteint.
@@ -438,6 +467,8 @@ func _promener(p: Vector2, delta: float) -> void:
 		_elan = lerpf(_elan, clampf((_allure - avant) / delta, -9.0, 9.0), 1.0 - exp(-7.0 * delta))
 	position = vue.vers3(_ici)
 	position.y = vue.pied_a(_ici) + _leve / vue.U
+	if _quidam and vue.eau(_ici) - position.y > 1.0:       # sans pont, une troupe passe l'eau profonde debout sur ses radeaux
+		position.y = vue.eau(_ici) + float(vue.conf["mains"]["fonds"]["radeau"])
 	if _quidam and _coucher():
 		_demarche.jouer("tombe", 0.0, delta, 0.999 * _chute)
 		_mains.tenir("")

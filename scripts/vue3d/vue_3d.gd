@@ -802,6 +802,8 @@ func _suivre_acteurs(delta: float) -> void:
 		if a.rythme <= 1 or (_image + a.rang) % a.rythme == 0:
 			a.suivre(a.attente)
 			a.attente = 0.0
+		if a is Acteur and a._masse.size.y > 0.0:              # un bâtiment ne cache pas le personnage
+			a.degager_la_vue(camera.global_position, Vector3.INF if partie.vue_haute else vise_vu, delta, (_image + a.rang) % 6 == 0)
 	_ecarter(delta)
 	_suivre_traits()
 
