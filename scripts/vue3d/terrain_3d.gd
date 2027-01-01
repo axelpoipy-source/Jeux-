@@ -480,7 +480,12 @@ func garnir(liste: Array) -> void:
 			_decor.append(fume)
 		var noeud: Node = o[4] if o.size() > 4 else null
 		var place: Vector2 = o[1]
-		if _leger(def) > 0:
+		if o.size() > 5 and o[5] != Vector2.ZERO:            # le pied l'a poussée jusque-là
+			place += o[5]
+			t.origin = Vector3((place.x - vue.origine.x) / 16.0, hauteur(place), (place.y - vue.origine.y) / 16.0)
+			if noeud != null and "ecart_3d" in noeud:
+				noeud.ecart_3d = o[5]
+		elif _leger(def) > 0:
 			place += vue.formes.ecart(str(o[0]), nom, o[1], t.basis)
 			if place != o[1]:
 				t.origin = Vector3((place.x - vue.origine.x) / 16.0, hauteur(place), (place.y - vue.origine.y) / 16.0)

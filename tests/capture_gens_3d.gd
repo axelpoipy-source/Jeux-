@@ -225,6 +225,32 @@ func moulin() -> void:
 	await _filmer(1.5)
 
 
+## Une roche éclate sur une pente et ses morceaux roulent ; puis les mêmes, lancés au-dessus d'une rivière.
+func physique() -> void:
+	var v: Node3D = _p.vue3d
+	var h: Vector2 = _p.humain.position
+	var ou := [Vector2.INF, Vector2.INF]
+	for i in 40000:
+		var q: Vector2 = h + Vector2.from_angle(i * 2.39996) * sqrt(float(i)) * 20.0
+		if ou[0] == Vector2.INF and absf(v.sol_nu(q + Vector2(0, 32)) - v.sol_nu(q - Vector2(0, 32))) > 1.6 and not _p.monde.touche_l_eau(Rect2(q - Vector2(50, 50), Vector2(100, 100))) and _p.monde.gen.monts.lire(q.x, q.y).y == 0.0:
+			ou[0] = q
+		if ou[1] == Vector2.INF and v.courant(q).length() > 0.5 and _p.monde.eau_a(q + Vector2(0, 50)) == 0:
+			ou[1] = q + Vector2(0, 50)
+	print("dit ", ou)
+	for k in 2:
+		_p.humain.position = ou[k]
+		_p.monde.suivre(ou[k], true)
+		_camera(0, 24, 2.0)
+		await _attendre()
+		for o in _p.monde.autour(ou[k], 60.0):
+			_p.monde.retirer_objet(o)
+		for i in 40:
+			await process_frame
+		v.physique.gerbe("roche_brisee", ou[k] + Vector2(0, -20), Vector2.UP if k == 1 else Vector2.ZERO)
+		v.physique.gerbe("arbre_couche", ou[k] + Vector2(16, -24), Vector2.UP if k == 1 else Vector2.ZERO)
+		await _filmer(2.5)
+
+
 ## Au pied d'une falaise, puis une maison bâtie sur la pente d'une colline : elle y a sa terrasse.
 func falaise() -> void:
 	var g = _p.monde.gen.monts

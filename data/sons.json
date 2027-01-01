@@ -1816,6 +1816,8 @@
     "saut": {"sons": ["pas_herbe"], "volume_db": -3},
     "retombe": {"sons": ["pas_terre"], "volume_db": 1},
     "plouf": {"sons": ["plouf"], "ecart_s": 1.5},
+    "pierre_eau": {"sons": ["plouf"], "ecart_s": 0.6, "volume_db": -12},
+    "pierre_roule": {"sons": ["pas_terre"], "ecart_s": 0.3, "volume_db": -6},
     "crue_deborde": {
       "sons": [
         "crue_monte"
