@@ -1554,6 +1554,8 @@ func autour(p: Vector2, r: float, dessin := false) -> Array:
 	candidats.append_array(places)
 	if vivant != null:
 		candidats.append_array(vivant.noeuds)
+	if interieurs != null:
+		candidats.append_array(interieurs.portes.noeuds)
 		candidats.append_array(vivant.murs)
 	for o in candidats:
 		if is_instance_valid(o) and o is ObjetCarte and p.distance_to(o.position) <= (minf(r, o.portee_dessin()) if dessin else r) + o.emprise():

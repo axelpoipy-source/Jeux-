@@ -49,6 +49,7 @@ func _initialize() -> void:
 	await _telegraphe()
 	await _vieille_partie()
 	await _tous()
+	await _chez_la_cite()
 	print("TOUT EST BON" if _ok else "DES ÉCHECS")
 	quit(0 if _ok else 1)
 
@@ -240,3 +241,51 @@ func _tous() -> void:
 							break
 					ici = pt
 	verifier(mal.is_empty(), "les %d bâtiments s'ouvrent, et l'on y va partout à pied %s" % [k, mal])
+
+
+## Un immeuble et une maison que la cité a bâtis seule : on y entre à pied, sans pouvoir s'y installer.
+func _chez_la_cite() -> void:
+	var cite: Node = _p.monde.cite
+	var ou: Vector2 = _p.monde.gen.depart + Vector2(0, 500)
+	for o in _p.monde.autour(ou, 400.0):
+		_p.monde.retirer_objet(o)
+	_etat.cite = {} if _etat.cite == null else _etat.cite
+	if not cite.existe():
+		_p.monde.placer_objet(str(_don.population["tribu"]["camp_objet"]), _p.monde.gen.depart + Vector2(-60, 120))
+		cite.fonder()
+	var h: Node2D = _p.humain
+	var k := 900
+	for r in cite._recettes:
+		var id := str(cite._recettes[r]["place_objet"])
+		if not id in ["maison_briques", "immeuble", "bureau_telegraphe"]:
+			continue
+		k += 1
+		var t := ""
+		for q in _don.cite["quartiers"]:
+			if q["batiments"].any(func(b): return b["recette"] == r):
+				t = str(q["id"])
+		if t == "":
+			continue
+		var l := {"k": k, "q": 1, "t": t, "x": ou.x + 250.0 * (k - 901), "y": ou.y, "r": r, "v": "", "n": 0, "f": false, "s": [ou.x + 250.0 * (k - 901), ou.y + 30.0]}
+		cite.lots().append(l)
+		cite._tout_redessiner()
+		h.position = Vector2(l["x"], l["y"] + 90.0)
+		_p._recadrer()
+		await _images(60)
+		var s: Vector2 = _p.interieurs.portes.seuil(l)
+		h.position = s + Vector2(0, 40)
+		await _images(20)
+		h.aller_vers(s + Vector2(0, 3))
+		await _jusqua(func(): return is_nan(h.cible.x), 4.0)
+		verifier(_p.interieurs.portes.noeuds.size() == 1 and h.position.distance_to(s) < 12.0, "%s de la cité : sa porte se propose, à %.0f unités" % [id, h.position.distance_to(s)])
+		if _p.interieurs.portes.noeuds.is_empty():
+			continue
+		_p.agir_sur(_p.interieurs.portes.noeuds[0])
+		verifier(await _jusqua(func(): return _p.interieurs.rang_ici() >= 0 and not _p._passe, 5.0), "on y entre")
+		await _images(20)
+		var rang: int = _p.interieurs.rang_ici()
+		verifier(str(_p.monde.gen.interieurs[rang]["id"]) == id and _p.interieurs.refus(_p.camp.recette("poser_table"), rang) != "", "c'est bien chez eux : on ne s'y installe pas (%d meubles)" % _p.interieurs.meubles(rang).size())
+		_p.interieurs.sortir()
+		await _images(5)
+		await _jusqua(func(): return not _p._passe, 4.0)
+		verifier(_p.monde.au_grand_air(h.position) and h.position.distance_to(s) < 40.0, "on ressort devant")

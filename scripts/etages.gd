@@ -92,6 +92,8 @@ func ranger(meubles: Array, rang: int) -> void:
 ## Le rang de l'étage où l'on s'installe : celui de son appartement, -1 dans un bâtiment de la cité, la pièce elle-même ailleurs.
 func logement(rang: int) -> int:
 	var e := entree(bas(rang))
+	if e.has("lot"):
+		return -1                          # chez les gens de la cité
 	if str(e.get("plan", "")) == "" or carte().gen.plan(bas(rang)).is_empty():
 		return rang
 	var c: Dictionary = conf()["batiments"][str(e["id"])]
@@ -114,7 +116,7 @@ func zone(rang: int) -> Rect2:
 
 ## Pourquoi rien ne se pose à cet étage (« » : on est chez soi).
 func refus(rang: int) -> String:
-	if carte().gen.plan(rang).is_empty() or logement(rang) == rang:
+	if logement(rang) == rang:
 		return ""
 	if logement(rang) < 0:
 		return str(Donnees.interieurs["messages"]["cite"])

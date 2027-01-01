@@ -899,6 +899,8 @@ func passer(o: Node) -> void:
 				_au_poste(o.position)
 			_:
 				interieurs.sortir()
+	elif str(o.def["passage"]) == "lot":
+		interieurs.portes.entrer(o)
 	elif str(o.def["passage"]) == "dehors":
 		sortir_de_grotte()
 	else:
@@ -908,6 +910,9 @@ func passer(o: Node) -> void:
 ## Dans un bâtiment de la cité, là où l'on s'en sert : ce qu'on faisait de dehors avant de pouvoir y entrer.
 func _au_poste(ou: Vector2) -> void:
 	var o: Node = interieurs.maison(interieurs.rang_ici())
+	if o == null and not humain.occupe():      # chez les gens de la cité : on regarde ce qui s'y fait
+		var d: Dictionary = Donnees.objets.get(str(interieurs.etages.entree(interieurs.rang_ici()).get("id", "")), {})
+		Etat.refuser(str(d.get("description", d.get("role", ""))))
 	if o == null or humain.occupe():
 		return
 	o.au_poste = true
@@ -1189,6 +1194,7 @@ func _process(delta: float) -> void:
 		monde.champs.suivre(humain, hud.main_tenue(), _se_dirige())
 	_sortie_a_pied()
 	interieurs.suivre()
+	interieurs.portes.suivre(delta)
 	_approche_grotte(delta)
 	if humain and camera:
 		_cadrer(Cadence.pas(delta))

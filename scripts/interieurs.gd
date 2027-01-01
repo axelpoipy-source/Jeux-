@@ -7,11 +7,14 @@ extends Node
 
 var partie: Node = null
 var etages: Node = preload("res://scripts/etages.gd").new()      # les grands bâtiments, étage par étage
+var portes: Node = preload("res://scripts/portes_cite.gd").new()  # celles des bâtiments que la cité a bâtis
 
 
 func _ready() -> void:
 	etages.it = self
 	add_child(etages)
+	portes.it = self
+	add_child(portes)
 
 
 func conf() -> Dictionary:
@@ -67,9 +70,20 @@ func entrer(o: Node) -> void:
 		return
 	partie.annuler_placement()
 	Sons.moment("entrer", o.position, str(o.def["id"]))
+	await _dedans(rang, str(o.def["id"]))
+
+
+## Même chose pour un bâtiment de la cité, qui n'est pas un objet de la carte (scripts/portes_cite.gd).
+func aller_dedans(rang: int, id: String, d_ou: Vector2) -> void:
+	partie.annuler_placement()
+	Sons.moment("entrer", d_ou, id)
+	await _dedans(rang, id)
+
+
+func _dedans(rang: int, id: String) -> void:
 	var f: Array = conf()["fondu_s"]
 	var but: Vector2 = carte().gen.porte(rang) - Vector2(0, float(conf()["porte"]["arrivee_px"]))
-	var places := int(o.def.get("camp", {}).get("places", 6 if etages.vaut(str(o.def["id"])) else 1))
+	var places := int(Donnees.objets.get(id, {}).get("camp", {}).get("places", 6 if etages.vaut(id) else 1))
 	await partie._traverser(but, "batiment_entre", "", float(f[0]), float(f[1]), places)
 
 
@@ -149,7 +163,7 @@ func meubles(rang: int) -> Array:
 func confort() -> float:
 	var sortes := {}
 	for o in carte().places:
-		if est_meuble(o) and o.def.has("confort") and carte().gen.rang_interieur(o.position) >= 0:
+		if est_meuble(o) and o.def.has("confort") and carte().gen.rang_interieur(o.position) >= 0 and not chez_d_autres(o.position):
 			sortes[o.def["id"]] = float(o.def["confort"])
 	return minf(float(conf()["confort_max"]), sortes.values().reduce(func(a, b): return a + b, 0.0))
 
@@ -332,6 +346,9 @@ func poser(r: Dictionary, p: Vector2) -> Node:
 
 
 func deplacer(o: Node, p: Vector2) -> bool:
+	if chez_d_autres(o.position):
+		Etat.refuser(_mot("cite"))
+		return false
 	if Etat.invite:
 		Etat.pour_hote.emit("deplacer_meuble", [carte().reference(o), p], false)
 		return true
@@ -345,6 +362,9 @@ func deplacer(o: Node, p: Vector2) -> bool:
 
 ## Le meuble disparaît et rend ce qu'il a coûté.
 func reprendre(o: Node) -> void:
+	if chez_d_autres(o.position):
+		Etat.refuser(_mot("cite"))
+		return
 	if Etat.invite:
 		Etat.pour_hote.emit("reprendre_meuble", [carte().reference(o)], false)
 		return
@@ -531,6 +551,11 @@ func vider(o: Node) -> void:
 		carte().placer_objet(id, o.position + Vector2(0, 4)).contenu = rendu
 	if not feu.is_empty() and partie.hud:
 		partie.hud.phrase_au_dessus(str(feu["message_fin"]), partie.humain)
+
+
+## Chez quelqu'un d'autre : on regarde, on ne déplace ni n'emporte rien.
+func chez_d_autres(p: Vector2) -> bool:
+	return etages.entree(etages.bas(carte().gen.rang_interieur(p))).has("lot")
 
 
 static func _plus(total: Dictionary, a: Dictionary) -> void:
