@@ -38,9 +38,10 @@ func suivre(delta: float) -> void:
 		noeuds = [carte._creer("porte_cite", "", ou)]
 		noeuds[0].set_meta("lot", l)
 	noeuds[0].position = ou
-	var d: Vector2 = h.position - ou
+	var tour: float = carte.cite.tour(l)
+	var d: Vector2 = (h.position - ou).rotated(-tour)
 	var m: Dictionary = it.conf()["marche"]
-	if h.pousse.y < -0.7 and absf(d.x) <= float(m["demi_largeur_px"]) and d.y >= -2.0 and d.y <= float(m["profondeur_px"]) and not h.occupe():
+	if h.pousse.rotated(-tour).y < -0.7 and absf(d.x) <= float(m["demi_largeur_px"]) and d.y >= -2.0 and d.y <= float(m["profondeur_px"]) and not h.occupe():
 		entrer(noeuds[0])
 
 
@@ -68,6 +69,8 @@ func s_ouvre(l: Dictionary) -> bool:
 ## Devant la porte du lot : au bord de sa façade telle qu'on la voit.
 func seuil(l: Dictionary) -> Vector2:
 	var p := Vector2(float(l["x"]), float(l["y"]))
+	var a: float = it.carte().cite.tour(l)
+	var ici: Vector2 = it.carte().cite.tourne(l, p)
 	var avance := 0.0
 	var v: Node = it.carte().vue3d
 	if v != null:
@@ -75,10 +78,10 @@ func seuil(l: Dictionary) -> Vector2:
 			for q in f["f"]:
 				for k in q.size():
 					for t in [0.0, 0.25, 0.5, 0.75]:
-						var c: Vector2 = q[k].lerp(q[(k + 1) % q.size()], t) - p
+						var c: Vector2 = (q[k].lerp(q[(k + 1) % q.size()], t) - ici).rotated(-a)
 						if absf(c.x) < 8.0:
 							avance = maxf(avance, c.y)
-	return p + Vector2(0, avance + 5.0)
+	return ici + Vector2(0, avance + 5.0).rotated(a)
 
 
 func entrer(o: Node) -> void:

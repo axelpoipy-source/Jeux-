@@ -955,7 +955,57 @@ func zone_de(l: Dictionary) -> Rect2:
 	if not l.has("s"):
 		return _parcelle(q, _pos(l))
 	var z := boite(q, _pos(l))
-	return z.merge(_cour(q, _pos(l))) if int(l.get("c", 0)) > 0 else z
+	return _tournee(q, _pos(l), z.merge(_cour(q, _pos(l))) if int(l.get("c", 0)) > 0 else z, tour(l))
+
+
+## De combien cette maison est tournée (radians), en 3D (Axel, 1er janvier : « possibilité de rotation »).
+func tour(l: Dictionary) -> float:
+	return float(l.get("a", 0.0)) if carte != null and carte.en_3d() else 0.0
+
+
+## Le milieu de ses murs, autour duquel elle tourne.
+func pivot(l: Dictionary) -> Vector2:
+	return boite(quartier(l["t"]), _pos(l), false).get_center()
+
+
+## Où se trouve, une fois la maison tournée, ce qui serait en p si elle était droite.
+func tourne(l: Dictionary, p: Vector2) -> Vector2:
+	var a := tour(l)
+	return p if a == 0.0 else pivot(l) + (p - pivot(l)).rotated(a)
+
+
+## La place que prend le terrain z d'une maison posée en p et tournée de a.
+func _tournee(q: Dictionary, p: Vector2, z: Rect2, a: float) -> Rect2:
+	if a == 0.0:
+		return z
+	var c := boite(q, p, false).get_center()
+	var r := Rect2(c + (z.position - c).rotated(a), Vector2.ZERO)
+	for m in [Vector2(z.end.x, z.position.y), z.end, Vector2(z.position.x, z.end.y)]:
+		r = r.expand(c + (m - c).rotated(a))
+	return r
+
+
+## Tourne une maison de n crans ; si le cran d'après la ferait toucher quelque chose, celui d'encore après. Vrai si elle a tourné.
+func tourner(l: Dictionary, n := 1) -> bool:
+	if l["t"] == "champs" or not l.has("s") or not carte.en_3d():
+		return false
+	var cran := deg_to_rad(float(Donnees.camp["placement"]["cran_degres"])) * signf(n)
+	for k in range(absi(n), 24):
+		var a := wrapf(tour(l) + cran * k, -PI, PI)
+		if absf(a) < 0.001:
+			a = 0.0
+		if _ce_qui_gene(l, _pos(l), a) != "":
+			continue
+		if Etat.invite:
+			Etat.pour_hote.emit("tourner_lot", [int(l["k"]), n], false)
+			return true
+		l["a"] = a
+		if bati(l) or en_chantier(l):
+			_raser(zone_de(l))
+			_indexer(l)
+		_apres_changement()
+		return true
+	return false
 
 
 ## Largeur, hauteur et devant de porte d'un bâtiment de ce quartier, d'après son plus grand dessin.
@@ -990,7 +1040,7 @@ func _solide(l: Dictionary) -> Rect2:
 		return Rect2()
 	var id: String = _recettes[_mieux(l)]["place_objet"] if _mieux(l) != "" else ""
 	var t := FabriqueSprites.taille(Donnees.objets[id]["sprite"]) if id != "" else Vector2(60, 60)
-	return Rect2(l["x"] - t.x * 0.42, l["y"] - t.y * 0.34, t.x * 0.84, t.y * 0.34 - 2.0)
+	return _tournee(quartier(l["t"]), _pos(l), Rect2(l["x"] - t.x * 0.42, l["y"] - t.y * 0.34, t.x * 0.84, t.y * 0.34 - 2.0), tour(l))
 
 
 ## Ce rectangle touche-t-il un lot, une place ou une route (pour les bâtiments posés à la main) ?
@@ -1041,7 +1091,7 @@ func batiments(region: Rect2, sauf := 0, seuil := true) -> Array:
 		res.append(partie.camp._rect_objet(o).grow(4.0))
 	for l in lots():
 		if int(l["k"]) != sauf and g.has_point(_pos(l)):
-			res.append(zone_de(l).grow(-1.0) if seuil or not l.has("s") else boite(quartier(l["t"]), _pos(l), false))
+			res.append(zone_de(l).grow(-1.0) if seuil or not l.has("s") else _tournee(quartier(l["t"]), _pos(l), boite(quartier(l["t"]), _pos(l), false), tour(l)))
 	for q in Etat.cite.get("quartiers", []):
 		if place_de(q).has_area():
 			res.append(place_de(q))
@@ -1423,7 +1473,7 @@ func deplacer(l: Dictionary, p: Vector2) -> bool:
 	l["y"] = p.y
 	l["c"] = 0
 	if cour > 0:
-		var z := _cour(q, p)
+		var z := _tournee(q, p, _cour(q, p), tour(l))
 		var murs := Rect2(z.position, z.size - Vector2(0, float(taille_boite(q)[2]))).grow(-1.0)
 		if _parcelle_libre(z, batiments(z, int(l["k"]))) and not _voies(murs, _sa_rue(l)).any(func(v): return v.intersects(murs)):
 			l["c"] = cour
@@ -1458,9 +1508,10 @@ func refus_deplacer(l: Dictionary, p: Vector2) -> String:
 
 ## Mêmes règles que lorsqu'une rue installe ses maisons : seuls les murs gardent leurs distances avec la
 ## rue, le devant de la porte y donne. Sa propre rue, qui part avec lui, ne le gêne pas.
-func _ce_qui_gene(l: Dictionary, p: Vector2) -> String:
+func _ce_qui_gene(l: Dictionary, p: Vector2, a := INF) -> String:
 	var q := quartier(l["t"])
-	var z := boite(q, p)
+	a = tour(l) if a == INF else a
+	var z := _tournee(q, p, boite(q, p), a)
 	var k := int(l["k"])
 	# de retour à sa place d'origine, ce qui l'entourait déjà ne le gêne pas davantage
 	var deja: Array = l["og"] if l.has("o") and p == Vector2(float(l["o"][0]), float(l["o"][1])) else []
@@ -1472,7 +1523,7 @@ func _ce_qui_gene(l: Dictionary, p: Vector2) -> String:
 		return "pris"
 	if batiments(z, k).any(gene) or not carte.au_grand_air(z.get_center()):
 		return "gene"
-	var murs := boite(q, p, false).grow(-1.0)
+	var murs := _tournee(q, p, boite(q, p, false), a).grow(-1.0)
 	if _voies(murs, _sa_rue(l)).any(func(v): return v.intersects(murs) and gene.call(v)):
 		return "rue"
 	if carte.vivant != null and carte.vivant.reserve(z.get_center()):
@@ -1743,7 +1794,7 @@ func _indexer(l: Dictionary) -> void:
 	var murs := [_solide(l)]
 	if int(l.get("c", 0)) > 0:
 		var c := _cour(quartier(l["t"]), _pos(l))
-		murs.append(Rect2(c.position.x + 3.0, float(l["y"]) - 20.0, c.size.x - 6.0, 18.0))
+		murs.append(_tournee(quartier(l["t"]), _pos(l), Rect2(c.position.x + 3.0, float(l["y"]) - 20.0, c.size.x - 6.0, 18.0), tour(l)))
 	_reserver(int(l["k"]), zone_de(l), murs)
 
 

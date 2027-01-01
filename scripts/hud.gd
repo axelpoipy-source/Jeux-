@@ -2169,7 +2169,7 @@ func _entree_placement(event: InputEvent) -> bool:
 
 ## Où est le pied du plan pour que son dessin soit centré sur ce point de l'écran.
 func _pied_sous(ecran: Vector2) -> Vector2:
-	if partie.placement["fantome"] is Pont:
+	if partie.placement["fantome"] is Pont or RoueAEau.suit(partie.monde, partie.placement["recette"]):
 		return _point_du_monde(ecran)
 	if partie.placement["tour"] != 0.0:
 		return _point_du_monde(ecran) - partie.coeur_placement()

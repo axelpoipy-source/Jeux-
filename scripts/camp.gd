@@ -642,7 +642,10 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null, a := 0.0) -> Dic
 	var rect := rect_de(id, p, a)
 	var carte: Node = partie.monde
 	var ecart := float(pl.get("ecart_px", 6))
-	if dans_l_eau(r, p, a):
+	var roue := RoueAEau.suit(carte, r)
+	if roue and RoueAEau.tient(carte, RoueAEau.de(Donnees.objets[id]), p, a) != "":
+		return {"ok": false, "raison": Langue.t("Il faut une rivière pour faire tourner sa roue.")}
+	if not roue and dans_l_eau(r, p, a):
 		return {"ok": false, "raison": Langue.t("Pas dans l'eau.")}
 	var marge := rect.grow(ecart * 0.5)
 	# un arbre ou un rocher juste derrière le bâtiment dépasse de son toit : seule son assise compte
@@ -675,7 +678,7 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null, a := 0.0) -> Dic
 			return {"ok": false, "raison": Langue.t("Quelqu'un se tient là."), "gene": h}
 	if Marine.est(r):
 		return Marine.place_valide(carte, p)
-	if r.get("pres_d_eau", false) and carte.eau_proche(p, float(pl.get("pres_d_eau_px", 40))).is_empty():
+	if r.get("pres_d_eau", false) and not roue and carte.eau_proche(p, float(pl.get("pres_d_eau_px", 40))).is_empty():
 		return {"ok": false, "raison": Langue.t("Il faut la poser au bord de l'eau.")}
 	return {"ok": true, "raison": ""}
 
@@ -718,6 +721,8 @@ func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
 		return Vector2(NAN, NAN)
 	if Marine.est(r) and feu() != null:
 		return Marine.proposer(self, r, z[0] if is_nan(pres_de.x) else pres_de)
+	if RoueAEau.suit(partie.monde, r):
+		return _place_du_moulin(r, z, z[0] if is_nan(pres_de.x) else pres_de)
 	var libre := is_nan(pres_de.x)
 	var centre: Vector2 = z[0] if libre else pres_de
 	var d := maxf(z[1], 12.0) + emprise(r["place_objet"]) * 0.5 if libre else 0.0
@@ -732,6 +737,20 @@ func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
 			if not _touche_une_case(pris, rect_de(r["place_objet"], p)) and place_valide(r, p)["ok"]:
 				return p
 		d += clampf(d * 0.03, 10.0, 24.0)
+	return Vector2(NAN, NAN)
+
+
+## La rive la plus proche où un moulin tient (scripts/roue_a_eau.gd), ou NAN.
+func _place_du_moulin(r: Dictionary, z: Array, centre: Vector2) -> Vector2:
+	var c := RoueAEau.de(Donnees.objets[r["place_objet"]])
+	var d := 0.0
+	while d <= minf(z[2] + centre.distance_to(z[0]), maxf(float(conf()["placement"]["cherche_px"]), rayon_cite())):
+		var n := maxi(1, int(TAU * d / 90.0))
+		for k in n:
+			var a := RoueAEau.accrocher(partie.monde, c, centre + Vector2.from_angle(TAU * k / n) * d, 64.0)
+			if not a.is_empty() and place_valide(r, a["p"], null, a["tour"])["ok"]:
+				return a["p"]
+		d += 60.0
 	return Vector2(NAN, NAN)
 
 

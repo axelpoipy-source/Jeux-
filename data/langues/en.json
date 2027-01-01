@@ -6020,7 +6020,9 @@
 "Bientôt plus de charbon pour la machine à vapeur.": "The steam engine is almost out of coal.",
 "L'arbre le touche, mais il manque des chevaux": "On the shaft, but horsepower is short",
 "%d rue sans ligne": "%d street without a line",
-"%d rues sans ligne": "%d streets without a line"
+"%d rues sans ligne": "%d streets without a line",
+"Il faut une rivière pour faire tourner sa roue.": "It needs a river to turn its wheel.",
+"Glisse une maison où tu veux ; touche-la pour la tourner (R ou la molette quand tu la tiens)": "Drag a house wherever you like; tap it to turn it (R or the wheel while you hold it)"
 },
 "propres": {
 "nom|Charger": "Charge",

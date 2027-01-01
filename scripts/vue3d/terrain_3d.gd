@@ -39,6 +39,7 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 	var fonds: PackedFloat32Array = d["fond"]
 	var rl: Dictionary = vue.conf["relief"]
 	_trous = vue.mines.trous(m, d)
+	var assises: Array = vue.moulins.assises(m)
 	_remue.resize(q * q if not _trous.is_empty() else 0)
 	for j in q:
 		if Souffle.trop():
@@ -64,6 +65,8 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 				var c: Vector3 = vue.mines.creux(_trous, Vector2(x, y))
 				h -= c.x
 				_remue[j * q + i] = c
+			if not assises.is_empty():
+				h = vue.moulins.sol(assises, Vector2(x, y), h)
 			hauts[j * q + i] = h
 			niveaux[j * q + i] = nv
 			eau_y[j * q + i] = base - float(rl["berge_m"])
@@ -434,6 +437,8 @@ func garnir(liste: Array) -> void:
 				_decor.append(s)
 			continue
 		var t: Transform3D = vue.pose_de(def, nom, o[1], ici)
+		if o.size() > 4 and is_instance_valid(o[4]) and "tour" in o[4] and o[4].tour != 0.0:
+			t.basis = Basis(Vector3.UP, -float(o[4].tour)) * t.basis
 		var fume: Node3D = vue.vapeur(str(def.get("id", "")))
 		if fume != null:
 			add_child(fume)

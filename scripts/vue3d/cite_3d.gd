@@ -100,7 +100,7 @@ func _batir() -> void:
 		voulues[cle] = true
 		var signe := "%s%s%d;" % [vue.origine, _pousse() if par[b].any(func(e): return e[0] != null and e[0]["t"] == "champs") else 0, par[b].filter(func(e): return vue.pret_a(e[1].position)).size()]
 		for e in par[b]:
-			signe += "%s%s;" % [e[1].position, str(e[0]["r"]) + str(_noir(e[0])) if e[0] != null else "p"]
+			signe += "%s%s;" % [e[1].position, str(e[0]["r"]) + str(_noir(e[0])) + str(e[0].get("a", "")) if e[0] != null else "p"]
 		if _faits.get(cle, "") == signe:
 			continue
 		_faits[cle] = signe
@@ -146,7 +146,7 @@ func _ranger(quoi: Dictionary, nom: String, p: Vector2, qui: String, base := Bas
 ## Jamais deux façades au cordeau.
 func tour_de(l: Dictionary, nom: String) -> Basis:
 	var k := int(l["k"])
-	var base := Basis(Vector3.UP, float(absi(hash([k, "tour"])) % 100 - 50) * 0.0012)
+	var base := Basis(Vector3.UP, float(absi(hash([k, "tour"])) % 100 - 50) * 0.0012 - vue.carte.cite.tour(l))
 	if nom in ["hutte_herbes", "maison_torchis"]:
 		base = base.scaled(Vector3.ONE * (0.94 + 0.12 * float(absi(hash([k, "taille"])) % 100) / 100.0))
 	return base
@@ -157,13 +157,13 @@ func _dresser(quoi: Dictionary, l: Dictionary, s: Sprite2D) -> void:
 	var k := int(l["k"])
 	var nom := modele(l, str(l["r"]))
 	var base := tour_de(l, nom)
-	_ranger(quoi, nom, s.position, "lot%d" % k, base, _noir(l))
+	_ranger(quoi, nom, cite.tourne(l, s.position), "lot%d" % k, base, _noir(l))
 	_formes[k] = true
 	if s.has_node("vie"):                # sa cour, et ce que ses gens posent dehors
 		for v in s.get_node("vie").get_children():
 			if v is Sprite2D:
 				var n := _nom_du_dessin(v)
-				_ranger(quoi, n, s.position + v.position, "lot%d%s" % [k, "cour" if n.begins_with("cour") else "devant"])
+				_ranger(quoi, n, cite.tourne(l, s.position + v.position), "lot%d%s" % [k, "cour" if n.begins_with("cour") else "devant"], Basis(Vector3.UP, -cite.tour(l)))
 	_fumer(l, s, nom, base)
 
 
@@ -212,7 +212,7 @@ func _semer(quoi: Dictionary, l: Dictionary) -> void:
 func _suivre_chantiers(voulus: Dictionary) -> void:
 	var cite: Node = vue.carte.cite
 	for k in _chantiers.keys():
-		if not voulus.has(k) or _chantiers[k]["signe"] != str(voulus[k][0]["v"]) + str(vue.origine) + str(voulus[k][1].position):
+		if not voulus.has(k) or _chantiers[k]["signe"] != str(voulus[k][0]["v"]) + str(vue.origine) + str(voulus[k][1].position) + str(voulus[k][0].get("a", "")):
 			_chantiers[k]["noeud"].queue_free()
 			vue.formes.retirer("lot%d" % k)
 			_chantiers.erase(k)
@@ -223,10 +223,11 @@ func _suivre_chantiers(voulus: Dictionary) -> void:
 			if not vue.pret_a(s.position):
 				continue
 			var nom := modele(l, str(l["v"]))
-			var e := {"noeud": Node3D.new(), "monte": [], "haut": 0.1, "signe": str(l["v"]) + str(vue.origine) + str(s.position)}
+			var e := {"noeud": Node3D.new(), "monte": [], "haut": 0.1, "signe": str(l["v"]) + str(vue.origine) + str(s.position) + str(l.get("a", ""))}
 			_chantiers[k] = e
 			add_child(e["noeud"])
-			e["noeud"].position = vue.vers3(s.position)
+			e["noeud"].position = vue.vers3(cite.tourne(l, s.position))
+			e["noeud"].rotation.y = -cite.tour(l)
 			if nom != "":
 				var pale: Node3D = vue.scene(nom)
 				vue.palir(pale)
@@ -241,7 +242,7 @@ func _suivre_chantiers(voulus: Dictionary) -> void:
 							mt = mt.duplicate()
 							mi.set_surface_override_material(i, mt)
 							e["monte"].append(mt)
-				vue.formes.poser("lot%d" % k, nom, s.position, Basis.IDENTITY)
+				vue.formes.poser("lot%d" % k, nom, cite.tourne(l, s.position), Basis(Vector3.UP, -cite.tour(l)))
 				_formes[k] = true
 		var e: Dictionary = _chantiers[k]
 		var part := float(l["n"]) / maxf(1.0, cite._matieres(l["t"], str(l["v"])).size())
@@ -263,7 +264,7 @@ func _fumer(l: Dictionary, s: Sprite2D, nom: String, base: Basis) -> void:
 	if f.is_empty() or nom == "":
 		return
 	var n := Node3D.new()
-	n.position = vue.vers3(s.position)
+	n.position = vue.vers3(vue.carte.cite.tourne(l, s.position))
 	add_child(n)
 	_fumees[k] = n
 	for p in f:

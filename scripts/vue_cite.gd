@@ -291,6 +291,8 @@ func entree(event: InputEvent) -> bool:
 			if event.pressed:
 				choisir("")
 			return true
+		if event.pressed and not _porte_lot.is_empty() and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			return _tourner(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
 		if event.button_index != MOUSE_BUTTON_LEFT:
 			return false
 		if event.pressed:
@@ -302,6 +304,8 @@ func entree(event: InputEvent) -> bool:
 		if _tenu:
 			_glisser(event.position)
 		return true
+	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_R and not _porte_lot.is_empty():
+		return _tourner(-1 if event.shift_pressed else 1)
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.is_action("menu"):
 			if outil != "":
@@ -390,6 +394,7 @@ func _prendre(p: Vector2) -> void:
 	_porte_lot = cite.lot_sous(p)
 	if not _porte_lot.is_empty():
 		_porte_prise = cite._pos(_porte_lot) - p
+		_a_tourne = false
 		_porter(p)
 		_plan.queue_redraw()
 		return
@@ -410,13 +415,38 @@ func _porter(p: Vector2) -> void:
 	# à peine soulevé, il est encore chez lui : rien à lui reprocher
 	_porte_refus = cite.refus_deplacer(_porte_lot, _porte_ou) if _porte_ou.distance_to(cite._pos(_porte_lot)) > 2.0 else ""
 	var t: Dictionary = Donnees.cite["vue"]["textes"]
-	_parole.text = str(t["aide_deplacer"]) if _porte_refus == "" else str(t["pas_ici"]) % _porte_refus
+	_parole.text = _aide_deplacer() if _porte_refus == "" else str(t["pas_ici"]) % _porte_refus
 	_placer()
 	_calque.queue_redraw()
 
 
+## Il tourne sous la main (3D) : molette ou R pendant qu'on le tient, ou un simple toucher au doigt.
+func _tourner(n: int) -> bool:
+	if not partie.monde.en_3d():
+		return false
+	if partie.monde.cite.tourner(_porte_lot, n):
+		Sons.interface("ouvrir")
+		_a_tourne = true
+		_porter(_dernier_monde())
+	return true
+
+
+var _a_tourne := false
+
+
+func _aide_deplacer() -> String:
+	return str(Donnees.cite["vue"]["textes"]["aide_deplacer_3d" if partie.monde.en_3d() else "aide_deplacer"])
+
+
+func _dernier_monde() -> Vector2:
+	return hud._point_du_monde(_dernier)
+
+
 func _poser_porte(ecran: Vector2) -> void:
 	var cite: Node2D = partie.monde.cite
+	if not _porte_lot.is_empty() and partie.monde.en_3d() and not _a_tourne and ecran.distance_to(_appui) < 8.0:
+		_tourner(1)
+		return
 	if not _porte_lot.is_empty() and _porte_ou.distance_to(cite._pos(_porte_lot)) > 2.0:
 		if _porte_refus == "" and cite.deplacer(_porte_lot, _porte_ou):
 			Sons.interface("ouvrir")
@@ -700,7 +730,7 @@ func _maj() -> void:
 	if not _parcelles.is_empty() or not _route.is_empty() or not _porte_lot.is_empty():
 		return
 	var t: Dictionary = Donnees.cite["vue"]["textes"]
-	_parole.text = str(t["retirer_sur"] if _a_retirer != 0 else t[{"effacer": "effacer", "deplacer": "aide_deplacer", "route": "tracer_route"}.get(outil, "tracer")])
+	_parole.text = _aide_deplacer() if outil == "deplacer" else str(t["retirer_sur"] if _a_retirer != 0 else t[{"effacer": "effacer", "deplacer": "aide_deplacer", "route": "tracer_route"}.get(outil, "tracer")])
 	if outil in ["arbre_transmission", "ligne_electrique"]:
 		_parole.text = _texte("tracer")
 	elif outil == "voie_ferree":

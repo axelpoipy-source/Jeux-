@@ -572,7 +572,7 @@ def moulin_eau(b):
     b.toit2(l, p, 2.5, 1.9, "tuile", TUI, x=x, deb=.35, cote=.28, rive="5a4029")
     b.cheminee((x - 1.2, 3.2, -p * .7), 1.7, (.5, .5), "moellon", "a59d8c")
     b.bloc((x, -.95, -p / 2), (l + .16, 1.96, p + .16), "moellon", "958d7d", sans=(2,))                  # les fondations, sous la rive
-    g = alea(b, 8)
+    g = np.random.default_rng(8)
     zs = np.linspace(-4.15, .75, 8)                                                                      # le quai, en gros blocs inégaux
     for r in range(5):
         y = -1.95 + .42 * r
@@ -593,7 +593,7 @@ def moulin_eau(b):
     b.bloc((1.12, Y0 - .13, Z), (.30, .12, .42), "planche", "5f432d")
     b.rond((.80, Y0, Z), .125, .125, 1.98, "planche", "5a4029", 14, axe=(1, 0, 0), bas=True)
     for q in (.98, 2.44, 2.70):                                                                          # ses frettes de fer
-        b.rond((q, Y0, Z), .138, .138, .05, "fer", "4a4a4c", 14, axe=(1, 0, 0), bas=True)
+        b.rond((q, Y0, Z), .138, .138, .05, "metal", "4a4a4c", 14, axe=(1, 0, 0), bas=True)
     for s in (-1, 1):                                                                                    # la vanne : deux poteaux, une planche levée
         b.barre((1.85 + .58 * s, -1.6, .62), (1.85 + .58 * s, 1.05, .62), .13, .13, c="6e4f36")
     b.barre((1.15, .98, .62), (2.55, .98, .62), .13, .14, c="6e4f36")

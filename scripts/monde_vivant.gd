@@ -490,6 +490,8 @@ func _construire(s: Dictionary, e: Dictionary, sig: String) -> void:
 		if not Donnees.objets.has(pz[0]):
 			continue
 		var o: Node = carte._creer(pz[0], "", pz[1])
+		if pz.size() > 2:
+			o.tour = pz[2]                        # un moulin à eau, tourné vers sa rivière (3D)
 		if pz[0] == e["centre"]:
 			o.set_meta("voisins", s["cle"])       # le toucher ouvre nos relations avec eux (partie_carte.gd)
 		b["noeuds"].append(o)
@@ -503,8 +505,8 @@ func _construire(s: Dictionary, e: Dictionary, sig: String) -> void:
 func _clore(s: Dictionary, section: String, poses: Array, b: Dictionary) -> void:
 	var en: Enceinte = carte.enceinte
 	# les champs restent dehors, comme partout alors ; seuls ceux que le mur couperait se retrouvent dedans
-	var dedans := poses.filter(func(pz): return pz[0] != "voisin_champ").map(func(pz): return _rect(pz[0], pz[1]))
-	var champs := poses.filter(func(pz): return pz[0] == "voisin_champ").map(func(pz): return _rect(pz[0], pz[1]))
+	var dedans := poses.filter(func(pz): return pz[0] != "voisin_champ" and pz.size() < 3).map(func(pz): return _rect(pz[0], pz[1]))
+	var champs := poses.filter(func(pz): return pz[0] == "voisin_champ" or pz.size() > 2).map(func(pz): return _rect(pz[0], pz[1]))
 	var cases := []
 	for essai in champs.size() + 1:
 		cases = en.tour(dedans, s["centre"], true)
@@ -596,6 +598,12 @@ func disposer(s: Dictionary, e: Dictionary) -> Array:
 	for id in ordre:
 		if not Donnees.objets.has(id):
 			continue
+		if carte.en_3d() and carte.gen.reseau != null and not RoueAEau.de(Donnees.objets[id]).is_empty():
+			var ou := _rive_du_moulin(s, id, rects)      # pas de rivière au village : pas de moulin à eau
+			if not ou.is_empty():
+				rects.append(_rect(id, ou["p"]))
+				poses.append([id, ou["p"], ou["tour"]])
+			continue
 		if id == "voisin_champ":
 			if maisons.is_empty():
 				maisons = rects.duplicate()
@@ -630,6 +638,18 @@ func _s_ecarter(id: String, p: Vector2, rects: Array, derniere: bool) -> Vector2
 		if derniere or not carte.touche_l_eau(r):       # rien ne se bâtit dans l'eau, pas chez eux non plus
 			return p + d
 	return Vector2.INF
+
+
+## La rive la plus proche du village où son moulin à eau tient (scripts/roue_a_eau.gd) : {"p", "tour"}, ou {}.
+func _rive_du_moulin(s: Dictionary, id: String, rects: Array) -> Dictionary:
+	var c := RoueAEau.de(Donnees.objets[id])
+	for pas in 9:
+		var n := maxi(1, pas * 6)
+		for k in n:
+			var a := RoueAEau.accrocher(carte, c, s["centre"] + Vector2.from_angle(TAU * k / n) * 80.0 * pas, 60.0)
+			if not a.is_empty() and RoueAEau.tient(carte, c, a["p"], a["tour"]) == "" and not rects.any(func(r): return r.grow(20.0).intersects(_rect(id, a["p"]).grow(24.0))):
+				return a
+	return {}
 
 
 ## Un champ se fait juste au dehors de l'enceinte que demanderaient les maisons : la première terre libre en

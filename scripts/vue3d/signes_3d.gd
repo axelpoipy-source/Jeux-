@@ -122,6 +122,7 @@ func entourer() -> void:
 	_montre = _anneaux[cle]
 	_montre.visible = true
 	_montre.position = vue.vers3(vise.position) + Vector3(0, 0.07, 0)
+	_montre.rotation.y = -float(vise.angle_3d()) if vise.has_method("angle_3d") else 0.0
 	_montre.scale = Vector3.ONE * (1.0 + (0.006 if cle is String else 0.025) * sin(vue.horloge * 4.0))
 
 

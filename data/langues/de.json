@@ -6020,7 +6020,9 @@
 "Bientôt plus de charbon pour la machine à vapeur.": "Der Dampfmaschine geht bald die Kohle aus.",
 "L'arbre le touche, mais il manque des chevaux": "An der Welle, aber es fehlen Pferdestärken",
 "%d rue sans ligne": "%d Straße ohne Leitung",
-"%d rues sans ligne": "%d Straßen ohne Leitung"
+"%d rues sans ligne": "%d Straßen ohne Leitung",
+"Il faut une rivière pour faire tourner sa roue.": "Es braucht einen Fluss, der sein Rad dreht.",
+"Glisse une maison où tu veux ; touche-la pour la tourner (R ou la molette quand tu la tiens)": "Zieh ein Haus, wohin du willst; tippe es an, um es zu drehen (R oder Mausrad, wenn du es hältst)"
 },
 "propres": {
 "nom|Charger": "Angreifen",

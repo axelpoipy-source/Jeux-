@@ -210,14 +210,17 @@ static func place_valide(partie: Node, r: Dictionary, p: Vector2, a := 0.0) -> D
 	if Pont.est(r):
 		return Pont.place_valide(partie, recette, p)
 	var rect: Rect2 = partie.camp.rect_de(id, p, a)
-	if partie.camp.dans_l_eau(recette, p, a):
+	var roue := RoueAEau.suit(carte, recette)
+	if roue and RoueAEau.tient(carte, RoueAEau.de(def), p, a) != "":
+		return {"ok": false, "raison": Langue.t("Il faut une rivière pour faire tourner sa roue.")}
+	if not roue and partie.camp.dans_l_eau(recette, p, a):
 		return _verdict("sur_terre")
 	if carte.sous_terre(p):
 		return {"ok": false, "raison": str(Donnees.grottes.get("camp_interdit", ""))}
 	var feu: Node = partie.feu_tribu()
 	if feu != null and feu.def["id"] == id:
 		return _verdict("un_seul_feu", feu)
-	if recette.has("pres_d_eau") and carte.eau_proche(p, float(Donnees.camp["placement"]["pres_d_eau_px"])).is_empty():
+	if recette.has("pres_d_eau") and not roue and carte.eau_proche(p, float(Donnees.camp["placement"]["pres_d_eau_px"])).is_empty():
 		return {"ok": false, "raison": Langue.t("Il faut la poser au bord de l'eau.")}
 	if carte.cite != null and carte.cite.occupe(rect):
 		return _verdict("prise")

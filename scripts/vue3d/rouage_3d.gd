@@ -96,6 +96,14 @@ func _process(delta: float) -> void:
 			"tourne":
 				var a := fposmod(_t * v, TAU)
 				n.rotation = Vector3(a, 0, 0) if c["axe"] == "x" else Vector3(0, 0, a)
+			"courant":                   # une roue poussée par-dessous : elle va au pas de l'eau qui passe
+				var w := _courant(c)
+				_au_fil += delta * (w - _au_fil)
+				_tourne = fposmod(_tourne + _au_fil * _elan * delta, TAU)
+				n.rotation.x = _tourne
+				if _ecume != null:
+					_ecume.emitting = absf(_au_fil) * _elan > 0.12
+					_ecume.speed_scale = clampf(absf(_au_fil) * 1.6, 0.6, 1.6)
 			"balance":
 				n.rotation.z = float(c["angle"]) * sin(_t * v)
 			"monte":
@@ -112,6 +120,35 @@ func _process(delta: float) -> void:
 				n.scale = Vector3(1.0, _elan * (1.0 + 0.035 * sin(_t * 5.3) + 0.02 * sin(_t * 11.0)), 1.0)
 				n.rotation.y = _t * 0.35
 
+
+
+# ------------------------------------------------------------------ la roue dans la rivière
+var _tourne := 0.0
+var _au_fil := 0.0                     # sa vitesse (radians par seconde)
+var _ecume: CPUParticles3D = null
+var _vise := 0.0
+var _relire := -1.0
+
+
+## À quelle vitesse, et dans quel sens, la rivière pousse cette roue.
+func _courant(c: Dictionary) -> float:
+	if vue.horloge < _relire:
+		return _vise
+	_relire = vue.horloge + 2.0
+	_vise = 0.0
+	if _objet == null or not is_instance_valid(_objet):
+		return 0.0
+	var k := RoueAEau.de(_objet.def)
+	if k.is_empty():
+		return 0.0
+	var w := RoueAEau.moyeu(k, _objet.position, _objet.tour)
+	var long: float = vue.courant(w).dot(Vector2(0, 1).rotated(_objet.tour))
+	_vise = -long * float(k["prise"]) / float(k["rayon_m"])
+	if _ecume == null and long != 0.0:
+		_ecume = vue.effets.bouffees("roue")
+		_ecume.position = Vector3(c["en"][0], -float(k["sol_m"]) + 0.08, float(c["en"][2]) + signf(long) * float(k["rayon_m"]) * 0.55)
+		add_child(_ecume)
+	return _vise
 
 
 # ------------------------------------------------------------------ les bêtes de l'écurie et de la charrette

@@ -526,6 +526,11 @@ func _suivre_placement() -> void:
 				var nom: String = vue.modele_de(def, Vector2.ZERO)
 				if nom != "":
 					_tenu = vue.scene(nom)
+					for c in vue.conf["mobiles"].get(nom, []) if vue.conf["mobiles"].has(nom) else []:      # sa roue, ses ailes
+						if c.has("modele") and vue.existe(str(c["modele"])):
+							var piece: Node3D = vue.scene(str(c["modele"]))
+							piece.position = Vector3(c["en"][0], c["en"][1], c["en"][2])
+							_tenu.add_child(piece)
 				else:
 					var s := Sprite3D.new()
 					s.texture = f.texture if f is Sprite2D else null
@@ -540,4 +545,7 @@ func _suivre_placement() -> void:
 			add_child(_tenu)
 	if _tenu and not pl["fantome"] is Pont:
 		_tenu.position = vue.vers3(pl["pos"])
+		if RoueAEau.suit(vue.carte, pl["recette"]) and pl["ok"]:      # à la hauteur qu'aura sa berge
+			var c := RoueAEau.de(Donnees.objets[pl["recette"]["place_objet"]])
+			_tenu.position.y = vue.moulins.niveau(c, pl["pos"], float(pl["tour"])) + float(c["sol_m"])
 		_tenu.rotation.y = -float(pl.get("tour", 0.0))

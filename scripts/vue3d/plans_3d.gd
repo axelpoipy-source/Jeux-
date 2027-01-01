@@ -92,6 +92,11 @@ func _fantome(cle: String, l: Dictionary, p: Vector2, refus: bool, vus: Dictiona
 		vue.palir(n, refus)
 		_corps[cle] = {"noeud": n, "signe": signe}
 	var m: MeshInstance3D = _corps[cle]["noeud"]
+	var a: float = cite.tour(l) if l.has("x") else 0.0
+	if a != 0.0:                                 # il tourne autour du milieu de ses murs
+		var c: Vector2 = cite.boite(cite.quartier(l["t"]), p, false).get_center()
+		p = c + (p - c).rotated(a)
+	m.rotation.y = -a
 	m.position = vue.vers3(p) + m.get_meta("recul", Vector3.ZERO)
 
 

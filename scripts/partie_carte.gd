@@ -1804,8 +1804,12 @@ func _tenir_plan(r: Dictionary, p: Vector2, o: Node = null) -> void:
 	placement = {"recette": r, "pos": p, "fantome": f, "zone": zone, "ok": false, "tour": 0.0}
 	if o != null:
 		placement["chantier"] = o
-	if se_tourne():
-		placement["tour"] = o.tour if o != null else tour_garde
+	if o != null:
+		placement["tour"] = o.tour
+	elif se_tourne():
+		placement["tour"] = tour_garde
+	else:
+		_accrocher_placement()
 	_maj_placement()
 	hud.debut_placement()
 
@@ -1837,10 +1841,24 @@ func deplacer_placement(p: Vector2) -> void:
 		return
 	p = p.round()
 	# le plan ne bouge pas : revérifier la place de temps en temps suffit (quelqu'un passe, un arbre tombe)
-	if p == placement["pos"] and Engine.get_process_frames() % 15 != 0:
+	if (p == placement["pos"] or p == placement.get("voulu")) and Engine.get_process_frames() % 15 != 0:
 		return
-	placement["pos"] = p
+	if p != placement["pos"] and p != placement.get("voulu"):
+		placement["voulu"] = p
+		placement["pos"] = p
+		_accrocher_placement()
 	_maj_placement()
+
+
+## Un moulin à eau va de lui-même à la rive la plus proche, sa roue dans le courant (scripts/roue_a_eau.gd).
+func _accrocher_placement() -> void:
+	var r: Dictionary = placement["recette"]
+	if placement.get("meuble", false) or not RoueAEau.suit(monde, r):
+		return
+	var a := RoueAEau.accrocher(monde, RoueAEau.de(Donnees.objets[r["place_objet"]]), placement["pos"])
+	if not a.is_empty():
+		placement["pos"] = a["p"]
+		placement["tour"] = a["tour"]
 
 
 ## Dessin du plan en cours de placement, dans le monde.
@@ -1855,7 +1873,7 @@ func rect_placement() -> Rect2:
 func se_tourne() -> bool:
 	var r: Dictionary = placement.get("recette", {})
 	return not placement.is_empty() and monde.en_3d() and not placement.get("meuble", false) and not placement["fantome"] is Pont \
-		and not Marine.est(r) and Enceinte.cloture_de(r).is_empty() and not monde.dedans(placement["pos"]) \
+		and not Marine.est(r) and not RoueAEau.suit(monde, r) and Enceinte.cloture_de(r).is_empty() and not monde.dedans(placement["pos"]) \
 		and not Creatif.recette_de(str(r.get("place_objet", ""))).is_empty()
 
 

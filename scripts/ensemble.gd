@@ -795,7 +795,7 @@ const FORMES := {
 	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2, TYPE_FLOAT], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
 	"mettre": [TYPE_STRING], "poser_creatif": [TYPE_STRING, TYPE_VECTOR2, TYPE_FLOAT], "gommer": [TYPE_DICTIONARY],
 	"finir_cercle": [TYPE_VECTOR2],
-	"tracer": [TYPE_STRING, TYPE_PACKED_VECTOR2_ARRAY], "retirer_lot": [TYPE_INT], "deplacer_lot": [TYPE_INT, TYPE_VECTOR2], "fixer": [TYPE_STRING, TYPE_INT], "rendre_auto": [TYPE_STRING],
+	"tracer": [TYPE_STRING, TYPE_PACKED_VECTOR2_ARRAY], "retirer_lot": [TYPE_INT], "deplacer_lot": [TYPE_INT, TYPE_VECTOR2], "tourner_lot": [TYPE_INT, TYPE_INT], "fixer": [TYPE_STRING, TYPE_INT], "rendre_auto": [TYPE_STRING],
 	"ordonner": [TYPE_STRING], "diplomatie": [TYPE_STRING, TYPE_STRING, TYPE_INT], "envoyer": [TYPE_STRING, TYPE_STRING, TYPE_INT, TYPE_DICTIONARY], "marine": [TYPE_STRING, TYPE_INT, TYPE_STRING], "espace": [TYPE_STRING], "energie": [TYPE_STRING, TYPE_STRING, TYPE_INT], "transport": [TYPE_STRING, TYPE_STRING, TYPE_STRING, TYPE_STRING], "armee": [TYPE_INT, TYPE_STRING, TYPE_STRING], "bataille": [TYPE_STRING, TYPE_STRING, TYPE_STRING], "elever": [TYPE_DICTIONARY, TYPE_STRING],
 	"meubler": [TYPE_STRING, TYPE_VECTOR2], "deplacer_meuble": [TYPE_DICTIONARY, TYPE_VECTOR2], "reprendre_meuble": [TYPE_DICTIONARY],
 }
@@ -908,7 +908,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null and _chez_lui(h, o.position):
 				partie.interieurs.call(nom, o, a[1])
-		"tracer", "retirer_lot", "deplacer_lot", "fixer", "rendre_auto", "ordonner", "diplomatie", "envoyer", "marine", "espace", "energie", "transport", "armee", "bataille":
+		"tracer", "retirer_lot", "deplacer_lot", "tourner_lot", "fixer", "rendre_auto", "ordonner", "diplomatie", "envoyer", "marine", "espace", "energie", "transport", "armee", "bataille":
 			_dans_la_cite(nom, a)
 		"tache":
 			var v = partie.humains.get(a[0])
@@ -937,6 +937,11 @@ func _dans_la_cite(nom: String, a: Array) -> void:
 			for l in cite.lots():
 				if int(l["k"]) == a[0] and a[1].is_finite():
 					cite.deplacer(l, a[1])
+					break
+		"tourner_lot":
+			for l in cite.lots():
+				if int(l["k"]) == a[0]:
+					cite.tourner(l, clampi(a[1], -1, 1))
 					break
 		"retirer_lot":
 			for t in cite.lignes().values():

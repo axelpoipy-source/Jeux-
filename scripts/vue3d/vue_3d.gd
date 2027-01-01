@@ -119,6 +119,9 @@ func configurer(p: Node) -> void:
 	effets = Effets.new()
 	effets.vue = self
 	add_child(effets)
+	moulins = Moulins3D.new()
+	moulins.vue = self
+	add_child(moulins)
 	mines = Mines3D.new()
 	mines.vue = self
 	add_child(mines)
@@ -1093,6 +1096,8 @@ const Bataille3D := preload("res://scripts/vue3d/bataille_3d.gd")
 const Crue3D := preload("res://scripts/vue3d/crue_3d.gd")
 var bataille: Node3D
 var mines: Node3D
+var moulins: Node3D
+const Moulins3D := preload("res://scripts/vue3d/moulins_3d.gd")
 const Mines3D := preload("res://scripts/vue3d/mines_3d.gd")
 var crue: Node3D
 const Effets := preload("res://scripts/vue3d/effets_3d.gd")

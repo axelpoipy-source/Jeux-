@@ -155,6 +155,8 @@ tests/           # scripts de validation du seed et des données
 - **Des gens qui vivent** (Axel, 01/01/2027 : « des bâtons vides d'intelligence ») : tout humain du jeu a une tête (`scripts/ame.gd`) et vit par `scripts/ames.gd` ; lire `docs/habitants.md`. Aucun service en ligne. Sujets, goûts, gestes : `data/ames.json` ; phrases : `data/paroles.json`, sans code. Un nouveau genre de gens s'inscrit dans `ames._relever`, un évènement dont on doit parler dans « evenements », les gens d'un bâtiment par « places » de sa pièce. Un corps peut disparaître à tout moment : `is_instance_valid(f.n)` d'abord. Vérifier : `tests/test_ames.gd`, `tests/capture_ames.gd`.
 - **Le jeu passe en 3D** (Axel, 29/12) : lire `docs/passage-3d.md` avant d'y toucher. Les règles restent celles de la carte à plat, `scripts/vue3d/` la montre ; éteinte par défaut tant qu'Axel ne l'a pas validée. Tout nouveau modèle fixe demande `outils/modeles3d/empreintes.py` (son contour de contact, jamais un cube). Vérifier : `tests/test_formes_3d.gd`, `tests/capture_3d.gd`.
 
+- **Tourner un bâtiment, moulin accroché à la rivière** (Axel, 01/01/2027), en 3D seulement : tout objet posé porte « tour » (radians, autour de son seuil), demandé par `o.angle_3d()` ; sa place tournée se lit par `camp.sol_de(id, p, tour)`, jamais un rectangle droit ; une maison de la cité garde « a » (`cite.tour`, `cite.tourne`). Un bâtiment à roue déclare « roue_a_eau » (mètres) : `scripts/roue_a_eau.gd` trouve la rive et le sens du courant, `scripts/vue3d/moulins_3d.gd` met la berge de niveau et creuse le lit. Vérifier : `tests/test_tourner.gd`, `tests/capture_gens_3d.gd` (« moulin »).
+
 ## 7. Interdits
 
 - Pas de logique de jeu (technologies, recettes, événements, objets) codée en dur dans GDScript.

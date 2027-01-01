@@ -774,6 +774,12 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - En 3D, le sol d'une fosse se refait en 12 étapes, pas à chaque coup de pic, pour ne pas peser sur le téléphone.
 - La première galerie s'ouvre en dix coups de pic, sans bois à fournir : les cadres viennent avec elle.
 
+## Bâtiments tournés et moulin à eau en 3D (01/01/2027)
+
+- À plat, un bâtiment tourné en 3D garde son dessin de face ; sa place au sol reste celle qu'il a vue d'en haut, un rectangle qui entoure sa forme tournée : deux bâtiments en biais ne se posent pas bord à bord.
+- Un moulin à eau posé loin du courant dans une ancienne partie garde sa place : sa roue ne tourne pas.
+- Un village voisin sans rivière à portée n'a pas de moulin à eau en 3D.
+
 ## Trains, camions et bus (01/01/2027, `docs/transports.md`)
 
 - Camions, bus et locomotives diesel partagent le moteur du tracteur ; les machines électriques et le train à grande vitesse roulent sans bruit, faute d'enregistrement validé par deux agents.

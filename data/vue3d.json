@@ -116,7 +116,7 @@
   "mobiles": {
     "note": "Ce qui bouge sur un bâtiment (scripts/vue3d/rouage_3d.gd) : « en » où est son axe sur le modèle ; vite : radians par seconde.",
     "moulin_vent": [{"modele": "moulin_vent_ailes", "en": [0, 4.27, -0.12], "fait": "tourne", "axe": "z", "vite": -0.55}],
-    "moulin_eau": [{"modele": "moulin_eau_roue", "en": [2.05, 1.45, -1.75], "fait": "tourne", "axe": "x", "vite": 0.7}],
+    "moulin_eau": [{"modele": "moulin_eau_roue", "en": [1.85, 0.95, -1.75], "fait": "courant", "axe": "x"}],
     "houillere": [{"modele": "houillere_roue", "en": [0.9, 5.55, -1.8], "fait": "tourne", "axe": "x", "vite": 1.6}],
     "salle_machine": [{"modele": "salle_machine_volant", "en": [1.05, 1.02, -0.92], "fait": "tourne", "axe": "z", "vite": 5.0}, {"modele": "salle_machine_piston", "en": [1.05, 1.02, -0.52], "fait": "piston", "rayon": 0.34, "long": 1.45, "vite": 5.0}, {"modele": "salle_machine_bielle", "en": [1.05, 1.02, -0.52], "fait": "bielle", "rayon": 0.34, "long": 1.45, "vite": 5.0}],
     "pompe_a_feu": [{"modele": "pompe_a_feu_balancier", "en": [0.6, 4.55, -1.9], "fait": "balance", "angle": 0.17, "vite": 1.1}, {"modele": "pompe_a_feu_tige", "en": [2.22, 4.1, -1.9], "fait": "monte", "course": 0.27, "vite": 1.1}],
@@ -145,6 +145,7 @@
     "bombarde": {"n": 26, "vie_s": 2.6, "rayon": 0.15, "ouvre": 20, "vitesse": [1.5, 7.0], "pousse": [0.2, 0.5, 0], "freine": 3.2, "taille": [0.5, 2.6], "teinte": "dcd8d0", "force": 0.8, "doux": false},
     "poussiere": {"n": 12, "vie_s": 1.1, "rayon": 0.25, "ouvre": 80, "vitesse": [0.4, 1.4], "pousse": [0, 0.1, 0], "freine": 1.6, "taille": [0.25, 1.0], "teinte": "b9a384", "force": 0.5},
     "ecume": {"n": 40, "vie_s": 1.4, "rayon": 1.4, "ouvre": 50, "vitesse": [0.5, 1.6], "pousse": [0, -1.6, 0], "freine": 0.5, "taille": [0.3, 1.1], "teinte": "eef5f6", "force": 0.6},
+    "roue": {"n": 26, "vie_s": 0.7, "rayon": 0.34, "ouvre": 40, "vitesse": [0.7, 1.7], "pousse": [0, -5, 0], "taille": [0.1, 0.32], "teinte": "eef5f6", "force": 0.55},
     "gerbe": {"n": 22, "vie_s": 0.95, "rayon": 0.12, "ouvre": 14, "vitesse": [2.5, 5.5], "pousse": [0, -9, 0], "taille": [0.2, 0.5], "teinte": "eef5f6", "force": 0.8},
     "seau": {"n": 26, "vie_s": 0.55, "rayon": 0.1, "ouvre": 7, "vitesse": [4.6, 5.6], "pousse": [0, -9, 0], "taille": [0.12, 0.26], "teinte": "cfe4ea", "force": 0.8, "plein": 0.5},
     "vapeur_seau": {"n": 10, "vie_s": 1.6, "rayon": 0.4, "ouvre": 30, "vitesse": [0.5, 1.2], "pousse": [0, 0.6, 0], "taille": [0.4, 1.4], "teinte": "eceae6", "force": 0.5, "coup": 0.3},

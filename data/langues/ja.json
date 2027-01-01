@@ -6020,7 +6020,9 @@
 "Bientôt plus de charbon pour la machine à vapeur.": "蒸気機関の石炭がもうすぐ尽きる。",
 "L'arbre le touche, mais il manque des chevaux": "軸につながっているが馬力が足りない",
 "%d rue sans ligne": "送電線のない通り %d本",
-"%d rues sans ligne": "送電線のない通り %d本"
+"%d rues sans ligne": "送電線のない通り %d本",
+"Il faut une rivière pour faire tourner sa roue.": "水車を回すには川が必要です。",
+"Glisse une maison où tu veux ; touche-la pour la tourner (R ou la molette quand tu la tiens)": "家を好きな場所へ動かそう。触れると向きが変わる（持っている間はRかホイール）"
 },
 "propres": {
 "nom|Charger": "突撃",

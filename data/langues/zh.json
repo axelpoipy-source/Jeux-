@@ -6020,7 +6020,9 @@
 "Bientôt plus de charbon pour la machine à vapeur.": "蒸汽机的煤快用完了。",
 "L'arbre le touche, mais il manque des chevaux": "已接上传动轴，但马力不足",
 "%d rue sans ligne": "%d条街没有电线",
-"%d rues sans ligne": "%d条街没有电线"
+"%d rues sans ligne": "%d条街没有电线",
+"Il faut une rivière pour faire tourner sa roue.": "需要有河流来推动水车。",
+"Glisse une maison où tu veux ; touche-la pour la tourner (R ou la molette quand tu la tiens)": "把房屋拖到任意位置；轻触可旋转（拿着时按R或滚动滚轮）"
 },
 "propres": {
 "nom|Charger": "冲锋",
