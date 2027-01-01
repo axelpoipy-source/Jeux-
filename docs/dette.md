@@ -600,7 +600,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Ère moderne (26/12)
 
 - Une ligne électrique ne perd rien en route et porte n'importe quelle force ; l'arbre de transmission, lui, frotte.
-- Les panneaux solaires donnent autant la nuit que le jour : pas de batterie ni de réserve de courant.
+- Le solaire ne dépend que de l'heure : ni les nuages ni la saison ne l'affaiblissent. Les accumulateurs ne s'usent pas.
 - Un arbre de transmission court dehors, sur des colonnes, d'un atelier à l'autre ; en vrai, il restait le plus souvent sous le toit de chaque usine.
 - Une rue qu'une seule ligne touche s'allume en entier, sans poteau le long des maisons.
 - Chalcopyrite et bauxite ne se trouvent pas à pied, seulement par une expédition.

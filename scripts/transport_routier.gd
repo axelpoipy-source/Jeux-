@@ -303,7 +303,9 @@ func _conduire(x: Dictionary, t: Dictionary, l: Dictionary, delta: float) -> voi
 		cite.carte.objets.add_child(x["w"])
 	elif x["etape"] == 2:
 		x["halte"] -= delta
-		if x["halte"] <= 0.0:
+		if x["halte"] <= 0.0 and _on_vient(x, t):
+			x["halte"] = 0.4
+		elif x["halte"] <= 0.0:
 			x["etape"] = 1
 			x["but"] = int(x["but"]) + 1
 	else:
@@ -319,7 +321,8 @@ func _conduire(x: Dictionary, t: Dictionary, l: Dictionary, delta: float) -> voi
 		else:
 			# quelqu'un devant : il attend ; deux camions face à face finissent par se croiser au pas
 			x["attend"] = float(x["attend"]) + delta
-			veut = 12.0 if devant == "vehicule" and float(x["attend"]) > float(c["patience_s"]) else 0.0
+			var patience: float = float(c["patience_s"]) * (4.0 if devant == "travers" else 1.0)
+			veut = 12.0 if devant in ["vehicule", "travers"] and float(x["attend"]) > patience else 0.0
 		x["v"] = move_toward(x["v"], veut, frein * (2.2 if veut < x["v"] else 0.6) * delta)
 		x["s"] += minf(x["v"] * delta, reste)
 		if reste < 0.6:
@@ -346,7 +349,7 @@ func _conduire(x: Dictionary, t: Dictionary, l: Dictionary, delta: float) -> voi
 	# deux véhicules qui se croisent se serrent chacun sur leur bas-côté, sans se frôler
 	var serre := 0.0
 	for y in _flotte.values():
-		if y != x and y["w"] != null and y["w"].position.distance_to(p) < 110.0 and Vector2.from_angle(y["w"].a).dot(Vector2.from_angle(x["cap"])) < -0.5:
+		if y != x and y["w"] != null and y["w"].position.distance_to(p) < 110.0 and Vector2.from_angle(y["w"].a).dot(Vector2.from_angle(x["cap"])) < 0.3:
 			serre = float(c["croise_u"])
 	x["serre"] = move_toward(float(x.get("serre", 0.0)), serre, float(x["v"]) * 0.14 * delta)
 	p += Vector2(-sin(x["cap"]), cos(x["cap"]) * KY) * float(x["serre"])
@@ -369,7 +372,21 @@ func oublier(k: String) -> void:
 
 
 func _sortie_libre(t: Dictionary, x: Dictionary) -> bool:
-	return not _flotte.values().any(func(y): return y != x and y["w"] != null and y["w"].position.distance_to(t["pts"][0]) < float(conf()["ecart_u"]))
+	return not _flotte.values().any(func(y): return y != x and y["w"] != null and y["w"].position.distance_to(t["pts"][0]) < float(conf()["ecart_u"]) + y["w"]._long / 2.0)
+
+
+## Avant de faire demi-tour au milieu de la route, il laisse passer qui arrive en face.
+func _on_vient(x: Dictionary, t: Dictionary) -> bool:
+	var s := fmod(float(x["s"]) + 70.0, float(t["cumul"][-1]))
+	var la: Vector2 = Voies.place(t["pts"], t["cumul"], s)
+	var cap := Vector2.from_angle(Voies.cap(t["pts"], t["cumul"], s, 10.0))
+	if cap.dot(Vector2.from_angle(x["w"].a)) > 0.0:
+		return false
+	return _flotte.values().any(func(y):
+		if y == x or y["w"] == null or y["etape"] != 1 or float(y["v"]) < 5.0:
+			return false
+		var d: Vector2 = (la - y["w"].position) / Vector2(1, KY)
+		return d.dot(cap) > -50.0 and d.dot(cap) < 190.0 and absf(d.dot(cap.orthogonal())) < 45.0 and cap.dot(Vector2.from_angle(y["w"].a)) > 0.5)
 
 
 ## Qui est devant ce véhicule : « train » à un passage à niveau, « passant », « vehicule », ou "".
@@ -393,7 +410,9 @@ func _ce_qui_barre(x: Dictionary, t: Dictionary) -> String:
 					var d := (p - q) / Vector2(1, KY)
 					var v := Vector2.from_angle(y["w"].a)
 					if absf(d.dot(v)) < float(y["w"]._long) / 2.0 + 3.0 and absf(d.dot(v.orthogonal())) < 7.0:
-						return "vehicule"
+						# dans le même sens, il attend son tour : on ne se double pas ; en face, ils se croisent au pas ; en travers, il laisse finir la manœuvre
+						var sens := v.dot(Vector2.from_angle(x["w"].a))
+						return "file" if sens > 0.4 else ("vehicule" if sens < -0.7 else "travers")
 	if float(x["attend"]) < float(conf()["patience_s"]):
 		for q in cite.passants():
 			if q.position.distance_to(nez[0]) < 10.0 or q.position.distance_to(nez[1]) < 9.0:

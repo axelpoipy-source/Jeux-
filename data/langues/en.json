@@ -1,5 +1,8 @@
 {
 "textes": {
+"Bâtis une salle d'accumulateurs : elle garde le courant du jour, et tes rues restent éclairées la nuit.": "Build a battery room: it stores the day's power, and your streets stay lit at night.",
+"Les panneaux solaires s'arrêtent la nuit : garde de quoi tenir jusqu'au matin.": "Solar panels stop at night: keep enough in store to last until morning.",
+"Les camions font la queue au quai et se croisent sans jamais se toucher.": "Trucks queue at the loading dock and pass each other without ever touching.",
 "Compose tes trains wagon par wagon : houille, minerai, bois, bêtes ou voyageurs.": "Build your trains car by car: coal, ore, timber, livestock or passengers.",
 "Dès le moteur, des camions et des bus roulent sur tes routes goudronnées.": "Once you have the engine, trucks and buses drive on your paved roads.",
 "Bâtis une gare de marchandises loin de la ville : le rail y apporte un commerce régulier.": "Build a freight station away from town: the railway brings steady trade there.",
@@ -5645,7 +5648,23 @@
 "Valider": "Confirm",
 "Habitants de la cité": "City inhabitants",
 "Places dans les maisons": "Places in houses",
-"Jours de vivres": "Days of food"
+"Jours de vivres": "Days of food",
+"Le courant pour %d habitants, tant que le soleil brille": "Power for %d people, while the sun shines",
+"Garde le courant en trop et le rend à %d habitants, toute une nuit": "Stores spare power and gives it back to %d people, all night long",
+"Le soleil se couche, les panneaux s'arrêtent : des accumulateurs garderaient le courant du jour pour la nuit.": "The sun is setting and the panels stop: accumulators would keep the day's power for the night.",
+"Il fait nuit : elle attend le soleil": "It is night: waiting for the sun",
+"le jour seulement": "by day only",
+"Elle rend le courant gardé": "Giving back its stored power",
+"Elle se remplit": "Filling up",
+"Vide : il lui faut du courant en trop": "Empty: it needs spare power",
+"Elle garde son courant": "Holding its power",
+"pleine à %d %%": "%d %% full",
+"salle d'accumulateurs": "accumulator hall",
+"Elle garde le courant en trop, et le rend quand il en manque : la nuit, ou pendant une panne.": "It stores spare power and gives it back when there is not enough: at night, or during an outage.",
+"Lire la charge": "Read the charge",
+"Des rangées de bacs de verre, des plaques grises dans un liquide clair, et pas un bruit : le courant du jour dort ici.": "Rows of glass jars, grey plates in a clear liquid, and not a sound: the day's power sleeps here.",
+"Le soleil y devient courant, sans rien brûler. La nuit, il faut des accumulateurs.": "Here the sun becomes power, without burning anything. At night, you need accumulators.",
+"Bâtir une salle d'accumulateurs": "Build an accumulator hall"
 },
 "propres": {
 "nom|Charger": "Charge",

@@ -161,6 +161,10 @@ func _jouer() -> void:
 	etat.cite["courant"] = {"v": 1}
 	c.compter(0.1)
 
+	await _soleil(c, centrale, fonderie, etat)
+	etat.cite["courant"] = {"v": 1}
+	c.compter(0.1)
+
 	# --- les fenêtres
 	for nom in ["vapeur", "courant"]:
 		_p.hud._ouvrir(nom)
@@ -188,6 +192,83 @@ func _jouer() -> void:
 	print("RÉUSSI" if _echecs == 0 else "ÉCHOUÉ (%d)" % _echecs)
 	etat.effacer_sauvegarde()
 	quit(1 if _echecs else 0)
+
+
+## Le champ solaire s'arrête la nuit ; la salle d'accumulateurs garde le courant du jour (coordinateur, 01/01).
+func _soleil(c: Node, centrale: Node, fonderie: Node, etat: Node) -> void:
+	var jour: float = etat._tribu()["duree_jour_s"]
+	var cite: Node = c.cite
+	etat.cite["courant"] = {"v": 1, "anciennes": []}
+	var champ: Node = _poser("batir_champ_solaire")
+	c.compter(0.0)
+	verifier(c.etat()["jour_et_nuit"] == [c.cle_de(champ)], "le champ solaire d'une partie d'avant")
+	etat.temps_jeu = jour * 10.85
+	verifier(c.produit_de(_source(c, champ)) == 1500.0, "donne jour et nuit, comme avant")
+	etat.cite["courant"] = {"v": 2, "anciennes": [c.cle_de(champ)], "eteints": [c.cle_de(centrale)], "nuit_dite": true}
+	etat.cite["population"] = 1000.0
+	c.regler(c.cle_de(fonderie), 2)
+	_marcher(c, etat, jour, 10.3, 10.4)
+	verifier(c.part() == 1.0, "le jour, un champ solaire éclaire mille habitants (%.2f)" % c.part())
+	_marcher(c, etat, jour, 10.8, 10.82)
+	verifier(c.part() == 0.0 and c.attend_le_jour(_source(c, champ)), "la nuit, il ne donne rien")
+	var salle: Node = _poser("batir_salle_accumulateurs")
+	c.etat()["anciennes"].append(c.cle_de(salle))
+	aide.relier(cite, "ligne_electrique")
+	if c.groupes().filter(func(g): return not g["sources"].is_empty()).any(func(g): return g["sources"].any(func(x): return x["o"] == salle) and not g["sources"].any(func(x): return x["o"] == champ)):
+		verifier(_unir(c, champ, salle), "une ligne du champ à la salle")
+	_marcher(c, etat, jour, 11.0, 11.65)
+	var x := _source(c, salle)
+	verifier(c.charge(x) > 300.0 and c.charge(x) <= 600.0, "le jour, les accumulateurs se remplissent (%.0f sur 600)" % c.charge(x))
+	var pleine: float = c.charge(x)
+	_marcher(c, etat, jour, 11.72, 11.9)
+	verifier(c.part() == 1.0 and c.charge(x) < pleine, "la nuit, ils éclairent la ville (%.0f)" % c.charge(x))
+	_marcher(c, etat, jour, 11.9, 11.99)
+	verifier(c.part() == 1.0, "jusqu'au matin (%.0f)" % c.charge(x))
+	var avant: int = etat.reserve["houille"]
+	c.etat()["charge"][x["cle"]] = 600.0
+	c.regler(c.cle_de(centrale), 1)
+	_marcher(c, etat, jour, 12.75, 12.8)
+	verifier(etat.reserve["houille"] == avant and not c.tourne(centrale), "bien remplis, ils passent avant la centrale : elle ne brûle rien")
+	c.etat()["charge"][x["cle"]] = 2.0
+	etat.reserve["houille"] = 200
+	var tours := 0
+	var allumee: bool = c.tourne(centrale)
+	for i in 40:
+		_marcher(c, etat, jour, 12.8 + i * 0.001, 12.801 + i * 0.001, 0.001)
+		tours += int(c.tourne(centrale) != allumee)
+		allumee = c.tourne(centrale)
+	verifier(tours <= 1, "vides, ils laissent la centrale travailler sans se relayer (%d)" % tours)
+	verifier(c.charge(x) > 2.0, "et prennent ce qu'elle a en trop (%.0f)" % c.charge(x))
+	_p.hud._ouvrir("courant")
+	await images(4)
+	verifier(_metas(_p.hud._panneau, "source").size() == 3 and _p.hud._panneau.find_children("Charge", "", true, false).size() == 1, "la fenêtre montre leur charge")
+	_p.hud.fermer_panneau()
+	await images(2)
+	for q in c.lignes.toutes().duplicate():
+		c.lignes.retirer(q)
+	for o in [champ, salle]:
+		_p.monde.retirer_objet(o)
+	await images(2)
+
+
+func _source(c: Node, o: Node) -> Dictionary:
+	return c.sources().filter(func(x): return x["o"] == o)[0]
+
+
+## Compte la cité d'un instant à l'autre (en journées), pas à pas.
+func _marcher(c: Node, etat: Node, jour: float, de: float, a: float, pas := 0.01) -> void:
+	var t := de
+	while t < a:
+		t += pas
+		etat.temps_jeu = jour * t
+		c.compter(pas)
+
+
+func _unir(c: Node, a: Node, b: Node) -> bool:
+	var ra: Rect2 = _source(c, a)["r"]
+	var rb: Rect2 = _source(c, b)["r"]
+	var p: Vector2 = c.bord(ra.grow(20.0), rb.get_center())
+	return not aide.tirer(c.cite, "ligne_electrique", PackedVector2Array([p, c.bord(rb.grow(20.0), ra.get_center())])).is_empty()
 
 
 func _metas(n: Node, nom: String) -> Array:

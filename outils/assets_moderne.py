@@ -276,6 +276,54 @@ def centrale():
     return t
 
 
+def accumulateurs():
+    """Salle des accumulateurs : par trois grandes baies, les étagères de bacs de verre, leurs plaques de plomb dans l'acide ;
+    aérateurs sur le toit, barres de cuivre qui sortent vers la ligne."""
+    U, V, H = 118, 56, 56
+    t = Toile(212, 196, U, V)
+    t.boite(-2, U + 2, -2, V + 2, 0, 5, uni(C["beton_3"]), uni(C["beton_4"]))
+    t.boite(0, U, 0, V, 5, H, USINE, gravier)
+    t.dessus(0, U, 0, V, H + 5, uni(C["calcaire_3"]))
+    t.dessus(5, U - 5, 5, V - 5, H + 4, gravier)
+    t.gauche(V, 0, U, H - 3, H + 5, uni(C["calcaire_3"]))
+    t.droite(U, 0, V, H - 3, H + 5, uni(C["calcaire_3"]))
+
+    ombre = [None]
+
+    def bacs(u, z):
+        """Deux étagères : bois verni, bacs de verre, plaques, pont de plomb d'un bac à l'autre."""
+        a, h = u % 9, z % 19
+        c = np.where((h < 2)[..., None], np.array(C["calcaire_2"], float), np.array(C["verre_1"], float))
+        bac = (h >= 2) & (h < 14) & (a >= 1)
+        c = np.where(bac[..., None], np.array(C["verre_4"], float), c)
+        dedans = (h >= 3) & (h < 12) & (a >= 2) & (a < 8)
+        c = np.where(dedans[..., None], np.array(C["verre_3"], float), c)
+        plaque = (h >= 3) & (h < 11) & (a >= 2) & (a < 8) & (a.astype(int) % 2 == 0)
+        c = np.where(plaque[..., None], np.array(C["acier_2"], float), c)
+        pont = (h >= 14) & (h < 15.5) & ((a < 3) | (a > 6))
+        ombre[0] = plaque | pont | (h < 2)             # la nuit, les plaques se découpent sur la lampe
+        return np.where(pont[..., None], np.array(C["laiton_3"], float), c)
+    for i in range(3):                                 # les baies, entre des piliers de brique
+        a = 6 + i * 37
+        t.gauche(V, a - 1, a + 33, 8, 48, uni(C["calcaire_3"]))
+        t.gauche(V, a + 1, a + 31, 10, 46, bacs)
+        t.nuit |= (t.piece == t.n) & ~ombre[0]
+        t.gauche(V, a - 2, a + 34, 6, 9, uni(C["calcaire_4"]))
+        t.gauche(V, a + 15, a + 16.5, 10, 46, uni(C["acier_2"]))
+        t.nuit &= ~(t.piece == t.n)
+    t.droite(U, 6, 24, 5, 40, uni(C["calcaire_4"]))
+    t.droite(U, 8, 22, 5, 37, B.planches(C["email_2"], 9, 7))
+    t.baie("d", U, 32, 20, 16, 22, C["calcaire_3"], 1.0, (5, 8))
+    for u in (22, 58, 94):                             # le gaz des bacs s'échappe par le toit
+        t.cylindre(u, 26, 5, H + 4, H + 14, tole(C["acier_4"], 5, 3), C["acier_2"])
+        t.dome(u, 26, 7.5, H + 15, 5, lambda u_, v_: np.broadcast_to(np.array(C["acier_5"], float), u_.shape + (3,)))
+    t.boite(U + 4, U + 17, 30, 50, 0, 16, tole(C["email_3"], 5, 3), uni(C["email_4"]))
+    for v in (34, 40, 46):
+        t.cylindre(U + 10, v, 1.6, 16, 27, lambda u, z: np.where(((z % 3) < 1.5)[..., None], np.array(C["calcaire_4"], float), np.array(C["cuivre_2"], float)), C["laiton_3"])
+        t.trait((U + 10, v, 27), (U - 1, v, 46), C["cuivre_3"], 0.9)
+    return t
+
+
 def fonderie():
     """Fonderie d'aluminium : toits en dents de scie, cuves, lingots empilés."""
     U, V, H = 132, 82, 48
@@ -596,7 +644,7 @@ BATIMENTS = {
     "immeuble_4": lambda: immeuble(U=76, V=60, etages=4, mur=C["verre_5"], style="moderne", store=C["verre_3"], g=5),
     "immeuble_5": lambda: immeuble(U=76, V=62, etages=4, mur=C["calcaire_4"], style="deco", rdc="hall", g=6, fen=4),
     "immeuble_6": lambda: immeuble(U=72, V=60, etages=5, mur=C["usine_5"], style="brique", store=C["email_3"], g=7, balcons=True),
-    "centrale_electrique": centrale, "fonderie_aluminium": fonderie, "aerodrome": aerodrome, "antenne_radio": antenne,
+    "centrale_electrique": centrale, "salle_accumulateurs": accumulateurs, "fonderie_aluminium": fonderie, "aerodrome": aerodrome, "antenne_radio": antenne,
     "usine_engrais": engrais, "laboratoire": laboratoire, "hangar_tracteurs": tracteurs, "garage": garage, "reverbere": reverbere,
 }
 

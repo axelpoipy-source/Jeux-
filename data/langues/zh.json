@@ -1,5 +1,8 @@
 {
 "textes": {
+"Bâtis une salle d'accumulateurs : elle garde le courant du jour, et tes rues restent éclairées la nuit.": "建一间蓄电池房：它储存白天的电，你的街道夜里依然明亮。",
+"Les panneaux solaires s'arrêtent la nuit : garde de quoi tenir jusqu'au matin.": "太阳能板夜里会停：要留足电，撑到天亮。",
+"Les camions font la queue au quai et se croisent sans jamais se toucher.": "卡车在码头排队，错车时从不相碰。",
 "Compose tes trains wagon par wagon : houille, minerai, bois, bêtes ou voyageurs.": "一节一节地编组你的列车：煤、矿石、木材、牲畜或乘客。",
 "Dès le moteur, des camions et des bus roulent sur tes routes goudronnées.": "有了发动机，卡车和公交车就会在你的柏油路上行驶。",
 "Bâtis une gare de marchandises loin de la ville : le rail y apporte un commerce régulier.": "在城外建一座货运站：铁路会带来稳定的贸易。",
@@ -5645,7 +5648,23 @@
 "Valider": "确认",
 "Habitants de la cité": "城市居民",
 "Places dans les maisons": "房屋容量",
-"Jours de vivres": "粮食天数"
+"Jours de vivres": "粮食天数",
+"Le courant pour %d habitants, tant que le soleil brille": "阳光照耀时，为%d名居民供电",
+"Garde le courant en trop et le rend à %d habitants, toute une nuit": "储存多余的电，整夜供给%d名居民",
+"Le soleil se couche, les panneaux s'arrêtent : des accumulateurs garderaient le courant du jour pour la nuit.": "太阳落山，太阳能板停了：蓄电池能把白天的电留到夜里用。",
+"Il fait nuit : elle attend le soleil": "现在是夜里：等待太阳",
+"le jour seulement": "仅白天",
+"Elle rend le courant gardé": "正在放出储存的电",
+"Elle se remplit": "正在充电",
+"Vide : il lui faut du courant en trop": "空了：需要多余的电",
+"Elle garde son courant": "保存着电",
+"pleine à %d %%": "已充%d %%",
+"salle d'accumulateurs": "蓄电池房",
+"Elle garde le courant en trop, et le rend quand il en manque : la nuit, ou pendant une panne.": "储存多余的电，缺电时再放出来：夜里，或停电的时候。",
+"Lire la charge": "查看电量",
+"Des rangées de bacs de verre, des plaques grises dans un liquide clair, et pas un bruit : le courant du jour dort ici.": "一排排玻璃槽，灰色的板浸在清澈的液体里，没有一点声音：白天的电在这里沉睡。",
+"Le soleil y devient courant, sans rien brûler. La nuit, il faut des accumulateurs.": "阳光在这里变成电，什么也不用烧。夜里需要蓄电池。",
+"Bâtir une salle d'accumulateurs": "建造蓄电池房"
 },
 "propres": {
 "nom|Charger": "冲锋",

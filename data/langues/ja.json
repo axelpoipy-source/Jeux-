@@ -1,5 +1,8 @@
 {
 "textes": {
+"Bâtis une salle d'accumulateurs : elle garde le courant du jour, et tes rues restent éclairées la nuit.": "蓄電池室を建てよう。昼の電気をためて、夜も通りを明るく照らす。",
+"Les panneaux solaires s'arrêtent la nuit : garde de quoi tenir jusqu'au matin.": "太陽光パネルは夜に止まる。朝までもつだけの電気をためておこう。",
+"Les camions font la queue au quai et se croisent sans jamais se toucher.": "トラックは荷役場で列を作り、ぶつからずにすれ違う。",
 "Compose tes trains wagon par wagon : houille, minerai, bois, bêtes ou voyageurs.": "列車を一両ずつ編成しよう。石炭、鉱石、木材、家畜、乗客。",
 "Dès le moteur, des camions et des bus roulent sur tes routes goudronnées.": "エンジンを手に入れると、舗装した道をトラックやバスが走る。",
 "Bâtis une gare de marchandises loin de la ville : le rail y apporte un commerce régulier.": "町から離れた所に貨物駅を建てよう。鉄道が安定した交易を運んでくる。",
@@ -5645,7 +5648,23 @@
 "Valider": "決定",
 "Habitants de la cité": "都市の住民",
 "Places dans les maisons": "家の空き",
-"Jours de vivres": "食料の日数"
+"Jours de vivres": "食料の日数",
+"Le courant pour %d habitants, tant que le soleil brille": "太陽が出ている間、%d人分の電気",
+"Garde le courant en trop et le rend à %d habitants, toute une nuit": "余った電気をためて、一晩中%d人に届ける",
+"Le soleil se couche, les panneaux s'arrêtent : des accumulateurs garderaient le courant du jour pour la nuit.": "日が沈み、太陽電池が止まる：蓄電池があれば昼の電気を夜に使える。",
+"Il fait nuit : elle attend le soleil": "夜だ：太陽を待っている",
+"le jour seulement": "昼だけ",
+"Elle rend le courant gardé": "ためた電気を出している",
+"Elle se remplit": "充電中",
+"Vide : il lui faut du courant en trop": "空だ：余った電気が必要",
+"Elle garde son courant": "電気をためている",
+"pleine à %d %%": "%d %%たまっている",
+"salle d'accumulateurs": "蓄電池室",
+"Elle garde le courant en trop, et le rend quand il en manque : la nuit, ou pendant une panne.": "余った電気をため、足りない時に出す：夜や停電の時に。",
+"Lire la charge": "残量を見る",
+"Des rangées de bacs de verre, des plaques grises dans un liquide clair, et pas un bruit : le courant du jour dort ici.": "ガラスの箱が並び、透明な液の中に灰色の板、音もしない：昼の電気がここで眠っている。",
+"Le soleil y devient courant, sans rien brûler. La nuit, il faut des accumulateurs.": "ここでは太陽が電気になる。何も燃やさない。夜は蓄電池が必要だ。",
+"Bâtir une salle d'accumulateurs": "蓄電池室を建てる"
 },
 "propres": {
 "nom|Charger": "突撃",

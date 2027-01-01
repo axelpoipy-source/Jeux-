@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2027-01-01c",
+      "date": "1er janvier, après-midi",
+      "notes": [
+        {
+          "icone": "ui/energie/icone_ligne.png",
+          "texte": "Bâtis une salle d'accumulateurs : elle garde le courant du jour, et tes rues restent éclairées la nuit."
+        },
+        {
+          "icone": "ui/energie/volant.png",
+          "texte": "Les panneaux solaires s'arrêtent la nuit : garde de quoi tenir jusqu'au matin."
+        },
+        {
+          "icone": "ui/transports/camion.png",
+          "texte": "Les camions font la queue au quai et se croisent sans jamais se toucher."
+        }
+      ]
+    },
+    {
       "id": "2027-01-01b",
       "date": "1er janvier, après-midi",
       "notes": [
