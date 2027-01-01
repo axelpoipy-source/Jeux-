@@ -892,11 +892,53 @@ func passer(o: Node) -> void:
 	if o.est_habitation():
 		interieurs.entrer(o)
 	elif humain != null and monde.dedans(humain.position):
-		interieurs.sortir()
+		match str(o.def["passage"]):
+			"monter":
+				interieurs.etages.prendre(humain, 1)
+			"descendre":
+				interieurs.etages.prendre(humain, -1)
+			"ascenseur":
+				hud._ouvrir("ascenseur")
+			"poste":
+				_au_poste(o.position)
+			_:
+				interieurs.sortir()
+	elif str(o.def["passage"]) == "lot":
+		interieurs.portes.entrer(o)
 	elif str(o.def["passage"]) == "dehors":
 		sortir_de_grotte()
 	else:
 		entrer_dans_grotte(o)
+
+
+## Dans un bâtiment de la cité, là où l'on s'en sert : ce qu'on faisait de dehors avant de pouvoir y entrer.
+func _au_poste(ou: Vector2) -> void:
+	var o: Node = interieurs.maison(interieurs.rang_ici())
+	if o == null and not humain.occupe():      # chez les gens de la cité : on regarde ce qui s'y fait
+		var d: Dictionary = Donnees.objets.get(str(interieurs.etages.entree(interieurs.rang_ici()).get("id", "")), {})
+		Etat.refuser(str(d.get("description", d.get("role", ""))))
+	if o == null or humain.occupe():
+		return
+	o.au_poste = true
+	o.poste_en = ou
+	_touche = o
+	agir_sur(o)
+	if humain.occupe():
+		await get_tree().create_timer(o.duree_usage() + 0.4).timeout
+		if is_instance_valid(o) and str(o.def.get("action", "")) == "examiner" and not o.def.has("fenetre"):
+			Etat.refuser(str(o.def.get("description", "")))      # ce qu'on y entend, ce qu'on y voit
+	if is_instance_valid(o):
+		o.au_poste = false
+
+
+## Le personnage dirigé change d'étage au milieu de l'escalier : tout ce qui le suit glisse avec lui, rien ne saute.
+func glisser_d_etage(d: Vector2) -> void:
+	_cam += d
+	monde.arriver(humain.position)
+	monde._maj_lieu()
+	if vue3d != null:
+		vue3d.glisser_d_etage(d)
+	Etat.signaler("etage_change")
 
 
 ## Par l'entrée o, vers ses galeries (tirées de la graine et de la clé de l'entrée : toujours les
@@ -1156,6 +1198,7 @@ func _process(delta: float) -> void:
 		monde.champs.suivre(humain, hud.main_tenue(), _se_dirige())
 	_sortie_a_pied()
 	interieurs.suivre()
+	interieurs.portes.suivre(delta)
 	_approche_grotte(delta)
 	if humain and camera:
 		_cadrer(Cadence.pas(delta))
@@ -1373,6 +1416,10 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		if h == humain:
 			Etat.refuser_pour("enfant")
 		return
+	# un bâtiment où l'on entre : ce qu'on y fait se fait dedans (scripts/etages.gd)
+	if h == humain and o.has_method("est_habitation") and o.est_habitation() and str(o.def.get("action", "")) != "entrer":
+		passer(o)
+		return
 	# bâtiment de production : sa fenêtre montre le travail (cases d'entrée, flèche, cases de sortie)
 	var au_doigt := h == humain and _touche == o
 	if h == humain:
@@ -1422,18 +1469,19 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		return
 	var anim: String = Defrichage.GESTE if Defrichage.vise(o) else h.anim_geste(o.def)
 	Sons.annoncer(h, o.def)
+	var ou: Vector2 = o.poste_en if o.get("au_poste") else o.position
 	if Etat.invite:
 		# marchands : la fenêtre s'ouvre ici ; tout autre geste se fait dans le monde de l'hôte
 		if o.def.get("camp") is Dictionary and o.def["camp"].get("choix", false) and not o.offres().is_empty():
-			h.geste(o.duree_usage(), func(): if is_instance_valid(o): hud.ouvrir_echange(o), o.position, h.anim_geste(o.def))
+			h.geste(o.duree_usage(), func(): if is_instance_valid(o): hud.ouvrir_echange(o), ou, h.anim_geste(o.def))
 			return
 		h.geste(o.duree_usage(), func():
 			if is_instance_valid(o):
 				ensemble.agir(o)
 				if "case" in o:
-					monde.champs.fait(o.case), o.position, anim)
+					monde.champs.fait(o.case), ou, anim)
 		return
-	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), o.position, anim)
+	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), ou, anim)
 
 
 ## Assez près pour qu'un toucher fasse agir : le personnage fait les quelques pas qui manquent.
@@ -1480,7 +1528,7 @@ func toucher_monde(point: Vector2) -> bool:
 			hud.marquer_cible(proche)
 			var vp: Dictionary = proche.verifier() if proche.has_method("verifier") else {}
 			_touche = proche
-			if humain.peut_travailler() and ouvre_un_poste(proche, true):
+			if proche.has_method("est_habitation") and proche.est_habitation() or humain.peut_travailler() and ouvre_un_poste(proche, true):
 				humain.aller_agir(proche, false)      # sa fenêtre dit elle-même ce qui manque
 			elif not vp.get("ok", true) and not vp.get("manque_chasseurs", false):
 				if vp.get("trop_lourd", false):
@@ -2146,7 +2194,7 @@ func charger(c: Dictionary = {}) -> void:
 	var depart := Vector2.ZERO
 	for m in Etat.membres:
 		var p: Array = c["positions"].get(str(m["id"]), [0, 0])
-		depart = Vector2(float(p[0]), float(p[1]))
+		depart = interieurs.au_sol_connu(Vector2(float(p[0]), float(p[1])))
 		monde.suivre(depart, true)
 		_creer_humain(m["id"], depart)
 	selectionner(humains.get(int(c.get("selection", 0)), humains.values()[0]))

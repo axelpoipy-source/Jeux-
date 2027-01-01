@@ -180,7 +180,89 @@ func porte(rang: int) -> Vector2:
 func piece(rang: int) -> Dictionary:
 	if rang < 0 or rang >= interieurs.size():
 		return {}
-	return Donnees.interieurs["batiments"].get(str(interieurs[rang]["id"]), {})
+	var p := plan(rang)
+	return p if not p.is_empty() else Donnees.interieurs["batiments"].get(str(interieurs[rang]["id"]), {})
+
+
+# ------------------------------------------------------------------ les grands bâtiments, étage par étage
+## Le monde se montre-t-il en relief ? Les étages et leurs escaliers n'existent qu'ainsi (scripts/vue3d/vue_3d.gd).
+var en_relief := false
+static var _plans: Dictionary = {}   # plan -> ses réglages, avec ceux de l'habitation
+static var _solides: Dictionary = {} # plan -> {case de 32 unités: [rectangles]} et « ronds »
+
+
+## Le plan de l'étage de ce rang (data/carte/plans_interieurs.json), vide pour une pièce d'un seul tenant.
+func plan(rang: int) -> Dictionary:
+	if not en_relief or rang < 0 or rang >= interieurs.size():
+		return {}
+	var e: Dictionary = interieurs[rang]
+	var nom := str(e.get("plan", ""))
+	if nom == "":
+		return {}
+	if not _plans.has(nom):
+		var d: Dictionary = Donnees.interieurs["batiments"].get(str(e["id"]), {}).duplicate()
+		d.erase("meubles")
+		d.merge(Donnees.plans_interieurs["plans"].get(nom, {}), true)
+		_plans[nom] = d
+	return _plans[nom]
+
+
+## Ce qui arrête dans cet étage : murs et meubles, rangés par cases (unités, depuis la porte).
+func solides(nom: String) -> Dictionary:
+	if _solides.has(nom):
+		return _solides[nom]
+	var p: Dictionary = Donnees.plans_interieurs["plans"][nom]
+	var r := {"rects": [], "ronds": []}
+	for m in p["murs"]:
+		r["rects"].append(Rect2(m[0], m[1], m[2] - m[0], m[3] - m[1]))
+	for m in p["mob"]:
+		var k: Dictionary = Donnees.plans_interieurs["meubles"][m[0]]
+		var t := Vector2(k["t"][0], k["t"][1])
+		if int(m[3]) % 180 == 90:
+			t = Vector2(t.y, t.x)
+		if k["forme"] == "rect":
+			r["rects"].append(Rect2(Vector2(m[1], m[2]) - t / 2.0, t))
+		elif k["forme"] == "rond":
+			r["ronds"].append([Vector2(m[1], m[2]), t.x * 0.48])
+	var cases := {}
+	for z in r["rects"]:
+		for j in range(floori((z.position.y - 8.0) / 32.0), floori((z.end.y + 8.0) / 32.0) + 1):
+			for i in range(floori((z.position.x - 8.0) / 32.0), floori((z.end.x + 8.0) / 32.0) + 1):
+				cases.get_or_add(Vector2i(i, j), []).append(z)
+	r["cases"] = cases
+	_solides[nom] = r
+	return r
+
+
+func _sol_plan(nom: String, c: Dictionary, d: Vector2, marge: float) -> bool:
+	if not c.has("sans_porte") and absf(d.x) <= float(Donnees.interieurs["porte"]["demi_largeur"]) - marge and d.y <= 2.0 and d.y > -16.0:
+		return true
+	if absf(d.x) > float(c["largeur"]) / 2.0 - marge or d.y > -marge or d.y < marge - float(c["hauteur"]):
+		return false
+	var s := solides(nom)
+	for z in s["cases"].get(Vector2i(floori(d.x / 32.0), floori(d.y / 32.0)), []):
+		if d.distance_squared_to(d.clamp(z.position, z.end)) < marge * marge or z.has_point(d):
+			return false
+	for o in s["ronds"]:
+		if d.distance_squared_to(o[0]) < pow(o[1] + marge, 2.0):
+			return false
+	return true
+
+
+## La hauteur du sol en p, dans un étage : 0, ou celle de la marche de l'escalier (m).
+func haut_piece(p: Vector2, cote := 0) -> float:
+	var c := plan(rang_interieur(p))
+	if not c.has("escalier"):
+		return 0.0
+	var k: Array = Donnees.plans_interieurs["cage"]
+	var d := p - porte(rang_interieur(p)) - Vector2(c["escalier"][0], c["escalier"][1])
+	if d.y > 0.0 or d.y < -float(k[1]) - float(k[2]) or absf(d.x) > float(k[0]) / 2.0:
+		return 0.0
+	var demi := float(Donnees.plans_interieurs["niveau_m"]) / 2.0
+	var t := minf(1.0, -d.y / float(k[1]))
+	# l'image suit le marcheur d'un rien en retard : au palier, c'est le côté où il est vraiment qui dit la volée
+	var x := d.x if cote == 0 else float(cote)
+	return (demi if x < 0.0 else -demi) * t + 0.06 * sin(minf(1.0, t) * PI)
 
 
 ## p est-il sur le sol de sa pièce, à marge unités au moins des murs ? (même forme que son dessin)
@@ -190,6 +272,8 @@ func sol_piece(p: Vector2, marge := 0.0) -> bool:
 	if c.is_empty():
 		return false
 	var d := p - porte(rang)
+	if c.has("murs"):
+		return _sol_plan(str(interieurs[rang]["plan"]), c, d, marge)
 	var demi := Vector2(float(c["largeur"]), float(c["hauteur"])) / 2.0
 	# la porte s'ouvre dans le mur de devant
 	if absf(d.x) <= float(Donnees.interieurs["porte"]["demi_largeur"]) - marge and d.y <= 2.0 and d.y > -demi.y:
@@ -215,9 +299,37 @@ func _morceau_interieur(cx: int, cy: int) -> Dictionary:
 	var res: Array = []
 	var rang := cx / int(c["pas_morceaux"])
 	if cy == int(c["rang_morceau"]) and posmod(cx, int(c["pas_morceaux"])) == 0 and rang >= 0:
-		res.append({"id": str(c["porte"]["objet"]), "pos": porte(rang) + Vector2(0, 5), "cle": "porte%d" % rang})
+		if not en_relief or rang >= interieurs.size() or int(interieurs[rang].get("etage", 0)) == 0:
+			res.append({"id": str(c["porte"]["objet"]), "pos": porte(rang) + Vector2(0, 5), "cle": "porte%d" % rang})
+	_passages_du_plan(Rect2(Vector2(cx, cy) * n_morceau * case_u, Vector2.ONE * n_morceau * case_u), res)
 	return {"cx": cx, "cy": cy, "i0": cx * n_morceau - 1, "j0": cy * n_morceau - 1, "cote": cote, "terrains": ter,
 		"eau": eau, "rive": eau, "biomes": biomes, "objets": res, "niveau": _au_sec(cote * cote)}
+
+
+## Ce qu'on touche dans un étage : monter, descendre, l'ascenseur, et l'endroit où l'on se sert du bâtiment.
+func _passages_du_plan(ou: Rect2, res: Array) -> void:
+	if not en_relief:
+		return
+	var rang := rang_interieur(ou.get_center())
+	var c := plan(rang)
+	if c.is_empty():
+		return
+	var o := porte(rang)
+	var l := []
+	if c.has("escalier"):
+		var e: Array = c["escalier"]
+		var x := float(Donnees.plans_interieurs["cage"][0]) / 4.0
+		if int(e[2]) == 1:
+			l.append(["escalier_monter", Vector2(e[0] - x, e[1] + 8.0)])
+		if int(e[3]) == 1:
+			l.append(["escalier_descendre", Vector2(e[0] + x, e[1] + 8.0)])
+	if c.has("ascenseur"):
+		l.append(["ascenseur", Vector2(c["ascenseur"][0], c["ascenseur"][1] - 6.0)])
+	for p in c.get("postes", []):
+		l.append(["poste_interieur", Vector2(p[0], p[1])])
+	for k in l.size():
+		if ou.has_point(o + l[k][1]):
+			res.append({"id": l[k][0], "pos": o + l[k][1], "cle": "etage%d:%d" % [rang, k]})
 
 
 func _au_sec(taille: int) -> PackedFloat32Array:

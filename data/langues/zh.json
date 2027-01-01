@@ -5843,7 +5843,22 @@
 "Trouve d'abord : pierre rouge de fer (hématite), dans les collines ou la montagne": "先找到：红色铁石（赤铁矿），在山丘或山里",
 "Trouve d'abord : pierre verte (malachite), dans les collines ou la montagne": "先找到：绿石头（孔雀石），在山丘或山里",
 "Trouve d'abord : houille, la pierre noire en lits, sous les collines ou dans la montagne": "先找到：煤，成层的黑石头，在山丘下或山里",
-"Suis la flèche, ta carte montre l'endroit. Ramasse les pierres vertes au sol, puis creuse au pic là où la terre et la roche sont tachées de vert.": "跟着箭头走，地图标着地点。捡起地上的绿石头，再用镐去挖泥土和岩石带绿斑的地方。"
+"Suis la flèche, ta carte montre l'endroit. Ramasse les pierres vertes au sol, puis creuse au pic là où la terre et la roche sont tachées de vert.": "跟着箭头走，地图标着地点。捡起地上的绿石头，再用镐去挖泥土和岩石带绿斑的地方。",
+"C'est un bâtiment de la cité : on ne s'y installe pas.": "这是城市的建筑，不能在这里安家。",
+"escalier": "楼梯",
+"Monter": "上楼",
+"Descendre": "下楼",
+"ascenseur": "电梯",
+"Prendre l'ascenseur": "乘电梯",
+"poste": "工位",
+"S'en servir": "使用",
+"Entrer": "进入",
+"Ton appartement : %s, porte %d.": "你的公寓：%s，%d号门。",
+"Toit-terrasse": "屋顶露台",
+"Rez-de-chaussée": "底层",
+"1er étage": "楼上第1层",
+"%de étage": "楼上第%d层",
+"Ascenseur": "电梯"
 },
 "propres": {
 "nom|Charger": "冲锋",

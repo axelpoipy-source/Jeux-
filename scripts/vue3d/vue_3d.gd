@@ -158,6 +158,7 @@ func montrer(c: Node2D) -> void:
 	_travail = null
 	carte = c
 	carte.vue3d = self
+	carte.gen.en_relief = true        # dès maintenant : une partie reprise à l'étage y cherche son sol
 	effets.guetter(carte.objets)
 	_gen = GenerateurCarte.new(carte.gen.graine)
 	_bosses.seed = carte.gen.graine & 0xffff
@@ -204,6 +205,8 @@ func trouble(x: float, y: float) -> float:
 
 
 func hauteur(p: Vector2) -> float:
+	if carte.gen.dedans(p):
+		return carte.gen.haut_piece(p)               # l'escalier des grands bâtiments
 	var t = _terrains.get(carte.morceau_de(p))
 	return t.hauteur(p) if t != null and t.pret else 0.0
 
@@ -443,7 +446,7 @@ func matiere(nom: String) -> Material:
 	if not _matieres.has(nom):
 		var mt := ShaderMaterial.new()
 		# mêmes matières, autres habitudes : la pierre et le bois prennent la neige, les aiguilles restent l'hiver
-		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % {"aiguilles": "feuillage", "houppes": "feuillage", "houppes_vertes": "feuillage", "houppes_aiguilles": "feuillage", "vivant": "argile", "roche": "argile", "ecorce": "argile", "mur": "argile", "sol_dedans": "argile"}.get(nom, nom))
+		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % {"bati_mur": "bati_dedans", "aiguilles": "feuillage", "houppes": "feuillage", "houppes_vertes": "feuillage", "houppes_aiguilles": "feuillage", "vivant": "argile", "roche": "argile", "ecorce": "argile", "mur": "argile", "sol_dedans": "argile"}.get(nom, nom))
 		if nom in ["roche", "ecorce"]:
 			mt.set_shader_parameter("peinte", true)
 			mt.set_shader_parameter("peinture", load("res://assets/shaders/relief/bruits/%s_peinte.png" % nom))
@@ -456,6 +459,8 @@ func matiere(nom: String) -> Material:
 			mt.set_shader_parameter("ecorces", load("res://assets/shaders/relief/bruits/ecorces.png"))
 		if nom in ["vivant", "argile"]:
 			mt.set_shader_parameter("pelage", load("res://assets/shaders/relief/bruits/pelage_peint.png"))
+		if nom == "bati_dedans":
+			mt.set_shader_parameter("coupe", 0.35)       # un meuble bas ne s'efface que vu d'en dessous, dans l'escalier
 		if nom == "mur":
 			mt.set_shader_parameter("coupe", true)
 		if nom.begins_with("houppes"):
@@ -630,6 +635,8 @@ func _process(delta: float) -> void:
 	delta = Cadence.pas(delta)               # la vue avance du même pas que le héros, sinon elle tremble autour de lui
 	_pas_image = delta
 	horloge += delta
+	if carte != null and is_instance_valid(carte):
+		carte.gen.en_relief = true
 	if carte == null or not is_instance_valid(carte) or partie.humain == null or not is_instance_valid(partie.humain):
 		_basculer(false)
 		return
@@ -647,6 +654,10 @@ func _process(delta: float) -> void:
 	_cadrer(h)
 	_eclaircir_l_herbe()
 	temps.avancer(delta, h)
+	if _piece is GrandePiece:
+		_piece.suivre(delta, vise_vu, _nuit_du_ciel())
+		if not _a_preparer.is_empty() and GrandePiece.preparer(self, _a_preparer[0], 1.5):
+			_a_preparer.pop_front()
 	if _image % 3 == 0 or temps.flash > 0.0 or sous_terre or dedans >= 0 or _ciel_change:      # le soleil n'avance pas d'une image à l'autre
 		_eclairer()
 
@@ -1146,7 +1157,10 @@ func _cadrer(h: Node2D) -> void:
 		_suivi = la
 	_suivi = _suivi.lerp(la, 1.0 if partie.vue_haute and _haute >= 1.0 else 1.0 - exp(-float(c["suit_par_s"]) * dt))
 	var vise := vers3(_suivi, lerpf(float(c["vise_m"]), 0.0, part))
-	vise.y = maxf(vise.y, eau(_suivi) - 0.5 + lerpf(float(c["vise_m"]), 0.0, part))      # celui qui nage se suit à la surface, pas au fond
+	if carte.gen.dedans(_suivi) and part <= 0.0:
+		vise.y += carte.gen.haut_piece(_suivi, carte.interieurs.etages.cote(h)) - carte.gen.haut_piece(_suivi)      # au palier, elle le suit à son étage
+	elif not carte.gen.dedans(_suivi):
+		vise.y = maxf(vise.y, eau(_suivi) - 0.5 + lerpf(float(c["vise_m"]), 0.0, part))      # celui qui nage se suit à la surface, pas au fond
 	_haut_vise = vise.y if is_nan(_haut_vise) else lerpf(_haut_vise, vise.y, 0.12)
 	vise.y = _haut_vise
 	var pl := lerpf(plongee, plongee_haute, part)
@@ -1161,7 +1175,7 @@ func _cadrer(h: Node2D) -> void:
 		portee_haute = large
 		decor.revoir_les_portees()
 	vise_vu = vers3(la, 1.0)
-	_soleil.directional_shadow_max_distance = lerpf(_ombre_m, maxf(_ombre_m, dist * 2.0), part)
+	_soleil.directional_shadow_max_distance = lerpf(_ombre_m, maxf(_ombre_m, dist * 2.0), part) if dedans < 0 else dist + 8.0
 	RenderingServer.global_shader_parameter_set("oeil_vu", ou)
 	RenderingServer.global_shader_parameter_set("heros_vu", ou if partie.vue_haute else vers3(la, 1.0))
 
@@ -1284,7 +1298,8 @@ func regler_la_qualite(k: int) -> void:
 	fond_m = float(p["fond_m"])
 	_ombre_m = float(p["ombre_m"])
 	_env.glow_enabled = int(p["halo"]) > 0
-	_soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if int(p["ombre_deux"]) else DirectionalLight3D.SHADOW_ORTHOGONAL
+	_ombre_deux = int(p["ombre_deux"]) > 0
+	_regler_coupes()
 	RenderingServer.directional_shadow_atlas_set_size(int(p["ombre_px"]), true)
 	_tailler_l_image()
 	decor.revoir_les_portees()
@@ -1389,9 +1404,12 @@ var _vitre: StandardMaterial3D = null
 
 func _suivre_piece() -> void:
 	var id := str(carte.gen.interieurs[dedans]["id"]) if dedans >= 0 else ""
-	if _piece != null and _piece.get_meta("id") != [dedans, id]:
+	if _piece != null and _piece.get_meta("id") != [dedans, id if dedans < 0 or carte.gen.plan(dedans).is_empty() else str(carte.gen.interieurs[dedans]["plan"])]:
 		_piece.queue_free()
 		_piece = null
+	if dedans >= 0 and not carte.gen.plan(dedans).is_empty():
+		_suivre_etage()
+		return
 	if id == "" or not ResourceLoader.exists("res://assets/modeles/piece_%s.glb" % id):
 		return
 	var c: Dictionary = conf["interieur"]
@@ -1443,6 +1461,71 @@ func _suivre_piece() -> void:
 		_vitre.emission_energy_multiplier = lerpf(1.0, 0.10, n)
 
 
+## Un étage d'un grand bâtiment : ses murs, ses meubles, ses lampes ; sur un toit, c'est le ciel qui éclaire.
+const GrandePiece := preload("res://scripts/vue3d/grande_piece_3d.gd")
+
+func _suivre_etage() -> void:
+	var nom := str(carte.gen.interieurs[dedans]["plan"])
+	var p: Dictionary = carte.gen.plan(dedans)
+	var n := _nuit_du_ciel()
+	if _piece == null:
+		_piece = GrandePiece.new()
+		_piece.set_meta("id", [dedans, nom])
+		add_child(_piece)
+		_piece.batir(self, nom, p)
+		_piece.position = vers3_plat(carte.gen.porte(dedans))
+		_piece.allumer(vers3_plat(partie.humain.position), n)
+		_a_preparer = carte.interieurs.etages.niveaux(dedans).map(func(r): return str(carte.gen.interieurs[r]["plan"]))
+		_porte = null
+	_piece.position = vers3_plat(carte.gen.porte(dedans))
+	if p.get("plein_air", false):
+		return
+	var c: Dictionary = conf["interieur"]
+	var de := func(q: String) -> Color: return Color(str(c[q][0])).lerp(Color(str(c[q][1])), n)
+	nuit = maxf(n, float(c["penombre"]))
+	_env.background_mode = Environment.BG_COLOR
+	_env.background_color = Color(str(c["vide_etage"]))      # et le ciel aussi (ciel.gdshader « vide »)
+	_env.ambient_light_color = de.call("ambiance")
+	_env.ambient_light_energy = lerpf(float(c["etage_force"][0]), float(c["etage_force"][1]), n)
+	_env.fog_density = 0.0
+	# une clarté douce tombe d'en haut : sans elle, gens et meubles flotteraient, faute d'ombre
+	_soleil.visible = true
+	_soleil.rotation = Vector3(deg_to_rad(float(c["clarte_angle"][0])), deg_to_rad(float(c["clarte_angle"][1])), 0)
+	_soleil.light_color = de.call("clarte")
+	_soleil.light_energy = lerpf(float(c["clarte_force"][0]), float(c["clarte_force"][1]), n)
+	_soleil.shadow_opacity = float(c["clarte_ombre"])
+	if _oeil != null:
+		_oeil.visible = false
+	for g in ["ciel_haut", "ciel_bas"]:
+		RenderingServer.global_shader_parameter_set(g, Color(str(c["reflet_etage"])))
+	RenderingServer.global_shader_parameter_set("soleil_teinte", _soleil.light_color * 0.3)
+	RenderingServer.global_shader_parameter_set("soleil_dir", _soleil.basis.z)
+	RenderingServer.global_shader_parameter_set("nuit", 0.0)
+	RenderingServer.global_shader_parameter_set("saison", Vector4.ZERO)
+	if _vitre != null:
+		_vitre.emission_energy_multiplier = lerpf(1.0, 0.10, n)
+
+
+var _a_preparer: Array = []            # les autres étages, à meubler d'avance pendant qu'on se promène
+
+
+## Il passe d'un étage à l'autre : l'étage d'après est bâti autour de lui là où il en est de sa marche.
+func glisser_d_etage(d: Vector2) -> void:
+	origine += d
+	_suivi += d
+	_haut_vise -= signf(d.x) * float(Donnees.plans_interieurs["niveau_m"])
+	camera.position.y -= signf(d.x) * float(Donnees.plans_interieurs["niveau_m"])      # déjà posée cette image
+	var a = _acteurs.get(partie.humain.get_instance_id())
+	if a != null and a._ici != Vector2.INF:
+		a._ici += d
+		a._avant += d
+		a.position.y -= signf(d.x) * float(Donnees.plans_interieurs["niveau_m"])
+	for m in _terrains:
+		_terrains[m].position = vers3_plat(Vector2(m) * carte.n * carte.case_u)
+	dedans = carte.gen.rang_interieur(partie.humain.position)
+	_eclairer()
+
+
 ## Ce qu'il fait dehors : 0 le jour, 1 la nuit.
 func _nuit_du_ciel() -> float:
 	var h := _heure_du_ciel(Etat.heure())
@@ -1459,10 +1542,23 @@ var dedans := -1                       # rang de l'habitation où il se tient, o
 var _oeil: OmniLight3D = null
 
 
+var _ombre_deux := true
+
+
+## Dans un bâtiment, tout est près : une seule carte d'ombres suffit.
+func _regler_coupes() -> void:
+	var m := DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if _ombre_deux and dedans < 0 else DirectionalLight3D.SHADOW_ORTHOGONAL
+	if _soleil.directional_shadow_mode != m:
+		_soleil.directional_shadow_mode = m
+
+
 func _eclairer() -> void:
+	_regler_coupes()
+	var toit: bool = dedans >= 0 and carte.gen.plan(dedans).get("plein_air", false)
 	temps.visible = not sous_terre and dedans < 0
 	_suivre_piece()
-	if dedans >= 0:
+	matiere("ciel").set_shader_parameter("vide", Color(str(conf["interieur"]["vide_etage"])) if dedans >= 0 and not toit and not carte.gen.plan(dedans).is_empty() else Color(0, 0, 0, 0))
+	if dedans >= 0 and not toit:
 		return
 	if sous_terre:
 		_eclairer_sous_terre()

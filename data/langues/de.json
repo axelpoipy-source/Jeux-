@@ -5843,7 +5843,22 @@
 "Trouve d'abord : pierre rouge de fer (hématite), dans les collines ou la montagne": "Finde zuerst: roten Eisenstein (Hämatit), in den Hügeln oder im Gebirge",
 "Trouve d'abord : pierre verte (malachite), dans les collines ou la montagne": "Finde zuerst: grünen Stein (Malachit), in den Hügeln oder im Gebirge",
 "Trouve d'abord : houille, la pierre noire en lits, sous les collines ou dans la montagne": "Finde zuerst: Steinkohle, den schwarzen Stein in Schichten, unter den Hügeln oder im Gebirge",
-"Suis la flèche, ta carte montre l'endroit. Ramasse les pierres vertes au sol, puis creuse au pic là où la terre et la roche sont tachées de vert.": "Folge dem Pfeil, deine Karte zeigt die Stelle. Hebe die grünen Steine am Boden auf, dann grabe mit der Hacke, wo Erde und Fels grün gefleckt sind."
+"Suis la flèche, ta carte montre l'endroit. Ramasse les pierres vertes au sol, puis creuse au pic là où la terre et la roche sont tachées de vert.": "Folge dem Pfeil, deine Karte zeigt die Stelle. Hebe die grünen Steine am Boden auf, dann grabe mit der Hacke, wo Erde und Fels grün gefleckt sind.",
+"C'est un bâtiment de la cité : on ne s'y installe pas.": "Dieses Gebäude gehört der Stadt: Hier ziehst du nicht ein.",
+"escalier": "Treppe",
+"Monter": "Hinaufgehen",
+"Descendre": "Hinuntergehen",
+"ascenseur": "Aufzug",
+"Prendre l'ascenseur": "Den Aufzug nehmen",
+"poste": "Arbeitsplatz",
+"S'en servir": "Benutzen",
+"Entrer": "Eintreten",
+"Ton appartement : %s, porte %d.": "Deine Wohnung: %s, Tür %d.",
+"Toit-terrasse": "Dachterrasse",
+"Rez-de-chaussée": "Erdgeschoss",
+"1er étage": "1. Stock",
+"%de étage": "%d. Stock",
+"Ascenseur": "Aufzug"
 },
 "propres": {
 "nom|Charger": "Angreifen",

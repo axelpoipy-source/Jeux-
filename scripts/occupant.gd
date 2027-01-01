@@ -4,6 +4,8 @@ extends "res://scripts/passant.gd"
 ## bâtiments »). Il va d'un coin à l'autre de la pièce, s'occupe, s'assoit, dort la nuit, et parle comme les autres.
 ## Posé par scripts/occupants.gd ; ce qui le réunit aux autres : scripts/ames.gd.
 
+const ASSIS := ["assis", "chaise", "table"]      # par terre, sur un siège, à une table
+
 var carte: Node = null
 var cle := ""
 var genre := "habitant"
@@ -38,7 +40,7 @@ func fait_ici() -> String:
 
 ## Installé à sa place, assis ou à l'ouvrage : on vient lui parler, il ne se lève pas pour cela.
 func tient() -> bool:
-	return fait_ici() in ["assis", "travaille"] and position.distance_to(places[ma_place][0]) < 2.0
+	return (fait_ici() in ASSIS or fait_ici() == "travaille") and position.distance_to(places[ma_place][0]) < 2.0
 
 
 ## Il y est dès qu'on entre.
@@ -132,4 +134,4 @@ func _s_occuper() -> void:
 
 func _poser(quoi: String, sens: Vector2) -> void:
 	_jouer("cueillir" if quoi == "travaille" else "idle", sens)
-	set_meta("vivant", {"geste": "ouvrage" if quoi == "travaille" else "", "vers": position + sens * 30.0, "depuis": Etat.temps_jeu, "pose": quoi if quoi in ["assis", "couche"] else "", "court": false})
+	set_meta("vivant", {"geste": "ouvrage" if quoi == "travaille" else "", "vers": position + sens * 30.0, "depuis": Etat.temps_jeu, "pose": quoi if quoi in ASSIS or quoi == "couche" else "", "court": false})

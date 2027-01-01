@@ -5843,7 +5843,22 @@
 "Trouve d'abord : pierre rouge de fer (hématite), dans les collines ou la montagne": "まず見つける：赤い鉄の石（赤鉄鉱）。丘か山で",
 "Trouve d'abord : pierre verte (malachite), dans les collines ou la montagne": "まず見つけよう：緑の石（孔雀石）。丘か山で",
 "Trouve d'abord : houille, la pierre noire en lits, sous les collines ou dans la montagne": "まず見つける：石炭（層になった黒い石）。丘の下か山で",
-"Suis la flèche, ta carte montre l'endroit. Ramasse les pierres vertes au sol, puis creuse au pic là où la terre et la roche sont tachées de vert.": "矢印をたどろう。地図に場所がある。地面の緑の石を拾い、土や岩が緑に染まった所をつるはしで掘ろう。"
+"Suis la flèche, ta carte montre l'endroit. Ramasse les pierres vertes au sol, puis creuse au pic là où la terre et la roche sont tachées de vert.": "矢印をたどろう。地図に場所がある。地面の緑の石を拾い、土や岩が緑に染まった所をつるはしで掘ろう。",
+"C'est un bâtiment de la cité : on ne s'y installe pas.": "ここは街の建物です。住むことはできません。",
+"escalier": "階段",
+"Monter": "上る",
+"Descendre": "下りる",
+"ascenseur": "エレベーター",
+"Prendre l'ascenseur": "エレベーターに乗る",
+"poste": "持ち場",
+"S'en servir": "使う",
+"Entrer": "入る",
+"Ton appartement : %s, porte %d.": "あなたの部屋：%s、%d号室。",
+"Toit-terrasse": "屋上テラス",
+"Rez-de-chaussée": "地上階",
+"1er étage": "上の1階",
+"%de étage": "上の%d階",
+"Ascenseur": "エレベーター"
 },
 "propres": {
 "nom|Charger": "突撃",

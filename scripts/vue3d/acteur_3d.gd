@@ -499,7 +499,7 @@ func _promener(p: Vector2, delta: float) -> void:
 	position = vue.vers3(_ici)
 	var tribu := "franchit" in double
 	_marche = lerpf(_marche, vue.formes.marche(_ici, double.franchit if tribu else 0.0), 1.0 - exp(-13.0 * delta))
-	var y: float = vue.pied_a(_ici) + _marche + _leve / vue.U
+	var y: float = (vue.pied_a(_ici) if not vue.carte.gen.dedans(_ici) else vue.carte.gen.haut_piece(_ici, vue.carte.interieurs.etages.cote(double))) + _marche + _leve / vue.U
 	var saute: bool = tribu and double.en_l_air
 	if tribu:
 		_dans_l_eau(delta)

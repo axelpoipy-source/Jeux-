@@ -5843,7 +5843,22 @@
 "Trouve d'abord : pierre rouge de fer (hématite), dans les collines ou la montagne": "First find: red iron stone (hematite), in the hills or mountains",
 "Trouve d'abord : pierre verte (malachite), dans les collines ou la montagne": "First find: green stone (malachite), in the hills or mountains",
 "Trouve d'abord : houille, la pierre noire en lits, sous les collines ou dans la montagne": "First find: coal, the black stone in seams, under the hills or in the mountains",
-"Suis la flèche, ta carte montre l'endroit. Ramasse les pierres vertes au sol, puis creuse au pic là où la terre et la roche sont tachées de vert.": "Follow the arrow, your map shows the spot. Pick up the green stones on the ground, then dig with a pick where earth and rock are stained green."
+"Suis la flèche, ta carte montre l'endroit. Ramasse les pierres vertes au sol, puis creuse au pic là où la terre et la roche sont tachées de vert.": "Follow the arrow, your map shows the spot. Pick up the green stones on the ground, then dig with a pick where earth and rock are stained green.",
+"C'est un bâtiment de la cité : on ne s'y installe pas.": "This building belongs to the city: you can't move in.",
+"escalier": "stairs",
+"Monter": "Go up",
+"Descendre": "Go down",
+"ascenseur": "lift",
+"Prendre l'ascenseur": "Take the lift",
+"poste": "workstation",
+"S'en servir": "Use it",
+"Entrer": "Enter",
+"Ton appartement : %s, porte %d.": "Your flat: %s, door %d.",
+"Toit-terrasse": "Roof terrace",
+"Rez-de-chaussée": "Ground floor",
+"1er étage": "Floor 1",
+"%de étage": "Floor %d",
+"Ascenseur": "Lift"
 },
 "propres": {
 "nom|Charger": "Charge",

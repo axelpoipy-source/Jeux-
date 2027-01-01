@@ -751,8 +751,15 @@ func maj_ratelier() -> void:
 
 ## Une habitation de la tribu, où l'on entre (data/carte/interieurs.json).
 func est_habitation() -> bool:
-	return def.get("action", "") == "entrer" and Donnees.interieurs.get("batiments", {}).has(str(def.get("id", ""))) \
-		and carte != null and carte.get("interieurs") != null and carte.places.has(self)
+	if carte == null or carte.get("interieurs") == null or au_poste or not chantier.is_empty():
+		return false
+	var id := str(def.get("id", ""))
+	return (def.get("action", "") == "entrer" and Donnees.interieurs.get("batiments", {}).has(id) or carte.interieurs.etages.vaut(id)) and carte.places.has(self)
+
+
+## Il est à l'intérieur, à l'endroit où l'on s'en sert : le toucher ne fait plus entrer (scripts/partie_carte.gd « passer »).
+var au_poste := false
+var poste_en := Vector2.INF             # où il se tourne pour s'en servir
 
 
 ## Ce par quoi on passe d'un lieu à un autre : grotte, habitation, sortie.

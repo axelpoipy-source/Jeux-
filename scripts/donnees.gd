@@ -105,6 +105,7 @@ var cite: Dictionary = {}           # data/cite.json : la cité (habitants, mét
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
 var emprises: Dictionary = {}       # data/carte/emprises.json : boîte visible et base de chaque dessin du décor
 var pont_pieces: Dictionary = {}    # data/carte/pont_pieces.json : pièces d'un mètre de pont, par sens (scripts/pont.gd)
+var plans_interieurs: Dictionary = {}   # data/carte/plans_interieurs.json : les grands bâtiments, étage par étage (3D)
 var interieurs: Dictionary = {}     # data/carte/interieurs.json : l'intérieur des habitations (pièces, lumière, meubles)
 var gisements: Dictionary = {}      # data/gisements.json : minerais sous la terre, fosses et galeries de mine
 var grottes: Dictionary = {}        # data/carte/grottes.json : intérieur des grottes (galeries, trouvailles, obscurité)
@@ -238,6 +239,7 @@ func charger() -> void:
 	gisements = _lire(RACINE + "gisements.json")
 	pont_pieces = _lire(RACINE + "carte/pont_pieces.json")
 	interieurs = _lire(RACINE + "carte/interieurs.json")
+	plans_interieurs = _lire(RACINE + "carte/plans_interieurs.json")
 	monde_vivant = _lire(RACINE + "monde_vivant.json")
 	camp = _lire(RACINE + "camp.json")
 	cite = _lire(RACINE + "cite.json")

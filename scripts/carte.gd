@@ -995,6 +995,10 @@ func issue(p: Vector2) -> Vector2:
 ## La pièce où entre le personnage dirigé se dessine, celle qu'il quitte s'efface.
 func _maj_piece() -> void:
 	var rang := gen.rang_interieur(heros.position)
+	if not gen.plan(rang).is_empty():
+		rang = -1                          # un étage n'existe qu'en relief : rien à peindre à plat
+	elif rang >= 0 and not Donnees.interieurs["batiments"].has(str(gen.interieurs[rang]["id"])):
+		rang = -1                          # un grand bâtiment qui n'a pas de pièce à plat
 	var id := str(gen.interieurs[rang]["id"]) if rang >= 0 else ""
 	if _piece != null and (_piece.rang != rang or _piece.id != id):
 		_piece.queue_free()
@@ -1575,6 +1579,8 @@ func autour(p: Vector2, r: float, dessin := false) -> Array:
 	candidats.append_array(places)
 	if vivant != null:
 		candidats.append_array(vivant.noeuds)
+	if interieurs != null:
+		candidats.append_array(interieurs.portes.noeuds)
 		candidats.append_array(vivant.murs)
 	for o in candidats:
 		if is_instance_valid(o) and o is ObjetCarte and p.distance_to(o.position) <= (minf(r, o.portee_dessin()) if dessin else r) + o.emprise():

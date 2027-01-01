@@ -23,7 +23,10 @@ def rapetisse(ms, os_, a):
     t = noms.index("tete")
     ms = {n: dict(m, v=(m["v"] + (m["v"] - monde["tete"]) * (TETE - 1) * ((m["j"] == t) * m["w"]).sum(1)[:, None]) * PETIT) for n, m in ms.items()}
     os_ = [(n, par, np.asarray(p, float) * PETIT) for n, par, p in os_]
-    return ms, os_, {n: (x[0], x[1], {o: q * PETIT for o, q in x[2].items()}) for n, x in a.items()}
+    a = {n: (x[0], x[1], {o: q * PETIT for o, q in x[2].items()}) for n, x in a.items()}
+    for n in ("chaise", "table"):             # le siège, lui, garde sa hauteur : l'enfant y monte, les pieds ballants
+        a[n][2]["bassin"] = a[n][2]["bassin"] + np.array([0, .485 * (1 - PETIT), 0])
+    return ms, os_, a
 
 
 def un(a):

@@ -563,13 +563,16 @@ func chauffer() -> void:
 		mi.queue_free()
 
 
+const BATI := "res://assets/shaders/relief/bati.gdshaderinc"
+
+
 ## La même matière, mais qui sait pâlir (« efface » : 1 pleine, 0 disparue).
 func _pali(de: Material) -> ShaderMaterial:
 	if not de is ShaderMaterial:
 		return null
 	var sh: Shader = de.shader
 	if not _palis.has(sh):
-		var code := sh.code
+		var code := sh.code.replace("#include \"%s\"" % BATI, (load(BATI) as ShaderInclude).code)      # le corps du bâti est dans son fichier
 		code = code.replace("	ALPHA = coupe;\n	ALPHA_SCISSOR_THRESHOLD = 0.5;\n", "	if (coupe < 0.5) { discard; }\n")
 		var fin := code.find("void light()")
 		fin = code.rfind("}", fin if fin > 0 else code.length())

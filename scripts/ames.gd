@@ -904,7 +904,7 @@ func _courir(s: Scene, _delta: float) -> void:
 func _mimer(f: Fiche, geste: String, vers: Vector2) -> void:
 	if not is_instance_valid(f.n):
 		return
-	var v := {"geste": geste, "vers": vers, "depuis": Etat.temps_jeu, "pose": "assis" if f.scene != null and (f.scene.sorte == "veillee" and f.arrive or _installe(f) and f.n.fait_ici() == "assis") else "", "court": f.scene != null and f.scene.sorte == "jeu"}
+	var v := {"geste": geste, "vers": vers, "depuis": Etat.temps_jeu, "pose": "" if f.scene == null else "assis" if f.scene.sorte == "veillee" and f.arrive else f.n.fait_ici() if _installe(f) and f.n.fait_ici() in Occupant.ASSIS else "", "court": f.scene != null and f.scene.sorte == "jeu"}
 	f.n.set_meta("vivant", v)
 
 
