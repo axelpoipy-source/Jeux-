@@ -143,8 +143,9 @@ func _pres(p: Vector2, r: float) -> Array:
 ## De combien et par où sortir de ce que touche un corps de rayon r en p (nul : il est libre).
 func sortie(p: Vector2, r: float, sauf: Node = null) -> Vector2:
 	var pire := Vector2.ZERO
+	var haut: float = sauf.franchit if sauf != null and "franchit" in sauf else 0.0      # en sautant, on passe par-dessus
 	for f in _pres(p, r):
-		if f["mou"] or f["bas"]:       # Axel, 1er janvier : « tout ce qu'il y a par terre me bloque »
+		if f["mou"] or f["bas"] or f["h"] <= haut:       # Axel, 1er janvier : « tout ce qu'il y a par terre me bloque »
 			continue
 		if f["noeud"] != null and (f["noeud"] == sauf or not is_instance_valid(f["noeud"])):
 			continue
@@ -166,10 +167,10 @@ func sortie(p: Vector2, r: float, sauf: Node = null) -> Vector2:
 
 
 ## De combien le pied se lève en p, sur une pierre ou un fagot que l'on franchit (m).
-func marche(p: Vector2) -> float:
+func marche(p: Vector2, franchit := 0.0) -> float:
 	var h := 0.0
 	for f in _cases.get(Vector2i((p / CASE).floor()), []):
-		if f["mou"] or not f["bas"] or p.distance_squared_to(f["p"]) > f["r"] * f["r"]:
+		if f["mou"] or not f["bas"] and f["h"] > franchit or p.distance_squared_to(f["p"]) > f["r"] * f["r"]:
 			continue
 		for q in f["f"]:
 			if Geometry2D.is_point_in_polygon(p, q):

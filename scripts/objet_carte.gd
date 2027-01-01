@@ -1291,6 +1291,8 @@ func _vivre(delta: float) -> void:
 			if f.has("trace") and carte.traces:
 				carte.traces.ajouter(f["trace"], position.x, 0.0, position.y)
 			carte.retirer_objet(self)
+			if f.has("devient"):          # la braise meurt, le tronc noirci reste
+				carte.placer_objet(str(f["devient"]), position)
 			return
 	if abattue and not epuise:
 		_carcasse_s -= delta
@@ -2722,7 +2724,7 @@ var _consume := false
 func embraser(conf: Dictionary, reste := -1.0) -> void:
 	if _brule > 0.0 or epuise or sprite == null:
 		return
-	_incendie = conf
+	_incendie = conf.merged(conf.get("en_3d", {}), true) if carte.en_3d() else conf
 	_brule = float(conf.get("duree_s", 40.0)) if reste < 0.0 else reste
 	carte.embrases[self] = true
 	self.selectionne = false
@@ -2827,7 +2829,7 @@ func _bruler(delta: float) -> void:
 	var ep: Dictionary = def.get("epuisement", {})
 	if ep.has("repousse_s"):
 		repousse_restante = float(ep["repousse_s"])
-	if _incendie.has("trace") and carte.traces:
+	if str(_incendie.get("trace", "")) != "" and carte.traces:
 		carte.traces.ajouter(str(_incendie["trace"]), position.x, 0.0, position.y)
 	var braises := str(_incendie.get("braises", ""))
 	if braises != "":

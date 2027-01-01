@@ -20,10 +20,20 @@ var _flip_debout := false
 var _miroir := false                # la tête à droite
 var _coucher := 0.0                 # durée du coucher, puis du réveil
 var _reveil := 0.0
+var lit_ou := Vector2.INF           # où est le lit, la hutte
+var _images_s := 0.0                # durée des images du coucher
+
+
+## Où en est le coucher : 0 debout, 1 allongé (la vue en 3D).
+func part() -> float:
+	if _t > _duree - _reveil:
+		return clampf((_duree - _t) / maxf(0.01, _reveil), 0.0, 1.0)
+	return clampf(_t / maxf(0.01, _coucher), 0.0, 1.0)
 
 
 func commencer(corps: Node2D, lit: Node2D, reglage: Dictionary, duree: float) -> void:
 	_corps = corps
+	lit_ou = lit.position if lit != null else corps.position
 	_reglage = reglage if not reglage.is_empty() else Donnees.sommeil.get("sol", {})
 	_duree = duree
 	_z = Donnees.texture(str(_conf("z").get("image", "")))
@@ -33,7 +43,11 @@ func commencer(corps: Node2D, lit: Node2D, reglage: Dictionary, duree: float) ->
 	_miroir = lit.sprite.flip_h if lit != null and lit.get("sprite") != null else not _flip_debout
 	for d in _conf("coucher").get("durees_s", []):
 		_coucher += float(d)
+	_images_s = _coucher
 	_reveil = _coucher * float(_conf("coucher").get("reveil_facteur", 1.0))
+	if corps.carte != null and corps.carte.en_3d():      # en 3D, on voit tout le corps : il y met le temps qu'il faut
+		_coucher = minf(float(_conf("coucher")["en_3d_s"]), duree * 0.4)
+		_reveil = minf(float(_conf("coucher")["reveil_3d_s"]), duree * 0.3)
 	if not _reglage.get("dedans", false):
 		for o in _conf("ombre").get("opacites", []):
 			var s := Sprite2D.new()
@@ -109,7 +123,7 @@ func _montrer() -> void:
 	if t < _coucher:
 		var durees: Array = _conf("coucher")["durees_s"]
 		var k := 0
-		var reste := t
+		var reste := t * _images_s / maxf(0.01, _coucher)
 		while k < geste.size() - 1 and reste >= float(durees[k]):
 			reste -= float(durees[k])
 			k += 1

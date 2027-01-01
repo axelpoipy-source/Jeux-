@@ -166,6 +166,21 @@
       "opacite": 0.5,
       "sol": "reste"
     },
+    "plouf_3d": {
+      "couleurs": ["eau_2", "ciel_4"],
+      "nombre": [22, 30],
+      "taille_px": [1, 2],
+      "hauteur": 1,
+      "dispersion": 6,
+      "vitesse_sol": [8, 26],
+      "angle": 360,
+      "elan": [22, 48],
+      "gravite": 150,
+      "frein": 1,
+      "duree_s": [0.4, 0.75],
+      "fondu": 0.3,
+      "sol": "disparait"
+    },
     "eclaboussure_pas": {
       "couleurs": ["eau_2", "ciel_4"],
       "nombre": [1, 2],

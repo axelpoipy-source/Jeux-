@@ -78,11 +78,11 @@ def deblais_(L, graine, sorte=None, x=.8, h=.42, n=26):
     """Un tas de roche cassée."""
     r = _r(graine * 3)
     t = (SORTES[sorte][0] if sorte else GRANIT)
-    o = [pierre((0, 0, 0), (x * .95, h, x * .8), L, graine, ("4d3a29", "82684c"), (0, graine * 40, 0))]
+    o = [terre(x * 1.08, x * .9, L, graine, h, ("4d3a29", "82684c"))]
     for i in range(int(n * 1.5 * [1, .5, .22][L])):
         a, d = r.uniform(0, 6.28), r.uniform(0, 1) ** .7 * x
         s = r.uniform(.06, .15) * [1, 1.15, 1.5][L]
-        y = h * .92 * np.sqrt(max(0, 1 - (d / x) ** 2)) + s * .25
+        y = h * max(0, 1 - (d / x / 1.06) ** 2.5) + s * .25
         o.append(pierre((np.cos(a) * d, y, np.sin(a) * d * .8), (s * 1.2, s * .85, s), min(2, L + 1), graine * 50 + i, t if i % 4 else ("6d5a44", "a08a68")))
     return tout(*o)
 
@@ -98,22 +98,32 @@ def boisage(L, graine=1):
 def galerie(L, sorte, stade=0, graine=1):
     """La montagne où dort le minerai. stade 0 : un pan de roche veiné ; 1 : le pic l'a entamé ; 2 : la galerie, étayée, où l'on entre."""
     roche, veine, morceau, lustre = SORTES[sorte]
-    F = Forme()
-    c = roche[0]
-    for i, (x, y, z, a, b, d) in enumerate([(-1.75, .85, -.05, 1.05, 1.35, 1.05), (1.75, .80, -.10, 1.05, 1.3, 1.1), (0, 2.75, -.25, 1.95, .95, 1.15), (0, 1.3, -1.0, 2.1, 2.1, 1.05),
-                                            (-1.15, 2.2, -.45, 1.05, 1.0, 1.0), (1.2, 2.15, -.4, 1.05, 1.0, 1.0), (.3, 3.45, -.75, 1.15, .7, .9), (0, 1.1, -.35, 1.2, 1.35, 1.0)]):
-        F.ajoute(pan((x, y, z), (a, b, d), graine * 20 + i), c, .07)
-    if stade == 1:
-        F.creuse(meche([(0, .55, 1.4), (0, .7, .25)], .62, .42), c, .08)
-        F.creuse(meche([(0, 1.25, 1.4), (.05, 1.2, .35)], .55, .36), c, .08)
-    elif stade == 2:
-        F.creuse(caisse((0, .95, .9), (.80, 1.12, 1.5), 0, .18), "000000", .03)
-    m = finir(F, L, roche, graine, veine=[(a, f, l * .55, g) for a, f, l, g in veine], pas=.065, tri=5200, **({"strates": .62} if sorte == "houille" else {}))
+    r = _r(graine * 7)
+    blocs = [(-1.92, .85, .0, 1.02, 1.45, 1.05), (1.92, .80, -.05, 1.02, 1.4, 1.1), (0, 2.88, -.12, 1.95, .76, 1.12), (0, 1.4, -1.95, 2.3, 2.1, .95),
+             (-1.45, 2.3, -.5, 1.05, 1.0, 1.0), (1.5, 2.25, -.45, 1.05, 1.0, 1.0), (.3, 3.5, -.75, 1.2, .7, .9)]
+    if stade == 0:
+        blocs += [(-.5, 1.15, -.05, .95, 1.75, .95), (.6, 1.0, .05, .95, 1.6, .95)]
+    elif stade == 1:                                          # le pic a sauté le haut du front, le pied tient encore
+        blocs += [(-.5, .42, -.25, .75, .62, .8), (.5, .62, -.4, .75, .85, .75), (0, 1.2, -.75, 1.0, 1.1, .6)]
+    o = []
+    for i, (x, y, z, a, b, d) in enumerate(blocs):
+        t = (a * r.uniform(.97, 1.07), b * r.uniform(.97, 1.05), d)
+        pas = [.34, .8, None][L]
+        q = bancs(t, graine * 20 + i, roche, L, max(2, round(b * 2 / .55)), pas=1.2, eclats=3) if sorte == "houille" else casse(t, graine * 20 + i, roche, L, coupes=9, eclats=9, pas=pas)
+        o.append(deplace(q, (x, y, z)))
+    m = joindre(*o)
+    m.pop("_p", None)
+    m = _sol(peau(m, graine, [(a, f, l * .55, g) for a, f, l, g in veine], None))
     o = [m]
     r = _r(graine)
     if stade == 2:
-        k = np.clip((m["v"][:, 2] - .1) / .9, 0, 1) * (np.abs(m["v"][:, 0]) < .95) * (m["v"][:, 1] < 2.2)
-        m["c"] = np.maximum(m["c"], rgb(c) * (.35 * k)[:, None] * (m["c"].sum(1) < .03)[:, None])
+        k = np.clip((.85 - m["v"][:, 2]) / 1.3, 0, 1) * (np.abs(m["v"][:, 0]) < 1.1) * (m["v"][:, 1] < 2.25)      # le passage s'enfonce dans le noir
+        m["c"] *= (1 - .93 * k)[:, None]
+        m["ao"] *= 1 - .8 * k
+        fond = pave((0, 1.05, -.85), (1.3, 1.3, .2), (0, 0, 0), 2, 3, ("020202", "030303"), .004, .02)
+        fond["c"][:] = .002
+        fond["ao"][:] = .05
+        o.append(fond)
         o += cadre_bois(L, .80, 1.92, .98, 3) + cadre_bois(L, .72, 1.86, .15, 8, .09)
         for i in range([6, 4, 2][L]):                         # le garnissage : des rondins serrés au-dessus du passage
             x = (i + .5) / [6, 4, 2][L] * 1.7 - .85
