@@ -811,12 +811,17 @@ func _process(delta: float) -> void:
 var pousse := Vector2.ZERO           # où le joueur pousse son personnage (clavier, manette) ; nul sinon
 
 
+## Mode créatif : le clavier et la manette mènent la caméra, lui attend.
+func camera_libre() -> bool:
+	return carte != null and carte.en_3d() and carte.vue3d.regard.libre
+
+
 func _commandes(delta: float) -> bool:
 	pousse = Vector2.ZERO
 	# clavier : huit directions
 	var dir := Vector2.ZERO
 	if InputMap.has_action("haut"):
-		dir = Vector2.ZERO if partie != null and (partie.get("vue_haute") == true or partie.hud != null and partie.hud.trace.actif) else Input.get_vector("gauche", "droite", "haut", "bas")
+		dir = Vector2.ZERO if partie != null and (partie.get("vue_haute") == true or camera_libre() or partie.hud != null and partie.hud.trace.actif) else Input.get_vector("gauche", "droite", "haut", "bas")
 	if carte.en_3d():
 		dir = carte.vue3d.tourner(dir)
 	if dir != Vector2.ZERO:
@@ -827,7 +832,7 @@ func _commandes(delta: float) -> bool:
 		return true
 	# manette virtuelle (téléphone) : la poussée règle l'allure, au bord on court
 	var j: Control = partie.joystick if partie and "joystick" in partie else null
-	if j and j.direction != Vector2.ZERO:
+	if j and j.direction != Vector2.ZERO and not camera_libre():
 		annuler()
 		var jd: Vector2 = carte.vue3d.tourner(j.direction) if carte.en_3d() else j.direction
 		pousse = jd.normalized()

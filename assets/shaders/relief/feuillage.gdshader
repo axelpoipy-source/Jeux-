@@ -50,7 +50,7 @@ void vertex() {
 void fragment() {
 	if (feuille.y > monte) { discard; }
 	if (PROJECTION_MATRIX[3][3] < 0.5) {   // ni feuille collée à l'œil, ni branche d'un arbre qui est contre lui
-		if (UV2.x < -0.5 ? pied < 4.0 - 1.6 * UV2.y : distance(feuille, CAMERA_POSITION_WORLD) < devant_l_oeil * (UV2.x > 0.0 || houppe ? 0.7 + 0.6 * fract(feuille_ici.x * 7.7) : 2.2)) { discard; }
+		if (UV2.x < -0.5 ? pied < (4.0 - 1.6 * UV2.y) * min(devant_l_oeil / 2.6, 1.0) : distance(feuille, CAMERA_POSITION_WORLD) < devant_l_oeil * (UV2.x > 0.0 || houppe ? 0.7 + 0.6 * fract(feuille_ici.x * 7.7) : 2.2)) { discard; }
 		if (devant_heros(feuille)) { discard; }
 	}
 	ALBEDO = COLOR.rgb * teinte.rgb;

@@ -6056,7 +6056,18 @@
 "La tour jardin a ses étages, son escalier et ses appartements habités. 43 autres grands bâtiments s'ouvrent aussi.": "庭園の塔に階と階段、人の住む部屋ができた。ほかの大きな建物43棟にも入れる。",
 "Tourne un bâtiment avant de le poser. Le moulin à eau s'accroche à la rivière et sa roue suit le courant.": "建物は置く前に回せる。水車小屋は川に寄りそい、水車は流れに合わせて回る。",
 "Les pierres cassées roulent, les branches flottent, et tu bouscules du pied ce qui traîne par terre.": "割れた石は転がり、枝は浮かび、地面の物は足で動く。",
-"L'ombre des nuages passe, le soleil perce entre les arbres, des papillons volent et les feuilles tombent.": "雲の影が流れ、木々の間から日がさし、蝶が飛び、葉が落ちる。"
+"L'ombre des nuages passe, le soleil perce entre les arbres, des papillons volent et les feuilles tombent.": "雲の影が流れ、木々の間から日がさし、蝶が飛び、葉が落ちる。",
+"Première personne (Alt : rendre la souris)": "一人称視点（Alt：マウスを解放）",
+"Caméra libre, en créatif (Espace : monter)": "フリーカメラ、クリエイティブ（スペース：上昇）",
+"Première personne": "一人称視点",
+"Vue de dehors": "外からの視点",
+"Retour au personnage": "キャラクターに戻る",
+"Caméra libre": "フリーカメラ",
+"La caméra libre se prend dehors.": "フリーカメラは屋外でのみ使えます。",
+"1er janvier, nuit": "1月1日、夜",
+"Essai 3D : joue par les yeux de ton personnage, si tu veux. Touche O, ou « Première personne » dans les Réglages.": "3D体験版：好みで、キャラクターの目線で遊べます。Oキー、または設定の「一人称視点」で。",
+"Tu vois tes mains travailler et nager, et chaque maison a maintenant son vrai plafond au-dessus de ta tête.": "働く手や泳ぐ手が見え、どの家にも頭上に本物の天井ができました。",
+"En créatif, la caméra s'envole : touche N, ou « Caméra libre » dans les Réglages. Survole ton monde où tu veux.": "クリエイティブではカメラが飛び立ちます：Nキー、または設定の「フリーカメラ」で。自分の世界を自由に見下ろそう。"
 },
 "propres": {
 "nom|Charger": "突撃",

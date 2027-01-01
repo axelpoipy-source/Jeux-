@@ -6056,7 +6056,18 @@
 "La tour jardin a ses étages, son escalier et ses appartements habités. 43 autres grands bâtiments s'ouvrent aussi.": "花园塔有了楼层、楼梯和住着人的公寓。另外43座大建筑也可以进去。",
 "Tourne un bâtiment avant de le poser. Le moulin à eau s'accroche à la rivière et sa roue suit le courant.": "放置前可以转动建筑。水磨紧靠河流，水轮随水流转动。",
 "Les pierres cassées roulent, les branches flottent, et tu bouscules du pied ce qui traîne par terre.": "碎石会滚动，树枝会漂浮，你的脚会踢开地上的东西。",
-"L'ombre des nuages passe, le soleil perce entre les arbres, des papillons volent et les feuilles tombent.": "云影掠过，阳光穿过树林，蝴蝶飞舞，树叶飘落。"
+"L'ombre des nuages passe, le soleil perce entre les arbres, des papillons volent et les feuilles tombent.": "云影掠过，阳光穿过树林，蝴蝶飞舞，树叶飘落。",
+"Première personne (Alt : rendre la souris)": "第一人称（Alt：释放鼠标）",
+"Caméra libre, en créatif (Espace : monter)": "自由视角，创造模式（空格：上升）",
+"Première personne": "第一人称",
+"Vue de dehors": "外部视角",
+"Retour au personnage": "回到角色",
+"Caméra libre": "自由视角",
+"La caméra libre se prend dehors.": "自由视角只能在户外使用。",
+"1er janvier, nuit": "1月1日，夜间",
+"Essai 3D : joue par les yeux de ton personnage, si tu veux. Touche O, ou « Première personne » dans les Réglages.": "3D试玩：想的话，可以用角色的眼睛来玩。按O键，或在设置中选择“第一人称”。",
+"Tu vois tes mains travailler et nager, et chaque maison a maintenant son vrai plafond au-dessus de ta tête.": "你能看见自己的双手劳作和游泳，每间屋子头顶也有了真正的天花板。",
+"En créatif, la caméra s'envole : touche N, ou « Caméra libre » dans les Réglages. Survole ton monde où tu veux.": "创造模式中，镜头可以飞起来：按N键，或在设置中选择“自由视角”。随意飞越你的世界。"
 },
 "propres": {
 "nom|Charger": "冲锋",

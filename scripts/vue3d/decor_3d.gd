@@ -355,7 +355,7 @@ func _degager_la_vue(d: float) -> void:
 	var oeil: Vector3 = vue.camera.global_position
 	var lui: Vector3 = vue.vise_vu
 	var long := oeil.distance_to(lui)
-	if long < 0.5:
+	if long < 0.5 and _effaces.is_empty():
 		return
 	# rien n'a bougé depuis un tour complet : ce qui cachait le personnage le cache toujours
 	if vue.partie.vue_haute or oeil.distance_squared_to(_vu_d_ici[0]) + lui.distance_squared_to(_vu_d_ici[1]) > 0.02:
@@ -580,6 +580,8 @@ func _pali(de: Material) -> ShaderMaterial:
 		code = code.replace("INSTANCE_CUSTOM.x", "chaud_ici")
 		var ici := code.find("void vertex()")
 		code = code.substr(0, ici) + "uniform float efface = 1.0;\nuniform float chaud_ici = 0.0;\n" + code.substr(ici)
+		for m in [", depth_draw_never", "depth_draw_never, ", ", depth_draw_opaque", "depth_draw_opaque, "]:
+			code = code.replace(m, "")          # un seul réglage de profondeur à la fois
 		code = code.replace("render_mode ", "render_mode depth_draw_always, ") if "render_mode " in code else code.replace("shader_type spatial;", "shader_type spatial;\nrender_mode depth_draw_always;")
 		var n := Shader.new()
 		n.code = code

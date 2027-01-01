@@ -1176,6 +1176,15 @@ func _cadrer(delta: float = -1.0) -> void:
 	camera.force_update_scroll()
 
 
+## Par ses yeux, reculer le fait voir de dehors ; la caméra libre, elle, avance ou recule elle-même.
+func zoomer(pas: int) -> void:
+	if vue3d != null and monde.en_3d() and (vue3d.regard.libre or vue3d.regard.part > 0.0):
+		if pas < 0 and not vue3d.regard.libre:
+			vue3d.regard.choisir_yeux(false)
+		return
+	super(pas)
+
+
 ## Place de la caméra calée sur les vrais pixels de l'écran, et non sur ceux de la zone de jeu (deux fois
 ## plus gros en 1080p : le sol avançait par sauts de 4, 2, 4, 4 pixels). Le point suivi et l'écart qui l'en
 ## sépare sont arrondis à part : en marche régulière l'écart ne bouge plus, donc le personnage reste
@@ -1266,6 +1275,10 @@ func _process(delta: float) -> void:
 ## Quand le joueur a choisi ce qu'il ramasse et que rien d'autre n'est sous la main, la main va le
 ## chercher aussi loin que le ramassage continu : sans cela elle s'effacerait à deux pas du silex voulu.
 func objet_a_portee(h: Node2D) -> Node:
+	if vue3d != null and monde.en_3d():
+		var vu: Node = vue3d.regard.sous_les_yeux(h)
+		if vu != null:
+			return vu
 	var o: Node = monde.objet_proche(h.position, h.portee, _besoins_de(h))
 	# un champ : ce que dit la houe ou la graine en main, sinon ce qui est mûr sous la main ; boire quand on a
 	# soif, ou quelqu'un tout près, passent avant
@@ -1786,7 +1799,7 @@ func commencer_placement(r: Dictionary) -> void:
 		return
 	if Creatif.a_soi(r):
 		annuler_placement()
-		_tenir_plan(r, monde.regard if vue_haute else Creatif.premiere_place(self, r))
+		_tenir_plan(r, monde.regard if vue_haute else vue3d.vers_monde(get_viewport().get_visible_rect().size / 2.0) if vue3d != null and vue3d.regard.libre else Creatif.premiere_place(self, r))
 		return
 	var v: Dictionary = camp.verifier(r)
 	if not v["ok"]:

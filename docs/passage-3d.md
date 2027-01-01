@@ -148,3 +148,10 @@ photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langu
 - **Physique** : `physique_3d.gd` fait voler, rebondir, rouler, couler ou flotter les morceaux d'un rocher cassé ou d'un arbre abattu ; on bouscule du pied ce qui traîne, sans jamais perdre la chose que l'on va ramasser. Rien n'y décide d'une règle du jeu.
 - **Lumière** : `ambiance_3d.gd`. L'ombre des nuages est un seul réglage lu par tous les shaders du dehors (« nuee »). Les rayons ne paraissent qu'au soleil bas, par temps clair, là où il y a des arbres ; papillons au printemps et en été sans neige ; feuilles mortes en automne.
 - **Hiver** : les tiges peintes tombent avec les feuilles, restent les petites branches en volume (`ramilles`, `flore.py`), qui se retirent une à une quand la caméra est contre l'arbre.
+
+## Par ses yeux, et caméra libre (1er janvier, retours d'Axel)
+
+- **Première personne** : touche O ou tuile « Première personne » des Réglages (reculer la caméra en sort) ; `regard_3d.gd` pose la caméra à la place du crâne ; la tête se replie dans le col (`_cacher_sa_tete`, une forme invisible garde leur ombre). Souris capturée sur PC (Alt la rend), doigt qui glisse sur téléphone. Le corps fait face au regard ; un toucher agit sur ce qui est au milieu ou sous le doigt ; un tracé ou une pose repasse un instant à la vue de dehors.
+- **Caméra libre** : touche N ou tuile « Caméra libre », en créatif et dehors. Elle va jusqu'à « haut_m », le paysage se charge autour d'elle (`vue.ici()`), le personnage attend.
+- **Plafonds** : `plafond_3d.gd`, montrés seulement à qui regarde de l'intérieur : plats à poutres, ou ronds (chaume, peaux) selon la pièce ; la porte y ouvre sur le plein jour, la bouche d'une grotte aussi (`acteur_3d._ouvrir_sur_le_jour`).
+- Ce que les shaders retirent près de la caméra se règle sur « devant_l_oeil » et « heros_vu » : à la première personne, rien ne pâlit devant l'œil.

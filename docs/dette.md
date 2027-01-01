@@ -759,6 +759,9 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 
 ## Passage en 3D (en cours, 29/12)
 
+- Première personne : par une porte ouverte ou la bouche d'une grotte, on voit une lumière de plein jour, pas le vrai paysage (les pièces sont rangées ailleurs dans le monde).
+- Première personne : les pas en arrière et de côté jouent la marche avant, le corps tourné vers le regard.
+- Relief, physique et lumière des nuages réglés à l'estime, jamais mesurés sur un vrai téléphone.
 - 30/12 : la fluidité de la 3D n'est mesurée que sur la machine de travail, sans carte graphique ; à confirmer sur le téléphone et le PC d'Axel (Réglages, « Fluidité »). Le téléchargement reste lourd (environ 280 Mo).
 - 3D : jamais mesurée sur un vrai téléphone ni sur le PC d'Axel ; les paliers « allege » sont réglés à l'estime.
 - 3D : lancé droit dans un creux entre deux buissons qui se touchent, le héros s'arrête au lieu de chercher un détour.

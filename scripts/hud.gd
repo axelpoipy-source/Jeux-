@@ -1263,7 +1263,16 @@ func _dessiner_ciel(pos: Vector2) -> void:
 		_zones_jauges.append([Rect2(pos.x, 0, 11 * _facteur_jauges(), 16 * _facteur_jauges()), EffetsCiel.temps(m)])
 
 
+func _basculer_camera_libre() -> void:
+	if partie.vue3d.regard.libre:
+		partie.vue3d.regard.fermer_libre()
+	else:
+		partie.vue3d.regard.ouvrir_libre()
+
+
 func _sauter() -> void:
+	if _en_3d() and partie.vue3d.regard.libre:      # la caméra monte tant qu'on tient le bouton
+		return
 	if partie != null and partie.humain != null and _panneau == null and not _vue_haute() and partie.humain.has_method("sauter"):
 		partie.humain.sauter()
 
@@ -1842,6 +1851,10 @@ func montrer_vue_haute(oui: bool) -> void:
 	vue_cite.montrer(oui)
 
 
+func _en_3d() -> bool:
+	return partie != null and partie.get("vue3d") != null and partie.monde != null and partie.monde.en_3d()
+
+
 func _vue_haute() -> bool:
 	return partie != null and partie.get("vue_haute") == true
 
@@ -1906,6 +1919,9 @@ func _process(_delta: float) -> void:
 
 # ------------------------------------------------------------------ entrées
 func _input(event: InputEvent) -> void:
+	if _en_3d() and partie.vue3d.regard.entree(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouse:
 		_pointeur = event.position
 		_souris = event.device != InputEvent.DEVICE_ID_EMULATION
@@ -2017,12 +2033,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			guide.relire()
 			get_viewport().set_input_as_handled()
 			return
+		if _panneau == null and Etat.vivant and _en_3d() and partie.vue3d.regard.au_doigt(event):
+			get_viewport().set_input_as_handled()
+			return
 		if event.pressed and _panneau == null and Etat.vivant:
 			_maintien = partie.toucher_monde(_point_du_monde(event.position))
 			get_viewport().set_input_as_handled()
 		elif not event.pressed and _maintien:
 			_maintien = false
 			partie.relacher()
+		return
+	if event is InputEventMouseMotion and _panneau == null and _en_3d() and partie.vue3d.regard.au_doigt(event):
 		return
 	if event is InputEventMouseMotion and _maintien:
 		partie.glisser(_point_du_monde(event.position))
@@ -2061,6 +2082,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif Etat.invite and ["suivant", "vitesse", "pause_jeu", "sauver_vite", "charger_vite"].any(func(a): return event.is_action(a)):
 		Etat.refuser(_ensemble().message("a_l_hote"))
+	elif _en_3d() and InputMap.has_action("yeux") and event.is_action("yeux"):
+		partie.vue3d.regard.choisir_yeux(not partie.vue3d.regard.veut_yeux())
+	elif _en_3d() and Etat.creatif and InputMap.has_action("camera_libre") and event.is_action("camera_libre"):
+		_basculer_camera_libre()
 	elif InputMap.has_action("sauter") and event.is_action("sauter"):
 		_sauter()
 		get_viewport().set_input_as_handled()
@@ -4897,6 +4922,8 @@ func _objet_survole(p: Vector2) -> Node:
 	if "humains" in partie:
 		for id in partie.humains:
 			var v: Node2D = partie.humains[id]
+			if v == partie.humain and _en_3d() and partie.vue3d.regard.part > 0.0:
+				continue                  # par ses yeux, on ne se montre pas soi-même
 			if is_instance_valid(v) and v.has_method("rect_clic") and v.rect_clic().has_point(p):
 				return v
 	if partie.monde.has_method("objet_sous"):
@@ -5170,6 +5197,15 @@ func _remplir_menu(boite: Control) -> void:
 			_remplir(null))
 		ts.tooltip_text = Suivi.texte("question") + "\n" + Suivi.texte("promesse")
 		ts.modulate = Color.WHITE if Suivi.d_accord() else Color(1, 1, 1, 0.45)
+	if _en_3d() and not _vue_haute():
+		var yeux: bool = partie.vue3d.regard.veut_yeux()
+		_tuile(grille, "ui/reglages/yeux.png", Langue.t("Vue de dehors") if yeux else Langue.t("Première personne"), func():
+			fermer_panneau()
+			partie.vue3d.regard.choisir_yeux(not yeux)).name = "Yeux"
+		if Etat.creatif:
+			_tuile(grille, "ui/reglages/camera.png", Langue.t("Retour au personnage") if partie.vue3d.regard.libre else Langue.t("Caméra libre"), func():
+				fermer_panneau()
+				_basculer_camera_libre()).name = "CameraLibre"
 	_tuile(grille, "ui/reglages/fluidite.png", Langue.t("Fluidité"), func(): fermer_panneau(); _basculer_releve())
 	if not OS.has_feature("web"):
 		_tuile(grille, "ui/reglages/plein_ecran.png", Langue.t("Plein écran"), func(): _basculer_plein_ecran())

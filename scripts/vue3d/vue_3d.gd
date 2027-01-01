@@ -32,6 +32,8 @@ var lacet := 0.0                       # tour de la caméra autour du personnage
 var plongee := 0.5
 var active := false
 var camera: Camera3D
+var regard: Node                       # par ses yeux, ou la caméra libre (scripts/vue3d/regard_3d.gd)
+const Regard := preload("res://scripts/vue3d/regard_3d.gd")
 var _soleil: DirectionalLight3D
 var _env: Environment
 var _terrains: Dictionary = {}         # Vector2i -> Terrain
@@ -146,6 +148,9 @@ func configurer(p: Node) -> void:
 	temps = Temps.new()
 	temps.vue = self
 	add_child(temps)
+	regard = Regard.new()
+	regard.vue = self
+	add_child(regard)
 
 
 ## La carte vient d'être construite (ou reconstruite).
@@ -372,8 +377,13 @@ func vers3(p: Vector2, haut := 0.0) -> Vector3:
 ## Point du monde (haut en unités au-dessus du sol) -> point de l'écran, dans les mesures de l'interface.
 func vers_ecran(p: Vector2, haut := 0.0) -> Vector2:
 	var q := vers3(p, haut / U)
+	if regard.part > 0.5 and p.distance_to(partie.humain.position) < 1.2 * U:      # ce qui se dit au-dessus de lui se lit devant ses yeux
+		return get_viewport().get_visible_rect().size * Vector2(0.5, 0.66) - Vector2(0, haut)
 	if camera.is_position_behind(q):
-		return Vector2(-10000, 10000)
+		if not regard.regarde_seul():
+			return Vector2(-10000, 10000)
+		var l := camera.global_transform.affine_inverse() * q             # derrière soi : du côté où se tourner
+		return Vector2(signf(l.x) * 10000.0, 2000.0)
 	return camera.unproject_position(q)
 
 
@@ -407,7 +417,7 @@ func point_vise(q: Vector2) -> Vector2:
 	var meilleur: Node2D = null
 	var pres := INF
 	for o in carte.autour(sol, 420.0, true) + carte.humains() + (carte.ames.a_toucher() if carte.ames != null else []):
-		if not is_instance_valid(o) or not o.visible or ("def" in o and (not o.offert() or not o.est_interactif())):
+		if not is_instance_valid(o) or not o.visible or o == partie.humain and regard.part > 0.0 or ("def" in o and (not o.offert() or not o.est_interactif())):
 			continue
 		var t := taille_de(o)
 		var pied := vers3(o.position)
@@ -681,6 +691,7 @@ func _process(delta: float) -> void:
 	_suivre_acteurs(delta)
 	chemins.suivre(delta)
 	_cadrer(h)
+	_suivre_plafond()
 	_eclaircir_l_herbe()
 	temps.avancer(delta, h)
 	ambiance.avancer(delta, h)
@@ -694,6 +705,8 @@ func _process(delta: float) -> void:
 
 ## Le milieu de ce qu'on regarde : le personnage, ou la cité vue d'en haut.
 func ici() -> Vector2:
+	if regard.libre:
+		return regard.lieu
 	return partie._cam if partie.vue_haute and not is_nan(partie._cam.x) else partie.humain.position
 
 
@@ -731,7 +744,7 @@ func _recentrer(p: Vector2) -> void:
 
 
 func _rayon(p: Vector2) -> int:
-	return 1 if carte.dedans(p) else int(conf["grotte"]["rayon"] if carte.gen.sous_terre(p) else conf["rayon_lointain"]) + int(partie.vue_haute)
+	return 1 if carte.dedans(p) else int(conf["grotte"]["rayon"] if carte.gen.sous_terre(p) else conf["rayon_lointain"]) + (int(partie.vue_haute) if not regard.libre else 1 + int(regard.haut - hauteur(p) > 15.0))
 
 
 ## On a creusé là : l'herbe y est refaite.
@@ -1222,6 +1235,10 @@ func _cadrer(h: Node2D) -> void:
 	_soleil.directional_shadow_max_distance = lerpf(_ombre_m, maxf(_ombre_m, dist * 2.0), part) if dedans < 0 else dist + 8.0
 	RenderingServer.global_shader_parameter_set("oeil_vu", ou)
 	RenderingServer.global_shader_parameter_set("heros_vu", ou if partie.vue_haute else vers3(la, 1.0))
+	if regard.poser(h, dt):
+		vise_vu = camera.position
+		recul = 4.0
+		_soleil.directional_shadow_max_distance = _ombre_m if dedans < 0 else 20.0
 
 
 var _haute := 0.0                      # 0 : à hauteur d'homme ; 1 : au-dessus de la cité
@@ -1252,6 +1269,9 @@ var regarde: Node2D = null             # ce que la caméra suit à la place du p
 ## Une main libre (souris, doigt) tourne la caméra autour du personnage.
 func tourner_camera(d: Vector2) -> void:
 	var c: Dictionary = conf["camera"]
+	if regard.regarde_seul():
+		regard.tourner(d * deg_to_rad(float(c["degres_par_px"])))
+		return
 	lacet = wrapf(lacet - d.x * deg_to_rad(float(c["degres_par_px"])), -PI, PI)
 	if partie.vue_haute:
 		plongee_haute = clampf(plongee_haute + d.y * deg_to_rad(float(c["degres_par_px"])), 0.6, 1.45)
@@ -1479,6 +1499,7 @@ func _suivre_piece() -> void:
 		plafond.position = Vector3(0, 2.9, -float(g["hauteur"]) / U * 0.5)
 		_piece.add_child(plafond)
 		add_child(_piece)
+		_couvrir(id, str(Donnees.interieurs["batiments"].get(id, {}).get("style", "")), {})
 	_piece.position = vers3_plat(carte.gen.porte(dedans))
 	var n := _nuit_du_ciel()
 	nuit = maxf(n, float(c["penombre"]))                 # sous un toit, les lampes et le foyer éclairent aussi le jour
@@ -1505,6 +1526,27 @@ func _suivre_piece() -> void:
 		_vitre.emission_energy_multiplier = lerpf(1.0, 0.10, n)
 
 
+## Le plafond et le jour de la porte, pour qui regarde par les yeux du personnage.
+const Plafond := preload("res://scripts/vue3d/plafond_3d.gd")
+
+func _couvrir(nom: String, style: String, plan: Dictionary) -> void:
+	var t := Plafond.new()
+	t.name = "Plafond"
+	t.visible = false
+	t.set_meta("quoi", [nom, style, plan])        # bâti la première fois qu'on lève les yeux
+	_piece.add_child(t)
+
+
+func _suivre_plafond() -> void:
+	var t: Node3D = _piece.get_node_or_null("Plafond") if _piece != null else null
+	if t == null or not t.visible and regard.part <= 0.0:
+		return
+	if t.has_meta("quoi"):
+		t.callv("batir", [self] + t.get_meta("quoi"))
+		t.remove_meta("quoi")
+	t.suivre(self, _nuit_du_ciel())
+
+
 ## Un étage d'un grand bâtiment : ses murs, ses meubles, ses lampes ; sur un toit, c'est le ciel qui éclaire.
 const GrandePiece := preload("res://scripts/vue3d/grande_piece_3d.gd")
 
@@ -1517,6 +1559,8 @@ func _suivre_etage() -> void:
 		_piece.set_meta("id", [dedans, nom])
 		add_child(_piece)
 		_piece.batir(self, nom, p)
+		if not p.get("plein_air", false):
+			_couvrir(nom, "", p)
 		_piece.position = vers3_plat(carte.gen.porte(dedans))
 		_piece.allumer(vers3_plat(partie.humain.position), n)
 		_a_preparer = carte.interieurs.etages.niveaux(dedans).map(func(r): return str(carte.gen.interieurs[r]["plan"]))

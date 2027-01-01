@@ -37,6 +37,12 @@
       "defaut": false
     },
     {
+      "id": "yeux",
+      "nom": "Première personne",
+      "icone": "ui/reglages/yeux.png",
+      "defaut": false
+    },
+    {
       "id": "stats",
       "nom": "Partager où j'en suis",
       "icone": "ui/reglages/stats.png",

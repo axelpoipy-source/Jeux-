@@ -5,6 +5,15 @@
     "au_depart": ["buisson_vert_1", "buisson_vert_2", "buisson_vert_3", "buisson_vert_4"],
     "avec_la_recolte": {"baies": 1}},
   "rayon_lointain": 3,
+  "yeux": {
+    "note": "Voir par les yeux du personnage (Axel, 1er janvier). passe_s : le temps d'entrer dans sa tête ; yeux_m, devant_m : ses yeux, au-dessus et en avant de l'os de la tête ; pres_m : plus près, rien n'est dessiné ; rame_m : en barque, ses yeux reculent et montent d'autant ; tete_par_s : plus petit, le pas secoue moins ; feuilles_m : les feuilles plus proches s'écartent.",
+    "passe_s": 0.5, "ouverture": 68, "yeux_m": 0.07, "devant_m": 0.10, "baisse_devant_m": 0.2, "pres_m": 0.05, "rame_m": 0.14, "tete_par_s": 7.0, "feuilles_m": 0.3,
+    "baisse_m": 1.0, "sans_main_s": 0.8, "souris_degres": 0.11, "doigt_degres": 0.22, "glisse_px": 9
+  },
+  "libre": {
+    "note": "La caméra libre du mode créatif : vitesses en mètres par seconde, plus vite en courant et en altitude.",
+    "vitesse": 8.0, "vite": 3.0, "ouverture": 60, "bas_m": 0.35, "haut_m": 40.0, "loin_u": 900
+  },
   "camera": {"suit_par_s": 7.0, "distance": 8.5, "distance_min": 3.0, "distance_max": 26.0, "haute_distance": 40.0, "haute_min": 16.0, "haute_max": 85.0, "monte_s": 0.9, "haute_portee": 1.6, "plongee": 27, "plongee_min": 8, "plongee_max": 75, "vise_m": 1.25, "ouverture": 46, "degres_par_px": 0.25},
   "relief": {"points": [[-1.0, 0.0], [-0.22, 0.0], [0.2, 5.0], [0.4, 16.0], [0.52, 30.0], [1.2, 110.0]], "bosses_m": 0.55, "berge_m": 0.32, "gue_m": 0.38, "creux_m": 2.2},
   "sols": {

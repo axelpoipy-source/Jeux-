@@ -305,8 +305,10 @@ func _lire_touches(c: Dictionary = {}) -> void:
 		for a in c["touches_3d"]:
 			if a != "note":
 				controles_defaut[a] = c["touches_3d"][a]
-	elif InputMap.has_action("sauter"):
-		InputMap.erase_action("sauter")
+	else:
+		for a in ["sauter", "yeux", "camera_libre"]:
+			if InputMap.has_action(a):
+				InputMap.erase_action(a)
 	if Langue.code != "fr":      # Z, Q, S, D ici, W, A, S, D ailleurs : la touche à annoncer passe en tête
 		var ailleurs: Dictionary = c["clavier_qwerty"]["touches"]
 		for a in ailleurs:

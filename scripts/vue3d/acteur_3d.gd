@@ -373,9 +373,39 @@ func _eclaircir(l: Dictionary) -> void:
 		q.scale = Vector3([2.0, 1.1, 1.3][k], 4.6, 1.0) if puits else Vector3([4.2, 2.8][k], 3.0, 1.0)
 		add_child(q)
 		_flammes.append(q)
+	if not puits:
+		_ouvrir_sur_le_jour()
 
 
 var _jour: OmniLight3D = null
+var _dehors: MeshInstance3D = null      # le plein jour dans la bouche de la grotte, pour qui regarde par les yeux du personnage
+
+
+func _ouvrir_sur_le_jour() -> void:
+	_dehors = MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(4.4, 4.2)
+	_dehors.mesh = qm
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.62, 0.82, 1.0])
+	g.colors = PackedColorArray([Color("f6f7ea"), Color("e6edd2"), Color(0.72, 0.80, 0.70, 0.55), Color(0.5, 0.6, 0.6, 0.0)])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.62)
+	t.fill_to = Vector2(0.5, 0.14)
+	t.width = 128
+	t.height = 128
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mt.albedo_texture = t
+	_dehors.material_override = mt
+	_dehors.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_dehors.position = Vector3(0, 0.8, -0.1)
+	_dehors.visible = false
+	add_child(_dehors)
 
 
 func suivre(delta: float) -> void:
@@ -385,6 +415,10 @@ func suivre(delta: float) -> void:
 		var part := lerpf(1.0, n * 0.5, nuit) if n >= 0.0 else maxf(nuit, float(vue.sous_terre))
 		_jour.light_energy = float(_jour.get_meta("force")) * 1.5 * part
 		_jour.visible = part > 0.02
+		if _dehors != null:
+			_dehors.visible = vue.regard.part > 0.5
+			_dehors.material_override.albedo_color = Color(1.35, 1.35, 1.35) * maxf(part, 0.06)
+			_dehors.material_override.albedo_color.a = 1.0
 		if n >= 0.0:
 			for q in _flammes:
 				q.material_override.set_shader_parameter("jour", part)
@@ -558,10 +592,15 @@ func _promener(p: Vector2, delta: float) -> void:
 		var q := _regarde()
 		if q != Vector2.ZERO:
 			vers = atan2(q.x, q.y)
+	var par_ses_yeux: bool = tribu and vue.regard.est(double)
+	if par_ses_yeux and not occupe and not _nage and barque == "" and (double.pousse != Vector2.ZERO or _allure < 0.25):
+		vers = vue.lacet + PI              # on voit par ses yeux : son corps fait face à ce qu'il regarde
 	# il se tourne en y mettant du corps : vite mais jamais d'un coup
 	var voulu := clampf(angle_difference(_cap, vers) * float(c["tourne"]), -_tourne_max(c), _tourne_max(c))
 	_vire = lerpf(_vire, voulu, 1.0 - exp(-14.0 * delta))
 	_cap = wrapf(_cap + _vire * delta, -PI, PI)
+	if par_ses_yeux:
+		_cap = lerp_angle(_cap, vers, 1.0 - exp(-12.0 * delta))
 	var penche := clampf(_elan * 0.022, -0.10, 0.14) + 0.55 * smoothstep(0.0, 0.35, entre)
 	var cote := clampf(-_vire * _allure * 0.016, -0.17, 0.17)
 	_corps.basis = Basis(Vector3.UP, _cap) * Basis(Vector3.RIGHT, penche) * Basis(Vector3.BACK, cote)

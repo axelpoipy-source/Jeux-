@@ -211,6 +211,24 @@ def ic_langue(t):
     t.ellipse(8, 17.5, 2.2, 1, "vegetation_3")
 
 
+def ic_yeux(t):
+    """Première personne : un œil grand ouvert."""
+    t.poly([(1, 12), (6, 6.5), (12, 5), (18, 6.5), (22, 12), (18, 17), (12, 18.5), (6, 17)], "terre_3")
+    t.poly([(3, 12), (7, 8.5), (12, 7), (17, 8.5), (20, 12), (17, 15.5), (12, 17), (7, 15.5)], "gris_5")
+    t.ellipse(11.5, 11.8, 4.4, 4.4, "eau_1")
+    t.ellipse(11.5, 11.8, 3.3, 3.3, "eau_2")
+    t.ellipse(11.5, 11.8, 1.6, 1.6, "roche_ombre")
+    t.rect(9, 9, 10, 10, "gris_5")
+
+
+def ic_camera(t):
+    """Caméra libre : un oiseau qui plane au-dessus des collines."""
+    t.poly([(1, 22), (7, 15), (12, 19), (17, 14), (22, 22)], "vegetation_3")
+    t.poly([(4, 22), (8, 17), (13, 22)], "vegetation_4")
+    t.poly([(1, 5), (6, 4), (11, 8), (16, 3), (22, 3), (16, 8), (12, 12), (8, 9)], "sable_3")
+    t.poly([(11, 8), (16, 3), (22, 3), (16, 7)], "gris_5")
+
+
 def ic_plume(t):
     """La plume d'un joueur, claire : le jeu la teinte à sa couleur."""
     t.poly([(8, 1), (11, 5), (10, 10), (8, 12), (6, 10), (5, 5)], "gris_5")
@@ -237,6 +255,8 @@ def tout():
     icone("ui/reglages/fluidite.png", ic_fluidite)
     icone("ui/reglages/stats.png", ic_stats)
     icone("ui/reglages/langue.png", ic_langue)
+    icone("ui/reglages/yeux.png", ic_yeux)
+    icone("ui/reglages/camera.png", ic_camera)
     icone("ui/reglages/plume.png", ic_plume, 16)
     print("Icônes des réglages générées.")
 

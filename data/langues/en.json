@@ -6056,7 +6056,18 @@
 "La tour jardin a ses étages, son escalier et ses appartements habités. 43 autres grands bâtiments s'ouvrent aussi.": "The garden tower has floors, stairs and lived-in flats. 43 other large buildings open up too.",
 "Tourne un bâtiment avant de le poser. Le moulin à eau s'accroche à la rivière et sa roue suit le courant.": "Turn a building before placing it. The watermill clings to the river and its wheel follows the current.",
 "Les pierres cassées roulent, les branches flottent, et tu bouscules du pied ce qui traîne par terre.": "Broken stones roll, branches float, and your feet knock aside what lies on the ground.",
-"L'ombre des nuages passe, le soleil perce entre les arbres, des papillons volent et les feuilles tombent.": "Cloud shadows drift by, sunlight breaks through the trees, butterflies fly and leaves fall."
+"L'ombre des nuages passe, le soleil perce entre les arbres, des papillons volent et les feuilles tombent.": "Cloud shadows drift by, sunlight breaks through the trees, butterflies fly and leaves fall.",
+"Première personne (Alt : rendre la souris)": "First person (Alt: free the mouse)",
+"Caméra libre, en créatif (Espace : monter)": "Free camera, in creative (Space: go up)",
+"Première personne": "First person",
+"Vue de dehors": "Outside view",
+"Retour au personnage": "Back to the character",
+"Caméra libre": "Free camera",
+"La caméra libre se prend dehors.": "The free camera only works outdoors.",
+"1er janvier, nuit": "1 January, night",
+"Essai 3D : joue par les yeux de ton personnage, si tu veux. Touche O, ou « Première personne » dans les Réglages.": "3D trial: play through your character's eyes if you like. Press O, or pick “First person” in the Settings.",
+"Tu vois tes mains travailler et nager, et chaque maison a maintenant son vrai plafond au-dessus de ta tête.": "You see your hands work and swim, and every home now has a real ceiling above your head.",
+"En créatif, la caméra s'envole : touche N, ou « Caméra libre » dans les Réglages. Survole ton monde où tu veux.": "In creative, the camera takes flight: press N, or pick “Free camera” in the Settings. Fly over your world at will."
 },
 "propres": {
 "nom|Charger": "Charge",

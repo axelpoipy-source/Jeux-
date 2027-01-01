@@ -6056,7 +6056,18 @@
 "La tour jardin a ses étages, son escalier et ses appartements habités. 43 autres grands bâtiments s'ouvrent aussi.": "Der Gartenturm hat Stockwerke, Treppen und bewohnte Wohnungen. 43 weitere große Gebäude öffnen sich.",
 "Tourne un bâtiment avant de le poser. Le moulin à eau s'accroche à la rivière et sa roue suit le courant.": "Drehe ein Gebäude vor dem Setzen. Die Wassermühle sitzt am Fluss, ihr Rad folgt der Strömung.",
 "Les pierres cassées roulent, les branches flottent, et tu bouscules du pied ce qui traîne par terre.": "Zerbrochene Steine rollen, Äste schwimmen, und deine Füße schieben weg, was am Boden liegt.",
-"L'ombre des nuages passe, le soleil perce entre les arbres, des papillons volent et les feuilles tombent.": "Wolkenschatten ziehen, Sonne bricht durch die Bäume, Schmetterlinge fliegen und Blätter fallen."
+"L'ombre des nuages passe, le soleil perce entre les arbres, des papillons volent et les feuilles tombent.": "Wolkenschatten ziehen, Sonne bricht durch die Bäume, Schmetterlinge fliegen und Blätter fallen.",
+"Première personne (Alt : rendre la souris)": "Ego-Perspektive (Alt: Maus freigeben)",
+"Caméra libre, en créatif (Espace : monter)": "Freie Kamera, im Kreativmodus (Leertaste: aufsteigen)",
+"Première personne": "Ego-Perspektive",
+"Vue de dehors": "Außenansicht",
+"Retour au personnage": "Zurück zur Figur",
+"Caméra libre": "Freie Kamera",
+"La caméra libre se prend dehors.": "Die freie Kamera geht nur im Freien.",
+"1er janvier, nuit": "1. Januar, Nacht",
+"Essai 3D : joue par les yeux de ton personnage, si tu veux. Touche O, ou « Première personne » dans les Réglages.": "3D-Test: Spiel durch die Augen deiner Figur, wenn du magst. Taste O oder „Ego-Perspektive“ in den Einstellungen.",
+"Tu vois tes mains travailler et nager, et chaque maison a maintenant son vrai plafond au-dessus de ta tête.": "Du siehst deine Hände arbeiten und schwimmen, und jedes Haus hat nun eine echte Decke über dir.",
+"En créatif, la caméra s'envole : touche N, ou « Caméra libre » dans les Réglages. Survole ton monde où tu veux.": "Im Kreativmodus hebt die Kamera ab: Taste N oder „Freie Kamera“ in den Einstellungen. Überflieg deine Welt frei."
 },
 "propres": {
 "nom|Charger": "Angreifen",

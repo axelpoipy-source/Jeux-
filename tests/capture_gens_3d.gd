@@ -36,9 +36,13 @@ func _attendre() -> void:
 	_p.monde.suivre(_p.humain.position, true)
 	_p._cadrer()
 	var n := 0
+	RenderingServer.render_loop_enabled = false        # rien à voir tant qu'on attend (demande --fixed-fps ; à retirer si le jeu prend des particules du moteur)
 	while n < 1500 and (n < 90 or not _p.vue3d.complet()):
 		await process_frame
 		n += 1
+	RenderingServer.render_loop_enabled = true
+	for i in 5:
+		await process_frame
 
 
 func _filmer(duree: float, chaque := Callable()) -> void:
@@ -371,3 +375,111 @@ func ambiance() -> void:
 	if OS.get_environment("SANS") != "":        # la même image sans cette bande, pour comparer
 		_p.vue3d.ambiance.c[OS.get_environment("SANS")]["finesse"] = 99.0
 		await _filmer(0.2)
+
+
+## Par ses yeux, puis la caméra libre : devant, en marchant, vers ses pieds, vers la cime, à l'ouvrage, chez soi, et d'en haut.
+func yeux() -> void:
+	var r: Node = _p.vue3d.regard
+	var h: Node2D = _p.humain
+	_camera(0, 20, 3)
+	await _attendre()
+	r.choisir_yeux(true)
+	_p.hud.visible = true
+	var tous := OS.get_environment("QUOI").split(",", false)
+	var oui := func(nom: String) -> bool: return tous.is_empty() or nom in tous
+	if oui.call("marche"):
+		for l in [0, 120, 240]:
+			_p.vue3d.lacet = deg_to_rad(l)
+			r.tangage = -0.08
+			await _filmer(0.8)
+		await _filmer(2.0, func(_i): _touches(["haut"]))
+		_touches([])
+		r.tangage = -1.35
+		await _filmer(0.6)
+		r.tangage = 0.9
+		await _filmer(0.4)
+	if oui.call("geste"):
+		r.tangage = -0.08
+		var l: Array = _p.monde.autour(h.position, 900.0).filter(func(o): return "def" in o and str(o.def.get("espece", "")) != "" and o.est_interactif())
+		if not l.is_empty():
+			h.position = l[0].position + Vector2(0, 20)
+			await _attendre()
+			h.geste(2.0, Callable(), l[0].position, "abattre")
+			await _filmer(2.0)
+	if oui.call("chez"):
+		var ici := h.position
+		for nom in (OS.get_environment("LOGIS") if OS.get_environment("LOGIS") != "" else "hutte_herbes").split(","):
+			var o: Node = _p.monde.placer_objet(nom, ici + Vector2(0, -60))
+			await process_frame
+			_p.interieurs.entrer(o)
+			for i in 150:
+				await process_frame
+			for v in [[0, 0.25], [180, 0.0], [120, 0.75]]:
+				_p.vue3d.lacet = deg_to_rad(v[0])
+				r.tangage = v[1]
+				for i in 20:
+					await process_frame
+				await _filmer(0.017)
+			_p.interieurs.sortir()
+			for i in 90:
+				await process_frame
+			_p.monde.retirer_objet(o)
+	if oui.call("grotte"):
+		_p.entrer_dans_grotte(_p.monde.autour(h.position, 400.0).filter(func(o): return "def" in o and str(o.def["id"]).begins_with("grotte"))[0])
+		for i in 200:
+			await process_frame
+		for a in _p.vue3d._acteurs.values():
+			if a._dehors != null or a._jour != null:
+				print("dit jour ", a.double.def["id"], " ", a._dehors, " ", a.position, " lui ", _p.vue3d.vers3(h.position), " ", a.modele)
+		for l in [0, 90, 180]:
+			_p.vue3d.lacet = deg_to_rad(l)
+			r.tangage = 0.05
+			await _filmer(0.1)
+	if oui.call("nage"):
+		if not _p.monde.au_grand_air(h.position):
+			_p.sortir_de_grotte()
+			await _attendre()
+		for k in 4000:
+			var q: Vector2 = h.position + Vector2(cos(k * 2.4), sin(k * 2.4)) * sqrt(float(k)) * 14.0
+			if _p.vue3d.profondeur(q) > 1.5:
+				h.position = q
+				break
+		print("dit cou ", r._os.get_bone_rest(r._os.find_bone("tete")).origin if r._os else "")
+		print("dit nage ", _p.vue3d.profondeur(h.position))
+		await _attendre()
+		await _filmer(1.5, func(_i): _touches(["haut"]))
+		_touches([])
+		r.tangage = -0.7
+		await _filmer(0.1)
+	if oui.call("barque"):
+		if not _p.monde.au_grand_air(h.position):
+			_p.sortir_de_grotte()
+			await _attendre()
+		root.get_node("Etat").ajouter({"radeau": 1, "pagaie": 1})
+		for k in 9000:             # un lac : une rivière ne porte pas de radeau
+			var q: Vector2 = h.position + Vector2(cos(k * 2.4), sin(k * 2.4)) * sqrt(float(k)) * 40.0
+			if _p.monde.eau_a(q) == 1 and _p.monde.eau_a(q + Vector2(0, -90)) == 1:
+				h.position = q
+				break
+		r.tangage = -0.25
+		await _attendre()
+		await _filmer(1.5, func(_i): _touches(["haut"]))
+		_touches([])
+		r.tangage = -0.8
+		await _filmer(0.1)
+	if oui.call("libre"):
+		r.choisir_yeux(false)
+		r.ouvrir_libre()
+		_touches(["sauter", "haut"])
+		await _filmer(1.5)
+		_touches(["bas", "sauter", "courir"])
+		for i in 90:
+			await process_frame
+		_touches([])
+		r.tangage = -0.35
+		for i in 240:
+			await process_frame
+		await _filmer(0.3)
+		r.fermer_libre()
+		await _filmer(0.3)
+	print("dit fini ", r.part, " ", r.libre)
