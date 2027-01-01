@@ -34,6 +34,7 @@ Chalcopyrite, bauxite, câble, béton armé, aluminium, moteur.
 - Une centrale brûle de la houille (8 par journée) ou, à défaut, du pétrole (4). Elle prend dans les matières de la cité puis dans la réserve de la tribu.
 - Elle alimente 4 000 foyers, mais seulement ce que touchent ses **lignes**, tirées du doigt (Route, puis Ligne) : un câble et un acier pour dix pas. Une rue touchée s'allume en entier. La ligne passe au-dessus des rues, des rails et de l'eau. Ce qui est tout contre la centrale se passe de ligne.
 - La fenêtre **Électricité** (toucher une centrale, ou l'ampoule en vue du ciel) montre ce qui est produit et demandé, le combustible en journées, allume ou éteint chaque centrale, et dit qui est servi d'abord, ensuite, ou coupé. Une centrale dont on n'a pas besoin ne brûle rien. On est prévenu deux journées avant la fin du combustible.
+- La **salle d'accumulateurs** (plomb et acide, Planté 1859, dans les villes dès les années 1880) garde le courant en trop et le rend la nuit ou pendant une panne : deux mille habitants toute une nuit. Elle se remplit de ce que les centrales allumées donnent en trop et de tout le solaire ; bien remplie, elle passe avant les centrales qui brûlent. Les champs solaires ne donnent que le jour ; ceux d'une partie d'avant donnent encore jour et nuit. Réglages : `data/courant.json` « jour », blocs « courant » des objets (« garde », « rendement », « reprise »).
 - Une ville d'avant les lignes garde ses centrales telles quelles : elles servent toute la cité ; les nouvelles demandent une ligne.
 - Plus il y a d'habitants servis, plus la ville bâtit vite, produit et attire du monde. La part se lit en vue du ciel, à côté de l'ampoule.
 - Sans courant, un bâtiment branché s'arrête : une ampoule barrée flotte au-dessus.
@@ -54,7 +55,7 @@ Chalcopyrite, bauxite, câble, béton armé, aluminium, moteur.
 |---|---|---|---|
 | Énergie nucléaire | 84 ans | aluminium | centrale nucléaire (16 000 habitants) |
 | Transistor | 79 ans | radio | usine de puces |
-| Panneaux solaires | 72 ans | transistor | champ solaire (1 500 habitants, rien à brûler) |
+| Panneaux solaires | 72 ans | transistor | champ solaire (2 200 habitants le jour, rien à brûler ; muet la nuit) |
 | Satellite | 69 ans | transistor, et un aérodrome ouvert | centre spatial, modules, satellite météo (récoltes) |
 | Marcher sur la Lune | 57 ans | satellite | mission Apollo, roches lunaires |
 | Micro-ordinateur | 55 ans | transistor | centre de calcul (savoir), télescope spatial |

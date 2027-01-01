@@ -8,7 +8,8 @@ extends Node2D
 ## réseau compte pour lui : une centrale ne sert que ce qui lui est relié.
 ## État, Etat.cite[cle()] : {"marche", "eteints", "servis" : [clés de bâtiments], "ordre" : {clé : 0 d'abord, 1 ensuite},
 ## "rues" : {numéro : part servie}, "part" : habitants servis 0..1, "bilan" : {"donne", "peut", "veut"}, "du" : {ressource : fraction
-## due}, "anciennes" : centrales d'avant les lignes, qui servent toute la cité comme avant}.
+## due}, "anciennes" : centrales d'avant les lignes, qui servent toute la cité comme avant, "charge" : {clé : foyers
+## servis une journée}, "recharge" : [clés], "jour_et_nuit" : champs solaires d'avant les accumulateurs}.
 
 signal change
 
@@ -22,6 +23,7 @@ var partie: Node = null
 var lignes: Node2D = null
 var _groupes: Array = []               # les réseaux : [{"sources", "lignes", "clients", "rues", "long"}]
 var _empreinte := 0
+var _donnaient: Array = []             # ce qui donnait au compte d'avant
 
 
 func configurer(c: Node2D, p: Node) -> void:
@@ -241,6 +243,11 @@ func compter(dj: float) -> void:
 	e["servis"] = []
 	e["rues"] = {}
 	e["marche"] = []
+	e["recharge"] = []
+	_donnaient = avant[2]
+	for k in e["charge"].keys():          # une salle démolie ne garde plus rien
+		if not sources().any(func(x): return x["cle"] == k):
+			e["charge"].erase(k)
 	var servis := 0.0
 	var relies := {}
 	for g in groupes():
@@ -259,9 +266,16 @@ func compter(dj: float) -> void:
 	e["part"] = clampf(servis / maxf(1.0, cite.population()), 0.0, 1.0) if _eclaire_les_rues() else 0.0
 	var change_t: bool = avant != [e["servis"], e["rues"], e["marche"]]
 	if not sources().is_empty() and avant[2].is_empty() != e["marche"].is_empty() and e.get("vu", false):
-		# une source qu'on éteint soi-même, ou dont plus rien n'a besoin, n'est pas une panne
+		# une source qu'on éteint soi-même, qui attend le matin, ou dont plus rien n'a besoin, n'est pas une panne
 		if not e["marche"].is_empty():
-			cite.prevenir(str(dit["retour"]))
+			if not e.get("nuit", false):
+				cite.prevenir(str(dit["retour"]))
+			e["nuit"] = false
+		elif sources().any(attend_le_jour):
+			e["nuit"] = true
+			if not e.get("nuit_dite", false):      # une seule fois : ensuite, on le sait
+				e["nuit_dite"] = true
+				cite.prevenir(str(dit["nuit"]))
 		elif not _de_plein_gre(e):
 			cite.prevenir(str(dit["panne"]))
 	e["vu"] = true
@@ -274,12 +288,15 @@ func compter(dj: float) -> void:
 
 func _etat_neuf() -> Dictionary:
 	if not Etat.cite.has(cle()):
-		Etat.cite[cle()] = {"v": 1}
+		Etat.cite[cle()] = {"v": 2}
 	var e: Dictionary = Etat.cite[cle()]
 	if not e.has("v"):                    # une partie d'avant les lignes : ses centrales servent encore toute la ville
 		e["v"] = 1
 		e["anciennes"] = sources().map(func(x): return x["cle"])
-	for paire in [["marche", []], ["eteints", []], ["servis", []], ["ordre", {}], ["rues", {}], ["part", 0.0], ["du", {}], ["anciennes", []]]:
+	if int(e["v"]) < 2:                   # d'avant les accumulateurs : ses champs solaires donnent aussi la nuit
+		e["v"] = 2
+		e["jour_et_nuit"] = sources().filter(func(x): return x["b"].get("jour", false)).map(func(x): return x["cle"])
+	for paire in [["marche", []], ["eteints", []], ["servis", []], ["ordre", {}], ["rues", {}], ["part", 0.0], ["du", {}], ["anciennes", []], ["charge", {}], ["recharge", []], ["jour_et_nuit", []]]:
 		if not e.has(paire[0]):
 			e[paire[0]] = paire[1]
 	return e
@@ -304,14 +321,36 @@ func _servir(g: Dictionary, dj: float, e: Dictionary, gens: Dictionary, bilan: D
 	var besoin: float = veut + frotte if veut > 0.0 else 0.0
 	var donne := 0.0
 	var pretes: Array = g["sources"].filter(func(x): return not x["cle"] in e["eteints"])
+	var gardes: Array = pretes.filter(func(x): return x["b"].has("garde"))
 	pretes.sort_custom(func(a, b): return _rang(a) < _rang(b))
 	for x in pretes:
+		if x["b"].has("garde"):           # les accumulateurs : ce qui leur manque au départ, pour finir la nuit avant de rallumer une chaudière
+			var p := minf(_debit(x, e, dj), maxf(0.0, besoin - donne))
+			bilan["peut"] += _debit(x, e, dj)
+			if Etat.creatif or p > 0.0:
+				donne += p
+				e["marche"].append(x["cle"])
+				if not Etat.creatif:
+					e["charge"][x["cle"]] = maxf(0.0, charge(x) - p * dj)
+			continue
 		var peut := _a_de_quoi(x["b"].get("brule", []), dj, e["du"])
-		bilan["peut"] += float(x["b"]["produit"]) if peut >= 0 else 0.0
-		if peut >= 0 and (donne < besoin or Etat.creatif):
+		var produit := produit_de(x, dj)
+		bilan["peut"] += produit if peut >= 0 else 0.0
+		# ce qui ne brûle rien travaille aussi pour remplir les accumulateurs
+		var a_remplir: bool = x["b"].get("brule", []).is_empty() and gardes.any(func(a): return charge(a) < float(a["b"]["garde"]))
+		if peut >= 0 and produit > 0.0 and (donne < besoin or a_remplir or Etat.creatif):
 			_bruler(x["b"].get("brule", []), peut, dj, e["du"])
-			donne += float(x["b"]["produit"])
+			donne += produit
 			e["marche"].append(x["cle"])
+	var surplus := maxf(0.0, donne - besoin)
+	for x in gardes:                      # ce dont personne n'a besoin se garde, avec un peu de perte
+		if surplus > 0.0 and not x["cle"] in e["marche"]:
+			var place := (float(x["b"]["garde"]) - charge(x)) / maxf(0.0001, dj * float(x["b"]["rendement"]))
+			var prend := minf(minf(surplus, float(x["b"]["produit"])), place)
+			if prend > 0.0:
+				surplus -= prend
+				e["charge"][x["cle"]] = charge(x) + prend * dj * float(x["b"]["rendement"])
+				e["recharge"].append(x["cle"])
 	bilan["donne"] += donne
 	bilan["veut"] += besoin
 	var reste := INF if Etat.creatif and donne > 0.0 else donne - frotte
@@ -331,9 +370,51 @@ func _servir(g: Dictionary, dj: float, e: Dictionary, gens: Dictionary, bilan: D
 	return servis
 
 
-## Dans quel ordre les sources s'allument : celles qui ne brûlent rien, puis les plus puissantes.
+## Dans quel ordre les sources s'allument : celles qui ne brûlent rien, puis les accumulateurs bien remplis, puis les
+## plus puissantes, et en dernier recours les accumulateurs presque vides. Ceux qui donnaient déjà continuent jusqu'au
+## bout : sinon la chaudière et eux se relaieraient sans cesse.
 func _rang(x: Dictionary) -> float:
+	if x["b"].has("garde"):
+		return -1e12 if x["cle"] in _donnaient or charge(x) >= float(x["b"]["garde"]) * float(x["b"]["reprise"]) else 1e12
 	return -INF if x["b"].get("brule", []).is_empty() else -float(x["b"]["produit"])
+
+
+# ------------------------------------------------------------------ le soleil et les accumulateurs
+## Ce que garde un bâtiment à accumulateurs (« garde »), en foyers servis une journée entière.
+func charge(x: Dictionary) -> float:
+	return clampf(float(etat().get("charge", {}).get(x["cle"], 0.0)), 0.0, float(x["b"].get("garde", 0.0)))
+
+
+## Ce qu'il peut donner pendant dj.
+func _debit(x: Dictionary, _e: Dictionary, dj: float) -> float:
+	return minf(float(x["b"]["produit"]), charge(x) / dj) if dj > 0.0 else float(x["b"]["produit"]) if charge(x) > 0.0 else 0.0
+
+
+## Ce que donne une source pendant dj : tout, sauf celles qui vivent du soleil (« jour »), muettes la nuit. Les champs
+## solaires d'une partie d'avant les accumulateurs donnent comme alors, jour et nuit.
+func produit_de(x: Dictionary, dj := 0.0) -> float:
+	var p := float(x["b"]["produit"])
+	if not x["b"].get("jour", false) or Etat.creatif:
+		return p
+	if x["cle"] in etat().get("jour_et_nuit", []):
+		return float(x["b"]["avant"])
+	return p * _part_de_jour(dj)
+
+
+## La part de jour dans les dj journées qui viennent de passer ; pour un instant, 1 ou 0.
+func _part_de_jour(dj: float) -> float:
+	var j: Array = conf()["jour"]
+	var n := 1 if dj < 0.02 else 20
+	var clair := 0
+	for i in n:
+		var h := fposmod(Etat.heure() - dj * i / n, 1.0)
+		clair += int(h >= float(j[0]) and h < float(j[1]))
+	return float(clair) / n
+
+
+## Une source qui attend seulement le matin.
+func attend_le_jour(x: Dictionary) -> bool:
+	return x["b"].get("jour", false) and produit_de(x) <= 0.0
 
 
 ## La première façon dont on a la matière pour dj : son rang, 0 s'il n'y a rien à brûler, -1 s'il en manque.

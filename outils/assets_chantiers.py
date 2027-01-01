@@ -748,6 +748,13 @@ PLANS["pompe_a_feu"] = {
               et("bois", "puits", 3, rangs=1),
               et("fer", "balancier", 6, rangs=2)]}
 
+PLANS["salle_accumulateurs"] = {
+    "zones": [("dalle", TOUT), ("mur_d", P(124, 92, 184, 62, 184, 122, 124, 152)), ("mur_g", P(0, 32, 124, 92, 124, 152, 0, 90)),
+              ("toit", P(0, 28, 62, 0, 180, 58, 124, 92)), ("bacs_1", P(8, 44, 42, 60, 42, 100, 8, 84)), ("bacs_2", P(46, 62, 78, 78, 78, 118, 46, 102)),
+              ("bacs_3", P(82, 80, 116, 96, 116, 138, 82, 120)), ("poste", R(132, 112, 168, 156))],
+    "ordre": [et("brique", "dalle", 2, rangs=1), et("brique", "mur_g", 6, rangs=4), et("brique", "mur_d", 4, rangs=3), et("brique", "toit", 2, rangs=1),
+              et("plomb", "bacs_1", 2, rangs=2), et("plomb", "bacs_2", 1, rangs=1), et("plomb", "bacs_3", 1, rangs=1), et("soufre", None, 1, caches=[[perche(20, 70, 40, 80, w=4)]]), et("cable", "poste", 3, rangs=1)]}
+
 PLANS["salle_machine"] = {
     "zones": [("dalle", TOUT),
               ("mur_g", P(54, 136, 150, 184, 150, 236, 54, 190)),
