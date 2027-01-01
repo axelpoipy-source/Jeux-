@@ -1,0 +1,29 @@
+{
+  "note": "Gisements (Axel, 1/1/2027 : « les minerais se trouvent sous forme de gisement sous terre, et des petits morceaux remontés à la surface peuvent être ramassés » ; « creuser des mines dans la montagne, ou des mines à ciel ouvert sur des plaines ou des collines »). Logique : scripts/gisements.gd. Un groupe de « rencontres » (carte/generation.json) qui porte « gisement » pose, dans les mondes nés depuis depuis_version, non plus une falaise mais un gisement caché : des morceaux épars à ramasser à la main, plus serrés vers son cœur, et une terre tachée où l'on creuse au pic. En montagne (« galerie_dans »), on y perce une galerie où l'on entre ; partout ailleurs, une fosse à ciel ouvert, dont le sol se creuse vraiment.",
+  "depuis_version": 6,
+  "galerie_dans": ["montagne"],
+  "sortes_note": "eclat : le morceau qui se ramasse ; fosse, galerie : la mine en plaine et en montagne (sans « galerie » : toujours à ciel ouvert) ; front : le filon mis au jour au bout de la galerie ; morceaux : combien en surface ; troncons : jusqu'où la galerie avance ; socle : la seule roche qui en contient.",
+  "sortes": {
+    "silex": {"eclat": "silex_sol", "fosse": "fosse_silex", "morceaux": [7, 11], "socle": "calcaire"},
+    "ocre": {"eclat": "ocre_sol", "fosse": "fosse_ocre", "morceaux": [5, 8]},
+    "malachite": {"eclat": "eclat_malachite", "fosse": "fosse_malachite", "galerie": "galerie_malachite", "front": "flanc_cuivre", "morceaux": [7, 11], "troncons": 6},
+    "hematite": {"eclat": "eclat_hematite", "fosse": "fosse_hematite", "galerie": "galerie_hematite", "front": "flanc_fer", "morceaux": [8, 12], "troncons": 6},
+    "galene": {"eclat": "eclat_galene", "fosse": "fosse_galene", "galerie": "galerie_galene", "front": "flanc_argent", "morceaux": [4, 6], "troncons": 4},
+    "or": {"eclat": "eclat_or", "fosse": "fosse_or", "galerie": "galerie_or", "front": "flanc_or", "morceaux": [2, 3], "troncons": 3},
+    "houille": {"eclat": "eclat_houille", "fosse": "fosse_houille", "galerie": "galerie_houille", "front": "flanc_houille", "morceaux": [9, 13], "troncons": 6}
+  },
+  "morceaux_note": "rayon_u : du plus près au plus loin du cœur ; serre : au-dessus de 1, ils se pressent vers le cœur ; ecart_u : entre deux morceaux ; degagement_u : rien d'autre ne pousse si près du cœur.",
+  "morceaux": {"rayon_u": [26, 165], "serre": 1.5, "ecart_u": 13, "degagement_u": {"fosse": 112, "galerie": 52}, "marge_cases": 8},
+  "fosse_note": "Une fosse s'élargit et s'enfonce à chaque étape : rayon_m et profondeur_m au premier coup de pic, puis à la fin ; gradins : marches taillées dans le trou ; rampe_m : largeur de la pente par où l'on descend ; rebord_m : la terre rejetée autour ; etapes : fois où le sol se refait.",
+  "fosse": {"rayon_m": [1.2, 6.2], "profondeur_m": [0.3, 2.5], "gradins": 3, "rampe_m": 1.1, "rebord_m": 0.28, "etapes": 12, "terre": "7a6248"},
+  "galerie_note": "On y entre après les coups de pic que dit « ouvert » de l'objet. Sous terre, la galerie avance par tronçons : le filon épuisé, on continue derrière lui. longueur, ecart, rayon, chambre, niche : en cases ; niche : la part des tronçons qui ont une poche de côté ; etai_cases : un cadre de bois tous les tant ; lampe : une lampe posée dans chaque chambre.",
+  "galerie": {"longueur": [7.5, 9.0], "ecart": [-6.0, 6.0], "rayon": 1.7, "chambre": [3.6, 2.7], "niche": {"part": 0.55, "ecart": 6.0, "rayon": [2.6, 2.3]}, "etai": "etai_mine", "etai_cases": 2.6, "deblais": "deblais_mine", "lampe": "lampe_mine", "titre_carte": "Carte de la mine"},
+  "messages": {
+    "morceau": "Ce morceau vient d'en dessous : un gisement dort sous la terre, là où il y en a le plus.",
+    "percee": "La galerie est ouverte : tu peux entrer dans la montagne.",
+    "avance": "Le filon est vidé. Derrière lui, la galerie continue.",
+    "fini": "Le filon s'arrête ici : cette mine est épuisée.",
+    "fosse_finie": "Le fond est atteint : ce gisement est épuisé.",
+    "batir": "Il y a du minerai sous cette terre."
+  }
+}

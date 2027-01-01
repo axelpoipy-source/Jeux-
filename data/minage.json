@@ -39,7 +39,8 @@
       "rendement_minerai": 0.45,
       "teneur_min": 0.5,
       "duree": 1.6,
-      "anim": "miner_percuteur"
+      "anim": "miner_percuteur",
+      "en_surface": true
     }
   ],
   "message_sans_outil": "Il te faut un outil en main pour casser la roche",

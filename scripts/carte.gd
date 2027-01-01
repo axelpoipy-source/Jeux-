@@ -723,6 +723,29 @@ func _decharger(m: Vector2i) -> void:
 	_sol_du.erase(m)
 
 
+## Une mine avance (scripts/gisements.gd) : ses galeries se recreusent, et les morceaux déjà à l'écran se refont.
+func refaire_la_galerie(rang: int) -> void:
+	gen.oublier_galerie(rang)
+	for m in morceaux.keys():
+		var milieu := (Vector2(m) + Vector2(0.5, 0.5)) * n * case_u
+		if not gen.sous_terre(milieu) or gen.rang_grotte(milieu) != rang:
+			continue
+		_decharger(m)
+		for a in _a_effacer:
+			if a[0] == m and a[1] is Array:
+				for o in a[1]:
+					if is_instance_valid(o):
+						o.queue_free()
+		_a_effacer = _a_effacer.filter(func(a): return a[0] != m)
+		for calque in _sol:
+			for cj in n:
+				for ci in n:
+					calque.erase_cell(Vector2i(m.x * n + ci, m.y * n + cj))
+		_charger(m)
+		if en_3d():
+			vue3d.a_refaire[m] = true
+
+
 ## Détruit les objets et efface le sol des morceaux oubliés, quelques millisecondes par image.
 func _effacer_en_attente(budget_us: int) -> void:
 	var t0 := Time.get_ticks_usec()
@@ -2222,6 +2245,15 @@ func changements() -> Dictionary:
 			en_dits[c] = etats[c]["entaille_a"]
 	if not en.is_empty():
 		res["entailles"] = en
+	# fosses et galeries de mine : chacun voit où l'on en est
+	var mi_dits: Dictionary = _dit.get_or_add("mines", {})
+	var mi := {}
+	for c in etats:
+		if c.begins_with("r") and int(etats[c].get("usages", 0)) > 0 and not etats[c].get("epuise", false) and mi_dits.get(c, 0) != int(etats[c]["usages"]):
+			mi[c] = etats[c]
+			mi_dits[c] = int(etats[c]["usages"])
+	if not mi.is_empty():
+		res["mines"] = mi
 	var rep := []
 	for c in ep_dits.keys():
 		if not etats.get(c, {}).get("epuise", false):
@@ -2241,8 +2273,8 @@ func changements() -> Dictionary:
 	var rv := repousse.changements()
 	if not rv.is_empty():
 		res["revenus"] = rv
-	if gen.grottes.size() != _dit.get("grottes", 0):
-		_dit["grottes"] = gen.grottes.size()
+	if hash(gen.grottes) != _dit.get("grottes", 0):
+		_dit["grottes"] = hash(gen.grottes)
 		res["grottes"] = gen.grottes
 	if hash(gen.interieurs) != _dit.get("interieurs", 0):
 		_dit["interieurs"] = hash(gen.interieurs)
@@ -2258,7 +2290,11 @@ func changements() -> Dictionary:
 
 func appliquer_changements(d: Dictionary) -> void:
 	if d.has("grottes"):
+		var avant: Array = gen.grottes
 		gen.grottes = d["grottes"].duplicate(true)
+		for k in mini(avant.size(), gen.grottes.size()):
+			if avant[k].get("creuse", 0) != gen.grottes[k].get("creuse", 0):
+				refaire_la_galerie(k)
 	if d.has("interieurs"):
 		gen.interieurs = d["interieurs"].duplicate(true)
 	if d.has("places"):
@@ -2272,9 +2308,11 @@ func appliquer_changements(d: Dictionary) -> void:
 	var en: Dictionary = d.get("entailles", {})
 	etats.merge(ep, true)
 	etats.merge(en, true)
+	var mi: Dictionary = d.get("mines", {})
+	etats.merge(mi, true)
 	for c in rep:
 		etats.erase(c)
-	if d.has("retires") or not ep.is_empty() or not rep.is_empty() or not en.is_empty():
+	if d.has("retires") or not ep.is_empty() or not rep.is_empty() or not en.is_empty() or not mi.is_empty():
 		for m in morceaux.values():
 			for o in m["noeuds"].duplicate():
 				if not (o is ObjetCarte) or not is_instance_valid(o) or o.cle == "":
@@ -2287,6 +2325,8 @@ func appliquer_changements(d: Dictionary) -> void:
 					o.depuis_dict(ep[o.cle])
 				elif en.has(o.cle):
 					o.depuis_dict(en[o.cle])
+				elif mi.has(o.cle):
+					o.depuis_dict(mi[o.cle])
 				elif o.epuise and o.cle in rep:
 					o.repousse_restante = 0.01
 	repousse.appliquer(d.get("revenus", {}))

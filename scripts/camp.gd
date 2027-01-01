@@ -633,6 +633,9 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 		return {"ok": false, "raison": Langue.t("La place est prise.")}
 	if carte.champs.seme_dans(rect):
 		return {"ok": false, "raison": Champs.texte("batir")}
+	var mine := Gisements.sous(carte, _assise(rect))
+	if mine != null:
+		return {"ok": false, "raison": Gisements.texte("batir"), "gene": mine}
 	for o in carte.places:
 		if not is_instance_valid(o) or o == sauf or not o.visible or not o.def.has("sprite") or _se_pousse(o):
 			continue

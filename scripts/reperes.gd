@@ -33,6 +33,8 @@ func _process(delta: float) -> void:
 	if partie.humain == null or not is_instance_valid(partie.humain) or not carte.au_grand_air(partie.humain.position):
 		return
 	for g in groupes():
+		if not carte.gen.sert(g):
+			continue
 		if Technologies.etat(str(g["repere"]["apres"])) != Technologies.MAITRISEE:
 			continue
 		var id := str(g["id"])

@@ -151,7 +151,7 @@
     "refonte": {"de": ["batir_aire_taille", "batir_maison_briques", "batir_maison_colombages", "batir_maison_ouvriere", "batir_immeuble"], "jours": 5, "note": "Une maison de cette liste loge déjà aussi bien que la suivante : on la refait sans hâte, pour que la ville change sous les yeux du joueur. jours : durée pour refaire toute la ville, en journées de jeu (5 = environ une demi-heure). Critique du 24/12, remarque 6."}
   },
   "lots_max": 420,
-  "obstacles": {"note": "Ce que les habitants ne rasent pas pour bâtir : les grottes, les flancs de montagne et leurs filons. Arbres, buissons et pierres, eux, laissent la place.", "categories": ["grotte", "flanc_mine", "flanc_cuivre", "flanc_etain", "habitat"]},
+  "obstacles": {"note": "Ce que les habitants ne rasent pas pour bâtir : les grottes, les flancs de montagne et leurs filons. Arbres, buissons et pierres, eux, laissent la place.", "categories": ["grotte", "flanc_mine", "flanc_cuivre", "flanc_etain", "mine_galerie", "mine_ciel_ouvert", "habitat"]},
   "quartier_max_u": 900,
   "rayon_marge_u": 170,
   "rues": {"note": "Rues entre les maisons, et le chemin de chaque quartier jusqu'au feu : terre battue, puis dalles avec les voies pavées.", "ruelle_u": 18, "passage_u": 10, "demi_u": 10, "sentier_u": 5, "trait_pas_u": 12, "trait_max_u": 1000, "riverain_u": 110, "pas_u": 6, "pavees_savoir": "voie_pavee", "pistes": {"dossier": "props/carte/assises", "prefixe": "sentier", "variantes": 4}, "pavees": {"dossier": "props/carte/routes", "prefixe": "pave", "variantes": 4}},

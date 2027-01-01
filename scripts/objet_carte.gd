@@ -182,6 +182,8 @@ func a_plat() -> bool:
 func _maj_visible_si() -> void:
 	var c: Dictionary = def["visible_si"]
 	var v: bool = Technologies.etat(str(c.get("technologie", ""))) in c.get("etats", ["maitrisee"])
+	if v and not visible and Gisements.est(def) and usages == 0 and Gisements.couvert(carte, self):
+		v = false      # on a bâti dessus sans savoir : le minerai reste sous la maison
 	if v != visible and not epuise:
 		visible = v
 		if not v:
@@ -236,7 +238,7 @@ func est_interactif() -> bool:
 		return false
 	if Defrichage.vise(self):
 		return true      # bâton à fouir en main : même l'herbe et le décor se dégagent
-	if epuise:
+	if epuise and not def.has("galerie"):
 		return restes > 0
 	if abattue:
 		return true
@@ -377,7 +379,7 @@ func verifier(meneur := true) -> Dictionary:
 ## Ce que rapporterait un geste, pour savoir si on peut le porter.
 func _gain_attendu(meneur := true) -> Dictionary:
 	if epuise:
-		return donne()
+		return donne() if not def.has("galerie") else {}
 	if entaillable(meneur):
 		return def["entaille"].get("ressource", {})
 	if def.has("minage"):
@@ -389,7 +391,7 @@ func _verifier(meneur: bool) -> Dictionary:
 	if _brule > 0.0:
 		return {"ok": false, "raison": str(_incendie.get("message_pres", ""))}
 	if epuise:
-		return {"ok": restes > 0, "raison": ""}
+		return {"ok": restes > 0 or def.has("galerie"), "raison": ""}
 	if abattue:
 		return {"ok": true, "raison": ""}
 	if meneur and Elevage.nourrissable(self):
@@ -820,7 +822,7 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 	if entaillable(meneur):
 		_entailler()
 		return
-	if epuise:
+	if epuise and not def.has("galerie"):
 		var rs: Dictionary = def.get("epuisement", {}).get("restes", {})
 		Etat.ajouter(rs.get("ressource", {}))
 		Etat.essayer("fait:restes")
@@ -920,8 +922,25 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		usages += fois
 		if usages >= int(ep.get("apres_usages", 1)):
 			_epuiser()
+	if def.has("ouvert"):
+		usages += fois
+		if usages >= int(def["ouvert"]["apres_usages"]):
+			_ouvrir_mine()
+			Etat.dire(Gisements.texte("percee"))
+	if def.has("fosse") or def.has("ouvert"):
+		Gisements.creuse(self)
 	if def.has("minage") and not epuise:
 		Minage.apparence(self)
+
+
+## La galerie est percée (bloc « ouvert ») : on n'y frappe plus, on y entre.
+func _ouvrir_mine() -> void:
+	Minage.apparence(self)
+	def = def.duplicate()
+	def.merge(def["ouvert"], true)
+	def.erase("ouvert")
+	def.erase("minage")
+	def.erase("apres_usages")
 
 
 func _prendre_nu() -> void:
@@ -1155,8 +1174,11 @@ func _epuiser() -> void:
 		visible = false
 		# l'objet disparaît : il laisse sa trace (souche, éboulis, front de taille…)
 		if ep.has("trace") and carte.traces:
-			carte.traces.ajouter(ep["trace"], position.x, 0.0, position.y)
+			# au bout d'une mine, la galerie continue : des gravats, pas un nouveau pan de roche
+			var mine: bool = carte.gen.est_mine(carte.gen.rang_grotte(position))
+			carte.traces.ajouter("eboulis" if mine else str(ep["trace"]), position.x, 0.0, position.y)
 	carte.noter_etat(self)
+	Gisements.front_vide(self)
 
 
 ## Ce qu'on vient de prendre s'efface en un clin d'œil au lieu de sauter hors de l'image.
@@ -2988,6 +3010,10 @@ func depuis_dict(d: Dictionary) -> void:
 	usages = int(d.get("usages", 0))
 	repousse_restante = float(d.get("repousse", 0.0))
 	restes = int(d.get("restes", 0))
+	if def.has("ouvert") and usages >= int(def["ouvert"]["apres_usages"]):
+		_ouvrir_mine()
+	elif def.has("minage") and sprite != null:
+		Minage.apparence(self)
 	vie = float(d.get("vie", vie))
 	entaille_a = float(d.get("entaille_a", -1.0))
 	maj_marque()
@@ -3027,7 +3053,7 @@ func depuis_dict(d: Dictionary) -> void:
 		var ep: Dictionary = def.get("epuisement", {})
 		if ep.has("animation_epuise") and sprite and sprite.sprite_frames.has_animation(ep["animation_epuise"]):
 			sprite.play(ep["animation_epuise"])
-		else:
+		elif not def.has("galerie"):
 			visible = false
 
 
