@@ -117,7 +117,7 @@ func _relever() -> void:
 				la.append([h, "m%d" % int(id), "membre", Apparence.est_femme(m), not Etat.est_adulte(m), str(m["nom"]), false])
 	for o in occupants.gens:
 		if is_instance_valid(o):
-			la.append([o, o.cle, o.genre, o.femme, o.enfant, "", o.fixe])
+			la.append([o, o.cle, o.genre, o.femme, o.enfant, "", o.fixe or o.tient()])
 	if carte.cite != null:
 		var k := 0
 		for q in carte.cite.passants():
@@ -148,6 +148,7 @@ func _relever() -> void:
 			f.attente = _rng.randf_range(0.5, 9.0)
 			corps[id] = f
 		f.ame.enfant = x[4]
+		f.fixe = x[6]
 	for id in corps.keys():
 		if not vus.has(id):
 			_quitter(corps[id])
@@ -381,7 +382,7 @@ func _avoir_envie(f: Fiche) -> bool:
 	if Etat.est_nuit() and f.ame.genre == "membre" and _veiller(f):
 		return true
 	var autres: Array = corps.values().filter(func(g): return g != f and libre(g) and g.n.position.distance_to(ici) < reglage("partenaire_u") \
-		and not (f.fixe and g.fixe) and g.attente < 12.0 and carte.lieu(g.n.position) == carte.lieu(ici))
+		and not (f.fixe and g.fixe and not (_installe(f) and _installe(g) and g.n.position.distance_to(ici) < 48.0)) and g.attente < 12.0 and carte.lieu(g.n.position) == carte.lieu(ici))
 	if f.ame.enfant:
 		var petits := autres.filter(func(g): return g.ame.enfant)
 		if not petits.is_empty() and not carte.dedans(ici) and _rng.randf() < 0.6:
@@ -491,6 +492,11 @@ func causer(gens: Array, tours := -1) -> Scene:
 	return s
 
 
+## Assis ou au travail à sa place dans un bâtiment : il parle de là, à ceux qui sont près de lui.
+func _installe(f: Fiche) -> bool:
+	return f.n is Occupant and f.n.tient()
+
+
 ## Où se tient un client devant ce vendeur : devant l'étal, pas dedans.
 func carte_ecart(n: Node2D) -> Vector2:
 	return n.ecart_client if n is Occupant else Vector2(0, 10)
@@ -503,6 +509,15 @@ func _praticable(p: Vector2, n: Node2D) -> bool:
 		return false
 	# on traverse un buisson, on ne s'y tient pas pour parler
 	return not carte.autour(p, 22.0).any(func(o): return str(o.def.get("categorie", "")) in ["buisson", "baies"] and not o.epuise)
+
+
+## Le premier endroit dégagé autour de c, à un pas de ceux qui y sont déjà ; à défaut, il reste où il est.
+func _pres_de(c: Vector2, n: Node2D, deja: Array) -> Vector2:
+	for k in 90:
+		var q := c + Vector2.from_angle(2.4 * k) * 9.0 * sqrt(k)
+		if _praticable(q, n) and deja.all(func(f): return f.place.distance_to(q) > 11.0):
+			return q
+	return n.position
 
 
 ## Chacun trouve sa place autour du centre, du côté d'où il vient : personne ne se croise ni ne tourne le dos.
@@ -526,8 +541,8 @@ func _ranger(s: Scene) -> void:
 		return
 	# un arbre, un buisson ou l'eau là où l'un se tiendrait : le cercle tourne un peu, ou se décale
 	var centre := s.centre
-	for essai in 12:
-		var c: Vector2 = s.centre + Vector2.from_angle(TAU * essai / 5.0) * (14.0 * (essai / 4))
+	for essai in 60:
+		var c: Vector2 = s.centre + Vector2.from_angle(2.4 * essai) * (0.0 if essai < 4 else 7.0 * sqrt(essai))      # en spirale
 		var a: float = a0 + [0.0, 0.6, -0.6, 1.3][essai % 4]
 		if range(bouge.size()).all(func(k): return _praticable(c + Vector2.from_angle(a + TAU * k / n) * r, bouge[k].n)):
 			centre = c
@@ -537,10 +552,14 @@ func _ranger(s: Scene) -> void:
 	for k in bouge.size():
 		var q: Vector2 = s.centre + Vector2.from_angle(a0 + TAU * k / n) * r
 		if not _praticable(q, bouge[k].n):
-			q = bouge[k].n.position if bouge[k].n.position.distance_to(s.centre) < 34.0 else s.centre
+			q = _pres_de(s.centre if k == 0 else bouge[0].place, bouge[k].n, bouge.slice(0, k))
 		bouge[k].place = q
 		bouge[k].arrive = bouge[k].n.position.distance_to(q) < 2.0
 		bouge[k].bloque = 0.0
+	var milieu := Vector2.ZERO
+	for f in s.gens:
+		milieu += f.place / s.gens.size()
+	s.centre = milieu
 
 
 # ------------------------------------------------------------------ mener une scène
@@ -885,7 +904,7 @@ func _courir(s: Scene, _delta: float) -> void:
 func _mimer(f: Fiche, geste: String, vers: Vector2) -> void:
 	if not is_instance_valid(f.n):
 		return
-	var v := {"geste": geste, "vers": vers, "depuis": Etat.temps_jeu, "pose": "assis" if f.scene != null and f.scene.sorte == "veillee" and f.arrive else "", "court": f.scene != null and f.scene.sorte == "jeu"}
+	var v := {"geste": geste, "vers": vers, "depuis": Etat.temps_jeu, "pose": "assis" if f.scene != null and (f.scene.sorte == "veillee" and f.arrive or _installe(f) and f.n.fait_ici() == "assis") else "", "court": f.scene != null and f.scene.sorte == "jeu"}
 	f.n.set_meta("vivant", v)
 
 

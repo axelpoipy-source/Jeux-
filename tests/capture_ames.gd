@@ -109,6 +109,8 @@ func causerie() -> void:
 	var m := membres()
 	A.causer(m.slice(0, 3), 3)
 	A.causer(m.slice(3, 5), 3)
+	for f in m:
+		print("habitants : ", f.ame.nom, " va en ", f.place, " ", A._praticable(f.place, f.n), " ", _p.monde.autour(f.place, 30.0).map(func(o): return "%s %d" % [o.def["categorie"], o.position.distance_to(f.place)]))
 	for i in 400:                       # ils se sont rejoints et salués
 		await process_frame
 	await filmer(18.0)
