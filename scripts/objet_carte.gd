@@ -29,6 +29,7 @@ var _symbole: Node2D = null            # ce que donnera le prochain geste, devan
 var vie := -1.0
 var eteint := false           # foyer sans feu : il reste en place et se rallume (« fin_de_vie.eteint »)
 var selectionne := false : set = _set_selectionne
+var tour := 0.0               # en 3D, de combien le bâtiment est tourné autour de son seuil (radians)
 var devant_3d := 0.0          # en 3D, jusqu'où avance sa façade
 var ecart_3d := Vector2.ZERO  # en 3D, le pas de côté d'une pierre ou d'un buisson que gênait un tronc
 var rayon_3d := 0.0           # en 3D, rayon du contour vrai de son modèle (scripts/vue3d/formes_3d.gd) ; 0 : aucun
@@ -155,6 +156,15 @@ func emprise() -> float:
 	return maxf(rayon_solide, rayon_3d) if rayon_3d > 0.0 and carte != null and carte.en_3d() else rayon_solide
 
 
+## Le point p vu de ce bâtiment comme s'il n'était pas tourné : x le long de sa façade, y devant elle.
+func vu_de_face(p: Vector2) -> Vector2:
+	return (p - position).rotated(-angle_3d())
+
+
+func angle_3d() -> float:
+	return tour if tour != 0.0 and carte != null and carte.en_3d() else 0.0
+
+
 ## De son milieu à sa façade, où l'on se tient pour entrer.
 func devant() -> float:
 	return devant_3d + 5.0 if devant_3d > 0.0 and carte != null and carte.en_3d() else rayon_solide / 2.0
@@ -182,6 +192,8 @@ func a_plat() -> bool:
 func _maj_visible_si() -> void:
 	var c: Dictionary = def["visible_si"]
 	var v: bool = Technologies.etat(str(c.get("technologie", ""))) in c.get("etats", ["maitrisee"])
+	if v and not visible and Gisements.est(def) and usages == 0 and Gisements.couvert(carte, self):
+		v = false      # on a bâti dessus sans savoir : le minerai reste sous la maison
 	if v != visible and not epuise:
 		visible = v
 		if not v:
@@ -236,7 +248,7 @@ func est_interactif() -> bool:
 		return false
 	if Defrichage.vise(self):
 		return true      # bâton à fouir en main : même l'herbe et le décor se dégagent
-	if epuise:
+	if epuise and not def.has("galerie"):
 		return restes > 0
 	if abattue:
 		return true
@@ -377,7 +389,7 @@ func verifier(meneur := true) -> Dictionary:
 ## Ce que rapporterait un geste, pour savoir si on peut le porter.
 func _gain_attendu(meneur := true) -> Dictionary:
 	if epuise:
-		return donne()
+		return donne() if not def.has("galerie") else {}
 	if entaillable(meneur):
 		return def["entaille"].get("ressource", {})
 	if def.has("minage"):
@@ -389,7 +401,7 @@ func _verifier(meneur: bool) -> Dictionary:
 	if _brule > 0.0:
 		return {"ok": false, "raison": str(_incendie.get("message_pres", ""))}
 	if epuise:
-		return {"ok": restes > 0, "raison": ""}
+		return {"ok": restes > 0 or def.has("galerie"), "raison": ""}
 	if abattue:
 		return {"ok": true, "raison": ""}
 	if meneur and Elevage.nourrissable(self):
@@ -631,7 +643,8 @@ func duree_usage(meneur := true) -> float:
 		return float(def["entaille"].get("duree_usage", 1.5)) * f
 	if Repousse.d_un_coup(def):
 		f *= 1.0 + float(Donnees.repousse.get("part_geste", 0.0)) * (_cueillettes() - 1)
-	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f * carte.canaux.facteur_duree(self)
+	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f * carte.canaux.facteur_duree(self) \
+		* (carte.cite.vapeur.facteur_duree(self) if carte.cite != null and carte.cite.vapeur != null else 1.0)
 
 
 func _recolte() -> Dictionary:
@@ -827,7 +840,7 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 	if entaillable(meneur):
 		_entailler()
 		return
-	if epuise:
+	if epuise and not def.has("galerie"):
 		var rs: Dictionary = def.get("epuisement", {}).get("restes", {})
 		Etat.ajouter(rs.get("ressource", {}))
 		Etat.essayer("fait:restes")
@@ -848,7 +861,7 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		return
 	if def.get("action", "") == "examiner":
 		if def.has("fenetre") and carte.cite != null and carte.cite.existe() and carte.heros != null and acteur_id == carte.heros.membre_id:
-			carte.heros.partie.hud._ouvrir(str(def["fenetre"]))      # le port : ses navires
+			carte.heros.partie.hud._ouvrir(str(def["fenetre"]), {"lieu": Transports.cle_de(self)})      # le port et ses navires, la gare et ses trains
 			return
 		if meneur and Ecuries.s_attelle(self):
 			Ecuries.atteler_ou_deteler(self, acteur_id)
@@ -927,8 +940,25 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		usages += fois
 		if usages >= int(ep.get("apres_usages", 1)):
 			_epuiser()
+	if def.has("ouvert"):
+		usages += fois
+		if usages >= int(def["ouvert"]["apres_usages"]):
+			_ouvrir_mine()
+			Etat.dire(Gisements.texte("percee"))
+	if def.has("fosse") or def.has("ouvert"):
+		Gisements.creuse(self)
 	if def.has("minage") and not epuise:
 		Minage.apparence(self)
+
+
+## La galerie est percée (bloc « ouvert ») : on n'y frappe plus, on y entre.
+func _ouvrir_mine() -> void:
+	Minage.apparence(self)
+	def = def.duplicate()
+	def.merge(def["ouvert"], true)
+	def.erase("ouvert")
+	def.erase("minage")
+	def.erase("apres_usages")
 
 
 func _prendre_nu() -> void:
@@ -1162,8 +1192,11 @@ func _epuiser() -> void:
 		visible = false
 		# l'objet disparaît : il laisse sa trace (souche, éboulis, front de taille…)
 		if ep.has("trace") and carte.traces:
-			carte.traces.ajouter(ep["trace"], position.x, 0.0, position.y)
+			# au bout d'une mine, la galerie continue : des gravats, pas un nouveau pan de roche
+			var mine: bool = carte.gen.est_mine(carte.gen.rang_grotte(position))
+			carte.traces.ajouter("eboulis" if mine else str(ep["trace"]), position.x, 0.0, position.y)
 	carte.noter_etat(self)
+	Gisements.front_vide(self)
 
 
 ## Ce qu'on vient de prendre s'efface en un clin d'œil au lieu de sauter hors de l'image.
@@ -2970,6 +3003,8 @@ static func etat_change(d: Dictionary) -> bool:
 
 func vers_dict() -> Dictionary:
 	var d := {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "restes": restes, "vie": vie}
+	if tour != 0.0:
+		d["tour"] = tour
 	if eteint:
 		d["eteint"] = true
 	if abattue and not epuise:
@@ -2999,6 +3034,10 @@ func depuis_dict(d: Dictionary) -> void:
 	usages = int(d.get("usages", 0))
 	repousse_restante = float(d.get("repousse", 0.0))
 	restes = int(d.get("restes", 0))
+	if def.has("ouvert") and usages >= int(def["ouvert"]["apres_usages"]):
+		_ouvrir_mine()
+	elif def.has("minage") and sprite != null:
+		Minage.apparence(self)
 	vie = float(d.get("vie", vie))
 	entaille_a = float(d.get("entaille_a", -1.0))
 	maj_marque()
@@ -3012,6 +3051,7 @@ func depuis_dict(d: Dictionary) -> void:
 		Ecuries.montrer(self)
 	piece = int(d.get("piece", -1))
 	pont = d.get("pont", []).duplicate()
+	tour = float(d.get("tour", 0.0))
 	if not pont.is_empty():
 		maj_pont()
 	contenu.clear()
@@ -3038,7 +3078,7 @@ func depuis_dict(d: Dictionary) -> void:
 		var ep: Dictionary = def.get("epuisement", {})
 		if ep.has("animation_epuise") and sprite and sprite.sprite_frames.has_animation(ep["animation_epuise"]):
 			sprite.play(ep["animation_epuise"])
-		else:
+		elif not def.has("galerie"):
 			visible = false
 
 

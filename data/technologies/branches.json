@@ -820,6 +820,7 @@
       "*_ramass*": 0,
       "extrait_*": 2,
       "grotte_exploree": 2,
+      "mine_exploree": 2,
       "fresque_admiree": 2,
       "marchands_rencontres": 2,
       "feu_allume": 2,

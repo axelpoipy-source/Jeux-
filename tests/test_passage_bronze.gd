@@ -2,7 +2,7 @@ extends SceneTree
 ## Passage au bronze et problèmes relevés par le critique dans sa longue partie (22/12), pour qu'ils
 ## ne reviennent pas :
 ##  - la poterie maîtrisée, un filon de pierre verte est marqué sur la carte du monde, la flèche du
-##    guide y mène, la roche se couvre de vert et un simple percuteur en tire de la malachite ;
+##    guide y mène, les pierres vertes se ramassent autour et le pic en tire d'autres du gisement ;
 ##  - le grand feu de la tribu cuit le pot comme le petit ;
 ##  - tribu affamée : le guide prévient, puis un des siens meurt à chaque aube, confort ou non ;
 ##  - les naissances sont lentes et attendent les vivres ;
@@ -101,15 +101,19 @@ func _pierre_verte() -> void:
 	verifier(filon != null, "sur place, il y a bien une roche à pierre verte")
 	if filon == null:
 		return
-	verifier(filon.sprite.animation.begins_with("malachite_"), "elle se couvre de vert (%s)" % filon.sprite.animation)
+	verifier(filon.visible and filon.def.has("fosse") or filon.def.has("galerie"), "une fois la poterie maîtrisée, le gisement se voit (%s)" % filon.def["id"])
 	verifier("verte" in Minage.nom_visible(filon), "le survol la nomme : %s" % Minage.nom_visible(filon))
+	# les morceaux remontés se ramassent à la main ; creuser demande un pic (Axel, 1/1/2027)
 	E.inventaire.clear()
-	E.ajouter({"percuteur": 1})
-	E.equiper("percuteur")
-	for _i in 6:
-		if E.quantite("malachite") == 0 and not filon.epuise:
-			Minage.coup(filon)
-	verifier(E.quantite("malachite") > 0, "un simple percuteur en détache de la pierre verte")
+	for o in p.monde.autour(pos, 200.0):
+		if o.def["id"] == "eclat_malachite" and o.visible:
+			o._agir(p.humain.membre_id, true)
+	verifier(E.quantite("malachite") >= 3, "à mains nues, on ramasse la pierre verte remontée au jour (%d)" % E.quantite("malachite"))
+	var avant: int = E.quantite("malachite")
+	E.ajouter({"pic_andouiller": 1})
+	E.equiper("pic_andouiller")
+	Minage.coup(filon)
+	verifier(E.quantite("malachite") > avant, "le pic en tire d'autre du gisement")
 
 
 func _grand_feu() -> void:

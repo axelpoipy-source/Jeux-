@@ -118,6 +118,9 @@ func _process(delta: float) -> void:
 	if _chemin.is_empty():
 		_arriver()
 		return
+	var cote: Vector2 = cite.routier.se_ranger(position)     # un camion arrive : il se range au bord
+	if cote != Vector2.ZERO and not cite.carte.eau_bloque(position + cote * 8.0) and not cite.bloque(position + cote * 8.0, 3.0):
+		position += cote * 30.0 * delta
 	var d := _chemin[0] - position
 	var pas: float = _vitesse * cite.routes.vitesse(position) * delta
 	if d.length() <= pas:

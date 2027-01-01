@@ -215,9 +215,9 @@ func _process(_delta: float) -> bool:
 		for mx in range(-20, 21):
 			if gen.morceau_elu(g_fer, mx, my):
 				for o in gen.morceau(mx, my)["objets"]:
-					if o["id"] == "flanc_fer":
+					if o["id"] in ["flanc_fer", "galerie_hematite", "fosse_hematite"]:
 						nb_fer += 1
-	print("%d falaises d'hématite à moins de 20 morceaux" % nb_fer)
+	print("%d gisements d'hématite à moins de 20 morceaux" % nb_fer)
 	verifier(nb_fer >= 3, "le minerai de fer est commun")
 	var r: Dictionary = tech.peut_apprendre("fer")
 	etat.signaler("extrait_hematite")

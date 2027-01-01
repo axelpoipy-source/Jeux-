@@ -19,9 +19,11 @@ varying vec3 monde;
 varying vec3 debout;
 varying flat vec3 centre;
 varying float lustre;
+varying flat float noir;               // 1 : sa rue n'a pas de courant, ses fenêtres restent noires
 
 void vertex() {
 	lustre = UV.x;
+	noir = INSTANCE_CUSTOM.y;
 	monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	debout = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	centre = MODEL_MATRIX[3].xyz;
@@ -195,7 +197,7 @@ void fragment() {
 		g = mix(0.25, 0.92, verre);
 		if (m != 14) {
 			float qui = h1(vec2(floor(fract(UV.y * 64.0) * 40.0) * 1.37, 3.0) + floor(centre.xz * 4.0));      // chaque vitre a son tirage (outils/modeles3d/vitres.py)
-			float vit = step(m == 10 ? 0.30 : 0.45, qui) * smoothstep(0.35, 0.75, nuit) * allume;
+			float vit = step(m == 10 ? 0.30 : 0.45, qui) * smoothstep(0.35, 0.75, nuit) * allume * (1.0 - noir);
 			lueur = vec3(1.0, 0.62, 0.26) * (m == 18 && fract(qui * 9.0) > 0.5 ? vec3(0.75, 1.15, 1.9) : vec3(1.0)) * vit * verre * (0.75 + 0.5 * bruit2(p * 0.4 + qui)) * 1.15;
 		}
 	} else if (m == 13) {                                    // vitrail
@@ -223,9 +225,9 @@ void fragment() {
 	} else if (m == 22) {                                    // ce qui luit
 		
 #ifdef DEDANS
-		lueur = c * mix(0.15, 1.7, lampes) * allume;
+		lueur = c * mix(0.15, 1.7, lampes) * allume * (1.0 - noir);
 #else
-		lueur = c * mix(0.35, 1.9, nuit) * allume;
+		lueur = c * mix(0.35, 1.9, nuit) * allume * (1.0 - noir);
 #endif
 	} else if (m == 15) {                                    // métal lisse
 		c *= 0.90 + 0.20 * gros;

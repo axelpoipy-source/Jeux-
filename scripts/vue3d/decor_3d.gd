@@ -66,7 +66,7 @@ func poser(m: Vector2i, quoi: Dictionary) -> void:
 			if not carres.has(k):
 				carres[k] = [Vector3.ZERO, 0.0, PackedVector3Array(), PackedFloat32Array()]
 			carres[k][2].append(t.origin)
-			carres[k][3].append_array(PackedFloat32Array([b.x.x, b.y.x, b.z.x, t.origin.x, b.x.y, b.y.y, b.z.y, t.origin.y, b.x.z, b.y.z, b.z.z, t.origin.z, 1.0, 1.0, 1.0, 1.0, e[1], 0.0, 0.0, 0.0]))
+			carres[k][3].append_array(PackedFloat32Array([b.x.x, b.y.x, b.z.x, t.origin.x, b.x.y, b.y.y, b.z.y, t.origin.y, b.x.z, b.y.z, b.z.z, t.origin.z, 1.0, 1.0, 1.0, 1.0, e[1], e[4] if e.size() > 4 else 0.0, 0.0, 0.0]))
 		for c in carres.values():
 			for q in c[2]:
 				c[0] += q / c[2].size()

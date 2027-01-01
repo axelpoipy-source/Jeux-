@@ -457,6 +457,8 @@ func zone_de_pose(r: Dictionary) -> Array:
 	var f := feu()
 	if f != null and Marine.est(r):      # au bord d'une grande eau, même loin de la ville
 		return [f.position, 100.0, float(Marine.conf()["port"]["loin_max_u"])]
+	if f != null and r.get("au_loin", false):      # un quai de marchandises : là où est la matière
+		return [f.position, 100.0, float(Donnees.transports["quais"]["ramassage"]["loin_max_u"])]
 	if f != null:
 		return [f.position, float(pl.get("distance_feu_px", [36, 170])[0]), maxf(float(pl.get("distance_feu_px", [36, 170])[1]), rayon_cite())]
 	if r.get("camp_seulement", false) or partie == null or partie.humain == null:
@@ -470,10 +472,24 @@ func emprise(id: String) -> float:
 	return float(sp.get("cadre", [16, 16])[0]) * 0.42
 
 
-## Rectangle qu'occupe le dessin d'un objet posé en p (pied en bas au centre).
-func rect_de(id: String, p: Vector2) -> Rect2:
+## Rectangle qu'occupe le dessin d'un objet posé en p (pied en bas au centre). a : de combien on l'a tourné (3D,
+## radians, autour de son seuil) ; alors seule compte sa place au sol.
+func rect_de(id: String, p: Vector2, a := 0.0) -> Rect2:
 	var c: Array = Donnees.objets.get(id, {}).get("sprite", {}).get("cadre", [16, 16])
-	return Rect2(p.x - float(c[0]) / 2.0, p.y - float(c[1]), float(c[0]), float(c[1]))
+	var r := Rect2(p.x - float(c[0]) / 2.0, p.y - float(c[1]), float(c[0]), float(c[1]))
+	if a == 0.0:
+		return r
+	var s := _assise(r)
+	var res := Rect2(p + (s.position - p).rotated(a), Vector2.ZERO)
+	for q in [Vector2(s.end.x, s.position.y), s.end, Vector2(s.position.x, s.end.y)]:
+		res = res.expand(p + (q - p).rotated(a))
+	return res
+
+
+## Ce que le bâtiment id, posé en p et tourné de a, prend vraiment au sol.
+func sol_de(id: String, p: Vector2, a := 0.0) -> Rect2:
+	var r := rect_de(id, p, a)
+	return _assise(r) if a == 0.0 else r
 
 
 ## Rectangle « au sol » du dessin d'un objet de la carte (ce qui compte pour ne pas chevaucher).
@@ -489,7 +505,7 @@ func _rect_objet(o: Node) -> Rect2:
 		# un chantier tient déjà la place du bâtiment qu'il deviendra
 		var rc := recette(o.chantier.get("recette", ""))
 		if not rc.is_empty():
-			return rect_de(rc["place_objet"], o.position)
+			return rect_de(rc["place_objet"], o.position, o.tour)
 	if not o.def.has("sprite"):
 		return Rect2(o.position - Vector2(4, 4), Vector2(8, 8))
 	if o.def.has("passage"):
@@ -497,6 +513,8 @@ func _rect_objet(o: Node) -> Rect2:
 		var g := _dessine(o)
 		g.size.y += float(conf().get("placement", {}).get("seuil_passage_px", 30))
 		return Rect2(o.position + g.position, g.size)
+	if o.tour != 0.0:
+		return rect_de(o.def["id"], o.position, o.tour)
 	if o.rayon_solide <= 0.0 or se_batit(o):
 		var rd := _dessine(o)
 		return Rect2(o.position + rd.position, rd.size)
@@ -574,8 +592,8 @@ func _assise(rect: Rect2) -> Rect2:
 
 ## Posé en p, ce bâtiment aurait-il un bout dans l'eau ? Toute son assise compte, pas seulement sa
 ## façade. Seuls la nasse et le moulin (« pres_d_eau ») touchent l'eau, par leur bord de devant.
-func dans_l_eau(r: Dictionary, p: Vector2) -> bool:
-	var sol := _assise(rect_de(r["place_objet"], p)).grow_individual(-2, 0, -2, 0)
+func dans_l_eau(r: Dictionary, p: Vector2, a := 0.0) -> bool:
+	var sol := sol_de(r["place_objet"], p, a).grow_individual(-2, 0, -2, 0)
 	if r.get("pres_d_eau", false):
 		sol.size.y -= minf(5.0, sol.size.y * 0.25)
 	return partie.monde.touche_l_eau(sol)
@@ -591,10 +609,10 @@ func _se_rase(o: Node) -> bool:
 
 
 ## Fait place au bâtiment de la recette r posé en p : herbes fauchées, et dans une cité arbres et rochers rasés.
-func _faire_place(r: Dictionary, p: Vector2) -> void:
-	var rect := rect_de(r["place_objet"], p)
+func _faire_place(r: Dictionary, p: Vector2, a := 0.0) -> void:
+	var rect := rect_de(r["place_objet"], p, a)
 	_faucher(rect.grow(2.0))
-	var sol := _assise(rect)
+	var sol := sol_de(r["place_objet"], p, a)
 	for o in partie.monde.autour(p, PORTEE_GENE):
 		if o is ObjetCarte and o.rayon_solide > 0.0 and not o in partie.monde.places and _se_rase(o) and sol.intersects(_rect_objet(o)):
 			partie.monde.retirer_objet(o)
@@ -603,8 +621,8 @@ func _faire_place(r: Dictionary, p: Vector2) -> void:
 ## L'emplacement p convient-il au bâtiment de la recette r ? Jamais de chevauchement avec un autre
 ## bâtiment, un arbre ou un rocher (demande d'Axel) ; les herbes et fleurs, elles, seront fauchées.
 ## « gene » : la chose ou la personne qui occupe la place, à montrer au joueur. sauf : le chantier qu'on
-## déplace, qui ne se gêne pas lui-même.
-func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
+## déplace, qui ne se gêne pas lui-même. a : de combien il est tourné.
+func place_valide(r: Dictionary, p: Vector2, sauf: Node = null, a := 0.0) -> Dictionary:
 	if Pont.est(r):
 		return Pont.place_valide(partie, r, p, sauf)
 	var z := zone_de_pose(r)
@@ -621,18 +639,24 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 	if d < dmin:
 		return {"ok": false, "raison": Langue.t("Trop près du feu."), "gene": feu()}
 	var id: String = r["place_objet"]
-	var rect := rect_de(id, p)
+	var rect := rect_de(id, p, a)
 	var carte: Node = partie.monde
 	var ecart := float(pl.get("ecart_px", 6))
-	if dans_l_eau(r, p):
+	var roue := RoueAEau.suit(carte, r)
+	if roue and RoueAEau.tient(carte, RoueAEau.de(Donnees.objets[id]), p, a) != "":
+		return {"ok": false, "raison": Langue.t("Il faut une rivière pour faire tourner sa roue.")}
+	if not roue and dans_l_eau(r, p, a):
 		return {"ok": false, "raison": Langue.t("Pas dans l'eau.")}
 	var marge := rect.grow(ecart * 0.5)
 	# un arbre ou un rocher juste derrière le bâtiment dépasse de son toit : seule son assise compte
-	var sol := _assise(rect)
+	var sol := sol_de(id, p, a)
 	if carte.cite != null and carte.cite.occupe(rect):
 		return {"ok": false, "raison": Langue.t("La place est prise.")}
 	if carte.champs.seme_dans(rect):
 		return {"ok": false, "raison": Champs.texte("batir")}
+	var mine := Gisements.sous(carte, _assise(rect))
+	if mine != null:
+		return {"ok": false, "raison": Gisements.texte("batir"), "gene": mine}
 	for o in carte.places:
 		if not is_instance_valid(o) or o == sauf or not o.visible or not o.def.has("sprite") or _se_pousse(o):
 			continue
@@ -654,7 +678,7 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 			return {"ok": false, "raison": Langue.t("Quelqu'un se tient là."), "gene": h}
 	if Marine.est(r):
 		return Marine.place_valide(carte, p)
-	if r.get("pres_d_eau", false) and carte.eau_proche(p, float(pl.get("pres_d_eau_px", 40))).is_empty():
+	if r.get("pres_d_eau", false) and not roue and carte.eau_proche(p, float(pl.get("pres_d_eau_px", 40))).is_empty():
 		return {"ok": false, "raison": Langue.t("Il faut la poser au bord de l'eau.")}
 	return {"ok": true, "raison": ""}
 
@@ -697,6 +721,8 @@ func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
 		return Vector2(NAN, NAN)
 	if Marine.est(r) and feu() != null:
 		return Marine.proposer(self, r, z[0] if is_nan(pres_de.x) else pres_de)
+	if RoueAEau.suit(partie.monde, r):
+		return _place_du_moulin(r, z, z[0] if is_nan(pres_de.x) else pres_de)
 	var libre := is_nan(pres_de.x)
 	var centre: Vector2 = z[0] if libre else pres_de
 	var d := maxf(z[1], 12.0) + emprise(r["place_objet"]) * 0.5 if libre else 0.0
@@ -711,6 +737,20 @@ func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
 			if not _touche_une_case(pris, rect_de(r["place_objet"], p)) and place_valide(r, p)["ok"]:
 				return p
 		d += clampf(d * 0.03, 10.0, 24.0)
+	return Vector2(NAN, NAN)
+
+
+## La rive la plus proche où un moulin tient (scripts/roue_a_eau.gd), ou NAN.
+func _place_du_moulin(r: Dictionary, z: Array, centre: Vector2) -> Vector2:
+	var c := RoueAEau.de(Donnees.objets[r["place_objet"]])
+	var d := 0.0
+	while d <= minf(z[2] + centre.distance_to(z[0]), maxf(float(conf()["placement"]["cherche_px"]), rayon_cite())):
+		var n := maxi(1, int(TAU * d / 90.0))
+		for k in n:
+			var a := RoueAEau.accrocher(partie.monde, c, centre + Vector2.from_angle(TAU * k / n) * d, 64.0)
+			if not a.is_empty() and place_valide(r, a["p"], null, a["tour"])["ok"]:
+				return a["p"]
+		d += 60.0
 	return Vector2(NAN, NAN)
 
 
@@ -746,11 +786,16 @@ func _touche_une_case(pris: Dictionary, r: Rect2) -> bool:
 	return false
 
 
+## Ce bâtiment se pose loin de la ville (le port, un quai de marchandises) : les bâtisseurs y vont quand même.
+static func au_loin(r: Dictionary) -> bool:
+	return Marine.est(r) or r.get("au_loin", false)
+
+
 ## Pose le plan fantôme du bâtiment (rien n'est payé) ; chaque geste « bâtir » y dépose ensuite
 ## des ressources, et le bâtiment se monte morceau par morceau (demande d'Axel du 21/12).
-func poser_chantier(r: Dictionary, p: Vector2) -> Node:
+func poser_chantier(r: Dictionary, p: Vector2, a := 0.0) -> Node:
 	if Etat.invite:
-		Etat.pour_hote.emit("poser_chantier", [r["id"], p], false)
+		Etat.pour_hote.emit("poser_chantier", [r["id"], p, a], false)
 		return null
 	var v := verifier(r)
 	if not v["ok"]:
@@ -764,6 +809,7 @@ func poser_chantier(r: Dictionary, p: Vector2) -> Node:
 		if ancien == null:
 			return null
 		p = ancien.position
+		a = ancien.tour
 		ancien_id = ancien.def["id"]
 		piece = ancien.piece
 		if piece >= 0:
@@ -773,8 +819,9 @@ func poser_chantier(r: Dictionary, p: Vector2) -> Node:
 		carte.retirer_objet(ancien)
 	if Pont.est(r):
 		return _chantier_de_pont(r, p, {"depose": {}, "pris": {}})
-	_faire_place(r, p)
+	_faire_place(r, p, a)
 	var o: Node = carte.placer_objet("chantier", p)
+	o.tour = a
 	o.chantier = {"recette": r["id"], "depose": {}, "pris": {}}
 	if ancien_id != "":
 		o.chantier["ancien"] = ancien_id
@@ -922,7 +969,9 @@ func _achever(o: Node, r: Dictionary) -> void:
 	if o.chantier.has("pont"):
 		partie.monde.poser_pont.callv(Pont.du(o))
 	else:
-		partie.interieurs.rendre_piece(partie.monde.placer_objet(r["place_objet"], p), int(o.chantier.get("piece", -1)))
+		var neuf: Node = partie.monde.placer_objet(r["place_objet"], p)
+		neuf.tour = o.tour
+		partie.interieurs.rendre_piece(neuf, int(o.chantier.get("piece", -1)))
 	if Enceinte.cloture_de(r).get("role", "") == "section":
 		partie.monde.clotures(str(Enceinte.cloture_de(r)["famille"])).plantee(p)      # une parmi cinquante : elle se plante sans discours
 	else:
@@ -959,7 +1008,9 @@ func demonter(o: Node) -> void:
 	reservations.erase(o)
 	partie.monde.retirer_objet(o)
 	if ancien != "":
-		partie.interieurs.rendre_piece(partie.monde.placer_objet(ancien, p), int(o.chantier.get("piece", -1)))
+		var avant: Node = partie.monde.placer_objet(ancien, p)
+		avant.tour = o.tour
+		partie.interieurs.rendre_piece(avant, int(o.chantier.get("piece", -1)))
 	Etat.signaler("chantier_demonte")
 	_maj_effets()
 
@@ -983,22 +1034,23 @@ func _rendre(q: Dictionary, p: Vector2) -> void:
 
 ## Déplace un chantier en p : ce qui y est déposé le suit (demande d'Axel du 23/12). Renvoie le chantier
 ## à sa nouvelle place, ou null si ce n'est pas possible.
-func deplacer_chantier(o: Node, p: Vector2) -> Node:
+func deplacer_chantier(o: Node, p: Vector2, a := 0.0) -> Node:
 	if not is_instance_valid(o) or o.chantier.is_empty() or o.chantier.has("ancien"):
 		return null
 	if Etat.invite:
-		Etat.pour_hote.emit("deplacer_chantier", [partie.monde.reference(o), p], false)
+		Etat.pour_hote.emit("deplacer_chantier", [partie.monde.reference(o), p, a], false)
 		return null
 	var r := recette(str(o.chantier.get("recette", "")))
-	if r.is_empty() or not place_valide(r, p, o)["ok"]:
+	if r.is_empty() or not place_valide(r, p, o, a)["ok"]:
 		return null
 	if o.chantier.has("pont"):
 		return _deplacer_pont(o, r, p)
 	var ce: Dictionary = o.chantier
 	reservations.erase(o)
 	partie.monde.retirer_objet(o)
-	_faire_place(r, p)
+	_faire_place(r, p, a)
 	var neuf: Node = partie.monde.placer_objet("chantier", p)
+	neuf.tour = a
 	neuf.chantier = ce
 	neuf.maj_plan()
 	partie.monde.noter_etat(neuf)

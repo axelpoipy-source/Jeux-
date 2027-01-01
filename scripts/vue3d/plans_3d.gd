@@ -52,6 +52,12 @@ func _process(_delta: float) -> void:
 		_fantome("parcelle%d" % i, {"t": vc.outil, "k": k + i}, c["p"], not c["ok"], vus)
 		if c["ok"] and vc._inondable(c["p"]):
 			_signaler("crue%d" % i, c["p"], vus)
+	if vc.outil in ["arbre_transmission", "ligne_electrique"] and vc._route.get("pts", PackedVector2Array()).size() > 1:
+		var l: Node2D = vc._lignes()           # le signe de la force sur tout ce que la ligne servirait
+		var servis: Array = l.touche(vc._route["pts"])
+		for x in l.reseau.clients():
+			if x["cle"] in servis:
+				_signaler("force" + x["cle"], Vector2(x["r"].get_center().x, x["r"].end.y), vus, str(l.reseau.conf()["icone"]), 4.5)
 	for cle in _corps.keys():
 		if not vus.has(cle):
 			_corps[cle]["noeud"].queue_free()
@@ -86,22 +92,27 @@ func _fantome(cle: String, l: Dictionary, p: Vector2, refus: bool, vus: Dictiona
 		vue.palir(n, refus)
 		_corps[cle] = {"noeud": n, "signe": signe}
 	var m: MeshInstance3D = _corps[cle]["noeud"]
+	var a: float = cite.tour(l) if l.has("x") else 0.0
+	if a != 0.0:                                 # il tourne autour du milieu de ses murs
+		var c: Vector2 = cite.boite(cite.quartier(l["t"]), p, false).get_center()
+		p = c + (p - c).rotated(a)
+	m.rotation.y = -a
 	m.position = vue.vers3(p) + m.get_meta("recul", Vector3.ZERO)
 
 
 ## Une rivière peut venir jusqu'ici : la petite vague flotte au-dessus.
-func _signaler(cle: String, p: Vector2, vus: Dictionary) -> void:
+func _signaler(cle: String, p: Vector2, vus: Dictionary, image := "ui/perils/crue_petit.png", haut := 7.0) -> void:
 	vus[cle] = true
 	if not _corps.has(cle):
 		var s := Sprite3D.new()
-		s.texture = Donnees.texture("ui/perils/crue_petit.png")
+		s.texture = Donnees.texture(image)
 		s.pixel_size = 1.6 / s.texture.get_width()
 		s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		s.no_depth_test = true
 		s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		add_child(s)
 		_corps[cle] = {"noeud": s, "signe": ""}
-	_corps[cle]["noeud"].position = vue.vers3(p, 7.0)
+	_corps[cle]["noeud"].position = vue.vers3(p, haut)
 
 
 # ------------------------------------------------------------------ le trait au sol

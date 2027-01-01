@@ -59,6 +59,8 @@ func ouvrir(o: Node) -> int:
 	if Etat.invite:
 		return -1
 	liste.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "biome": carte().biome_climat_a(o.position)})
+	if o.tour != 0.0:
+		liste[-1]["tour"] = o.tour
 	o.piece = liste.size() - 1
 	etages.batir(o.piece)
 	var chez: int = etages.logement(o.piece)
@@ -130,8 +132,8 @@ func suivre() -> void:
 ## Le personnage dirigé marche-t-il droit dans la porte de cette habitation ?
 func devant_la_porte(o: Node, h: Node2D) -> bool:
 	var m: Dictionary = conf()["marche"]
-	var d: Vector2 = h.position - o.position - Vector2(porte_x(o), 0)
-	return h.pousse.y < -0.7 and absf(d.x) <= float(m["demi_largeur_px"]) and d.y >= 0.0 \
+	var d: Vector2 = o.vu_de_face(h.position) - Vector2(porte_x(o), 0)
+	return h.pousse.rotated(-o.angle_3d()).y < -0.7 and absf(d.x) <= float(m["demi_largeur_px"]) and d.y >= 0.0 \
 		and d.y <= o.devant() + float(m["profondeur_px"])
 
 

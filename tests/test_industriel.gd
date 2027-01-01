@@ -62,7 +62,9 @@ func _jouer() -> void:
 ## La houille existe dans chaque monde, à portée de marche, et n'est pas reconnue trop tôt.
 func _monde(carte: Node) -> void:
 	var g: Dictionary = D.carte["rencontres"]["groupes"].filter(func(x): return x["id"] == "filon_houille")[0]
-	verifier(D.carte["rencontres"]["groupes"][-1] == g, "le groupe de la houille reste le dernier : les anciens mondes gardent le reste en place")
+	# derrière lui, seulement les gisements des mondes récents (data/gisements.json), que les anciens mondes sautent
+	var suite: Array = D.carte["rencontres"]["groupes"].slice(D.carte["rencontres"]["groupes"].find(g) + 1)
+	verifier(suite.all(func(x): return x.has("gisement") and not x.has("objets")), "le groupe de la houille reste le dernier : les anciens mondes gardent le reste en place")
 	var t: Dictionary = carte.gen.plus_proche(g, Vector2.ZERO)
 	verifier(not t.is_empty(), "une falaise à lits noirs se trouve près du départ (%d m)" % (int(t.get("note", 0)) / 16))
 	var gis: Dictionary = D.objets["flanc_houille"]["minage"]["gisements"][0]

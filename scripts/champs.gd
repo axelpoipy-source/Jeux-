@@ -186,6 +186,8 @@ func bechable(c: Vector2i) -> Dictionary:
 	var r := rect(c)
 	if carte.cite != null and carte.cite.occupe(r) or carte.vivant != null and carte.vivant.reserve(p):
 		return _non("prise")
+	if Gisements.sous(carte, r) != null:
+		return {"ok": false, "raison": Gisements.texte("batir")}
 	for o in carte.autour(p, 90.0):
 		if not o.visible or o.def.has("comportement") or o.def.get("recrue", false) or o.def.get("nomade", false):
 			continue

@@ -20,6 +20,11 @@
   "sprites/carte/flanc_sombre_pl_1.png",
   "sprites/carte/flanc_sombre_pl_2.png",
   "sprites/carte/flanc_sombre_pl_3.png",
-  "sprites/carte/flanc_sombre_pl_4.png"
+  "sprites/carte/flanc_sombre_pl_4.png",
+  "sprites/gisements/eclat_malachite_1.png",
+  "sprites/gisements/eclat_malachite_2.png",
+  "sprites/gisements/eclat_malachite_3.png",
+  "sprites/gisements/fosse_malachite.png",
+  "sprites/gisements/galerie_malachite.png"
  ]
 }

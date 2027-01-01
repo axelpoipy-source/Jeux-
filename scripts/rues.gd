@@ -14,6 +14,9 @@ var _cite: Node2D = null
 var _marques: Array = []
 var _connus: Dictionary = {}       # point -> [dessin, place], déjà cherché (rien dans l'eau)
 var _pave := false
+var _goudron: Array = []           # [place, cap, rang] : une route du temps des camions
+
+const Voies := preload("res://scripts/voies_ferrees.gd")
 
 
 func configurer(cite: Node2D) -> void:
@@ -175,6 +178,40 @@ func paver(pts: PackedVector2Array, fait: int, ecart: float, battue := false) ->
 	queue_redraw()
 
 
+## La même, goudronnée, au temps des camions : le bas-côté, le goudron, puis le trait du milieu. Une planche peinte
+## sous chaque cap (outils/assets_train.py, « route_goudronnee »), posée bout à bout comme les rails.
+func goudronner(pts: PackedVector2Array) -> void:
+	trait_ = pts
+	_bornes = Vector2i(0, pts.size() - 1)
+	_marques = []
+	_goudron = []
+	var c: Dictionary = Donnees.trains["route"]
+	var cumul := Voies.au_sol(pts)
+	var pas := float(c["pas_u"])
+	var n := int(c["caps"])
+	for k in ceili(cumul[-1] / pas):
+		var s := minf(cumul[-1], (k + 0.5) * pas)
+		var p: Vector2 = Voies.place(pts, cumul, s)
+		if _cite.carte.eau_a(p) == 0:            # sur un pont, on roule sur ses planches
+			_goudron.append([p, wrapi(roundi(fposmod(Voies.cap(pts, cumul, s, 8.0), PI) / PI * n), 0, n), k])
+	queue_redraw()
+
+
+func _dessiner_le_goudron() -> void:
+	var c: Dictionary = Donnees.trains["route"]
+	var t := Donnees.texture(str(c["planche"]))
+	var e := float(Donnees.ECHELLE_ART)
+	var cote := Vector2.ONE * float(c["case"]) / e
+	var v := int(c["variantes"])
+	for couche in 3:
+		for q in _goudron:
+			if couche == 2 and q[2] % 4 > 1:          # un trait, un vide
+				continue
+			var ligne: int = 0 if couche == 0 else v + 1 if couche == 2 else 1 + absi(hash([trait_[0], q[2]])) % v
+			var case := Vector2(int(q[1]) % int(c["colonnes"]), int(q[1]) / int(c["colonnes"]) * (v + 2) + ligne)
+			draw_texture_rect_region(t, Rect2(((q[0] - cote / 2.0) * e).round() / e, cote), Rect2(case * cote, cote))
+
+
 ## Tous les points où l'on peut rejoindre ces rues.
 func tous_les_points() -> PackedVector2Array:
 	if not trait_.is_empty():
@@ -192,6 +229,8 @@ func _semer(points: Array, a: Vector2, b: Vector2, pas: float) -> void:
 
 
 func _draw() -> void:
+	if not _goudron.is_empty():
+		_dessiner_le_goudron()
 	for m in _marques:
 		var demi: Vector2 = m[0].get_size() * 0.5
 		for p in m[1]:

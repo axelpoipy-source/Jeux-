@@ -62,6 +62,7 @@ func _init(g: int) -> void:
 		n.fractal_type = FastNoiseLite.FRACTAL_FBM
 		n.fractal_octaves = int(rb.get("octaves", 2))
 		_bruits[nom] = n
+	_gisements = int(Donnees.gisements.get("depuis_version", 1 << 30)) <= Etat.version_monde
 	if int(conf.get("rivieres", {}).get("depuis_version", 1 << 30)) <= Etat.version_monde:
 		reseau = Rivieres.new(self)
 
@@ -89,12 +90,14 @@ func grotte_ancienne(cle: String) -> bool:
 
 
 ## Rang de la grotte ouverte par cette entrée (elle s'ajoute à la liste la première fois).
-## habitee : l'espèce qui y vit (« tanieres »), ou "".
-func ouvrir_grotte(cle: String, p: Vector2, biome: String, habitee := "") -> int:
+## habitee : l'espèce qui y vit (« tanieres »), ou "". mine : le minerai d'une galerie de mine (data/gisements.json).
+func ouvrir_grotte(cle: String, p: Vector2, biome: String, habitee := "", mine := "") -> int:
 	var deja := rang_ouverte(cle)
 	if deja >= 0:
 		return deja
 	grottes.append({"cle": cle, "x": p.x, "y": p.y, "biome": biome, "habitee": habitee})
+	if mine != "":
+		grottes[-1].merge({"mine": mine, "creuse": 1})
 	return grottes.size() - 1
 
 
@@ -106,6 +109,7 @@ func galerie(rang: int) -> GenerateurGrotte:
 	return _galeries[rang]
 
 
+var _gisements := false              # mondes dont les minerais sont sous la terre (data/gisements.json)
 var _en_creusement: Dictionary = {}  # rang -> GenerateurGrotte pas encore fini
 
 
@@ -116,14 +120,28 @@ func preparer_galerie(rang: int) -> bool:
 	if not _en_creusement.has(rang):
 		var g: Dictionary = grottes[rang]
 		var cg: Dictionary = Donnees.grottes
-		_en_creusement[rang] = GenerateurGrotte.new(graine, str(g["cle"]),
-			Vector2i(rang * int(cg.get("pas_morceaux", 8)), int(cg.get("rang_morceau", 1300))), str(g["biome"]), case_u, n_morceau, true, g.get("habitee"))
+		var coin := Vector2i(rang * int(cg.get("pas_morceaux", 8)), int(cg.get("rang_morceau", 1300)))
+		if g.has("mine"):
+			_en_creusement[rang] = GenerateurMine.new(graine, str(g["cle"]), coin, case_u, n_morceau, str(g["mine"]), int(g["creuse"]))
+		else:
+			_en_creusement[rang] = GenerateurGrotte.new(graine, str(g["cle"]), coin, str(g["biome"]), case_u, n_morceau, true, g.get("habitee"))
 		return true
 	if _en_creusement[rang].avancer():
 		return true
 	_galeries[rang] = _en_creusement[rang]
 	_en_creusement.erase(rang)
 	return false
+
+
+## Cette galerie a changé (une mine qui avance) : elle se recreusera à la prochaine lecture.
+func oublier_galerie(rang: int) -> void:
+	_galeries.erase(rang)
+	_en_creusement.erase(rang)
+
+
+## Ce rang est-il une mine ?
+func est_mine(rang: int) -> bool:
+	return rang >= 0 and rang < grottes.size() and grottes[rang].has("mine")
 
 
 func sous_terre(p: Vector2) -> bool:
@@ -1025,6 +1043,8 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 	_espacer(cx, cy, res)
 	_feuilles_au_pied(cx, cy, i0, j0, cote, eau, res)
 	for g in conf.get("rencontres", {}).get("groupes", []):
+		if not sert(g):
+			continue
 		if Souffle.trop():
 			await Souffle.pause()
 		if Souffle.actif:       # la recherche du territoire, longue la première fois, se partage aussi
@@ -1615,7 +1635,7 @@ func _chercher_morceau_de_biome(g: Dictionary, tx: int, ty: int) -> Vector2i:
 			var t = ordre[q]
 			ordre[q] = ordre[r]
 			ordre[r] = t
-		var permis: Array = g.get("biomes", [])
+		var permis := _pays_de(g)
 		var n := n_morceau
 		for q in ordre:
 			var cx: int = tx * n_t + q % n_t
@@ -1840,6 +1860,9 @@ func _placer_rencontre(g: Dictionary, cx: int, cy: int, i0: int, j0: int, cote: 
 	if g.has("sur_riviere"):
 		_placer_sur_riviere(g, cx, cy, res)
 		return
+	if g.has("gisement") and _gisements:
+		_placer_gisement(g, cx, cy, i0, j0, cote, eau, biomes, res)
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([graine, g["id"], cx, cy])
 	var n := n_morceau
@@ -1885,4 +1908,77 @@ func _placer_rencontre(g: Dictionary, cx: int, cy: int, i0: int, j0: int, cote: 
 			var a := TAU * float(m) / float(nb) + rng.randf_range(-0.3, 0.3)
 			res.append({"id": membres[m], "pos": p + Vector2(cos(a), sin(a) * 0.6) * 18.0,
 				"cle": "%s:%d" % [cle_t, m], "troupeau": cle_t})
+		return
+
+
+## Un groupe « gisement » sans falaise n'existe que dans les mondes dont les minerais sont sous la terre.
+func sert(g: Dictionary) -> bool:
+	return _gisements or not g.has("gisement") or g.has("objets")
+
+
+func _pays_de(g: Dictionary) -> Array:
+	return g.get("biomes_gisement" if _gisements else "biomes", g.get("biomes", []))
+
+
+## Un gisement (data/gisements.json) dans le morceau élu : son cœur, où l'on creuse, et les morceaux remontés
+## alentour. Le tout tient dans le morceau, avec la fosse une fois finie.
+func _placer_gisement(g: Dictionary, cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray, biomes: Array, res: Array) -> void:
+	var c: Dictionary = Donnees.gisements
+	var so: Dictionary = c["sortes"][g["gisement"]]
+	var mo: Dictionary = c["morceaux"]
+	var permis := _pays_de(g)
+	var marge := int(mo["marge_cases"])
+	var solides: Dictionary = conf.get("peuplement", {}).get("solides", {})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, g["id"], cx, cy])
+	for essai in 90:
+		var di := rng.randi_range(marge, n_morceau - 1 - marge)
+		var dj := rng.randi_range(marge, n_morceau - 1 - marge)
+		var k := (1 + dj) * cote + (1 + di)
+		if not (biomes[k] in permis) or so.has("socle") and socle_a(i0 + 1 + di, j0 + 1 + dj, biomes[k]) != str(so["socle"]):
+			continue
+		var genre := "galerie" if so.has("galerie") and biomes[k] in c["galerie_dans"] else "fosse"
+		# la terre ferme tout autour, moins exigeante quand la place manque
+		var loin := (marge - 1 if essai < 60 else 4) if genre == "fosse" else 3
+		var sec := true
+		for a in 16:
+			for part in [0.5, 1.0]:
+				var v := Vector2.from_angle(TAU * a / 16.0) * loin * float(part)
+				sec = sec and eau[k + roundi(v.y) * cote + roundi(v.x)] == 0
+		if not sec:
+			continue
+		var p := Vector2((i0 + 1 + di) * case_u + case_u * 0.5, (j0 + 1 + dj) * case_u + case_u * 0.5)
+		var deg := float(mo["degagement_u"][genre])
+		if res.any(func(o): return (Donnees.objets.get(o["id"], {}).has("passage") or str(o.get("cle", "")).begins_with("r%d:%d:" % [cx, cy])) and o["pos"].distance_to(p) < deg + 60.0):
+			continue
+		var gros := []
+		for q in range(res.size() - 1, -1, -1):
+			if res[q].has("troupeau") or res[q]["id"] == "_reflet":
+				continue
+			var d: Dictionary = Donnees.objets[res[q]["id"]]
+			var cadre: Array = d.get("sprite", {}).get("cadre", [8, 8])
+			if not solides.has(d.get("categorie", "")) and float(cadre[0]) < 40.0 and not d.has("comportement"):
+				continue
+			# devant la bouche d'une galerie, rien de haut : on la voit de loin
+			var e: Vector2 = res[q]["pos"] - p
+			if e.length() < deg + float(cadre[0]) * 0.3 or genre == "galerie" and e.y > 0.0 and e.y < 130.0 and absf(e.x) < 40.0:
+				res.remove_at(q)
+			else:
+				gros.append(res[q]["pos"])
+		var cle := "r%d:%d:%s" % [cx, cy, g["id"]]
+		res.append({"id": so[genre], "pos": p, "cle": cle})
+		var nb := rng.randi_range(int(so["morceaux"][0]), int(so["morceaux"][1]))
+		var bornes := Rect2(Vector2(cx, cy) * n_morceau * case_u, Vector2.ONE * n_morceau * case_u).grow(-case_u)
+		var poses := [p]
+		for _e in nb * 12:
+			if poses.size() > nb:
+				break
+			var r := lerpf(float(mo["rayon_u"][0]), float(mo["rayon_u"][1]), pow(rng.randf(), float(mo["serre"])))
+			var v := (p + Vector2.from_angle(rng.randf() * TAU) * r).round()
+			var kv := (floori(v.y / case_u) - j0) * cote + floori(v.x / case_u) - i0
+			if not bornes.has_point(v) or eau[kv] != 0 or eau[kv + 1] != 0 or eau[kv + cote] != 0 or poses.any(func(w): return w.distance_to(v) < float(mo["ecart_u"])) \
+					or gros.any(func(w): return w.distance_to(v) < 16.0) or genre == "galerie" and absf(v.x - p.x) < 34.0 and v.y < p.y + 12.0:
+				continue
+			res.append({"id": so["eclat"], "pos": v, "cle": "m%d:%d:%s:%d" % [cx, cy, g["id"], poses.size()]})
+			poses.append(v)
 		return

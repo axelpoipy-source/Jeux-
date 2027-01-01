@@ -453,6 +453,7 @@
           },
           {
             "minerai": "malachite",
+            "jusqu_a_version": 5,
             "apparait_si": {
               "technologie": "poterie",
               "etats": [
@@ -535,6 +536,7 @@
           },
           {
             "minerai": "malachite",
+            "jusqu_a_version": 5,
             "facteur": 1.3,
             "apparait_si": {
               "technologie": "poterie",
@@ -622,6 +624,7 @@
           },
           {
             "minerai": "malachite",
+            "jusqu_a_version": 5,
             "facteur": 0.8,
             "apparait_si": {
               "technologie": "poterie",

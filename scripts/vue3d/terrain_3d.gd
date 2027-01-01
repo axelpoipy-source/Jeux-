@@ -38,6 +38,9 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 	var niv: PackedFloat32Array = d["niveau"]
 	var fonds: PackedFloat32Array = d["fond"]
 	var rl: Dictionary = vue.conf["relief"]
+	_trous = vue.mines.trous(m, d)
+	var assises: Array = vue.moulins.assises(m)
+	_remue.resize(q * q if not _trous.is_empty() else 0)
 	for j in q:
 		if Souffle.trop():
 			await Souffle.pause()
@@ -58,6 +61,12 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 				h -= minf(nv, 1.5) / 1.5 * lerpf(float(rl["gue_m"]), float(rl["creux_m"]), smoothstep(0.15, 0.8, fd))
 			if not vue.buttes.is_empty():
 				h += vue.butte(Vector2(x, y))
+			if not _trous.is_empty():
+				var c: Vector3 = vue.mines.creux(_trous, Vector2(x, y))
+				h -= c.x
+				_remue[j * q + i] = c
+			if not assises.is_empty():
+				h = vue.moulins.sol(assises, Vector2(x, y), h)
 			hauts[j * q + i] = h
 			niveaux[j * q + i] = nv
 			eau_y[j * q + i] = base - float(rl["berge_m"])
@@ -70,6 +79,8 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 
 
 var _eau_y := PackedFloat32Array()
+var _trous: Array = []                # fosses de mine de ce morceau (scripts/vue3d/mines_3d.gd)
+var _remue := PackedVector3Array()    # ce qu'on y a creusé : mètres, terre à nu, paroi
 
 
 func eau(p: Vector2) -> float:
@@ -154,6 +165,10 @@ func _sol(q: int) -> void:
 			var greve := smoothstep(-0.9, 0.15, niveaux[k])
 			raide *= 1.0 - smoothstep(0.2, 0.6, greve)
 			c = c.lerp(vue.sols[vue.rang_roche][0], raide)
+			if not _trous.is_empty() and _remue[k].y > 0.0:
+				c = c.lerp(vue.mines.teinte(_trous, Vector2((m.x * n + i * pas) * u, (m.y * n + j * pas) * u), _remue[k]), _remue[k].y)
+				mt[1] *= 1.0 - _remue[k].y
+				raide = 0.0
 			c.a = greve
 			cs[k] = c
 			us[k] = Vector2(mt[1] * (1.0 - raide) * (1.0 - smoothstep(-1.0, -0.35, niveaux[k])), _chaleur(i * pas, j * pas))
@@ -180,16 +195,18 @@ var chemins := 0                       # ce qui est déjà peint (scripts/vue3d/
 var a_reherber := false
 
 
-## Peint les chemins dans le sol. points : (x, y, rayon) en unités du monde ; rayon négatif : des pavés.
+## Peint les chemins dans le sol. points : (x, y, rayon) en unités du monde ; rayon négatif : des pavés ;
+## sous -1000, du goudron (le rayon en plus), noté x = -3 : il l'emporte sur la terre et les pavés qu'il recouvre.
 func battre(points: PackedVector3Array) -> void:
 	var q := n * FIN + 1
 	_nu.resize(q * q)
 	_nu.fill(Vector2(-1, -1))
+	var goudron := {}
 	var u: float = vue.carte.case_u
 	var pas := u / FIN
 	var o := Vector2(m) * n * u
 	for e in points:
-		var r := absf(e.z)
+		var r := fmod(absf(e.z), 1000.0)
 		var g := Vector2(e.x, e.y) - o
 		var a := ((g - Vector2.ONE * (r + 16.0)) / pas).ceil().clamp(Vector2.ZERO, Vector2.ONE * (q - 1))
 		var b := ((g + Vector2.ONE * (r + 16.0)) / pas).floor().clamp(-Vector2.ONE, Vector2.ONE * (q - 1))
@@ -197,10 +214,14 @@ func battre(points: PackedVector3Array) -> void:
 			for i in range(int(a.x), int(b.x) + 1):
 				var d: float = (r - g.distance_to(Vector2(i, j) * pas)) / u
 				var k := j * q + i
-				if e.z < 0.0:
+				if e.z < -1000.0:
+					goudron[k] = maxf(goudron.get(k, -1.0), d)
+				elif e.z < 0.0:
 					_nu[k].y = maxf(_nu[k].y, d)
 				else:
 					_nu[k].x = maxf(_nu[k].x, d)
+	for k in goudron:
+		_nu[k] = Vector2(-3.0, goudron[k])
 	var me: ArrayMesh = (get_child(0) as MeshInstance3D).mesh
 	var l := me.surface_get_arrays(0)
 	l[Mesh.ARRAY_TEX_UV2] = _nu
@@ -230,7 +251,7 @@ func _eau(q: int, eau_y: PackedFloat32Array) -> void:
 	for j in q - 1:
 		for i in q - 1:
 			var k := j * q + i
-			if maxf(maxf(niveaux[k], niveaux[k + 1]), maxf(niveaux[k + q], niveaux[k + q + 1])) > -0.8:
+			if maxf(maxf(niveaux[k], niveaux[k + 1]), maxf(niveaux[k + q], niveaux[k + q + 1])) > -0.8 and (_remue.is_empty() or maxf(maxf(_remue[k].x, _remue[k + 1].x), maxf(_remue[k + q].x, _remue[k + q + 1].x)) <= 0.0):      # l'eau d'à côté n'entre pas dans une fosse
 				idx.append_array(PackedInt32Array([k, k + 1, k + q, k + 1, k + q + 1, k + q]))
 	if idx.is_empty():
 		return
@@ -416,6 +437,8 @@ func garnir(liste: Array) -> void:
 				_decor.append(s)
 			continue
 		var t: Transform3D = vue.pose_de(def, nom, o[1], ici)
+		if o.size() > 4 and is_instance_valid(o[4]) and "tour" in o[4] and o[4].tour != 0.0:
+			t.basis = Basis(Vector3.UP, -float(o[4].tour)) * t.basis
 		var fume: Node3D = vue.vapeur(str(def.get("id", "")))
 		if fume != null:
 			add_child(fume)

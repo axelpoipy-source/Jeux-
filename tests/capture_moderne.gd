@@ -99,6 +99,7 @@ func _jouer(graine: int) -> void:
 	await images(60)
 	await prendre("1_jour_panne")
 	etat.reserve["houille"] = 90
+	Aide.relier(cite, "ligne_electrique")
 	cite._memo.clear()
 	cite.courant.compter(0.01)
 	print("part ", cite.courant.part())

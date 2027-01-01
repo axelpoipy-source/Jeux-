@@ -211,7 +211,7 @@
         "id": "malachite",
         "icone": "ui/ressources/malachite.png",
         "objectif": "Trouve la pierre verte",
-        "explication": "Suis la flèche jusqu'à la montagne, ta carte montre l'endroit. Frappe la roche tachée de vert avec un percuteur ou un pic.",
+        "explication": "Suis la flèche, ta carte montre l'endroit. Ramasse les pierres vertes au sol, puis creuse au pic là où la terre et la roche sont tachées de vert.",
         "condition": {
           "evenement": "extrait_malachite"
         }

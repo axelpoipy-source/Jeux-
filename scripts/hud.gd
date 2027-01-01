@@ -204,13 +204,18 @@ func _ready() -> void:
 	_placement.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_placement.visible = false
 	_racine.add_child(_placement)
-	for nom in ["confirmer", "annuler"]:
+	for nom in ["confirmer", "tourner", "annuler"]:
 		var b := Button.new()
-		b.icon = Donnees.texture("ui/icone_%s.png" % nom)
+		b.icon = Donnees.texture("ui/creation/tourner.png" if nom == "tourner" else "ui/icone_%s.png" % nom)
 		b.custom_minimum_size = Vector2(24, 24)
 		b.focus_mode = Control.FOCUS_NONE
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.pressed.connect(func(): partie.valider_placement() if nom == "confirmer" else partie.annuler_placement())
+		if nom == "tourner":           # un cran au toucher, puis sans fin tant qu'on le garde appuyé (_suivre_placement)
+			b.button_down.connect(func():
+				partie.tourner_placement(1)
+				_tourne_depuis = -0.3)
+		else:
+			b.pressed.connect(func(): partie.valider_placement() if nom == "confirmer" else partie.annuler_placement())
 		_placement.add_child(b)
 		_placement_boutons[nom] = b
 	_placement_raison = Label.new()
@@ -2101,6 +2106,7 @@ func montre_point(p: Vector2) -> bool:
 	return get_viewport().get_visible_rect().has_point(partie.monde.vers_ecran(p))
 
 
+var _tourne_depuis := 0.0         # le bouton « tourner » est tenu depuis ce temps, en crans
 var _pose_ici := Vector2.INF      # mode créatif : le clic qui vient de poser, dans le monde
 
 
@@ -2126,6 +2132,13 @@ func _entree_placement(event: InputEvent) -> bool:
 		return false
 	if event is InputEventKey and event.pressed and not event.echo and event.is_action("menu"):
 		partie.annuler_placement()
+		return true
+	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_R and partie.se_tourne():
+		partie.tourner_placement(-1 if event.shift_pressed else 1)
+		return true
+	if event is InputEventMouseButton and event.pressed and not event.is_command_or_control_pressed() and partie.se_tourne() \
+			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		partie.tourner_placement(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
 		return true
 	if event is InputEventMouseMotion:
 		if _glisse_plan:
@@ -2156,8 +2169,10 @@ func _entree_placement(event: InputEvent) -> bool:
 
 ## Où est le pied du plan pour que son dessin soit centré sur ce point de l'écran.
 func _pied_sous(ecran: Vector2) -> Vector2:
-	if partie.placement["fantome"] is Pont:
+	if partie.placement["fantome"] is Pont or RoueAEau.suit(partie.monde, partie.placement["recette"]):
 		return _point_du_monde(ecran)
+	if partie.placement["tour"] != 0.0:
+		return _point_du_monde(ecran) - partie.coeur_placement()
 	return _point_du_monde(ecran) + Vector2(0, partie.rect_placement().size.y / 2.0)
 
 
@@ -2184,8 +2199,16 @@ func _suivre_placement(avec_camp: bool) -> void:
 		_placement_boutons[nom].custom_minimum_size = Vector2(cote, cote)
 	_placement_boutons["confirmer"].visible = not _souris
 	_placement_boutons["confirmer"].modulate.a = 1.0 if ok else 0.45
-	_placement_raison.text = str(partie.placement.get("raison", ""))
-	_placement_raison.visible = not ok and _placement_raison.text != ""
+	var tourne: bool = partie.se_tourne() and not cache
+	_placement_boutons["tourner"].visible = tourne
+	if tourne and _placement_boutons["tourner"].button_pressed:
+		_tourne_depuis += get_process_delta_time()
+		var cran := 1.0 / float(Donnees.camp["placement"]["crans_par_s"])
+		if _tourne_depuis >= cran:
+			_tourne_depuis -= cran
+			partie.tourner_placement(1)
+	_placement_raison.text = str(partie.placement.get("raison", "")) if not ok else Langue.t("Molette ou R : tourner") if tourne and _souris else ""
+	_placement_raison.visible = _placement_raison.text != ""
 	_montrer_longueur()
 	_placement.size = _placement.get_combined_minimum_size()
 	var ecran := _taille_ecran()
@@ -2287,7 +2310,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 		return true
 	if _panneau != null:
 		return false
-	if event is InputEventMouseButton and event.pressed \
+	if event is InputEventMouseButton and event.pressed and (event.is_command_or_control_pressed() or not partie.se_tourne()) \
 			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var haut: bool = event.button_index == MOUSE_BUTTON_WHEEL_UP
 		if event.is_command_or_control_pressed() or _vue_haute():
@@ -2313,7 +2336,7 @@ func basculer(nom: String) -> void:
 	# mode créatif : le sac s'ouvre sur tout ce qui existe, les bâtiments en sont une partie
 	if Etat.creatif and nom == "sac":
 		nom = "creatif"
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "langue", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "perils", "bataille", "voisins", "port", "espace", "tri", "creatif"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "langue", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "perils", "bataille", "voisins", "port", "transports", "courant", "vapeur", "espace", "tri", "creatif"]):
 		return
 	# la cité née, le bouton Bâtiments montre la ville d'en haut ; de là, il ouvre les grands bâtiments
 	if nom == "camp" and _panneau_nom != "camp" and not _vue_haute() and not _chez_soi() and partie.monde.get("cite") != null and partie.monde.cite.existe():
@@ -2553,8 +2576,12 @@ func _remplir(arg) -> void:
 			FenetreVoisins.new(self).remplir(boite, _panneau_arg)
 		"port":
 			FenetrePort.new(self).remplir(boite, _panneau_arg)
+		"transports":
+			FenetreTransports.new(self).remplir(boite, _panneau_arg)
 		"espace":
 			FenetreEspace.new(self).remplir(boite, _panneau_arg)
+		"courant", "vapeur":
+			FenetreEnergie.new(self, _panneau_nom).remplir(boite, _panneau_arg)
 		"carte":
 			_remplir_carte(boite)
 		"tribu":
@@ -3675,7 +3702,7 @@ func grossissement(taille: Vector2) -> float:
 
 ## Fenêtres faites pour la souris (boutons de BOUTON unités, petites lignes) : au doigt, elles s'agrandissent
 ## tout entières, si bien que leurs boutons font 7 mm et que leurs mots suivent (Axel, 25/12).
-const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "espace", "poste", "bete", "causerie", "echange", "metiers", "ascenseur"]
+const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "espace", "poste", "bete", "causerie", "echange", "metiers", "ascenseur", "transports", "courant", "vapeur"]
 ## Fenêtres déjà mesurées pour le doigt, mais écrites petit : au doigt, elles grossissent tant que tout tient à l'écran.
 const ELARGIES := ["menu", "tribu", "points", "nouvelle", "deuil", "defaite", "maj", "commandes", "langue", "aide", "savoir", "fiche", "ensemble"]
 const BOUTON := 26.0
@@ -4071,7 +4098,8 @@ func _remplir_carte(boite: Control) -> void:
 	if a == null:
 		return
 	var dessous: bool = partie.humain != null and partie.monde.sous_terre(partie.humain.position)
-	_titre(boite, str(Donnees.grottes.get("carte", {}).get("titre", Langue.t("Carte"))) if dessous else Langue.t("Carte"))
+	var mine: bool = dessous and partie.monde.gen.est_mine(partie.monde.gen.rang_grotte(partie.humain.position))
+	_titre(boite, str(Gisements.conf()["galerie"]["titre_carte"]) if mine else str(Donnees.grottes.get("carte", {}).get("titre", Langue.t("Carte"))) if dessous else Langue.t("Carte"))
 	var ecran := _taille_ecran()
 	var vue: Control = preload("res://scripts/vue_atlas.gd").new()
 	vue.custom_minimum_size = Vector2(clampf(ecran.x - 80, 220, 440), clampf(ecran.y - 130, 110, 230)).floor()
