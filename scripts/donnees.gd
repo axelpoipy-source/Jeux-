@@ -55,6 +55,7 @@ var molette: Dictionary = {}       # molette : choix de la case de la barre d'in
 var ramassage_continu: Dictionary = {}  # action maintenue : enchaîner les gestes autour de soi
 var noms_commandes: Dictionary = {}
 const FICHIER_CONTROLES := "user://controles.json"
+const FICHIER_CONTROLES_3D := "user://controles_3d.json"
 var climat: Dictionary = {}
 var effets_du_ciel: Dictionary = {}    # ce que disent saison, temps et ressenti au survol (data/besoins.json)
 var ambiance: Dictionary = {}
@@ -283,13 +284,26 @@ func charger() -> void:
 	barre = c.get("barre", {})
 	ramassage_continu = c.get("ramassage_continu", {})
 	molette = c.get("molette", {})
+	noms_commandes = c.get("noms", {})
+	_lire_touches(c)
+
+
+## Les touches de cette version : la 3D a les siennes (« touches_3d »), et garde à part celles que le joueur y choisit.
+func _lire_touches(c: Dictionary = {}) -> void:
+	if c.is_empty():
+		c = _lire(RACINE + "controles.json")
 	controles_defaut = c.get("touches", {})
+	if lisse:
+		for a in c["touches_3d"]:
+			if a != "note":
+				controles_defaut[a] = c["touches_3d"][a]
+	elif InputMap.has_action("sauter"):
+		InputMap.erase_action("sauter")
 	if Langue.code != "fr":      # Z, Q, S, D ici, W, A, S, D ailleurs : la touche à annoncer passe en tête
 		var ailleurs: Dictionary = c["clavier_qwerty"]["touches"]
 		for a in ailleurs:
 			controles_defaut[a].erase(ailleurs[a])
 			controles_defaut[a].push_front(ailleurs[a])
-	noms_commandes = c.get("noms", {})
 	controles = controles_defaut.duplicate(true)
 	_lire_controles_joueur()
 	_installer_controles()
@@ -601,6 +615,9 @@ func passer_au_lisse(oui: bool) -> void:
 	lisse = oui
 	_textures.clear()
 	_feuilles_des_buissons(oui)
+	_lire_touches()
+	for a in astuces.get("astuces", []) if oui else []:
+		a["texte"] = a.get("texte_3d", a["texte"])
 
 
 ## Plus de tas de feuilles dans la version 3D (Axel, 1/1 : « qu'on puisse ramasser les feuilles dans les
@@ -745,11 +762,15 @@ func zoom_min() -> float:
 	return n[0] if not n.is_empty() else float(ECHELLE_ART)
 
 
+func _fichier_touches() -> String:
+	return FICHIER_CONTROLES_3D if lisse else FICHIER_CONTROLES
+
+
 ## Les touches choisies par le joueur (écran Commandes) remplacent celles par défaut, action par action.
 func _lire_controles_joueur() -> void:
-	if not FileAccess.file_exists(FICHIER_CONTROLES):
+	if not FileAccess.file_exists(_fichier_touches()):
 		return
-	var f := FileAccess.open(FICHIER_CONTROLES, FileAccess.READ)
+	var f := FileAccess.open(_fichier_touches(), FileAccess.READ)
 	var d = JSON.parse_string(f.get_as_text())
 	if typeof(d) != TYPE_DICTIONARY:
 		return
@@ -774,12 +795,12 @@ func redefinir_touche(action: String, touche: String) -> void:
 func reinitialiser_controles() -> void:
 	controles = controles_defaut.duplicate(true)
 	_installer_controles()
-	if FileAccess.file_exists(FICHIER_CONTROLES):
-		DirAccess.remove_absolute(FICHIER_CONTROLES)
+	if FileAccess.file_exists(_fichier_touches()):
+		DirAccess.remove_absolute(_fichier_touches())
 
 
 func _sauver_controles() -> void:
-	var f := FileAccess.open(FICHIER_CONTROLES, FileAccess.WRITE)
+	var f := FileAccess.open(_fichier_touches(), FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(controles, "\t"))
 

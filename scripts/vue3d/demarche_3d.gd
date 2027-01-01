@@ -4,6 +4,9 @@ extends AnimationTree
 ## parcouru : à chaque vitesse, la longueur de pas d'une vraie personne, et des pieds qui ne glissent pas.
 ## Longueurs : data/vue3d_allures.json, écrit par outils/modeles3d/gens.py.
 
+## Un saut n'attend pas : secondes pour entrer dans ces gestes ou en sortir, au lieu de 0,32.
+const UNE_FOIS := ["saut", "saut_elan", "entre_eau", "sort_eau", "coucher"]
+const FONDUS := {"saut": 0.07, "saut_elan": 0.1, "coucher": 0.25}
 var _vitesses: Array = []
 var _foulees: Array = []
 var _v := 0.0                          # la vitesse que montre le corps (m/s)
@@ -38,6 +41,8 @@ func configurer(j: AnimationPlayer, allures: Dictionary) -> void:
 	b.connect_node("choix", 0, "cadence")
 	for k in autres.size():
 		choix.set_input_name(k + 1, autres[k])
+		if autres[k] in UNE_FOIS:                # fini, il garde sa dernière pose le temps du fondu
+			j.get_animation(autres[k]).loop_mode = Animation.LOOP_NONE
 		b.add_node(autres[k], _noeud(autres[k]))
 		b.add_node("ou_" + str(autres[k]), AnimationNodeTimeSeek.new())
 		b.connect_node("ou_" + str(autres[k]), 0, autres[k])
@@ -62,6 +67,7 @@ func jouer(geste: String, v: float, delta: float, ou := -1.0) -> void:
 	if geste != _geste:
 		if geste == "va":
 			_v = maxf(v, 0.35)
+		(tree_root.get_node("choix") as AnimationNodeTransition).xfade_time = float(FONDUS.get(geste, FONDUS.get(_geste, 0.32)))
 		_geste = geste
 		set("parameters/choix/transition_request", geste)
 	if ou >= 0.0 and geste != "va":

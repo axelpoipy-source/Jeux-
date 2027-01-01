@@ -1317,9 +1317,9 @@ func rechauffe_a(p: Vector2) -> Dictionary:
 func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 	if roche_bloque(p):
 		return false
-	if eau_bloque(p) and not sur_pont(p) and not (ignore != null and "membre_id" in ignore and embarcation_a(p) != ""):
-		return false
 	var en3 := en_3d()
+	if eau_bloque(p) and not sur_pont(p) and not (ignore != null and "membre_id" in ignore and (embarcation_a(p) != "" or en3 and ignore.peut_nager(p))):
+		return false
 	if en3 and not vue3d.formes.libre(p, r, ignore):
 		return false               # en 3D, le contour vrai de ce qu'on voit
 	var m := morceau_de(p)
@@ -2053,6 +2053,7 @@ func clotures(famille: String) -> Enceinte:
 func placer_objet(id: String, p: Vector2) -> Node:
 	var o := _creer(id, "", p)
 	places.append(o)
+	_a_montrer(p)
 	if o.rayon_solide > 0.0:
 		_poses_solides.append(o)
 	enceinte.a_refaire()
@@ -2099,6 +2100,7 @@ func effacer_restes(p: Vector2) -> void:
 
 
 func enlever(o: Node) -> void:
+	_a_montrer(o.position)
 	places.erase(o)
 	if o is ObjetCarte and not o.pont.is_empty():
 		maj_ponts()
@@ -2175,7 +2177,14 @@ func _nus_de_liste(l: Array) -> void:
 
 
 ## Un objet de la carte a changé (épuisé, repoussé) : son état survivra au déchargement.
+## En 3D, ce qui vient de changer ici se redessine sans attendre (scripts/vue3d/vue_3d.gd).
+func _a_montrer(p: Vector2) -> void:
+	if en_3d():
+		vue3d.changes[morceau_de(p)] = true
+
+
 func noter_etat(o: Node) -> void:
+	_a_montrer(o.position)
 	if o.cle == "" or o.cle.begins_with("_"):
 		return
 	# un objet intact renaît pareil de la graine : ne garder que ce qui a changé, sinon la sauvegarde

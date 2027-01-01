@@ -366,7 +366,7 @@ func suivre(delta: float) -> void:
 		if n >= 0.0:
 			for q in _flammes:
 				q.material_override.set_shader_parameter("jour", part)
-	visible = double.visible and (not _quidam or double.modulate.a > 0.35) and not (_quidam and double.get("_sommeil") != null and double._sommeil.dedans())
+	visible = double.visible and (not _quidam or double.modulate.a > 0.35) and not (_quidam and double.get("_sommeil") != null and double._sommeil.dedans()) and _entre_dans_sa_hutte() < 0.85
 	if _quidam and visible and assise == null:
 		_en_armes()
 	if not visible:
@@ -477,13 +477,16 @@ func _promener(p: Vector2, delta: float) -> void:
 		return
 	var c: Dictionary = vue.conf["demarche"]
 	p.y += _leve
+	var entre := _entre_dans_sa_hutte()
+	if entre > 0.0:                        # il se baisse, passe la porte et disparaît à l'intérieur ; au réveil, il en ressort
+		p = p.lerp(double._sommeil.lit_ou, smoothstep(0.0, 0.9, entre))
 	if _ici == Vector2.INF or _ici.distance_to(p) > 8.0 * vue.U:      # il a changé d'endroit d'un coup (chargement, porte)
 		_ici = p
 		_glisse = Vector2.ZERO
 	var avant := _allure
 	if delta > 0.0:
 		# un ressort sans rebond : pas de départ ni d'arrêt d'un coup
-		var w := 2.0 / float(c["inertie_s"])
+		var w := 2.0 / float(vue.conf["nage"]["inertie_s"] if _nage else c["inertie_s"])
 		var x := w * delta
 		var e := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
 		var ecart: Vector2 = (_ici - p) / vue.U
@@ -493,8 +496,22 @@ func _promener(p: Vector2, delta: float) -> void:
 		_allure = _glisse.length()
 		_elan = lerpf(_elan, clampf((_allure - avant) / delta, -9.0, 9.0), 1.0 - exp(-7.0 * delta))
 	position = vue.vers3(_ici)
-	_marche = lerpf(_marche, vue.formes.marche(_ici), 1.0 - exp(-13.0 * delta))
-	position.y = vue.pied_a(_ici) + _marche + _leve / vue.U
+	var tribu := "franchit" in double
+	_marche = lerpf(_marche, vue.formes.marche(_ici, double.franchit if tribu else 0.0), 1.0 - exp(-13.0 * delta))
+	var y: float = vue.pied_a(_ici) + _marche + _leve / vue.U
+	var saute: bool = tribu and double.en_l_air
+	if tribu:
+		_dans_l_eau(delta)
+		if vue.carte.eau_bloque(_ici) and not vue.carte.sur_pont(_ici):
+			y = maxf(y, vue.eau(_ici) - vue.NAGE_M + 0.03 * sin(vue.horloge * 1.7 + _hasard * 9.0) * _flotte)
+		if saute:
+			y = maxf(y, double.altitude)
+		if saute != _sautait:          # le pied quitte ou retrouve le sol sans à-coup, même sur une pente
+			_sautait = saute
+			_rattrape = clampf(position.y - y, -0.6, 0.6)
+		_rattrape *= exp(-16.0 * delta)
+		y += _rattrape
+	position.y = y
 	if _quidam and vue.eau(_ici) - position.y > 1.0:       # sans pont, une troupe passe l'eau profonde debout sur ses radeaux
 		position.y = vue.eau(_ici) + float(vue.conf["mains"]["fonds"]["radeau"])
 	if _quidam and _coucher():
@@ -519,10 +536,10 @@ func _promener(p: Vector2, delta: float) -> void:
 		if q != Vector2.ZERO:
 			vers = atan2(q.x, q.y)
 	# il se tourne en y mettant du corps : vite mais jamais d'un coup
-	var voulu := clampf(angle_difference(_cap, vers) * float(c["tourne"]), -float(c["tourne_max"]), float(c["tourne_max"]))
+	var voulu := clampf(angle_difference(_cap, vers) * float(c["tourne"]), -_tourne_max(c), _tourne_max(c))
 	_vire = lerpf(_vire, voulu, 1.0 - exp(-14.0 * delta))
 	_cap = wrapf(_cap + _vire * delta, -PI, PI)
-	var penche := clampf(_elan * 0.022, -0.10, 0.14)
+	var penche := clampf(_elan * 0.022, -0.10, 0.14) + 0.55 * smoothstep(0.0, 0.35, entre)
 	var cote := clampf(-_vire * _allure * 0.016, -0.17, 0.17)
 	_corps.basis = Basis(Vector3.UP, _cap) * Basis(Vector3.RIGHT, penche) * Basis(Vector3.BACK, cote)
 	var a := _geste_du_corps(occupe)
@@ -531,18 +548,72 @@ func _promener(p: Vector2, delta: float) -> void:
 		a = "ramer" if _allure > 0.2 else "ramer_repos"
 	elif _leve_monte:
 		a = "grimper"
-	elif _allure > 0.22 and a != "couche" and not (_quidam and _ou >= 0.0):
+	elif tribu and double.saut_s >= 0.0:
+		a = "saut_elan" if double.saut_elan else "saut"
+		ou = double.part_du_saut()
+	elif _nage or _sort_s > 0.0:
+		a = _geste_dans_l_eau()
+		ou = _ou
+	elif _allure > 0.22 and not a.begins_with("couch") and not (_quidam and _ou >= 0.0):
 		a = "va"
-	elif (occupe or _quidam) and _ou >= 0.0:
+	elif (occupe or _quidam or a == "coucher") and _ou >= 0.0:
 		ou = _ou
 	_demarche.jouer(a, _allure, delta, ou)
 	_expression.miroir = _mains.occupee()
 	_expression.jouer(str(double.get_meta("vivant")["geste"]) if double.has_meta("vivant") and a != "va" and a != "couche" and ou < 0.0 else "", delta)
 	_mains.geste = a
 	_mains.instant = ou
-	_mains.tenir("pagaie" if barque != "" else ("" if a == "couche" else _tenu()))
+	_mains.tenir("pagaie" if barque != "" else ("" if a.begins_with("couch") or _nage or _sort_s > 0.0 else _tenu()))
 	if a == "va" and double.has_method("empreinte_en"):
 		_marquer()
+
+
+func _entre_dans_sa_hutte() -> float:
+	return double._sommeil.part() if "_sommeil" in double and double._sommeil != null and double._sommeil.dedans() and not _quidam else 0.0
+
+
+var _sautait := false
+var _rattrape := 0.0                   # ce qui reste d'un écart de hauteur, vite effacé (m)
+var _nage := false
+var _flotte := 0.0                     # de 0 à 1 : porté par l'eau
+var _entre_s := 0.0                    # secondes qui restent de l'entrée dans l'eau, de la sortie
+var _sort_s := 0.0
+
+
+func _tourne_max(c: Dictionary) -> float:
+	return float(vue.conf["nage"]["tourne_max"] if _nage else c["tourne_max"])
+
+
+## L'eau lui arrive au ventre : il s'allonge sur l'eau et nage ; dès qu'il a pied, il se redresse.
+func _dans_l_eau(delta: float) -> void:
+	var n: Dictionary = vue.conf["nage"]
+	if double.nage != _nage:
+		_nage = double.nage
+		if _nage:
+			_entre_s = float(n["entre_s"]) * (1.0 - clampf(_sort_s / float(n["sort_s"]), 0.0, 1.0))
+			_sort_s = 0.0
+		elif vue.carte.eau_a(double.position) != 0:
+			_sort_s = float(n["sort_s"]) * (1.0 - clampf(_entre_s / float(n["entre_s"]), 0.0, 1.0))
+			_entre_s = 0.0
+		if vue.carte.effets != null:
+			vue.carte.effets.emettre("plouf_3d", double.position)
+	_entre_s = maxf(0.0, _entre_s - delta)
+	_sort_s = maxf(0.0, _sort_s - delta)
+	_flotte = move_toward(_flotte, 1.0 if _nage else 0.0, delta * 1.5)
+
+
+func _geste_dans_l_eau() -> String:
+	var n: Dictionary = vue.conf["nage"]
+	_ou = -1.0
+	if _sort_s > 0.0:
+		_ou = minf(0.999, 1.0 - _sort_s / float(n["sort_s"]))
+		return "sort_eau"
+	if _entre_s > 0.0:
+		_ou = minf(0.999, 1.0 - _entre_s / float(n["entre_s"]))
+		return "entre_eau"
+	if _allure < 0.22:
+		return "surplace"
+	return "crawl" if _allure > (float(n["brasse"]) + float(n["crawl"])) / 2.0 else "brasse"
 
 
 ## Posé là d'un coup, immobile, tourné vers « vers » : il n'y est pas venu en marchant.
@@ -696,6 +767,11 @@ func _geste_du_corps(occupe: bool) -> String:
 	if sp == null:
 		return "repos"
 	if "_couche" in double and double._couche:
+		if _entre_dans_sa_hutte() > 0.0:
+			return "repos"
+		if double._sommeil != null and double._sommeil.part() < 0.999:
+			_ou = double._sommeil.part() * 0.999
+			return "coucher"
 		return "couche"
 	if double.has_meta("vivant"):
 		var v: Dictionary = double.get_meta("vivant")

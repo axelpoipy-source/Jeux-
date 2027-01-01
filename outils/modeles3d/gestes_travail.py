@@ -39,7 +39,7 @@ def geste(duree, base, cles):
         q = {n: f[n](min(u * duree, ts[-1])) for n in noms}
         ou = {c: q["o" + c] for c in "gd" if "o" + c in q}
         return Pose(q["bassin"], q["rot"], q["ventre"], q["torse"], q["cou"], q["tete"], {"g": q["mg"], "d": q["md"]}, {"g": q["cg"], "d": q["cd"]},
-                    {"g": q["pg"], "d": q["pd"]}, {"g": q["gg"], "d": q["gd"]}, outil=ou or None, deux=float(q["deux"][0]) if "deux" in q else None,
+                    {"g": q["pg"], "d": q["pd"]}, {"g": q["gg"], "d": q["gd"]}, outil=ou or None, deux=float(q["deux"][0]) if "deux" in q else None, couche=tuple(q["co"]) if "co" in q else None,
                     doigts={"g": float(q["dg"][0]), "d": float(q["dd"][0])}, ample=float(q["am"][0]) if "am" in q else .018)
     return pose, duree
 
@@ -407,4 +407,6 @@ def dormir():
 
 
 T["frapper"] = T["coup_court"]
+from gestes_corps import CORPS            # sauter, nager, se coucher
+T.update(CORPS)
 TRAVAIL = {**T, "couche": (dormir(), 5.0)}

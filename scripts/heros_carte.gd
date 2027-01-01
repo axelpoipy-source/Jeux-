@@ -352,6 +352,9 @@ static func anim_geste(def: Dictionary) -> String:
 
 ## Geste de duree secondes (0 : aucun, l'effet est immédiat) ; fin est appelé à la fin. vers : point regardé.
 func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
+	if anim == "dormir" and nage:
+		Etat.refuser_pour("nage_dormir")
+		return
 	annuler()
 	_lever()
 	_avancer_corps(Vector2.ZERO)
@@ -733,9 +736,13 @@ func _process(delta: float) -> void:
 		var vu := position.distance_to(_pos_vue) / delta if _pos_vue.x != INF else 0.0
 		allure_vue = lerpf(allure_vue, minf(vu, 300.0), 1.0 - exp(-10.0 * delta))
 	_pos_vue = position
+	if carte != null:
+		_maj_nage()
 	if distant:
 		_suivre_reseau(delta)
 		return
+	if carte != null:
+		_monter_et_tomber(delta)
 	_soif -= delta
 	if not _coups.is_empty() or _fente != null:
 		_fente_possible = true
@@ -827,7 +834,8 @@ func _commandes(delta: float) -> bool:
 		_marcher(jd.normalized(), delta, INF, 1.0 if court else clampf(f / 0.9, 0.35, 1.0))
 		return true
 	# en 3D, celui qui courait fait encore quelques pas en ralentissant : personne ne s'arrête net en pleine course
-	if carte.en_3d() and is_nan(cible.x) and _allure_3d > float(Donnees.vue3d["demarche"]["au_pas"]) and _sans_pas < maxf(0.25, delta * 2.5):
+	if carte.en_3d() and is_nan(cible.x) and _allure_3d > float(Donnees.vue3d["demarche"]["au_pas"]) and _sans_pas < maxf(0.25, delta * 2.5) \
+			or en_l_air and _allure_3d > 0.0:
 		_marcher(_dernier_sens, delta, INF, 0.0)
 		return true
 	return false
@@ -1185,6 +1193,132 @@ func _contourner(p: Vector2, dir: Vector2, pas: float, r: float) -> Vector2:
 	return p
 
 
+# ------------------------------------------------------------------ sauter, tomber, nager (en 3D, Axel, 1er janvier)
+const GRAVITE := 12.5                # m/s² : un peu plus que la vraie, le saut reste vif
+var altitude := NAN                  # où sont ses pieds (m), quand le joueur le dirige
+var en_l_air := false
+var saut_elan := false               # en courant : une grande foulée
+var saut_total := 0.0                # secondes en l'air attendues
+var saut_s := -1.0                   # secondes depuis l'appel (le corps se ramasse, pousse, retombe), négatif : il ne saute pas
+var franchit := 0.0                  # hauteur de ce qu'il passe ou de ce sur quoi il monte (m)
+var nage := false
+var _chute_v := 0.0                  # vitesse vers le haut (m/s)
+var _rive := Vector2.INF             # dernier endroit où il avait pied
+
+
+func _saut() -> Dictionary:
+	return Donnees.vue3d["saut"]
+
+
+## Un saut : d'un appel sur place, ou d'une foulée en courant.
+func sauter() -> void:
+	if carte == null or not carte.en_3d() or saut_s >= 0.0 or en_l_air or occupe() or _couche or nage or en_bateau() \
+			or carte.vue3d.profondeur(position) > 0.7:
+		return
+	if cible_objet == null:
+		annuler()
+	saut_elan = _allure_3d * vitesse / 16.0 > float(_saut()["elan_des"])
+	saut_s = 0.0
+
+
+## À quel instant du geste il quitte le sol (s), et où en est le saut, de 0 à 1.
+func _appel_s() -> float:
+	return float(_saut()["appel_elan_s" if saut_elan else "appel_s"])
+
+
+func part_du_saut() -> float:
+	var t := float(_saut()["duree_elan_s" if saut_elan else "duree_s"])
+	var a := _appel_s()
+	var r := float(_saut()["recoit_elan_s" if saut_elan else "recoit_s"])
+	if saut_s < a and not en_l_air:
+		return saut_s / t
+	if en_l_air:          # la vitesse dit où il en est : il monte, il plane, il retombe
+		var v0 := sqrt(2.0 * GRAVITE * float(_saut()["haut_elan_m" if saut_elan else "haut_m"]))
+		return lerpf(a, r, clampf(0.5 - 0.5 * _chute_v / v0, 0.0, 1.0)) / t
+	return minf(saut_s / t, 0.999)
+
+
+func _monter_et_tomber(delta: float) -> void:
+	if not carte.en_3d() or not selectionne or _couche or en_bateau() or not carte.vue3d.complet_en(position):
+		altitude = NAN
+		en_l_air = false
+		saut_s = -1.0
+		franchit = 0.0
+		return
+	var sol: float = carte.vue3d.appui(position, franchit)
+	if is_nan(altitude) or absf(altitude - sol) > 30.0:
+		altitude = sol
+	if saut_s >= 0.0:
+		saut_s += delta
+		if not en_l_air and saut_s >= _appel_s() and saut_s - delta < _appel_s():
+			en_l_air = true
+			_chute_v = sqrt(2.0 * GRAVITE * float(_saut()["haut_elan_m" if saut_elan else "haut_m"]))
+			Sons.moment("saut", position)
+	elif not en_l_air and altitude - sol > float(_saut()["tombe_des_m"]) + 1.3 * position.distance_to(_avant_saut) / 16.0:
+		en_l_air = true        # le sol se dérobe : il tombe
+		saut_elan = false
+		saut_s = _appel_s()
+		_chute_v = 0.0
+	if en_l_air:
+		_chute_v -= GRAVITE * delta
+		altitude += _chute_v * delta
+		if _chute_v <= 0.0 and altitude <= sol:
+			en_l_air = false
+			altitude = sol
+			saut_s = float(_saut()["recoit_elan_s" if saut_elan else "recoit_s"])
+			if carte.vue3d.profondeur(position) > 0.05:
+				carte.effets.emettre("plouf_3d", position)
+				Sons.moment("plouf", position)
+			else:
+				Sons.moment("retombe", position)
+	else:
+		altitude = sol
+		# sitôt reçu, on repart : la fin du geste ne retient pas celui qui marche
+		if saut_s > _appel_s() and (pousse != Vector2.ZERO or saut_s >= float(_saut()["duree_elan_s" if saut_elan else "duree_s"])):
+			saut_s = -1.0
+	franchit = altitude - carte.vue3d.pied_a(position) + float(_saut()["jambes_m"])
+	_avant_saut = position
+
+
+var _avant_saut := Vector2.INF
+
+
+## A-t-il de l'eau jusqu'au ventre ? Alors il nage, jusqu'à ce qu'il ait pied.
+func _maj_nage() -> void:
+	if not carte.en_3d() or not carte.eau_bloque(position) or en_bateau() or carte.sur_pont(position):
+		nage = false
+		_rive = position
+		return
+	var prof: float = carte.vue3d.profondeur(position)
+	if prof < carte.vue3d.NAGE_M - 0.08:
+		nage = false
+		_rive = position
+	elif not nage and not en_l_air and prof >= carte.vue3d.NAGE_M:
+		nage = true
+		carte.signaler_bord(position)      # l'idée du radeau, de la pirogue ou du pont vient à celui qui nage
+
+
+## Peut-il se mettre à l'eau en p ? Celui que l'on dirige et ceux qui le suivent, jamais trop loin de la rive.
+func peut_nager(p: Vector2) -> bool:
+	if not (selectionne or _suit or _renfort > 0.0 or nage):
+		return false
+	var d := p.distance_to(_rive)
+	return Etat.creatif or _rive == Vector2.INF or d <= float(Donnees.vue3d["nage"]["loin_m"]) * 16.0 or d < position.distance_to(_rive)
+
+
+## Dans l'eau profonde, l'allure d'un nageur ; avant d'avoir perdu pied, on avance de plus en plus lourdement.
+func _allure_dans_l_eau(voulue: float, delta: float) -> float:
+	var n: Dictionary = Donnees.vue3d["nage"]
+	var pleine := vitesse / 16.0
+	var v := float(n["crawl"] if court else n["brasse"]) * minf(1.0, voulue)
+	if not nage:
+		v = lerpf(float(n["au_gue"]), float(n["brasse"]), clampf(carte.vue3d.profondeur(position) / carte.vue3d.NAGE_M, 0.0, 1.0)) * minf(1.0, voulue)
+	_sans_pas = 0.0
+	_reste_m = INF
+	_allure_3d = move_toward(_allure_3d, v / pleine, float(n["elan"] if _allure_3d * pleine < v else n["frein"]) / pleine * delta)
+	return _allure_3d
+
+
 var _cote := 0.0                     # de quel côté il contourne ce qui gêne
 var _sans_cote := 9.0                # secondes depuis qu'il n'a plus rien à contourner
 var _en_marche := 0.0                # secondes de marche sans s'arrêter
@@ -1206,6 +1340,10 @@ func _montee_en_allure(f: float, delta: float) -> float:
 	_en_marche += delta
 	var pas := float(c["au_pas"])
 	var pleine := vitesse / 16.0           # m/s du jeu à plat
+	if en_l_air:                    # rien sous les pieds : on garde son élan
+		_reste_m = INF
+		_allure_3d = maxf(_allure_3d, minf(f, float(_saut()["air"])))
+		return _allure_3d
 	f = minf(f, maxf(pas, sqrt(2.0 * float(c["frein"]) * maxf(_reste_m, 0.0)) / pleine))
 	_reste_m = INF
 	if not court and _en_marche < float(c["trot_apres_s"]):
@@ -1230,8 +1368,16 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 	if carte.en_3d():
 		if f <= 0.0:
 			court = false
-		f = _montee_en_allure(f, delta)
-	var pas := minf(vitesse * f * carte.vitesse_a(position) * delta, max_d)
+		if saut_s >= 0.0 and not en_l_air and not saut_elan and saut_s <= _appel_s():
+			f = 0.0                  # il se ramasse avant de sauter
+	var milieu := 1.0
+	if carte.en_3d() and carte.eau_bloque(position) and not en_bateau() and not carte.sur_pont(position) and not en_l_air:
+		f = _allure_dans_l_eau(f, delta)
+	else:
+		if carte.en_3d():
+			f = _montee_en_allure(f, delta)
+		milieu = carte.vitesse_a(position)
+	var pas := minf(vitesse * f * milieu * delta, max_d)
 	var voulu := position + dir * pas
 	# un long pas (appareil lent) se fait par petits bouts : d'un seul coup, on enjambait une bande de mer
 	# et on restait enfermé de l'autre côté (23/12)
@@ -1249,7 +1395,7 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		carte.signaler_bord(voulu)
 		if selectionne and p.distance_to(position) < pas * 0.1 and Etat.temps_jeu - _eau_dite > 12.0:
 			_eau_dite = Etat.temps_jeu      # une fois de temps en temps, pas à chaque pas contre la rive
-			Etat.refuser_pour("eau")
+			Etat.refuser_pour("nage_loin" if nage else "eau")
 	if absf(dir.x) > 0.2:
 		sprite.flip_h = dir.x < 0.0
 	var anim := "course" if court and sprite.sprite_frames.has_animation("course") else "marche"
