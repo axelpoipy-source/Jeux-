@@ -5482,7 +5482,7 @@
 "Le courant pour %d habitants, par ses lignes": "送電線で住民%d人に電気を届ける",
 "Il lui faut l'électricité d'une ligne": "送電線からの電気が必要",
 "Habitants qui ont l'électricité. Touche pour régler.": "電気が届いている住民。タップで調整。",
-"Pas de courant : relie ce bâtiment à une centrale, ou donne-lui la priorité.": "電気が来ていない：発電所につなぐか、優先にしよう。",
+"Pas de courant : relie ce bâtiment à une centrale, ou donne-lui la priorité.": "電気が来ていない：発電所につなぐか、先に回そう。",
 "Électricité": "電気",
 "%s produits": "発電 %s",
 "%s demandés": "必要 %s",

@@ -334,7 +334,7 @@ def ecrire():
     ims, _ = I.serrer(brut)
     un(I.planche_images([I.boucher(i) for i in ims]), DOSSIER + "/salle_machine.png", ind)
     print("cadre", ims[0].width // 2, ims[0].height // 2, "fumée", I.sommet(brut, salle_machine()[1]))
-    un(palier().crop((8, 4, 36, 90)), DOSSIER + "/palier.png", ind)
+    un(palier().crop((8, 2, 36, 90)), DOSSIER + "/palier.png", ind)
     un(pylone(), DOSSIER + "/pylone.png", mod)
     un(volant(), "ui/energie/volant.png", ind)
     un(icone_arbre(), "ui/energie/icone_arbre.png", ind)
