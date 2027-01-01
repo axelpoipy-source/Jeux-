@@ -91,6 +91,12 @@
       "X"
     ]
   },
+  "touches_3d": {
+    "note": "La version 3D : Espace saute (Axel, 1er janvier), E agit, comme dans les jeux en 3D ; le reste ne change pas.",
+    "sauter": ["Space"],
+    "agir": ["E", "Enter"],
+    "inventaire": ["I"]
+  },
   "clavier_qwerty": {
     "note": "Hors du français, la touche montrée d'abord pour marcher est celle des claviers QWERTY et QWERTZ ; toutes marchent toujours.",
     "touches": {
@@ -104,6 +110,7 @@
     "haut": "Aller en haut",
     "bas": "Aller en bas",
     "agir": "Agir / ramasser",
+    "sauter": "Sauter",
     "fabriquer": "Fabriquer",
     "utiliser": "Utiliser ce qu'on a en main (ou clic droit)",
     "arbre": "Savoirs",
@@ -161,6 +168,8 @@
       "vide": "Il n'y a plus rien à prendre",
       "saison": "Rien en cette saison : reviens %s",
       "eau": "L'eau est trop profonde pour passer à pied",
+      "nage_loin": "La rive est trop loin : tu n'irais pas plus loin à la nage",
+      "nage_dormir": "On ne dort pas dans l'eau : rejoins la rive",
       "manger": "Tu n'as rien à manger",
       "combine_vide": "Pose d'abord des choses sur la peau",
       "combine_occupe": "Attends la fin de ton geste",

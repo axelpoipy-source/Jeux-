@@ -6,6 +6,7 @@ import numpy as np
 from argile import *
 from argile import _v
 from nature import _u, melange, feuilles, ecorce, _teinte, _sol, _mousse
+from cassure import casse
 from flore import allege, tige, rocher, UP, vide
 
 BOIS = ("46321f", "94714e")
@@ -342,10 +343,8 @@ _pierres = {}
 
 def _PIERRES(i, L):
     if (i, L) not in _pierres:
-        m = rocher(0, 100 + i, (1., .95, 1.), ("8a8a8a", "8f8f8f"), facettes=10, lisse=.07, seuil=9)["argile"]
-        m["v"][:, 1] -= .40
-        m["ao"] = np.ones(len(m["v"]))
-        m = allege(m, [150, 48, 14][L])
+        m = casse((1., .95, 1.), 100 + i, ("808080", "959595"), L, eclats=3, use=.03, pas=[.75, 9][min(L, 1)], coupes=[7, 5, 3][L])
+        m.pop("_p")
         m["v"] = m["v"] / np.abs(m["v"]).max(0)
         _pierres[(i, L)] = m
     return _pierres[(i, L)]

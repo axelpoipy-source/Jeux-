@@ -55,6 +55,7 @@ var molette: Dictionary = {}       # molette : choix de la case de la barre d'in
 var ramassage_continu: Dictionary = {}  # action maintenue : enchaîner les gestes autour de soi
 var noms_commandes: Dictionary = {}
 const FICHIER_CONTROLES := "user://controles.json"
+const FICHIER_CONTROLES_3D := "user://controles_3d.json"
 var climat: Dictionary = {}
 var effets_du_ciel: Dictionary = {}    # ce que disent saison, temps et ressenti au survol (data/besoins.json)
 var ambiance: Dictionary = {}
@@ -80,6 +81,8 @@ var regne: Dictionary = {}          # data/regne.json : gouverner la cité (titr
 var campagne: Dictionary = {}       # data/campagne.json : éclaireurs, marches, sièges, termes de paix
 var espionnage: Dictionary = {}     # data/espionnage.json : espions chez les voisins, espions chez nous, guet
 var bataille: Dictionary = {}       # data/bataille.json : corps, ordres, formations, moral de l'armée
+var ames: Dictionary = {}           # data/ames.json : caractères, humeurs, sujets et souvenirs des gens
+var paroles: Dictionary = {}        # data/paroles.json : ce qu'ils se disent
 var territoires: Dictionary = {}    # data/territoires.json : les terres entre les cités, leurs bornes et leurs gardes
 var combat: Dictionary = {}         # data/combat.json : la bataille en temps réel sur la carte
 var armee: Dictionary = {}          # data/armee.json : les soldats et ce qu'ils portent
@@ -251,6 +254,8 @@ func charger() -> void:
 	bataille = _lire(RACINE + "bataille.json")
 	combat = _lire(RACINE + "combat.json")
 	campagne = _lire(RACINE + "campagne.json")
+	ames = _lire(RACINE + "ames.json")
+	paroles = _lire(RACINE + "paroles.json")
 	territoires = _lire(RACINE + "territoires.json")
 	espionnage = _lire(RACINE + "espionnage.json")
 	caravanes = _lire(RACINE + "caravanes.json")
@@ -279,13 +284,26 @@ func charger() -> void:
 	barre = c.get("barre", {})
 	ramassage_continu = c.get("ramassage_continu", {})
 	molette = c.get("molette", {})
+	noms_commandes = c.get("noms", {})
+	_lire_touches(c)
+
+
+## Les touches de cette version : la 3D a les siennes (« touches_3d »), et garde à part celles que le joueur y choisit.
+func _lire_touches(c: Dictionary = {}) -> void:
+	if c.is_empty():
+		c = _lire(RACINE + "controles.json")
 	controles_defaut = c.get("touches", {})
+	if lisse:
+		for a in c["touches_3d"]:
+			if a != "note":
+				controles_defaut[a] = c["touches_3d"][a]
+	elif InputMap.has_action("sauter"):
+		InputMap.erase_action("sauter")
 	if Langue.code != "fr":      # Z, Q, S, D ici, W, A, S, D ailleurs : la touche à annoncer passe en tête
 		var ailleurs: Dictionary = c["clavier_qwerty"]["touches"]
 		for a in ailleurs:
 			controles_defaut[a].erase(ailleurs[a])
 			controles_defaut[a].push_front(ailleurs[a])
-	noms_commandes = c.get("noms", {})
 	controles = controles_defaut.duplicate(true)
 	_lire_controles_joueur()
 	_installer_controles()
@@ -585,6 +603,25 @@ func texture(chemin: String) -> Texture2D:
 	return it
 
 
+## Pour un cadre dont les bords se répètent (StyleBoxTexture en carreaux) : à la jointure de deux carreaux, la carte
+## graphique prendrait la plus petite des images réduites, et un trait quadrillerait le cadre. Celle-ci n'en a pas.
+func texture_pavee(chemin: String) -> Texture2D:
+	var t := texture(chemin)
+	if not lisse or t == null or not t is ImageTexture:
+		return t
+	var cle := "pave|" + t.resource_name
+	if not _textures.has(cle):
+		var img := t.get_image()
+		if not img.has_mipmaps():
+			return t
+		img.clear_mipmaps()
+		var p := ImageTexture.create_from_image(img)
+		p.set_size_override(t.get_size())
+		p.resource_name = t.resource_name
+		_textures[cle] = p
+	return _textures[cle]
+
+
 ## La version 3D ne montre aucun pixel : chaque dessin de l'interface y a sa version lisse
 ## (assets/lisse/, outils/lisse/), deux fois plus fine que l'art au pixel, qui le remplace partout.
 var lisse := false
@@ -597,6 +634,9 @@ func passer_au_lisse(oui: bool) -> void:
 	lisse = oui
 	_textures.clear()
 	_feuilles_des_buissons(oui)
+	_lire_touches()
+	for a in astuces.get("astuces", []) if oui else []:
+		a["texte"] = a.get("texte_3d", a["texte"])
 
 
 ## Plus de tas de feuilles dans la version 3D (Axel, 1/1 : « qu'on puisse ramasser les feuilles dans les
@@ -741,11 +781,15 @@ func zoom_min() -> float:
 	return n[0] if not n.is_empty() else float(ECHELLE_ART)
 
 
+func _fichier_touches() -> String:
+	return FICHIER_CONTROLES_3D if lisse else FICHIER_CONTROLES
+
+
 ## Les touches choisies par le joueur (écran Commandes) remplacent celles par défaut, action par action.
 func _lire_controles_joueur() -> void:
-	if not FileAccess.file_exists(FICHIER_CONTROLES):
+	if not FileAccess.file_exists(_fichier_touches()):
 		return
-	var f := FileAccess.open(FICHIER_CONTROLES, FileAccess.READ)
+	var f := FileAccess.open(_fichier_touches(), FileAccess.READ)
 	var d = JSON.parse_string(f.get_as_text())
 	if typeof(d) != TYPE_DICTIONARY:
 		return
@@ -770,12 +814,12 @@ func redefinir_touche(action: String, touche: String) -> void:
 func reinitialiser_controles() -> void:
 	controles = controles_defaut.duplicate(true)
 	_installer_controles()
-	if FileAccess.file_exists(FICHIER_CONTROLES):
-		DirAccess.remove_absolute(FICHIER_CONTROLES)
+	if FileAccess.file_exists(_fichier_touches()):
+		DirAccess.remove_absolute(_fichier_touches())
 
 
 func _sauver_controles() -> void:
-	var f := FileAccess.open(FICHIER_CONTROLES, FileAccess.WRITE)
+	var f := FileAccess.open(_fichier_touches(), FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(controles, "\t"))
 

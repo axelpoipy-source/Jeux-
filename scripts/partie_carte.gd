@@ -119,6 +119,10 @@ func _construire(graine: int) -> void:
 	monde.maraude = preload("res://scripts/maraude.gd").new()
 	monde.add_child(monde.maraude)
 	monde.maraude.configurer(self)
+	# les gens : leur caractère, leurs souvenirs, ce qu'ils se disent (data/ames.json)
+	monde.ames = Ames.new()
+	monde.add_child(monde.ames)
+	monde.ames.configurer(self, monde)
 	# filons des passages d'âge : marqués sur la carte du monde dès qu'on sait s'en servir
 	monde.reperes = Reperes.new()
 	monde.add_child(monde.reperes)
@@ -1481,6 +1485,14 @@ func toucher_monde(point: Vector2) -> bool:
 		if v != humain and is_instance_valid(v) and not Etat.diriges.has(int(id)) and v.rect_clic().has_point(point):
 			hud.ouvrir_taches(v)
 			return false
+	# quelqu'un qui passe, un voisin, un marchand, un habitant chez lui : on lui parle
+	var n := quelqu_un_sous(point)
+	if n != null:
+		if humain.position.distance_to(n.position) > float(Donnees.ames["parler"]["portee_u"]) * (2.0 if n is Occupant else 1.0):
+			hud.phrase_au_point(str(Donnees.toucher.get("texte_trop_loin", "")), point)
+		else:
+			hud.ouvrir_causerie(n)
+		return false
 	# un champ se trace au doigt, même pendant que le personnage travaille
 	if humain != null and humain.peut_travailler() and monde.champs.commencer(point, humain):
 		return true
@@ -1529,6 +1541,34 @@ func toucher_monde(point: Vector2) -> bool:
 		return false
 	humain.aller_vers(point, courir)
 	return true
+
+
+## Celui qu'on touche, s'il sait parler ; ceux de la tribu ont leur cercle de tâches. null : personne.
+func quelqu_un_sous(point: Vector2) -> Node2D:
+	if monde.ames == null or Etat.invite or humain == null or humain.occupe():
+		return null
+	var mieux: Node2D = null
+	for f in monde.ames.corps.values():
+		if f.ame.genre == "membre" or not is_instance_valid(f.n) or not f.n.visible:
+			continue
+		if "def" in f.n and f.n.def.get("action", "") in ["echanger", "rencontrer"]:
+			continue                 # on commerce, on accueille : leur fenêtre a son bouton « Parler »
+		if f.n.rect_clic().has_point(point) and (mieux == null or f.n.position.distance_to(point) < mieux.position.distance_to(point)):
+			mieux = f.n
+	return mieux
+
+
+## Ce qu'on peut faire de plus avec celui à qui l'on parle : {"icone", "texte", "faire"}, ou {}.
+func action_de(n: Node2D) -> Dictionary:
+	if n.has_meta("voisins") and monde.cite != null and monde.cite.existe():
+		return {"icone": "ui/voisins/paix.png", "texte": Langue.t("Parler de commerce et de paix"), "faire": func(): monde.cite.diplomatie.rencontrer(n.get_meta("voisins"))}
+	if "def" in n and n.def.get("action", "") == "echanger":
+		return {"icone": "ui/voisins/commerce.png", "texte": Langue.t("Voir ses marchandises"), "faire": func(): hud.ouvrir_echange(n)}
+	if n is Occupant and n.genre == "marchand":
+		for o in camp.batiments():
+			if o.def.get("camp") is Dictionary and o.def["camp"].get("choix", false) and str(o.def["id"]) == "comptoir" and not o.offres().is_empty():
+				return {"icone": "ui/voisins/commerce.png", "texte": Langue.t("Voir ses marchandises"), "faire": func(): hud.ouvrir_echange(o)}
+	return {}
 
 
 func glisser(point: Vector2) -> void:

@@ -108,6 +108,8 @@ func _process(delta: float) -> void:
 		_jouer("idle", Vector2.DOWN)
 	if _fuir_le_danger(delta):
 		return
+	if cite.carte.ames != null and cite.carte.ames.tenir(self, delta):
+		return
 	if _pause > 0.0:
 		_pause -= delta
 		if _pause <= 0.0:
@@ -125,6 +127,10 @@ func _process(delta: float) -> void:
 	position += d.normalized() * pas
 	_jouer("marche", d)
 	sprite.speed_scale = _vitesse / _cadence
+
+
+func rect_clic() -> Rect2:
+	return Rect2(global_position.x - 8, global_position.y - (22 if enfant else 30), 16, 24 if enfant else 32)
 
 
 ## À quelle distance d'un danger se trouve ce point : l'eau d'une crue, ou deux armées qui se battent.

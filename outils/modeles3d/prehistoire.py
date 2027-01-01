@@ -30,21 +30,21 @@ def eclats(L, graine, n, R, t, teintes, lustre=.6, y=.0):
 
 
 def silex(L, graine=1):
-    """Un rognon : croûte crayeuse, cassure sombre et luisante."""
+    """Un rognon de silex cassé : des pans noirs et luisants aux arêtes coupantes, un reste de croûte de craie, ses éclats."""
+    from cassure import casse
     r = _r(graine)
-    f = Forme()
-    f.ajoute(oeuf((0, .10, 0), (.17, .11, .13), (0, 20 * graine, 8)), "ded3bd", .03)
-    f.ajoute(oeuf((.12, .09, .05), (.10, .085, .09)), "d6cab2", .05)
-    f.ajoute(oeuf((-.10, .08, -.06), (.09, .075, .08)), "e6dcc8", .05)
-    d = _u(A(.35, .55, .8))
-    f.creuse((lambda p: .085 - (p - A(0, .1, 0)) @ d + .01 * np.sin(p[:, 0] * 60), A(-1, -1, -1), A(1, 1, 1)), "33302f", .004)
-    m = f.maille([.012, .022, .04][L], [900, 260, 70][L], lambda p: .010 * nuage(p, 14, graine))
-    k = np.clip(((m["v"] - A(0, .1, 0)) @ d - .068) / .012, 0, 1)
-    n = nuage(m["v"], 16, graine)
-    m["c"] = m["c"] * (1 - k)[:, None] * (1 + .18 * n)[:, None] + (melange(["221f20", "4a4543", "7b736b"], .5 + .5 * n)) * k[:, None]
-    m["g"] = .15 + .75 * k
-    o = [m] + eclats(L, graine, 5, .30, .035, ("2a2726", "6d665f"), .85)
-    return tout(*o)
+    o = []
+    for i, (p, t) in enumerate((((0, .085, 0), (.15, .11, .12)), ((.19, .05, .07), (.085, .06, .07)), ((-.15, .04, .10), (.07, .045, .06)))[:3 if L < 2 else 2]):
+        m = casse(t, graine * 10 + i, ("1f1d1e", "57504a"), L, coupes=9, eclats=5, use=.014, creux=.07, lustre=.85, fraiche=.35, pas=None if L else .09)
+        m.pop("_p")
+        a = r.uniform(0, 6.28)
+        d = _u(A(np.cos(a), .35, np.sin(a)))
+        k = np.clip((m["v"] / A(*t) @ d - .50 + .22 * nuage(m["v"], 9, graine)) * 7, 0, 1) * (i < 2)
+        m["c"] = m["c"] * (1 - k)[:, None] + rgb("ddd3bf") * (.82 + .2 * nuage(m["v"], 22, graine))[:, None] * k[:, None]
+        m["g"] = m["g"] * (1 - .8 * k)
+        m["v"] = m["v"] + A(*p)
+        o.append(m)
+    return tout(*o, *eclats(L, graine, 5, .30, .035, ("2a2726", "6d665f"), .85))
 
 
 def pyrite(L, graine=1):

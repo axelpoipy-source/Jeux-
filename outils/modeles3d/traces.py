@@ -1,5 +1,7 @@
 """Ce que laissent les gens et les événements : éboulis, front de taille, tessons, souche brûlée, cendres, éclats de
 taille, corps enveloppé d'une peau. python traces.py dossier [noms]"""
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from village import *
 from village import _r, _u, un_, V
 
@@ -55,6 +57,50 @@ def souche_calcinee(L):
     m["c"] = m["c"] * (1 - haut)[:, None] + (rgb("8d8882") * haut[:, None])
     m["g"] = .42 * np.clip(fente * 3, 0, 1)
     return tout(m, *[rondin((np.cos(a) * .32, .03, np.sin(a) * .30), (np.cos(a + .5) * .60, .03, np.sin(a + .5) * .55), .024, .016, L, i, ("100d0c", "37302b"), .06, "4b443e") for i, a in enumerate((.4, 2.6, 4.7))][:3 - L])
+
+
+def arbre_calcine(L, chaud=False):
+    """Ce qui reste debout d'un arbre brûlé (Axel, 1er janvier : « un arbre qui a fini de brûler devient un feu de camp, c'est
+    pas normal ») : le tronc noirci, ses moignons, la cendre et les branches tombées ; chaud : la braise couve encore."""
+    m = flore.mort(L, 6, 4.6, tronc=.30, nb=6, fin=0)["argile"]
+    m.pop("uv2", None)
+    _, c = connected_components(coo_matrix((np.ones(m["f"].size), (m["f"].ravel(), np.roll(m["f"], 1, 1).ravel())), shape=[len(m["v"])] * 2))
+    m["f"] = m["f"][np.isin(c[m["f"][:, 0]], np.nonzero(np.bincount(c) > .05 * len(c))[0])]
+    q = m["v"]
+    m["c"] = melange(("0a0807", "171310", "2a2420"), np.clip(.45 + .45 * nuage(q, 5, 2), 0, 1))
+    cendre = np.clip((m["n"][:, 1] - .35) * 2, 0, 1) * np.clip(.3 + .9 * nuage(q, 9, 5), 0, 1) * .55
+    m["c"] = m["c"] * (1 - cendre)[:, None] + rgb("86817b") * cendre[:, None]
+    m["g"] = np.full(len(q), .22)
+    flore.ecorcer(m, "calcine", 2.2)
+    if chaud:
+        m["uv2"][:, 0] -= .001
+    s = terre(1.05, .95, L, 11, .05, ("6f6b66", "b9b3ab"))
+    s["c"] = melange(("1a1715", "4b4641", "8f8982"), np.clip(.45 + .5 * nuage(s["v"], 5, 3), 0, 1))
+    s["g"][:] = .02
+    o = [m, s]
+    for i in range([7, 5, 3][L]):
+        t = i * 2.4 + .5
+        u = t + [.9, -.7, 1.3][i % 3]
+        o.append(rondin((np.cos(t) * .48, .06, np.sin(t) * .44), (np.cos(u) * (.95 + .12 * (i % 3)), .05, np.sin(u) * .9), .045 - .003 * i, .02, L, i, ("0c0a09", "332c27"), .10, "56504a"))
+    o += eclats(L, 12, 9, .9, .045, ("100e0d", "3a332e"), .35, .03)
+    if chaud:
+        r = _r(3)
+        for i in range([30, 16, 7][L]):
+            t, q_ = i * 2.4, .36 + .62 * np.sqrt((i + .5) / [30, 16, 7][L])
+            e = r.uniform(.010, .026) * [1, 1.3, 1.9][L]
+            o.append(_braise((np.cos(t) * q_, .05 * (1.3 - q_), np.sin(t) * q_ * .9), (e * 1.3, e, e), r))
+    for x in o:
+        x.setdefault("uv2", np.zeros((len(x["v"]), 2)))
+    return tout(*o)
+
+
+def _braise(p, s, r):
+    """Un tison qui luit (UV2.x = -305 : la matière l'éclaire d'elle-même)."""
+    b = flore._bille(np.asarray(p, float), 1., "ff6a1c")
+    b["v"] = np.asarray(p) + (b["v"] - np.asarray(p)) * s
+    b["c"] = b["c"] * r.uniform(.10, .45)
+    b["uv2"] = np.tile([-305., 0.], (len(b["v"]), 1))
+    return b
 
 
 def cendres(L):
@@ -125,7 +171,7 @@ def corps(L):
     return tout(*o)
 
 
-TRACES = {"eboulis": (eboulis, {}), "front_taille": (front_taille, {}), "tessons": (tessons, {}), "souche_calcinee": (souche_calcinee, {}),
+TRACES = {"eboulis": (eboulis, {}), "front_taille": (front_taille, {}), "tessons": (tessons, {}), "souche_calcinee": (souche_calcinee, {}), "arbre_calcine": (arbre_calcine, {}), "braises_arbre": (arbre_calcine, V(chaud=True)),
           "cendres": (cendres, {}), "eclats_debitage": (eclats_debitage, {}), "corps": (corps, {})}
 
 

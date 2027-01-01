@@ -42,6 +42,7 @@ var _pince_zoom := 0.0
 var _geste := 1.0          # pincement du pavé tactile cumulé depuis le dernier cran de zoom
 var _bouton_agir: Button
 var _bouton_agir_tactile := false
+var _bouton_saut: Button          # au doigt, en 3D : sauter
 var _bouton_tri: Button           # au-dessus de la main : ce qu'elle ramasse (scripts/tri_ramassage.gd)
 var _agir_tenu_s := 0.0   # depuis combien de temps la touche d'action (ou le bouton main) est tenue
 var _bouton_carte: Button         # carte du monde qui se dévoile (vue de dessus, scripts/atlas.gd)
@@ -252,6 +253,18 @@ func _ready() -> void:
 	_bouton_agir.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	_bouton_agir.pressed.connect(_agir)
 	_racine.add_child(_bouton_agir)
+	# en 3D, au doigt : sauter, à gauche de la main (Axel, 1er janvier)
+	_bouton_saut = Button.new()
+	_bouton_saut.icon = Donnees.texture("ui/icone_sauter.png")
+	_bouton_saut.focus_mode = Control.FOCUS_NONE
+	_bouton_saut.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bouton_saut.expand_icon = true
+	_bouton_saut.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_bouton_saut.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	_bouton_saut.tooltip_text = Langue.t("Sauter")
+	_bouton_saut.visible = false
+	_bouton_saut.pressed.connect(func(): _sauter(); rebondir(_bouton_saut))
+	_racine.add_child(_bouton_saut)
 	# juste au-dessus : tout ramasser, ou seulement ce qu'on choisit (demande d'Axel, 23/12)
 	_bouton_tri = _ajouter_bouton("tri", "tri", func(): basculer("tri"), _racine)
 	_bouton_tri.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -329,6 +342,7 @@ func _ready() -> void:
 	var alerte_peril := preload("res://scripts/alerte_peril.gd").new()
 	_racine.add_child(alerte_peril)
 	alerte_peril.configurer(self)
+	_racine.add_child(Bulles.new(self))
 	_racine.add_child(_phrase)
 	_racine.add_child(_etiquette)     # par-dessus tout
 
@@ -378,7 +392,14 @@ func _placer_barre() -> void:
 	if barre == null or _bulle == null or _bouton_agir == null:
 		return
 	var ecran := _taille_ecran()
-	barre.placer(ecran, _bulle.offset_right + 3, ecran.x + _bouton_agir.offset_left - 3)
+	_bouton_saut.visible = _bouton_agir_tactile and Donnees.lisse and not _vue_haute()
+	var s := roundf((_bouton_agir.offset_right - _bouton_agir.offset_left) * 0.8)
+	_bouton_saut.add_theme_constant_override("icon_max_width", _bouton_agir.get_theme_constant("icon_max_width"))
+	_bouton_saut.offset_right = _bouton_agir.offset_left - 4
+	_bouton_saut.offset_left = _bouton_saut.offset_right - s
+	_bouton_saut.offset_bottom = _bouton_agir.offset_bottom
+	_bouton_saut.offset_top = _bouton_saut.offset_bottom - s
+	barre.placer(ecran, _bulle.offset_right + 3, ecran.x + (_bouton_saut if _bouton_saut.visible else _bouton_agir).offset_left - 3)
 	var c := _cote_barre()
 	_bouton_tri.offset_right = roundf((_bouton_agir.offset_left + _bouton_agir.offset_right + c) / 2)
 	_bouton_tri.offset_left = _bouton_tri.offset_right - c
@@ -701,7 +722,7 @@ func _suivre_bandeau() -> void:
 
 func _cuir(chemin: String, marge: float) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
-	s.texture = Donnees.texture(chemin)
+	s.texture = Donnees.texture_pavee(chemin)
 	s.set_texture_margin_all(4)
 	# bords et centre répétés (pas étirés) : la couture et le grain du cuir gardent leur pas
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
@@ -1235,6 +1256,11 @@ func _dessiner_ciel(pos: Vector2) -> void:
 	if m.get("icone", "") != "" and float(m.get("force", 0.0)) >= 0.5:
 		_icone(m["icone"], pos)
 		_zones_jauges.append([Rect2(pos.x, 0, 11 * _facteur_jauges(), 16 * _facteur_jauges()), EffetsCiel.temps(m)])
+
+
+func _sauter() -> void:
+	if partie != null and partie.humain != null and _panneau == null and not _vue_haute() and partie.humain.has_method("sauter"):
+		partie.humain.sauter()
 
 
 ## Une fois la tribu installée au feu : le cœur (vie de la tribu), le panier (réserves de
@@ -1844,6 +1870,7 @@ func _process(_delta: float) -> void:
 	if _vue_haute():
 		barre.visible = false
 		_bouton_agir.visible = false
+		_bouton_saut.visible = false
 		_suivre_plan()
 		return
 	if avec_camp:
@@ -1865,6 +1892,7 @@ func _process(_delta: float) -> void:
 	# le bouton reste sous le doigt qui le tient, même entre deux objets
 	var a_manger := _vivre_a_manger()
 	_bouton_agir.visible = (_selection != null or a_manger or _bouton_agir.is_pressed()) and _panneau == null and not trace.actif
+	_bouton_saut.visible = _bouton_agir_tactile and Donnees.lisse and _panneau == null and not trace.actif
 	_icone_bouton_agir(Etat.en_main() if a_manger else "")
 	_agir_maintenu(_delta)
 	# Pas de texte sur l'écran de jeu : l'objet visé brille et le bouton d'action apparaît.
@@ -2028,6 +2056,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif Etat.invite and ["suivant", "vitesse", "pause_jeu", "sauver_vite", "charger_vite"].any(func(a): return event.is_action(a)):
 		Etat.refuser(_ensemble().message("a_l_hote"))
+	elif InputMap.has_action("sauter") and event.is_action("sauter"):
+		_sauter()
+		get_viewport().set_input_as_handled()
 	elif event.is_action("agir") and _vivre_a_manger():
 		utiliser_main()
 	elif event.physical_keycode >= KEY_1 and event.physical_keycode < KEY_1 + Etat.emplacements().size():
@@ -2328,6 +2359,10 @@ func _notification(what: int) -> void:
 
 
 func fermer_panneau() -> void:
+	if _parle_a != null:
+		if partie != null and partie.monde != null and partie.monde.get("ames") != null:
+			partie.monde.ames.quitter_joueur(_parle_a)
+		_parle_a = null
 	if _panneau:
 		Sons.interface("fermer")
 	if _panneau and _panneau_nom == "sac":
@@ -2537,6 +2572,11 @@ func _remplir(arg) -> void:
 		"bete":
 			if is_instance_valid(arg):
 				FenetreBete.new(self, arg).remplir(boite)
+			else:
+				fermer_panneau()
+		"causerie":
+			if arg != null and is_instance_valid(arg.n):
+				FenetreCauserie.new(self, arg).remplir(boite)
 			else:
 				fermer_panneau()
 		"reserve":
@@ -3311,7 +3351,7 @@ var _recettes_neuves: Dictionary = {}
 ## Panneau du sac : peau épaisse à cordelette tressée et disques d'os aux coins (9 tranches).
 func _style_sac() -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
-	s.texture = Donnees.texture("ui/sac_panneau.png")
+	s.texture = Donnees.texture_pavee("ui/sac_panneau.png")
 	_regler_coins(s, _habillage(), 28)        # coins de 28 pixels fins (disques d'os) pour le cadre cuit
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
@@ -3322,7 +3362,7 @@ func _style_sac() -> StyleBoxTexture:
 ## Case cousue d'inventaire ; « choisie » = liseré clair (ce qu'on a en main).
 func _style_case(choisie: bool) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
-	s.texture = Donnees.texture("ui/sac_case_choisie.png" if choisie else "ui/sac_case.png")
+	s.texture = Donnees.texture_pavee("ui/sac_case_choisie.png" if choisie else "ui/sac_case.png")
 	s.set_texture_margin_all(4)
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
@@ -3631,7 +3671,7 @@ func grossissement(taille: Vector2) -> float:
 
 ## Fenêtres faites pour la souris (boutons de BOUTON unités, petites lignes) : au doigt, elles s'agrandissent
 ## tout entières, si bien que leurs boutons font 7 mm et que leurs mots suivent (Axel, 25/12).
-const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "espace", "poste", "bete", "echange", "metiers"]
+const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "espace", "poste", "bete", "causerie", "echange", "metiers"]
 ## Fenêtres déjà mesurées pour le doigt, mais écrites petit : au doigt, elles grossissent tant que tout tient à l'écran.
 const ELARGIES := ["menu", "tribu", "points", "nouvelle", "deuil", "defaite", "maj", "commandes", "langue", "aide", "savoir", "fiche", "ensemble"]
 const BOUTON := 26.0
@@ -4856,6 +4896,8 @@ func ouvrir_taches(h: Node2D) -> void:
 	else:
 		phrase_au_dessus(mot_refus("enfant_tache"), h)
 	var actuelle: String = h.tache()
+	if not Etat.invite and partie.monde.ames != null:
+		choix = choix + [{"id": "parler", "icone": "ui/icone_aide.png", "nom": Langue.t("Parler")}]
 	var n := choix.size() + 1
 	var rayon := 24.0 + maxf(0.0, n - 6) * 2.5
 	for k in n:
@@ -4884,7 +4926,10 @@ func ouvrir_taches(h: Node2D) -> void:
 				b.add_theme_stylebox_override("normal", _theme.get_stylebox("pressed", "Button"))
 			b.pressed.connect(func():
 				fermer_taches()
-				h.confier(t["id"]))
+				if t["id"] == "parler":
+					ouvrir_causerie(h)
+				else:
+					h.confier(t["id"]))
 		_anneau.add_child(b)
 	_suivre_anneau()
 
@@ -4909,6 +4954,18 @@ func _suivre_anneau() -> void:
 ## Fenêtre d'un bâtiment de production ou de transformation (scripts/fenetre_poste.gd).
 const ScPoste := preload("res://scripts/fenetre_poste.gd")
 var fenetres_postes := true      # le joueur automatique d'équilibrage les éteint
+
+
+## Parler avec quelqu'un : il s'arrête et fait face tant que la fenêtre est ouverte (scripts/fenetre_causerie.gd).
+var _parle_a = null
+
+
+func ouvrir_causerie(n: Node) -> void:
+	var f = partie.monde.ames.aborder(n)
+	if f == null:
+		return
+	_parle_a = f
+	_ouvrir("causerie", f)
 
 
 func ouvrir_bete(bete: Node) -> void:
