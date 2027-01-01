@@ -5490,7 +5490,22 @@
 "Abattre le tronc calciné": "Den verkohlten Stamm fällen",
 "Marche avec Z, Q, S, D ou les flèches du clavier, saute avec Espace.": "Geh mit W, A, S, D oder den Pfeiltasten, spring mit der Leertaste.",
 "Approche-toi et appuie sur E. Garde-le enfoncé pour tout ramasser autour de toi.": "Geh näher heran und drücke E. Halte es gedrückt, um alles um dich herum zu sammeln.",
-"Tout près de lui, appuie sur E.": "Drücke E, wenn du direkt daneben stehst."
+"Tout près de lui, appuie sur E.": "Drücke E, wenn du direkt daneben stehst.",
+"C'est un bâtiment de la cité : on ne s'y installe pas.": "Dieses Gebäude gehört der Stadt: Hier ziehst du nicht ein.",
+"escalier": "Treppe",
+"Monter": "Hinaufgehen",
+"Descendre": "Hinuntergehen",
+"ascenseur": "Aufzug",
+"Prendre l'ascenseur": "Den Aufzug nehmen",
+"poste": "Arbeitsplatz",
+"S'en servir": "Benutzen",
+"Entrer": "Eintreten",
+"Ton appartement : %s, porte %d.": "Deine Wohnung: %s, Tür %d.",
+"Toit-terrasse": "Dachterrasse",
+"Rez-de-chaussée": "Erdgeschoss",
+"1er étage": "1. Stock",
+"%de étage": "%d. Stock",
+"Ascenseur": "Aufzug"
 },
 "propres": {
 "nom|Charger": "Angreifen",

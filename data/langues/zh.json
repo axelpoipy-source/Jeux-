@@ -5490,7 +5490,22 @@
 "Abattre le tronc calciné": "砍倒烧黑的树干",
 "Marche avec Z, Q, S, D ou les flèches du clavier, saute avec Espace.": "用 W、A、S、D 或方向键行走，按空格键跳跃。",
 "Approche-toi et appuie sur E. Garde-le enfoncé pour tout ramasser autour de toi.": "走近后按 E。按住可拾取身边的一切。",
-"Tout près de lui, appuie sur E.": "走到它旁边，按 E。"
+"Tout près de lui, appuie sur E.": "走到它旁边，按 E。",
+"C'est un bâtiment de la cité : on ne s'y installe pas.": "这是城市的建筑，不能在这里安家。",
+"escalier": "楼梯",
+"Monter": "上楼",
+"Descendre": "下楼",
+"ascenseur": "电梯",
+"Prendre l'ascenseur": "乘电梯",
+"poste": "工位",
+"S'en servir": "使用",
+"Entrer": "进入",
+"Ton appartement : %s, porte %d.": "你的公寓：%s，%d号门。",
+"Toit-terrasse": "屋顶露台",
+"Rez-de-chaussée": "底层",
+"1er étage": "楼上第1层",
+"%de étage": "楼上第%d层",
+"Ascenseur": "电梯"
 },
 "propres": {
 "nom|Charger": "冲锋",

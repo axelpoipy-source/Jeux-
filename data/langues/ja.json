@@ -5490,7 +5490,22 @@
 "Abattre le tronc calciné": "黒く焼けた幹を切り倒す",
 "Marche avec Z, Q, S, D ou les flèches du clavier, saute avec Espace.": "W・A・S・D か矢印キーで歩き、スペースキーでジャンプ。",
 "Approche-toi et appuie sur E. Garde-le enfoncé pour tout ramasser autour de toi.": "近づいて E を押そう。押し続けると周りのものを全部拾う。",
-"Tout près de lui, appuie sur E.": "すぐそばで E を押そう。"
+"Tout près de lui, appuie sur E.": "すぐそばで E を押そう。",
+"C'est un bâtiment de la cité : on ne s'y installe pas.": "ここは街の建物です。住むことはできません。",
+"escalier": "階段",
+"Monter": "上る",
+"Descendre": "下りる",
+"ascenseur": "エレベーター",
+"Prendre l'ascenseur": "エレベーターに乗る",
+"poste": "持ち場",
+"S'en servir": "使う",
+"Entrer": "入る",
+"Ton appartement : %s, porte %d.": "あなたの部屋：%s、%d号室。",
+"Toit-terrasse": "屋上テラス",
+"Rez-de-chaussée": "地上階",
+"1er étage": "上の1階",
+"%de étage": "上の%d階",
+"Ascenseur": "エレベーター"
 },
 "propres": {
 "nom|Charger": "突撃",

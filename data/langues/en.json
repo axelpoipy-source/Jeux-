@@ -5490,7 +5490,22 @@
 "Abattre le tronc calciné": "Fell the charred trunk",
 "Marche avec Z, Q, S, D ou les flèches du clavier, saute avec Espace.": "Walk with W, A, S, D or the arrow keys, jump with Space.",
 "Approche-toi et appuie sur E. Garde-le enfoncé pour tout ramasser autour de toi.": "Come close and press E. Hold it to gather everything around you.",
-"Tout près de lui, appuie sur E.": "Right next to it, press E."
+"Tout près de lui, appuie sur E.": "Right next to it, press E.",
+"C'est un bâtiment de la cité : on ne s'y installe pas.": "This building belongs to the city: you can't move in.",
+"escalier": "stairs",
+"Monter": "Go up",
+"Descendre": "Go down",
+"ascenseur": "lift",
+"Prendre l'ascenseur": "Take the lift",
+"poste": "workstation",
+"S'en servir": "Use it",
+"Entrer": "Enter",
+"Ton appartement : %s, porte %d.": "Your flat: %s, door %d.",
+"Toit-terrasse": "Roof terrace",
+"Rez-de-chaussée": "Ground floor",
+"1er étage": "Floor 1",
+"%de étage": "Floor %d",
+"Ascenseur": "Lift"
 },
 "propres": {
 "nom|Charger": "Charge",
