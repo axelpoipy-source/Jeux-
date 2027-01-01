@@ -39,6 +39,8 @@ var _memo: Dictionary = {}         # comptes déjà faits depuis la dernière se
 
 var routes: Node2D = null              # les routes pavées (scripts/routes_cite.gd)
 var voies: Node2D = null               # les voies ferrées et leurs trains (scripts/voies_ferrees.gd)
+var routier: Node2D = null             # les camions et les bus (scripts/transport_routier.gd)
+var transports: Node = null            # ce que portent trains, camions et bus (scripts/transports.gd)
 var _boites: Dictionary = {}           # quartier -> [largeur, hauteur, devant] d'un de ses bâtiments
 
 
@@ -64,6 +66,12 @@ func configurer(c: Node2D, p: Node) -> void:
 	voies = preload("res://scripts/voies_ferrees.gd").new()
 	add_child(voies)
 	voies.configurer(self)
+	routier = preload("res://scripts/transport_routier.gd").new()
+	add_child(routier)
+	routier.configurer(self)
+	transports = preload("res://scripts/transports.gd").new()
+	add_child(transports)
+	transports.configurer(self)
 	marine = Marine.new()
 	add_child(marine)
 	marine.configurer(self, partie)
@@ -182,6 +190,7 @@ func compter(dj: float) -> void:
 	diplomatie.compter(dj)
 	marine.compter(dj)
 	espace.compter(dj)
+	transports.compter(dj)
 
 
 ## Ce que les bâtiments du joueur, les objets de la tribu et les biens des ateliers apportent à la cité
@@ -205,7 +214,7 @@ func apport(cle: String) -> float:
 		for id in conf()["biens"]["liste"]:
 			if stock(id) >= 1:
 				f *= float(conf()["biens"]["liste"][id]["effets"].get(cle, 1.0))
-		f *= courant.effet(cle) * espace.effet(cle) * voies.apport(cle)
+		f *= courant.effet(cle) * espace.effet(cle) * voies.apport(cle) * transports.apport(cle)
 		_memo["apport:" + cle] = f
 	return _memo["apport:" + cle]
 
@@ -778,9 +787,9 @@ func _poser_sur_un_grand() -> bool:
 	return false
 
 
-## Le port se bâtit loin de la ville : les bâtisseurs y vont quand même.
+## Le port et les quais de marchandises se bâtissent loin de la ville : les bâtisseurs y vont quand même.
 func au_loin(o: Node) -> bool:
-	return Marine.est(partie.camp.recette(str(o.chantier.get("recette", ""))))
+	return partie.camp.au_loin(partie.camp.recette(str(o.chantier.get("recette", ""))))
 
 
 ## Ce que la cité a bâti compte comme bâti par le joueur : l'aciérie de son quartier d'usines ouvre le béton armé
@@ -931,6 +940,12 @@ func portee_du_regard() -> float:
 		r = maxf(r, o.position.distance_to(centre()))
 	if Marine.est(partie.placement.get("recette", {})):
 		r = maxf(r, float(Marine.conf()["port"]["loin_max_u"]))
+	var quais: Dictionary = Donnees.transports["quais"]["ramassage"]
+	if partie.placement.get("recette", {}).get("au_loin", false):
+		r = maxf(r, float(quais["loin_max_u"]))
+	for a in carte.places:
+		if is_instance_valid(a) and (a.def["id"] == quais["objet"] or a.chantier.get("recette", "") == quais["recette"]):
+			r = maxf(r, a.position.distance_to(centre()))
 	return r
 
 

@@ -457,6 +457,8 @@ func zone_de_pose(r: Dictionary) -> Array:
 	var f := feu()
 	if f != null and Marine.est(r):      # au bord d'une grande eau, même loin de la ville
 		return [f.position, 100.0, float(Marine.conf()["port"]["loin_max_u"])]
+	if f != null and r.get("au_loin", false):      # un quai de marchandises : là où est la matière
+		return [f.position, 100.0, float(Donnees.transports["quais"]["ramassage"]["loin_max_u"])]
 	if f != null:
 		return [f.position, float(pl.get("distance_feu_px", [36, 170])[0]), maxf(float(pl.get("distance_feu_px", [36, 170])[1]), rayon_cite())]
 	if r.get("camp_seulement", false) or partie == null or partie.humain == null:
@@ -744,6 +746,11 @@ func _touche_une_case(pris: Dictionary, r: Rect2) -> bool:
 				if q.intersects(r):
 					return true
 	return false
+
+
+## Ce bâtiment se pose loin de la ville (le port, un quai de marchandises) : les bâtisseurs y vont quand même.
+static func au_loin(r: Dictionary) -> bool:
+	return Marine.est(r) or r.get("au_loin", false)
 
 
 ## Pose le plan fantôme du bâtiment (rien n'est payé) ; chaque geste « bâtir » y dépose ensuite

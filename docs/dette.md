@@ -632,8 +632,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - La locomotive et le vapeur à roues ont leur bruit (jugé par deux agents, sans écoute), mais les halètements ne suivent pas image par image les bouffées de fumée, et la cloche du départ est celle d'une locomotive américaine.
 - Les roues du vapeur ne tournent pas image par image : c'est l'eau brassée derrière elles qui montre le mouvement.
-- Un train n'embarque personne et ne s'arrête pas aux obstacles : bêtes et gens s'écartent ou passent derrière.
-- Les wagons gardent leur chargement dessiné, quelle que soit la matière que la voie dessert.
+- Un train n'embarque personne à l'écran et ne s'arrête que pour les gens, pas pour les bêtes.
 - Tous les savoirs ont un seul parent : le puits de pétrole suit l'acier, la dynamo suit le télégraphe seul.
 - L'imprimerie suit le haut fourneau et la pile suit la machine à vapeur (27/12) pour qu'on ne saute aucune entrée d'âge jusqu'à l'électricité ; en vrai, l'imprimerie doit autant au papier (exigé comme geste) et la pile rien à la vapeur.
 - Ère moderne et futur (27/12) : une partie commencée avant garde les savoirs déjà appris hors de l'ordre ; seule la suite respecte le nouvel ordre. Les antibiotiques suivent l'usine d'engrais (la grande chimie) et l'énergie nucléaire l'aluminium (les gaines du combustible) : liens simplifiés.
@@ -757,3 +756,12 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Une fiche garde 200 étapes au plus : au-delà, celles du milieu de la partie s'effacent.
 - La base gratuite s'endort après environ une semaine sans joueur ; il faut la réveiller à la main sur Supabase. Le jeu garde ses fiches et les renvoie ensuite.
 - Le tableau lit les noms d'étapes dans un fichier tiré des données le 28/12 : un nouveau savoir s'y montre par son identifiant tant que ce fichier n'est pas refait.
+
+## Trains, camions et bus (01/01/2027, `docs/transports.md`)
+
+- Camions, bus et locomotives diesel partagent le moteur du tracteur ; les machines électriques et le train à grande vitesse roulent sans bruit, faute d'enregistrement validé par deux agents.
+- Un camion ou un bus ne montre pas ses voyageurs, et personne ne monte ni ne descend à l'arrêt.
+- La locomotive électrique lève son pantographe sans fil au-dessus des rails.
+- Une ligne de bus n'a qu'une boucle, qui passe par tous les arrêts reliés.
+- Bêtes et véhicules se traversent ; seuls les gens se rangent et font attendre.
+- L'équilibre (quantités, prix, places) est réglé par calcul, pas encore éprouvé dans une longue partie.

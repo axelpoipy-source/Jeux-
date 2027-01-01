@@ -46,7 +46,7 @@ Vérifier : `tests/test_chemin_de_fer.gd`, `tests/capture_chemin_de_fer.gd`, `te
 | Machine à vapeur | le joueur | 60 chevaux pour 3 houilles par journée ; son volant tourne, un arbre de transmission en part |
 | Atelier de machines | rue d'usines | 18 artisans, de l'outillage |
 | Tissage mécanique | rue d'usines | 24 artisans, de l'étoffe |
-| Gare | le joueur | les trains partent d'ici, vers un arrêt au bout des rails : +50 % à ce que la voie dessert |
+| Gare | le joueur | les trains partent d'ici, vers un arrêt au bout des rails (`docs/transports.md`) |
 | Hôpital | le joueur | plus de nouveaux venus (× 1,12), état de la tribu + 1 par jour, maladies moins graves |
 | Cabinet de physique | le joueur | scribes × 1,2 |
 | Bureau du télégraphe | le joueur | caravanes × 1,12, défense × 1,12, chantiers × 1,05 |
@@ -82,7 +82,8 @@ Les cheminées fument de jour (`flammes.json` « fumee_usine ») ; la fumée pre
 
 Depuis la vue du ciel, au-dessus du bouton « Route » : on pose le doigt près de la gare et on tire les rails jusqu'à
 la houillère, au haut fourneau, au puits de pétrole ou à un village voisin. Les terrassiers posent la voie peu à peu et dégagent les arbres ; un
-train part dès qu'elle est finie, avec sa fumée et ses wagons. Ce que la voie dessert rapporte moitié plus. Une voie
+train part dès qu'elle est finie, avec sa fumée et ses wagons. Depuis le 01/01/2027, ses wagons portent vraiment les
+matières et se composent dans la fenêtre de la gare (`docs/transports.md`). Une voie
 franchit l'eau sur un pont déjà bâti. Réglages : `data/cite.json` « voie_ferree », logique
 `scripts/voies_ferrees.gd`. Une fois le bureau du télégraphe bâti, des poteaux et leurs fils suivent les rails.
 
