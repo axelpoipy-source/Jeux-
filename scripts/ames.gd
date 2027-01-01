@@ -499,7 +499,10 @@ func carte_ecart(n: Node2D) -> Vector2:
 func _praticable(p: Vector2, n: Node2D) -> bool:
 	if carte.dedans(p):
 		return carte.gen.sol_piece(p, 5.0) and carte.libre(p, 4.0, n)
-	return carte.libre(p, 4.0, n) and carte.eau_a(p) == 0 and (carte.cite == null or not carte.cite.bloque(p, 3.0))
+	if not carte.libre(p, 4.0, n) or carte.eau_a(p) != 0 or (carte.cite != null and carte.cite.bloque(p, 3.0)):
+		return false
+	# on traverse un buisson, on ne s'y tient pas pour parler
+	return not carte.autour(p, 22.0).any(func(o): return str(o.def.get("categorie", "")) in ["buisson", "baies"] and not o.epuise)
 
 
 ## Chacun trouve sa place autour du centre, du côté d'où il vient : personne ne se croise ni ne tourne le dos.
@@ -521,6 +524,16 @@ func _ranger(s: Scene) -> void:
 			bouge[k].place = s.centre + Vector2((k - (bouge.size() - 1) / 2.0) * 13.0, 3.0)
 			bouge[k].arrive = false
 		return
+	# un arbre, un buisson ou l'eau là où l'un se tiendrait : le cercle tourne un peu, ou se décale
+	var centre := s.centre
+	for essai in 12:
+		var c: Vector2 = s.centre + Vector2.from_angle(TAU * essai / 5.0) * (14.0 * (essai / 4))
+		var a: float = a0 + [0.0, 0.6, -0.6, 1.3][essai % 4]
+		if range(bouge.size()).all(func(k): return _praticable(c + Vector2.from_angle(a + TAU * k / n) * r, bouge[k].n)):
+			centre = c
+			a0 = a
+			break
+	s.centre = centre
 	for k in bouge.size():
 		var q: Vector2 = s.centre + Vector2.from_angle(a0 + TAU * k / n) * r
 		if not _praticable(q, bouge[k].n):
