@@ -722,7 +722,7 @@ func _suivre_bandeau() -> void:
 
 func _cuir(chemin: String, marge: float) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
-	s.texture = Donnees.texture(chemin)
+	s.texture = Donnees.texture_pavee(chemin)
 	s.set_texture_margin_all(4)
 	# bords et centre répétés (pas étirés) : la couture et le grain du cuir gardent leur pas
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
@@ -3355,7 +3355,7 @@ var _recettes_neuves: Dictionary = {}
 ## Panneau du sac : peau épaisse à cordelette tressée et disques d'os aux coins (9 tranches).
 func _style_sac() -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
-	s.texture = Donnees.texture("ui/sac_panneau.png")
+	s.texture = Donnees.texture_pavee("ui/sac_panneau.png")
 	_regler_coins(s, _habillage(), 28)        # coins de 28 pixels fins (disques d'os) pour le cadre cuit
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
@@ -3366,7 +3366,7 @@ func _style_sac() -> StyleBoxTexture:
 ## Case cousue d'inventaire ; « choisie » = liseré clair (ce qu'on a en main).
 func _style_case(choisie: bool) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
-	s.texture = Donnees.texture("ui/sac_case_choisie.png" if choisie else "ui/sac_case.png")
+	s.texture = Donnees.texture_pavee("ui/sac_case_choisie.png" if choisie else "ui/sac_case.png")
 	s.set_texture_margin_all(4)
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT

@@ -228,7 +228,7 @@ func _titrer(image: TextureRect, titre: String, haut: float, bandeau: float) -> 
 func _plaque(choisie := false) -> StyleBoxTexture:
 	var h: Dictionary = hud._habillage()
 	var s := StyleBoxTexture.new()
-	s.texture = Donnees.texture(str(h.get("fenetre_socle_choisi" if choisie else "fenetre_socle", "ui/voisins/socle_bronze.png")))
+	s.texture = Donnees.texture_pavee(str(h.get("fenetre_socle_choisi" if choisie else "fenetre_socle", "ui/voisins/socle_bronze.png")))
 	s.set_texture_margin_all(6)
 	s.set_content_margin_all(2)
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
