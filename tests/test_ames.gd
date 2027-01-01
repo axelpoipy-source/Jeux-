@@ -221,3 +221,22 @@ func _ville() -> void:
 		bouge = bouge or (not chez.is_empty() and chez.any(func(o): return o.position.distance_to(q) > 6.0 and A.fiche(o) != null))
 	verifier(bouge, "ils y vont et viennent")
 	verifier(chez.all(func(o): return _p.monde.gen.rang_interieur(o.position) == o.rang), "sans traverser les murs")
+	# un grand bâtiment dont le plan donne des places : une personne par place, déjà assise ou au travail
+	var O = A.occupants
+	var rang: int = _p.interieurs.rang_ici()
+	var piece: Dictionary = _p.monde.gen.piece(rang)
+	piece["places"] = [[-30, -40, "assis", 0], [30, -40, "travaille", 90], [0, -60, "debout", 90], [-30, -70, "assis", 270]]
+	O._rang = -1
+	for o in O.gens:
+		o.free()
+	O.gens.clear()
+	O.suivre()
+	var la: Array = O.gens.filter(func(o): return o.rang >= 0)
+	verifier(la.size() >= 2 and la.all(func(o): return o.fait_ici() == "debout" or o.tient()), "à sa place dès qu'on entre (%d)" % la.size())
+	var double := false
+	for i in 20:
+		await images(60)
+		for a in la:
+			for b in la:
+				double = double or (a != b and a.ma_place >= 0 and a.ma_place == b.ma_place)
+	verifier(not double, "jamais deux sur la même chaise")
