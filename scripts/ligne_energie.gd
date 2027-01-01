@@ -211,10 +211,10 @@ func _planter(r: Dictionary) -> Array:
 	var mis := -1
 	for v in voulus:
 		var ou := -1
-		for place in [au_large, murs]:    # le pied entier à l'aise, sinon où il tient
-			for d in [0, 1, -1, 2, -2, 3, -3]:
+		for essai in [[au_large, true], [murs, true], [murs, false]]:    # le pied entier à l'aise et loin des portes, sinon où il tient
+			for d in [0, 1, -1, 2, -2, 3, -3, 4, -4]:
 				var i: int = v + d
-				if ou < 0 and i > mis and i < pts.size() and _libre(pts[i], place):
+				if ou < 0 and i > mis and i < pts.size() and _libre(pts[i], essai[0]) and not (essai[1] and _devant_une_porte(pts[i], murs)):
 					ou = i
 		if ou < 0:
 			continue
@@ -227,6 +227,11 @@ func _planter(r: Dictionary) -> Array:
 		res.append(a)
 		avant = a
 	return res
+
+
+## Devant le milieu d'une façade : c'est par là qu'on entre.
+func _devant_une_porte(p: Vector2, murs: Array) -> bool:
+	return murs.any(func(m): return Rect2(m.get_center().x - 15.0, m.end.y - 2.0, 30.0, 36.0).has_point(p))
 
 
 func _libre(p: Vector2, murs: Array) -> bool:

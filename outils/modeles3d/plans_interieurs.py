@@ -1526,6 +1526,30 @@ def centrale_electrique():
     return p
 
 
+def salle_accumulateurs():
+    """Les rangées de bacs, le tableau au fond, la soude et l'eau pure près de la porte."""
+    p = Plan("salle_accumulateurs", 14, 9, USINE, ("carreau", "a8a294"), h=4.2, pied=("carreau", "d5d8cf", 1.3), **FER)
+    for y in (-6.9, -4.6, -2.3):
+        for x in (-5.2, -2.75, 2.75, 5.2):
+            p.meuble("accumulateurs", x, y)
+    for x in (-3.6, -2.0, 2.0, 3.6):
+        p.meuble("armoire_electrique", x, -8.7)
+    p.meuble("pupitre", 0, -8.55)
+    p.meuble("horloge_murale", 0, -8.97)
+    p.meuble("bidons", -5.9, -.7, 180)
+    for x in (-5, 5):
+        p.fenetre("s", x, 2.4, 1.2, 3.4)
+    for c in "oe":
+        p.fenetre(c, -4.6, 2.2, 1.2, 3.4)
+    for x in (-4, 4):
+        for y in (-3.4, -5.8):
+            p.lampe_en(x, y)
+        p.meuble("suspension", x, -4.6)
+    p.lampe_en(0, -7.2)
+    p.poste(0, -7.4)
+    return p
+
+
 def fonderie_aluminium():
     p = Plan("fonderie_aluminium", 18, 12, ("tole", "8f9a9c"), ("beton", "8f8c84"), h=5., **MOD)
     for x in (-6, -2.9, 2.9, 6):
@@ -1906,7 +1930,7 @@ def batiments():
     for nom, f in (("bureau_telegraphe", telegraphe), ("bains", bains), ("thermes", thermes), ("forge", forge), ("caserne", caserne), ("ecurie", ecurie),
                    ("moulin_eau", lambda: moulin("moulin_eau", ("moellon", "a39a88"), ("pave", "8f8676"))), ("moulin_vent", lambda: moulin("moulin_vent", ("clin", "8f7050"), ("planche", "7d5c3e"))),
                    ("tour_guet", tour_guet), ("horloge", horloge), ("monastere", monastere), ("chateau_fort", chateau), ("draperie", draperie), ("hotel_de_ville", hotel_de_ville), ("universite", universite), ("cathedrale", cathedrale), ("halle", halle), ("hotel_dieu", hotel_dieu),
-                   ("observatoire", observatoire), ("atelier_machines", atelier_machines), ("filature", filature), ("gare", gare), ("hopital", hopital), ("cabinet_physique", cabinet_physique), ("acierie", acierie), ("halle_dynamos", halle_dynamos), ("pompe_a_feu", pompe_a_feu),
+                   ("observatoire", observatoire), ("atelier_machines", atelier_machines), ("filature", filature), ("gare", gare), ("hopital", hopital), ("cabinet_physique", cabinet_physique), ("acierie", acierie), ("halle_dynamos", halle_dynamos), ("salle_accumulateurs", salle_accumulateurs), ("pompe_a_feu", pompe_a_feu),
                    ("centrale_electrique", centrale_electrique), ("fonderie_aluminium", fonderie_aluminium), ("hangar_tracteurs", hangar_tracteurs), ("antenne_radio", antenne_radio), ("garage", garage), ("aerodrome", aerodrome), ("usine_engrais", usine_engrais), ("laboratoire", laboratoire), ("centrale_nucleaire", centrale_nucleaire), ("usine_puces", usine_puces), ("centre_spatial", centre_spatial), ("centre_calcul", centre_calcul),
                    ("ferme_verticale", ferme_verticale), ("centrale_fusion", centrale_fusion)):
         q = f()
