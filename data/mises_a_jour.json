@@ -2,6 +2,42 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2027-01-01b",
+      "date": "1er janvier, après-midi",
+      "notes": [
+        {
+          "icone": "ui/transports/train.png",
+          "texte": "Compose tes trains wagon par wagon : houille, minerai, bois, bêtes ou voyageurs."
+        },
+        {
+          "icone": "ui/transports/camion.png",
+          "texte": "Dès le moteur, des camions et des bus roulent sur tes routes goudronnées."
+        },
+        {
+          "icone": "ui/transports/couvert.png",
+          "texte": "Bâtis une gare de marchandises loin de la ville : le rail y apporte un commerce régulier."
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01a",
+      "date": "1er janvier, après-midi",
+      "notes": [
+        {
+          "icone": "ui/energie/volant.png",
+          "texte": "Bâtis une machine à vapeur : son arbre et ses courroies font tourner tes ateliers moitié plus vite."
+        },
+        {
+          "icone": "ui/energie/icone_ligne.png",
+          "texte": "Tire des lignes électriques de la centrale aux usines et aux rues : la nuit, ce qu'elles touchent s'allume."
+        },
+        {
+          "icone": "ui/energie/icone_arbre.png",
+          "texte": "Choisis qui est servi d'abord quand la force manque, et surveille le charbon qui reste."
+        }
+      ]
+    },
+    {
       "id": "2026-12-29a",
       "date": "29 décembre, après-midi",
       "notes": [

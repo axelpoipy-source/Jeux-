@@ -1,0 +1,93 @@
+{
+  "note": "La force de la vapeur (docs/industriel.md), jouée par scripts/vapeur.gd. Une machine à vapeur déclare « vapeur » dans son bloc « camp » : « produit » (chevaux) et « brule » (par journée, la première façon possible) ; un atelier, « demande ». Un atelier entraîné travaille « elan » fois plus vite ; sans courroie, il va à son pas. « quartiers » : les rues dont les ateliers peuvent être entraînés. alerte_jours : on prévient quand il reste moins de journées de charbon que cela.",
+  "savoir": "machine_vapeur",
+  "elan": 1.5,
+  "alerte_jours": 2.0,
+  "quartiers": [
+    "usines",
+    "ateliers"
+  ],
+  "icone": "ui/energie/volant.png",
+  "tableau": "ui/energie/tableau_atelier.png",
+  "ligne": {
+    "note": "L'arbre de transmission se tire du doigt, comme une route (scripts/ligne_energie.gd). matieres : pour points_par_troncon points de 12 unités. portee_source_u : de la machine à l'arbre ; portee_u : longueur d'une courroie ; jointure_u : deux arbres bout à bout s'engrènent ; perte_par_100_u : chevaux perdus en frottements ; raideur_u : ce qui s'écarte moins du droit est redressé. appuis : haut_u, hauteur de l'arbre au-dessus du sol (on passe dessous).",
+    "id": "arbre_transmission",
+    "rangement": "arbres",
+    "nom": "Arbre",
+    "icone": "ui/energie/icone_arbre.png",
+    "aide": "Tire un arbre de transmission depuis une machine à vapeur : ses courroies entraînent les ateliers qu'il longe.",
+    "technologie": "machine_vapeur",
+    "evenement": "arbre_pose",
+    "matieres": {
+      "fer": 1,
+      "bois": 1
+    },
+    "points_par_troncon": 4,
+    "aimant_u": 26,
+    "demi_u": 5,
+    "max_u": 720,
+    "points_min": 3,
+    "raideur_u": 16,
+    "portee_source_u": 34,
+    "portee_u": 56,
+    "portee_rue_u": 0,
+    "jointure_u": 14,
+    "perte_par_100_u": 2.0,
+    "branche_haut_u": 22,
+    "appuis": {
+      "dessin": "sprites/energie/palier.png",
+      "sur_rue": true,
+      "pas_u": 48,
+      "ecart_max_u": 84,
+      "haut_u": 34
+    },
+    "arbre": {
+      "epais_u": 3.4,
+      "poulie_u": 4.0,
+      "tours_s": 1.6,
+      "fonte": "gris_2",
+      "ombre": "gris_1",
+      "reflet": "gris_5",
+      "courroie": "terre_2",
+      "couture": "sable_2"
+    },
+    "textes": {
+      "tracer": "Glisse de la machine à vapeur le long des ateliers à entraîner",
+      "relie": "touche : %d",
+      "arret": "l'arbre s'arrête : %s",
+      "courte": "Trop court pour un arbre"
+    }
+  },
+  "textes": {
+    "titre": "Force de la vapeur",
+    "aide": "Chevaux-vapeur donnés par les machines. Touche pour régler.",
+    "donne": "%s ch donnés",
+    "veut": "%s ch demandés",
+    "peut": "%s ch possibles",
+    "sources": "Machines à vapeur",
+    "clients": "Ateliers",
+    "aucune_source": "Bâtis une machine à vapeur, puis tire un arbre le long des ateliers.",
+    "aucun_client": "Aucun atelier à entraîner : trace une rue d'usines.",
+    "servi": "Entraîné : il travaille moitié plus vite",
+    "sans_ligne": "Aucun arbre ne passe devant",
+    "eteint": "Débrayé",
+    "tirer": "Tirer un arbre",
+    "panne": "Plus de charbon : la machine à vapeur s'arrête, les ateliers ralentissent.",
+    "retour": "La machine à vapeur repart : les courroies claquent.",
+    "bientot": "Bientôt plus de charbon pour la machine à vapeur.",
+    "coupe_court": "L'arbre le touche, mais il manque des chevaux",
+    "marche": "Elle tourne",
+    "repos": "En réserve : on n'a pas besoin d'elle",
+    "arretee": "Éteinte par toi",
+    "vide": "Plus rien à brûler",
+    "jours": "encore %s j",
+    "sans_fin": "Rien à brûler, elle ne s'arrête pas",
+    "allumer": "Allumer",
+    "eteindre": "Éteindre",
+    "ordre": [
+      "D'abord",
+      "Ensuite",
+      "Coupé"
+    ]
+  }
+}

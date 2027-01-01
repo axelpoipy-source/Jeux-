@@ -51,3 +51,62 @@ static func site(cite: Node, type: String, taille: Vector2, d: Array) -> Rect2:
 				mieux = z
 		r += 60.0
 	return mieux
+
+
+## Une ligne finie (« ligne_electrique » ou « arbre_transmission »), d'un trait qui passe par ces points ; ses numéros.
+static func tirer(cite: Node, sorte: String, brut: PackedVector2Array) -> Dictionary:
+	var l: Node = cite.ligne(sorte)
+	if l.tracer(brut) <= 0:
+		return {}
+	var r: Dictionary = l.toutes()[-1]
+	r["fait"] = cite.trait_de(r).size()
+	l.montrer()
+	return r
+
+
+## Une ligne de chaque source à tout ce qui demande, rues comprises, comme le ferait un joueur qui relie tout : l'arbre
+## suit la rue des ateliers, les fils vont au plus court en contournant ce qui gêne.
+static func relier(cite: Node, sorte: String) -> void:
+	var reseau: Node = cite.ligne(sorte).reseau
+	if reseau.sources().is_empty():
+		return
+	var quartiers: Array = cite.get_node("/root/Etat").cite["quartiers"]
+	if not reseau._eclaire_les_rues():
+		for q in quartiers:
+			if q["t"] in reseau.conf()["quartiers"]:
+				var rue: PackedVector2Array = cite.trait_de(q)
+				var m: Vector2 = reseau.sources()[0]["r"].get_center()
+				if rue[-1].distance_to(m) < rue[0].distance_to(m):
+					rue.reverse()
+				tirer(cite, sorte, PackedVector2Array([reseau.bord(reseau.sources()[0]["r"], rue[0])]) + rue)
+		return
+	for passe in 2:
+		for x in reseau.clients():
+			if not reseau.relie(x["cle"]):
+				_vers(cite, sorte, x["r"].get_center(), x["cle"])
+		for q in quartiers:
+			var rue: PackedVector2Array = cite.trait_de(q)
+			if not rue.is_empty() and not reseau.groupes().any(func(g): return not g["sources"].is_empty() and g["rues"].any(func(y): return y["k"] == int(q["k"]))):
+				_vers(cite, sorte, rue[rue.size() / 2], "r%d" % int(q["k"]))
+
+
+static func _vers(cite: Node, sorte: String, but: Vector2, cle: String) -> void:
+	var l: Node = cite.ligne(sorte)
+	var departs := []                     # un bout de ce qui a déjà la force, du plus près au plus loin
+	for g in l.reseau.groupes():
+		if not g["sources"].is_empty():
+			for b in g["bouts"]:
+				if b.has("source"):
+					for i in 8:
+						departs.append(l.reseau.bord(b["r"].grow(24.0), b["r"].get_center() + Vector2.from_angle(TAU * i / 8.0) * 400.0))
+				else:
+					departs.append_array(Array(b["pts"]))
+	departs.sort_custom(func(a, b): return a.distance_to(but) < b.distance_to(but))
+	for de in departs.slice(0, 40):
+		for d in [0.0, 70.0, -70.0, 140.0, -140.0]:
+			var brut := PackedVector2Array([de, de.lerp(but, 0.5) + (but - de).normalized().orthogonal() * d, but])
+			var cadre := Rect2(de, Vector2.ZERO).expand(brut[1]).expand(but)
+			var pts: PackedVector2Array = l.preparer(brut, cite.batiments(cadre, 0, false))["pts"]
+			if pts.size() >= int(l.conf()["points_min"]) and cle in l.touche(pts) and pts[0].distance_to(de) < 30.0:
+				tirer(cite, sorte, brut)
+				return

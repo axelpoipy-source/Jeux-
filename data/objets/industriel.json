@@ -143,6 +143,51 @@
       ]
     },
     {
+      "id": "salle_machine",
+      "nom": "machine à vapeur",
+      "role": "Elle brûle la houille et fait tourner un arbre : ses courroies entraînent les ateliers.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/energie/salle_machine.png",
+        "cadre": [
+          126,
+          136
+        ],
+        "animations": {
+          "tourne": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 8
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "examiner",
+      "libelle_action": "Régler la machine",
+      "duree_usage": 1.0,
+      "fenetre": "vapeur",
+      "camp": {
+        "vapeur": {
+          "produit": 60,
+          "brule": [
+            {
+              "houille": 3
+            }
+          ]
+        },
+        "note": "La vapeur pousse le piston, la bielle tourne le volant, le volant entraîne l'arbre."
+      },
+      "description": "Le piston va et vient, la bielle le suit, le volant ne s'arrête jamais. Dehors, un arbre de fer attend ses courroies.",
+      "flammes": [
+        {
+          "type": "fumee_usine",
+          "x": 4.0,
+          "y": -129.5
+        }
+      ]
+    },
+    {
       "id": "observatoire",
       "nom": "observatoire",
       "role": "Sous sa coupole de cuivre, une lunette : les scribes trouvent un quart plus vite.",
@@ -261,6 +306,7 @@
       "libelle_action": "Travailler aux machines",
       "duree_usage": 5.0,
       "camp": {
+        "vapeur": {"demande": 10},
         "tache": "artisan",
         "transformations": [
           {
@@ -309,6 +355,7 @@
       "libelle_action": "Lancer les métiers",
       "duree_usage": 5.0,
       "camp": {
+        "vapeur": {"demande": 15},
         "tache": "artisan",
         "transformations": [
           {
@@ -337,7 +384,7 @@
     {
       "id": "gare",
       "nom": "gare",
-      "role": "Les trains en partent. Relie-la par des rails à une mine, un fourneau ou un voisin.",
+      "role": "Compose tes trains ici. Des rails la relient à une mine, un quai de marchandises ou un voisin.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -356,8 +403,9 @@
       },
       "portee_action_px": 8,
       "action": "examiner",
-      "libelle_action": "Regarder l'horloge",
-      "duree_usage": 2.0,
+      "fenetre": "transports",
+      "libelle_action": "Composer les trains",
+      "duree_usage": 1.0,
       "camp": {
         "gare": true,
         "note": "scripts/voies_ferrees.gd : une ligne finie qui part d'ici est en service."
@@ -650,6 +698,7 @@
       "libelle_action": "Basculer le convertisseur",
       "duree_usage": 5.0,
       "camp": {
+        "vapeur": {"demande": 15},
         "tache": "artisan",
         "transformations": [
           {

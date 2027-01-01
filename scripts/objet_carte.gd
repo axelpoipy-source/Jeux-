@@ -618,7 +618,8 @@ func duree_usage(meneur := true) -> float:
 		return float(def["entaille"].get("duree_usage", 1.5)) * f
 	if Repousse.d_un_coup(def):
 		f *= 1.0 + float(Donnees.repousse.get("part_geste", 0.0)) * (_cueillettes() - 1)
-	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f * carte.canaux.facteur_duree(self)
+	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f * carte.canaux.facteur_duree(self) \
+		* (carte.cite.vapeur.facteur_duree(self) if carte.cite != null and carte.cite.vapeur != null else 1.0)
 
 
 func _recolte() -> Dictionary:
@@ -828,7 +829,7 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		return
 	if def.get("action", "") == "examiner":
 		if def.has("fenetre") and carte.cite != null and carte.cite.existe() and carte.heros != null and acteur_id == carte.heros.membre_id:
-			carte.heros.partie.hud._ouvrir(str(def["fenetre"]))      # le port : ses navires
+			carte.heros.partie.hud._ouvrir(str(def["fenetre"]), {"lieu": Transports.cle_de(self)})      # le port et ses navires, la gare et ses trains
 			return
 		if meneur and Ecuries.s_attelle(self):
 			Ecuries.atteler_ou_deteler(self, acteur_id)

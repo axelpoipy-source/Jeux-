@@ -98,6 +98,30 @@
       "evenement": "haut_fourneau_coke_construit"
     },
     {
+      "id": "batir_salle_machine",
+      "nom": "Bâtir une machine à vapeur",
+      "cout": {
+        "pierre": 6,
+        "brique": 24,
+        "bois": 6,
+        "fer": 10
+      },
+      "place_objet": "salle_machine",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 18
+      },
+      "requiert": {
+        "technologie": "machine_vapeur",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "salle_machine_construite"
+    },
+    {
       "id": "batir_atelier_machines",
       "nom": "Bâtir un atelier de machines",
       "cout": {
