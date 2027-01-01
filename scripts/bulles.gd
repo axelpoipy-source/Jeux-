@@ -81,8 +81,8 @@ func _placer(k: int, f, ecrit: bool, carte: Node) -> void:
 	var t := b.get_combined_minimum_size()
 	b.size = t
 	var tete: Vector2 = carte.vers_ecran(f.n.position, 27.0 if f.ame.enfant else 34.0) / hud.scale
-	if (f.n.get_meta("vivant", {}) as Dictionary).get("pose", "") in ["assis", "couche"]:
-		tete = carte.vers_ecran(f.n.position, 24.0 if f.n.get_meta("vivant")["pose"] == "assis" else 14.0) / hud.scale
+	if (f.n.get_meta("vivant", {}) as Dictionary).get("pose", "") in ["assis", "chaise", "table", "couche"]:
+		tete = carte.vers_ecran(f.n.position, {"assis": 24.0, "couche": 14.0}.get(f.n.get_meta("vivant")["pose"], 27.0)) / hud.scale
 	var pos := tete - Vector2(t.x / 2.0, t.y + 5.0)
 	var ecran: Vector2 = hud._taille_ecran()
 	# un signe ne se pose jamais sur les boutons du haut : sa tête doit être bien à l'écran

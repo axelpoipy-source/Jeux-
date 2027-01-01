@@ -16,14 +16,14 @@ CORPS = .25
 
 # Comment on se tient à ce meuble : [geste, x, y, angle], depuis son milieu (pour les habitants).
 GENS = {
-    "canape": [["assis", -.45, .10, 0], ["assis", .45, .10, 0]], "fauteuil": [["assis", 0, .05, 0]], "chaise": [["assis", 0, 0, 0]], "tabouret": [["assis", 0, 0, 0]],
-    "banc_public": [["assis", -.4, .05, 0], ["assis", .4, .05, 0]], "banc_bois": [["assis", -.5, 0, 0], ["assis", .5, 0, 0]], "banc_dossier": [["assis", -.6, .05, 0], ["assis", .6, .05, 0]], "banc_eglise": [["assis", -.7, .05, 0], ["assis", .2, .05, 0]], "banc_pierre": [["assis", 0, 0, 0]],
-    "table_manger": [["assis", -.42, .62, 180], ["assis", .42, -.62, 0]], "table_cafe": [["assis", 0, .56, 180], ["assis", 0, -.56, 0]], "table_longue": [["assis", -.8, .78, 180], ["assis", .6, -.78, 0]], "table_conseil": [["assis", -.8, .78, 180], ["assis", .6, -.78, 0]],
+    "canape": [["chaise", -.45, .10, 0], ["chaise", .45, .10, 0]], "fauteuil": [["chaise", 0, .05, 0]], "chaise": [["chaise", 0, 0, 0]], "tabouret": [["chaise", 0, 0, 0]],
+    "banc_public": [["chaise", -.4, .05, 0], ["chaise", .4, .05, 0]], "banc_bois": [["chaise", -.5, 0, 0], ["chaise", .5, 0, 0]], "banc_dossier": [["chaise", -.6, .05, 0], ["chaise", .6, .05, 0]], "banc_eglise": [["chaise", -.7, .05, 0], ["chaise", .2, .05, 0]], "banc_pierre": [["chaise", 0, 0, 0]],
+    "table_manger": [["table", -.42, .62, 180], ["table", .42, -.62, 0]], "table_cafe": [["table", 0, .56, 180], ["table", 0, -.56, 0]], "table_longue": [["table", -.8, .78, 180], ["table", .6, -.78, 0]], "table_conseil": [["table", -.8, .78, 180], ["table", .6, -.78, 0]],
     "lit_double": [["couche", -.36, 0, 0]], "lit_simple": [["couche", 0, 0, 0]], "lit_hopital": [["couche", 0, 0, 0]], "lit_hotel_dieu": [["couche", 0, 0, 0]],
-    "table_telegraphe": [["assis", -.15, -.42, 0]], "bureau_chaise": [["assis", 0, -.36, 0]], "pupitre_copiste": [["assis", 0, -.42, 0]], "poste_ecrans": [["assis", -.45, -.48, 0], ["assis", .45, -.48, 0]], "table_studio": [["assis", 1.18, .65, 241]],
+    "table_telegraphe": [["table", -.15, -.42, 0]], "bureau_chaise": [["table", 0, -.36, 0]], "pupitre_copiste": [["table", 0, -.42, 0]], "poste_ecrans": [["table", -.45, -.48, 0], ["table", .45, -.48, 0]], "table_studio": [["table", 1.18, .65, 241]],
     "cuisine": [["debout", 0, .7, 180]], "guichet": [["debout", -1.2, -.7, 0], ["debout", 1.2, .7, 180]], "accueil": [["debout", 0, -.7, 0]], "caisse_magasin": [["debout", 0, -.7, 0]], "comptoir": [["debout", 0, -.7, 0]],
-    "etabli": [["travaille", 0, .7, 180]], "tour_metal": [["travaille", 0, .7, 180]], "metier_mecanique": [["travaille", 0, 1.0, 180]], "metier_tisser": [["assis", 0, .95, 180]], "enclume": [["travaille", .2, .65, 180]], "paillasse": [["travaille", 0, .7, 180]], "pupitre": [["travaille", 0, .7, 180]], "etal": [["debout", 0, -.85, 0]], "meules": [["travaille", 1.25, 0, 270]], "machine_puces": [["travaille", .6, 1.0, 180]],
-    "bac_culture": [], "bacs_culture": [["travaille", 0, .7, 180]], "potager": [["travaille", 0, .8, 180]], "jardiniere": [["travaille", 0, .7, 180]], "piano": [["assis", 0, .62, 180]], "trone": [["assis", 0, .1, 0]], "foyer_forge": [["travaille", 0, 1.2, 180]], "presse_imprimer": [["travaille", .95, .2, 270]],
+    "etabli": [["travaille", 0, .7, 180]], "tour_metal": [["travaille", 0, .7, 180]], "metier_mecanique": [["travaille", 0, 1.0, 180]], "metier_tisser": [["table", 0, .95, 180]], "enclume": [["travaille", .2, .65, 180]], "paillasse": [["travaille", 0, .7, 180]], "pupitre": [["travaille", 0, .7, 180]], "etal": [["debout", 0, -.85, 0]], "meules": [["travaille", 1.25, 0, 270]], "machine_puces": [["travaille", .6, 1.0, 180]],
+    "bac_culture": [], "bacs_culture": [["travaille", 0, .7, 180]], "potager": [["travaille", 0, .8, 180]], "jardiniere": [["travaille", 0, .7, 180]], "piano": [["table", 0, .62, 180]], "foyer_forge": [["travaille", 0, 1.2, 180]], "presse_imprimer": [["travaille", .95, .2, 270]],
 }
 
 

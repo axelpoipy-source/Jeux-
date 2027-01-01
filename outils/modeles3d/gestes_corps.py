@@ -113,3 +113,22 @@ CORPS["coucher"] = geste(2.0, {**DEBOUT, "am": (.05,), "co": (H - .03, 0, 0, 0)}
     (1.62, dict(co=(.235, -66, .06, 0), bassin=(0, -.36, 0), rot=(14, 0, 0), ventre=(13, 0, 0), torse=(11, 0, -4), cou=(6, 0, 0), tete=(10, 0, 6), mg=(.20, .96, .34), md=(-.06, .96, .36), cg=(.5, -1, 0), pg=(.11, .26, .16, 36, 2), pd=(-.11, .22, .08, 42, -2), gg=(.05, .2, 1), gd=(-.05, .2, 1))),
     (1.98, dict(co=(.165, -88, 0, 0), bassin=(0, 0, 0), rot=(14, 0, 0), ventre=(12, 0, 0), torse=(10, 0, 0), cou=(8, 0, 0), tete=(12, 0, 3), mg=(.13, 1.33, .48), md=(-.12, 1.47, .36), cg=(.1, -.7, .7), cd=(-.1, -.7, .7),
                 pg=(.10, .42, -.06, 48, 0), pd=(-.10, .34, -.12, 48, 0), dg=(.4,), dd=(.4,)))])
+
+# ---- assis sur un vrai siège (dessus à .485 m : chaises, bancs, canapés) : cuisses à plat, pieds devant, dos près du dossier.
+# « chaise » : les mains sur les cuisses. « table » : les avant-bras au bord d'une table ou d'un bureau, les mains s'affairent.
+SIEGE = {**DEBOUT, **dict(am=(.02,), bassin=(0, -.33, -.06), rot=(-3, 0, 0), ventre=(4, 0, 0), torse=(4, 0, 0), cou=(2, 0, 0), tete=(3, 0, 0),
+                          pg=(.14, Y, .32, 0, 10), pd=(-.13, Y, .29, 0, -8), gg=(.15, .5, 1), gd=(-.12, .5, 1))}
+CORPS["chaise"] = geste(5.0, {**SIEGE, **tous(m=(.13, .68, .21), c=(.9, -.3, -.7))}, [
+    (0, {}),
+    (1.4, dict(ventre=(5, 0, 0), torse=(3, 2, 0), tete=(1, 12, 0))),
+    (2.6, dict(ventre=(4, 0, 0), torse=(5, 0, 0), tete=(6, 4, 1), mg=(.14, .685, .23))),
+    (3.9, dict(ventre=(5, 0, 0), torse=(3, -2, 0), tete=(2, -10, 0), mg=(.13, .68, .21))),
+    (5.0, {})])
+CORPS["table"] = geste(3.2, {**SIEGE, **dict(ventre=(7, 0, 0), torse=(8, 0, 0), tete=(12, 0, 0), mg=(.16, .83, .30), md=(-.16, .83, .30), cg=(.9, -.5, -.5), cd=(-.9, -.5, -.5))}, [
+    (0, {}),
+    (.5, dict(md=(-.14, .845, .33))),
+    (.9, dict(md=(-.17, .83, .31), tete=(12, -6, 0))),
+    (1.5, dict(mg=(.14, .845, .33), torse=(9, 1, 0))),
+    (2.0, dict(mg=(.17, .83, .30), md=(-.15, .84, .32), tete=(9, 7, 0))),
+    (2.6, dict(md=(-.17, .83, .30), torse=(8, 0, 0))),
+    (3.2, {})])

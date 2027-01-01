@@ -129,5 +129,6 @@ photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langu
 - **Escalier** : on marche dessus. Au milieu du palier, on passe d'un rang à l'autre et `vue3d.glisser_d_etage` décale caméra et corps du même pas : rien ne saute à l'œil. Ascenseur : `scripts/fenetre_ascenseur.gd`. Au toucher, `etages.vers` cherche le chemin par les portes.
 - **Chez soi dans une tour** : l'appartement du joueur est un des logements d'un étage ; on ne meuble que là.
 - **Ce que la cité a bâti** : `scripts/portes_cite.gd` pose une porte sur le bâtiment fini le plus proche ; on visite, on ne s'installe pas.
+- **Les gens** : « places » du plan dit où l'on se tient et comment (« GENS » de `plans_interieurs.py`) : « debout », « travaille », « chaise » (sur un siège), « table » (attablé). « assis » est par terre, sur les talons, jamais sur un meuble. Un siège a son dessus à 0,48 m.
 - **Dessin** : `bati_dedans.gdshader` coupe net les murs (tranche brune), les façades tournées vers l'œil disparaissent, le vide autour est d'une seule teinte (`vide_etage`). De 70 000 à 165 000 triangles, 9 à 17 tracés.
 - Vérifier : `tests/test_etages.gd` ; images : `tests/capture_etages.gd` (« tous » : chaque étage).
