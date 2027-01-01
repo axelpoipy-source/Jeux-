@@ -325,7 +325,7 @@ static func usages(objet: String) -> Array:
 			res[-1]["entree"] = b
 	if c.has("courant"):
 		if c["courant"].has("produit"):
-			_usage(res, "courant_produit", int(c["courant"]["produit"]))
+			_usage(res, "courant_garde" if c["courant"].has("garde") else "courant_jour" if c["courant"].get("jour", false) else "courant_produit", int(c["courant"]["produit"]))
 			for b in c["courant"].get("brule", []):
 				_usage(res, "chaque_jour")
 				res[-1]["entree"] = b

@@ -40,6 +40,8 @@
     "dessin": "sprites/moderne/fumee.png",
     "force": 0.95
   },
+  "note_jour": "« jour » d'un bâtiment : il ne donne que quand le soleil brille, entre ces deux heures (0 : l'aube, data/ambiance). « avant » : ce qu'il donne jour et nuit dans une partie commencée avant les accumulateurs. « garde » : des accumulateurs ; foyers servis une journée entière qu'ils tiennent (600 : deux mille foyers toute une nuit), « produit » ce qu'ils donnent ou prennent au plus, « rendement » ce qui n'est pas perdu, « reprise » : part à laquelle ils passent de nouveau avant les centrales qui brûlent.",
+  "jour": [0.0, 0.7],
   "textes": {
     "aide": "Habitants qui ont l'électricité. Touche pour régler.",
     "coupe": "Pas de courant : relie ce bâtiment à une centrale, ou donne-lui la priorité.",
@@ -62,6 +64,14 @@
     "eteint": "Débranché par toi",
     "tirer": "Tirer une ligne",
     "bientot": "Bientôt plus rien à brûler dans la centrale : la ville va s'éteindre.",
+    "nuit": "Le soleil se couche, les panneaux s'arrêtent : des accumulateurs garderaient le courant du jour pour la nuit.",
+    "attend_jour": "Il fait nuit : elle attend le soleil",
+    "le_jour": "le jour seulement",
+    "garde_donne": "Elle rend le courant gardé",
+    "garde_recharge": "Elle se remplit",
+    "garde_vide": "Vide : il lui faut du courant en trop",
+    "garde_repos": "Elle garde son courant",
+    "pleine_a": "pleine à %d %%",
     "marche": "Elle tourne",
     "repos": "En réserve : on n'a pas besoin d'elle",
     "arretee": "Éteinte par toi",

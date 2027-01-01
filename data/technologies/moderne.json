@@ -14,7 +14,7 @@
       "apprentissage": {"cout": {"chalcopyrite": 4}, "temps_chercheur": 320, "objectifs": [
         {"id": "cable_tire", "libelle": "Tirer du câble de cuivre", "evenement": "cable_tire", "quantite": 1},
         {"id": "centrale_construite", "libelle": "Bâtir une centrale électrique", "evenement": "centrale_electrique_construit", "quantite": 1}]},
-      "effets": {"debloque": ["tirer_cable", "batir_centrale_electrique"], "modificateurs": {}},
+      "effets": {"debloque": ["tirer_cable", "batir_centrale_electrique", "batir_salle_accumulateurs"], "modificateurs": {}},
       "fiche_savoir": "fiches/electricite.md", "il_y_a_ans": 144
     },
     {
