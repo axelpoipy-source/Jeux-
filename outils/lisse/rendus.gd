@@ -1,7 +1,7 @@
 extends SceneTree
 ## Photographie chaque modèle 3D qui montre un objet : assets/lisse/objets/<modèle>.lisse (WebP transparent, sans marge), que
 ## l'interface prend à la place du dessin au pixel (Donnees.rendu) ; data/vue3d_photos.json dit quel modèle montre quel objet.
-## godot --path . --rendering-driver opengl3 -s outils/lisse/rendus.gd -- <part> <parts> [modèle,modèle…]
+## godot --path . --rendering-driver opengl3 -s outils/lisse/rendus.gd -- <part> <parts> [modèle,modèle… | nouveaux]
 ## Puis outils/lisse/lisser.py objets : ceux qui n'ont pas encore de modèle gardent leur dessin, lissé.
 
 var COTE := 176               # pixels du plus grand côté : quatre par unité, jusqu'à 44 unités
@@ -33,6 +33,20 @@ func _initialize() -> void:
 			index[id] = str(_vue._choix[str(def["id"])][0])
 			if _vue.a_part(def) and not def.has("camp"):
 				vivants[index[id]] = true
+	if seuls == ["nouveaux"]:                     # ceux dont aucune fenêtre n'a encore la photo
+		var deja: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/vue3d_photos.json"))
+		seuls = []
+		for id in index:
+			if not deja.has(id) and not index[id] in seuls:
+				seuls.append(index[id])
+		print("nouveaux : ", seuls)
+		for id in index:
+			deja[id] = index[id]
+		var fn := FileAccess.open("res://data/vue3d_photos.json", FileAccess.WRITE)
+		fn.store_string(JSON.stringify(deja, "\t", true) + "\n")
+		if seuls.is_empty():
+			quit()
+			return
 	if part == 0 and seuls.is_empty():
 		var fi := FileAccess.open("res://data/vue3d_photos.json", FileAccess.WRITE)
 		fi.store_string(JSON.stringify(index, "\t", true) + "\n")
@@ -90,6 +104,9 @@ func _photo(id: String, nom: String, vivant: bool) -> void:
 		c.free()
 	var bb := AABB()
 	var pieces := [[nom, Vector3.ZERO, 0.0], [nom + "_f", Vector3.ZERO, 0.0]]
+	for m in _vue.conf["mobiles"].get(nom, []) if nom != "note" else []:      # la roue d'un moulin, le volant d'une machine
+		if m.has("modele"):
+			pieces.append([m["modele"], Vector3(m["en"][0], m["en"][1], m["en"][2]), 0.0])
 	if nom.begins_with("navire_"):                       # un navire, toutes voiles dehors (outils/lisse/icones_navires.py)
 		vivant = true
 		pieces.append_array([[nom + "_mats", Vector3.ZERO, 0.0], [nom + "_voiles", Vector3.ZERO, 0.0]])

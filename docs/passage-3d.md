@@ -140,3 +140,11 @@ photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langu
 - **Les gens** : « places » du plan dit où l'on se tient et comment (« GENS » de `plans_interieurs.py`) : « debout », « travaille », « chaise » (sur un siège), « table » (attablé). « assis » est par terre, sur les talons, jamais sur un meuble. Un siège a son dessus à 0,48 m.
 - **Dessin** : `bati_dedans.gdshader` coupe net les murs (tranche brune), les façades tournées vers l'œil disparaissent, le vide autour est d'une seule teinte (`vide_etage`). De 70 000 à 165 000 triangles, 9 à 17 tracés.
 - Vérifier : `tests/test_etages.gd` ; images : `tests/capture_etages.gd` (« tous » : chaque étage).
+
+## Relief, physique, lumière (1er janvier, retours d'Axel)
+
+- **Relief** : `scripts/relief.gd` ajoute collines et falaises au terrain de la carte à plat : `lire(x, y)` rend les mètres ajoutés, 1 sur une paroi, et la part d'éboulis au pied. Près d'une rivière il s'efface. Les choses tombées sur une paroi sont rangées à son pied (`au_pied`), et quelques blocs y sont posés (« tombes »). La roche des parois suit la géologie du pays (`data/vue3d.json` « roche_du_pays ») et se peint en bancs dans `sol_monde.gdshader`. Une pente ralentit ou presse le pas (`vue_3d.effort`).
+- **Bâtir en pente** : `moulins_3d.gd` taille une terrasse sous chaque bâtiment ; le sol revient à sa pente quand il disparaît.
+- **Physique** : `physique_3d.gd` fait voler, rebondir, rouler, couler ou flotter les morceaux d'un rocher cassé ou d'un arbre abattu ; on bouscule du pied ce qui traîne, sans jamais perdre la chose que l'on va ramasser. Rien n'y décide d'une règle du jeu.
+- **Lumière** : `ambiance_3d.gd`. L'ombre des nuages est un seul réglage lu par tous les shaders du dehors (« nuee »). Les rayons ne paraissent qu'au soleil bas, par temps clair, là où il y a des arbres ; papillons au printemps et en été sans neige ; feuilles mortes en automne.
+- **Hiver** : les tiges peintes tombent avec les feuilles, restent les petites branches en volume (`ramilles`, `flore.py`), qui se retirent une à une quand la caméra est contre l'arbre.
