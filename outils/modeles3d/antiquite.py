@@ -562,43 +562,61 @@ def thermes(b, l=7.4, p=5.4):
 
 
 def moulin_eau(b):
-    """Le moulin : la roue est à part (elle tourne)."""
+    """Le moulin, sur son quai au bord de la rivière (Axel, 1/1/2027 : « qu'il s'accroche à la rivière »). Son sol est à
+    un demi-mètre au-dessus de l'eau, le mur de la roue à x = 0,9, la rive à x = 1,05 ; la roue, à part, trempe dans le
+    vrai courant, entre le quai et le mur du coursier. Mesures : « roue_a_eau » de data/objets/antiquite.json."""
     l, p = 3.9, 3.6
     x = -1.05
     v = V(cadre="5a4230", appui=CAL2)
-    b.boite(l, p, 2.5, "moellon", "a59d8c", [por(1.1, 1.0, 2.0, c="7a4a2a", arc=.35, claveaux="b5ab96"), fen(2.8, 1.05, .8, .85, volets="7a4a2a", **v)], [fen(2, 1.1, .7, .8, **v)], [fen(1.8, 1.1, .7, .8, **v)], [], x=x, pignon=1.9)
+    b.boite(l, p, 2.5, "moellon", "a59d8c", [por(1.1, 1.0, 2.0, c="7a4a2a", arc=.35, claveaux="b5ab96"), fen(2.8, 1.05, .8, .85, volets="7a4a2a", **v)], [fen(3.0, 1.35, .55, .7, **v)], [fen(1.8, 1.1, .7, .8, **v)], [], x=x, pignon=1.9)
     b.toit2(l, p, 2.5, 1.9, "tuile", TUI, x=x, deb=.35, cote=.28, rive="5a4029")
     b.cheminee((x - 1.2, 3.2, -p * .7), 1.7, (.5, .5), "moellon", "a59d8c")
-    X = 2.05                                                                                # le bief, l'aube, le chenal de bois
-    b.rond((x + l / 2 - .1, 1.45, -1.55), .12, .12, 2.0, "planche", "5a4029", 10, axe=(1, 0, 0), bas=True)
-    for s in (-.72, .72):
-        b.bloc((X + s, .16, -1.7), (.22, .55, 4.0), "taille", CAL2, sans=(2,))
-    b.poly([(X - .62, .10, .3), (X + .62, .10, .3), (X + .62, .10, -3.7), (X - .62, .10, -3.7)], "eau", "2f7f8c", .9)
-    for z in (-3.55, -2.45):
-        for s in (-.66, .66):
-            b.barre((X + s, 0, z), (X + s, 3.15, z), .15, .15, c="6e4f36")
-        b.barre((X - .75, 2.82, z), (X + .75, 2.82, z), .15, .15, c="6e4f36")
-    b.bloc((X, 2.93, -2.75), (.9, .06, 2.1), "planche", "6a4a30")
-    for s in (-.45, .45):
-        b.bloc((X + s, 3.06, -2.75), (.06, .30, 2.1), "clin", "7a5836")
-    b.poly([(X - .42, 3.10, -1.72), (X + .42, 3.10, -1.72), (X + .42, 3.10, -3.8), (X - .42, 3.10, -3.8)], "eau", "3f93a0", .9)
-    b.poly([(X - .40, 2.35, -1.30), (X + .40, 2.35, -1.30), (X + .42, 3.10, -1.72), (X - .42, 3.10, -1.72)], "eau", "9fd0d8", .9, deux=True)
-    b.barre((X + .95, .0, -1.55), (X + .95, 1.55, -1.55), .2, .2, c="6e4f36")
+    b.bloc((x, -.95, -p / 2), (l + .16, 1.96, p + .16), "moellon", "958d7d", sans=(2,))                  # les fondations, sous la rive
+    g = alea(b, 8)
+    zs = np.linspace(-4.15, .75, 8)                                                                      # le quai, en gros blocs inégaux
+    for r in range(5):
+        y = -1.95 + .42 * r
+        for i in range(7):
+            q = (zs[i] + zs[i + 1]) / 2 + (.18 if r % 2 else -.06)
+            b.bloc((1.12 + .035 * g.standard_normal(), y, q), (.46, .415, (zs[1] - zs[0]) * .985), "taille", ["a8a08e", "9c9484", "b0a895"][(i + 2 * r) % 3], sans=(2,))
+    for i in range(6):                                                                                   # sa margelle
+        q = -3.95 + .79 * i
+        b.bloc((1.12, .11, q), (.62, .12, .775), "taille", CAL2 if i % 2 else "b9b09b")
+    X, Y0, Z = 1.85, .95, -1.75
+    for i in range(9):                                                                                   # le mur du coursier, au ras de l'eau
+        q = -4.0 + .55 * i
+        b.bloc((2.58 + .03 * g.standard_normal(), -1.25, q), (.34, 1.66 + .05 * g.random(), .545), "taille", ["958d7d", "8b8475", "9f9786"][i % 3], sans=(2,))
+    for s in (-.34, .34):                                                                                # le chevalet de l'essieu
+        b.barre((2.58, -.5, Z + s), (2.58, Y0 - .12, Z + s * .35), .17, .17, c="6e4f36")
+    b.bloc((2.58, Y0 - .17, Z), (.26, .16, .74), "planche", "5f432d")
+    b.bloc((1.12, Y0 / 2 + .06, Z), (.34, Y0 - .30, .5), "taille", "b0a895")                               # le palier de pierre, sur le quai
+    b.bloc((1.12, Y0 - .13, Z), (.30, .12, .42), "planche", "5f432d")
+    b.rond((.80, Y0, Z), .125, .125, 1.98, "planche", "5a4029", 14, axe=(1, 0, 0), bas=True)
+    for q in (.98, 2.44, 2.70):                                                                          # ses frettes de fer
+        b.rond((q, Y0, Z), .138, .138, .05, "fer", "4a4a4c", 14, axe=(1, 0, 0), bas=True)
+    for s in (-1, 1):                                                                                    # la vanne : deux poteaux, une planche levée
+        b.barre((1.85 + .58 * s, -1.6, .62), (1.85 + .58 * s, 1.05, .62), .13, .13, c="6e4f36")
+    b.barre((1.15, .98, .62), (2.55, .98, .62), .13, .14, c="6e4f36")
+    b.bloc((1.85, .18, .62), (1.02, .62, .06), "planche", "7a5836")
+    for s in (-.22, .22):
+        b.barre((1.85 + s, .4, .62), (1.85 + s, 1.25, .62), .05, .05, c="5a4029")
     b.rond((x - .15, .42, .16), .40, .40, .13, "taille", "8f897c", [20, 12, 8][b.L], axe=(0, .25, 1), bas=True)       # la meule
     for i in range(3 if b.L < 2 else 1):
         ballot(b, (x + 1.5 + .05 * i, .0 + .24 * (i // 2), .38 + .1 * (i % 2)), (.42, .28, .34), "ddd2b4", 40 * i)
 
 
-def moulin_eau_roue(b, r=1.36):
-    """La roue à aubes, centrée sur son axe (x)."""
-    for s in (-.36, .36):
-        b.roue((s, 0, 0), r, (1, 0, 0), .07, "5a3f28", 8, "planche", .13)
-    n = [16, 16, 8][b.L]
+def moulin_eau_roue(b, r=1.9):
+    """La roue à aubes, poussée par-dessous, centrée sur son axe (x)."""
+    for s in (-.30, .30):
+        b.roue((s, 0, 0), r * .93, (1, 0, 0), .08, "5a3f28", 8, "planche", .13)
+        b.roue((s, 0, 0), r * .60, (1, 0, 0), .06, "634730", 0, "planche", .09)
+    b.rond((-.38, 0, 0), .24, .24, .76, "planche", "4e3724", 12, axe=(1, 0, 0), bas=True)
+    n = [20, 20, 10][b.L]
     for i in range(n):
         a = i / n * 2 * np.pi
         e = np.array([0, np.sin(a), np.cos(a)])
         t = np.array([0, np.cos(a), -np.sin(a)])
-        b.barre(e * (r * .82), e * (r * 1.06), .72, .045, "planche", "7a5836", cote=t)
+        b.barre(e * (r * .74), e * r, .74, .045, "planche", ["7a5836", "6b4c30", "84623e"][i % 3], cote=t)
 
 
 def moulin_vent(b):
