@@ -1599,6 +1599,32 @@ def armoire_electrique(b):
     b.poly([(-.10, .62, .25), (.10, .62, .25), (0, .80, .25)], "enduit", "e0b030", .3)
 
 
+def accumulateurs(b, l=2.4):
+    """Deux étagères de bois huilé, leurs bacs de verre à plaques de plomb, le pont de plomb d'un bac à l'autre."""
+    for x in (-l / 2 + .05, 0, l / 2 - .05):
+        for z in (-.20, .20):
+            b.bloc((x, .62, z), (.07, 1.24, .07), "planche", "6b4a30", sans=(2,))
+    for y in (.30, .92):
+        b.bloc((0, y, 0), (l, .05, .50), "planche", CHENE)
+        b.bloc((0, y + .035, .22), (l, .02, .03), "enduit", CREME)
+        for i in range(8):
+            x = -l / 2 + .15 + i * .30
+            for z in (-.19, .19):                                                # le verre : l'arête du bas et du haut, et l'eau acidulée
+                for v in (.04, .385):
+                    b.bloc((x, y + v, z), (.25, .02, .014), "enduit", "d3ebec", g=.95)
+            for s in (-1, 1):
+                b.bloc((x + s * .122, y + .21, 0), (.012, .36, .37), "enduit", "d3ebec", g=.95)
+            b.bloc((x, y + .17, 0), (.23, .27, .35), "enduit", "a6cfd4", g=.9)
+            for k in range(5):
+                b.bloc((x - .09 + k * .045, y + .24, .006), (.016, .28, .356), "metal", ("4a4f54", "6e5245")[k % 2], g=.3)
+            b.bloc((x, y + .41, (-1) ** i * .11), (.24, .025, .04), "metal", "8d9397", g=.5)
+            if i < 7:
+                b.bloc((x + .15, y + .43, (-1) ** i * .11), (.20, .03, .05), "metal", "8d9397", g=.5)
+        for s in (-1, 1):
+            b.rond((s * (l / 2 - .13), y + .42, -.11 * s), .022, .022, .09, "metal", LAITON, 8, .8)
+    b.barre((l / 2 - .13, 1.42, -.11), (l / 2 - .13, 1.42, -.26), .025, .025, "metal", CUIVRE, g=.8)
+
+
 def cuve(b, c="b9bfc0"):
     b.rond((0, .25, 0), .75, .75, 2.1, "metal", c, 26, .8)
     b.boule((0, 2.35, 0), .75, "metal", c, .8, demi=True, aplati=.35, n=26)
@@ -2166,7 +2192,7 @@ MOBILIER = {
     "arbre_moulin": (arbre_moulin, {}, .70, 1.4, 1.5, "rect"), "rouet_bois": (rouet_bois, {}, 2.3, .2, 2.5, "haut"), "grand_engrenage": (grand_engrenage, {}, 2.1, .12, 2.3, "haut"), "petit_engrenage": (petit_engrenage, {}, .95, .12, 2.4, "haut"), "cage_horloge": (cage_horloge, {}, 2.3, .90, 2.6, "rect"), "cloche": (cloche, {}, 2.1, 1.3, 2.6, "rect"),
     "stalle": (stalle, {}, 2.0, 2.7, 1.5, "rect"), "bottes_foin": (bottes_foin, {}, 1.66, .56, .9, "rect"), "selles": (selles, {}, 1.5, .5, 1.3, "rect"), "etal": (etal, {}, 2.1, 1.0, 2.35, "rect"), "etal2": (etal, V(graine=3, c=BLEU), 2.1, 1.0, 2.35, "rect"), "etal3": (etal, V(graine=5, c=VERT), 2.1, 1.0, 2.35, "rect"), "alambic": (alambic, {}, 1.7, .74, 1.5, "rect"),
     "tour_metal": (tour_metal, {}, 2.3, .70, 1.35, "rect"), "perceuse": (perceuse, {}, .62, .74, 2.0, "rect"), "etabli": (etabli, {}, 2.06, .78, 1.15, "rect"), "metier_mecanique": (metier_mecanique, {}, 2.36, 1.3, 1.6, "rect"), "arbre_transmission": (arbre_transmission, {}, 3.0, .6, 3.2, "haut"), "dynamo": (dynamo, {}, 1.92, 1.32, 2.0, "rect"), "volant": (volant, {}, .2, 2.0, 2.2, "rect"),
-    "machine_vapeur": (machine_vapeur, {}, 1.2, 2.6, 2.1, "rect"), "turbine": (turbine, {}, 2.1, 4.2, 2.0, "rect"), "pupitre": (pupitre, {}, 1.9, .74, 1.6, "rect"), "armoire_electrique": (armoire_electrique, {}, 1.32, .5, 2.0, "rect"), "cuve": (cuve, {}, 1.58, 1.58, 2.6, "rond"), "cuve_cuivre": (cuve, V(c=CUIVRE), 1.58, 1.58, 2.6, "rond"), "convertisseur": (convertisseur, {}, 3.1, 1.8, 2.8, "rect"),
+    "machine_vapeur": (machine_vapeur, {}, 1.2, 2.6, 2.1, "rect"), "turbine": (turbine, {}, 2.1, 4.2, 2.0, "rect"), "pupitre": (pupitre, {}, 1.9, .74, 1.6, "rect"), "armoire_electrique": (armoire_electrique, {}, 1.32, .5, 2.0, "rect"), "accumulateurs": (accumulateurs, {}, 2.42, .54, 1.45, "rect"), "cuve": (cuve, {}, 1.58, 1.58, 2.6, "rond"), "cuve_cuivre": (cuve, V(c=CUIVRE), 1.58, 1.58, 2.6, "rond"), "convertisseur": (convertisseur, {}, 3.1, 1.8, 2.8, "rect"),
     "poche_coulee": (poche_coulee, {}, 1.6, .98, 1.35, "rect"), "lingots": (lingots, {}, 1.3, .9, .5, "rect"), "four_electrolyse": (four_electrolyse, {}, 2.34, 1.22, 1.5, "rect"), "colonne_synthese": (tuyauterie_haute, {}, 1.34, 1.34, 3.2, "rect"), "paillasse": (paillasse, {}, 2.48, .74, 1.35, "rect"), "hotte": (hotte, {}, 1.66, .8, 2.2, "rect"),
     "pile_volta": (pile_volta, {}, 1.8, .84, 1.4, "rect"), "machine_electrostatique": (machine_electrostatique, {}, 1.58, .78, 1.9, "rect"), "disque_verre": (disque_verre, {}, .9, .1, 1.9, "haut"), "baie_serveurs": (baie_serveurs, {}, .72, .94, 2.1, "rect"), "console_ecrans": (console_ecrans, {}, 2.0, .86, 1.3, "rect"), "poste_ecrans": (poste_ecrans, {}, 2.0, 1.5, 1.3, "rect"),
     "reacteur": (reacteur, {}, 4.4, 4.4, 2.6, "rond"), "tokamak": (tokamak, {}, 5.0, 5.0, 3.0, "rond"), "bacs_culture": (bacs_culture, {}, 2.46, .70, 2.3, "rect"), "bac_hydro": (bac_hydro, {}, 2.46, .70, 2.3, "rect"), "table_studio": (table_studio, {}, 2.9, 2.9, 1.2, "rond"), "console_son": (console_son, {}, 1.98, .74, 1.65, "rect"), "piano": (piano, {}, 1.5, 1.16, 1.25, "rect"),

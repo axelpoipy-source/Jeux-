@@ -132,6 +132,26 @@ func _jouer(graine: int) -> void:
 	hud._ouvrir("courant")
 	await images(60)
 	await prendre("7_fenetre_courant")
+	hud.fermer_panneau()
+	# le soleil et les accumulateurs, de nuit
+	etat.cite["courant"] = {"v": 2, "anciennes": []}
+	_poser("batir_salle_accumulateurs", cite.centre())
+	_poser("batir_champ_solaire")
+	Aide.relier(cite, "ligne_electrique")
+	var salle: Dictionary = cite.courant.sources().filter(func(x): return x["o"].def["id"] == "salle_accumulateurs")[0]
+	cite.courant.compter(0.0)
+	cite.courant.etat()["charge"][salle["cle"]] = 420.0
+	a_l_heure(0.3)
+	cite.courant.compter(0.001)
+	_partie.deplacer_regard(salle["r"].get_center() + Vector2(0, -30) - _partie.monde.regard, true)
+	await images(120)
+	await prendre("8_accumulateurs_jour")
+	a_l_heure(0.85)
+	await images(90)
+	await prendre("9_accumulateurs_nuit")
+	hud._ouvrir("courant")
+	await images(60)
+	await prendre("10_fenetre_accumulateurs")
 	quit()
 
 

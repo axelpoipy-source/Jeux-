@@ -170,18 +170,26 @@ func _source(liste: Control, x: Dictionary) -> void:
 	var facons: Array = x["b"].get("brule", [])
 	var va: bool = x["cle"] in r.etat().get("marche", [])
 	var jours: float = r.autonomie(x)
-	var dit := "marche" if va else "arretee" if not r.allumee(x) else "vide" if jours <= 0.0 else "repos"
-	var places := _fiche(liste, _dessin(x["id"]), _nom_de(x["id"]), str(mots[dit]), dit != "vide")
+	var garde := float(x["b"].get("garde", 0.0))
+	var dit := "marche" if va else "arretee" if not r.allumee(x) else "attend_jour" if r.attend_le_jour(x) else "vide" if jours <= 0.0 else "repos"
+	if garde > 0.0 and dit != "arretee":
+		dit = "garde_donne" if va else "garde_recharge" if x["cle"] in r.etat().get("recharge", []) else "garde_vide" if r.charge(x) <= 0.0 else "garde_repos"
+	var places := _fiche(liste, _dessin(x["id"]), _nom_de(x["id"]), str(mots[dit]), not dit in ["vide", "garde_vide"])
 	places[2].set_meta("source", x["cle"])
 	var l := HBoxContainer.new()
 	l.add_theme_constant_override("separation", 3)
 	places[0].add_child(l)
 	_image(l, str(r.conf()["icone"]), 11.0)
-	_a_l_encre(_petit(_mot(l, nombre(float(x["b"]["produit"])))))
+	var donne: float = float(x["b"]["avant"]) if x["cle"] in r.etat().get("jour_et_nuit", []) else float(x["b"]["produit"])
+	_a_l_encre(_petit(_mot(l, nombre(donne))))
 	for f in facons:
 		for id in f:
 			_image(l, Donnees.icone_ressource(id), 11.0, Donnees.nom_ressource(id))
-	if facons.is_empty():
+	if garde > 0.0:
+		_jauge(l, 1.0 if Etat.creatif else r.charge(x) / garde)
+	elif x["b"].get("jour", false):
+		_a_l_encre(_petit(_mot(l, str(mots["sans_fin" if x["cle"] in r.etat().get("jour_et_nuit", []) else "le_jour"]))))
+	elif facons.is_empty():
 		_a_l_encre(_petit(_mot(l, str(mots["sans_fin"]))))
 	elif jours < INF:
 		var j := _a_l_encre(_petit(_mot(l, str(mots["jours"]) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0 if jours < 10.0 else floorf(jours)))))
@@ -191,6 +199,21 @@ func _source(liste: Control, x: Dictionary) -> void:
 		Sons.interface("ouvrir")
 		r.regler(x["cle"], 0 if r.allumee(x) else 1))
 	b.set_meta("regler", x["cle"])
+
+
+## Ce que gardent les accumulateurs : une petite barre et son pourcentage.
+func _jauge(l: Control, part: float) -> void:
+	var barre := Control.new()
+	barre.name = "Charge"
+	barre.custom_minimum_size = Vector2(46, 7)
+	barre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	barre.draw.connect(func():
+		var t := barre.size
+		barre.draw_rect(Rect2(Vector2.ZERO, t), Donnees.couleur("nuit_1"))
+		barre.draw_rect(Rect2(Vector2.ONE, t - Vector2(2, 2)), Donnees.couleur("gris_1"))
+		barre.draw_rect(Rect2(Vector2.ONE, Vector2(roundf((t.x - 2.0) * part), t.y - 2.0)), Donnees.couleur("vegetation_4" if part > 0.2 else "fruit_2")))
+	l.add_child(barre)
+	_a_l_encre(_petit(_mot(l, str(mots["pleine_a"]) % floori(part * 100.0))))
 
 
 func _client(liste: Control, x: Dictionary) -> void:

@@ -1,6 +1,6 @@
 extends "res://tests/capture_energie.gd"
 ## La force à gérer, vue en 3D : la machine à vapeur, son arbre et ses courroies ; les pylônes, leurs fils, la ville la nuit,
-## et une rue sans courant. « seul » : rien que ces images-là (vapeur, pres, tracer, lignes, nuit, noir).
+## et une rue sans courant. « seul » : rien que ces images-là (vapeur, pres, tracer, lignes, nuit, noir, accus).
 ## xvfb-run -a -s "-screen 0 1920x1080x24" godot --fixed-fps 60 --path . --rendering-driver opengl3 --resolution 1600x900 -s tests/capture_energie_3d.gd -- dossier [graine] [seul,…]
 
 const DEGAGE := 150.0      # unités sans arbre autour de ce qu'on photographie
@@ -94,6 +94,21 @@ func _jouer(graine: int) -> void:
 	cite.regne.promenade = true
 	hud.visible = false
 	var m: Rect2 = cite.vapeur.sources()[0]["r"]
+	if veut("accus"):                      # la salle d'accumulateurs et le champ solaire, de jour et de nuit
+		_poser("batir_salle_accumulateurs", rue[0] - Vector2(260, 0))
+		_poser("batir_champ_solaire", rue[0] - Vector2(260, 0))
+		_poser("batir_laboratoire", rue[0] + Vector2(300, -60))      # à éclairer la nuit
+		Aide.relier(cite, "ligne_electrique")
+		cite.courant.compter(0.0)
+		var x: Dictionary = cite.courant.sources().filter(func(y): return y["o"].def["id"] == "salle_accumulateurs")[0]
+		cite.courant.etat()["charge"][x["cle"]] = 500.0
+		var la_: Vector2 = Vector2(x["r"].position.x + 4, x["r"].end.y + 16)
+		await vue("3d_8_accus", la_, 2.0, 0.45, 22, 22)
+		cite.courant.compter(0.0)
+		a_l_heure(0.9)
+		cite.courant.compter(0.001)
+		print("nuit : ", etat.cite["courant"])
+		await vue("3d_9_accus_nuit", la_, 1.8, 0.9, 22, 24)
 	if veut("tracer"):
 		_partie.ouvrir_vue_haute()
 		hud.visible = true

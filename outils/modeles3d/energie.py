@@ -174,7 +174,55 @@ def pylone(b, h=7.4):
     b.bloc((0, 1.7, .475), (.06, .16, .01), "enduit", "1d1b19", (0, 0, 20))
 
 
-ENERGIE = {"salle_machine": (salle_machine, {}), "salle_machine_volant": (volant, {}), "salle_machine_bielle": (bielle, {}), "salle_machine_piston": (piston, {}),
+def salle_accumulateurs(b, l=4.6, p=3.2, h=3.0):
+    """La salle d'accumulateurs : deux grandes baies, de part et d'autre de la porte, où l'on voit les bacs de verre et leurs plaques de plomb ; le gaz sort par le toit."""
+    brique(b, l, p, h, [por(l / 2, .95, 2.1, c="35604c", linteau="b9ae98")], [fen(l * v, .9, .7, 1.3, **FEN) for v in (.2, .5, .8)], [fen(p / 2, .9, .9, 1.3, **FEN)], [fen(p / 2, .9, .9, 1.3, **FEN)], c="9a4e3a")
+    acrotere(b, l, p, h, "c9bea6")
+    y0, y1, w = .48, 2.42, l / 2 - 1.14
+    b.bloc((0, 2.76, .06), (l + .04, .30, .14), "brique", "8a4634")
+    for s in (-1, 1):
+        m = s * (l / 2 - .24 - w / 2)
+        b.bloc((m, .42, .15), (w + .54, .12, .34), "taille", "b9ae98")                                 # l'appui, le linteau, les deux piliers
+        b.bloc((m, 2.52, .15), (w + .54, .18, .34), "taille", "b9ae98")
+        for d in (-1, 1):
+            b.bloc((m + d * (w / 2 + .12), 1.46, .15), (.24, 1.94, .30), "brique", "8a4634", sans=(2, 3))
+        b.poly([(m - w / 2, y0, .012), (m + w / 2, y0, .012), (m + w / 2, y1, .012), (m - w / 2, y1, .012)], "lumiere", "8a744a")   # le mur du fond, qui luit la nuit
+        for y in (y0 + .02, y0 + .64, y0 + 1.28):
+            b.bloc((m, y + .02, .12), (w, .05, .20), "planche", "7a5a3a")
+            n = [5, 5, 3][b.L]
+            e = w / n
+            for j in range(n):                                                                         # un bac : ses plaques grises, son bain clair, sa borne
+                x = m - w / 2 + (j + .5) * e
+                for k in (-1, 1):
+                    b.bloc((x + k * e * .42, y + .23, .12), (.014, .36, .17), "enduit", "cfe6e8", g=.9)
+                b.bloc((x, y + .06, .12), (e * .84, .03, .17), "enduit", "b9dadd", g=.9)
+                for k in range([4, 3, 2][b.L]):
+                    b.bloc((x + (k - [1.5, 1, .5][b.L]) * e * [.20, .27, .4][b.L], y + .24, .12), (e * .085, .29, .15), "metal", ("4c5358", "6a5347")[k % 2], g=.3)
+                if b.L < 2:
+                    b.bloc((x, y + .43, .12), (e * 1.02, .03, .035), "metal", "8a9094", g=.5)
+                    b.rond((x + e * .28, y + .42, .12), .018, .018, .07, "metal", LAITON, 6, .7)
+        for d in ((-w / 2 + .03, .05), (0, .045), (w / 2 - .03, .05)):                                 # les montants de fer de la baie
+            b.bloc((m + d[0], (y0 + y1) / 2, .265), (d[1], y1 - y0, .04), "metal", "2f4a50", g=.5)
+        b.bloc((m, (y0 + y1) / 2 + .02, .265), (w, .04, .04), "metal", "2f4a50", g=.5)
+    for x in (-l / 3, 0, l / 3):                                                                       # les aérateurs
+        z = -p / 2
+        b.rond((x, h, z), .20, .20, .48, "metal", "9aa5aa", None, .6)
+        b.rond((x, h + .50, z), .34, .05, .22, "metal", "b4bec2", None, .6, bas=True)
+        for k in range(4 if b.L == 0 else 0):
+            b.rond((x + .17 * np.cos(k * np.pi / 2 + .7), h + .44, z + .17 * np.sin(k * np.pi / 2 + .7)), .015, .015, .1, "metal", NOIRF, 5, .5)
+    x = -l / 2 - .32                                                                                   # le départ vers la ligne : cuve verte, trois isolateurs, barres de cuivre
+    b.bloc((x, .08, -p * .28), (.56, .16, .96), "taille", "9a9385", sans=(2,))
+    b.bloc((x, .52, -p * .28), (.44, .74, .80), "metal", "3f6a52", g=.4, sans=(2,))
+    for k in range(5 if b.L == 0 else 0):
+        b.bloc((x - .24, .50, -p * .28 - .28 + k * .14), (.05, .58, .03), "metal", "35583f")
+    for k in (-1, 0, 1):
+        z = -p * .28 + k * .24
+        b.rond((x, .89, z), .05, .05, .34, "enduit", "e6e0d0", 8, .6, galbe=[(0, .035), (.15, .07), (.3, .035), (.5, .07), (.65, .035), (.85, .06), (1, .03)])
+        b.barre((x, 1.22, z), (x, 2.56, z), .03, .03, "metal", "b06a42", g=.8)
+        b.barre((x - .01, 2.56, z), (-l / 2, 2.56, z), .03, .03, "metal", "b06a42", g=.8)
+
+
+ENERGIE = {"salle_accumulateurs": (salle_accumulateurs, {}), "salle_machine": (salle_machine, {}), "salle_machine_volant": (volant, {}), "salle_machine_bielle": (bielle, {}), "salle_machine_piston": (piston, {}),
            "palier": (palier, {}), "arbre_accouplement": (accouplement, {}), "poulie": (poulie, {}), "poulie_console": (console, {}), "pylone": (pylone, {})}
 
 
