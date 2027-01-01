@@ -1,8 +1,9 @@
 extends "res://scripts/routes_cite.gd"
-## Les voies ferrées (docs/industriel.md) : elles se tirent du doigt comme une route, d'un arrêt à un autre
-## (gare, houillère, haut fourneau, village voisin). Une ligne reliée à une gare est en service : un train fait
-## la navette avec les wagons qu'il faut, l'arrêt desservi rend davantage (« apport »), et l'on commerce par le
-## rail avec un voisin desservi (le moyen « fer » de scripts/caravanes.gd).
+## Les voies ferrées (docs/industriel.md, docs/transports.md) : elles se tirent du doigt comme une route, d'un
+## arrêt à un autre (gare, houillère, haut fourneau, quai de marchandises, village voisin). Une ligne reliée à une
+## gare est en service : un train y fait la navette avec la machine et les wagons choisis par le joueur ; ce qu'il
+## porte et rapporte est compté par scripts/transports.gd. On envoie aussi un grand train de commerce chez un
+## voisin desservi (le moyen « fer » de scripts/caravanes.gd).
 ## Réglages : data/cite.json « voie_ferree » ; état : Etat.cite["voies"], dans la forme des routes.
 ## Dessins : outils/assets_train.py, data/trains_planches.json. La terre est vue de biais : une distance se
 ## compte au sol (KY), pour que wagons et traverses gardent leur longueur dans tous les sens.
@@ -13,7 +14,8 @@ var _pont: Node2D = null               # les rails qui passent sur un pont
 var _reseau: Dictionary = {}           # ce que relient les lignes finies (_lire_le_reseau)
 var _empreinte := 0
 var _t := 0.0
-var _navette: Dictionary = {}          # le train qui va et vient : {"vers", "s", "v", "etape", "halte", "n"}
+var _navettes: Dictionary = {}         # groupe de lignes -> son train : {"vers", "s", "v", "etape", "halte", "n", "pts", "cumul", "long"}
+var _voulus: Dictionary = {}           # où sont les trains, pour qui traverse la voie
 var _trains: Dictionary = {}           # clé -> Array de Wagon
 var _allures: Dictionary = {}          # clé -> part de la pleine vitesse (0 à quai), pour l'oreille
 var _cumuls: Dictionary = {}           # numéro d'envoi -> distances au sol de son chemin
@@ -94,13 +96,13 @@ func _accroche(p: Vector2) -> Vector2:
 	return mieux
 
 
-## Où un train peut s'arrêter : {"id", "p" : devant le quai, "aimant", "cle" d'un voisin}.
+## Où un train peut s'arrêter : {"id", "cle", "p" : devant le quai, "aimant"}.
 func arrets() -> Array:
 	var res := []
 	var c: Dictionary = conf()["arrets"]
 	for o in cite.carte.places:
 		if is_instance_valid(o) and c.has(o.def["id"]) and o.chantier.is_empty():
-			res.append({"id": str(o.def["id"]), "p": o.position + Vector2(0, float(conf()["quai_u"])), "aimant": float(conf()["aimant_u"]) * 2.0})
+			res.append({"id": str(o.def["id"]), "cle": Transports.cle_de(o), "p": o.position + Vector2(0, float(conf()["quai_u"])), "aimant": float(conf()["aimant_u"]) * 2.0})
 	var v: Dictionary = cite.diplomatie.voisins()
 	for k in v:
 		res.append({"id": "voisin", "cle": k, "p": Vector2(float(v[k]["x"]), float(v[k]["y"])), "aimant": float(conf()["village_u"]) + float(conf()["aimant_u"])})
@@ -167,8 +169,8 @@ func retirer(r: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ ce que les lignes relient
-## {"astar", "stops" : [arrêt + "i", le point de la ligne], "gare" : l'arrêt de départ ou {}, "chemins" :
-## {clé d'arrêt : points de la gare jusqu'à lui}}. Refait seulement quand une ligne ou un arrêt change.
+## {"chemins" : {clé d'arrêt : points de sa gare jusqu'à lui}, "stops" : {clé : l'arrêt}, "groupes" : [[clés]], les
+## lignes qui ont des rails en commun et se partagent un train}. Refait seulement quand une ligne ou un arrêt change.
 func reseau() -> Dictionary:
 	var finies := toutes().filter(finie)
 	var lieux := arrets()
@@ -181,7 +183,7 @@ func reseau() -> Dictionary:
 
 
 func _lire_le_reseau(finies: Array, lieux: Array) -> Dictionary:
-	var res := {"gare": {}, "chemins": {}, "stops": {}}
+	var res := {"chemins": {}, "stops": {}, "groupes": []}
 	if finies.is_empty():
 		return res
 	var g := AStar2D.new()
@@ -204,28 +206,79 @@ func _lire_le_reseau(finies: Array, lieux: Array) -> Dictionary:
 		var i := g.get_closest_point(a["p"])
 		if g.get_point_position(i).distance_to(a["p"]) <= (float(conf()["village_u"]) + 20.0 if a["id"] == "voisin" else float(conf()["aimant_u"])):
 			stops.append(a.merged({"i": i}))
-	# de toutes les gares, celle qui dessert le plus d'arrêts
-	for a in stops:
-		if a["id"] != str(conf()["depart"]):
-			continue
-		var chemins := {}
-		var vus := {}
+	# chaque arrêt dépend de la gare la plus proche par les rails ; deux gares sont reliées par une seule ligne
+	var gares := stops.filter(func(a): return a["id"] == str(conf()["depart"]))
+	var longs := {}
+	for g1 in gares.size():
 		for b in stops:
-			var pts := g.get_point_path(a["i"], b["i"]) if a["i"] != b["i"] else PackedVector2Array()
-			if pts.size() > 3:
-				var k: String = str(b["cle"]) if b["id"] == "voisin" else "%s@%d" % [b["id"], int(b["i"])]
-				chemins[k] = pts
-				vus[k] = b
-		if chemins.size() > res["chemins"].size():
-			res = {"gare": a, "chemins": chemins, "stops": vus}
+			var g2 := gares.find(b)
+			if g2 >= 0 and g2 <= g1:
+				continue
+			var pts := g.get_point_path(gares[g1]["i"], b["i"])
+			if pts.size() <= 3:
+				continue
+			var k := str(b["cle"])
+			var long := au_sol(pts)[-1]
+			if long < float(longs.get(k, INF)):
+				longs[k] = long
+				res["chemins"][k] = pts
+				res["stops"][k] = b
+	res["groupes"] = _grouper(res["chemins"])
 	return res
+
+
+## Les lignes qui passent par les mêmes rails, hors du quai de la gare : elles se partagent un train.
+func _grouper(chemins: Dictionary) -> Array:
+	var cases := {}
+	var groupe := {}
+	var noms := chemins.keys()
+	noms.sort()
+	for k in noms:
+		groupe[k] = k
+	for k in noms:
+		var pts: PackedVector2Array = chemins[k]
+		for i in range(3, pts.size()):
+			var c := Vector2i((pts[i] / 20.0).round())
+			for dx in [-1, 0, 1]:
+				for dy in [-1, 0, 1]:
+					var autre = cases.get(c + Vector2i(dx, dy))
+					if autre != null and groupe[autre] != groupe[k]:
+						var vieux = groupe[autre]
+						for m in groupe:
+							if groupe[m] == vieux:
+								groupe[m] = groupe[k]
+			cases[c] = k
+	var res := {}
+	for k in noms:
+		res.get_or_add(groupe[k], []).append(k)
+	return res.values()
+
+
+## Les arrêts où passe un train : {clé : sorte d'arrêt} (scripts/transports.gd).
+func desservis() -> Dictionary:
+	var res := {}
+	if not toutes().is_empty():
+		for k in reseau()["stops"]:
+			res[k] = str(reseau()["stops"][k]["id"])
+	return res
+
+
+func longueur_de(k: String) -> float:
+	return au_sol(reseau()["chemins"][k])[-1] if reseau()["chemins"].has(k) else 0.0
+
+
+## Le train de cette ligne repart de la gare : on vient de changer sa rame.
+func oublier(k: String) -> void:
+	for g in _navettes.keys():
+		if _navettes[g].get("vers", "") == k:
+			_navettes.erase(g)
 
 
 func en_service() -> bool:
 	return not reseau()["chemins"].is_empty()
 
 
-## Ce que le rail ajoute à la cité : une fois par sorte d'arrêt desservi.
+## Ce que le rail ajoute à la cité, en plus de ce que portent les trains : une fois par sorte d'arrêt desservi.
 func apport(quoi: String) -> float:
 	if toutes().is_empty():
 		return 1.0
@@ -337,6 +390,7 @@ func _planter() -> void:
 # ------------------------------------------------------------------ les trains
 func _process(delta: float) -> void:
 	if cite.carte == null or not cite.existe() or cite.partie.humain == null or toutes().is_empty():
+		_voulus = {}
 		_ranger({})
 		if not _poteaux.is_empty() and cite.carte != null:
 			_planter()
@@ -345,59 +399,106 @@ func _process(delta: float) -> void:
 		_planter()
 	_t += delta
 	var voulus := {}
-	_mener_la_navette(delta, voulus)
+	_mener_les_navettes(delta, voulus)
 	for x in _envois:
 		_par_envoi(x, voulus)
+	_voulus = voulus
 	_ranger(voulus)
 
 
-## Un seul train par réseau : de la gare à chaque arrêt à tour de rôle, avec les wagons qu'il lui faut.
+## Un train par groupe de lignes : de la gare à chaque arrêt à tour de rôle, avec la rame de cette ligne.
 ## Ses étapes : 0 en gare, 1 il part, 2 à l'arrêt desservi, 3 il revient en marche arrière.
-func _mener_la_navette(delta: float, voulus: Dictionary) -> void:
+func _mener_les_navettes(delta: float, voulus: Dictionary) -> void:
 	var r := reseau()
-	var noms: Array = r["chemins"].keys()
-	if noms.is_empty() or not _envois.is_empty():      # la voie est au train de commerce
-		_navette = {}
-		return
-	noms.sort()
+	var vus := {}
+	for noms in r["groupes"]:
+		var g := str(noms[0])
+		vus[g] = true
+		if _envois.any(func(x): return x["v"] in noms):      # la voie est au train de commerce
+			_navettes.erase(g)
+			continue
+		_mener_la_navette(g, noms, r, delta, voulus)
+	for g in _navettes.keys():
+		if not vus.has(g):
+			_navettes.erase(g)
+
+
+func _mener_la_navette(g: String, noms: Array, r: Dictionary, delta: float, voulus: Dictionary) -> void:
+	var tr: Node = cite.transports
 	var c: Dictionary = conf()["train"]
-	if not r["chemins"].has(_navette.get("vers", "")):
-		var tour := int(_navette.get("n", 0))
-		_navette = {"vers": noms[tour % noms.size()], "s": -1.0, "v": 0.0, "etape": 0, "halte": float(c["halte_s"]), "n": tour}
-	var n := _navette
-	var pts: PackedVector2Array = r["chemins"][n["vers"]]
+	var n: Dictionary = _navettes.get(g, {})
+	if not n.get("vers", "") in noms:
+		var tour := int(n.get("n", 0))
+		n = {"vers": noms[tour % noms.size()], "s": -1.0, "v": 0.0, "etape": 0, "halte": float(c["halte_s"]), "n": tour}
+		_navettes[g] = n
+	var k := str(n["vers"])
+	var l: Dictionary = tr.ligne("fer", k, str(r["stops"][k]["id"]))
+	var e: Dictionary = tr.modele("fer", str(l["engin"]))
+	var pts: PackedVector2Array = r["chemins"][k]
 	if n.get("pts") != pts:
 		n["pts"] = pts
 		n["cumul"] = au_sol(pts)
-	var rame: Array = c["rames"].get(r["stops"][n["vers"]]["id"], c["rames"]["voisin"])
+	var rame: Array = tr.rame("fer", l)
 	var bout: float = n["cumul"][-1]
 	var debut := minf(longueur(rame), bout)
 	if n["s"] < 0.0:
 		n["s"] = debut
-	if n["etape"] in [0, 2]:
+	if n["etape"] == 0:
 		n["halte"] -= delta
 		if n["halte"] <= 0.0:
-			n["etape"] += 1
+			if tr.refus("fer", k, l, "t", bout - debut) == "":
+				tr.partir("fer", k, l, "t", bout - debut)
+				n["etape"] = 1
+			else:                          # il reste à quai ; une autre ligne du groupe prend la voie
+				n["halte"] = 2.0
+				if noms.size() > 1:
+					_navettes[g] = {"n": int(n["n"]) + 1}
+	elif n["etape"] == 2:
+		n["halte"] -= delta
+		if n["halte"] <= 0.0:
+			n["etape"] = 3
 	else:
 		var sens := 1.0 if n["etape"] == 1 else -1.0
 		var reste: float = bout - n["s"] if sens > 0.0 else n["s"] - debut
-		var veut := minf(float(c["vitesse_u_s"]), sqrt(2.0 * float(c["freine_u_s2"]) * maxf(0.0, reste)) + 1.0)
+		var frein := float(e["freine_u_s2"])
+		var veut := minf(float(e["vitesse_u_s"]), sqrt(2.0 * frein * maxf(0.0, reste)) + 1.0)
 		if _quelqu_un_devant(n, sens, longueur(rame)):
 			veut = 0.0
-		n["v"] = move_toward(n["v"], veut, float(c["freine_u_s2"]) * (2.5 if veut < n["v"] else 0.8) * delta)
+		n["v"] = move_toward(n["v"], veut, frein * (2.5 if veut < n["v"] else 0.8) * delta)
 		n["s"] += sens * minf(n["v"] * delta, reste)
 		if reste < 0.6:
 			n["v"] = 0.0
 			n["halte"] = float(c["halte_s"])
-			n["etape"] = (int(n["etape"]) + 1) % 4
-			if n["etape"] == 0:                # revenu en gare : au suivant
-				_navette = {"n": int(n["n"]) + 1}
-	voulus["navette:%d" % int(n["n"])] = {"pts": pts, "cumul": n["cumul"], "s": n["s"], "sens": 1.0, "v": n["v"],
-		"rame": rame.map(func(w): return "vide" if w == "houille" and n["etape"] < 2 else w)}
+			if sens > 0.0:
+				tr.arriver("fer", k, l, "t")
+				n["etape"] = 2
+			else:                              # revenu en gare : au suivant
+				tr.rentrer("fer", k, l, "t")
+				n["etape"] = 0
+				if noms.size() > 1:
+					_navettes[g] = {"n": int(n["n"]) + 1}
+				else:
+					n["n"] = int(n["n"]) + 1
+			rame = tr.rame("fer", l)
+	n["long"] = longueur(rame)
+	voulus["navette:%s:%s" % [g, k]] = {"pts": pts, "cumul": n["cumul"], "s": n["s"], "sens": 1.0, "v": n["v"], "rame": rame, "engin": e}
+
+
+## Un train est sur cette traversée, ou va y passer (scripts/transport_routier.gd).
+func passe_a(p: Vector2) -> bool:
+	for t in _voulus.values():
+		var long := longueur(t["rame"])
+		for d in range(-60, int(long) + 90, 20):      # un peu devant lui, tout du long, un peu derrière
+			if float(t["v"]) <= 0.5 and (d < -10 or d > long + 10):
+				continue
+			var s: float = float(t["s"]) - float(t["sens"]) * d
+			if s >= 0.0 and s <= float(t["cumul"][-1]) and place(t["pts"], t["cumul"], s).distance_to(p) < 20.0:
+				return true
+	return false
 
 
 static func longueur(rame: Array) -> float:
-	return rame.reduce(func(s, w): return s + float(Donnees.trains["vehicules"][w]["long_u"]) + 3.0, 0.0)
+	return rame.reduce(func(s, w): return s + float(Donnees.trains["vehicules"][w.trim_prefix("-")]["long_u"]) + 3.0, 0.0)
 
 
 ## Le mécanicien arrête sa machine devant quelqu'un.
@@ -421,11 +522,30 @@ func _par_envoi(x: Dictionary, voulus: Dictionary) -> void:
 	var cumul: PackedFloat32Array = _cumuls[str(x["k"])]
 	var part: float = float(convois.tete(x)[0]) / maxf(1.0, float(convois.trait_de(x)[1][-1]))
 	var arrete: bool = convois.arrete(x)
-	var rame: Array = conf()["train"]["rames"]["commerce"].duplicate()
+	var e: Dictionary = _machine_de_commerce()
+	var rame: Array = e["dessins"].duplicate()
 	for i in int(x.get("chars", 1)):
-		rame.append(conf()["train"]["marchandises"])
-	voulus["e%s" % str(x["k"])] = {"pts": pts, "cumul": cumul, "s": cumul[-1] * part, "sens": -1.0 if x.get("vient", false) else 1.0, "rame": rame,
+		rame.append(_wagon_de_commerce(x))
+	voulus["e%s" % str(x["k"])] = {"pts": pts, "cumul": cumul, "s": cumul[-1] * part, "sens": -1.0 if x.get("vient", false) else 1.0, "rame": rame, "engin": e,
 		"v": 0.0 if arrete else cumul[-1] / maxf(1.0, float(x["d"]))}
+
+
+## La plus récente des machines qui tirent des marchandises.
+func _machine_de_commerce() -> Dictionary:
+	var res: Dictionary = Donnees.transports["moyens"]["fer"]["engins"][0]
+	for e in cite.transports.engins("fer"):
+		if not e.has("seulement"):
+			res = e
+	return res
+
+
+## Le wagon qui porte ce qu'on emmène : des troncs sur un plat, de la houille dans un tombereau.
+func _wagon_de_commerce(x: Dictionary) -> String:
+	var id := str(x.get("marche", {}).get("emporte", ""))
+	for w in Donnees.transports["moyens"]["fer"]["wagons"]:
+		if id in w.get("porte", []):
+			return cite.transports.dessin(w, {"id": id})
+	return str(conf()["train"]["marchandises"])
 
 
 ## Pose les voitures de chaque train, une par une, le long de sa ligne.
@@ -444,12 +564,14 @@ func _ranger(voulus: Dictionary) -> void:
 	var loin := float(conf()["train"]["autour_u"])
 	for k in voulus:
 		var v: Dictionary = voulus[k]
-		var allure := clampf(float(v["v"]) / float(conf()["train"]["vitesse_u_s"]), 0.0, 1.0)
-		if allure > 0.0 and float(_allures.get(k, 1.0)) <= 0.0:      # il quitte le quai
+		var allure := clampf(float(v["v"]) / float(v["engin"]["vitesse_u_s"]), 0.0, 1.0)
+		if allure > 0.0 and float(_allures.get(k, 1.0)) <= 0.0 and v["engin"].get("fumee", false):      # il quitte le quai
 			Sons.moment("train_part", place(v["pts"], v["cumul"], v["s"]))
 		_allures[k] = allure
 		if not _trains.has(k):
 			_trains[k] = []
+		while _trains[k].size() > v["rame"].size():
+			_trains[k].pop_back().partir()
 		while _trains[k].size() < v["rame"].size():
 			var w := Wagon.new()
 			cite.carte.objets.add_child(w)
@@ -457,21 +579,25 @@ func _ranger(voulus: Dictionary) -> void:
 		var s: float = v["s"]
 		for i in v["rame"].size():
 			var w: Wagon = _trains[k][i]
-			var long := float(Donnees.trains["vehicules"][v["rame"][i]]["long_u"])
+			var qui := str(v["rame"][i])
+			var tete_beche := qui.begins_with("-")
+			qui = qui.trim_prefix("-")
+			var long := float(Donnees.trains["vehicules"][qui]["long_u"])
 			var ici: float = s - v["sens"] * long / 2.0
 			s -= v["sens"] * (long + 3.0)
 			var p := place(v["pts"], v["cumul"], ici)
 			w.visible = ici > 0.0 and ici < v["cumul"][-1] and p.distance_to(vu) < loin
 			if w.visible:
-				var a := cap(v["pts"], v["cumul"], ici, long * 0.3) + (0.0 if v["sens"] > 0.0 else PI)
-				w.montrer(v["rame"][i], p, a, ici * v["sens"])
-				if i == 0:
+				var a := cap(v["pts"], v["cumul"], ici, long * 0.3) + (0.0 if (v["sens"] > 0.0) != tete_beche else PI)
+				w.montrer(qui, p, a, ici * v["sens"] * (-1.0 if tete_beche else 1.0))
+				if i == 0 and v["engin"].get("fumee", false):
 					_vapeur.souffler(k, w, float(v["v"]))
 
 
-## Les voitures qui roulent, à l'oreille (scripts/sons.gd) : allure (0 à 1) -> ses voitures à l'écran.
-func en_marche() -> Array:
-	return _trains.keys().filter(func(k): return float(_allures.get(k, 0.0)) > 0.02).map(func(k): return [float(_allures[k]), _trains[k]])
+## Les voitures qui roulent, à l'oreille (scripts/sons.gd) : allure (0 à 1) -> ses voitures à l'écran. Une machine
+## électrique ou diesel ne souffle pas comme une locomotive à vapeur.
+func en_marche(a_vapeur := true) -> Array:
+	return _trains.keys().filter(func(k): return float(_allures.get(k, 0.0)) > 0.02 and _voulus.get(k, {}).get("engin", {}).get("fumee", false) == a_vapeur).map(func(k): return [float(_allures[k]), _trains[k], _voulus[k]["engin"]])
 
 
 # ------------------------------------------------------------------ commercer par le rail
@@ -558,8 +684,9 @@ class Wagon extends Node2D:
 	var _gauche := false
 	var a := 0.0
 	var _long := 40.0
-	var quoi := ""                         # le véhicule, et le chemin qu'ont fait ses roues
-	var roule := 0.0
+	var qui := ""
+	var large := 8.0                       # demi-largeur de son ombre
+	var roule := 0.0                       # le chemin fait par ses roues (vue 3D)
 
 	func _init() -> void:
 		modulate.a = 0.0
@@ -568,8 +695,8 @@ class Wagon extends Node2D:
 		create_tween().tween_property(self, "modulate:a", 1.0, 0.8)
 
 	## qui : le véhicule ; angle au sol ; s : le chemin fait, qui tourne les roues.
-	func montrer(qui: String, p: Vector2, angle: float, s: float) -> void:
-		quoi = qui
+	func montrer(quoi: String, p: Vector2, angle: float, s: float) -> void:
+		qui = quoi
 		roule = s
 		position = p
 		a = wrapf(angle, -PI, PI)
@@ -604,7 +731,7 @@ class Wagon extends Node2D:
 		var o := Donnees.couleur("nuit_1")                 # le dessous, dans l'ombre
 		o.a = 0.34
 		var v := Vector2.from_angle(a)
-		var q := v.orthogonal() * 8.0
+		var q := v.orthogonal() * large
 		var ombre := PackedVector2Array()
 		for u in [v * _long * 0.5 + q, v * _long * 0.5 - q, v * _long * -0.5 - q, v * _long * -0.5 + q]:
 			ombre.append(Vector2(u.x, u.y * KY) + Vector2(1.5, 1.0))

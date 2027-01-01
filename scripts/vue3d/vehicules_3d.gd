@@ -25,6 +25,7 @@ var _allure := 0.0                     # m/s
 var _chemin := 0.0                     # mètres parcourus, qui tournent les roues
 var _rayon := 0.0
 var _demi := 0.0
+var lourd := false                     # un train, un camion : ce qu'il touche s'écarte (vue_3d._ecarter)
 var _bete := false
 var _caisse: Node3D = null             # ce qui penche ou tangue
 var _roues: Array = []                 # [pièce, rayon, tour déjà fait]
@@ -100,7 +101,7 @@ func configurer(v: Node3D, o: Node2D) -> void:
 		"echelle": _poser(_caisse, "echelle_siege")
 		"navire": _monter_navire()
 		"radeau": _poser(_caisse, "radeau")
-		"wagon": _monter_wagon(o.quoi)
+		"wagon": _monter_wagon(o.qui)
 		"dessin": _dresser(dessin(o))
 		"etape": _faire_etape(o)
 
@@ -123,7 +124,7 @@ func inerte() -> bool:
 
 
 func perime() -> bool:
-	return _sorte == "wagon" and double.quoi != get_meta("quoi", "") or _sorte == "navire" and str([double.type, double.canons, Navire.epoque_a_bord()]) != get_meta("quoi", "")
+	return _sorte == "wagon" and double.qui != get_meta("quoi", "") or _sorte == "navire" and str([double.type, double.canons, Navire.epoque_a_bord()]) != get_meta("quoi", "")
 
 
 func pousser(_v: Vector2, _delta: float) -> void:
@@ -546,8 +547,12 @@ func _au_bord(q: Vector2) -> Vector3:
 func _monter_wagon(quoi: String) -> void:
 	set_meta("quoi", quoi)
 	var d: Dictionary = conf()["trains"].get(quoi, {})
+	lourd = true
+	_rayon = float(conf()["train_demi_m"])
 	_poser(_caisse, "train_" + str(d.get("modele", quoi)))
-	for z in d["petites"]:
+	for q in d.get("roues", []):           # [modèle, place, rayon], en unités du dessin
+		_roue(_caisse, str(q[0]), Vector3(0, float(q[2]) * KT + (0.0 if d.has("route") else 0.10), float(q[1]) * KT), float(q[2]) * KT)
+	for z in d.get("petites", []):
 		_roue(_caisse, "train_roue", Vector3(0, 4.2 * KT + 0.10, float(z) * KT), 4.2 * KT)
 	for z in d.get("grandes", []):
 		_roue(_caisse, "train_grande_roue", Vector3(0, 6.4 * KT + 0.10, float(z) * KT), 6.4 * KT)
@@ -556,6 +561,10 @@ func _monter_wagon(quoi: String) -> void:
 		_pieces["fumee"] = vue.effets.bouffees("train", 34)
 		_caisse.add_child(_pieces["fumee"])
 		_pieces["fumee"].position = Vector3(0, 33.6 * KT + 0.10, 18.8 * KT)
+	for q in d.get("gens", []):            # le mécanicien, debout à ses manettes, habillé comme à terre
+		var g: Node3D = vue.effets.figurant("homme", double.get_instance_id(), "repos")
+		_caisse.add_child(g)
+		g.position = Vector3(float(q[0]), float(q[1]), float(q[2])) * KT + Vector3(0, 0.10, 0)
 
 
 func _rouler_sur_les_rails(delta: float) -> void:
@@ -564,10 +573,12 @@ func _rouler_sur_les_rails(delta: float) -> void:
 	_cap = atan2(d.x, d.y)
 	_ici = w.position
 	var l: float = float(w._long) * 0.35
-	var a: float = vue.voie_a(_ici + d * l)
-	var b: float = vue.voie_a(_ici - d * l)
+	_demi = maxf(0.0, float(w._long) * 0.5 / vue.U - _rayon)
+	var sol: Callable = vue.pied_a if conf()["trains"].get(double.qui, {}).has("route") else vue.voie_a
+	var a: float = sol.call(_ici + d * l)
+	var b: float = sol.call(_ici - d * l)
 	position = vue.vers3_plat(_ici)
-	position.y = maxf((a + b) * 0.5, vue.voie_a(_ici))
+	position.y = maxf((a + b) * 0.5, sol.call(_ici))
 	_caisse.basis = Basis(Vector3.UP, _cap) * Basis(Vector3.RIGHT, atan2(b - a, 2.0 * l / vue.U))
 	var s: float = w.roule / vue.U
 	_allure = lerpf(_allure, absf(s - _chemin) / maxf(delta, 0.001), 0.2) if delta > 0.0 and absf(s - _chemin) < 5.0 else _allure

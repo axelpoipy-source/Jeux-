@@ -1681,6 +1681,15 @@
       "fondu_s": 1.8
     },
     {
+      "id": "camion",
+      "fichier": "monde/tracteur.ogg",
+      "volume_db": -15,
+      "regle": "scene",
+      "scene": "moteur",
+      "portee_px": 210,
+      "fondu_s": 1.4
+    },
+    {
       "id": "vapeur_roues",
       "fichier": "monde/vapeur_roues.ogg",
       "volume_db": -11,

@@ -23,7 +23,7 @@ L'âge s'ouvre par **l'électricité** (Edison, 1882), dont le seul parent est l
 
 ### Bâtiments
 
-Centrale électrique, fonderie d'aluminium, hangar à tracteurs, garage, maison de la radio, aérodrome, usine d'engrais, laboratoire, immeuble (sept allures, on y entre).
+Centrale électrique, fonderie d'aluminium, hangar à tracteurs, garage, maison de la radio, aérodrome, usine d'engrais, laboratoire, immeuble (sept allures, on y entre). Depuis le 01/01/2027 : gare routière, arrêt de bus, quai de marchandises (`docs/transports.md`).
 
 ### Objets
 

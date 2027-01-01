@@ -841,7 +841,7 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		return
 	if def.get("action", "") == "examiner":
 		if def.has("fenetre") and carte.cite != null and carte.cite.existe() and carte.heros != null and acteur_id == carte.heros.membre_id:
-			carte.heros.partie.hud._ouvrir(str(def["fenetre"]))      # le port : ses navires
+			carte.heros.partie.hud._ouvrir(str(def["fenetre"]), {"lieu": Transports.cle_de(self)})      # le port et ses navires, la gare et ses trains
 			return
 		if meneur and Ecuries.s_attelle(self):
 			Ecuries.atteler_ou_deteler(self, acteur_id)

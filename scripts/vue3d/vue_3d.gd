@@ -1024,6 +1024,10 @@ func _ecarter(delta: float) -> void:
 		var a: Node3D = l[i]
 		for j in range(i + 1, l.size()):
 			var b: Node3D = l[j]
+			var la: bool = a is Vehicules and a.lourd
+			var lb: bool = b is Vehicules and b.lourd
+			if la and lb:                        # les voitures d'un même train se touchent
+				continue
 			var portee: float = (a._demi + a._rayon + b._demi + b._rayon + 0.7) * U
 			if a._ici.distance_squared_to(b._ici) > portee * portee:
 				continue
@@ -1042,6 +1046,8 @@ func _ecarter(delta: float) -> void:
 			var v := n * minf(trop, vite * delta)
 			# le personnage du joueur ne se laisse pas pousser : c'est l'autre qui s'écarte
 			var pa := 0.0 if a.double == partie.humain else (1.0 if b.double == partie.humain else 0.5)
+			if la or lb:                         # un train, un camion ne s'écarte pas : bêtes et gens lui laissent la place
+				pa = 0.0 if la else 1.0
 			a.pousser(v * pa, delta)
 			b.pousser(-v * (1.0 - pa), delta)
 
