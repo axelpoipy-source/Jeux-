@@ -21,17 +21,20 @@ Toutes les règles du jeu restent celles de la carte à plat (16 unités = 1 mè
 | `rouage_3d.gd` | ce qui bouge sur un bâtiment (« mobiles »), les cheminées (« foyers »), la bête attelée, la fusée |
 | `garde_robe_3d.gd`, `portrait_3d.gd` | habits, coiffes et cheveux cousus sur le corps ; les gens dans les fenêtres |
 | `cite_3d.gd`, `chemins_3d.gd`, `plans_3d.gd` | la cité, ses rues peintes dans le sol, ce qu'on projette d'en haut |
+| `lignes_3d.gd` | la force qu'on tire du doigt : arbre de transmission, poulies et courroies ; pylônes et leurs fils |
 | `vehicules_3d.gd` | chars, cavaliers, engins, navires, trains, marchands à l'étape, bornes, trophées |
 | `bataille_3d.gd`, `reperes_3d.gd` | ordres, jauges, brouillard de guerre ; cercles et repères au sol |
 | `crue_3d.gd`, `incendie_3d.gd`, `temps_3d.gd` | l'eau qui monte, le feu qui prend, le temps qu'il fait |
 | `traces_3d.gd`, `effets_3d.gd` | ce qui vole au travail et reste au sol ; fumées, poussières, gerbes |
+| `mines_3d.gd` | les fosses de mine, creusées dans le sol, leur minerai et leurs déblais |
 | `galerie_3d.gd`, `piece_3d.gd` | sous terre, et chez soi |
+| `grande_piece_3d.gd` | l'intérieur d'un grand bâtiment, un étage à la fois |
 
 Réglages : `data/vue3d.json`. Longueur des pas : `data/vue3d_allures.json`. Contours : `data/vue3d_empreintes.json`.
 
 ## Les modèles
 
-Faits par code dans `outils/modeles3d/`, un fichier par famille (`flore`, `faune`, `volatiles`, `gens`, `habits`, `roches`, `prehistoire`, `village`, `antiquite`, `cites`, `engins`, `navires`, `interieurs`, `grotte`, `restes`, `divers`), chacun s'appelle `python <famille>.py dossier [noms]` ; copier ensuite les `.glb` dans `assets/modeles/`. Un modèle qui porte l'identifiant d'un objet, de son espèce ou de sa catégorie est pris tout seul ; sinon « modeles » de `data/vue3d.json`. Suffixes : `_moyen` et `_loin` (moins de détail), `_f` (fruits), `2` (variante), `_e1` et `_e2` (à moitié plein, plein).
+Faits par code dans `outils/modeles3d/`, un fichier par famille (`flore`, `faune`, `volatiles`, `gens`, `habits`, `roches`, `prehistoire`, `village`, `antiquite`, `cites`, `engins`, `navires`, `transports`, `interieurs`, `grotte`, `restes`, `divers`, `mines`), chacun s'appelle `python <famille>.py dossier [noms]` ; copier ensuite les `.glb` dans `assets/modeles/`. Un modèle qui porte l'identifiant d'un objet, de son espèce ou de sa catégorie est pris tout seul ; sinon « modeles » de `data/vue3d.json`. Suffixes : `_moyen` et `_loin` (moins de détail), `_f` (fruits), `2` (variante), `_e1` et `_e2`, `energie` (à moitié plein, plein).
 
 Un bâtiment regarde +z, sa façade à z = -0,2 m, son corps derrière ; un véhicule, un navire ou une bête regardent +z.
 
@@ -44,7 +47,13 @@ Après tout nouveau modèle, dans cet ordre :
 5. `empreintes.py` pour ce qui ne bouge pas. Après un changement de geste : `gens.py`.
 6. `outils/lisse/rendus.gd` puis `lisser.py objets` : l'image de la chose dans les fenêtres.
 
+Trains, camions et bus (`transports.py`) reprennent les volumes de `outils/assets_vehicules.py` : un nouveau véhicule de la version à plat y a son modèle `train_<id>` tout seul. `python3 transports.py <dossier>` les fait, `python3 transports.py roues` donne la place de leurs roues, à ranger dans `data/vue3d.json` « vehicules » « trains » (« route » : il roule sur la chaussée, « gens » : qui se tient à bord). Une route goudronnée se peint dans `sol_monde.gdshader` (`terrain_3d.battre`, rayon sous -1000), ses traits blancs sont posés par `cite_3d.gd`. Voir de près : `tests/capture_transports.gd` avec « fer|route pres vue3d ».
+
+L'import refait tout et peut prendre plus de 10 Go quand beaucoup de modèles changent : n'importer alors que les fichiers changés dans un petit projet à part, puis copier son `.godot/imported`.
+
 Ce qui bouge sur un bâtiment est un modèle à part (`moulin_vent_ailes`), posé par « mobiles » de `data/vue3d.json`.
+
+La machine à vapeur (`energie.py`) bouge par « mobiles » : « tourne » pour le volant, « piston » et « bielle » pour ce qui le suit (mêmes « rayon » et « long » que dans le modèle). Éteinte, elle s'arrête et ne fume plus. L'arbre, les courroies et les fils se bâtissent dans le jeu (`lignes_3d.gd`, « lignes » de `data/vue3d.json`) : un même matériau (`courroie.gdshader`) fait courir le cuir et tourner l'arbre, sans rien recalculer. Un bâtiment à l'électricité que rien n'alimente garde ses fenêtres noires. Images : `tests/capture_energie_3d.gd`.
 
 ## Règles d'Axel
 
@@ -99,7 +108,7 @@ sont adoucis sur l'image finie par `lissage.gdshader` (`vue_3d._lisser`), car le
 
 Elles remplacent les dessins au pixel quand la 3D est ouverte (`assets/lisse/`, 4 points par unité), sans rien changer aux
 fenêtres. `outils/lisse/` : `rendus.gd` photographie un modèle, `lisser.py` lisse un dessin d'avant (sa liste SAUF protège ce
-qui est refait ailleurs), `marines.gd` (navires dans l'eau) et `icones_navires.py`, `espace.py` (astres, missions ; modèles
+qui est refait ailleurs), `marines.gd` (navires dans l'eau), `vehicules.gd` (trains, wagons, camions, bus) puis `transports.py` (leurs paysages), et `icones_navires.py`, `espace.py` (astres, missions ; modèles
 photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langues), `figurants.gd` (les gens de la cinématique, « AUTRES » : ceux des autres époques).
 
 ## Voir son personnage, ne rien traverser
@@ -120,3 +129,14 @@ photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langu
 - **Gestes du corps** : `outils/modeles3d/gestes_corps.py` (saut, nage, coucher, lever). On nage dès que l'eau est au ventre (`vue_3d.NAGE_M`).
 - **Eau qui coule** : `rivieres.courant` donne le sens, `vue_3d.courant` la vitesse (pente, largeur : `data/vue3d.json` « courant »), `terrain_3d._courants` la porte aux sommets, `eau.gdshader` déplace rides et écume. Le nageur est emporté. L'image de l'écran lue par un shader a déjà reçu le ton AgX : la défaire par `vrai()`, sinon tout y vire au noir.
 - Vérifier : `tests/test_gestes_3d.gd` ; films : `tests/capture_gens_3d.gd` (arbre, chute, brule, marche, course, pierres, saut, nage, dormir, hutte, riviere).
+
+## Entrer dans les grands bâtiments (1er janvier, Axel : la tour jardin « ça devrait être une tour avec des escaliers et plein d'appartements »)
+
+- **Plans** : `outils/modeles3d/plans_interieurs.py` décrit 43 bâtiments (67 étages différents : murs, portes, meubles, cage d'escalier, places des gens), vérifie que chaque meuble et chaque porte s'atteint à pied, et écrit `data/carte/plans_interieurs.json`. `grands_interieurs.py` et `mobilier.py` en tirent `piece_<plan>.glb` et `mob_<meuble>.glb`. Changer un plan : relancer le premier, puis les modèles, puis l'import.
+- **Un étage = une pièce** : chacun a son rang dans `gen.interieurs` (« plan », « etage », « bas »), ouvert par `scripts/etages.gd`. Seulement en relief (`gen.en_relief`) ; à plat, l'ancienne pièce unique reste. Demander la pièce par `gen.piece(rang)`, jamais par `interieurs.json`, qui ne sait rien des étages.
+- **Escalier** : on marche dessus. Au milieu du palier, on passe d'un rang à l'autre et `vue3d.glisser_d_etage` décale caméra et corps du même pas : rien ne saute à l'œil. Ascenseur : `scripts/fenetre_ascenseur.gd`. Au toucher, `etages.vers` cherche le chemin par les portes.
+- **Chez soi dans une tour** : l'appartement du joueur est un des logements d'un étage ; on ne meuble que là.
+- **Ce que la cité a bâti** : `scripts/portes_cite.gd` pose une porte sur le bâtiment fini le plus proche ; on visite, on ne s'installe pas.
+- **Les gens** : « places » du plan dit où l'on se tient et comment (« GENS » de `plans_interieurs.py`) : « debout », « travaille », « chaise » (sur un siège), « table » (attablé). « assis » est par terre, sur les talons, jamais sur un meuble. Un siège a son dessus à 0,48 m.
+- **Dessin** : `bati_dedans.gdshader` coupe net les murs (tranche brune), les façades tournées vers l'œil disparaissent, le vide autour est d'une seule teinte (`vide_etage`). De 70 000 à 165 000 triangles, 9 à 17 tracés.
+- Vérifier : `tests/test_etages.gd` ; images : `tests/capture_etages.gd` (« tous » : chaque étage).

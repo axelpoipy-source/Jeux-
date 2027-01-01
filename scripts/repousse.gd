@@ -297,6 +297,8 @@ func convient(id: String, p: Vector2) -> bool:
 	var def: Dictionary = carte.def_carte(id)
 	if carte.cite != null and carte.cite.diplomatie.caravanes.reserve(p, def):
 		return false
+	if Gisements.sous(carte, Rect2(p, Vector2.ZERO)) != null:
+		return false
 	var solides: Dictionary = Donnees.carte.get("peuplement", {}).get("solides", {})
 	var large := float(def["sprite"]["cadre"][0])
 	if not carte.libre(p, maxf(6.0, large * float(solides.get(def.get("categorie", ""), 0.0)))):

@@ -599,7 +599,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Ère moderne (26/12)
 
-- L'électricité ne se transporte pas : une centrale éclaire toute la cité, où qu'elle soit.
+- Une ligne électrique ne perd rien en route et porte n'importe quelle force ; l'arbre de transmission, lui, frotte.
+- Les panneaux solaires donnent autant la nuit que le jour : pas de batterie ni de réserve de courant.
+- Un arbre de transmission court dehors, sur des colonnes, d'un atelier à l'autre ; en vrai, il restait le plus souvent sous le toit de chaque usine.
+- Une rue qu'une seule ligne touche s'allume en entier, sans poteau le long des maisons.
 - Chalcopyrite et bauxite ne se trouvent pas à pied, seulement par une expédition.
 - Tracteur, biplan et radio ne bougent pas : on les voit posés, on n'en conduit aucun.
 - Quelques bâtiments modernes n'ont pas de son (centre de calcul, usine de puces, champ solaire, fusion).
@@ -629,8 +632,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - La locomotive et le vapeur à roues ont leur bruit (jugé par deux agents, sans écoute), mais les halètements ne suivent pas image par image les bouffées de fumée, et la cloche du départ est celle d'une locomotive américaine.
 - Les roues du vapeur ne tournent pas image par image : c'est l'eau brassée derrière elles qui montre le mouvement.
-- Un train n'embarque personne et ne s'arrête pas aux obstacles : bêtes et gens s'écartent ou passent derrière.
-- Les wagons gardent leur chargement dessiné, quelle que soit la matière que la voie dessert.
+- Un train n'embarque personne à l'écran et ne s'arrête que pour les gens, pas pour les bêtes.
 - Tous les savoirs ont un seul parent : le puits de pétrole suit l'acier, la dynamo suit le télégraphe seul.
 - L'imprimerie suit le haut fourneau et la pile suit la machine à vapeur (27/12) pour qu'on ne saute aucune entrée d'âge jusqu'à l'électricité ; en vrai, l'imprimerie doit autant au papier (exigé comme geste) et la pile rien à la vapeur.
 - Ère moderne et futur (27/12) : une partie commencée avant garde les savoirs déjà appris hors de l'ordre ; seule la suite respecte le nouvel ordre. Les antibiotiques suivent l'usine d'engrais (la grande chimie) et l'énergie nucléaire l'aluminium (les gaines du combustible) : liens simplifiés.
@@ -762,13 +764,44 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - 3D : lancé droit dans un creux entre deux buissons qui se touchent, le héros s'arrête au lieu de chercher un détour.
 - 3D : la cinématique garde ses décors peints ; lissés ; tous ses gens, de toutes les époques, sont filmés en 3D (`outils/lisse/figurants.gd`).
 - 3D : les cartes, tableaux et bannières des fenêtres sont les dessins d'avant, lissés (`outils/lisse/lisser.py`), pas refaits.
-- 3D : la clarté des fenêtres d'un bâtiment du camp suit l'heure, pas sa propre panne de courant (celle de la cité, si).
+
+## Gisements et mines (1/1/2027)
+
+- Seules les nouvelles parties ont des gisements ; un monde commencé garde ses falaises à minerai.
+- L'étain reste dans les graviers des torrents (choix d'Axel), sans gisement.
+- Les villageois ne descendent pas à la mine : le joueur creuse lui-même. Les mines de la cité (métiers) sont à part.
+- Une fosse n'arrête personne, on y descend par toutes ses marches ; rien ne s'éboule et l'eau n'y monte pas.
+- En 3D, le sol d'une fosse se refait en 12 étapes, pas à chaque coup de pic, pour ne pas peser sur le téléphone.
+- La première galerie s'ouvre en dix coups de pic, sans bois à fournir : les cadres viennent avec elle.
+
+## Bâtiments tournés et moulin à eau en 3D (01/01/2027)
+
+- À plat, un bâtiment tourné en 3D garde son dessin de face ; sa place au sol reste celle qu'il a vue d'en haut, un rectangle qui entoure sa forme tournée : deux bâtiments en biais ne se posent pas bord à bord.
+- Un moulin à eau posé loin du courant dans une ancienne partie garde sa place : sa roue ne tourne pas.
+- Un village voisin sans rivière à portée n'a pas de moulin à eau en 3D.
+
+## Trains, camions et bus (01/01/2027, `docs/transports.md`)
+
+- Camions, bus et locomotives diesel partagent le moteur du tracteur ; les machines électriques et le train à grande vitesse roulent sans bruit, faute d'enregistrement validé par deux agents.
+- Un camion ou un bus ne montre pas ses voyageurs, et personne ne monte ni ne descend à l'arrêt.
+- La locomotive électrique lève son pantographe sans fil au-dessus des rails.
+- Une ligne de bus n'a qu'une boucle, qui passe par tous les arrêts reliés.
+- Sur la carte à plat, bêtes et véhicules se traversent ; seuls les gens se rangent et font attendre. En 3D, bêtes et gens s'écartent d'un véhicule.
+- L'équilibre (quantités, prix, places) est réglé par calcul, pas encore éprouvé dans une longue partie.
 
 ## Des habitants qui vivent (01/01/2027)
 
 - Dans une partie à plusieurs, l'invité ne voit pas les causeries et ne peut pas parler aux gens : tout se passe chez l'hôte.
 - Les conversations sont muettes : aucune voix, aucun murmure de foule (un enregistrement demande l'accord de deux agents).
-- Les maisons que la cité bâtit seule ne s'ouvrent pas : on n'y voit personne. Celles que le joueur pose, si.
+- Les maisons que la cité bâtit seule s'ouvrent en 3D (`portes_cite.gd`), jamais à plat.
 - Les bouches ne bougent pas : on lit les gestes et les phrases.
 - Traductions jamais relues par quelqu'un dont c'est la langue.
 - Rythme des causeries et poids de l'humeur réglés à l'estime, pas par une longue partie.
+
+## Intérieur des grands bâtiments (01/01/2027)
+
+- À plat (2D), rien ne change : la tour jardin et l'immeuble gardent leur pièce unique, les autres grands bâtiments ne s'ouvrent pas. Une partie quittée à l'étage y reprend devant la porte.
+- Une tour ne montre que des étages d'habitation semblables (deux ou trois plans qui alternent), pas cinquante plans différents.
+- Dans un bâtiment bâti par la cité, on visite : pas de meubles à poser, et un poste de travail s'explique sans ouvrir sa fenêtre.
+- Dans une partie à plusieurs, l'invité n'ouvre pas les bâtiments de la cité, et n'ouvre les autres qu'après l'hôte.
+- Huit étages sur soixante-sept n'ont pas de places prévues pour les gens (écurie, rempart, haut des moulins et de l'horloge, salle des malades) : ils s'y tiennent au hasard.

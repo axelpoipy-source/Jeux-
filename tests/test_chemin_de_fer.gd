@@ -29,6 +29,11 @@ func verifier(cond: bool, texte: String) -> void:
 		_ok = false
 
 
+func navette() -> Dictionary:
+	var n: Dictionary = _partie.monde.cite.voies._navettes
+	return n.values()[0] if not n.is_empty() else {}
+
+
 func images(n: int) -> void:
 	for i in n:
 		await process_frame
@@ -107,7 +112,7 @@ func _jouer() -> void:
 	for i in range(2, pts.size()):
 		virage = maxf(virage, absf((pts[i] - pts[i - 1]).angle_to(pts[i - 1] - pts[i - 2])))
 	verifier(virage < 0.5, "sans virage sec (%.0f degrés au plus)" % rad_to_deg(virage))
-	verifier(not v.en_service() and cite.apport("mineur") == 1.0, "tant qu'elle n'est pas posée, rien ne roule")
+	verifier(not v.en_service() and v.desservis().is_empty(), "tant qu'elle n'est pas posée, rien ne roule")
 
 	# --- la pose
 	verifier(not v.avancer(func(_id): return false) and int(r["fait"]) == 0 and cite.manque.has("fer"), "sans fer, les bâtisseurs attendent et le disent")
@@ -120,7 +125,7 @@ func _jouer() -> void:
 	verifier(pris == {"fer": v.troncons(n), "bois": v.troncons(n)}, "elle coûte ce qui est annoncé (%s)" % [pris])
 	var gene: Array = carte.autour(pts[pts.size() / 2], 60.0).filter(func(o): return cite.naturel(o) and o.rayon_solide > 0.0 and o.position.distance_to(pts[pts.size() / 2]) < 20.0)
 	verifier(gene.is_empty(), "plus un arbre sur les rails")
-	verifier(v.en_service() and is_equal_approx(cite.apport("mineur"), 1.5), "en service, les mineurs sortent moitié plus de houille")
+	verifier(v.en_service() and v.desservis().values() == ["houillere"], "en service, le train dessert la houillère")
 	verifier(v.sous(pts[10]) == r and cite.dans_un_quartier(pts[10]), "rien ne se bâtit ni ne repousse dessus")
 
 	# --- la navette
@@ -131,7 +136,7 @@ func _jouer() -> void:
 	var avant := -1.0
 	for i in 2400:
 		v._process(0.05)
-		var nv: Dictionary = v._navette
+		var nv: Dictionary = navette()
 		if nv.has("s"):
 			etapes[nv["etape"]] = true
 			loin = maxf(loin, nv["s"])
@@ -140,13 +145,13 @@ func _jouer() -> void:
 			avant = nv["s"]
 		if int(nv.get("n", 0)) > 0:
 			break
-	verifier(etapes.size() == 4 and int(v._navette.get("n", 0)) == 1, "le train part, s'arrête à la mine et revient")
+	verifier(etapes.size() == 4 and int(navette().get("n", 0)) == 1, "le train part, s'arrête à la mine et revient")
 	verifier(loin >= v.au_sol(pts)[-1] - 1.0 and saut < 64.0 * 0.05 + 0.1, "jusqu'au bout de la voie, sans jamais sauter (%.1f u au plus)" % saut)
 	v._process(0.05)
 	verifier(v._trains.size() == 1 and v._trains.values()[0].size() == 5, "une locomotive, son tender et trois wagons")
 	for i in 400:
 		v._process(0.05)
-		if v._navette["etape"] == 1 and v._navette["v"] > 20.0:
+		if navette()["etape"] == 1 and navette()["v"] > 20.0:
 			break
 	var sons: Node = root.get_node("Sons")
 	verifier(sons._moments.has("train_part"), "on l'a entendu quitter la gare")
@@ -160,10 +165,10 @@ func _jouer() -> void:
 	bateau.type = "cogue"
 	verifier(vapeur and not bateau.a_vapeur(), "seul le vapeur à roues a une machine")
 	bateau.free()
-	h.position = v.place(v._navette["pts"], v._navette["cumul"], v._navette["s"] + 90.0)
+	h.position = v.place(navette()["pts"], navette()["cumul"], navette()["s"] + 90.0)
 	for i in 160:
 		v._process(0.05)
-	verifier(v._navette["v"] == 0.0 and v._navette["etape"] == 1 and v.place(v._navette["pts"], v._navette["cumul"], v._navette["s"]).distance_to(h.position) > 5.0, "il s'arrête devant qui se tient sur la voie")
+	verifier(navette()["v"] == 0.0 and navette()["etape"] == 1 and v.place(navette()["pts"], navette()["cumul"], navette()["s"]).distance_to(h.position) > 5.0, "il s'arrête devant qui se tient sur la voie")
 	verifier(v.en_marche().is_empty(), "arrêté, il se tait")
 	h.position = c
 
@@ -233,7 +238,7 @@ func _jouer() -> void:
 	var fer := float(E.cite["stock"].get("fer", 0.0))
 	v.retirer(v.toutes()[0])
 	v._process(0.1)
-	verifier(float(E.cite["stock"]["fer"]) - fer == v.troncons(n) and v._trains.is_empty() and cite.apport("mineur") == 1.0, "démontée, elle rend son fer et le train s'en va")
+	verifier(float(E.cite["stock"]["fer"]) - fer == v.troncons(n) and v._trains.is_empty() and v.desservis().is_empty(), "démontée, elle rend son fer et le train s'en va")
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
 	E.effacer_sauvegarde()
 	quit(0 if _ok else 1)

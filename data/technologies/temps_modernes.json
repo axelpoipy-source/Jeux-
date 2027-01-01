@@ -4,7 +4,7 @@
     {
       "id": "houillere",
       "decouverte_requise": true,
-      "a_trouver": "Trouve d'abord : houille, la pierre noire en lits dans une falaise de colline ou de montagne",
+      "a_trouver": "Trouve d'abord : houille, la pierre noire en lits, sous les collines ou dans la montagne",
       "a_trouver_ressource": "houille",
       "nom": "Houillère",
       "age": "industriel",

@@ -43,7 +43,8 @@ func _montrer(ames: Node, p: Node) -> int:
 		if f.scene != null and str(f.bulle["texte"]) != "" and f.scene.centre.distance_to(vu) < mieux and not p.vue_haute:
 			mieux = f.scene.centre.distance_to(vu)
 			lue = f.scene
-	la.sort_custom(func(a, b): return a[0] < b[0])
+	# la phrase se place d'abord, les signes autour d'elle
+	la.sort_custom(func(a, b): return a[0] - (1000.0 if lue != null and a[1].scene == lue else 0.0) < b[0] - (1000.0 if lue != null and b[1].scene == lue else 0.0))
 	var n := 0
 	for x in la.slice(0, 9):
 		var f = x[1]
@@ -80,8 +81,8 @@ func _placer(k: int, f, ecrit: bool, carte: Node) -> void:
 	var t := b.get_combined_minimum_size()
 	b.size = t
 	var tete: Vector2 = carte.vers_ecran(f.n.position, 27.0 if f.ame.enfant else 34.0) / hud.scale
-	if (f.n.get_meta("vivant", {}) as Dictionary).get("pose", "") in ["assis", "couche"]:
-		tete = carte.vers_ecran(f.n.position, 24.0 if f.n.get_meta("vivant")["pose"] == "assis" else 14.0) / hud.scale
+	if (f.n.get_meta("vivant", {}) as Dictionary).get("pose", "") in ["assis", "chaise", "table", "couche"]:
+		tete = carte.vers_ecran(f.n.position, {"assis": 24.0, "couche": 14.0}.get(f.n.get_meta("vivant")["pose"], 27.0)) / hud.scale
 	var pos := tete - Vector2(t.x / 2.0, t.y + 5.0)
 	var ecran: Vector2 = hud._taille_ecran()
 	# un signe ne se pose jamais sur les boutons du haut : sa tête doit être bien à l'écran
@@ -94,6 +95,9 @@ func _placer(k: int, f, ecrit: bool, carte: Node) -> void:
 			if Rect2(pos, t).grow(1.0).intersects(r[0]):
 				pos.y = r[0].position.y - t.y - 2.0
 	pos.y = maxf(pos.y, 24.0)
+	if not ecrit and _places.any(func(r): return Rect2(pos, t).intersects(r[0])):
+		b.hide()                       # plus de place : la phrase passe avant le signe
+		return
 	b.position = pos.round()
 	b.modulate.a = force
 	b.pivot_offset = Vector2(t.x / 2.0, t.y)

@@ -66,7 +66,7 @@ func poser(m: Vector2i, quoi: Dictionary) -> void:
 			if not carres.has(k):
 				carres[k] = [Vector3.ZERO, 0.0, PackedVector3Array(), PackedFloat32Array()]
 			carres[k][2].append(t.origin)
-			carres[k][3].append_array(PackedFloat32Array([b.x.x, b.y.x, b.z.x, t.origin.x, b.x.y, b.y.y, b.z.y, t.origin.y, b.x.z, b.y.z, b.z.z, t.origin.z, 1.0, 1.0, 1.0, 1.0, e[1], 0.0, 0.0, 0.0]))
+			carres[k][3].append_array(PackedFloat32Array([b.x.x, b.y.x, b.z.x, t.origin.x, b.x.y, b.y.y, b.z.y, t.origin.y, b.x.z, b.y.z, b.z.z, t.origin.z, 1.0, 1.0, 1.0, 1.0, e[1], e[4] if e.size() > 4 else 0.0, 0.0, 0.0]))
 		for c in carres.values():
 			for q in c[2]:
 				c[0] += q / c[2].size()
@@ -563,13 +563,16 @@ func chauffer() -> void:
 		mi.queue_free()
 
 
+const BATI := "res://assets/shaders/relief/bati.gdshaderinc"
+
+
 ## La même matière, mais qui sait pâlir (« efface » : 1 pleine, 0 disparue).
 func _pali(de: Material) -> ShaderMaterial:
 	if not de is ShaderMaterial:
 		return null
 	var sh: Shader = de.shader
 	if not _palis.has(sh):
-		var code := sh.code
+		var code := sh.code.replace("#include \"%s\"" % BATI, (load(BATI) as ShaderInclude).code)      # le corps du bâti est dans son fichier
 		code = code.replace("	ALPHA = coupe;\n	ALPHA_SCISSOR_THRESHOLD = 0.5;\n", "	if (coupe < 0.5) { discard; }\n")
 		var fin := code.find("void light()")
 		fin = code.rfind("}", fin if fin > 0 else code.length())

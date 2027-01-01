@@ -86,8 +86,8 @@ func _initialize() -> void:
 	E.refuser("Zorglub est trop loin")
 	verifier(f["chemin"].any(func(x): return x[1] == "savoir"), "un savoir maîtrisé est une étape")
 	verifier(f["refus"].get("… est trop loin", 0) == 2, "un refus est compté, sans le nom du joueur")
-	var n := recus.size()
-	await _jusqu_a(func(): return recus.size() > n)
+	# un envoi plus ancien peut encore être en route : on attend celui qui porte l'étape, sans attendre la minute
+	await _jusqu_a(func(): return not recus[-1][1]["p_fiche"]["chemin"].is_empty(), 40000)
 	verifier(recus[-1][1]["p_fiche"]["chemin"].size() > 0, "une étape part aussitôt")
 
 	# bloqué : du temps passe sans rien découvrir, puis une découverte clôt le blocage
@@ -114,7 +114,7 @@ func _initialize() -> void:
 
 	# le nom du joueur ne sort jamais
 	S._envoyer_vite()
-	n = recus.size()
+	var n := recus.size()
 	await _jusqu_a(func(): return recus.size() > n)
 	verifier(not JSON.stringify(recus).contains("Zorglub"), "aucun envoi ne contient le nom du joueur")
 	verifier(JSON.stringify(recus[-1][1]).length() < 20000, "une fiche reste légère (%d signes)" % JSON.stringify(recus[-1][1]).length())
@@ -139,8 +139,7 @@ func _initialize() -> void:
 	# mort de la tribu
 	E.blesser(E.membres[0]["id"], 1000.0, "un ours")
 	verifier(S.fiche()["fin"] == "mort" and S.fiche()["deces"][-1][1] == "un ours", "la fin de la tribu et sa cause sont notées")
-	n = recus.size()
-	await _jusqu_a(func(): return recus.size() > n)
+	await _jusqu_a(func(): return recus[-1][1]["p_fiche"]["fin"] == "mort", 40000)
 	verifier(recus[-1][1]["p_fiche"]["fin"] == "mort", "la fin part aussitôt")
 
 	# le joueur change d'avis
@@ -161,9 +160,9 @@ func _initialize() -> void:
 	quit(mini(echecs, 1))
 
 
-func _jusqu_a(cond: Callable) -> void:
+func _jusqu_a(cond: Callable, au_plus_ms := 60000) -> void:
 	var t0 := Time.get_ticks_msec()
-	while not cond.call() and Time.get_ticks_msec() - t0 < 60000:
+	while not cond.call() and Time.get_ticks_msec() - t0 < au_plus_ms:
 		await process_frame
 
 
@@ -171,6 +170,8 @@ func _jusqu_a(cond: Callable) -> void:
 func _servir() -> void:
 	while true:
 		await process_frame
+		if not refuser:
+			S._pause_envoi = 0.0      # sur une machine chargée, un envoi peut expirer : ne pas attendre la minute de repos
 		if not serveur.is_connection_available():
 			continue
 		var c := serveur.take_connection()

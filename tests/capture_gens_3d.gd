@@ -197,6 +197,34 @@ func riviere() -> void:
 		await _filmer(2.0)
 
 
+## Le moulin à eau accroché à la rivière : le plan tenu, puis bâti, sa berge faite.
+func moulin() -> void:
+	var h: Vector2 = _p.humain.position
+	var cr: GDScript = load("res://scripts/creatif.gd")
+	var ou := Vector2.INF
+	for i in 9000:
+		var q: Vector2 = h + Vector2.from_angle(i * 2.39996) * sqrt(float(i)) * 20.0
+		if _p.vue3d.courant(q).length() > 0.5:
+			ou = q
+			break
+	_p.commencer_placement(cr.a_poser(["moulin_eau"]))
+	_p.hud._souris = false
+	_p.deplacer_placement(ou)
+	var pl: Dictionary = _p.placement
+	print("dit ", ou, " ", pl["pos"], " tour ", rad_to_deg(pl["tour"]), " ok ", pl["ok"], " ", pl["raison"], " courant ", _p.vue3d.courant(ou))
+	var n: Vector2 = Vector2.from_angle(pl["tour"])
+	_p.humain.position = (pl["pos"] + Vector2(1.0, 2.2).rotated(pl["tour"]) * 16.0).round()
+	_camera(rad_to_deg(Vector2.DOWN.angle_to((n + Vector2(0, 0.9).rotated(pl["tour"])).normalized())), 24, float(OS.get_environment("ZOOM")) if OS.get_environment("ZOOM") != "" else 1.5)
+	await _attendre()
+	await _filmer(0.3)
+	_p.valider_placement()
+	_p.annuler_placement()
+	for i in 60:
+		await process_frame
+	await _attendre()
+	await _filmer(1.5)
+
+
 ## De la rive à l'eau profonde, et retour.
 func nage() -> void:
 	var m: Node = _p.monde

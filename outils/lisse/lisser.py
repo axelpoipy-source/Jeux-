@@ -17,7 +17,7 @@ A = os.path.join(ICI, "../../assets")
 LISTE = ["ui", "props/atelier", "sprites/interieurs/pendus"]
 FEUX = [f["feuille"] for f in json.load(open(os.path.join(A, "../data/flammes.json")))["types"].values()]
 LISTE += ["cinematique", "sprites/feu"] + FEUX
-SAUF = ("ui/police", "cinematique/logo", "ui/espace/", "ui/marine/grand_", "ui/marine/barque", "ui/marine/triere", "ui/marine/marchand", "ui/marine/cogue", "ui/marine/nef", "ui/marine/caraque", "ui/marine/galion", "ui/marine/vapeur", "ui/marine/gens/", "ui/marine/tableau")          # peints ou photographiés à part (espace.py, marines.gd)
+SAUF = ("ui/police", "cinematique/logo", "ui/espace/", "ui/marine/grand_", "ui/marine/barque", "ui/marine/triere", "ui/marine/marchand", "ui/marine/cogue", "ui/marine/nef", "ui/marine/caraque", "ui/marine/galion", "ui/marine/vapeur", "ui/marine/gens/", "ui/marine/tableau", "ui/transports/")          # peints ou photographiés à part (espace.py, marines.gd, vehicules.gd, transports.py)
 TABLEAUX = tuple("cinematique/" + x for x in ("pl_", "camp_", "gerbe", "souffle", "panache", "bouffees", "fusee", "attelage", "moulin", "train"))
 
 

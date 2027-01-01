@@ -791,12 +791,12 @@ const FORMES := {
 	"boire_gourde": [], "porter": [TYPE_STRING], "enlever": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
 	"reprendre": [TYPE_STRING, TYPE_INT], "au_lieu": [TYPE_DICTIONARY, TYPE_STRING], "poser_a_terre": [TYPE_STRING, TYPE_INT], "jeter": [TYPE_STRING, TYPE_INT],
 	"evenement": [TYPE_STRING],
-	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "poser_enceinte": [TYPE_STRING, TYPE_ARRAY], "demonter": [TYPE_DICTIONARY],
-	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
-	"mettre": [TYPE_STRING], "poser_creatif": [TYPE_STRING, TYPE_VECTOR2], "gommer": [TYPE_DICTIONARY],
+	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2, TYPE_FLOAT], "poser_enceinte": [TYPE_STRING, TYPE_ARRAY], "demonter": [TYPE_DICTIONARY],
+	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2, TYPE_FLOAT], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
+	"mettre": [TYPE_STRING], "poser_creatif": [TYPE_STRING, TYPE_VECTOR2, TYPE_FLOAT], "gommer": [TYPE_DICTIONARY],
 	"finir_cercle": [TYPE_VECTOR2],
-	"tracer": [TYPE_STRING, TYPE_PACKED_VECTOR2_ARRAY], "retirer_lot": [TYPE_INT], "deplacer_lot": [TYPE_INT, TYPE_VECTOR2], "fixer": [TYPE_STRING, TYPE_INT], "rendre_auto": [TYPE_STRING],
-	"ordonner": [TYPE_STRING], "diplomatie": [TYPE_STRING, TYPE_STRING, TYPE_INT], "envoyer": [TYPE_STRING, TYPE_STRING, TYPE_INT, TYPE_DICTIONARY], "marine": [TYPE_STRING, TYPE_INT, TYPE_STRING], "espace": [TYPE_STRING], "armee": [TYPE_INT, TYPE_STRING, TYPE_STRING], "bataille": [TYPE_STRING, TYPE_STRING, TYPE_STRING], "elever": [TYPE_DICTIONARY, TYPE_STRING],
+	"tracer": [TYPE_STRING, TYPE_PACKED_VECTOR2_ARRAY], "retirer_lot": [TYPE_INT], "deplacer_lot": [TYPE_INT, TYPE_VECTOR2], "tourner_lot": [TYPE_INT, TYPE_INT], "fixer": [TYPE_STRING, TYPE_INT], "rendre_auto": [TYPE_STRING],
+	"ordonner": [TYPE_STRING], "diplomatie": [TYPE_STRING, TYPE_STRING, TYPE_INT], "envoyer": [TYPE_STRING, TYPE_STRING, TYPE_INT, TYPE_DICTIONARY], "marine": [TYPE_STRING, TYPE_INT, TYPE_STRING], "espace": [TYPE_STRING], "energie": [TYPE_STRING, TYPE_STRING, TYPE_INT], "transport": [TYPE_STRING, TYPE_STRING, TYPE_STRING, TYPE_STRING], "armee": [TYPE_INT, TYPE_STRING, TYPE_STRING], "bataille": [TYPE_STRING, TYPE_STRING, TYPE_STRING], "elever": [TYPE_DICTIONARY, TYPE_STRING],
 	"meubler": [TYPE_STRING, TYPE_VECTOR2], "deplacer_meuble": [TYPE_DICTIONARY, TYPE_VECTOR2], "reprendre_meuble": [TYPE_DICTIONARY],
 }
 
@@ -822,7 +822,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 				passage = "habitation"
 			if ok and passage != "":
 				if passage == "interieur":
-					partie.monde.gen.ouvrir_grotte(partie.cle_grotte(o), o.position, partie.monde.biome_a(o.position), o.habitee)
+					partie.monde.gen.ouvrir_grotte(partie.cle_grotte(o), o.position, partie.monde.biome_a(o.position), o.habitee, str(o.def.get("galerie", "")))
 				_emettre_etat()
 				_liaison.envoyer(id, {"t": "voir", "quoi": "passer", "v": a[0]})
 			_oublier_passager(o)
@@ -868,7 +868,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			Etat.callv(nom, a)
 		"poser_creatif":
 			if Etat.creatif and Donnees.objets.has(a[0]) and a[1].is_finite():
-				Creatif.poser(partie, Creatif.a_poser([a[0]]), a[1])
+				Creatif.poser(partie, Creatif.a_poser([a[0]]), a[1], a[2])
 		"gommer":
 			var o: Node = partie.monde.trouver(a[0])
 			if Etat.creatif and o != null:
@@ -878,8 +878,8 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 		"poser_chantier":
 			var r: Dictionary = camp.recette(a[0])
 			if not r.is_empty() and Etat.savoir_atteint(r) and a[1].is_finite() \
-					and (camp.sur_place(r) or camp.place_valide(r, a[1])["ok"]):
-				camp.poser_chantier(r, a[1])
+					and (camp.sur_place(r) or camp.place_valide(r, a[1], null, a[2])["ok"]):
+				camp.poser_chantier(r, a[1], a[2])
 		"poser_enceinte":
 			camp.poser_enceinte(a[0], a[1])
 		"demonter", "deconstruire":
@@ -889,7 +889,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 		"deplacer_chantier":
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null and a[1].is_finite():
-				camp.deplacer_chantier(o, a[1])
+				camp.deplacer_chantier(o, a[1], a[2])
 		"finir_cercle":
 			Defrichage.finir_cercle(partie.monde, a[0], h)
 		"meubler":
@@ -908,7 +908,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null and _chez_lui(h, o.position):
 				partie.interieurs.call(nom, o, a[1])
-		"tracer", "retirer_lot", "deplacer_lot", "fixer", "rendre_auto", "ordonner", "diplomatie", "envoyer", "marine", "espace", "armee", "bataille":
+		"tracer", "retirer_lot", "deplacer_lot", "tourner_lot", "fixer", "rendre_auto", "ordonner", "diplomatie", "envoyer", "marine", "espace", "energie", "transport", "armee", "bataille":
 			_dans_la_cite(nom, a)
 		"tache":
 			var v = partie.humains.get(a[0])
@@ -925,8 +925,8 @@ func _dans_la_cite(nom: String, a: Array) -> void:
 		"tracer":
 			var rue: PackedVector2Array = a[1]
 			var regle: Dictionary = cite.conf()["rues"]
-			var route: bool = a[0] in ["route", "voie_ferree"]
-			var long: float = float(cite.conf()[a[0]]["max_u"] if route else regle["trait_max_u"])
+			var route: bool = cite.lignes().has(a[0])
+			var long: float = float(cite.ligne(a[0]).conf()["max_u"] if route else regle["trait_max_u"])
 			# seulement une rue comme on en dessine : pas trop longue, sans saut
 			var juste: bool = not rue.is_empty() and rue.size() <= int(long / float(regle["trait_pas_u"])) + 2
 			for i in rue.size():
@@ -938,8 +938,13 @@ func _dans_la_cite(nom: String, a: Array) -> void:
 				if int(l["k"]) == a[0] and a[1].is_finite():
 					cite.deplacer(l, a[1])
 					break
+		"tourner_lot":
+			for l in cite.lots():
+				if int(l["k"]) == a[0]:
+					cite.tourner(l, clampi(a[1], -1, 1))
+					break
 		"retirer_lot":
-			for t in [cite.routes, cite.voies]:
+			for t in cite.lignes().values():
 				for r in t.toutes():
 					if int(r["k"]) == a[0]:
 						t.retirer(r)
@@ -962,6 +967,11 @@ func _dans_la_cite(nom: String, a: Array) -> void:
 			cite.marine.ordonner(a[0], a[1], a[2])
 		"espace":                   # une fusée à lancer (scripts/espace.gd)
 			cite.espace.lancer(a[0])
+		"transport":                # une rame à composer, un marché à changer (scripts/transports.gd)
+			cite.transports.ordonner(a[0], a[1], a[2], a[3])
+		"energie":                  # une centrale à allumer, qui servir d'abord (scripts/reseau_energie.gd)
+			if a[0] in ["vapeur", "courant"]:
+				cite.get(a[0]).regler(a[1], a[2])
 		"envoyer":                  # une caravane, ou une campagne par la mer
 			cite.diplomatie.agir(a[0], a[1], a[2], a[3])
 		"armee":                    # équiper des soldats, ou commander des armes (scripts/armee.gd)

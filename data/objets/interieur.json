@@ -28,6 +28,110 @@
       "passage": "dehors"
     },
     {
+      "id": "escalier_monter",
+      "nom": "escalier",
+      "plan": "jeu",
+      "z": -4,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/interieurs/repere_etage.png",
+        "cadre": [
+          20,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "passer",
+      "libelle_action": "Monter",
+      "duree_usage": 0.0,
+      "portee_action_px": 12,
+      "passage": "monter"
+    },
+    {
+      "id": "escalier_descendre",
+      "nom": "escalier",
+      "plan": "jeu",
+      "z": -4,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/interieurs/repere_etage.png",
+        "cadre": [
+          20,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "passer",
+      "libelle_action": "Descendre",
+      "duree_usage": 0.0,
+      "portee_action_px": 12,
+      "passage": "descendre"
+    },
+    {
+      "id": "ascenseur",
+      "nom": "ascenseur",
+      "plan": "jeu",
+      "z": -4,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/interieurs/repere_etage.png",
+        "cadre": [
+          20,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "passer",
+      "libelle_action": "Prendre l'ascenseur",
+      "duree_usage": 0.0,
+      "portee_action_px": 12,
+      "passage": "ascenseur"
+    },
+    {
+      "id": "poste_interieur",
+      "nom": "poste",
+      "plan": "jeu",
+      "z": -4,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/interieurs/repere_etage.png",
+        "cadre": [
+          20,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "passer",
+      "libelle_action": "S'en servir",
+      "duree_usage": 0.0,
+      "portee_action_px": 12,
+      "passage": "poste"
+    },
+    {
       "id": "natte",
       "z": -2,
       "nom": "natte tressée",
@@ -296,6 +400,32 @@
       "libelle_action": "Déplacer",
       "duree_usage": 0.0,
       "priorite_action": -3
+    },
+    {
+      "id": "porte_cite",
+      "nom": "porte",
+      "plan": "jeu",
+      "z": -4,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/interieurs/repere_etage.png",
+        "cadre": [
+          20,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "passer",
+      "libelle_action": "Entrer",
+      "duree_usage": 0.0,
+      "portee_action_px": 12,
+      "passage": "lot"
     }
   ]
 }

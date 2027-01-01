@@ -77,7 +77,7 @@ func configurer(v: Node3D, o: Node2D) -> void:
 		add_child(_dessin)
 	if "chantier" in o and not o.chantier.is_empty():
 		_ouvrir_chantier()
-	if "def" in o and o.def.has("flammes"):
+	if "def" in o and o.def.get("flammes", []).any(func(f): return not str(f["type"]).begins_with("fumee")):
 		_allumer()
 	elif "def" in o and o.def.has("lumiere"):
 		_eclaircir(o.def["lumiere"])
@@ -98,7 +98,8 @@ func configurer(v: Node3D, o: Node2D) -> void:
 		for c in (_etats if not _etats.is_empty() else [_corps]):
 			c.basis = b
 		_cap = b.get_euler().y
-		vue.formes.poser(o.get_instance_id(), modele, o.position, b, o)
+		rotation.y = -float(o.tour)
+		vue.formes.poser(o.get_instance_id(), modele, o.position, Basis(Vector3.UP, rotation.y) * b, o)
 
 
 var _habits: Dictionary = {}
@@ -283,6 +284,27 @@ func _pendre() -> void:
 					dessus = true
 
 
+var _noir := false
+
+
+## Un bâtiment à l'électricité que rien n'alimente garde ses fenêtres noires (scripts/courant.gd).
+func _couper_le_courant() -> void:
+	if _corps == null or not "def" in double or not double.def.get("sprite", {}).has("nuit") or vue.carte.cite == null:
+		return
+	var c: Node = vue.carte.cite.courant
+	var noir: bool = c.connu() and not (c.tourne(double) or c.bloc(double).has("carburant") or c.bloc(double).is_empty())
+	if noir == _noir:
+		return
+	_noir = noir
+	for mi in _corps.find_children("*", "MeshInstance3D", true, false):
+		for k in mi.mesh.get_surface_count():
+			var mt: Material = mi.mesh.surface_get_material(k)
+			if mt == vue.matiere("bati"):
+				mt = mt.duplicate()
+				mt.set_shader_parameter("allume", 0.0)
+				mi.set_surface_override_material(k, mt if noir else null)
+
+
 func _batir(delta: float) -> void:
 	_part = move_toward(_part, vue.part_batie(double) if not double.chantier.is_empty() else 1.0, delta * 0.7)
 	_bati.visible = _part > 0.0
@@ -407,6 +429,7 @@ func suivre(delta: float) -> void:
 		_animer()
 	elif _dessin and "sprite" in double and double.sprite != null:
 		vue.regler_dessin(_dessin, double.sprite)
+	_couper_le_courant()
 	if _feu:
 		var vif: bool = not double.eteint and double.chantier.is_empty()
 		_feu.visible = vif
@@ -498,7 +521,7 @@ func _promener(p: Vector2, delta: float) -> void:
 	position = vue.vers3(_ici)
 	var tribu := "franchit" in double
 	_marche = lerpf(_marche, vue.formes.marche(_ici, double.franchit if tribu else 0.0), 1.0 - exp(-13.0 * delta))
-	var y: float = vue.pied_a(_ici) + _marche + _leve / vue.U
+	var y: float = (vue.pied_a(_ici) if not vue.carte.gen.dedans(_ici) else vue.carte.gen.haut_piece(_ici, vue.carte.interieurs.etages.cote(double))) + _marche + _leve / vue.U
 	var saute: bool = tribu and double.en_l_air
 	if tribu:
 		_dans_l_eau(delta)

@@ -17,9 +17,24 @@ static func vaut(v: Node3D, nom: String, qui: int, o: Node = null) -> bool:
 	return v.conf["mobiles"].has(nom) or o != null and "suivi" in o and (Ecuries.s_attelle(o) or Ecuries.a_un_haras(o)) or _cheminees(o) != [] or _foyer(v, nom, qui)
 
 
+## Le pied de ses fumées : celles d'une centrale, ou celles d'une usine (« flammes » de type fumée).
 static func _cheminees(o: Node) -> Array:
-	var c = o.def.get("camp", {}) if o != null and "def" in o else {}
-	return c.get("courant", {}).get("fumees", []) if c is Dictionary else []
+	if o == null or not "def" in o:
+		return []
+	var c = o.def.get("camp", {})
+	var l: Array = c.get("courant", {}).get("fumees", []).duplicate() if c is Dictionary else []
+	for f in o.def.get("flammes", []):
+		if str(f["type"]).begins_with("fumee"):
+			l.append([f["x"], f["y"]])
+	return l
+
+
+## Rien n'y bouge : pas d'eau, pas de courant, ou une machine à vapeur éteinte.
+func _a_l_arret() -> bool:
+	if not is_instance_valid(_objet) or vue.carte.camp.arrete(_objet):
+		return true
+	var v: Node = vue.carte.cite.vapeur if vue.carte.cite != null else null
+	return v != null and v.bloc(_objet).has("produit") and not v.tourne(_objet)
 
 
 static func _foyer(v: Node3D, nom: String, qui: int) -> bool:
@@ -64,7 +79,7 @@ func _process(delta: float) -> void:
 		return
 	if _objet != null and vue.horloge > _revoir:
 		_revoir = vue.horloge + 1.0
-		arret = not is_instance_valid(_objet) or vue.carte.camp.arrete(_objet)
+		arret = _a_l_arret()
 		for q in _fumees:
 			q.visible = not arret
 		if _betes != null and is_instance_valid(_objet):
@@ -81,15 +96,59 @@ func _process(delta: float) -> void:
 			"tourne":
 				var a := fposmod(_t * v, TAU)
 				n.rotation = Vector3(a, 0, 0) if c["axe"] == "x" else Vector3(0, 0, a)
+			"courant":                   # une roue poussée par-dessous : elle va au pas de l'eau qui passe
+				var w := _courant(c)
+				_au_fil += delta * (w - _au_fil)
+				_tourne = fposmod(_tourne + _au_fil * _elan * delta, TAU)
+				n.rotation.x = _tourne
+				if _ecume != null:
+					_ecume.emitting = absf(_au_fil) * _elan > 0.12
+					_ecume.speed_scale = clampf(absf(_au_fil) * 1.6, 0.6, 1.6)
 			"balance":
 				n.rotation.z = float(c["angle"]) * sin(_t * v)
 			"monte":
 				n.position.y = float(c["en"][1]) + float(c["course"]) * sin(_t * v)
+			"piston", "bielle":          # la crosse va et vient, la bielle suit le bouton de la manivelle (« rayon », « long »)
+				var a := _t * v
+				var haut := float(c["rayon"]) * sin(a)
+				var long := float(c["long"])
+				n.position.x = float(c["en"][0]) + float(c["rayon"]) * cos(a) - sqrt(long * long - haut * haut)
+				if c["fait"] == "bielle":
+					n.rotation.z = asin(haut / long)
 			"jet":
 				n.visible = _elan > 0.05
 				n.scale = Vector3(1.0, _elan * (1.0 + 0.035 * sin(_t * 5.3) + 0.02 * sin(_t * 11.0)), 1.0)
 				n.rotation.y = _t * 0.35
 
+
+
+# ------------------------------------------------------------------ la roue dans la rivière
+var _tourne := 0.0
+var _au_fil := 0.0                     # sa vitesse (radians par seconde)
+var _ecume: CPUParticles3D = null
+var _vise := 0.0
+var _relire := -1.0
+
+
+## À quelle vitesse, et dans quel sens, la rivière pousse cette roue.
+func _courant(c: Dictionary) -> float:
+	if vue.horloge < _relire:
+		return _vise
+	_relire = vue.horloge + 2.0
+	_vise = 0.0
+	if _objet == null or not is_instance_valid(_objet):
+		return 0.0
+	var k := RoueAEau.de(_objet.def)
+	if k.is_empty():
+		return 0.0
+	var w := RoueAEau.moyeu(k, _objet.position, _objet.tour)
+	var long: float = vue.courant(w).dot(Vector2(0, 1).rotated(_objet.tour))
+	_vise = -long * float(k["prise"]) / float(k["rayon_m"])
+	if _ecume == null and long != 0.0:
+		_ecume = vue.effets.bouffees("roue")
+		_ecume.position = Vector3(c["en"][0], -float(k["sol_m"]) + 0.08, float(c["en"][2]) + signf(long) * float(k["rayon_m"]) * 0.55)
+		add_child(_ecume)
+	return _vise
 
 
 # ------------------------------------------------------------------ les bêtes de l'écurie et de la charrette

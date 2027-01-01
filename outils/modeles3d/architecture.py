@@ -43,7 +43,7 @@ class Bat:
         f = np.array([(0, i, i + 1) for i in range(1, k - 1)])
         s.brut(p, np.tile(n, (k, 1)), f, mat, c, uv, g, ao)
         if deux:
-            s.brut(p, np.tile(-n, (k, 1)), f[:, ::-1], mat, c, uv, g, ao)
+            s.brut(p - n * .004, np.tile(-n, (k, 1)), f[:, ::-1], mat, c, uv, g, ao)      # l'épaisseur d'une étoffe : deux faces au même endroit scintillent
 
     def bloc(s, c, t, mat, coul, rot=(0, 0, 0), g=.1, sans=(), ao=1., repere=None):
         """Une boîte ; sans : les faces à omettre (x- x+ y- y+ z- z+, numérotées de 0 à 5)."""

@@ -104,10 +104,15 @@ func causerie() -> void:
 	await tribu(5)
 	etat.signaler("naissance")
 	A.disperser(_p.humain.position, 999.0)
+	_p.humain.position = _p._place_libre_pres_de(_p.humain.position + Vector2(-44, 0), 0)
 	await attendre()
 	var m := membres()
 	A.causer(m.slice(0, 3), 3)
 	A.causer(m.slice(3, 5), 3)
+	for f in m:
+		print("habitants : ", f.ame.nom, " va en ", f.place, " ", A._praticable(f.place, f.n), " ", _p.monde.autour(f.place, 30.0).map(func(o): return "%s %d" % [o.def["categorie"], o.position.distance_to(f.place)]))
+	for i in 400:                       # ils se sont rejoints et salués
+		await process_frame
 	await filmer(18.0)
 
 
@@ -145,16 +150,22 @@ func gestes() -> void:
 
 
 func maison() -> void:
-	_bronze()
-	var c: Vector2 = await tribu(3)
-	var o: Node = _p.monde.placer_objet("maison_briques", _p._place_libre_pres_de(c + Vector2(120, 30), 0))
-	_p.humain.position = o.position + Vector2(0, 20)
-	await attendre()
+	etat.creatif = false
+	var c: Vector2 = await Aide.ville(_p)
+	_p.hud.fermer_panneau()
+	etat.creatif = true
+	etat.monde_creatif["epoque"] = "antiquite"
+	heure(0.45)
+	var o: Node = _p.monde.placer_objet("maison_briques", _p._place_libre_pres_de(c + Vector2(260, 0), 0))
 	await _p.interieurs.entrer(o)
 	await attendre()
-	print("habitants : ", A.occupants.gens.size())
-	A.arretees = false
-	for i in 540:
+	for i in 90:
+		await process_frame
+	var chez: Array = A.corps.values().filter(func(f): return f.n in A.occupants.gens)
+	print("habitants : ", chez.size())
+	if chez.size() > 1:
+		A.causer(chez.slice(0, 3), 4)
+	for i in 420:
 		await process_frame
 	await filmer(20.0)
 
@@ -179,15 +190,6 @@ func place() -> void:
 		await process_frame
 	print("habitants : ", A.corps.values().map(func(f): return f.ame.genre))
 	await filmer(20.0)
-
-
-func _bronze() -> void:
-	var T := root.get_node("Technologies")
-	for t in root.get_node("Donnees").technologies:
-		if t["id"] in ["bronze", "maitrise_feu", "briques", "ecriture"]:
-			T.etats[t["id"]] = {"etat": T.MAITRISEE, "progres": {}}
-	etat.cite = {} if etat.cite.is_empty() else etat.cite
-	_p.monde.cite.naitre() if _p.monde.cite.has_method("naitre") else null
 
 
 func parler() -> void:

@@ -6,6 +6,15 @@ extends Node
 ## de data/carte/interieurs.json, data/recettes/interieur.json et du bloc « meuble » des objets.
 
 var partie: Node = null
+var etages: Node = preload("res://scripts/etages.gd").new()      # les grands bâtiments, étage par étage
+var portes: Node = preload("res://scripts/portes_cite.gd").new()  # celles des bâtiments que la cité a bâtis
+
+
+func _ready() -> void:
+	etages.it = self
+	add_child(etages)
+	portes.it = self
+	add_child(portes)
 
 
 func conf() -> Dictionary:
@@ -27,20 +36,43 @@ func rang_ici() -> int:
 	return carte().gen.rang_interieur(partie.humain.position)
 
 
+## Où reprendre la partie pour qui l'a quittée en p : un étage ou un grand bâtiment n'existe qu'en relief ; rouverte
+## à plat, la partie reprend devant sa porte.
+func au_sol_connu(p: Vector2) -> Vector2:
+	var rang: int = carte().gen.rang_interieur(p)
+	if rang < 0 or carte().gen.en_relief:
+		return p
+	var e: Dictionary = carte().gen.interieurs[rang]
+	if int(e.get("etage", 0)) == 0 and Donnees.interieurs["batiments"].has(str(e["id"])):
+		return p
+	return carte().position_dehors(p)
+
+
 # ------------------------------------------------------------------ entrer, sortir
 ## Rang de la pièce de cette habitation ; la première fois, elle s'ouvre avec ce qu'on y trouve déjà.
 func ouvrir(o: Node) -> int:
 	var liste: Array = carte().gen.interieurs
 	if o.piece >= 0 and o.piece < liste.size():
+		if not Etat.invite:
+			etages.batir(o.piece)
 		return o.piece
 	if Etat.invite:
 		return -1
 	liste.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "biome": carte().biome_climat_a(o.position)})
+	if o.tour != 0.0:
+		liste[-1]["tour"] = o.tour
 	o.piece = liste.size() - 1
-	for m in carte().gen.piece(o.piece).get("meubles", []):
+	etages.batir(o.piece)
+	var chez: int = etages.logement(o.piece)
+	for m in conf()["batiments"].get(str(o.def["id"]), {}).get("meubles", []):
 		var r: Dictionary = partie.camp.recette(str(m[0]))
-		if not r.is_empty():
-			carte().placer_objet(str(r["place_objet"]), carte().gen.porte(o.piece) + Vector2(float(m[1]), float(m[2])))
+		if r.is_empty():
+			continue
+		var p: Vector2 = carte().gen.porte(o.piece) + Vector2(float(m[1]), float(m[2]))
+		if chez != o.piece:                # dans une tour : chez lui, pas dans le hall
+			p = proposer(r, etages.zone(chez).position + Vector2(20, 90))
+		if p != Vector2.INF:
+			carte().placer_objet(str(r["place_objet"]), p)
 	return o.piece
 
 
@@ -52,9 +84,20 @@ func entrer(o: Node) -> void:
 		return
 	partie.annuler_placement()
 	Sons.moment("entrer", o.position, str(o.def["id"]))
+	await _dedans(rang, str(o.def["id"]))
+
+
+## Même chose pour un bâtiment de la cité, qui n'est pas un objet de la carte (scripts/portes_cite.gd).
+func aller_dedans(rang: int, id: String, d_ou: Vector2) -> void:
+	partie.annuler_placement()
+	Sons.moment("entrer", d_ou, id)
+	await _dedans(rang, id)
+
+
+func _dedans(rang: int, id: String) -> void:
 	var f: Array = conf()["fondu_s"]
 	var but: Vector2 = carte().gen.porte(rang) - Vector2(0, float(conf()["porte"]["arrivee_px"]))
-	var places := int(o.def.get("camp", {}).get("places", 1))
+	var places := int(Donnees.objets.get(id, {}).get("camp", {}).get("places", 6 if etages.vaut(id) else 1))
 	await partie._traverser(but, "batiment_entre", "", float(f[0]), float(f[1]), places)
 
 
@@ -69,11 +112,15 @@ func sortir() -> void:
 ## Chaque image : en marchant droit dans la porte d'une habitation, on entre ; de même pour en sortir.
 func suivre() -> void:
 	_suivre_feux()
+	if not partie._passe and carte() != null:
+		etages.suivre()
 	var h: Node2D = partie.humain
 	if partie._passe or h == null or carte() == null or h.occupe():
 		return
 	var rang := rang_ici()
 	if rang < 0:
+		return
+	if etages.etage(rang) > 0:
 		return
 	carte().bientot = carte().position_dehors(h.position)      # le dehors reste prêt derrière la porte
 	var d: Vector2 = h.position - carte().gen.porte(rang)
@@ -85,8 +132,8 @@ func suivre() -> void:
 ## Le personnage dirigé marche-t-il droit dans la porte de cette habitation ?
 func devant_la_porte(o: Node, h: Node2D) -> bool:
 	var m: Dictionary = conf()["marche"]
-	var d: Vector2 = h.position - o.position - Vector2(porte_x(o), 0)
-	return h.pousse.y < -0.7 and absf(d.x) <= float(m["demi_largeur_px"]) and d.y >= 0.0 \
+	var d: Vector2 = o.vu_de_face(h.position) - Vector2(porte_x(o), 0)
+	return h.pousse.rotated(-o.angle_3d()).y < -0.7 and absf(d.x) <= float(m["demi_largeur_px"]) and d.y >= 0.0 \
 		and d.y <= o.devant() + float(m["profondeur_px"])
 
 
@@ -99,7 +146,7 @@ func porte_x(o: Node) -> float:
 func faire_sortir(rang: int) -> void:
 	var k := 0
 	for h in partie.humains.values():
-		if is_instance_valid(h) and carte().gen.rang_interieur(h.position) == rang:
+		if is_instance_valid(h) and etages.bas(carte().gen.rang_interieur(h.position)) == etages.bas(rang):
 			var dehors: Vector2 = carte().position_dehors(h.position)
 			h.annuler()
 			h.position = partie._place_libre_pres_de(dehors, k)
@@ -130,7 +177,7 @@ func meubles(rang: int) -> Array:
 func confort() -> float:
 	var sortes := {}
 	for o in carte().places:
-		if est_meuble(o) and o.def.has("confort") and carte().gen.rang_interieur(o.position) >= 0:
+		if est_meuble(o) and o.def.has("confort") and carte().gen.rang_interieur(o.position) >= 0 and not chez_d_autres(o.position):
 			sortes[o.def["id"]] = float(o.def["confort"])
 	return minf(float(conf()["confort_max"]), sortes.values().reduce(func(a, b): return a + b, 0.0))
 
@@ -149,6 +196,8 @@ func recettes() -> Array:
 func refus(r: Dictionary, rang: int) -> String:
 	if rang < 0:
 		return _mot("dehors")
+	if etages.refus(rang) != "":
+		return etages.refus(rang)
 	return "" if Donnees.objets.get(str(r.get("place_objet", "")), {}).has("meuble") else _mot("pas_ici")
 
 
@@ -187,9 +236,13 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 		return {"ok": false, "raison": non}
 	var id := str(r["place_objet"])
 	var z := emprise(id, p)
+	var chez: Rect2 = etages.zone(rang).grow(0.5)
+	var c: Dictionary = carte().gen.piece(rang)
 	for q in [z.position, Vector2(z.end.x, z.position.y), Vector2(z.position.x, z.end.y), z.end, z.get_center()]:
-		if not carte().gen.sol_piece(q, 1.0):
+		if not carte().gen.sol_piece(q, 1.0) or not chez.has_point(q):
 			return {"ok": false, "raison": _mot("hors")}
+	if c.has("murs") and carte().gen.solides(str(carte().gen.interieurs[rang]["plan"]))["rects"].any(func(m): return m.intersects(Rect2(z.position - carte().gen.porte(rang), z.size))):
+		return {"ok": false, "raison": _mot("hors")}
 	var m: Dictionary = Donnees.objets[id]["meuble"]
 	var porte: Vector2 = carte().gen.porte(rang)
 	var dg: Array = conf()["porte"]["degagement"]
@@ -234,12 +287,12 @@ func _on_passe(rang: int, la: Array, id: String, p: Vector2, rayon: float) -> bo
 		buts.append(o.position)
 		if o.rayon_solide > 0.0:
 			solides.append([o.position, o.rayon_solide + 4.0])
-	var c := gen.piece(rang)
 	var marge := float(conf()["marge_corps_px"])
 	var libres := {}
-	var ni := int(float(c["largeur"]) / 2.0 / PAS)
-	for j in int(float(c["hauteur"]) / PAS) + 1:
-		for i in range(-ni, ni + 1):
+	var chez: Rect2 = etages.zone(rang)
+	var grand := gen.piece(rang).has("murs")
+	for j in range(int((porte.y - chez.end.y) / PAS), int((porte.y - chez.position.y) / PAS) + 1):
+		for i in range(ceili((chez.position.x - porte.x) / PAS), floori((chez.end.x - porte.x) / PAS) + 1):
 			var q := porte + Vector2(i, -j) * PAS
 			if gen.sol_piece(q, marge) and not solides.any(func(s): return _dans_l_ellipse(q, s[0], s[1])):
 				libres[Vector2i(i, j)] = true
@@ -250,6 +303,12 @@ func _on_passe(rang: int, la: Array, id: String, p: Vector2, rayon: float) -> bo
 			file = [Vector2i(0, j)]
 			vus[file[0]] = true
 			break
+	if grand:                              # d'un appartement, on part du palier : sa porte est au fond
+		for j in range(int((porte.y - chez.position.y) / PAS) - 3, 0, -1):
+			for i in range(floori((chez.end.x - porte.x) / PAS), ceili((chez.position.x - porte.x) / PAS), -1):
+				if file.is_empty() and libres.has(Vector2i(i, j)) and porte.x + i * PAS > chez.get_center().x:
+					file = [Vector2i(i, j)]
+					vus[file[0]] = true
 	while not file.is_empty():
 		var a: Vector2i = file.pop_back()
 		for v in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
@@ -266,12 +325,11 @@ func proposer(r: Dictionary, p: Vector2, sauf: Node = null) -> Vector2:
 	var rang: int = carte().gen.rang_interieur(p)
 	if refus(r, rang) != "":
 		return Vector2.INF
-	var c: Dictionary = carte().gen.piece(rang)
-	var porte: Vector2 = carte().gen.porte(rang)
+	var z: Rect2 = etages.zone(rang)
 	var points := []
-	for j in range(0, int(c["hauteur"]) + 1, 5):
-		for i in range(-int(c["largeur"]) / 2, int(c["largeur"]) / 2 + 1, 6):
-			points.append(porte + Vector2(i, -j))
+	for j in range(0, int(z.size.y) + 1, 5):
+		for i in range(0, int(z.size.x) + 1, 6):
+			points.append(Vector2(z.position.x + i, z.end.y - j))
 	points.sort_custom(func(a, b): return a.distance_squared_to(p) < b.distance_squared_to(p))
 	for q in points:
 		if place_valide(r, q, sauf)["ok"]:
@@ -302,6 +360,9 @@ func poser(r: Dictionary, p: Vector2) -> Node:
 
 
 func deplacer(o: Node, p: Vector2) -> bool:
+	if chez_d_autres(o.position):
+		Etat.refuser(_mot("cite"))
+		return false
 	if Etat.invite:
 		Etat.pour_hote.emit("deplacer_meuble", [carte().reference(o), p], false)
 		return true
@@ -315,6 +376,9 @@ func deplacer(o: Node, p: Vector2) -> bool:
 
 ## Le meuble disparaît et rend ce qu'il a coûté.
 func reprendre(o: Node) -> void:
+	if chez_d_autres(o.position):
+		Etat.refuser(_mot("cite"))
+		return
 	if Etat.invite:
 		Etat.pour_hote.emit("reprendre_meuble", [carte().reference(o)], false)
 		return
@@ -407,7 +471,7 @@ func avertir() -> String:
 ## L'habitation dont voici la pièce, ou null.
 func maison(rang: int) -> Node:
 	for o in carte().places:
-		if is_instance_valid(o) and rang >= 0 and o.piece == rang and not o.is_queued_for_deletion():
+		if is_instance_valid(o) and rang >= 0 and o.piece == etages.bas(rang) and not o.is_queued_for_deletion():
 			return o
 	return null
 
@@ -447,13 +511,13 @@ func _suivre_incendie(o: Node) -> void:
 			deja["sortis"] = true
 			if not Etat.invite:
 				for h in partie.humains.values():
-					if is_instance_valid(h) and carte().gen.rang_interieur(h.position) == o.piece:
+					if is_instance_valid(h) and etages.bas(carte().gen.rang_interieur(h.position)) == o.piece:
 						Etat.blesser(h.membre_id, float(f["degats"]), str(f["cause"]))
 			faire_sortir(o.piece)
 		return
 	if s >= float(f["alerte_s"]):
 		mot = "message_alerte"
-	if rang_ici() != o.piece:
+	if etages.bas(rang_ici()) != o.piece:
 		mot = "message_dehors"
 		if not deja.is_empty() or partie.humain == null or partie.humain.position.distance_to(o.position) > 400.0:
 			return
@@ -470,7 +534,8 @@ func rendre_piece(o: Node, rang: int) -> void:
 		return
 	o.piece = rang
 	carte().gen.interieurs[rang]["id"] = o.def["id"]
-	for m in meubles(rang):
+	etages.rebatir(rang)
+	for m in meubles(etages.logement(rang)):
 		var r := recette_de(m)
 		if not r.is_empty() and not place_valide(r, m.position, m)["ok"]:
 			var q := proposer(r, m.position, m)
@@ -485,7 +550,7 @@ func vider(o: Node) -> void:
 	o.piece = -1
 	var rendu := {}
 	var feu: Dictionary = o.calcine()
-	for m in dans(rang):
+	for m in etages.niveaux(rang).reduce(func(l, r): return l + dans(r), []):
 		var a: Dictionary = recette_de(m).get("cout", {}).duplicate() if est_meuble(m) else {}
 		if not feu.is_empty():
 			for id in a.keys():
@@ -500,6 +565,11 @@ func vider(o: Node) -> void:
 		carte().placer_objet(id, o.position + Vector2(0, 4)).contenu = rendu
 	if not feu.is_empty() and partie.hud:
 		partie.hud.phrase_au_dessus(str(feu["message_fin"]), partie.humain)
+
+
+## Chez quelqu'un d'autre : on regarde, on ne déplace ni n'emporte rien.
+func chez_d_autres(p: Vector2) -> bool:
+	return etages.entree(etages.bas(carte().gen.rang_interieur(p))).has("lot")
 
 
 static func _plus(total: Dictionary, a: Dictionary) -> void:

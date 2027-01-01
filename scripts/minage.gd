@@ -18,6 +18,8 @@ static func preparer(o: Node) -> void:
 	var x: float = o.position.x
 	var seuil := float(Donnees.minage.get("geologie", {}).get("teneur_min_presente", 0.04))
 	for gis in m.get("gisements", []):
+		if int(gis.get("jusqu_a_version", 1 << 30)) < Etat.version_monde:
+			continue      # dans les mondes récents, ce minerai-là est sous la terre (data/gisements.json)
 		var t := 0.0
 		if gis.has("chance"):
 			if rng.randf() >= float(gis["chance"]):
@@ -90,8 +92,11 @@ static func apparence(o: Node) -> void:
 	sp.animation = nom
 	sp.stop()
 	var n := sp.sprite_frames.get_frame_count(nom)
-	var coups := int(o.def.get("epuisement", {}).get("apres_usages", 1))
-	sp.frame = clampi(o.usages * n / max(1, coups), 0, n - 1)
+	var coups := int(o.def.get("epuisement", o.def.get("ouvert", {})).get("apres_usages", 1))
+	if o.def.has("ouvert"):                # la galerie : sa dernière image est la mine percée
+		sp.frame = n - 1 if o.usages >= coups else mini(n - 2, ceili(float(o.usages * (n - 2)) / coups))
+		return
+	sp.frame = clampi(maxi(o.usages * n / max(1, coups), int(o.usages > 0 and o.def.has("fosse"))), 0, n - 1)
 
 
 ## Minerai que l'on voit et que l'on extrait : un gisement « apparait_si » reste caché (la roche
@@ -111,7 +116,9 @@ static func nom_visible(o: Node) -> String:
 ## Outils qui servent sur cet objet : ceux de son bloc « minage.outils » (la batée pour laver les
 ## graviers d'un torrent), sinon les outils de mineur de data/minage.json.
 static func outils_de(def: Dictionary = {}) -> Array:
-	return def.get("minage", {}).get("outils", Donnees.minage.get("outils", []))
+	var l: Array = def.get("minage", {}).get("outils", Donnees.minage.get("outils", []))
+	# creuser la terre demande un pic : un galet ne fait que casser la roche qui affleure
+	return l.filter(func(o): return not o.get("en_surface", false)) if def.get("minage", {}).get("creuse", false) else l
 
 
 ## L'outil de minage tenu EN MAIN (règle d'Axel du 20/12), ou {} : un pic de la barre
