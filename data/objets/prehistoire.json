@@ -1507,6 +1507,38 @@
       ]
     },
     {
+      "id": "braises_arbre",
+      "nom": "arbre brûlé, encore en braises",
+      "plan": "jeu",
+      "categorie": "feu_camp",
+      "sprite": {"feuille": "props/carte/souche_calcinee_pl_1.png", "cadre": [18, 18], "animations": {"statique": {"ligne": 0, "frames": 1, "fps": 1}}},
+      "action": "se_rechauffer",
+      "libelle_action": "Se réchauffer aux braises",
+      "mot_fenetre": "Se réchauffer",
+      "duree_usage": 2.0,
+      "effet_besoins": {"sante": 3},
+      "duree_vie_s": 180,
+      "abri": {"rayon_px": 48, "froid_retire": 3, "message": "Les braises de l'arbre réchauffent encore."},
+      "lumiere": {"couleur": "feu_2", "rayon_px": 70, "energie": 0.6, "scintillement": 0.15},
+      "flammes": [{"type": "foyer", "x": 0, "y": -5, "faible": {"type": "foyer_faible", "sous": 0.9}}],
+      "fin_de_vie": {"devient": "arbre_calcine"},
+      "note": "Jeu en 3D (1er janvier) : ce qui reste d'un arbre que la foudre a brûlé (data/flammes.json « en_3d »). On y prend le feu comme à un foyer, sans pouvoir le nourrir ; puis la braise meurt."
+    },
+    {
+      "id": "arbre_calcine",
+      "nom": "arbre calciné",
+      "plan": "jeu",
+      "categorie": "bois_mort",
+      "sprite": {"feuille": "props/carte/souche_calcinee_pl_1.png", "cadre": [18, 18], "animations": {"statique": {"ligne": 0, "frames": 1, "fps": 1}}},
+      "action": "abattre",
+      "libelle_action": "Abattre le tronc calciné",
+      "duree_usage": 3.0,
+      "requiert": {"debloque": "abattre", "message": "Il faudrait un outil tranchant."},
+      "ressource": {"charbon_bois": 2, "bois": 1},
+      "evenement": "arbre_abattu",
+      "epuisement": {"apres_usages": 1, "trace": "souche_calcinee"}
+    },
+    {
       "id": "feu_tribu",
       "nom": "feu de la tribu",
       "plan": "jeu",

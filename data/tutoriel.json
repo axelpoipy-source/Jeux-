@@ -23,6 +23,7 @@
         "objectif": "Fais quelques pas",
         "explication": "Je suis la Main des Anciens. Tu es seul, à l'aube de l'humanité : ton but est de faire grandir ta tribu d'âge en âge, jusqu'aux étoiles.",
         "pc": "Marche avec Z, Q, S, D ou les flèches du clavier.",
+        "pc_3d": "Marche avec Z, Q, S, D ou les flèches du clavier, saute avec Espace.",
         "tactile": "Marche avec la manette en bas à gauche.",
         "condition": {
           "deplacement": 40
@@ -37,6 +38,7 @@
           "evenement": "silex_ramasse"
         },
         "pc": "Approche-toi et appuie sur Espace. Garde-la enfoncée pour tout ramasser autour de toi.",
+        "pc_3d": "Approche-toi et appuie sur E. Garde-le enfoncé pour tout ramasser autour de toi.",
         "tactile": "Touche-le, ou approche-toi et appuie sur la main. Garde-la appuyée pour tout ramasser autour de toi."
       },
       {
@@ -115,6 +117,7 @@
         "objectif": "Trouve un autre humain",
         "explication": "Seul, on ne va pas loin. Un inconnu erre non loin d'ici : va à sa rencontre, il te suivra.",
         "pc": "Tout près de lui, appuie sur Espace.",
+        "pc_3d": "Tout près de lui, appuie sur E.",
         "tactile": "Tout près de lui, appuie sur la main.",
         "condition": {
           "membres": 2

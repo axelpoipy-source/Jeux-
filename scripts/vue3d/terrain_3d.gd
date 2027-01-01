@@ -250,11 +250,45 @@ func _eau(q: int, eau_y: PackedFloat32Array) -> void:
 	ns.resize(q * q)
 	cs.resize(q * q)
 	us.resize(q * q)
+	var flux := await _courants(q, eau_y)
 	for k in q * q:
+		us[k] = Vector2(flux[k].x, flux[k].y)
 		vs[k] = Vector3((k % q) / float(FIN), eau_y[k], (k / q) / float(FIN))
 		ns[k] = Vector3.UP
-		cs[k] = Color(clampf((eau_y[k] - hauts[k]) / 1.6, 0.0, 1.0), clampf((niveaux[k] + 0.25) / 3.0, 0.0, 1.0), 0)
+		cs[k] = Color(clampf((eau_y[k] - hauts[k]) / 1.6, 0.0, 1.0), clampf((niveaux[k] + 0.25) / 3.0, 0.0, 1.0), flux[k].z)
 	_ajouter(vs, ns, cs, us, idx, "eau", false)
+
+
+## Le courant de chaque sommet de l'eau : (x, y) en m/s, et z, ses remous (0 à 1). L'eau accélère où le lit descend et où il se
+## resserre, ralentit à plat, au bord et sur les grands fleuves (data/vue3d.json « courant »).
+func _courants(q: int, eau_y: PackedFloat32Array) -> PackedVector3Array:
+	var res := PackedVector3Array()
+	res.resize(q * q)
+	var gen = vue.carte.gen
+	if not "reseau" in gen or gen.reseau == null or sous_terre:
+		return res
+	var u: float = vue.carte.case_u
+	var c: Dictionary = vue.conf["courant"]
+	var l := n + 1
+	var gros := PackedVector3Array()          # un point par case ; entre eux, on fond
+	gros.resize(l * l)
+	for j in l:
+		if Souffle.trop():
+			await Souffle.pause()
+		for i in l:
+			if niveaux[(j * q + i) * FIN] < -1.6:
+				continue
+			var p := Vector2(m.x * n + i, m.y * n + j) * u
+			gros[j * l + i] = vue.courant_brut(p, c)
+	for j in q:
+		for i in q:
+			var gx := float(i) / FIN
+			var gy := float(j) / FIN
+			var a := mini(int(gx), n - 1)
+			var b := mini(int(gy), n - 1)
+			var k := b * l + a
+			res[j * q + i] = gros[k].lerp(gros[k + 1], gx - a).lerp(gros[k + l].lerp(gros[k + l + 1], gx - a), gy - b)
+	return res
 
 
 func _ajouter(vs, ns, cs, us, idx, matiere: String, ombre: bool) -> void:

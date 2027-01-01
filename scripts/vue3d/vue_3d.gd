@@ -185,6 +185,7 @@ func bosse(x: float, y: float) -> float:
 ## Les buttes d'un champ de bataille : [centre, demi-axes], et les morceaux de sol à refaire pour elles.
 var buttes: Array = []
 var a_refaire: Dictionary = {}
+var changes: Dictionary = {}              # morceaux où une chose vient d'être prise, posée ou abattue
 
 
 ## De combien de mètres une butte soulève le sol en ce point.
@@ -213,6 +214,44 @@ func pret_a(p: Vector2) -> bool:
 ## Ce que l'on a sous les pieds en p : le sol, ou le tablier d'un pont.
 func pied_a(p: Vector2) -> float:
 	return maxf(hauteur(p), batis.tablier(p)) if not carte.ponts.is_empty() else hauteur(p)
+
+
+## À cette profondeur, l'eau arrive au ventre : on nage (Axel, 1er janvier), le corps à cette hauteur sous l'eau.
+const NAGE_M := 1.02
+
+
+## Le courant en p, tel que la pente et la largeur du lit le font : m/s vers l'aval, et z, ses remous.
+func courant_brut(p: Vector2, c: Dictionary) -> Vector3:
+	var f: Vector3 = carte.gen.reseau.courant(p.x, p.y)
+	if f.z <= 0.0:
+		return Vector3.ZERO
+	var d := Vector2(f.x, f.y)
+	var bras := float(c["pente_sur_m"]) * U
+	var haut: float = relief(altitude(p.x - d.x * bras, p.y - d.y * bras))
+	var bas: float = relief(altitude(p.x + d.x * bras, p.y + d.y * bras))
+	var pente := maxf(haut - bas, 0.0) / (2.0 * float(c["pente_sur_m"]))
+	var v := lerpf(float(c["lent"]), float(c["plat"]), 1.0 / (1.0 + f.z * float(c["large"]))) + float(c["pente"]) * sqrt(pente)
+	v = minf(v, float(c["rapide"]))
+	return Vector3(d.x * v, d.y * v, smoothstep(float(c["remous"][0]), float(c["remous"][1]), v))
+
+
+## Le courant de l'eau en p (m/s, sur la carte) : il porte le nageur et ce qui flotte.
+func courant(p: Vector2) -> Vector2:
+	if carte.gen == null or not "reseau" in carte.gen or carte.gen.reseau == null or sous_terre or not carte.eau_bloque(p) and carte.eau_a(p) == 0:
+		return Vector2.ZERO
+	var f := courant_brut(p, conf["courant"])
+	return Vector2(f.x, f.y)
+
+
+## Profondeur de l'eau en p (m), négative au sec.
+func profondeur(p: Vector2) -> float:
+	return eau(p) - hauteur(p)
+
+
+## À quelle hauteur se tient quelqu'un en p : au sol, sur la pierre où il a sauté, ou porté par l'eau.
+func appui(p: Vector2, franchit := 0.0) -> float:
+	var y: float = pied_a(p) + formes.marche(p, franchit)
+	return maxf(y, eau(p) - NAGE_M) if carte.eau_bloque(p) and not carte.sur_pont(p) else y
 
 
 ## Ce qui a un modèle mais pas de contour à hauteur de corps (un caillou, un silex) n'arrête personne.
@@ -332,7 +371,7 @@ func point_vise(q: Vector2) -> Vector2:
 	var sol := vers_monde(q)
 	var meilleur: Node2D = null
 	var pres := INF
-	for o in carte.autour(sol, 420.0, true) + carte.humains():
+	for o in carte.autour(sol, 420.0, true) + carte.humains() + (carte.ames.a_toucher() if carte.ames != null else []):
 		if not is_instance_valid(o) or not o.visible or ("def" in o and (not o.offert() or not o.est_interactif())):
 			continue
 		var t := taille_de(o)
@@ -410,6 +449,8 @@ func matiere(nom: String) -> Material:
 			mt.set_shader_parameter("dehors", true)
 		if nom in ["feuillage", "aiguilles", "argile", "roche", "ecorce", "vivant", "mur", "sol_dedans"]:
 			mt.set_shader_parameter("feuilles", load("res://assets/modeles/feuilles.png"))
+		if nom in ["argile", "ecorce", "roche"]:
+			mt.set_shader_parameter("ecorces", load("res://assets/shaders/relief/bruits/ecorces.png"))
 		if nom in ["vivant", "argile"]:
 			mt.set_shader_parameter("pelage", load("res://assets/shaders/relief/bruits/pelage_peint.png"))
 		if nom == "mur":
@@ -505,7 +546,20 @@ func modele_de(def: Dictionary, p: Vector2) -> String:
 				break
 		_choix[id] = l.filter(existe)
 	var c: Array = _choix[id]
+	if id.begins_with("galets") and not _au_bord_de_l_eau(p):      # l'eau seule arrondit les pierres : ailleurs, elles sont cassées
+		c = ["cailloux", "cailloux2", "cailloux3"]
 	return "" if c.is_empty() else c[absi(hash(Vector2i(p))) % c.size()]
+
+
+var _bords: Dictionary = {}
+
+func _au_bord_de_l_eau(p: Vector2) -> bool:
+	if carte == null:
+		return false
+	var q := Vector2i(p)
+	if not _bords.has(q):
+		_bords[q] = [40.0, 90.0].any(func(r): return range(8).any(func(k): return carte.eau_a(p + Vector2.from_angle(k * PI / 4.0) * r) != 0))
+	return _bords[q]
 
 
 func existe(nom: String) -> bool:
@@ -655,6 +709,10 @@ func _suivre_terrain(p: Vector2) -> void:
 			decor.oublier(m)
 			formes.retirer(m)
 			_terrains.erase(m)
+	for m in changes:                      # ce qu'on prend disparaît tout de suite, même si le lointain se construit encore
+		changes.erase(m)
+		_garnir(m)
+		break
 	if _travail != null:
 		if _travail.avancer(8.0 if _prepare else (4.0 if _terrains.size() > 6 else 40.0)):
 			_travail = null
@@ -767,6 +825,12 @@ func _pres_pret(c: Vector2i) -> bool:
 
 
 ## Tout le paysage autour du personnage est-il posé ?
+## Le sol est-il déjà bâti sous p ?
+func complet_en(p: Vector2) -> bool:
+	var t = _terrains.get(carte.morceau_de(p))
+	return t != null and t.pret
+
+
 func complet() -> bool:
 	var r := _rayon(ici())
 	return _travail == null and _terrains.size() >= (2 * r + 1) * (2 * r + 1) and _terrains.values().all(func(t): return t.pret) \
@@ -1069,6 +1133,7 @@ func _cadrer(h: Node2D) -> void:
 		_suivi = la
 	_suivi = _suivi.lerp(la, 1.0 if partie.vue_haute and _haute >= 1.0 else 1.0 - exp(-float(c["suit_par_s"]) * dt))
 	var vise := vers3(_suivi, lerpf(float(c["vise_m"]), 0.0, part))
+	vise.y = maxf(vise.y, eau(_suivi) - 0.5 + lerpf(float(c["vise_m"]), 0.0, part))      # celui qui nage se suit à la surface, pas au fond
 	_haut_vise = vise.y if is_nan(_haut_vise) else lerpf(_haut_vise, vise.y, 0.12)
 	vise.y = _haut_vise
 	var pl := lerpf(plongee, plongee_haute, part)

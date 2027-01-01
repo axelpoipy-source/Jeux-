@@ -3,9 +3,10 @@ from prehistoire import *
 from prehistoire import _r, un as un_
 from argile import _v
 from nature import _u, _teinte, _sol, _mousse
+from cassure import deplace, casse, bancs, prismes, joindre, aretes
 
 
-def pan(c, t, graine, facettes=11, plat=.10):
+def pan(c, t, graine, facettes=11, plat=.018):
     """Un bloc cassé : une boule coupée de plans, demi-tailles t, au point c."""
     r = np.random.default_rng(graine)
     c, t = _v(c), _v(t)
@@ -50,7 +51,7 @@ def orgue(x, z, r, h, tour_=0., penche=0.):
 def finir(F, L, teintes, graine, ech=1.3, strates=0., veine=None, mousse="66793a", pas=.055, tri=5200, creux=.5, rel=1.):
     """Le relief, la couleur, les bancs, la veine de minerai, la mousse."""
     def relief(p):
-        z = .05 * nuage(p, 1.6, graine) + .02 * nuage(p, 6, graine + 5)
+        z = .035 * nuage(p, 1.6, graine) + .008 * nuage(p, 6, graine + 5)
         if strates:
             y = p[:, 1] / strates + .35 * nuage(p, .7, graine + 2)
             z = z * .5 + .045 * (np.abs(y - np.floor(y) - .5) * 2) ** 3 * -1
@@ -75,7 +76,7 @@ def finir(F, L, teintes, graine, ech=1.3, strates=0., veine=None, mousse="66793a
         _mousse(m, mousse, .72, .85, graine)
     m["c"][fond] = noir[fond]
     m = _sol(m)
-    return allege(m, [tri, 1300, 380][L])
+    return aretes(allege(m, [tri, 1300, 380][L]))
 
 
 def pied(L, graine, rx, rz, n, t, teintes, avant=.4):
@@ -106,47 +107,59 @@ def lierre(L, graine, lignes):
 GRANIT, CALC, GRES, BASALTE, CRAIE = ("6a675f", "a8a295"), ("8d8677", "cfc7b0"), ("96703e", "d3ac6a"), ("2f343f", "667080"), ("bfb08c", "f0e8d2")
 
 
+def peau(m, graine, veine=None, mousse="66793a", seuil=.72):
+    """Les veines de minerai et la mousse d'une roche cassée."""
+    p = m["v"]
+    if veine:
+        for coul, freq, large, lustre in veine:
+            q = np.abs(nuage(p * (1, 1.6, 1), freq, graine + int(freq * 10), 2))
+            k = np.clip((large - q) / (large * .35), 0, 1)
+            m["c"] += (rgb(coul) * (1 + .5 * bruit(p, 14, 3))[:, None] - m["c"]) * k[:, None]
+            m["g"] += (lustre - m["g"]) * k
+    if mousse:
+        _mousse(m, mousse, seuil, .85, graine)
+    return m
+
+
 def grotte(L, graine=1, teintes=GRANIT):
     """Une bouche de roche où l'on entre debout : gros blocs entassés, couloir noir, mousse et lierre."""
     r = _r(graine * 7)
-    F = Forme()
-    c = teintes[0]
-    for i, (x, y, z, a, b, d) in enumerate([(-1.45, .75, .10, .95, 1.25, 1.05), (1.45, .70, .05, .95, 1.2, 1.1), (0, 2.45, -.05, 1.75, .85, 1.15), (0, 1.2, -1.2, 1.9, 1.9, .95),
-                                            (-1.0, 2.0, -.35, .95, .95, 1.0), (1.05, 1.95, -.3, .95, .9, 1.0), (.2 * r.choice([-1, 1]), 3.0, -.5, 1.05, .62, .9)]):
-        j = r.uniform(-.12, .12, 3)
-        F.ajoute(pan((x + j[0], y + j[1], z + j[2]), (a * r.uniform(.92, 1.1), b * r.uniform(.92, 1.08), d), graine * 20 + i), c, .07)
-    F.creuse(meche([(0, .35, 1.6), (0, .45, .6), (.05, .5, -.5)], .62, .50), "000000", .05)      # le bas du couloir
-    F.creuse(meche([(0, 1.15, 1.6), (0, 1.15, .6), (.05, 1.0, -.55)], .60, .45), "000000", .05)
-    m = finir(F, L, teintes, graine, pas=.06, tri=5600)
-    k = np.clip((m["v"][:, 2] - .25) / .8, 0, 1) * (np.abs(m["v"][:, 0]) < .75) * (m["v"][:, 1] < 1.85)   # la lumière entre un peu
-    m["c"] = np.maximum(m["c"], rgb(c) * (.35 * k)[:, None] * (m["c"].sum(1) < .03)[:, None])
-    o = [m, poser(terre(.62, .75, L, graine, .02), (0, 0, .85))] + pied(L, graine, 2.15, 1.25, 11, .26, teintes)
-    f = lierre(L, graine, [((x, 2.45 + .5 * np.cos(x), .98 - .12 * abs(x)), r.uniform(.5, 1.25)) for x in r.permutation(np.linspace(-1.6, 1.6, 9))[:6]])
+    o = []
+    for i, (x, y, z, a, b, d) in enumerate([(-1.56, .75, .10, .98, 1.35, 1.05), (1.56, .70, .05, .98, 1.3, 1.1), (0, 2.52, -.02, 1.75, .74, 1.10), (0, 1.3, -1.75, 2.1, 2.0, .95),
+                                            (-1.35, 2.05, -.45, .95, .95, 1.0), (1.35, 2.0, -.45, .95, .9, 1.0), (.3 * r.choice([-1, 1]), 3.02, -.5, 1.15, .62, .9)]):
+        j = r.uniform(-.06, .06, 3)
+        m = casse((a * r.uniform(.96, 1.08), b * r.uniform(.96, 1.06), d), graine * 20 + i, teintes, L, coupes=9, eclats=9, pas=[.42, .95, None][L])
+        o.append(deplace(m, (x + j[0], y + j[1], z + j[2])))
+    m = joindre(*o)
+    m.pop("_p")
+    m = peau(m, graine)
+    k = np.clip((.55 - m["v"][:, 2]) / .8, 0, 1) * (np.abs(m["v"][:, 0]) < .95) * (m["v"][:, 1] < 1.95)      # le couloir s'enfonce dans le noir
+    m["c"] *= (1 - .93 * k)[:, None]
+    m["ao"] *= 1 - .8 * k
+    fond = pave((0, .95, -.62), (1.15, 1.15, .22), (0, 0, 0), 2, 3, ("020202", "030303"), .004, .02)
+    fond["c"][:] = .002
+    fond["ao"][:] = .05
+    o = [_sol(m), fond, poser(terre(.62, .75, L, graine, .02), (0, 0, .85))] + pied(L, graine, 2.2, 1.25, 11, .26, teintes)
+    f = lierre(L, graine, [((x, 2.5 + .42 * np.cos(x), 1.04 - .10 * abs(x)), r.uniform(.4, 1.0)) for x in r.permutation(np.linspace(-1.6, 1.6, 9))[:6]])
     return {"argile": tout(*o), "feuillage": assemble(*f)}
 
 
-def bloc_(L, graine, t, teintes, genre="", **k):
-    F = Forme()
-    c = teintes[0]
+def bloc_(L, graine, t, teintes, genre="", mousse="66793a", strates=0., **k):
+    """Un gros bloc et ceux qui s'en sont détachés, tous cassés net (cassure.py)."""
     x, y, z = t
-    if genre == "strates":
-        for i in range(4):
-            F.ajoute(caisse(((i % 2 - .5) * .12 * x, y * (.12 + .25 * i), 0), (x * (1 - .06 * i), y * .15, z * (1 - .08 * i)), (i % 3 - 1) * .10), c, .02)
-    elif genre == "orgues":
-        r = _r(graine)
-        s = .19
-        for i in range(-6, 7):
-            for j in range(-5, 6):
-                a, b = (i + .5 * (j % 2)) * s * 1.8, j * s * 1.56
-                q = (a / x) ** 2 + (b / z) ** 2
-                if q < 1:
-                    F.ajoute(orgue(a, b, s * .88, y * np.clip((1.12 - q * .75) * r.uniform(.72, 1.08), .2, 1.2), 0., .03), c, .006)
+    if genre == "orgues":
+        m = prismes((x, y * .95, z), graine, teintes, L, .19)
     else:
-        F.ajoute(pan((0, y * .42, 0), (x, y * .72, z), graine), c)
-        F.ajoute(pan((-x * .45, y * .25, z * .15), (x * .6, y * .5, z * .8), graine + 1), c, .05)
-        F.ajoute(pan((x * .5, y * .22, .05), (x * .55, y * .45, z * .85), graine + 2), c, .05)
-    m = finir(F, L, teintes, graine, **dict(dict(pas=.045, tri=2600, rel=.5 if genre == "orgues" else 1.), **k))
-    return tout(m, *pied(L, graine, x * .98, z * .95, 5, .13, teintes))
+        P = [((0, y * .42, 0), (x, y * .72, z), 0), ((-x * .55, y * .22, z * .25), (x * .55, y * .46, z * .72), 1), ((x * .62, y * .16, z * .2), (x * .46, y * .36, z * .70), 2)]
+        o = []
+        for c, q, i in P:
+            m = bancs(q, graine + i, teintes, L, max(2, round(q[1] * 2 / strates * .6))) if strates else casse(q, graine * 5 + i, teintes, L, coupes=12, eclats=10 if i == 0 else 4)
+            o.append(deplace(m, c))
+        m = joindre(*o)
+        m.pop("_p", None)
+    if mousse:
+        _mousse(m, mousse, .72, .85, graine)
+    return tout(_sol(m), *pied(L, graine, x * .98, z * .95, 5, .13, teintes))
 
 
 def craie(L, graine, t):
@@ -162,30 +175,33 @@ def craie(L, graine, t):
     return tout(*o)
 
 
-def flanc(L, graine, t, teintes, genre="", veine=None, **k):
-    """Un pan de montagne à miner : haut derrière, il descend vers la droite."""
+def flanc(L, graine, t, teintes, genre="", veine=None, strates=0., mousse="66793a", **k):
+    """Un pan de montagne à miner : haut derrière, il descend vers la droite par gradins, tout en cassures."""
     r = _r(graine)
     x, y, z = t
-    F = Forme()
-    c = teintes[0]
     if genre == "orgues":
-        s = .27
-        for i in range(-8, 9):
-            for j in range(-5, 6):
-                a, b = (i + .5 * (j % 2)) * s * 1.8, j * s * 1.56
-                if (a / x) ** 4 + (b / z) ** 2 < 1:
-                    F.ajoute(orgue(a, b, s * .88, y * np.clip((.95 - .28 * a / x - .35 * max(0, b / z) - .25 * (a / x) ** 4) * r.uniform(.82, 1.08), .15, 1.05)), c, .006)
-        k = dict(dict(rel=.5), **k)
-    elif genre == "strates":
-        for i in range(6):
-            F.ajoute(caisse((-.10 * i * x * .5, y * (.08 + .165 * i), -.08 * i), (x * (1 - .085 * i), y * .10, z * (1 - .06 * i)), (i % 3 - 1) * .06), c, .02)
+        m = prismes((x, y * .95, z), graine, teintes, L, .27)
+        m["v"][:, 1] *= 1 - .30 * np.clip(m["v"][:, 0] / x, -1, 1)
     else:
-        for i in range(8):
-            u = i / 7 * 2 - 1
-            h = y * (.98 - .33 * u - .22 * u * u) * r.uniform(.85, 1.08)
-            F.ajoute(pan((u * x * .72, h * .42, r.uniform(-.25, .15) * z), (x * .42, h * .68, z * r.uniform(.75, .95)), graine * 9 + i), c, .06)
-    m = finir(F, L, teintes, graine, veine=veine, **dict(dict(pas=.06, tri=5200), **k))
-    o = [m] + pied(L, graine, x * .97, z * .95, 12, .20, teintes)
+        o = []
+        for i in range(9):
+            u = i / 8 * 2 - 1
+            h = y * (.98 - .33 * u - .22 * u * u) * r.uniform(.80, 1.10)
+            av = (i % 3 - 1) * .26 * z                          # des gradins : un bloc devant, un derrière
+            if av > 0:
+                h *= .68
+            q = (x * r.uniform(.30, .44), h * .62, z * r.uniform(.66, .86))
+            if strates:
+                m = bancs(q, graine * 9 + i, teintes, L, max(2, round(h / strates * .7)), pas=1.2, eclats=2)
+                m = deplace(m, (0, h * .46, 0))
+            else:
+                m = casse(q, graine * 9 + i, teintes, L, coupes=10, eclats=7, pas=[.30 if veine else .5, .8, None][L])
+                m = deplace(m, (0, h * .42, 0))
+            o.append(deplace(m, (u * x * .68, 0, av + r.uniform(-.08, .08) * z)))
+        m = joindre(*o)
+        m.pop("_p", None)
+    m.pop("_p", None)
+    o = [_sol(peau(m, graine, veine, mousse))] + pied(L, graine, x * .97, z * 1.02, 12, .20, teintes)
     if veine and L < 2:                                # des morceaux de minerai tombés au pied : on sait ce qu'on trouve là
         for i in range([7, 4][L]):
             a = r.uniform(.3, np.pi - .3)

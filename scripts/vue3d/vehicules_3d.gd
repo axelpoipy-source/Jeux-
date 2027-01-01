@@ -593,6 +593,26 @@ func _rouler_sur_les_rails(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ tentes, bornes, trophées, armes à terre
+var _marchand: Node3D = null
+var _expression: SkeletonModifier3D = null
+var _face := 0.0
+
+
+## Il se tourne vers qui lui parle et fait ses gestes (scripts/ames.gd).
+func _animer_le_marchand(delta: float) -> void:
+	if _marchand == null:
+		return
+	var v: Dictionary = double.get_meta("vivant", {})
+	var vers := _face
+	if not v.is_empty():
+		var d: Vector2 = v["vers"] - double.position - Vector2(_marchand.position.x, _marchand.position.z) * vue.U
+		if d.length() > 1.0:
+			vers = atan2(d.x, d.y)
+	_marchand.rotation.y = lerp_angle(_marchand.rotation.y, vers, 1.0 - exp(-5.0 * delta))
+	var g := str(v.get("geste", ""))
+	_expression.jouer("ouvre" if g == "joie" else g, delta)
+
+
 ## Un marchand arrêté : son étal, son âne qui attend, et lui.
 func _faire_etape(o: Node2D) -> void:
 	var c: Dictionary = vue.conf["etapes"][o.def["id"]]
@@ -604,6 +624,10 @@ func _faire_etape(o: Node2D) -> void:
 	_caisse.add_child(g)
 	g.position = Vector3(c["gens"][0], 0, c["gens"][1])
 	g.rotation.y = deg_to_rad(float(c["gens"][2]))
+	_marchand = g
+	_face = g.rotation.y
+	_expression = preload("res://scripts/vue3d/expression_3d.gd").new()
+	_expression.configurer(g.find_children("*", "Skeleton3D", true, false)[0], 0.3)
 	vue.formes.poser(o.get_instance_id(), str(c["modele"]), o.position, Basis.IDENTITY, o)
 
 
@@ -645,6 +669,7 @@ func suivre(delta: float) -> void:
 			position = vue.vers3(double.position)
 			for b in _betes:
 				b.aller(0.0)
+			_animer_le_marchand(delta)
 			return
 		"dessin":
 			position = vue.vers3(double.position)

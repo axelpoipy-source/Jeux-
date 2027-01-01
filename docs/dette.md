@@ -771,3 +771,12 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Une ligne de bus n'a qu'une boucle, qui passe par tous les arrêts reliés.
 - Sur la carte à plat, bêtes et véhicules se traversent ; seuls les gens se rangent et font attendre. En 3D, bêtes et gens s'écartent d'un véhicule.
 - L'équilibre (quantités, prix, places) est réglé par calcul, pas encore éprouvé dans une longue partie.
+
+## Des habitants qui vivent (01/01/2027)
+
+- Dans une partie à plusieurs, l'invité ne voit pas les causeries et ne peut pas parler aux gens : tout se passe chez l'hôte.
+- Les conversations sont muettes : aucune voix, aucun murmure de foule (un enregistrement demande l'accord de deux agents).
+- Les maisons que la cité bâtit seule ne s'ouvrent pas : on n'y voit personne. Celles que le joueur pose, si.
+- Les bouches ne bougent pas : on lit les gestes et les phrases.
+- Traductions jamais relues par quelqu'un dont c'est la langue.
+- Rythme des causeries et poids de l'humeur réglés à l'estime, pas par une longue partie.

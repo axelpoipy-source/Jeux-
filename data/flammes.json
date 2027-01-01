@@ -135,6 +135,7 @@
     "duree_s": 90,
     "trace": "souche_calcinee",
     "braises": "feu_camp",
+    "en_3d": {"braises": "braises_arbre", "trace": "", "message_fin": "L'arbre s'est consumé : son tronc noirci couve encore des braises."},
     "message_fin": "L'arbre s'est consumé : il reste des braises à son pied.",
     "lumiere": {
       "couleur": "feu_2",
