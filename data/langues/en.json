@@ -1,5 +1,8 @@
 {
 "textes": {
+"Bâtis une salle d'accumulateurs : elle garde le courant du jour, et tes rues restent éclairées la nuit.": "Build a battery room: it stores the day's power, and your streets stay lit at night.",
+"Les panneaux solaires s'arrêtent la nuit : garde de quoi tenir jusqu'au matin.": "Solar panels stop at night: keep enough in store to last until morning.",
+"Les camions font la queue au quai et se croisent sans jamais se toucher.": "Trucks queue at the loading dock and pass each other without ever touching.",
 "Compose tes trains wagon par wagon : houille, minerai, bois, bêtes ou voyageurs.": "Build your trains car by car: coal, ore, timber, livestock or passengers.",
 "Dès le moteur, des camions et des bus roulent sur tes routes goudronnées.": "Once you have the engine, trucks and buses drive on your paved roads.",
 "Bâtis une gare de marchandises loin de la ville : le rail y apporte un commerce régulier.": "Build a freight station away from town: the railway brings steady trade there.",
