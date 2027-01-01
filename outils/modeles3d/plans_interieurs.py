@@ -28,10 +28,11 @@ GENS = {
 
 
 class Plan:
-    def __init__(s, nom, l, p, mur, sol, h=NIVEAU, pied=None, zoom=3., porte=True, air=False, plinthe="4a3524", portes_c="5a3a26", lampe="ffdcae"):
-        s.nom, s.l, s.p, s.mur, s.sol, s.h, s.pied, s.zoom, s.porte, s.air = nom, l, p, mur, sol, h, pied, zoom, porte, air
+    def __init__(s, nom, l, p, mur, sol, h=NIVEAU, pied=None, zoom=None, porte=True, air=False, plinthe="4a3524", portes_c="5a3a26", lampe="ffdcae"):
+        s.nom, s.l, s.p, s.mur, s.sol, s.h, s.pied, s.zoom, s.porte, s.air = nom, l, p, mur, sol, h, pied, zoom or (2.0 if l * p > 110 else 2.4), porte, air
         s.plinthe, s.portes_c, s.lampe = plinthe, portes_c, lampe
         s.cl, s.fen, s.mob, s.plein, s.esc, s.postes, s.lampes, s.asc = [], [], [], [], None, [], [], None
+        s.salles = []                  # (x0, y0, x1, y1)
         s.m = None                     # miroir : (x de gauche, largeur)
 
     # ------------------------------------------------ poser
@@ -83,6 +84,10 @@ class Plan:
 
     def lampe_en(s, x, y):
         s.lampes.append((s._x(x), y))
+
+    def marches(s):
+        """En quoi sont les marches : bois, pierre ou fer."""
+        return "fer" if s.mur[0] in ("brique", "tole", "beton") else "bois" if s.sol[0] == "planche" and not s.nom.startswith(("tour_jardin", "immeuble")) else "pierre"
 
     # ------------------------------------------------ ce qui arrête
     def murs(s):
@@ -177,6 +182,7 @@ class Plan:
              "mob": [[n, *u(x, y), r] for n, x, y, r in s.mob]}
         if s.esc:
             d["escalier"] = u(s.esc[0], s.esc[1]) + [int(s.esc[2]), int(s.esc[3])]
+            d["marches"] = s.marches()
         if s.asc:
             d["ascenseur"] = u(*s.asc)
         if s.postes:
@@ -196,9 +202,7 @@ class Salle:
     """Une salle : on adosse les meubles à ses murs (n : le fond, s : devant, o : à gauche, e : à droite). t : mètres depuis
     le coin gauche (ou du fond) ; négatif : depuis l'autre coin ; None : au milieu."""
     def __init__(s, p, x0, y0, x1, y1):
-        g, d = (s_ for s_ in (x0, x1))
         bord = lambda v, ext: 0. if abs(v - ext) < .01 else EP / 2
-        m0 = p.m[0] if p.m is not None else 0.
         if p.m is not None and p.m[2]:
             s.x0 = x0 + bord(p._x(x0), p.l / 2)
             s.x1 = x1 - bord(p._x(x1), -p.l / 2)
@@ -206,6 +210,8 @@ class Salle:
             s.x0 = x0 + bord(p._x(x0), -p.l / 2)
             s.x1 = x1 - bord(p._x(x1), p.l / 2)
         s.y0, s.y1, s.p = y0 + bord(y0, -p.p), y1 - bord(y1, 0.), p
+        a, b = sorted((p._x(s.x0), p._x(s.x1)))
+        p.salles.append((a, s.y0, b, s.y1))
 
     def _t(s, t, a, b, l):
         return (a + b) / 2 if t is None else a + t if t >= 0 else b + t
@@ -1895,10 +1901,10 @@ def centrale_fusion():
 
 
 # ================================================================== qui a quel plan
-# étages, du bas vers le haut ; « chez soi » : où l'on trouve, au premier étage, le logement du joueur [étage, x, y]
+# étages, du bas vers le haut ; « chez soi » : où l'on trouve, au premier étage, le logement du joueur [étage, x0, y0, x1, y1, numéro]
 def batiments():
-    r = {"tour_jardin": {"etages": [tour_hall()] + [tour_etage(n) for n in range(3)] + [None] * 5 + [tour_toit()], "suite": [0, 1, 2, 3, 1, 2, 3, 1, 2, 9], "logement": [1, 5.0, -3.0], "ascenseur": True},
-         "immeuble": {"etages": [immeuble_hall(), immeuble_etage(0), immeuble_etage(1), immeuble_haut()], "suite": [0, 1, 2, 1, 2, 1, 3], "logement": [1, -1.6, -3.0], "ascenseur": True}}
+    r = {"tour_jardin": {"etages": [tour_hall()] + [tour_etage(n) for n in range(3)] + [None] * 5 + [tour_toit()], "suite": [0, 1, 2, 3, 1, 2, 3, 1, 2, 9], "logement": [1, 0, -7.4, 6, 0, 5], "ascenseur": True},
+         "immeuble": {"etages": [immeuble_hall(), immeuble_etage(0), immeuble_etage(1), immeuble_haut()], "suite": [0, 1, 2, 1, 2, 1, 3], "logement": [1, -3, -7.4, 3, 0, 4], "ascenseur": True}}
     for nom, f in (("bureau_telegraphe", telegraphe), ("bains", bains), ("thermes", thermes), ("forge", forge), ("caserne", caserne), ("ecurie", ecurie),
                    ("moulin_eau", lambda: moulin("moulin_eau", ("moellon", "a39a88"), ("pave", "8f8676"))), ("moulin_vent", lambda: moulin("moulin_vent", ("clin", "8f7050"), ("planche", "7d5c3e"))),
                    ("tour_guet", tour_guet), ("horloge", horloge), ("monastere", monastere), ("chateau_fort", chateau), ("draperie", draperie), ("hotel_de_ville", hotel_de_ville), ("universite", universite), ("cathedrale", cathedrale), ("halle", halle), ("hotel_dieu", hotel_dieu),
@@ -1941,7 +1947,8 @@ if __name__ == "__main__":
     for nom, b in B.items():
         bat[nom] = {"etages": [b["etages"][i].nom for i in b["suite"]]}
         if "logement" in b:
-            bat[nom]["logement"] = [b["logement"][0], round(b["logement"][1] * U), round(b["logement"][2] * U)]
+            e, *z, n = b["logement"]
+            bat[nom]["logement"] = {"etage": e, "zone": [round(v * U) for v in z], "numero": n}
     o = {"note": "Écrit par outils/modeles3d/plans_interieurs.py (ne pas retoucher à la main). L'intérieur des grands bâtiments en 3D, étage par étage : murs [x0, y0, x1, y1] et meubles [sorte, x, y, angle] depuis le milieu de la porte, en unités ; escalier [x, y, monte, descend] ; postes : où l'on fait ce que le bâtiment permet ; « gens » d'un meuble : [geste, x, y, angle].",
          "niveau_m": NIVEAU, "cage": [CAGE * U, VOLEE * U, PALIER * U], "batiments": bat, "meubles": cat, "plans": {n: p.json() for n, p in P.items()}}
     ch = ICI + "/../../data/carte/plans_interieurs.json"

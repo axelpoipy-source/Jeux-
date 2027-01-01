@@ -903,6 +903,8 @@ var _par_s := 0.0
 
 
 func _etape(but: Vector2, delta: float) -> Vector2:
+	if carte.gen.dedans(position) and carte.interieurs != null:
+		return carte.interieurs.etages.vers(self, but)
 	if carte.ponts.is_empty():
 		return but
 	_par_s -= delta

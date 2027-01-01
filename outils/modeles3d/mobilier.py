@@ -2161,7 +2161,7 @@ MOBILIER = {
     "tonneaux": (tonneaux, {}, 1.26, 1.06, .8, "rect"), "caisses": (caisses, {}, 1.34, .70, 1.0, "rect"), "sacs_grain": (sacs_grain, {}, 1.2, .95, .8, "rect"), "globe": (globe, {}, .70, .70, 1.2, "rond"), "telescope": (telescope, {}, 1.1, 1.1, 2.3, "rond"), "grand_telescope": (grand_telescope, {}, 1.9, 1.9, 3.0, "rond"), "astrolabe": (astrolabe, {}, .6, .6, 1.6, "rond"),
     "bassin": (bassin, {}, 4.48, 2.68, .55, "rect"), "petit_bassin": (petit_bassin, {}, 2.28, 1.88, .55, "rect"), "vasque": (vasque, {}, .94, .94, .9, "rond"), "statue": (statue, {}, .70, .70, 2.0, "rect"), "banc_pierre": (banc_pierre, {}, 1.6, .46, .5, "rect"), "linges": (linges, {}, .94, .44, 1.1, "rect"),
     "lit_hopital": (lit_hopital, {}, .92, 1.98, 1.05, "rect"), "lit_hotel_dieu": (lit_hotel_dieu, {}, 1.04, 2.06, 2.15, "rect"), "paravent": (paravent, {}, 1.75, .34, 1.8, "rect"), "table_soin": (table_soin, {}, .76, .5, 1.1, "rect"), "armoire_pharmacie": (armoire_pharmacie, {}, 1.24, .36, 2.0, "rect"), "table_operation": (table_operation, {}, 1.5, 1.96, 2.2, "rect"),
-    "foyer_forge": (foyer_forge, {}, 1.62, 1.22, 3.4, "rect"), "enclume": (enclume, {}, .64, .60, .95, "rond"), "soufflet": (soufflet, {}, .70, 1.5, 1.4, "rect"), "bac_trempe": (bac_trempe, {}, .68, .68, .65, "rond"), "metier_tisser": (metier_tisser, {}, 1.82, 1.8, 1.9, "rect"), "metier_tisser2": (metier_tisser, V(c=BLEU), 1.82, 1.8, 1.9, "rect"),
+    "foyer_forge": (foyer_forge, {}, 1.62, 1.64, 3.4, "rect"), "enclume": (enclume, {}, .64, .60, .95, "rond"), "soufflet": (soufflet, {}, .70, 1.5, 1.4, "rect"), "bac_trempe": (bac_trempe, {}, .68, .68, .65, "rond"), "metier_tisser": (metier_tisser, {}, 1.82, 1.8, 1.9, "rect"), "metier_tisser2": (metier_tisser, V(c=BLEU), 1.82, 1.8, 1.9, "rect"),
     "rouleaux_drap": (rouleaux_drap, {}, 1.56, .56, 1.4, "rect"), "cuve_teinture": (cuve_teinture, {}, 1.14, 1.14, 1.5, "rond"), "cuve_teinture2": (cuve_teinture, V(c="a02f2a"), 1.14, 1.14, 1.5, "rond"), "meules": (meules, {}, 1.9, 1.9, 2.0, "rond"), "coffre_farine": (coffre_farine, {}, 1.36, .76, .95, "rect"),
     "arbre_moulin": (arbre_moulin, {}, .70, 1.4, 1.5, "rect"), "rouet_bois": (rouet_bois, {}, 2.3, .2, 2.5, "haut"), "grand_engrenage": (grand_engrenage, {}, 2.1, .12, 2.3, "haut"), "petit_engrenage": (petit_engrenage, {}, .95, .12, 2.4, "haut"), "cage_horloge": (cage_horloge, {}, 2.3, .90, 2.6, "rect"), "cloche": (cloche, {}, 2.1, 1.3, 2.6, "rect"),
     "stalle": (stalle, {}, 2.0, 2.7, 1.5, "rect"), "bottes_foin": (bottes_foin, {}, 1.66, .56, .9, "rect"), "selles": (selles, {}, 1.5, .5, 1.3, "rect"), "etal": (etal, {}, 2.1, 1.0, 2.35, "rect"), "etal2": (etal, V(graine=3, c=BLEU), 2.1, 1.0, 2.35, "rect"), "etal3": (etal, V(graine=5, c=VERT), 2.1, 1.0, 2.35, "rect"), "alambic": (alambic, {}, 1.7, .74, 1.5, "rect"),
@@ -2177,6 +2177,8 @@ MOBILIER = {
 }
 TOURNE = {"rouet_bois": [0, 0, 1, 1.35, 18], "grand_engrenage": [0, 0, 1, 1.25, 12], "petit_engrenage": [0, 0, 1, 1.95, -27], "disque_verre": [0, 0, 1, 1.36, 140], "volant": [1, 0, 0, 1.15, 110], "helice": [0, 0, 1, 1.22, 0]}
 
+RECENTRE = {"alambic", "avion", "bidons", "sacs_grain", "piano", "soufflet", "metier_tisser", "metier_tisser2", "arbre_moulin", "convertisseur", "table_operation", "trone", "foyer_forge", "table_studio"}
+
 
 def une(a):
     nom, d = a
@@ -2184,6 +2186,10 @@ def une(a):
     b = Bat(0)
     f(b, **k)
     o = b.rendre()
+    if nom in RECENTRE:                                  # son milieu est celui de sa boîte, rien ne dépasse d'un côté
+        t = np.concatenate([m["v"] for m in o.values()])
+        for m in o.values():
+            m["v"] = m["v"] - (t.min(0) + t.max(0)) / 2 * (1, 0, 1)
     haut = MOBILIER[nom][4] > 1.35 and MOBILIER[nom][5] not in ("mur", "plat")
     s = {}
     for cle, m in o.items():

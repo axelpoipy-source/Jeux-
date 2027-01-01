@@ -970,6 +970,8 @@ func issue(p: Vector2) -> Vector2:
 ## La pièce où entre le personnage dirigé se dessine, celle qu'il quitte s'efface.
 func _maj_piece() -> void:
 	var rang := gen.rang_interieur(heros.position)
+	if not gen.plan(rang).is_empty():
+		rang = -1                          # un étage n'existe qu'en relief : rien à peindre à plat
 	var id := str(gen.interieurs[rang]["id"]) if rang >= 0 else ""
 	if _piece != null and (_piece.rang != rang or _piece.id != id):
 		_piece.queue_free()

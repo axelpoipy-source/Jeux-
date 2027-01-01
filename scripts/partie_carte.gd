@@ -888,11 +888,45 @@ func passer(o: Node) -> void:
 	if o.est_habitation():
 		interieurs.entrer(o)
 	elif humain != null and monde.dedans(humain.position):
-		interieurs.sortir()
+		match str(o.def["passage"]):
+			"monter":
+				interieurs.etages.prendre(humain, 1)
+			"descendre":
+				interieurs.etages.prendre(humain, -1)
+			"ascenseur":
+				hud._ouvrir("ascenseur")
+			"poste":
+				_au_poste()
+			_:
+				interieurs.sortir()
 	elif str(o.def["passage"]) == "dehors":
 		sortir_de_grotte()
 	else:
 		entrer_dans_grotte(o)
+
+
+## Dans un bâtiment de la cité, là où l'on s'en sert : ce qu'on faisait de dehors avant de pouvoir y entrer.
+func _au_poste() -> void:
+	var o: Node = interieurs.maison(interieurs.rang_ici())
+	if o == null or humain.occupe():
+		return
+	o.au_poste = true
+	_touche = o
+	agir_sur(o)
+	if humain.occupe():
+		await get_tree().create_timer(o.duree_usage() + 0.4).timeout
+	if is_instance_valid(o):
+		o.au_poste = false
+
+
+## Le personnage dirigé change d'étage au milieu de l'escalier : tout ce qui le suit glisse avec lui, rien ne saute.
+func glisser_d_etage(d: Vector2) -> void:
+	_cam += d
+	monde.arriver(humain.position)
+	monde._maj_lieu()
+	if vue3d != null:
+		vue3d.glisser_d_etage(d)
+	Etat.signaler("etage_change")
 
 
 ## Par l'entrée o, vers ses galeries (tirées de la graine et de la clé de l'entrée : toujours les
@@ -1369,6 +1403,10 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		if h == humain:
 			Etat.refuser_pour("enfant")
 		return
+	# un bâtiment où l'on entre : ce qu'on y fait se fait dedans (scripts/etages.gd)
+	if h == humain and o.has_method("est_habitation") and o.est_habitation() and str(o.def.get("action", "")) != "entrer":
+		passer(o)
+		return
 	# bâtiment de production : sa fenêtre montre le travail (cases d'entrée, flèche, cases de sortie)
 	var au_doigt := h == humain and _touche == o
 	if h == humain:
@@ -1468,7 +1506,7 @@ func toucher_monde(point: Vector2) -> bool:
 			hud.marquer_cible(proche)
 			var vp: Dictionary = proche.verifier() if proche.has_method("verifier") else {}
 			_touche = proche
-			if humain.peut_travailler() and ouvre_un_poste(proche, true):
+			if proche.has_method("est_habitation") and proche.est_habitation() or humain.peut_travailler() and ouvre_un_poste(proche, true):
 				humain.aller_agir(proche, false)      # sa fenêtre dit elle-même ce qui manque
 			elif not vp.get("ok", true) and not vp.get("manque_chasseurs", false):
 				if vp.get("trop_lourd", false):

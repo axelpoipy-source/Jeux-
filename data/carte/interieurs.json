@@ -51,7 +51,7 @@
     "prend_s": 5, "incendie": "incendie_batiment", "icone": "ui/branche_feu.png",
     "avertir": "Trop de bois sec : une flamme ici brûlerait tout. Touche encore pour la poser quand même."
   },
-  "messages": {"pas_outil": "Seuls les outils y pendent", "crochets_pris": "Tous les crochets sont pris", "place_prise": "La place est prise.", "hors": "Contre le mur, ça ne tient pas.", "porte": "Il faut laisser la porte libre.", "enferme": "On ne pourrait plus passer.", "dehors": "Ça se pose à l'intérieur d'un abri.", "pas_ici": "Pas à l'intérieur.", "quelqu_un": "Quelqu'un se tient là."},
+  "messages": {"pas_outil": "Seuls les outils y pendent", "crochets_pris": "Tous les crochets sont pris", "place_prise": "La place est prise.", "hors": "Contre le mur, ça ne tient pas.", "porte": "Il faut laisser la porte libre.", "enferme": "On ne pourrait plus passer.", "dehors": "Ça se pose à l'intérieur d'un abri.", "pas_ici": "Pas à l'intérieur.", "quelqu_un": "Quelqu'un se tient là.", "cite": "C'est un bâtiment de la cité : on ne s'y installe pas."},
   "fenetre": {
     "note": "Fenêtre Bâtiments quand on est chez soi : ce qu'on peut poser (dans l'ordre), puis ce qui est déjà là, à déplacer ou à reprendre.",
     "titre": "Chez soi", "poser": "À poser", "deja": "Déjà là", "deplacer": "Déplacer", "reprendre": "Reprendre", "vide": "Rien n'est encore posé ici.", "confort": "Bien meublée, la maison redonne +%d de vie par jour à la tribu (%d au plus)", "confort_icone": "ui/besoin_sante.png",
