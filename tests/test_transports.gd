@@ -145,6 +145,7 @@ func _jouer() -> void:
 	verifier(float(E.cite["stock"]["bois"]) >= bois + 15.0, "le camion à ridelles rentre le bois (%.0f → %.0f)" % [bois, E.cite["stock"]["bois"]])
 	verifier(float(E.cite["stock"]["petrole"]) < 60.0 or r["du"].get("petrole", 0.0) > 0.0, "et brûle du pétrole")
 	_le_bus(carte, c, depot)
+	_la_file(r, k2)
 
 	# --- l'électricité
 	E.cite["stock"]["acier"] = 200.0
@@ -193,6 +194,45 @@ func _le_bus(carte: Node, c: Vector2, depot: Node) -> void:
 	verifier(l["wagons"] == ["autobus"] and tr.apport("arrivees") > 1.0 and tr.apport("matieres") > 1.0, "l'autobus passe, la cité y gagne (×%.3f, ×%.3f)" % [tr.apport("arrivees"), tr.apport("matieres")])
 	E.temps_jeu += 360.0 * 3.0
 	verifier(tr.apport("matieres") == 1.0, "et n'y gagne plus s'il ne passe plus")
+
+
+## Six camions et un bus sur la même route : ils font la queue au quai et se croisent, jamais l'un dans l'autre.
+func _la_file(r: Dictionary, k2: String) -> void:
+	r["wagons"] = ["benne", "plateau", "bache", "camion_citerne", "betaillere", "semi"]
+	E.creatif = true
+	var mele := {}
+	var tours := {}
+	var avant := {}
+	for i in 4800:
+		tr.quai(k2)["tas"]["bois"] = 90.0
+		cite.routier._process(0.05)
+		var f: Dictionary = cite.routier._flotte
+		for cle in f:
+			if int(avant.get(cle, 0)) == 2 and f[cle]["etape"] == 1:
+				tours[cle] = int(tours.get(cle, 0)) + 1
+			avant[cle] = f[cle]["etape"]
+		if i % 4 == 0:
+			var w: Array = f.keys().filter(func(q): return f[q]["w"] != null)
+			for a in w.size():
+				for b in a:
+					if _se_touchent(f[w[a]]["w"], f[w[b]]["w"]):
+						var nom := "%s et %s" % [w[b], w[a]]
+						mele[nom] = mele.get(nom, []) + [[i / 20, int(f[w[b]]["s"]), int(f[w[a]]["s"])]]
+	for q in mele:
+		print("  mêlés : ", q, " ", mele[q].size(), " fois, ", mele[q].slice(0, 3))
+	verifier(mele.is_empty(), "aucun camion n'en traverse un autre")
+	verifier(tours.size() == 7, "et chacun fait sa tournée (%s)" % [tours])
+	E.creatif = false
+
+
+func _se_touchent(a: Node2D, b: Node2D) -> bool:
+	var coins := func(w) -> PackedVector2Array:
+		var v := Vector2.from_angle(w.a)
+		var c: Vector2 = w.position / Vector2(1, 0.78)
+		var l: Vector2 = v * (w._long / 2.0 - 3.0)
+		var t: Vector2 = v.orthogonal() * 4.5
+		return PackedVector2Array([c + l + t, c + l - t, c - l - t, c - l + t])
+	return not Geometry2D.intersect_polygons(coins.call(a), coins.call(b)).is_empty()
 
 
 ## Le commerce : ce qu'on vend contre ce qu'on rapporte, au prix du voisin, qui se lasse puis s'en remet.
