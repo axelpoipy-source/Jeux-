@@ -32,10 +32,11 @@ func poser(qui: Variant, nom: String, p: Vector2, base: Basis, noeud: Node = nul
 				q.append(p + Vector2(v.x, v.z) * vue.U)
 			f[cle].append(q)
 	if noeud != null and "devant_3d" in noeud:
+		var vire: float = noeud.tour if "tour" in noeud else 0.0
 		for q in f["f"]:
 			for k in q.size():
 				for t in [0.0, 0.25, 0.5, 0.75]:
-					var v: Vector2 = q[k].lerp(q[(k + 1) % q.size()], t) - p
+					var v: Vector2 = (q[k].lerp(q[(k + 1) % q.size()], t) - p).rotated(-vire)
 					if absf(v.x) < 8.0:
 						noeud.devant_3d = maxf(noeud.devant_3d, v.y)
 	var a := Vector2i(((p - Vector2.ONE * f["r"]) / CASE).floor())

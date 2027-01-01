@@ -166,7 +166,7 @@ static func suivant(r: Dictionary) -> Dictionary:
 
 
 ## La recette qui pose cet objet en survie ({} pour un arbre, une bête…).
-static func _recette_de(id: String) -> Dictionary:
+static func recette_de(id: String) -> Dictionary:
 	for r in Donnees.recettes:
 		if r.get("place_objet", "") == id:
 			return r
@@ -195,11 +195,11 @@ static func image(id: String) -> Texture2D:
 
 ## Peut-on poser ici ? Un bâtiment ne chevauche jamais un autre bâtiment ni l'entrée d'une grotte ; les
 ## arbres et les pierres, eux, lui laissent la place. Le reste se pose partout : chacun dans son élément.
-static func place_valide(partie: Node, r: Dictionary, p: Vector2) -> Dictionary:
+static func place_valide(partie: Node, r: Dictionary, p: Vector2, a := 0.0) -> Dictionary:
 	var id := str(r["place_objet"])
 	var def: Dictionary = Donnees.objets[id]
 	var carte: Node = partie.monde
-	var recette := _recette_de(id)
+	var recette := recette_de(id)
 	if carte.dedans(p):      # chez soi, les règles des meubles (scripts/interieurs.gd)
 		return partie.interieurs.place_valide(recette, p)
 	if def.has("aquatique"):
@@ -209,8 +209,8 @@ static func place_valide(partie: Node, r: Dictionary, p: Vector2) -> Dictionary:
 		return _verdict("" if rive or carte.eau_a(p) == 0 else "sur_terre")
 	if Pont.est(r):
 		return Pont.place_valide(partie, recette, p)
-	var rect: Rect2 = partie.camp.rect_de(id, p)
-	if partie.camp.dans_l_eau(recette, p):
+	var rect: Rect2 = partie.camp.rect_de(id, p, a)
+	if partie.camp.dans_l_eau(recette, p, a):
 		return _verdict("sur_terre")
 	if carte.sous_terre(p):
 		return {"ok": false, "raison": str(Donnees.grottes.get("camp_interdit", ""))}
@@ -236,23 +236,25 @@ static func _verdict(raison: String, gene: Node = null) -> Dictionary:
 	return {"ok": raison == "", "raison": "" if raison == "" else texte(raison), "gene": gene}
 
 
-static func poser(partie: Node, r: Dictionary, p: Vector2) -> void:
+static func poser(partie: Node, r: Dictionary, p: Vector2, a := 0.0) -> void:
 	var id := str(r["place_objet"])
-	var v := place_valide(partie, r, p)
+	var v := place_valide(partie, r, p, a)
 	if not v["ok"]:
 		return
 	if Etat.invite:
-		Etat.pour_hote.emit("poser_creatif", [id, p], false)
+		Etat.pour_hote.emit("poser_creatif", [id, p, a], false)
 		return
 	var carte: Node = partie.monde
-	var recette := _recette_de(id)
+	var recette := recette_de(id)
 	var chez_soi: bool = carte.dedans(p)
 	if v.has("a"):
 		carte.poser_pont(v["a"], v["b"])
 	else:
 		if not recette.is_empty() and not chez_soi:
-			_faire_place(partie, partie.camp.rect_de(id, p))
-		carte.placer_objet(id, p.round())
+			_faire_place(partie, partie.camp.rect_de(id, p, a))
+		var neuf: Node = carte.placer_objet(id, p.round())
+		if neuf != null and not recette.is_empty() and not chez_soi:
+			neuf.tour = a
 	if carte.effets:
 		carte.effets.emettre(str(conf()["effet_pose"]), p)
 	if recette.has("evenement"):
@@ -267,14 +269,14 @@ static func premiere_place(partie: Node, r: Dictionary) -> Vector2:
 	var h: Vector2 = partie.humain.position
 	if not partie.monde.dedans(h):
 		return h + Vector2(0, 40)
-	var p: Vector2 = partie.interieurs.proposer(_recette_de(str(r["place_objet"])), h)
+	var p: Vector2 = partie.interieurs.proposer(recette_de(str(r["place_objet"])), h)
 	return h if p == Vector2.INF else p
 
 
 ## La place libre la plus proche à côté de ce qu'on vient de poser en p, à l'écran ; INF s'il n'y en a pas.
 static func place_a_cote(partie: Node, r: Dictionary, p: Vector2) -> Vector2:
 	if partie.monde.dedans(p):
-		return partie.interieurs.proposer(_recette_de(str(r["place_objet"])), p)
+		return partie.interieurs.proposer(recette_de(str(r["place_objet"])), p)
 	if Pont.est(r):
 		return Vector2.INF      # un pont posé en appelle rarement un second tout à côté
 	var pas: Vector2 = (partie.camp.rect_de(str(r["place_objet"]), p).size + Vector2(6, 6)).max(Vector2(20, 20))

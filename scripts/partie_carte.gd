@@ -976,7 +976,7 @@ func _approche_grotte(delta: float) -> void:
 ## En marchant droit dans l'ouverture, on entre sans rien toucher.
 func _entree_a_pied(o: Node) -> void:
 	var s: Dictionary = Donnees.grottes.get("seuil_dehors", {})
-	var d: Vector2 = humain.position - o.position
+	var d: Vector2 = o.vu_de_face(humain.position)
 	if o.est_habitation():
 		if not interieurs.devant_la_porte(o, humain):
 			return
@@ -1753,9 +1753,11 @@ func _tenir_plan(r: Dictionary, p: Vector2, o: Node = null) -> void:
 	var zone := ZonePose.new()
 	zone.z_index = 49
 	monde.objets.add_child(zone)
-	placement = {"recette": r, "pos": p, "fantome": f, "zone": zone, "ok": false}
+	placement = {"recette": r, "pos": p, "fantome": f, "zone": zone, "ok": false, "tour": 0.0}
 	if o != null:
 		placement["chantier"] = o
+	if se_tourne():
+		placement["tour"] = o.tour if o != null else tour_garde
 	_maj_placement()
 	hud.debut_placement()
 
@@ -1775,7 +1777,7 @@ func commencer_meuble(r: Dictionary, o: Node = null) -> void:
 	var zone := ZonePose.new()
 	zone.z_index = 49
 	monde.objets.add_child(zone)
-	placement = {"recette": r, "pos": p, "fantome": f, "zone": zone, "ok": false, "meuble": true, "deplace": o}
+	placement = {"recette": r, "pos": p, "fantome": f, "zone": zone, "ok": false, "meuble": true, "deplace": o, "tour": 0.0}
 	if o:
 		o.modulate.a = 0.25
 	_maj_placement()
@@ -1797,7 +1799,38 @@ func deplacer_placement(p: Vector2) -> void:
 func rect_placement() -> Rect2:
 	if placement["fantome"] is Pont:
 		return placement["fantome"].cadre() if placement["ok"] else Rect2(placement["pos"], Vector2.ZERO).grow(10.0)
-	return camp.rect_de(placement["recette"]["place_objet"], placement["pos"])
+	return camp.rect_de(placement["recette"]["place_objet"], placement["pos"], placement["tour"])
+
+
+## Ce qu'on tient peut-il tourner avant d'être posé ? Tout bâtiment, en 3D (Axel, 1er janvier : « possibilité de rotation
+## pour placer les bâtiments ») ; un pont va d'une rive à l'autre, un port suit la sienne.
+func se_tourne() -> bool:
+	var r: Dictionary = placement.get("recette", {})
+	return not placement.is_empty() and monde.en_3d() and not placement.get("meuble", false) and not placement["fantome"] is Pont \
+		and not Marine.est(r) and Enceinte.cloture_de(r).is_empty() and not monde.dedans(placement["pos"]) \
+		and not Creatif.recette_de(str(r.get("place_objet", ""))).is_empty()
+
+
+## Tourne le plan qu'on tient, de n crans (data/camp.json « placement » « cran_degres »). Le milieu du bâtiment reste où il est.
+func tourner_placement(n: int) -> void:
+	if not se_tourne():
+		return
+	var cran := deg_to_rad(float(Donnees.camp["placement"]["cran_degres"]))
+	var avant := coeur_placement()
+	placement["tour"] = wrapf((roundf(float(placement["tour"]) / cran) + n) * cran, -PI, PI)
+	if absf(placement["tour"]) < 0.001:
+		placement["tour"] = 0.0
+	tour_garde = placement["tour"]
+	placement["pos"] = (placement["pos"] + avant - coeur_placement()).round()
+	_maj_placement()
+
+
+var tour_garde := 0.0                # le suivant garde la même orientation : une rue de maisons se pose d'affilée
+
+
+## Le milieu de la place qu'il prend, vu de son seuil.
+func coeur_placement() -> Vector2:
+	return camp.sol_de(placement["recette"]["place_objet"], Vector2.ZERO, placement["tour"]).get_center()
 
 
 func _maj_placement() -> void:
@@ -1811,11 +1844,11 @@ func _maj_placement() -> void:
 	var chez_soi: bool = placement.get("meuble", false)
 	var v: Dictionary
 	if Creatif.a_soi(r):
-		v = Creatif.place_valide(self, r, placement["pos"])
+		v = Creatif.place_valide(self, r, placement["pos"], placement["tour"])
 	elif chez_soi:
 		v = interieurs.place_valide(r, placement["pos"], placement["deplace"] if is_instance_valid(placement["deplace"]) else null)
 	else:
-		v = camp.place_valide(r, placement["pos"], tenu)
+		v = camp.place_valide(r, placement["pos"], tenu, placement["tour"])
 	placement["ok"] = v["ok"]
 	placement["raison"] = v["raison"]
 	if f is Pont:      # il va seul d'une rive à l'autre ; faute de traversée, le dernier reste, en rouge
@@ -1849,12 +1882,13 @@ func valider_placement() -> void:
 		return
 	var r: Dictionary = placement["recette"]
 	var p: Vector2 = placement["pos"]
+	var a: float = placement["tour"]
 	var meuble: bool = placement.get("meuble", false)
 	var deplace: Node = placement["deplace"] if is_instance_valid(placement.get("deplace")) else null
 	var tenu = placement.get("chantier")
 	if Creatif.a_soi(r):
 		# on garde le plan en main : la même chose se pose autant de fois qu'on veut
-		Creatif.poser(self, r, p)
+		Creatif.poser(self, r, p, a)
 		annuler_placement()
 		# au doigt, le plan passe à côté : resté dessus, tout rouge, il faisait croire à un échec
 		var suivant := Creatif.suivant(r)
@@ -1870,9 +1904,9 @@ func valider_placement() -> void:
 			hud.icone_au_point(p - Vector2(0, FabriqueSprites.taille(Donnees.objets[r["place_objet"]]["sprite"]).y), hud.icone_produit(r))
 		return
 	if tenu != null:
-		camp.deplacer_chantier(tenu, p)
+		camp.deplacer_chantier(tenu, p, a)
 		return
-	var o: Node = camp.poser_chantier(r, p)
+	var o: Node = camp.poser_chantier(r, p, a)
 	if o and humain and not vue_haute and not humain.occupe() and camp.deposable(o):
 		hud.marquer_cible(o)
 		humain.aller_agir(o)

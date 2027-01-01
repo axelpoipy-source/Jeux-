@@ -540,3 +540,4 @@ func _suivre_placement() -> void:
 			add_child(_tenu)
 	if _tenu and not pl["fantome"] is Pont:
 		_tenu.position = vue.vers3(pl["pos"])
+		_tenu.rotation.y = -float(pl.get("tour", 0.0))

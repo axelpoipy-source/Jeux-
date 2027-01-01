@@ -98,7 +98,8 @@ func configurer(v: Node3D, o: Node2D) -> void:
 		for c in (_etats if not _etats.is_empty() else [_corps]):
 			c.basis = b
 		_cap = b.get_euler().y
-		vue.formes.poser(o.get_instance_id(), modele, o.position, b, o)
+		rotation.y = -float(o.tour)
+		vue.formes.poser(o.get_instance_id(), modele, o.position, Basis(Vector3.UP, rotation.y) * b, o)
 
 
 var _habits: Dictionary = {}

@@ -927,3 +927,8 @@ func _construire_et_lancer(g: int, personne: Dictionary = {}) -> void:
 	hud.initialiser()
 	Etat.dire(Langue.t("Graine %d. Un humain seul, à l'aube.") % g)
 	hud.demarrer_guide()
+
+
+## Ce qu'on tient avant de le poser peut-il tourner ? (partie_carte.gd, en 3D)
+func se_tourne() -> bool:
+	return false

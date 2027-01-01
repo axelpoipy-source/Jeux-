@@ -960,7 +960,8 @@ func position_dehors(p: Vector2) -> Vector2:
 	if rang < 0:
 		return p
 	var e: Dictionary = gen.interieurs[rang]
-	return Vector2(float(e["x"]), float(e["y"]) + float(Donnees.interieurs["porte"]["dehors_px"]))
+	var d := Vector2(0, float(Donnees.interieurs["porte"]["dehors_px"]))
+	return Vector2(float(e["x"]), float(e["y"])) + (d.rotated(float(e.get("tour", 0.0))) if en_3d() else d)
 
 
 ## Par où l'on sort, d'une grotte ou d'une habitation.

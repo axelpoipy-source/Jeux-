@@ -143,6 +143,9 @@
     "pointille_px": 7,
     "bouton_souris": 24,
     "bouton_doigt": 34,
+    "tourner_note": "Version 3D : la molette (ou R) tourne le bâtiment qu'on tient d'un cran ; au doigt, un bouton, qui tourne tant qu'on le garde appuyé (crans_par_s).",
+    "cran_degres": 15,
+    "crans_par_s": 7,
     "cherche_px": 600,
     "distance_feu_px": [
       36,
