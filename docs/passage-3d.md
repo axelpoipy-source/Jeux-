@@ -21,6 +21,7 @@ Toutes les règles du jeu restent celles de la carte à plat (16 unités = 1 mè
 | `rouage_3d.gd` | ce qui bouge sur un bâtiment (« mobiles »), les cheminées (« foyers »), la bête attelée, la fusée |
 | `garde_robe_3d.gd`, `portrait_3d.gd` | habits, coiffes et cheveux cousus sur le corps ; les gens dans les fenêtres |
 | `cite_3d.gd`, `chemins_3d.gd`, `plans_3d.gd` | la cité, ses rues peintes dans le sol, ce qu'on projette d'en haut |
+| `lignes_3d.gd` | la force qu'on tire du doigt : arbre de transmission, poulies et courroies ; pylônes et leurs fils |
 | `vehicules_3d.gd` | chars, cavaliers, engins, navires, trains, marchands à l'étape, bornes, trophées |
 | `bataille_3d.gd`, `reperes_3d.gd` | ordres, jauges, brouillard de guerre ; cercles et repères au sol |
 | `crue_3d.gd`, `incendie_3d.gd`, `temps_3d.gd` | l'eau qui monte, le feu qui prend, le temps qu'il fait |
@@ -33,7 +34,7 @@ Réglages : `data/vue3d.json`. Longueur des pas : `data/vue3d_allures.json`. Con
 
 ## Les modèles
 
-Faits par code dans `outils/modeles3d/`, un fichier par famille (`flore`, `faune`, `volatiles`, `gens`, `habits`, `roches`, `prehistoire`, `village`, `antiquite`, `cites`, `engins`, `navires`, `transports`, `interieurs`, `grotte`, `restes`, `divers`, `mines`), chacun s'appelle `python <famille>.py dossier [noms]` ; copier ensuite les `.glb` dans `assets/modeles/`. Un modèle qui porte l'identifiant d'un objet, de son espèce ou de sa catégorie est pris tout seul ; sinon « modeles » de `data/vue3d.json`. Suffixes : `_moyen` et `_loin` (moins de détail), `_f` (fruits), `2` (variante), `_e1` et `_e2` (à moitié plein, plein).
+Faits par code dans `outils/modeles3d/`, un fichier par famille (`flore`, `faune`, `volatiles`, `gens`, `habits`, `roches`, `prehistoire`, `village`, `antiquite`, `cites`, `engins`, `navires`, `transports`, `interieurs`, `grotte`, `restes`, `divers`, `mines`), chacun s'appelle `python <famille>.py dossier [noms]` ; copier ensuite les `.glb` dans `assets/modeles/`. Un modèle qui porte l'identifiant d'un objet, de son espèce ou de sa catégorie est pris tout seul ; sinon « modeles » de `data/vue3d.json`. Suffixes : `_moyen` et `_loin` (moins de détail), `_f` (fruits), `2` (variante), `_e1` et `_e2`, `energie` (à moitié plein, plein).
 
 Un bâtiment regarde +z, sa façade à z = -0,2 m, son corps derrière ; un véhicule, un navire ou une bête regardent +z.
 
@@ -51,6 +52,8 @@ Trains, camions et bus (`transports.py`) reprennent les volumes de `outils/asset
 L'import refait tout et peut prendre plus de 10 Go quand beaucoup de modèles changent : n'importer alors que les fichiers changés dans un petit projet à part, puis copier son `.godot/imported`.
 
 Ce qui bouge sur un bâtiment est un modèle à part (`moulin_vent_ailes`), posé par « mobiles » de `data/vue3d.json`.
+
+La machine à vapeur (`energie.py`) bouge par « mobiles » : « tourne » pour le volant, « piston » et « bielle » pour ce qui le suit (mêmes « rayon » et « long » que dans le modèle). Éteinte, elle s'arrête et ne fume plus. L'arbre, les courroies et les fils se bâtissent dans le jeu (`lignes_3d.gd`, « lignes » de `data/vue3d.json`) : un même matériau (`courroie.gdshader`) fait courir le cuir et tourner l'arbre, sans rien recalculer. Un bâtiment à l'électricité que rien n'alimente garde ses fenêtres noires. Images : `tests/capture_energie_3d.gd`.
 
 ## Règles d'Axel
 

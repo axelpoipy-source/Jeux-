@@ -43,6 +43,7 @@ Vérifier : `tests/test_chemin_de_fer.gd`, `tests/capture_chemin_de_fer.gd`, `te
 | Pompe à feu | le joueur, une seule | vide l'eau des mines : mineurs × 1,5 ; son balancier bouge |
 | Observatoire | le joueur, un seul | scribes × 1,25, état de la tribu + 1 par jour |
 | Haut fourneau au coke | le joueur | 12 fondeurs ; 3 hématites et 2 houilles donnent 4 fers |
+| Machine à vapeur | le joueur | 60 chevaux pour 3 houilles par journée ; son volant tourne, un arbre de transmission en part |
 | Atelier de machines | rue d'usines | 18 artisans, de l'outillage |
 | Tissage mécanique | rue d'usines | 24 artisans, de l'étoffe |
 | Gare | le joueur | les trains partent d'ici, vers un arrêt au bout des rails (`docs/transports.md`) |
@@ -53,6 +54,15 @@ Vérifier : `tests/test_chemin_de_fer.gd`, `tests/capture_chemin_de_fer.gd`, `te
 | Puits de pétrole | le joueur | 8 foreurs ; à la main, 1 bois donne 3 pétroles |
 | Halle aux dynamos | le joueur | matières × 1,12, chantiers × 1,1 ; lumière blanche la nuit |
 | Maison ouvrière (7 dessins) | rue de maisons | 40 habitants ; remplace peu à peu les colombages |
+
+### La force de la vapeur (Axel, 01/01/2027 ; `data/vapeur.json`, `scripts/vapeur.gd`)
+
+« Des moteurs à charbon poussés par la vapeur pour entraîner des arbres et transmettre le mouvement, comme à l'époque. »
+
+- L'**arbre de transmission** se tire du doigt depuis une machine à vapeur (Route, puis Arbre), sur des colonnes de fonte ; ses courroies descendent vers chaque atelier qu'il longe, à moins de 56 unités. Un fer et un bois pour quatre pas.
+- Un atelier entraîné travaille moitié plus vite, celui de la cité comme celui du joueur. Sans courroie, il va à son pas : rien de ce qui marchait ne s'arrête.
+- Demande : atelier de machines 10 chevaux, tissage 15, aciérie 15, forge et draperie 4. L'arbre en mange 2 tous les 100 unités.
+- Même fenêtre que l'électricité : allumer, éteindre, débrayer, réserve de houille. Une machine que rien n'attend ne brûle rien.
 
 Les cheminées fument de jour (`flammes.json` « fumee_usine ») ; la fumée prend la lumière du moment.
 

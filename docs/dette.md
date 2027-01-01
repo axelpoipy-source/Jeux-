@@ -599,7 +599,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Ère moderne (26/12)
 
-- L'électricité ne se transporte pas : une centrale éclaire toute la cité, où qu'elle soit.
+- Une ligne électrique ne perd rien en route et porte n'importe quelle force ; l'arbre de transmission, lui, frotte.
+- Les panneaux solaires donnent autant la nuit que le jour : pas de batterie ni de réserve de courant.
+- Un arbre de transmission court dehors, sur des colonnes, d'un atelier à l'autre ; en vrai, il restait le plus souvent sous le toit de chaque usine.
+- Une rue qu'une seule ligne touche s'allume en entier, sans poteau le long des maisons.
 - Chalcopyrite et bauxite ne se trouvent pas à pied, seulement par une expédition.
 - Tracteur, biplan et radio ne bougent pas : on les voit posés, on n'en conduit aucun.
 - Quelques bâtiments modernes n'ont pas de son (centre de calcul, usine de puces, champ solaire, fusion).
@@ -761,7 +764,6 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - 3D : lancé droit dans un creux entre deux buissons qui se touchent, le héros s'arrête au lieu de chercher un détour.
 - 3D : la cinématique garde ses décors peints ; lissés ; tous ses gens, de toutes les époques, sont filmés en 3D (`outils/lisse/figurants.gd`).
 - 3D : les cartes, tableaux et bannières des fenêtres sont les dessins d'avant, lissés (`outils/lisse/lisser.py`), pas refaits.
-- 3D : la clarté des fenêtres d'un bâtiment du camp suit l'heure, pas sa propre panne de courant (celle de la cité, si).
 
 ## Gisements et mines (1/1/2027)
 

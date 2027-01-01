@@ -10,6 +10,7 @@ var _faits: Dictionary = {}            # clé -> signature
 var _formes: Dictionary = {}           # lot -> [modèle, place] dont le contour est posé
 var _chantiers: Dictionary = {}        # lot -> {"noeud", "monte", "haut", "signe"}
 var _fumees: Dictionary = {}           # lot -> nœud
+var lignes: Node3D                     # arbres de transmission et lignes électriques (scripts/vue3d/lignes_3d.gd)
 var _fils: MeshInstance3D = null
 var _signe_fils := 0
 var _parvis := {}                      # clé -> [signature, tableau de points] : la terre tassée autour des murs
@@ -17,7 +18,14 @@ var _sous_les_rails: Dictionary = {}
 var _t := 0.0
 
 
+func _ready() -> void:
+	lignes = preload("res://scripts/vue3d/lignes_3d.gd").new()
+	lignes.vue = vue
+	add_child(lignes)
+
+
 func vider() -> void:
+	lignes.vider()
 	for e in _chantiers.values():
 		e["noeud"].queue_free()
 	for n in _fumees.values():
@@ -92,7 +100,7 @@ func _batir() -> void:
 		voulues[cle] = true
 		var signe := "%s%s%d;" % [vue.origine, _pousse() if par[b].any(func(e): return e[0] != null and e[0]["t"] == "champs") else 0, par[b].filter(func(e): return vue.pret_a(e[1].position)).size()]
 		for e in par[b]:
-			signe += "%s%s;" % [e[1].position, e[0]["r"] if e[0] != null else "p"]
+			signe += "%s%s;" % [e[1].position, str(e[0]["r"]) + str(_noir(e[0])) if e[0] != null else "p"]
 		if _faits.get(cle, "") == signe:
 			continue
 		_faits[cle] = signe
@@ -125,12 +133,12 @@ func _nom_du_dessin(s: Sprite2D) -> String:
 
 
 ## Range un modèle posé en p, et son contour vrai.
-func _ranger(quoi: Dictionary, nom: String, p: Vector2, qui: String, base := Basis.IDENTITY) -> void:
+func _ranger(quoi: Dictionary, nom: String, p: Vector2, qui: String, base := Basis.IDENTITY, noir := 0.0) -> void:
 	if nom == "" or not vue.existe(nom):
 		return
 	if not quoi.has(nom):
 		quoi[nom] = []
-	quoi[nom].append([Transform3D(base, vue.vers3(p)), 0.0, null, absi(hash(qui))])
+	quoi[nom].append([Transform3D(base, vue.vers3(p)), 0.0, null, absi(hash(qui)), noir])
 	vue.formes.retirer(qui)
 	vue.formes.poser(qui, nom, p, base)
 
@@ -149,7 +157,7 @@ func _dresser(quoi: Dictionary, l: Dictionary, s: Sprite2D) -> void:
 	var k := int(l["k"])
 	var nom := modele(l, str(l["r"]))
 	var base := tour_de(l, nom)
-	_ranger(quoi, nom, s.position, "lot%d" % k, base)
+	_ranger(quoi, nom, s.position, "lot%d" % k, base, _noir(l))
 	_formes[k] = true
 	if s.has_node("vie"):                # sa cour, et ce que ses gens posent dehors
 		for v in s.get_node("vie").get_children():
@@ -157,6 +165,12 @@ func _dresser(quoi: Dictionary, l: Dictionary, s: Sprite2D) -> void:
 				var n := _nom_du_dessin(v)
 				_ranger(quoi, n, s.position + v.position, "lot%d%s" % [k, "cour" if n.begins_with("cour") else "devant"])
 	_fumer(l, s, nom, base)
+
+
+## 1 : un bâtiment à l'électricité dont la rue n'a pas de courant. Avant elle, on s'éclaire à la flamme.
+func _noir(l: Dictionary) -> float:
+	var c: Node = vue.carte.cite.courant
+	return 1.0 if c.connu() and vue.carte.cite._nuit_de(l) != "" and not c.rue_eclairee(int(l["q"])) else 0.0
 
 
 # ------------------------------------------------------------------ les champs de la cité

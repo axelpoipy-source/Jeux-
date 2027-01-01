@@ -203,8 +203,8 @@ func manque(moyen: String, d: Dictionary) -> Dictionary:
 	if Etat.creatif or au_depot(moyen, d["id"]) > 0:
 		return res
 	for id in d["cout"]:
-		if cite.courant._en_stock(id) < int(d["cout"][id]):
-			res[id] = int(d["cout"][id]) - cite.courant._en_stock(id)
+		if cite.courant.en_stock(id) < int(d["cout"][id]):
+			res[id] = int(d["cout"][id]) - cite.courant.en_stock(id)
 	return res
 
 
@@ -317,7 +317,7 @@ func refus(moyen: String, cle: String, l: Dictionary, convoi: String, longueur: 
 		return str(t["sans_courant"])
 	var feu := _brule(moyen, l, convoi)
 	for id in feu:
-		if cite.courant._en_stock(id) < ceili(float(l["du"].get(id, 0.0)) + float(feu[id]) * longueur * 2.0 / 1000.0) and not id in _rend(l):
+		if cite.courant.en_stock(id) < ceili(float(l["du"].get(id, 0.0)) + float(feu[id]) * longueur * 2.0 / 1000.0) and not id in _rend(l):
 			return str(t["sans_carburant"]) % Donnees.nom_ressource(id)
 	return ""
 
@@ -352,7 +352,7 @@ func partir(moyen: String, cle: String, l: Dictionary, convoi: String, longueur:
 	if not Etat.creatif:
 		for id in feu:
 			var du := float(l["du"].get(id, 0.0)) + float(feu[id]) * longueur * 2.0 / 1000.0
-			var n := mini(int(du), cite.courant._en_stock(id))
+			var n := mini(int(du), cite.courant.en_stock(id))
 			if n > 0:
 				cite.courant._prendre(id, n)
 			l["du"][id] = minf(du - n, 1.0)
