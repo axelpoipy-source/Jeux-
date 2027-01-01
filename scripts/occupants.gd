@@ -30,7 +30,9 @@ func suivre() -> void:
 		gens = gens.filter(func(o): return o.rang < 0)
 		_rang = rang
 		_depuis = 0
-		if rang >= 0:
+		if rang >= 0 and ames.carte.gen.piece(rang).is_empty():
+			_rang = -2                    # la pièce s'ouvre à peine : on regarde de nouveau dans une seconde
+		elif rang >= 0:
 			_peupler(rang)
 	elif rang >= 0:
 		_depuis += 1
@@ -61,12 +63,15 @@ func _peupler(rang: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Etat.graine, "chez", rang])
 	var combien := rng.randi_range(int(n[0]), int(n[1])) + (coins.size() / 3)
-	for k in mini(combien, 8):
+	for k in mini(combien, 8 if coins.is_empty() else mini(8, coins.size())):
 		var o := _ajouter("h%d:%d" % [rang, k], hash([Etat.graine, "chez", rang, k]), k > 1 and rng.randf() < float(c["enfant"]))
 		o.rang = rang
 		o.places = coins
-		o.position = _un_coin(rang, coins, rng, o)
-		o._jouer("idle", Vector2.DOWN)
+		if coins.is_empty():
+			o.position = _un_coin(rang, coins, rng, o)
+			o._jouer("idle", Vector2.DOWN)
+		else:
+			o.s_installer(place_libre(coins, rng, o))
 
 
 ## Les coins prévus par le plan d'un grand bâtiment (« places » : [x, y depuis la porte, geste, sens]).
@@ -87,10 +92,21 @@ func _coins(rang: int) -> Array:
 	return res
 
 
+## Une place que personne ne tient ; -1 s'il n'y en a plus.
+func place_libre(coins: Array, rng: RandomNumberGenerator, pour: Node) -> int:
+	var l := range(coins.size()).filter(func(k): return not gens.any(func(g): return g != pour and is_instance_valid(g) and g.ma_place == k and g.rang >= 0) \
+		and not ames.corps.values().any(func(f): return f.n != pour and is_instance_valid(f.n) and f.visite > 0.0 and f.but != Vector2.INF and f.but.distance_to(coins[k][0]) < 6.0))
+	return l[rng.randi_range(0, l.size() - 1)] if not l.is_empty() else -1
+
+
 func _un_coin(rang: int, coins: Array, rng: RandomNumberGenerator, o: Node) -> Vector2:
 	if not coins.is_empty():
-		return coins[rng.randi_range(0, coins.size() - 1)][0]
+		var k := place_libre(coins, rng, o)
+		if k >= 0:
+			return coins[k][0]
 	var c: Dictionary = ames.carte.gen.piece(rang)
+	if c.is_empty():
+		return ames.carte.gen.porte(rang) - Vector2(0, 20)
 	var porte: Vector2 = ames.carte.gen.porte(rang)
 	var loin := porte - Vector2(0, float(c["hauteur"]) * 0.5)
 	for essai in 30:
