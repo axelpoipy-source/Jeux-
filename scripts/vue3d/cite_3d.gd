@@ -336,11 +336,21 @@ func _poser_les_rails() -> void:
 			par[b].append([avant, apres])
 			avant = apres
 	_sous_les_rails = par
+	var traits := {}                       # les traits blancs au milieu du goudron
+	for r in vue.carte.cite.routes._dessins.values():
+		for q in r._goudron:
+			if q[2] % 4 == 0:
+				var b := Vector2i((q[0] / BLOC).floor())
+				if not traits.has(b):
+					traits[b] = []
+				traits[b].append(q)
+				if not par.has(b):
+					par[b] = []
 	var voulues := {}
 	for b in par:
 		var cle: Vector2i = b + Vector2i(RAILS, 0)
 		voulues[cle] = true
-		var signe := "%s%d%d" % [vue.origine, par[b].filter(func(e): return vue.pret_a(e[0])).size(), par[b].hash()]
+		var signe := "%s%d%d" % [vue.origine, par[b].filter(func(e): return vue.pret_a(e[0])).size() + traits.get(b, []).filter(func(q): return vue.pret_a(q[0])).size(), hash([par[b], traits.get(b, [])])]
 		if _faits.get(cle, "") == signe:
 			continue
 		_faits[cle] = signe
@@ -353,6 +363,13 @@ func _poser_les_rails() -> void:
 			var z := p1 - p0
 			var x := Vector3(z.z, 0, -z.x).normalized()
 			quoi["piece_voie"].append([Transform3D(Basis(x, Vector3.UP, z * 1.02), (p0 + p1) / 2.0), 0.0])
+		for q in traits.get(b, []):
+			var d := Vector2.from_angle(PI * float(q[1]) / float(Donnees.trains["route"]["caps"])) * 7.0
+			var p0: Vector3 = vue.vers3(q[0] - d)
+			var z: Vector3 = vue.vers3(q[0] + d) - p0
+			if not quoi.has("piece_trait"):
+				quoi["piece_trait"] = []
+			quoi["piece_trait"].append([Transform3D(Basis(Vector3(z.z, 0, -z.x).normalized(), Vector3.UP, z), p0 + z / 2.0), 0.0])
 		for p in v._poteaux:
 			if is_instance_valid(p) and Vector2i((p.position / BLOC).floor()) == b:
 				_ranger(quoi, "poteau_telegraphe", p.position, "poteau%s" % p.position, _face_au_fil(p))

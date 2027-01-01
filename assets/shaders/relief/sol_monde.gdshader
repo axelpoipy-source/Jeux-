@@ -55,7 +55,20 @@ void fragment() {
 		vec3 t = mix(lin(COLOR.rgb), lin(vec3(0.66, 0.56, 0.42)), 0.35 + 0.65 * part) * (0.42 + 1.22 * tp) * (0.86 + 0.28 * b);
 		t *= 1.0 - 0.10 * smoothstep(0.25, 0.0, abs(UV2.x - 0.35));                    // deux ornières à peine marquées
 		c = mix(c, t, foule * 0.95);
-		if (UV2.y > -0.35) {
+		if (UV2.x < -1.5 && UV2.y > -0.45) {                     // le goudron : un bas-côté de gravier, puis l'enrobé, plus lisse là où passent les roues
+			float e = UV2.y + (f - 0.5) * 0.05;
+			vec4 k = pierres(p / 0.05);
+			float fin = smoothstep(0.5, 0.15, length(fwidth(p)) / 0.05);
+			vec3 gravier = mix(lin(vec3(0.50, 0.46, 0.39)), lin(vec3(0.70, 0.66, 0.58)), mix(0.5, k.y, fin)) * (0.7 + 0.6 * f);
+			c = mix(c, gravier, smoothstep(-0.13, -0.06, UV2.y + (b - 0.5) * 0.14 + (k.y - 0.5) * 0.06));
+			vec3 g = lin(vec3(0.285, 0.29, 0.30)) * (0.80 + 0.28 * a + 0.22 * b) * (1.0 + (mix(0.5, k.y, fin) - 0.5) * 0.5);
+			g *= 1.0 + 0.22 * smoothstep(0.13, 0.04, abs(UV2.y - 0.20));
+			g = mix(g, g * 0.62, smoothstep(0.70, 0.74, b) * 0.7);      // une reprise plus noire
+			float sur = smoothstep(-0.008, 0.012, e);
+			c = mix(c, g, sur);
+			creuse = k.zw * fin * sur * 0.10;
+			foule = max(foule, smoothstep(-0.13, -0.05, UV2.y));
+		} else if (UV2.y > -0.35) {
 			vec4 k = pierres(p / 0.21);
 			float px = length(fwidth(p)) / 0.21;
 			float pav = step(0.0, UV2.y + (k.y - 0.5) * 0.22);

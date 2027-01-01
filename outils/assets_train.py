@@ -3,7 +3,9 @@
 marchandises et la voiture des voyageurs, en volume, vus du même angle que les navires sous trente-deux caps ;
 la bielle et les roues tournent en quatre images. Planche et découpe : data/trains_planches.json.
 
-Usage : python3 outils/assets_train.py [apercu sortie.png]
+Les locomotives plus récentes, les autres wagons, les camions et les bus : outils/assets_vehicules.py.
+
+Usage : python3 outils/assets_train.py [vignettes | apercu sortie.png [nom ...]]
 """
 import json
 import math
@@ -220,6 +222,13 @@ VEHICULES = {"locomotive": (locomotive, 46), "tender": (tender, 26), "houille": 
              "couvert": (wagon_couvert, 34), "voiture": (voiture, 40)}
 
 
+def completer():
+    """Les autres machines, wagons, camions et bus (outils/assets_vehicules.py)."""
+    sys.modules.setdefault("assets_train", sys.modules[__name__])
+    import assets_vehicules
+    VEHICULES.update(assets_vehicules.VEHICULES)
+
+
 def cap(i):
     return -math.pi / 2 + math.pi * i / (CAPS - 1)
 
@@ -301,6 +310,40 @@ def voie():
     return f
 
 
+ROUTE_PAS, ROUTE_DEMI = 7.0, 13.5          # un pas de route goudronnée, et sa demi-largeur : deux voies
+
+
+def route_goudronnee():
+    """Un pas de route sous chaque cap : le bas-côté de gravier, le goudron (quatre variantes), le trait du milieu.
+    Posés bout à bout par scripts/rues.gd (« goudronner »)."""
+    c, lignes = VOIE_CASE, VARIANTES + 2
+    f = np.zeros((c * lignes * 2, c * VOIE_CAPS // 2, 4), np.uint8)
+    yy, xx = np.mgrid[0:c, 0:c]
+    X, Y = (xx - c / 2 + 0.5) / 2, (yy - c / 2 + 0.5) / 2 / M.KY
+    for i in range(VOIE_CAPS):
+        a = math.pi * i / VOIE_CAPS
+        x0, y0 = i % 16 * c, i // 16 * c * lignes
+        long, large = X * math.cos(a) + Y * math.sin(a), -X * math.sin(a) + Y * math.cos(a)
+        for v in range(lignes):
+            r = np.random.default_rng(900 + v)
+            case = f[y0 + v * c:y0 + (v + 1) * c, x0:x0 + c]
+            grain = r.random((c, c))
+            if v == 0:                                       # le bas-côté, mangé par l'herbe
+                m = (np.abs(long) < ROUTE_PAS * 0.8) & (np.abs(large) < ROUTE_DEMI + 2.4 + (r.random((c, c)) - 0.6) * 2.4)
+                case[m] = np.array([M.PAL[n] + (255,) for n in ("terre_2", "gris_3", "pierre_1", "gris_4")])[(grain * 4).astype(int)][m]
+            elif v <= VARIANTES:
+                m = (np.abs(long) < ROUTE_PAS * 0.8) & (np.abs(large) < ROUTE_DEMI + (r.random((c, c)) - 0.5) * 0.6)
+                ton = np.where(grain < 0.05, 2, np.where(grain > 0.9, 0, 1))
+                ornieres = np.abs(np.abs(large) - 5.5) < 4.2         # là où passent les roues, plus lisse et plus clair
+                ton = np.where(ornieres & (ton == 0), 1, np.where(ornieres & (grain > 0.45) & (grain < 0.62), 2, ton))
+                case[m] = np.array([M.PAL[n] + (255,) for n in ("gris_1", "gris_2", "gris_3")])[ton][m]
+            else:
+                m = (np.abs(long) < ROUTE_PAS / 2) & (np.abs(large) < 0.75) & (grain > 0.06)
+                case[m] = M.PAL["lin_3"] + (255,)
+    Image.fromarray(f).save(os.path.join(M.ASSETS, "sprites/industriel/route_goudronnee.png"))
+    return f
+
+
 def vapeur(n=10, c=48):
     """Une bouffée qui sort de la cheminée, s'ouvre et se défait."""
     f = np.zeros((c, c * n, 4), np.uint8)
@@ -334,6 +377,121 @@ def icone():
     t.rendre().save(os.path.join(M.ASSETS, "ui/icone_voie_ferree.png"))
 
 
+ICONES = {"vapeur": "locomotive", "electrique": "electrique", "diesel": "diesel", "rapide": "rapide", "tombereau": "houille", "plat": "plat_bois", "couvert": "couvert", "bestiaux": "bestiaux",
+          "voiture": "voiture", "postal": "postal", "citerne": "citerne", "voiture_acier": "voiture_acier", "frigorifique": "frigorifique", "conteneur": "conteneur", "voiture_rapide": "voiture_rapide",
+          "camion_bache": "camion_bache", "camion_benne": "camion_benne_pierre", "camion_plateau": "camion_plateau_bois", "camion_citerne": "camion_citerne", "betaillere": "betaillere",
+          "camion_frigo": "camion_frigo", "semi": "semi", "autobus": "autobus", "autocar": "autocar", "train": "locomotive", "camion": "camion_bache"}
+GROS_RAME = 0.62         # la rame dessinée dans la fenêtre des transports
+
+
+def petit(nom, a, gros):
+    """Le même véhicule peint plus petit, sans personne aux commandes."""
+    t = M.Toile(VEHICULES[nom][0](1), a)
+    p, n, g, d, o, _ = t.vol.tableaux()
+    t.points(p * gros, n, g, d, o)
+    t.cerner()
+    return t.image()[0]
+
+
+def vignette(x):
+    """Une icône (de trois quarts) ou une voiture de la rame (de profil) pour scripts/fenetre_transports.gd."""
+    rel, nom = x
+    if rel.startswith("ui/transports/rame/"):
+        v = petit(nom, 0.0, GROS_RAME)          # au pas de la grille : le vide va au-dessus et de part et d'autre
+        im = Image.new("RGBA", (v.width + 3 & ~3, v.height + 3 & ~3))
+        im.alpha_composite(v, ((im.width - v.width) // 2, im.height - v.height))
+    else:
+        large, haut = (48, 40) if rel.endswith(("/train.png", "/camion.png")) else (84, 60)
+        gros = 1.0
+        for _ in range(4):
+            im = petit(nom, 0.42, gros)
+            k = min(large / im.width, haut / im.height)
+            if k >= 1 and k < 1.04:
+                break
+            gros *= k * 0.985
+        f = Image.new("RGBA", (large, haut))
+        f.alpha_composite(im.crop((0, 0, min(large, im.width), min(haut, im.height))), (max(0, (large - im.width) // 2), max(0, haut - im.height)))
+        im = f
+    im.save(os.path.join(M.ASSETS, rel))
+    return rel
+
+
+def vignettes():
+    os.makedirs(os.path.join(M.ASSETS, "ui/transports/rame"), exist_ok=True)
+    return [("ui/transports/%s.png" % i, n) for i, n in ICONES.items()] + [("ui/transports/rame/%s.png" % n, n) for n in VEHICULES]
+
+
+def paysage(l=612, h=100):
+    """La voie ferrée et la route devant les collines, au matin."""
+    P = M.PAL
+    rng = np.random.default_rng(31)
+    a = np.zeros((h, l, 3), np.uint8)
+    y, x = np.mgrid[:h, :l]
+    bandes = np.array([P["ciel_2"], P["ciel_3"], P["ciel_4"], P["lin_4"]], np.uint8)
+    trame = np.array([[0, 2], [3, 1]])[y % 2, x % 2] / 4
+    a[:] = bandes[np.clip((y / 46 * 3 + trame - 0.4).astype(int), 0, 3)]
+    def colline(base, haut, teintes, ph):
+        t = base - haut * (np.sin(x[0] / 47.0 + ph) * 0.5 + np.sin(x[0] / 19.0 + ph * 2) * 0.25 + 0.6)
+        d = y - t[None]
+        for k, c in enumerate(teintes):
+            a[d > k * 5 + trame * 4] = P[c]
+    colline(40, 13, ["lointain_2", "lointain_1"], 0.4)
+    colline(50, 9, ["vegetation_4", "vegetation_3"], 2.2)
+    a[60:] = P["vegetation_3"]
+    for _ in range(520):                                # l'herbe du talus
+        i, j = int(rng.integers(l)), int(rng.integers(52, h))
+        a[j:j + 2, i] = P["vegetation_4" if rng.random() < 0.5 else "vegetation_2"]
+    a[56:64] = P["pierre_2"]                            # le ballast, ses traverses, ses deux rails
+    a[56:64][rng.random((8, l)) < 0.3] = P["gris_4"]
+    a[58:63][:, (x[0] % 9) < 4] = P["brun_2"]
+    for j in (58, 62):
+        a[j], a[j + 1] = P["gris_5"], P["gris_1"]
+    a[76:96] = P["pierre_2"]                            # la route
+    a[76:96][rng.random((20, l)) < 0.12] = P["pierre_1"]
+    a[75], a[96] = P["gris_5"], P["pierre_1"]
+    a[86][(x[0] % 26) < 13] = P["lin_4"]
+    im = Image.fromarray(np.dstack([a, np.full((h, l), 255, np.uint8)]), "RGBA")
+    return im
+
+
+def tableau():
+    """La tête de la fenêtre des transports (un train, des camions, un bus), et les fonds sur lesquels on compose
+    une rame : la même campagne, coupée au ras des rails ou de la route."""
+    l, h = 612, 128
+    im = paysage(l, 100)
+    fond = Image.new("RGBA", (l, h), M.PAL["ciel_2"] + (255,))
+    fond.alpha_composite(im, (0, 28))
+    im = fond
+
+    def poser(nom, gauche, pied, retourne=False):
+        v = petit(nom, 0.0, 0.72)
+        v = v.transpose(Image.FLIP_LEFT_RIGHT) if retourne else v
+        im.alpha_composite(v, (gauche, pied + 28 - v.height))
+        return gauche + v.width + 1
+    gx = 20
+    for nom in ("couvert", "citerne", "houille", "plat_bois", "voiture", "tender", "locomotive"):
+        gx = poser(nom, gx, 63)
+    avant = im.copy()                                # avant les moteurs : pas de route, un pré
+    herbe = im.crop((0, 92, l, 102))
+    for y in range(102, h, 10):
+        avant.paste(herbe if y // 10 % 2 else herbe.transpose(Image.FLIP_LEFT_RIGHT), (0, y))
+    avant.save(os.path.join(M.ASSETS, "ui/transports/tableau_fer.png"))
+    poser("camion_benne_pierre", 420, 86, True)
+    poser("camion_bache", 250, 95)
+    poser("autobus", 60, 95)
+    poser("camion_citerne", 540, 95)
+    im.save(os.path.join(M.ASSETS, "ui/transports/tableau.png"))
+    nu = paysage(624, 100)
+    for nom, bas in (("fond_fer", 66), ("fond_route", 97)):
+        f = Image.new("RGBA", (624, 84), M.PAL["ciel_2"] + (255,))
+        f.alpha_composite(nu.crop((0, max(0, bas - 84), 624, bas)), (0, max(0, 84 - bas)))
+        if nom == "fond_route":                      # la voie ferrée, derrière, disparaît sous l'herbe
+            herbe = nu.crop((0, 64, 624, 75))
+            for y in (52 - 13, 52 - 2):
+                f.paste(herbe, (0, y))
+        f.save(os.path.join(M.ASSETS, "ui/transports/%s.png" % nom))
+
+
 def declarer(noms):
     """Aux mêmes palettes que les navires : l'âge, et celles des gens qu'on y voit (tests/test_assets.gd)."""
     M.declarer(noms)
@@ -341,23 +499,29 @@ def declarer(noms):
 
 def main():
     icone()
-    declarer(["ui/icone_voie_ferree.png", "sprites/industriel/voie_ferree.png", "sprites/industriel/vapeur_train.png"] + ["sprites/industriel/train_%s.png" % n for n in VEHICULES])
+    declarer(["ui/icone_voie_ferree.png", "sprites/industriel/voie_ferree.png", "sprites/industriel/vapeur_train.png", "sprites/industriel/route_goudronnee.png"] + ["sprites/industriel/train_%s.png" % n for n in VEHICULES] + [r for r, _ in vignettes()] + ["ui/transports/%s.png" % n for n in ("tableau", "tableau_fer", "fond_fer", "fond_route")])
+    tableau()
     voie()
+    route_goudronnee()
     vapeur()
     from multiprocessing import Pool
     with Pool() as p:
+        p.map(vignette, vignettes(), chunksize=2)
+        if sys.argv[1:2] == ["vignettes"]:
+            return
         d = dict(p.map(un, VEHICULES, chunksize=1))
     with open(os.path.join(RACINE, "data/trains_planches.json"), "w", encoding="utf-8") as f:
-        f.write('{\n  "note": "Généré par outils/assets_train.py : pour chaque véhicule, %d images d\'un tour de roue (%g unités), chacune sous %d caps, du haut de l\'écran au bas par la droite, [x, y, largeur, hauteur, écart x, écart y] en pixels fins ; les autres caps sont leur miroir.",\n  "tour_u": %g,\n  "voie": {"planche": "sprites/industriel/voie_ferree.png", "case": %d, "caps": %d, "colonnes": 16, "pas_u": %g, "variantes": %d},\n  "vapeur": {"planche": "sprites/industriel/vapeur_train.png", "case": 48, "images": 10},\n  "vehicules": {\n' % (IMAGES, TOUR, CAPS, TOUR, VOIE_CASE, VOIE_CAPS, VOIE_PAS, VARIANTES))
+        f.write('{\n  "note": "Généré par outils/assets_train.py : pour chaque véhicule, %d images d\'un tour de roue (%g unités), chacune sous %d caps, du haut de l\'écran au bas par la droite, [x, y, largeur, hauteur, écart x, écart y] en pixels fins ; les autres caps sont leur miroir.",\n  "tour_u": %g,\n  "voie": {"planche": "sprites/industriel/voie_ferree.png", "case": %d, "caps": %d, "colonnes": 16, "pas_u": %g, "variantes": %d},\n  "route": {"planche": "sprites/industriel/route_goudronnee.png", "case": %d, "caps": %d, "colonnes": 16, "pas_u": %g, "variantes": %d},\n  "vapeur": {"planche": "sprites/industriel/vapeur_train.png", "case": 48, "images": 10},\n  "vehicules": {\n' % (IMAGES, TOUR, CAPS, TOUR, VOIE_CASE, VOIE_CAPS, VOIE_PAS, VARIANTES, VOIE_CASE, VOIE_CAPS, ROUTE_PAS, VARIANTES))
         f.write(",\n".join("    %s: %s" % (json.dumps(n), json.dumps(d[n])) for n in VEHICULES))
         f.write("\n  }\n}\n")
     print([(n, Image.open(os.path.join(M.ASSETS, d[n]["planche"])).size) for n in d])
 
 
-def apercu(sortie):
-    f = Image.new("RGBA", (1500, 860), M.PAL["vegetation_3"] + (255,))
+def apercu(sortie, noms):
+    noms = noms or list(VEHICULES)
+    f = Image.new("RGBA", (1500, 10 + 138 * len(noms)), M.PAL["vegetation_3"] + (255,))
     y = 10
-    for nom in VEHICULES:
+    for nom in noms:
         x, h = 10, 0
         for i in (8, 5, 2, 0, 11, 14, 16):
             im, _ = peindre(VEHICULES[nom][0](1), cap(i))
@@ -367,11 +531,12 @@ def apercu(sortie):
             x += im.width + 14
             h = max(h, im.height)
         y += min(h, 130) + 8
-    f.resize((f.width * 2, f.height * 2), 0).save(sortie)
+    f.save(sortie)
 
 
 if __name__ == "__main__":
+    completer()
     if sys.argv[1:2] == ["apercu"]:
-        apercu(sys.argv[2])
+        apercu(sys.argv[2], sys.argv[3:])
     else:
         main()

@@ -269,7 +269,7 @@
       },
       "effets": {
         "debloque": [
-          "batir_gare"
+          "batir_gare", "batir_quai_marchandises"
         ],
         "modificateurs": {}
       },

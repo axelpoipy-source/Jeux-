@@ -251,7 +251,8 @@ func reprendre_les_dalles() -> void:
 
 # ------------------------------------------------------------------ la montrer, y marcher
 func montrer() -> void:
-	var empreinte: int = toutes().hash()
+	var goudron: bool = cite.routier.connue()
+	var empreinte: int = hash([toutes(), goudron])
 	if empreinte == _vu:
 		return
 	_vu = empreinte
@@ -265,7 +266,9 @@ func montrer() -> void:
 			add_child(_dessins[k])
 			_dessins[k].configurer(cite)
 		var pts: PackedVector2Array = cite.trait_de(r)
-		if r.get("terre", false):         # le chemin s'allonge à mesure qu'on l'ouvre
+		if goudron and finie(r) and not r.get("terre", false):
+			_dessins[k].goudronner(pts)
+		elif r.get("terre", false):         # le chemin s'allonge à mesure qu'on l'ouvre
 			_dessins[k].paver(pts.slice(0, maxi(2, int(r["fait"]))), dalles(r), float(conf()["demi_u"]) * 0.6, true)
 		else:
 			_dessins[k].paver(pts, int(r["fait"]), float(conf()["demi_u"]) * 0.5)

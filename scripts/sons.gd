@@ -580,6 +580,9 @@ func _scene(quoi: String, portee: float) -> float:
 			return _foule(cite.marine.flotte.en_route().filter(func(n): return n.a_vapeur()), ici, portee)
 		"train":                                                 # le bruit monte avec l'allure
 			return cite.voies.en_marche().reduce(func(v, t): return maxf(v, sqrt(t[0]) * _le_plus_proche(t[1], ici, portee)), 0.0)
+		"moteur":                                                # camions, bus et locomotives diesel
+			var diesels: Array = cite.voies.en_marche(false).filter(func(t): return t[2].has("brule"))
+			return maxf(_foule(cite.routier.en_marche(), ici, portee), diesels.reduce(func(v, t): return maxf(v, sqrt(t[0]) * _le_plus_proche(t[1], ici, portee)), 0.0))
 		"attelage":
 			return _foule(cite.diplomatie.caravanes.convois.attelages(true), ici, portee)
 		"sabots":

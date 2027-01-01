@@ -192,16 +192,18 @@ var chemins := 0                       # ce qui est déjà peint (scripts/vue3d/
 var a_reherber := false
 
 
-## Peint les chemins dans le sol. points : (x, y, rayon) en unités du monde ; rayon négatif : des pavés.
+## Peint les chemins dans le sol. points : (x, y, rayon) en unités du monde ; rayon négatif : des pavés ;
+## sous -1000, du goudron (le rayon en plus), noté x = -3 : il l'emporte sur la terre et les pavés qu'il recouvre.
 func battre(points: PackedVector3Array) -> void:
 	var q := n * FIN + 1
 	_nu.resize(q * q)
 	_nu.fill(Vector2(-1, -1))
+	var goudron := {}
 	var u: float = vue.carte.case_u
 	var pas := u / FIN
 	var o := Vector2(m) * n * u
 	for e in points:
-		var r := absf(e.z)
+		var r := fmod(absf(e.z), 1000.0)
 		var g := Vector2(e.x, e.y) - o
 		var a := ((g - Vector2.ONE * (r + 16.0)) / pas).ceil().clamp(Vector2.ZERO, Vector2.ONE * (q - 1))
 		var b := ((g + Vector2.ONE * (r + 16.0)) / pas).floor().clamp(-Vector2.ONE, Vector2.ONE * (q - 1))
@@ -209,10 +211,14 @@ func battre(points: PackedVector3Array) -> void:
 			for i in range(int(a.x), int(b.x) + 1):
 				var d: float = (r - g.distance_to(Vector2(i, j) * pas)) / u
 				var k := j * q + i
-				if e.z < 0.0:
+				if e.z < -1000.0:
+					goudron[k] = maxf(goudron.get(k, -1.0), d)
+				elif e.z < 0.0:
 					_nu[k].y = maxf(_nu[k].y, d)
 				else:
 					_nu[k].x = maxf(_nu[k].x, d)
+	for k in goudron:
+		_nu[k] = Vector2(-3.0, goudron[k])
 	var me: ArrayMesh = (get_child(0) as MeshInstance3D).mesh
 	var l := me.surface_get_arrays(0)
 	l[Mesh.ARRAY_TEX_UV2] = _nu

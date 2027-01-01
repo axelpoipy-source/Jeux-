@@ -6,7 +6,7 @@ extends RefCounted
 const HORS := -1.0                     # mètres : loin de tout chemin
 var vue: Node3D
 var _sources: Dictionary = {}          # nœud -> [ses marques, ses points par morceau]
-var _par: Dictionary = {}              # morceau -> {source: PackedVector3Array (x, y, rayon ; négatif : pavé)}
+var _par: Dictionary = {}              # morceau -> {source: PackedVector3Array (x, y, rayon ; négatif : pavé ; sous -1000 : goudron)}
 var _t := 0.0
 
 
@@ -26,7 +26,10 @@ func suivre(delta: float) -> void:
 		for r in c.cite._rues.values():
 			l.append([r.get_instance_id(), r._marques, r._marques, 11.0, 15.0])
 		for r in c.cite.routes._dessins.values():
-			l.append([r.get_instance_id(), r._marques, r._marques, 10.0, 11.0])
+			if r._goudron.is_empty():
+				l.append([r.get_instance_id(), r._marques, r._marques, 10.0, 11.0])
+			else:                              # une route du temps des camions
+				l.append([r.get_instance_id(), r._goudron, r._goudron, 0.0, 0.0])
 		for q in vue.cite.parvis():
 			l.append([q[0], q[1], q[2], 0.0, 0.0])
 	for s in [c._sentiers, c.vivant._routes_dessin if c.vivant != null else null]:
@@ -64,11 +67,14 @@ func _poser(cle: Variant, marques: Array, terre: float, pave: float) -> void:
 		if q is Vector3:                     # un point tout prêt, avec son rayon
 			pts = [Vector2(q.x, q.y)]
 			r = q.z
+		elif q[0] is Vector2:
+			pts = [q[0]]
+			r = -1000.0 - float(vue.conf["route"]["demi_u"])
 		else:
 			var dur := _pave(q[0])
 			r = -pave if dur else terre
 			pts = q[1] if q[1] is Array else [q[1]]
-		var g := absf(r) + 18.0                # le dégradé déborde sur le morceau d'à côté
+		var g := fmod(absf(r), 1000.0) + 18.0                # le dégradé déborde sur le morceau d'à côté
 		for p in pts:
 			var a := Vector2i(((p - Vector2(g, g)) / cote).floor())
 			var b := Vector2i(((p + Vector2(g, g)) / cote).floor())
