@@ -103,7 +103,7 @@ func _placer(k: int, f, ecrit: bool, carte: Node) -> void:
 
 static func plaque(h: CanvasLayer) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
-	s.texture = Donnees.texture(str(h._habillage().get("fenetre_socle", "ui/voisins/socle_bronze.png")))
+	s.texture = Donnees.texture_pavee(str(h._habillage().get("fenetre_socle", "ui/voisins/socle_bronze.png")))
 	s.set_texture_margin_all(6)
 	s.set_content_margin_all(4)
 	s.content_margin_left = 6
