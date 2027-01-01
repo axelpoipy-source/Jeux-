@@ -51,3 +51,49 @@ static func site(cite: Node, type: String, taille: Vector2, d: Array) -> Rect2:
 				mieux = z
 		r += 60.0
 	return mieux
+
+
+## Une petite ville de l'Antiquité autour d'une place, avec ses étals et ses passants ; rend le milieu de la place.
+static func ville(partie: Node, jours := 14.0) -> Vector2:
+	var arbre: SceneTree = partie.get_tree()
+	var etat := arbre.root.get_node("Etat")
+	var savoirs := arbre.root.get_node("Technologies")
+	if partie.feu_tribu() == null:
+		partie.monde.placer_objet("feu_tribu", (partie.humain.position + Vector2(40, 0)).round())
+	partie.camp.zone_de_pose({})
+	for r in ["batir_hutte_herbes", "batir_four_potier", "batir_puits", "batir_tas_bois"]:
+		var rec: Dictionary = partie.camp.recette(r)
+		var p: Vector2 = partie.camp.proposer_place(rec)
+		if not is_nan(p.x):
+			partie.monde.placer_objet(rec["place_objet"], p)
+	etat.gestion_tribu = true
+	etat.etat_tribu = 100.0
+	for id in ["agriculture", "poterie", "maison_torchis", "hutte_herbes", "grenier", "puits", "bronze", "briques", "ecriture"]:
+		savoirs.etats[id]["etat"] = "maitrisee"
+	savoirs.progression_changee.emit()
+	var cite: Node = partie.monde.cite
+	cite._attente = 2.0
+	for i in 60:
+		await arbre.process_frame
+	# une rue en boucle laisse une place au milieu
+	var mieux := Vector2.INF
+	var rue: PackedVector2Array
+	var note := 5
+	for k in 48:
+		var ou: Vector2 = cite.centre() + Vector2.from_angle(TAU * k / 16.0) * (230.0 + 90.0 * (k / 16))
+		var brut := PackedVector2Array()
+		for i in 81:
+			brut.append(ou + Vector2.from_angle(TAU * i / 80.0) * Vector2(150, 125))
+		var trait_: PackedVector2Array = cite.adoucir(brut)
+		var plan: Dictionary = cite.decouper("maisons", trait_, cite.obstacles(Rect2(ou, Vector2.ZERO).grow(600.0)))
+		var n: int = plan["parcelles"].filter(func(c): return c["ok"]).size()
+		if n > note and plan["place"].has_area():
+			note = n
+			mieux = plan["place"].get_center()
+			rue = trait_
+	if mieux == Vector2.INF:
+		return mieux
+	cite.tracer("maisons", rue)
+	for i in int(jours * 60.0):
+		cite.compter(1.0 / 60.0)
+	return mieux

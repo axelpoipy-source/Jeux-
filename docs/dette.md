@@ -763,3 +763,12 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - 3D : la cinématique garde ses décors peints ; lissés ; tous ses gens, de toutes les époques, sont filmés en 3D (`outils/lisse/figurants.gd`).
 - 3D : les cartes, tableaux et bannières des fenêtres sont les dessins d'avant, lissés (`outils/lisse/lisser.py`), pas refaits.
 - 3D : la clarté des fenêtres d'un bâtiment du camp suit l'heure, pas sa propre panne de courant (celle de la cité, si).
+
+## Des habitants qui vivent (01/01/2027)
+
+- Dans une partie à plusieurs, l'invité ne voit pas les causeries et ne peut pas parler aux gens : tout se passe chez l'hôte.
+- Les conversations sont muettes : aucune voix, aucun murmure de foule (un enregistrement demande l'accord de deux agents).
+- Les maisons que la cité bâtit seule ne s'ouvrent pas : on n'y voit personne. Celles que le joueur pose, si.
+- Les bouches ne bougent pas : on lit les gestes et les phrases.
+- Traductions jamais relues par quelqu'un dont c'est la langue.
+- Rythme des causeries et poids de l'humeur réglés à l'estime, pas par une longue partie.

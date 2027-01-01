@@ -81,6 +81,11 @@ func tenir(id: String) -> void:
 		_allumer()
 
 
+## La main droite tient-elle quelque chose ?
+func occupee() -> bool:
+	return _objet != null and _cote == "d"
+
+
 var _pavois: Node3D = null             # le bouclier, au bras gauche
 var _nom_pavois := ""
 var _os_bras := [-1, -1]
