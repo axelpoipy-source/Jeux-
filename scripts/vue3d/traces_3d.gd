@@ -188,7 +188,7 @@ func _coucher() -> void:
 func _fouler() -> void:
 	var l: Array = []
 	for a in vue._acteurs.values():
-		if a.visible and not a.inerte() and a._ici != Vector2.INF:
+		if is_instance_valid(a.double) and a.visible and not a.inerte() and a._ici != Vector2.INF:
 			l.append([a.position.distance_squared_to(vue.camera.global_position) if a.double != vue.partie.humain else -1.0, a])
 	l.sort_custom(func(x, y): return x[0] < y[0])
 	var p := PackedVector4Array()
