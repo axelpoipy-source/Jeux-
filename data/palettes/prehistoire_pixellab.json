@@ -2995,6 +2995,7 @@
   "sprites/industriel/route_goudronnee.png",
   "ui/transports/fond_fer.png",
   "ui/transports/fond_route.png",
-  "ui/transports/tableau.png"
+  "ui/transports/tableau.png",
+  "ui/transports/tableau_fer.png"
  ]
 }

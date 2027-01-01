@@ -82,7 +82,7 @@ func _jouer() -> void:
 	if "tactile" in _args:
 		hud._taille_bouton_agir(true)
 		hud._taille_barre(true)
-	var ages := ["prehistoire", "antiquite", "moyen_age", "temps_modernes", "industriel", "moderne", "futur"]
+	var ages := ["prehistoire", "antiquite", "ages_intermediaires", "industriel", "moderne", "futurisme"]
 	var fin := "moderne"
 	for x in _args:
 		if x.begins_with("age="):

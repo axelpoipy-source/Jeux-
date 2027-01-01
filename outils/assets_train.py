@@ -471,6 +471,11 @@ def tableau():
     gx = 20
     for nom in ("couvert", "citerne", "houille", "plat_bois", "voiture", "tender", "locomotive"):
         gx = poser(nom, gx, 63)
+    avant = im.copy()                                # avant les moteurs : pas de route, un pré
+    herbe = im.crop((0, 92, l, 102))
+    for y in range(102, h, 10):
+        avant.paste(herbe if y // 10 % 2 else herbe.transpose(Image.FLIP_LEFT_RIGHT), (0, y))
+    avant.save(os.path.join(M.ASSETS, "ui/transports/tableau_fer.png"))
     poser("camion_benne_pierre", 420, 86, True)
     poser("camion_bache", 250, 95)
     poser("autobus", 60, 95)
@@ -494,7 +499,7 @@ def declarer(noms):
 
 def main():
     icone()
-    declarer(["ui/icone_voie_ferree.png", "sprites/industriel/voie_ferree.png", "sprites/industriel/vapeur_train.png", "sprites/industriel/route_goudronnee.png"] + ["sprites/industriel/train_%s.png" % n for n in VEHICULES] + [r for r, _ in vignettes()] + ["ui/transports/%s.png" % n for n in ("tableau", "fond_fer", "fond_route")])
+    declarer(["ui/icone_voie_ferree.png", "sprites/industriel/voie_ferree.png", "sprites/industriel/vapeur_train.png", "sprites/industriel/route_goudronnee.png"] + ["sprites/industriel/train_%s.png" % n for n in VEHICULES] + [r for r, _ in vignettes()] + ["ui/transports/%s.png" % n for n in ("tableau", "tableau_fer", "fond_fer", "fond_route")])
     tableau()
     voie()
     route_goudronnee()

@@ -69,8 +69,8 @@ func _empreinte(moyen: String, cle: String) -> int:
 
 # ------------------------------------------------------------------ toutes les lignes
 func _les_lignes(boite: Control, moyen: String) -> void:
-	_bandeau(boite, "ui/transports/tableau.png", str(mots["titre"]), 64.0)
 	var connus := _connus()
+	_bandeau(boite, "ui/transports/tableau%s.png" % ("" if "route" in connus else "_fer"), str(mots["titre"]), 64.0)
 	if connus.size() > 1:
 		var onglets := HBoxContainer.new()
 		onglets.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -203,16 +203,19 @@ func _une_ligne(boite: Control, moyen: String, cle: String, choix: String) -> vo
 	marche.name = "Marche"
 	marche.add_theme_font_size_override("font_size", 9)
 	_la_rame(boite, moyen, cle, l, choix)
+	# au doigt, la fenêtre grossit et l'écran se remplit vite : seuls le titre et la rame restent en place
+	var serre: bool = hud.place_fenetre().y < 330.0
+	var suite: Control = _liste_qui_defile(boite, 88.0) if serre else boite
 	var non: String = tr.empeche(moyen, cle, l)
 	if non == "" and l["wagons"].is_empty():
 		non = str(mots["vide_" + moyen])
 	if non == "" and str(l["id"]) == "voisin" and l["vend"] != "" and tr.place_pour(moyen, l, l["vend"]) == 0 and l["wagons"].any(func(w): return tr.modele(moyen, w).has("porte")):
 		non = str(mots["wagon_manque"])
-	var dit: Label = _petit(hud._ligne(boite, non if non != "" else str(mots["retirer" if moyen == "fer" else "retirer_route"]), "fruit_2" if non != "" else "ciel_3", LARGEUR))
+	var dit: Label = _petit(hud._ligne(suite, non if non != "" else str(mots["retirer" if moyen == "fer" else "retirer_route"]), "fruit_2" if non != "" else "ciel_3", LARGEUR))
 	dit.name = "Dit"
 	dit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var a_porter := _ce_qu_on_porte(boite, moyen, cle, l, choix)
-	var liste := _liste_qui_defile(boite, (154.0 if str(l["id"]) in ["voisin", "quai_marchandises"] else 140.0) if a_porter else 100.0)
+	var a_porter := _ce_qu_on_porte(suite, moyen, cle, l, choix)
+	var liste: Control = suite if serre else _liste_qui_defile(boite, (154.0 if str(l["id"]) in ["voisin", "quai_marchandises"] else 140.0) if a_porter else 100.0)
 	match choix:
 		"engin":
 			_intertitre(liste, str(mots["machine"]))
