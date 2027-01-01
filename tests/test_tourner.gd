@@ -18,7 +18,7 @@ func _initialize() -> void:
 	root.add_child(p)
 	for i in 3:
 		await process_frame
-	await p.nouvelle_partie(7)
+	await p.nouvelle_partie(12)
 	p.hud.fermer_panneau()
 	etat.creatif = true
 	var h: Vector2 = p.humain.position

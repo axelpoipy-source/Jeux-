@@ -31,7 +31,7 @@ func _jouer() -> void:
 	var techno = root.get_node("Technologies")
 	var d = root.get_node("Donnees")
 	await images(3)
-	await _p.nouvelle_partie(7)
+	await _p.nouvelle_partie(12)
 	await images(10)
 
 	# l'arbre : un passage, et tout en découle dans l'ordre des dates

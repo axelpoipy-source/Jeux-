@@ -122,6 +122,8 @@ func _pres_du_depart() -> void:
 	var pire := 0.0
 	for g in range(1, 13):
 		var gen = load("res://scripts/generateur_carte.gd").new(g)
+		p.monde.gen = gen
+		gen.depart = p.point_de_depart()      # le vrai départ, au bord d'une forêt
 		var u: float = gen.case_u * gen.n_morceau
 		var m0 := Vector2i((gen.depart / u).floor())
 		var d := INF

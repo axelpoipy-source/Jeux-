@@ -2429,8 +2429,8 @@ func _nager(delta: float) -> void:
 		for _k in 6:
 			var q := _origine + Vector2(_rng.randf_range(-48, 48), _rng.randf_range(-32, 32))
 			q = _route_de_profil(q)      # il file toujours tête la première, jamais de côté
-			# un regard tous les 2 px : une pointe de terre étroite ne passe pas entre deux
-			var n := maxi(1, ceili(position.distance_to(q) / 2.0))
+			# un regard à chaque px : une pointe de terre étroite ne passe pas entre deux
+			var n := maxi(1, ceili(position.distance_to(q)))
 			var ok := true
 			for i in range(1, n + 1):
 				var r := position.lerp(q, float(i) / n)

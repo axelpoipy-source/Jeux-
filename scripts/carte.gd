@@ -675,7 +675,7 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 	if Donnees.sans_tas(o["id"]) or retires.has(o["cle"]) or repousse.reprendre_ancien(o):
 		return
 	# la place d'un bâtiment des voisins : la végétation n'y pousse pas (les bêtes passent)
-	if vivant != null and vivant.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement"):
+	if vivant != null and vivant.reserve(o["pos"].round()) and not def_carte(o["id"]).has("comportement"):
 		return
 	if cite != null and cite.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement") \
 			and not def_carte(o["id"]).has("passage"):
@@ -1130,7 +1130,7 @@ func touche_l_eau(r: Rect2) -> bool:
 			if eau_a(r.position + r.size * Vector2(float(i) / n.x, float(j) / n.y)) != 0:
 				return true
 	# la rive est une courbe : une pointe d'eau peut passer entre deux sondes, mais elle entre par le bord
-	var fin := Vector2i((r.size / 2.0).ceil()).max(Vector2i.ONE)
+	var fin := Vector2i(r.size.ceil()).max(Vector2i.ONE)
 	for i in fin.x + 1:
 		var x := r.position.x + r.size.x * i / fin.x
 		if eau_a(Vector2(x, r.position.y)) != 0 or eau_a(Vector2(x, r.end.y)) != 0:

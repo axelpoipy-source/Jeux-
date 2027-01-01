@@ -697,6 +697,7 @@
       "sortie_px": 46,
       "sortie_s": 1.9
     },
+    "pres_d_une_foret": {"note": "Aucun arbre en plaine depuis le 01/01/2027 : le départ a toujours une forêt à portée, pour le bois, l'amadou et les feuilles. Sur « points » places autour de lui (à « cases », une sur deux à 0,6 fois), « au_moins » sont en forêt. « plutot_en » (autour) : biome où poser la chose de préférence. On part de la prairie (« biomes »), à découvert pour bâtir ; sous les arbres seulement s'il n'y en a pas à moins de detour_cases plus loin.", "depuis_version": 7, "milieux": ["foret"], "biomes": ["plaine"], "detour_cases": 150, "cases": 8, "points": 16, "au_moins": 5},
     "passage_note": "Un objet solide posé autour du départ (tas de galets, souche) laisse au moins passage_px entre lui et un autre solide : le personnage passe toujours (23/12).",
     "passage_px": 24,
     "autour_note": "Demande d'Axel (18/12) : un campement en moins de 10 minutes. Autour du départ, la graine ajoute de quoi faire les premiers gestes sans errer : silex (taille, biface, kit d'allumage, percuteur : une dizaine de silex en tout, d'où 9 rognons ; le joueur automatique errait 5 min à en chercher avec 5), galets (biface, cercle du feu de la tribu : 5 pierres, d'où 4 tas ; avec 3, le joueur automatique en cherchait parfois une dernière pendant 10 min, 23/12), branches, une souche à amadou et des feuilles sèches (allume-feu). Chaque objet est posé sur la terre ferme, à distance_px [min, max] du départ, rejoignable à pied, à ecart_px (12 par défaut) au moins de tout autre objet.",
@@ -705,9 +706,9 @@
       {"objet": "galets_1", "nombre": 1, "distance_px": [50, 160]},
       {"objet": "galets_2", "nombre": 1, "distance_px": [50, 160]},
       {"objet": "galets_3", "nombre": 1, "distance_px": [60, 180]},
-      {"objet": "branches_sol", "nombre": 3, "distance_px": [40, 150]},
-      {"objet": "souche_amadouvier", "nombre": 1, "distance_px": [60, 170], "ecart_px": 16},
-      {"objet": "feuilles_mortes", "nombre": 4, "distance_px": [40, 150]},
+      {"objet": "branches_sol", "nombre": 3, "distance_px": [40, 190], "plutot_en": "foret"},
+      {"objet": "souche_amadouvier", "nombre": 1, "distance_px": [60, 200], "ecart_px": 16, "plutot_en": "foret"},
+      {"objet": "feuilles_mortes", "nombre": 4, "distance_px": [40, 190], "plutot_en": "foret"},
       {"objet": "galets_2", "nombre": 1, "distance_px": [50, 170]},
       {"objet": "pyrite_sol", "nombre": 2, "distance_px": [50, 170]}
     ]
@@ -918,6 +919,21 @@
       "cote": {"calcaire": 2, "granite": 1}
     },
     "silex": {"especes": ["silex_sol", "pyrite_sol"], "socles": ["calcaire"], "types_regle": ["plage"]}
+  },
+  "milieux": {
+    "note": "Demande d'Axel (01/01/2027) : « des biomes forêt avec uniquement des trucs qu'il y a dans la forêt et des biomes plaine sans arbre ». Mondes nés depuis depuis_version. selon_terrain : une colline est boisée ou nue selon la forêt ou la prairie qui y monte. sans : catégories et espèces que ce milieu refuse, quelle que soit la règle de peuplement. nuances : un milieu près (ou loin) d'un autre, à « cases » de là : la lisière porte plus de buissons, le coeur de la forêt plus d'arbres, pour qu'on passe peu à peu de l'un à l'autre. Une règle de data/peuplement/ peut déclarer « milieux » (milieu ou nuance) au lieu de « biomes ». Vérifier : tests/test_milieux.gd.",
+    "depuis_version": 7,
+    "selon_terrain": {"collines": {"herbe": "collines_nues", "foret": "collines_boisees"}},
+    "sans": {
+      "plaine": {"categories": ["arbre", "fruitier", "bois_mort"], "especes": ["souche_amadouvier", "feuilles_mortes", "branches_sol", "sureau", "groseillier", "fraisier", "morille"]},
+      "collines_nues": {"categories": ["arbre", "fruitier", "bois_mort", "termitiere"], "especes": ["souche_amadouvier", "feuilles_mortes", "branches_sol", "framboisier", "myrtillier", "cornouiller", "girolle"]},
+      "foret": {"categories": ["grain"], "especes": ["aubepine", "coulemelle", "vesse_loup", "pois_sauvage"]},
+      "collines_boisees": {"categories": ["grain"], "especes": ["genet", "lavande", "carotte_sauvage", "lentille_sauvage", "pois_chiche_sauvage", "herbe_seche", "herbe_alpine", "edelweiss", "fleurs_blanches", "fleurs_bleues"]}
+    },
+    "nuances": {
+      "lisiere": {"de": ["plaine", "collines_nues"], "pres_de": ["foret", "collines_boisees"], "cases": 9},
+      "coeur_foret": {"de": ["foret", "collines_boisees"], "pres_de": ["plaine", "collines_nues"], "cases": 9, "loin": true}
+    }
   },
   "peuplement": {
     "note": "On reprend les règles de data/peuplement/ (biomes, chance, grappe, objets pondérés). Une règle s'applique par zone de zone_cases x zone_cases cases ; « berge » ne vaut que près de l'eau, « crete » et « falaise » que sur les hauteurs. exclus, exclus_categories : objets qui n'ont pas encore leur version vue de dessus (oiseaux en vol, poissons, plans de cadrage). solides : catégories et actions qui bloquent le passage (rayon = part de la largeur du sprite). ecart_grands : un élément plus large que largeur_min (arbre, grand rocher) garde autour de lui facteur x sa largeur libre d'autres grands éléments, pour des bois où l'on circule.",

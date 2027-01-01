@@ -398,6 +398,8 @@ func semis(m: Vector2i) -> Array:
 					var froid: bool = lerpf(lerpf(froids[0], froids[1], f.x), lerpf(froids[2], froids[3], f.x), f.y) + float((h >> 8) % 100) / 400.0 < float(conf.get("froid_sous", 0.0))
 					var tirage := float((h >> 12) % 1000) / 1000.0
 					for r in regles:
+						if Etat.version_monde > int(r.get("jusqu_a_version", 1 << 30)):      # plus d'arbre en plaine
+							continue
 						tirage -= float(r["part"])
 						if tirage < 0.0:
 							res.append([str(r.get("froid", r["symbole"])) if froid else str(r["symbole"]), h >> 5,

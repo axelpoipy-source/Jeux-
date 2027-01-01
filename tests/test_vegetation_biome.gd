@@ -29,7 +29,8 @@ func _verifier() -> void:
 	for r in donnees.peuplement:
 		for e in r.get("objets", []):
 			if e.has("id"):
-				regles_bete[e["id"]] = regles_bete.get(e["id"], []) + r.get("biomes", [])
+				for id in [e["id"], str(donnees.objets.get(e["id"], {}).get("cousin", {}).get("id", ""))]:      # le mouflon vit où vit le bouquetin
+					regles_bete[id] = regles_bete.get(id, []) + r.get("biomes", [])
 	var roches := 0
 	var betes := 0
 	for graine in [7, 1234]:

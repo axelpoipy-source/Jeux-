@@ -24,7 +24,8 @@ const VERSION_SAUVEGARDE := 2
 
 ## Règles de génération de la carte : à augmenter quand une règle déplace les biomes. Une partie
 ## sauvegardée garde la sienne (generation.json « depuis_version »), son monde ne bouge pas sous elle.
-const VERSION_MONDE := 6
+const VERSION_MONDE := 7
+var version_neuve := VERSION_MONDE  # celle des parties qu'on commence ; un test lié au terrain d'un monde précis garde la sienne
 var graine: int = 0
 var version_monde := VERSION_MONDE  # règles de génération avec lesquelles ce monde est né
 var temps_jeu: float = 0.0
@@ -99,7 +100,7 @@ signal pour_hote(nom: String, args: Array, muet: bool)        # invité : une ac
 ## personne : le personnage composé par le joueur (scripts/apparence.gd), vide pour celui d'origine.
 func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	graine = g
-	version_monde = VERSION_MONDE
+	version_monde = version_neuve
 	temps_jeu = 0.0
 	inventaire.clear()
 	reserve.clear()
