@@ -55,7 +55,7 @@ func poser(liste: Array, k: int, pts: PackedVector2Array) -> void:
 	cite._memo.clear()
 
 
-func trait(a: Vector2, b: Vector2, creux := 0.0) -> PackedVector2Array:
+func fil(a: Vector2, b: Vector2, creux := 0.0) -> PackedVector2Array:
 	var res := PackedVector2Array()
 	var n := int(a.distance_to(b) / 11.0)
 	for i in n + 1:
@@ -120,7 +120,7 @@ func _jouer() -> void:
 func _ligne_de_fer() -> String:
 	var gare := bat("gare", c + Vector2(-260, 235))
 	var mine := bat("houillere", c + Vector2(520, 270))
-	poser(E.cite.get_or_add(cite.voies.cle(), []), 1, trait(gare.position + Vector2(0, 17), mine.position + Vector2(0, 17), 80.0))
+	poser(E.cite.get_or_add(cite.voies.cle(), []), 1, fil(gare.position + Vector2(0, 17), mine.position + Vector2(0, 17), 80.0))
 	cite.voies.montrer()
 	return Transports.cle_de(mine)
 
@@ -153,7 +153,7 @@ func _trains() -> void:
 func _routes() -> void:
 	var gare := bat("gare_routiere", c + Vector2(-330, 200))
 	var quai := bat("quai_marchandises", c + Vector2(330, 250))
-	poser(E.cite.get_or_add(cite.routes.cle(), []), 901, trait(gare.position + Vector2(0, 26), quai.position + Vector2(0, 26), 60.0))
+	poser(E.cite.get_or_add(cite.routes.cle(), []), 901, fil(gare.position + Vector2(0, 26), quai.position + Vector2(0, 26), 60.0))
 	cite.routes.montrer()
 	bat("arret_bus", c + Vector2(-120, 232))
 	bat("arret_bus", c + Vector2(120, 262))
@@ -165,9 +165,11 @@ func _routes() -> void:
 	l["wagons"] = ["benne", "plateau", "bache", "camion_citerne", "betaillere", "semi"]
 	for i in 420:
 		cite.routier._process(0.05)
+	print(cite.routier.desservis(), cite.routier._flotte.values().map(func(x): return [x["i"], x["etape"], x["s"], x["v"], x["halte"]]))
 	for p in [["gare_routiere", gare.position + Vector2(40, 70)], ["route", c + Vector2(0, 300)], ["quai", quai.position + Vector2(-40, 75)]]:
 		_partie.humain.position = p[1]
 		await images(30)
+		print("{", cite.routier._flotte.values().map(func(x): return [x["i"], x["etape"], x["w"].position - p[1] if x["w"] else null, x["w"].visible if x["w"] else null, x["w"].is_visible_in_tree() if x["w"] else null]))
 		await prendre(p[0])
 	if "film" in _args:
 		_partie.humain.position = c + Vector2(0, 310)
@@ -183,14 +185,14 @@ func _fenetres() -> void:
 	var hud: Node = _partie.hud
 	var gare := bat("gare_routiere", c + Vector2(-330, 90))
 	var quai := bat("quai_marchandises", c + Vector2(330, 90))
-	poser(E.cite.get_or_add(cite.routes.cle(), []), 901, trait(gare.position + Vector2(0, 26), quai.position + Vector2(0, 26)))
+	poser(E.cite.get_or_add(cite.routes.cle(), []), 901, fil(gare.position + Vector2(0, 26), quai.position + Vector2(0, 26)))
 	for i in 6:
 		cite.diplomatie.etat()["messager"] = 0.0
 		for j in 60:
 			cite.diplomatie.compter(1.0)
 	var chez: String = cite.diplomatie.voisins().keys()[0]
 	var x: Dictionary = cite.diplomatie.voisin(chez)
-	poser(E.cite[cite.voies.cle()], 2, trait(c + Vector2(-260, 252), Vector2(x["x"], x["y"]), 60.0))
+	poser(E.cite[cite.voies.cle()], 2, fil(c + Vector2(-260, 252), Vector2(x["x"], x["y"]), 60.0))
 	await images(5)
 	var tr: Node = cite.transports
 	var l: Dictionary = tr.ligne("fer", chez, "voisin")

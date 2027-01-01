@@ -69,7 +69,7 @@ func _empreinte(moyen: String, cle: String) -> int:
 
 # ------------------------------------------------------------------ toutes les lignes
 func _les_lignes(boite: Control, moyen: String) -> void:
-	_bandeau(boite, "ui/transports/tableau.png", str(mots["titre"]), 50.0)
+	_bandeau(boite, "ui/transports/tableau.png", str(mots["titre"]), 64.0)
 	var connus := _connus()
 	if connus.size() > 1:
 		var onglets := HBoxContainer.new()
@@ -88,7 +88,7 @@ func _les_lignes(boite: Control, moyen: String) -> void:
 	if la.is_empty():
 		hud._ligne(boite, str(mots["rien_" + moyen]), "ciel_4", LARGEUR).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		return
-	var liste := _liste_qui_defile(boite, 96.0 if connus.size() > 1 else 68.0)
+	var liste := _liste_qui_defile(boite, 110.0 if connus.size() > 1 else 82.0)
 	for cle in la:
 		_carte_de_ligne(liste, moyen, cle, tr.ligne(moyen, cle, str(la[cle])))
 	_mesurer(liste)
@@ -141,23 +141,23 @@ func _carte_de_ligne(liste: Control, moyen: String, cle: String, l: Dictionary) 
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nom.clip_text = true
 	var non: String = tr.empeche(moyen, cle, l)
-	var etat: Label = _petit(_mot(haut, str(mots["roule"]) if non == "" else non))
+	var etat: Label = _petit(_mot(haut if non.length() < 24 else col, str(mots["roule"]) if non == "" else non))
 	etat.add_theme_color_override("font_color", Donnees.couleur("vegetation_1" if non == "" else "fruit_1"))
 	etat.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
 	etat.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	etat.clip_text = non.length() > 30
-	etat.custom_minimum_size.x = 130.0 if etat.clip_text else 0.0
 	var bas := _rangee(col, 0.0)
 	bas.add_theme_constant_override("separation", 1)
 	for d in _de_la_queue_a_la_tete(moyen, l):
 		_voiture(bas, d, 0.8)
 	_laisser_passer(b)
+	b.custom_minimum_size.y = maxf(52.0, col.get_combined_minimum_size().y + 8.0)
 
 
 func _nom_de(cle: String, arret: String) -> String:
 	if arret == "voisin":
 		return str(diplo.voisin(cle).get("nom", ""))
-	return str(mots["ligne_bus"]) if cle == "bus" else str(Donnees.objets[arret]["nom"])
+	var nom := str(mots["ligne_bus"]) if cle == "bus" else str(Donnees.objets[arret]["nom"])
+	return nom.left(1).to_upper() + nom.substr(1)
 
 
 ## L'arrêt en image : le blason du voisin, sinon le bâtiment lui-même.
@@ -212,7 +212,7 @@ func _une_ligne(boite: Control, moyen: String, cle: String, choix: String) -> vo
 	dit.name = "Dit"
 	dit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var a_porter := _ce_qu_on_porte(boite, moyen, cle, l, choix)
-	var liste := _liste_qui_defile(boite, 126.0 if a_porter else 90.0)
+	var liste := _liste_qui_defile(boite, (154.0 if str(l["id"]) in ["voisin", "quai_marchandises"] else 140.0) if a_porter else 100.0)
 	match choix:
 		"engin":
 			_intertitre(liste, str(mots["machine"]))
@@ -249,20 +249,22 @@ func _ordonner(moyen: String, cle: String, quoi: String, arg: String) -> void:
 
 ## Le train sur ses rails, ou la file des camions sur la route : chaque voiture se touche.
 func _la_rame(boite: Control, moyen: String, cle: String, l: Dictionary, choix: String) -> void:
-	var sol := Sol.new(moyen == "fer")
+	var sol := _encadrer(boite, Donnees.texture("ui/transports/fond_%s.png" % moyen))
 	sol.name = "Rame"
-	sol.custom_minimum_size = Vector2(LARGEUR, 36)
-	boite.add_child(sol)
+	sol.clip_contents = true
+	sol.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sol.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sol.custom_minimum_size = Vector2(LARGEUR, 42)
 	var r := HBoxContainer.new()
 	r.set_anchors_preset(Control.PRESET_FULL_RECT)
-	r.offset_bottom = -4
+	r.offset_bottom = -2 if moyen == "fer" else -6
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.add_theme_constant_override("separation", 1)
 	sol.add_child(r)
 	var rame: Array = tr.rame(moyen, l)
 	var avant: int = tr.modele(moyen, str(l["engin"])).get("dessins", []).size()
 	var tout: float = rame.reduce(func(s, d): return s + Donnees.texture("ui/transports/rame/%s.png" % d.trim_prefix("-")).get_width() + 1.0, 0.0)
-	var k := minf(1.0, (LARGEUR - 8.0) / maxf(1.0, tout))
+	var k := minf(1.0, (LARGEUR - 12.0) / maxf(1.0, tout))
 	for i in range(rame.size() - 1, -1, -1):
 		var rang := i - avant
 		var b := Button.new()
@@ -314,7 +316,7 @@ func _ce_qu_on_porte(boite: Control, moyen: String, cle: String, l: Dictionary, 
 	if arret == "voisin":
 		var v1: Dictionary = diplo.voisin(cle)
 		var vend := str(l["vend"])
-		_choix_de(r, moyen, cle, "vend", str(mots["vend_court"]), vend, choix)
+		_choix_de(r, moyen, cle, "vend", str(mots["vend_court"]), vend, choix, tr.place_pour(moyen, l, vend) if vend != "" else -1)
 		if vend != "" and l["achete"] != "":
 			var n: int = tr.place_pour(moyen, l, vend)
 			_image(r, "ui/voisins/troc.png", 24.0)
@@ -448,24 +450,3 @@ func _modele(liste: Control, moyen: String, cle: String, l: Dictionary, d: Dicti
 	b.pressed.connect(func():
 		if not deja:
 			_ordonner(moyen, cle, quoi, d["id"]))
-
-
-# ------------------------------------------------------------------ sous les roues
-## Deux rails sur leurs traverses, ou une bande de route.
-class Sol extends Control:
-	var _rails := true
-
-	func _init(rails: bool) -> void:
-		_rails = rails
-
-	func _draw() -> void:
-		var y := size.y - 5.0
-		if not _rails:
-			draw_rect(Rect2(0, y, size.x, 5), Donnees.couleur("pierre_2"))
-			draw_rect(Rect2(0, y, size.x, 0.5), Donnees.couleur("gris_5"))
-			return
-		draw_rect(Rect2(0, y + 1, size.x, 4), Donnees.couleur("pierre_2"))
-		for i in int(size.x / 5.0):
-			draw_rect(Rect2(i * 5.0 + 1.0, y + 1.5, 2.5, 2.5), Donnees.couleur("brun_2"))
-		draw_rect(Rect2(0, y, size.x, 1), Donnees.couleur("gris_5"))
-		draw_rect(Rect2(0, y + 1, size.x, 0.5), Donnees.couleur("gris_1"))

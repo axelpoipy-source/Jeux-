@@ -52,9 +52,12 @@ func reseau() -> Dictionary:
 	var e := hash([lieux, traits.map(func(t): return [t["k"], t["pts"].size()])])
 	if e != _empreinte or _reseau.is_empty():
 		_empreinte = e
+		var avant: Dictionary = _reseau.get("tours", {})
 		_reseau = {"tours": {}, "stops": {}} if lieux["depots"].is_empty() or traits.is_empty() else _lire(lieux, traits)
-		for cle in _flotte.keys():
-			_rentrer_au_depot(cle)
+		for cle in _flotte.keys():        # seuls repartent du dépôt ceux dont la route a changé
+			var k: String = _flotte[cle]["k"]
+			if not _reseau["tours"].has(k) or _reseau["tours"][k]["pts"] != avant.get(k, {}).get("pts"):
+				_rentrer_au_depot(cle)
 	return _reseau
 
 

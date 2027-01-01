@@ -109,10 +109,6 @@
    "depart": "gare",
    "icone": "ui/transports/train.png",
    "places_max": 8,
-   "textes": {
-    "vide": "Relie une gare par des rails à un autre arrêt",
-    "connue": "Trace la voie ferrée depuis la vue du ciel"
-   },
    "halte_s": 7,
    "engins": [
     {
@@ -442,10 +438,6 @@
    "icone": "ui/transports/camion.png",
    "places_max": 6,
    "technologie": "moteur_explosion",
-   "textes": {
-    "vide": "Relie une gare routière par une route à un autre arrêt",
-    "connue": "Trace la route depuis la vue du ciel"
-   },
    "halte_s": 6,
    "vitesse_u_s": 74,
    "freine_u_s2": 60,
@@ -705,11 +697,10 @@
   }
  },
  "textes": {
-  "sans_carburant": "Pas de %s : la machine reste à quai",
-  "sans_courant": "Pas de courant : la machine reste à quai",
+  "sans_carburant": "Pas de %s : elle reste à quai",
+  "sans_courant": "Pas de courant : elle reste à quai",
   "guerre": "En guerre : personne ne part",
   "arretee": "Ligne arrêtée",
-  "rien_a_porter": "Rien à charger pour l'instant",
   "wagon_manque": "Aucune voiture d'ici ne porte ça",
   "manque": "Il manque %s",
   "pleine": "Cette machine ne tire pas plus de %d wagons",
@@ -721,7 +712,6 @@
   "rien_fer": "Relie une gare par des rails à une mine, un quai, une autre gare ou un voisin",
   "rien_route": "Relie une gare routière par une route à une mine, un quai, un arrêt de bus ou un voisin",
   "ligne_bus": "Ligne de bus",
-  "vers": "Vers %s",
   "retour": "Retour",
   "marche": "La ligne roule",
   "arret": "La ligne est arrêtée",
@@ -734,7 +724,6 @@
   "vend_court": "On vend",
   "achete_court": "On rapporte",
   "sur_quai": "Sur le quai",
-  "attend": "Il attend",
   "retirer": "Touche un wagon pour le ranger au dépôt, la machine pour en changer",
   "retirer_route": "Touche un véhicule pour le ranger au dépôt",
   "au_depot": "Au dépôt : %d",

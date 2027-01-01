@@ -1456,6 +1456,10 @@
     "ui/transports/vapeur.png",
     "ui/transports/voiture.png",
     "ui/transports/voiture_acier.png",
-    "ui/transports/voiture_rapide.png"
+    "ui/transports/voiture_rapide.png",
+    "sprites/industriel/route_goudronnee.png",
+    "ui/transports/fond_fer.png",
+    "ui/transports/fond_route.png",
+    "ui/transports/tableau.png"
   ]
 }

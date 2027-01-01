@@ -597,7 +597,7 @@ func _ranger(voulus: Dictionary) -> void:
 ## Les voitures qui roulent, à l'oreille (scripts/sons.gd) : allure (0 à 1) -> ses voitures à l'écran. Une machine
 ## électrique ou diesel ne souffle pas comme une locomotive à vapeur.
 func en_marche(a_vapeur := true) -> Array:
-	return _trains.keys().filter(func(k): return float(_allures.get(k, 0.0)) > 0.02 and _voulus.get(k, {}).get("engin", {}).get("fumee", false) == a_vapeur).map(func(k): return [float(_allures[k]), _trains[k]])
+	return _trains.keys().filter(func(k): return float(_allures.get(k, 0.0)) > 0.02 and _voulus.get(k, {}).get("engin", {}).get("fumee", false) == a_vapeur).map(func(k): return [float(_allures[k]), _trains[k], _voulus[k]["engin"]])
 
 
 # ------------------------------------------------------------------ commercer par le rail

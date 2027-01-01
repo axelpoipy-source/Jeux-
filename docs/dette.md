@@ -754,3 +754,12 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Une fiche garde 200 étapes au plus : au-delà, celles du milieu de la partie s'effacent.
 - La base gratuite s'endort après environ une semaine sans joueur ; il faut la réveiller à la main sur Supabase. Le jeu garde ses fiches et les renvoie ensuite.
 - Le tableau lit les noms d'étapes dans un fichier tiré des données le 28/12 : un nouveau savoir s'y montre par son identifiant tant que ce fichier n'est pas refait.
+
+## Trains, camions et bus (01/01/2027, `docs/transports.md`)
+
+- Camions, bus et locomotives diesel partagent le moteur du tracteur ; les machines électriques et le train à grande vitesse roulent sans bruit, faute d'enregistrement validé par deux agents.
+- Un camion ou un bus ne montre pas ses voyageurs, et personne ne monte ni ne descend à l'arrêt.
+- La locomotive électrique lève son pantographe sans fil au-dessus des rails.
+- Une ligne de bus n'a qu'une boucle, qui passe par tous les arrêts reliés.
+- Bêtes et véhicules se traversent ; seuls les gens se rangent et font attendre.
+- L'équilibre (quantités, prix, places) est réglé par calcul, pas encore éprouvé dans une longue partie.
