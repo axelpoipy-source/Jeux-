@@ -342,6 +342,7 @@ func _ready() -> void:
 	var alerte_peril := preload("res://scripts/alerte_peril.gd").new()
 	_racine.add_child(alerte_peril)
 	alerte_peril.configurer(self)
+	_racine.add_child(Bulles.new(self))
 	_racine.add_child(_phrase)
 	_racine.add_child(_etiquette)     # par-dessus tout
 
@@ -2358,6 +2359,10 @@ func _notification(what: int) -> void:
 
 
 func fermer_panneau() -> void:
+	if _parle_a != null:
+		if partie != null and partie.monde != null and partie.monde.get("ames") != null:
+			partie.monde.ames.quitter_joueur(_parle_a)
+		_parle_a = null
 	if _panneau:
 		Sons.interface("fermer")
 	if _panneau and _panneau_nom == "sac":
@@ -2567,6 +2572,11 @@ func _remplir(arg) -> void:
 		"bete":
 			if is_instance_valid(arg):
 				FenetreBete.new(self, arg).remplir(boite)
+			else:
+				fermer_panneau()
+		"causerie":
+			if arg != null and is_instance_valid(arg.n):
+				FenetreCauserie.new(self, arg).remplir(boite)
 			else:
 				fermer_panneau()
 		"reserve":
@@ -3665,7 +3675,7 @@ func grossissement(taille: Vector2) -> float:
 
 ## Fenêtres faites pour la souris (boutons de BOUTON unités, petites lignes) : au doigt, elles s'agrandissent
 ## tout entières, si bien que leurs boutons font 7 mm et que leurs mots suivent (Axel, 25/12).
-const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "espace", "poste", "bete", "echange", "metiers", "ascenseur"]
+const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "espace", "poste", "bete", "causerie", "echange", "metiers", "ascenseur"]
 ## Fenêtres déjà mesurées pour le doigt, mais écrites petit : au doigt, elles grossissent tant que tout tient à l'écran.
 const ELARGIES := ["menu", "tribu", "points", "nouvelle", "deuil", "defaite", "maj", "commandes", "langue", "aide", "savoir", "fiche", "ensemble"]
 const BOUTON := 26.0
@@ -4890,6 +4900,8 @@ func ouvrir_taches(h: Node2D) -> void:
 	else:
 		phrase_au_dessus(mot_refus("enfant_tache"), h)
 	var actuelle: String = h.tache()
+	if not Etat.invite and partie.monde.ames != null:
+		choix = choix + [{"id": "parler", "icone": "ui/icone_aide.png", "nom": Langue.t("Parler")}]
 	var n := choix.size() + 1
 	var rayon := 24.0 + maxf(0.0, n - 6) * 2.5
 	for k in n:
@@ -4918,7 +4930,10 @@ func ouvrir_taches(h: Node2D) -> void:
 				b.add_theme_stylebox_override("normal", _theme.get_stylebox("pressed", "Button"))
 			b.pressed.connect(func():
 				fermer_taches()
-				h.confier(t["id"]))
+				if t["id"] == "parler":
+					ouvrir_causerie(h)
+				else:
+					h.confier(t["id"]))
 		_anneau.add_child(b)
 	_suivre_anneau()
 
@@ -4943,6 +4958,18 @@ func _suivre_anneau() -> void:
 ## Fenêtre d'un bâtiment de production ou de transformation (scripts/fenetre_poste.gd).
 const ScPoste := preload("res://scripts/fenetre_poste.gd")
 var fenetres_postes := true      # le joueur automatique d'équilibrage les éteint
+
+
+## Parler avec quelqu'un : il s'arrête et fait face tant que la fenêtre est ouverte (scripts/fenetre_causerie.gd).
+var _parle_a = null
+
+
+func ouvrir_causerie(n: Node) -> void:
+	var f = partie.monde.ames.aborder(n)
+	if f == null:
+		return
+	_parle_a = f
+	_ouvrir("causerie", f)
 
 
 func ouvrir_bete(bete: Node) -> void:

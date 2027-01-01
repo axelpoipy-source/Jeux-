@@ -47,6 +47,8 @@ static func point_sur(chemin: PackedVector2Array, s: float) -> Vector2:
 
 
 func _bouger(delta: float) -> void:
+	if _arbre == null and _reseau_s <= 0.0 and carte.ames != null and carte.ames.tenir(self, delta):
+		return
 	if not convoi.is_empty():
 		_suivre_route(delta)
 		return

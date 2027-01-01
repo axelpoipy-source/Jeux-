@@ -50,6 +50,7 @@ func _initialize() -> void:
 	await _vieille_partie()
 	await _tous()
 	await _chez_la_cite()
+	await _reprise()
 	print("TOUT EST BON" if _ok else "DES ÉCHECS")
 	quit(0 if _ok else 1)
 
@@ -289,3 +290,25 @@ func _chez_la_cite() -> void:
 		await _images(5)
 		await _jusqua(func(): return not _p._passe, 4.0)
 		verifier(_p.monde.au_grand_air(h.position) and h.position.distance_to(s) < 40.0, "on ressort devant")
+
+
+## Une partie quittée dans un étage y reprend en relief ; rouverte à plat, elle reprend devant la porte.
+func _reprise() -> void:
+	var rang := -1
+	for r in _p.monde.gen.interieurs.size():
+		if int(_p.monde.gen.interieurs[r].get("etage", 0)) == 3 and str(_p.monde.gen.interieurs[r]["id"]) == "tour_jardin":
+			rang = r
+	_etat.creatif = false
+	var la: Vector2 = _p.monde.gen.porte(rang) + Vector2(0, -40)
+	_p.humain.position = la
+	_p._recadrer()
+	await _images(5)
+	la = _p.humain.position
+	_p.sauvegarder()
+	await _p.charger()
+	await _images(10)
+	verifier(_p.interieurs.rang_ici() == rang and _p.humain.position.distance_to(la) < 6.0, "la partie reprend au même étage (écart %.1f)" % _p.humain.position.distance_to(la))
+	_p.monde.gen.en_relief = false
+	var p: Vector2 = _p.interieurs.au_sol_connu(la)
+	verifier(_p.monde.au_grand_air(p), "rouverte à plat, elle reprend dehors, devant la tour")
+	_p.monde.gen.en_relief = true

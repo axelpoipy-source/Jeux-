@@ -36,6 +36,18 @@ func rang_ici() -> int:
 	return carte().gen.rang_interieur(partie.humain.position)
 
 
+## Où reprendre la partie pour qui l'a quittée en p : un étage ou un grand bâtiment n'existe qu'en relief ; rouverte
+## à plat, la partie reprend devant sa porte.
+func au_sol_connu(p: Vector2) -> Vector2:
+	var rang: int = carte().gen.rang_interieur(p)
+	if rang < 0 or carte().gen.en_relief:
+		return p
+	var e: Dictionary = carte().gen.interieurs[rang]
+	if int(e.get("etage", 0)) == 0 and Donnees.interieurs["batiments"].has(str(e["id"])):
+		return p
+	return carte().position_dehors(p)
+
+
 # ------------------------------------------------------------------ entrer, sortir
 ## Rang de la pièce de cette habitation ; la première fois, elle s'ouvre avec ce qu'on y trouve déjà.
 func ouvrir(o: Node) -> int:

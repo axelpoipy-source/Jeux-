@@ -155,6 +155,7 @@ func montrer(c: Node2D) -> void:
 	_travail = null
 	carte = c
 	carte.vue3d = self
+	carte.gen.en_relief = true        # dès maintenant : une partie reprise à l'étage y cherche son sol
 	effets.guetter(carte.objets)
 	_gen = GenerateurCarte.new(carte.gen.graine)
 	_bosses.seed = carte.gen.graine & 0xffff
@@ -220,6 +221,29 @@ func pied_a(p: Vector2) -> float:
 
 ## À cette profondeur, l'eau arrive au ventre : on nage (Axel, 1er janvier), le corps à cette hauteur sous l'eau.
 const NAGE_M := 1.02
+
+
+## Le courant en p, tel que la pente et la largeur du lit le font : m/s vers l'aval, et z, ses remous.
+func courant_brut(p: Vector2, c: Dictionary) -> Vector3:
+	var f: Vector3 = carte.gen.reseau.courant(p.x, p.y)
+	if f.z <= 0.0:
+		return Vector3.ZERO
+	var d := Vector2(f.x, f.y)
+	var bras := float(c["pente_sur_m"]) * U
+	var haut: float = relief(altitude(p.x - d.x * bras, p.y - d.y * bras))
+	var bas: float = relief(altitude(p.x + d.x * bras, p.y + d.y * bras))
+	var pente := maxf(haut - bas, 0.0) / (2.0 * float(c["pente_sur_m"]))
+	var v := lerpf(float(c["lent"]), float(c["plat"]), 1.0 / (1.0 + f.z * float(c["large"]))) + float(c["pente"]) * sqrt(pente)
+	v = minf(v, float(c["rapide"]))
+	return Vector3(d.x * v, d.y * v, smoothstep(float(c["remous"][0]), float(c["remous"][1]), v))
+
+
+## Le courant de l'eau en p (m/s, sur la carte) : il porte le nageur et ce qui flotte.
+func courant(p: Vector2) -> Vector2:
+	if carte.gen == null or not "reseau" in carte.gen or carte.gen.reseau == null or sous_terre or not carte.eau_bloque(p) and carte.eau_a(p) == 0:
+		return Vector2.ZERO
+	var f := courant_brut(p, conf["courant"])
+	return Vector2(f.x, f.y)
 
 
 ## Profondeur de l'eau en p (m), négative au sec.
@@ -350,7 +374,7 @@ func point_vise(q: Vector2) -> Vector2:
 	var sol := vers_monde(q)
 	var meilleur: Node2D = null
 	var pres := INF
-	for o in carte.autour(sol, 420.0, true) + carte.humains():
+	for o in carte.autour(sol, 420.0, true) + carte.humains() + (carte.ames.a_toucher() if carte.ames != null else []):
 		if not is_instance_valid(o) or not o.visible or ("def" in o and (not o.offert() or not o.est_interactif())):
 			continue
 		var t := taille_de(o)
@@ -535,6 +559,8 @@ func modele_de(def: Dictionary, p: Vector2) -> String:
 var _bords: Dictionary = {}
 
 func _au_bord_de_l_eau(p: Vector2) -> bool:
+	if carte == null:
+		return false
 	var q := Vector2i(p)
 	if not _bords.has(q):
 		_bords[q] = [40.0, 90.0].any(func(r): return range(8).any(func(k): return carte.eau_a(p + Vector2.from_angle(k * PI / 4.0) * r) != 0))

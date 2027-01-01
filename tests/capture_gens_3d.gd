@@ -169,6 +169,34 @@ func rocher() -> void:
 			print("dit ", i, " x ", snappedf(_p.humain.position.x - h.x, 0.1), " h ", snappedf(_p.humain.altitude, 0.01), " air ", _p.humain.en_l_air, " f ", snappedf(_p.humain.franchit, 0.01)))
 
 
+## Une rivière : où elle traîne, puis où elle dévale.
+func riviere() -> void:
+	var v = _p.vue3d
+	var c: Dictionary = v.conf["courant"]
+	var h: Vector2 = _p.humain.position
+	var vite := [0.0, h]
+	var lent := [99.0, h]
+	for i in 26000:
+		var q: Vector2 = h + Vector2.from_angle(i * 2.39996) * sqrt(float(i)) * 24.0
+		var f: Vector3 = v.courant_brut(q, c)
+		var n := Vector2(f.x, f.y).length()
+		if n > vite[0]:
+			vite = [n, q]
+		if n > 0.01 and n < lent[0]:
+			lent = [n, q]
+	print("dit vite ", vite, " lent ", lent)
+	for l in [lent, vite]:
+		var f: Vector3 = v.courant_brut(l[1], c)
+		var cote := Vector2(-f.y, f.x).normalized()
+		var q: Vector2 = l[1]
+		while _p.monde.eau_a(q) != 0:
+			q += cote * 4.0
+		_p.humain.position = q + cote * 14.0
+		_camera(rad_to_deg(Vector2.DOWN.angle_to(cote)), 22, 2.6)
+		await _attendre()
+		await _filmer(2.0)
+
+
 ## De la rive à l'eau profonde, et retour.
 func nage() -> void:
 	var m: Node = _p.monde

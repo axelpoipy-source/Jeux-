@@ -743,6 +743,8 @@ func _process(delta: float) -> void:
 		return
 	if carte != null:
 		_monter_et_tomber(delta)
+		if nage:
+			_porte_par_le_courant(delta)
 	_soif -= delta
 	if not _coups.is_empty() or _fente != null:
 		_fente_possible = true
@@ -772,6 +774,8 @@ func _process(delta: float) -> void:
 			_geste_fin = Callable()
 			if f.is_valid():
 				f.call()
+		return
+	if not selectionne and carte.ames != null and carte.ames.tenir(self, delta):
 		return
 	if selectionne:
 		if _commandes(delta):
@@ -1296,6 +1300,13 @@ func _maj_nage() -> void:
 	elif not nage and not en_l_air and prof >= carte.vue3d.NAGE_M:
 		nage = true
 		carte.signaler_bord(position)      # l'idée du radeau, de la pirogue ou du pont vient à celui qui nage
+
+
+## La rivière emporte le nageur, plus fort où elle court (data/vue3d.json « courant »).
+func _porte_par_le_courant(delta: float) -> void:
+	var q: Vector2 = position + carte.vue3d.courant(position) * float(Donnees.vue3d["courant"]["porte"]) * 16.0 * delta
+	if q != position and carte.libre(q, 4.0, self):
+		position = q
 
 
 ## Peut-il se mettre à l'eau en p ? Celui que l'on dirige et ceux qui le suivent, jamais trop loin de la rive.
