@@ -1388,6 +1388,8 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		if carte.en_3d():
 			f = _montee_en_allure(f, delta)
 		milieu = carte.vitesse_a(position)
+		if carte.en_3d():
+			milieu *= carte.vue3d.effort(position, dir)
 	var pas := minf(vitesse * f * milieu * delta, max_d)
 	var voulu := position + dir * pas
 	# un long pas (appareil lent) se fait par petits bouts : d'un seul coup, on enjambait une bande de mer

@@ -79,6 +79,8 @@ func _angle(t: float) -> float:
 func _toucher_terre() -> void:
 	if _effets == null:
 		return
+	if Donnees.lisse and _effets.carte.en_3d():
+		_effets.carte.vue3d.physique.gerbe("arbre_couche", ou + vers * _long * 0.7, vers)      # ses branches cassent et rebondissent
 	var d := float(_conf["effet_px"])
 	while d < _long:
 		for e in _conf["effet"]:

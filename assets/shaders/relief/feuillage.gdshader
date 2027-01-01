@@ -15,6 +15,7 @@ uniform sampler2D feuilles : filter_linear_mipmap_anisotropic, repeat_disable;  
 uniform sampler2D masse : filter_linear_mipmap, repeat_enable;            // les feuilles serrées des masses lointaines (masses_peintes.py)
 
 uniform float monte = 100000.0;
+global uniform float devant_l_oeil;         // mètres : plus près de l'œil, pas de feuilles
 varying vec3 monde;
 varying vec3 place;
 varying flat vec3 feuille;           // la même valeur sur toute une facette : une feuille reste ou s'en va entière
@@ -46,7 +47,7 @@ void vertex() {
 
 void fragment() {
 	if (feuille.y > monte) { discard; }
-	if (PROJECTION_MATRIX[3][3] < 0.5 && devant_heros(feuille)) { discard; }
+	if (PROJECTION_MATRIX[3][3] < 0.5 && (devant_heros(feuille) || distance(feuille, CAMERA_POSITION_WORLD) < devant_l_oeil * (0.7 + 0.6 * fract(feuille_ici.x * 7.7)))) { discard; }   // ni feuille collée à l'œil
 	ALBEDO = COLOR.rgb * teinte.rgb;
 	float h = fract(sin(dot(floor(feuille_ici * 23.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
 	float bois = 0.0;

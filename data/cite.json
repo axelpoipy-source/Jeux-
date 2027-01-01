@@ -202,7 +202,7 @@
       "retirer_sur": "Touche encore pour le retirer", "retire": "Retiré", "retire_rendu": "Retiré, les matières sont rendues",
       "en_rouge": "en rouge : %s", "pas_ici": "Pas ici : %s", "les_tiens": "pour les tiens", "compte_cite": "·  %d / %d dans la cité", "tiens_et_habitants": "Les tiens : %d, avec %d habitants dans la cité"
     },
-    "refus": {"note": "Pourquoi une parcelle est rouge.", "pris": "un autre bâtiment est là", "rue": "une rue passe là", "personne": "quelqu'un se tient là", "eau": "il y a de l'eau", "voisins": "c'est chez des voisins", "gene": "un bâtiment ou un rocher gêne"}
+    "refus": {"note": "Pourquoi une parcelle est rouge.", "pris": "un autre bâtiment est là", "rue": "une rue passe là", "personne": "quelqu'un se tient là", "eau": "il y a de l'eau", "pente": "la pente est trop raide", "voisins": "c'est chez des voisins", "gene": "un bâtiment ou un rocher gêne"}
   },
   "besoins": {
     "note": "Ce qui freine la cité, dit en une phrase dans la barre d'en haut (la première qui convient).",

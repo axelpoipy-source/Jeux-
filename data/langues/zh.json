@@ -6022,7 +6022,9 @@
 "%d rue sans ligne": "%d条街没有电线",
 "%d rues sans ligne": "%d条街没有电线",
 "Il faut une rivière pour faire tourner sa roue.": "需要有河流来推动水车。",
-"Glisse une maison où tu veux ; touche-la pour la tourner (R ou la molette quand tu la tiens)": "把房屋拖到任意位置；轻触可旋转（拿着时按R或滚动滚轮）"
+"Glisse une maison où tu veux ; touche-la pour la tourner (R ou la molette quand tu la tiens)": "把房屋拖到任意位置；轻触可旋转（拿着时按R或滚动滚轮）",
+"La pente est trop raide.": "坡太陡了。",
+"la pente est trop raide": "坡太陡"
 },
 "propres": {
 "nom|Charger": "冲锋",

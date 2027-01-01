@@ -854,6 +854,16 @@
       ]
     }
   ],
+  "relief": {
+    "note": "Collines, falaises et ravines du monde en 3D (scripts/relief.gd), en mètres. bruits : longueur d'une ondulation ; pays : où le pays plat devient vallonné ; collines_m, falaises_m : en plaine, en pays vallonné, en montagne ; bancs : où les falaises paraissent et où elles sont entières, entre deux on monte à pied ; bord : la courbe de niveau qu'elles suivent ; fil : ce que l'érosion y découpe ; eau_m, depart_m : le sol reste doux près de l'eau et du départ ; arrete_m : plus basse, une marche s'escalade.",
+    "depuis_version": 6,
+    "bruits": {"pays": {"long_m": 420}, "colline": {"long_m": 105, "octaves": 2}, "bancs": {"long_m": 120}, "fil": {"long_m": 7, "octaves": 2}, "ravine": {"long_m": 34}},
+    "pays": [-0.1, 0.45], "mont": [0.22, 0.42], "collines_m": [1.6, 9.0, 13.0], "falaises_m": [0.0, 6.5, 10.0], "bancs": [0.0, 0.3], "bord": 0.1, "fil": 0.05,
+    "ravine_m": 1.5, "ravine_large": 0.16, "eboulis_m": 5.0, "eboulis_part": 0.22, "arrete_m": 1.6, "eau_m": [2.0, 22.0], "depart_m": [25, 60],
+    "tombes": {"chance": 0.9, "roches": {
+      "calcaire": ["bloc_calcaire", "calcaire_1", "calcaire_2", "calcaire_3", "calcaire_4"], "granite": ["bloc_granite", "granit_1", "granit_2", "granit_3", "granit_4"],
+      "gres": ["bloc_gres", "gres_1", "gres_2", "gres_3", "gres_4"], "basalte": ["bloc_basalte", "basalte_1", "basalte_2", "basalte_3", "basalte_4"]}}
+  },
   "collines": {
     "id": "collines",
     "terrain": "herbe",

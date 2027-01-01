@@ -112,6 +112,10 @@ nuages={
 "type": "float",
 "value": 0.45
 }
+devant_l_oeil={
+"type": "float",
+"value": 2.6
+}
 souffle={
 "type": "float",
 "value": 1.0

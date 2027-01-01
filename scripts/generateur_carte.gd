@@ -20,6 +20,7 @@ var _milieux: Dictionary = {}      # generation.json « milieux »
 var depart := Vector2.ZERO         # point de départ de la partie (aucun prédateur tout près)
 var niveau := -1.0                 # du dernier sommet_brut : l'eau au-dessus de la rive, voir _rivage
 var _cours := Vector2(-9, 0)       # du dernier sommet_brut : la rivière lue dans le réseau (Rivieres.lire)
+var monts: Relief                   # collines, falaises et ravines des mondes en 3D, sinon null (scripts/relief.gd)
 var reseau: Rivieres               # les rivières des mondes nés depuis « rivieres.depuis_version », sinon null
 var fond := 0.0                    # et la profondeur de cette eau, 0 au bord, 1 au plus creux
 const CODES_EAU := {"": 0, "douce": 1, "mer": 2, "riviere": 3, "fleuve": 4}
@@ -69,6 +70,8 @@ func _init(g: int) -> void:
 	_gisements = int(Donnees.gisements.get("depuis_version", 1 << 30)) <= Etat.version_monde
 	if int(conf.get("rivieres", {}).get("depuis_version", 1 << 30)) <= Etat.version_monde:
 		reseau = Rivieres.new(self)
+	if reseau and int(conf.get("relief", {}).get("depuis_version", 1 << 30)) <= Etat.version_monde:
+		monts = Relief.new(self)
 
 
 # ------------------------------------------------------------------ intérieur des grottes
@@ -807,9 +810,33 @@ func morceau_etale(cx: int, cy: int) -> Dictionary:
 					pays[k] = biomes[k]
 	var objets: Array = await _peupler(cx, cy, i0, j0, cote, ter, eau, rive, biomes, pays)
 	objets = objets.filter(func(o): return not Donnees.objets.get(o["id"], {}).has("aquatique") or _tient_dans_l_eau(o, niveaux, i0, j0, cote))
+	if monts and en_relief:                 # rien ne pousse sur une paroi : ce qui y tombait se retrouve à son pied
+		for o in objets:
+			o["pos"] = monts.au_pied(o["pos"])
+		await _tombes_de_la_falaise(cx, cy, i0, j0, cote, biomes, objets)
 	return {"cx": cx, "cy": cy, "i0": i0, "j0": j0, "cote": cote, "terrains": ter, "eau": eau,
 		"rive": rive, "biomes": biomes, "objets": objets,
 		"niveau": niveaux, "fond": fonds, "lit": _lit(ter, eau, biomes, cote)}
+
+
+## Au pied des falaises, les blocs et les pierres qui s'en sont détachés, de la roche du pays (« relief » « tombes »).
+func _tombes_de_la_falaise(cx: int, cy: int, i0: int, j0: int, cote: int, biomes: Array, objets: Array) -> void:
+	var l: Dictionary = conf["relief"]["tombes"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, "tombes", cx, cy])
+	for dj in range(1, cote - 2, 2):
+		if Souffle.trop():
+			await Souffle.pause()
+		for di in range(1, cote - 2, 2):
+			var p := Vector2(i0 + di + rng.randf() * 2.0, j0 + dj + rng.randf() * 2.0) * case_u
+			var chance := rng.randf()
+			var v := monts.lire(p.x, p.y)
+			if v.z < 0.3 or v.y > 0.5 or chance > v.z * float(l["chance"]):
+				continue
+			var ids: Array = l["roches"].get(socle_a(i0 + di, j0 + dj, biomes[dj * cote + di]), [])
+			if ids.is_empty() or objets.any(func(o): return o["pos"].distance_squared_to(p) < 400.0):
+				continue
+			objets.append({"id": ids[rng.randi() % ids.size()], "pos": p.round(), "cle": "tombe:%d:%d" % [i0 + di, j0 + dj]})
 
 
 # ------------------------------------------------------------------ peuplement

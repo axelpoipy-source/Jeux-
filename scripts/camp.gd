@@ -646,7 +646,7 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null, a := 0.0) -> Dic
 	if roue and RoueAEau.tient(carte, RoueAEau.de(Donnees.objets[id]), p, a) != "":
 		return {"ok": false, "raison": Langue.t("Il faut une rivière pour faire tourner sa roue.")}
 	if not roue and dans_l_eau(r, p, a):
-		return {"ok": false, "raison": Langue.t("Pas dans l'eau.")}
+		return {"ok": false, "raison": Langue.t("Pas dans l'eau.") if not carte.touche_une_paroi(sol_de(id, p, a)) else Langue.t("La pente est trop raide.")}
 	var marge := rect.grow(ecart * 0.5)
 	# un arbre ou un rocher juste derrière le bâtiment dépasse de son toit : seule son assise compte
 	var sol := sol_de(id, p, a)

@@ -1,7 +1,7 @@
 extends SceneTree
 ## La carte en 3D à nu (demande d'Axel, 30/12) : le relief, les sols et l'eau seuls, sans rien de posé dessus ni interface.
 ## xvfb-run -s "-screen 0 1920x1080x24" godot --fixed-fps 60 --resolution 1920x1080 --path . --rendering-driver opengl3 \
-##   -s tests/capture_carte_nue.gd -- dossier graine rayon [monts] "dx,dy,distance,lacet,plongée" ["…"]
+##   -s tests/capture_carte_nue.gd -- dossier graine rayon [monts|falaise] [plein] "dx,dy,distance,lacet,plongée" ["…"]
 ## dx, dy : du départ au point visé (mètres) ; distance : de l'œil au sol (mètres) ; angles en degrés.
 
 
@@ -36,6 +36,17 @@ func _initialize() -> void:
 		p.humain.position = ou
 		p.monde.suivre(ou, true)
 		p._cadrer()
+	if "falaise" in a:                                    # au pied de la falaise la plus proche
+		var ou := Vector2.INF
+		for r in range(30, 900, 6):
+			for k in 64:
+				var q: Vector2 = p.humain.position + Vector2.from_angle(TAU * k / 64.0) * r * 16.0
+				if ou == Vector2.INF and v.carte.gen.monts.lire(q.x, q.y).z > 0.15 and v.monts(q.x, q.y).x < v.monts(q.x, q.y + 40.0).x + 9.0:
+					ou = q
+		print("falaise ", ou)
+		p.humain.position = ou
+		p.monde.suivre(ou, true)
+		p._cadrer()
 	var n := 0
 	var t0 := Time.get_ticks_msec()
 	while n < 6000 and (n < 60 or not v.complet()) and Time.get_ticks_msec() - t0 < 70000:
@@ -43,10 +54,10 @@ func _initialize() -> void:
 		n += 1
 	print("morceaux ", v._terrains.size(), " prêts ", v._terrains.values().filter(func(t): return t.pret).size(), " en ", Time.get_ticks_msec() - t0, " ms")
 	p.process_mode = Node.PROCESS_MODE_DISABLED
-	for x in v.get_children():
+	for x in (v.get_children() if not "plein" in a else []):
 		if x is Node3D and not (x is Camera3D or x is Light3D or x is WorldEnvironment) and not x in v._terrains.values():
 			x.visible = false
-	for t in v._terrains.values():
+	for t in (v._terrains.values() if not "plein" in a else []):
 		for x in t.get_children():
 			var sol: bool = x is MeshInstance3D and x.mesh is ArrayMesh and x.mesh.get_surface_count() > 0 and x.mesh.surface_get_material(0) in [v.matiere("sol_monde"), v.matiere("eau")]
 			x.visible = sol
@@ -54,7 +65,7 @@ func _initialize() -> void:
 	v.camera.far = 3000.0
 	var ici: Vector2 = p.humain.position
 	for k in range(3, a.size()):
-		if a[k] == "monts":
+		if a[k] in ["monts", "falaise", "plein"]:
 			continue
 		var q := a[k].split_floats(",")
 		var but: Vector3 = v.vers3(ici + Vector2(q[0], q[1]) * 16.0)

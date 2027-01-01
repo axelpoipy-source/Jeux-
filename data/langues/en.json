@@ -6022,7 +6022,9 @@
 "%d rue sans ligne": "%d street without a line",
 "%d rues sans ligne": "%d streets without a line",
 "Il faut une rivière pour faire tourner sa roue.": "It needs a river to turn its wheel.",
-"Glisse une maison où tu veux ; touche-la pour la tourner (R ou la molette quand tu la tiens)": "Drag a house wherever you like; tap it to turn it (R or the wheel while you hold it)"
+"Glisse une maison où tu veux ; touche-la pour la tourner (R ou la molette quand tu la tiens)": "Drag a house wherever you like; tap it to turn it (R or the wheel while you hold it)",
+"La pente est trop raide.": "The slope is too steep.",
+"la pente est trop raide": "the slope is too steep"
 },
 "propres": {
 "nom|Charger": "Charge",

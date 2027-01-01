@@ -225,6 +225,79 @@ func moulin() -> void:
 	await _filmer(1.5)
 
 
+## Une roche éclate sur une pente et ses morceaux roulent ; puis les mêmes, lancés au-dessus d'une rivière.
+func physique() -> void:
+	var v: Node3D = _p.vue3d
+	var h: Vector2 = _p.humain.position
+	var ou := [Vector2.INF, Vector2.INF]
+	for i in 40000:
+		var q: Vector2 = h + Vector2.from_angle(i * 2.39996) * sqrt(float(i)) * 20.0
+		if ou[0] == Vector2.INF and absf(v.sol_nu(q + Vector2(0, 32)) - v.sol_nu(q - Vector2(0, 32))) > 1.6 and not _p.monde.touche_l_eau(Rect2(q - Vector2(50, 50), Vector2(100, 100))) and _p.monde.gen.monts.lire(q.x, q.y).y == 0.0:
+			ou[0] = q
+		if ou[1] == Vector2.INF and v.courant(q).length() > 0.5 and _p.monde.eau_a(q + Vector2(0, 50)) == 0:
+			ou[1] = q + Vector2(0, 50)
+	print("dit ", ou)
+	for k in 2:
+		_p.humain.position = ou[k]
+		_p.monde.suivre(ou[k], true)
+		_camera(0, 24, 2.0)
+		await _attendre()
+		for o in _p.monde.autour(ou[k], 60.0):
+			_p.monde.retirer_objet(o)
+		for i in 40:
+			await process_frame
+		v.physique.gerbe("roche_brisee", ou[k] + Vector2(0, -20), Vector2.UP if k == 1 else Vector2.ZERO)
+		v.physique.gerbe("arbre_couche", ou[k] + Vector2(16, -24), Vector2.UP if k == 1 else Vector2.ZERO)
+		await _filmer(2.5)
+
+
+## Au pied d'une falaise, puis une maison bâtie sur la pente d'une colline : elle y a sa terrasse.
+func falaise() -> void:
+	var g = _p.monde.gen.monts
+	var vers := Vector2.UP
+	var h: Vector2 = _p.humain.position
+	var ou := Vector2.INF
+	for i in 40000:
+		var q: Vector2 = h + Vector2.from_angle(i * 2.39996) * sqrt(float(i)) * 45.0
+		if g.lire(q.x, q.y).z > 0.3 and _p.monde.eau_a(q) == 0:
+			for k in 8:
+				var d := Vector2.from_angle(TAU * k / 8.0)
+				if g.lire(q.x + d.x * 60.0, q.y + d.y * 60.0).x - g.lire(q.x, q.y).x > 4.0:
+					ou = q
+					vers = d
+		if ou != Vector2.INF:
+			break
+	_p.humain.position = ou
+	_p.monde.suivre(ou, true)
+	_camera(rad_to_deg(Vector2.DOWN.angle_to(-vers)), 20, float(OS.get_environment("ZOOM")) if OS.get_environment("ZOOM") != "" else 1.1)
+	await _attendre()
+	await _filmer(0.3)
+	var ici := Vector2.INF
+	for i in 9000:
+		var q: Vector2 = ou + Vector2.from_angle(i * 2.39996) * sqrt(float(i)) * 16.0
+		var a: float = _p.vue3d.sol_nu(q + Vector2(-50, 0)) - _p.vue3d.sol_nu(q + Vector2(50, 0))
+		if absf(a) > 1.1 and absf(a) < 2.2 and not _p.monde.touche_l_eau(Rect2(q - Vector2(80, 80), Vector2(160, 160))) and _p.monde.autour(q, 90.0).is_empty():
+			ici = q
+			break
+	print("dit falaise ", ou, " pente ", ici)
+	_p.humain.position = ici + Vector2(0, 30)
+	_p.monde.suivre(ici, true)
+	_camera(0, 22, 0.9)
+	for i in 30:
+		await process_frame
+	var cr: GDScript = load("res://scripts/creatif.gd")
+	_p.commencer_placement(cr.a_poser(["maison_briques"]))
+	_p.hud._souris = false
+	_p.deplacer_placement(ici)
+	print("dit ", _p.placement["ok"], _p.placement["raison"])
+	_p.valider_placement()
+	_p.annuler_placement()
+	for i in 90:
+		await process_frame
+	await _attendre()
+	await _filmer(0.3)
+
+
 ## De la rive à l'eau profonde, et retour.
 func nage() -> void:
 	var m: Node = _p.monde
