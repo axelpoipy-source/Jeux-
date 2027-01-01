@@ -124,7 +124,7 @@ static func _indexer() -> void:
 	var vus := {}   # ressource -> {nom: source}
 	for id in Donnees.objets:
 		var d := _def(id)
-		if not _poses.has(id) or not d.has("action"):
+		if not _poses.has(id) or not d.has("action") or Donnees.sans_tas(id):
 			continue
 		var lx: Array = en_plus.get(id, d.get("biomes", []) + lieux_regles.get(id, []))
 		var donne := {}

@@ -102,6 +102,7 @@ def empreinte(nom, surf):
     if r < .06:
         return None
     return {"r": round(float(r), 2), "h": round(float(pts[:, 1].max()), 2), "f": [[round(float(x), 2) for x in q.ravel()] for q in fs],
+            **({"mou": 1} if nom in BUISSONS else {}),          # on le traverse, moins vite
             **({"trous": [[round(float(x), 2) for x in q.ravel()] for q in trous]} if trous else {})}
 
 

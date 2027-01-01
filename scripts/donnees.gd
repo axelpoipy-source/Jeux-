@@ -596,6 +596,41 @@ func passer_au_lisse(oui: bool) -> void:
 		return
 	lisse = oui
 	_textures.clear()
+	_feuilles_des_buissons(oui)
+
+
+## Plus de tas de feuilles dans la version 3D (Axel, 1/1 : « qu'on puisse ramasser les feuilles dans les
+## buissons en même temps que les baies ») : data/vue3d.json « feuilles ». Le jeu à plat garde les siens.
+var _tas := {}                  # tas retiré -> ce qui pousse à sa place près du départ
+
+func _feuilles_des_buissons(oui: bool) -> void:
+	var f: Dictionary = _lire(RACINE + "vue3d.json").get("feuilles", {})
+	_tas.clear()
+	for id in f.get("sans_tas", []) if oui else []:
+		_tas[id] = true
+	var gain: Dictionary = f.get("avec_la_recolte", {})
+	for id in objets:
+		var d: Dictionary = objets[id]
+		if not gain.has(d.get("categorie", "")) or not d.has("ressource"):
+			continue
+		if oui:
+			d["ressource"]["feuilles"] = int(gain[d["categorie"]])
+		else:
+			d["ressource"].erase("feuilles")
+	Pistes.reinitialiser()
+
+
+## Un tas de feuilles que cette version ne montre pas.
+func sans_tas(id: String) -> bool:
+	return _tas.has(id)
+
+
+## Ce que la carte pose autour du départ à la place d'un tas retiré.
+func a_la_place(id: String, rang: int) -> String:
+	if not _tas.has(id):
+		return id
+	var l: Array = _lire(RACINE + "vue3d.json")["feuilles"]["au_depart"]
+	return str(l[rang % l.size()])
 
 
 func _image_lisse(chemin: String) -> Image:

@@ -48,6 +48,20 @@ func adapter_ecran() -> void:
 		racine.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 		var k := maxf(960.0 / taille.x, 540.0 / taille.y)
 		racine.content_scale_size = Vector2i(ceili(taille.x * k), ceili(taille.y * k))
+	_ecrire_net()
+
+
+## En 3D, les lettres se dessinent au point près de l'écran : l'interface est agrandie deux fois par sa couche, ce que le
+## moteur ne compte pas, et les mots sortaient flous.
+func _ecrire_net() -> void:
+	if not Donnees.lisse:
+		return
+	var racine := get_tree().root
+	var fin := clampf(ceilf(4.0 * Donnees.ECHELLE_ART * float(racine.size.y) / maxf(1.0, racine.content_scale_size.y)) / 4.0, 1.0, 8.0)
+	var police := load("res://assets/ui/police/nunito_gras.woff2") as FontFile
+	for p in [police] + police.fallbacks:
+		if p is FontFile and not is_equal_approx(p.oversampling, fin):
+			p.oversampling = fin
 
 
 func _surveiller_ecran() -> void:

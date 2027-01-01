@@ -3102,6 +3102,8 @@ func _dessiner_outil_manquant(sur: CanvasItem, haut: float) -> void:
 	if tex == null:
 		return
 	_pastille(sur, tex, Vector2(0, haut - 10.0))
+	if Donnees.lisse:                       # il faut cet outil : le même signe que dans les fenêtres
+		sur.draw_texture_rect(Donnees.texture("ui/empeche.png"), Rect2(2.5, haut - 8.5, 7, 7), false)
 
 
 ## Une icône sur sa pastille de peau, centrée en c, dessinée sur l'élément sur.
@@ -3118,5 +3120,7 @@ static func _pastille(sur: CanvasItem, tex: Texture2D, c: Vector2) -> void:
 func _dessiner_prochain_geste(sur: CanvasItem = _symbole) -> void:
 	if not selectionne or epuise or not verifier()["ok"]:
 		return
-	var donne: Dictionary = def["entaille"]["ressource"] if entaillable() else def["ressource"]
+	var donne: Dictionary = def["entaille"]["ressource"] if entaillable() else def.get("ressource", {})
+	if donne.is_empty() or Donnees.icone_ressource(str(donne.keys()[0])) == "":
+		return
 	_pastille(sur, Donnees.texture(Donnees.icone_ressource(str(donne.keys()[0]))), Vector2.ZERO)

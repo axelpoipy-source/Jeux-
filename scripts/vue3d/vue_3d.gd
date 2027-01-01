@@ -215,6 +215,14 @@ func pied_a(p: Vector2) -> float:
 	return maxf(hauteur(p), batis.tablier(p)) if not carte.ponts.is_empty() else hauteur(p)
 
 
+## Ce qui a un modèle mais pas de contour à hauteur de corps (un caillou, un silex) n'arrête personne.
+func se_franchit(o: Node) -> bool:
+	if not o.has_meta("franchi"):
+		var nom: String = modele_de(o.def, o.position) if "def" in o and not o.est_bati() else ""
+		o.set_meta("franchi", nom != "" and existe(nom))
+	return o.get_meta("franchi")
+
+
 ## Où passe le dessous des rails en p : sur leur lit de pierres, ou sur le pont.
 func voie_a(p: Vector2) -> float:
 	return pied_a(p) + 0.08
@@ -504,15 +512,26 @@ func existe(nom: String) -> bool:
 	return ResourceLoader.exists("res://assets/modeles/%s.glb" % nom)
 
 
+var _echelles: Dictionary = {}
+
+## Part de son modèle que garde une chose : une pierre à la taille du personnage (data/vue3d.json « pierres »).
 func echelle_de(def: Dictionary) -> float:
-	return float(conf.get("echelles", {}).get(str(def.get("id", "")), 1.0))
+	var id := str(def.get("id", ""))
+	if not _echelles.has(id):
+		var t: Dictionary = conf["pierres"]["taille"]
+		_echelles[id] = 1.0
+		for debut in t:
+			if id.begins_with(debut):
+				_echelles[id] = float(t[debut])
+	return _echelles[id]
 
 
 func pose_de(def: Dictionary, _nom: String, p: Vector2, ici: Vector3) -> Transform3D:
 	if def.has("camp") or str(def.get("categorie", "")) in conf["poses_droites"] or str(def.get("id", "")) in conf["poses_droites"]:
 		return Transform3D(Basis.from_scale(Vector3.ONE * echelle_de(def)), ici)      # bâti, bouche de grotte : tourné vers nous
 	var h := absi(hash([Vector2i(p), "pose"]))
-	var e := echelle_de(def) * (0.86 + 0.28 * float(h % 997) / 997.0)
+	var v: Array = conf["pierres"]["varie"] if str(def.get("categorie", "")) in ["rocher", "bloc_mine", "craie_mine"] else [0.86, 1.14]
+	var e := echelle_de(def) * lerpf(float(v[0]), float(v[1]), float(h % 997) / 997.0)
 	return Transform3D(Basis(Vector3.UP, float(h % 6283) / 1000.0).scaled(Vector3(e, e, e)), ici)
 
 
@@ -597,7 +616,6 @@ func _basculer(oui: bool) -> void:
 			regler_la_qualite(k)
 		get_tree().root.size_changed.connect(_tailler_l_image)
 	_tailler_l_image()
-	_lisser()
 	if oui:
 		ecran.canvas_cull_mask &= ~COUCHE_PLATE
 	else:
@@ -1061,7 +1079,7 @@ func _cadrer(h: Node2D) -> void:
 	vise_vu = vers3(la, 1.0)
 	_soleil.directional_shadow_max_distance = lerpf(_ombre_m, maxf(_ombre_m, dist * 2.0), part)
 	RenderingServer.global_shader_parameter_set("oeil_vu", ou)
-	RenderingServer.global_shader_parameter_set("heros_vu", vers3(la, 1.0))
+	RenderingServer.global_shader_parameter_set("heros_vu", ou if partie.vue_haute else vers3(la, 1.0))
 
 
 var _haute := 0.0                      # 0 : à hauteur d'homme ; 1 : au-dessus de la cité
@@ -1109,7 +1127,7 @@ func _heure_du_ciel(h: float) -> float:
 
 
 # ------------------------------------------------------------------ un appareil qui peine
-const FICHIER_QUALITE := "user://qualite_3d.json"
+const FICHIER_QUALITE := "user://qualite_3d_2.json"
 var _palier := 0
 var _plafond := 0                      # le palier au-dessus duquel cet appareil peine
 var _peine_s := 0.0
@@ -1185,7 +1203,6 @@ func regler_la_qualite(k: int) -> void:
 	_soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if int(p["ombre_deux"]) else DirectionalLight3D.SHADOW_ORTHOGONAL
 	RenderingServer.directional_shadow_atlas_set_size(int(p["ombre_px"]), true)
 	_tailler_l_image()
-	_lisser()
 	decor.revoir_les_portees()
 	matiere("herbe").set_shader_parameter("portee", float(conf["herbe"]["portee_m"]) * portee_herbe)
 	for mi in get_tree().get_nodes_in_group("herbe_3d"):
@@ -1210,7 +1227,10 @@ func _tailler_l_image() -> void:
 	var points: Vector2 = Vector2(get_window().size)
 	ecran.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][int(p["msaa"])] if active else Viewport.MSAA_DISABLED
 	var part := sqrt(float(p["mpx"]) * 1.0e6 / maxf(1.0, points.x * points.y))
-	ecran.scaling_3d_scale = 1.0 if part > 0.94 or fige_la_qualite else maxf(part, 0.35)
+	part = 1.0 if part > 0.94 or fige_la_qualite else maxf(part, 0.35)
+	ecran.scaling_3d_scale = part
+	_points_dessines = Vector2.ZERO if part == 1.0 else (points * part).floor()
+	_lisser()
 
 
 var brins := 1.0                       # part de l'herbe dessinée
@@ -1219,19 +1239,38 @@ var portee_herbe := 1.0
 var _lissage: CanvasLayer = null
 
 
-## Un dernier lissage sur l'image finie, sous l'interface : les bords des feuilles (lissage.gdshader). Le dernier palier s'en passe (« lisse »).
+var _points_dessines := Vector2.ZERO    # ceux de l'image 3D quand elle en a moins que l'écran
+
+
+## Deux passages sur l'image finie, sous l'interface : les bords des feuilles se fondent (lissage.gdshader), puis, si le
+## paysage est dessiné sur moins de points que l'écran, il s'agrandit sans carrés (agrandi.gdshader).
 func _lisser() -> void:
 	if _lissage == null:
-		_lissage = CanvasLayer.new()
-		_lissage.layer = -100
-		var r := ColorRect.new()
-		r.set_anchors_preset(Control.PRESET_FULL_RECT)
-		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		r.material = ShaderMaterial.new()
-		r.material.shader = load("res://assets/shaders/relief/lissage.gdshader")
-		_lissage.add_child(r)
-		add_child(_lissage)
+		_lissage = _voile("lissage", -100)
+		_agrandi = _voile("agrandi", -99)
 	_lissage.visible = active and int(conf["allege"]["paliers"][_palier]["lisse"]) > 0
+	_agrandi.visible = active and _points_dessines != Vector2.ZERO
+	for v in [_lissage, _agrandi]:
+		v.get_child(1).material.set_shader_parameter("dessines", _points_dessines)
+
+
+var _agrandi: CanvasLayer = null
+
+
+func _voile(nom: String, rang: int) -> CanvasLayer:
+	var c := CanvasLayer.new()
+	c.layer = rang
+	var copie := BackBufferCopy.new()
+	copie.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	c.add_child(copie)
+	var r := ColorRect.new()
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.material = ShaderMaterial.new()
+	r.material.shader = load("res://assets/shaders/relief/%s.gdshader" % nom)
+	c.add_child(r)
+	add_child(c)
+	return c
 
 
 ## Sous terre : ni ciel ni soleil. Le noir, la lampe qu'on porte, et la faible clarté à laquelle l'oeil s'habitue.

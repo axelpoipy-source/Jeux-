@@ -663,7 +663,7 @@ func _poser_autour_du_depart(depart: Vector2) -> void:
 		for i in int(e.get("nombre", 1)):
 			if Souffle.trop():
 				await Souffle.pause()
-			_poser_pres_du_depart(depart, str(e["objet"]), e.get("distance_px", [40, 160]),
+			_poser_pres_du_depart(depart, Donnees.a_la_place(str(e["objet"]), i), e.get("distance_px", [40, 160]),
 				"autour:%d:%d" % [k, i], float(e.get("ecart_px", 12)))
 
 

@@ -83,6 +83,7 @@
         "icone": "ui/ressources/allume_feu.png",
         "objectif": "Prépare un allume-feu",
         "explication": "Des feuilles sèches autour de l'amadou attrapent la braise. Ramasse-les au sol ou arrache-les aux buissons.",
+        "explication_3d": "Des feuilles sèches autour de l'amadou attrapent la braise. Cueille-les dans les buissons, avec les baies.",
         "condition": {
           "evenement": "allume_feu_prepare"
         }

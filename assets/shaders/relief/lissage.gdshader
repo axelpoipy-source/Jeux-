@@ -3,13 +3,16 @@ render_mode unshaded;
 // Les bords des feuilles et des brins sont découpés dans leur matière : le lissage du moteur ne les voit pas. On cherche
 // ici, sur l'image finie, le sens de chaque bord et l'on fond ses marches le long de lui (principe du FXAA).
 uniform sampler2D image : hint_screen_texture, repeat_disable, filter_linear;
+// Les points que le moteur a vraiment dessinés, quand il en dessine moins que l'écran n'en a (agrandi.gdshader les agrandit
+// ensuite) ; zéro : autant que l'écran.
+uniform vec2 dessines = vec2(0.0);
 
 // (la copie de l'écran se lit sans fondu entre pixels : on mêle les deux voisins nous-mêmes)
 float clarte(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
 void fragment() {
-	vec2 p = SCREEN_PIXEL_SIZE;
-	vec2 u = SCREEN_UV;
+	vec2 p = dessines.x > 0.0 ? 1.0 / dessines : SCREEN_PIXEL_SIZE;
+	vec2 u = dessines.x > 0.0 ? (floor(SCREEN_UV * dessines) + 0.5) * p : SCREEN_UV;
 	vec3 ici = textureLod(image, u, 0.0).rgb;
 	float m = clarte(ici);
 	float n = clarte(textureLod(image, u + vec2(0.0, -p.y), 0.0).rgb);

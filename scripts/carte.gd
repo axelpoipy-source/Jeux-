@@ -654,7 +654,7 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 		objets.add_child(rf)
 		noeuds.append(rf)
 		return
-	if retires.has(o["cle"]) or repousse.reprendre_ancien(o):
+	if Donnees.sans_tas(o["id"]) or retires.has(o["cle"]) or repousse.reprendre_ancien(o):
 		return
 	# la place d'un bâtiment des voisins : la végétation n'y pousse pas (les bêtes passent)
 	if vivant != null and vivant.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement"):
@@ -1151,6 +1151,8 @@ func vitesse_a(p: Vector2) -> float:
 			return float(gen.terrains[t0].get("vitesse", 1.0)) * f
 	var t: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
 	var v := float(gen.terrains[t].get("vitesse", 1.0)) * allure_du_temps(biome_climat_a(p))
+	if en_3d() and vue3d.formes.fourre(p):
+		v *= float(Donnees.vue3d["demarche"]["fourre"])
 	# voies pavées du camp (bloc camp « vitesse_pres_du_camp ») : plus vite à portée du feu
 	var vc := float(Etat.camp_effets.get("vitesse_pres_du_camp", 1.0))
 	if vc != 1.0 and p.distance_to(Etat.camp_effets.get("centre", Vector2.INF)) < float(Donnees.camp.get("rayon_camp_px", 200)):
@@ -1330,21 +1332,21 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 			if (dx != 0 or dy != 0) and not Rect2(Vector2(m + Vector2i(dx, dy)) * cote, Vector2(cote, cote)).grow(r + e["rayon_solides"]).has_point(p):
 				continue
 			for o in e["solides"]:
-				if o == ignore or not is_instance_valid(o) or not o.visible or en3 and o.rayon_3d > 0.0:
+				if o == ignore or not is_instance_valid(o) or not o.visible or en3 and (o.rayon_3d > 0.0 or vue3d.se_franchit(o)):
 					continue
 				var d: Vector2 = p - o.position
 				d.y *= 2.0       # emprise au sol aplatie (vue 3/4)
 				if d.length() < r + o.rayon_solide:
 					return false
 	for o in _poses_solides:
-		if is_instance_valid(o) and o != ignore and o.rayon_solide > 0.0 and not (en3 and o.rayon_3d > 0.0):
+		if is_instance_valid(o) and o != ignore and o.rayon_solide > 0.0 and not (en3 and (o.rayon_3d > 0.0 or vue3d.se_franchit(o))):
 			var d: Vector2 = p - o.position
 			d.y *= 2.0
 			if d.length() < r + o.rayon_solide:
 				return false
 	if vivant != null:
 		for o in vivant.noeuds:
-			if is_instance_valid(o) and o != ignore and o.rayon_solide > 0.0 and not (en3 and o.rayon_3d > 0.0):
+			if is_instance_valid(o) and o != ignore and o.rayon_solide > 0.0 and not (en3 and (o.rayon_3d > 0.0 or vue3d.se_franchit(o))):
 				var d: Vector2 = p - o.position
 				d.y *= 2.0
 				if d.length() < r + o.rayon_solide:

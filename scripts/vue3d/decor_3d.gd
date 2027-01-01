@@ -255,8 +255,8 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 
 
 # ------------------------------------------------------------------ ce qui passe devant
-## Un arbre, un buisson ou un rocher qui vient entre la caméra et le personnage s'efface tout entier, en douceur, puis
-## revient. Il quitte pour cela la liste de son espèce et se dessine seul, avec une matière qui sait pâlir.
+## Un rocher, un tronc qui vient entre la caméra et le personnage pâlit en douceur, sans jamais disparaître (« reste »), puis
+## revient ; les feuilles, elles, s'écartent toutes seules (saison.gdshaderinc « devant_heros »). Il quitte pour cela la liste de son espèce et se dessine seul, avec une matière qui sait pâlir.
 var _effaces: Dictionary = {}          # modèle -> {place: {corps, matieres, part, voulu}}
 var _palis: Dictionary = {}            # shader -> sa version qui pâlit
 
@@ -281,7 +281,7 @@ func _degager_la_vue(d: float) -> void:
 		_chercher_au_dessus(gens, oeil, lui)
 	else:
 		_chercher_devant(c, oeil, lui, long)
-	var reste := 0.14 if vue.partie.vue_haute else 0.0
+	var reste := 0.14 if vue.partie.vue_haute else float(c["reste"])
 	for nom in _effaces.keys():
 		for p in _effaces[nom].keys():
 			var e: Dictionary = _effaces[nom][p]
@@ -293,7 +293,7 @@ func _degager_la_vue(d: float) -> void:
 					_trier_ici(nom)
 				continue
 			e["corps"].visible = e["part"] > 0.01
-			var f := smoothstep(0.0, 1.0, float(e["part"]))
+			var f := float(e["part"])
 			for mt in e["matieres"]:
 				mt.set_shader_parameter("efface", f)
 		if _effaces[nom].is_empty():
@@ -355,6 +355,12 @@ func _chercher_devant(c: Dictionary, oeil: Vector3, lui: Vector3, long: float) -
 			continue
 		# la ramure est un œuf aux mesures du modèle : s'il coupe la ligne qui va de l'œil au personnage, il le cache
 		var rayons := boite.size * 0.5 * float(c["large"]) + Vector3.ONE * float(c["marge_m"])
+		if _feuillu(nom):                                       # ses feuilles s'écartent déjà : il ne reste que le tronc
+			if boite.size.y < float(c["arbre_m"]):
+				continue
+			rayons.x = clampf(float(Formes.de(nom).get("r", 0.2)), 0.1, 0.9) + 0.05
+			rayons.z = rayons.x
+			rayons.y = boite.size.y * 0.6
 		var bout := lui if boite.size.y > float(c["arbre_m"]) else lui.move_toward(oeil, float(c["pres_de_lui_m"]))
 		var ampleur := boite.size.length()
 		var antre: bool = nom.begins_with("grotte")            # qui se tient sur le seuil, ou en sort, n'est pas caché par sa grotte
@@ -401,6 +407,21 @@ func _fruits_avec_l_arbre() -> void:
 				_effaces[nom][p]["voulu"] = true
 
 
+const Formes := preload("res://scripts/vue3d/formes_3d.gd")
+var _feuillus: Dictionary = {}
+
+
+func _feuillu(nom: String) -> bool:
+	if not _feuillus.has(nom):
+		var m: Mesh = vue.maillage(nom)
+		var oui := false
+		for k in m.get_surface_count():
+			var mt := m.surface_get_material(k)
+			oui = oui or mt is ShaderMaterial and mt.shader == (vue.matiere("feuillage") as ShaderMaterial).shader
+		_feuillus[nom] = oui
+	return _feuillus[nom]
+
+
 var _coup := 0
 var _calme := 0
 var _vu_d_ici := [Vector3.INF, Vector3.INF]
@@ -417,7 +438,8 @@ func _mettre_a_part(nom: String, p: Vector3, n: PackedFloat32Array) -> void:
 		if mt != null:
 			mt.set_shader_parameter("chaud_ici", n[16])
 			mi.set_surface_override_material(k, mt)
-			l.append(mt)
+			if vue.partie.vue_haute or mi.mesh.surface_get_material(k).shader != (vue.matiere("feuillage") as ShaderMaterial).shader:
+				l.append(mt)
 	add_child(mi)
 	if not _effaces.has(nom):
 		_effaces[nom] = {}

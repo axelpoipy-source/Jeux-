@@ -26,10 +26,12 @@ func dessiner(ci: Control) -> void:
 		if a.visible and o != vise and is_instance_valid(o) and o.has_method("a_dire") and o.a_dire() and _poser(ci, o.position, _haut(o)):
 			o.dessiner_signes(ci, 0.0)
 	if vise != null and is_instance_valid(vise) and vise.has_method("a_dire") and vise.sprite != null:
-		if _poser(ci, vise.position, _haut(vise)):
+		# à hauteur d'yeux, contre le tronc ou au-dessus de la chose : au sommet d'un chêne, le signe sortait de l'écran
+		var vif: bool = vise.def.has("comportement") or vise.est_bati()
+		if _poser(ci, vise.position, _haut(vise) if vif else minf(_haut(vise), 30.0)):
 			vise.dessiner_signes(ci, 0.0)
-		if vise._symbole != null and _poser(ci, vise.position, 26.0):
-			vise._dessiner_prochain_geste(ci)
+			if not vif and vise.outil_manquant() == "" and (vise.def.get("ressource") is Dictionary or vise.def.has("entaille")):
+				vise._dessiner_prochain_geste(ci)       # ce qu'on va en tirer
 	var cite: Node = vue.carte.cite
 	_tour += 1
 	if cite != null and vue.carte.camp != null and _tour % 20 == 1:       # qui manque d'eau ou de courant : trois fois par seconde

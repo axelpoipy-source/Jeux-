@@ -526,7 +526,7 @@ func _remplir() -> void:
 
 ## Ce que dit le guide pour une étape : l'explication, puis la façon de faire sur cet appareil.
 static func paroles(e: Dictionary) -> String:
-	var txt := str(e.get("explication", ""))
+	var txt := str(e.get("explication_3d" if Donnees.lisse and e.has("explication_3d") else "explication", ""))
 	var geste := str(e.get("tactile" if Donnees.appareil_tactile() else "pc", ""))
 	return (txt + " " + geste).strip_edges()
 

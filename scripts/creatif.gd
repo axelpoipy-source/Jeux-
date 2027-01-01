@@ -141,7 +141,7 @@ static func _ranger(c: Dictionary) -> Array:
 	var cases := {}
 	for id in Donnees.objets:
 		var d: Dictionary = Donnees.objets[id]
-		if not d.has("sprite") or not (id in c.get("ids", []) or str(d.get("categorie", "")) in c.get("categories", [])):
+		if Donnees.sans_tas(id) or not d.has("sprite") or not (id in c.get("ids", []) or str(d.get("categorie", "")) in c.get("categories", [])):
 			continue
 		var nom := str(d.get("nom", id))
 		if not cases.has(nom):

@@ -92,7 +92,11 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			_rayon = maxf(_rayon, b.size.x * 0.42) if _bete else 0.24
 			_demi = maxf(_demi, b.size.z * 0.5 - _rayon) if _bete else 0.0
 	elif modele != "" and "def" in o and not o.def.has("comportement") and not o.def.has("aquatique"):
-		vue.formes.poser(o.get_instance_id(), modele, o.position, Basis.IDENTITY, o)
+		var b: Basis = vue.pose_de(o.def, modele, o.position, Vector3.ZERO).basis if o.chantier.is_empty() and not o.est_bati() else Basis.IDENTITY
+		for c in (_etats if not _etats.is_empty() else [_corps]):
+			c.basis = b
+		_cap = b.get_euler().y
+		vue.formes.poser(o.get_instance_id(), modele, o.position, b, o)
 
 
 var _habits: Dictionary = {}
@@ -459,6 +463,7 @@ var _ne := Time.get_ticks_msec()
 ## « demarche ».
 const Demarche := preload("res://scripts/vue3d/demarche_3d.gd")
 var _demarche: AnimationTree = null
+var _marche := 0.0                     # ce qu'il enjambe lève son pied (m)
 var _glisse := Vector2.ZERO            # vitesse du corps (m/s)
 var _elan := 0.0                       # accélération lissée (m/s²)
 var _vire := 0.0                       # rotation lissée (rad/s)
@@ -486,7 +491,8 @@ func _promener(p: Vector2, delta: float) -> void:
 		_allure = _glisse.length()
 		_elan = lerpf(_elan, clampf((_allure - avant) / delta, -9.0, 9.0), 1.0 - exp(-7.0 * delta))
 	position = vue.vers3(_ici)
-	position.y = vue.pied_a(_ici) + _leve / vue.U
+	_marche = lerpf(_marche, vue.formes.marche(_ici), 1.0 - exp(-13.0 * delta))
+	position.y = vue.pied_a(_ici) + _marche + _leve / vue.U
 	if _quidam and vue.eau(_ici) - position.y > 1.0:       # sans pont, une troupe passe l'eau profonde debout sur ses radeaux
 		position.y = vue.eau(_ici) + float(vue.conf["mains"]["fonds"]["radeau"])
 	if _quidam and _coucher():

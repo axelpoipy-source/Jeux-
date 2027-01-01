@@ -20,8 +20,17 @@ global uniform vec3 heros_vu;
 global uniform vec3 oeil_vu;
 
 // Franc, jamais en semis de points (Axel : « aucun pixel ») : une feuille s'efface entière, un tronc se coupe net.
+// L'arbre reste là, tronc et ramure (Axel, 1er janvier : « les arbres disparaissent quand on est proche, je vois pas si je
+// peux les couper ») : seules s'écartent les feuilles juste entre l'œil et lui, au bord irrégulier comme une trouée.
 bool devant_heros(vec3 p) {
-	return length(p - oeil_vu) < 1.7;        // le nez dans un feuillage : il s'écarte ; le reste pâlit tout entier (decor_3d.gd)
+	float pres = length(p - oeil_vu);
+	if (pres < 1.7) { return true; }        // le nez dans un feuillage : il s'écarte
+	vec3 v = heros_vu - oeil_vu;
+	float l = max(length(v), 0.01);
+	float t = dot(p - oeil_vu, v) / (l * l);
+	if (t <= 0.0 || t > 0.96) { return false; }
+	float bord = 0.78 + 0.44 * fract(sin(dot(p.xz + p.y, vec2(12.99, 78.23))) * 437.5);
+	return length(p - oeil_vu - v * t) < (0.35 + 1.05 * t) * bord;
 }
 
 // Le feu (scripts/vue3d/incendie_3d.gd) : pied et rayon de ce qui brûle, avancée de 0 à 1. Rend à quel point p est charbonné.

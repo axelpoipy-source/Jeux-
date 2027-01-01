@@ -20,7 +20,10 @@ func poser(qui: Variant, nom: String, p: Vector2, base: Basis, noeud: Node = nul
 		return
 	if noeud != null and "rayon_3d" in noeud:
 		noeud.rayon_3d = float(e["r"]) * base.x.length() * vue.U
-	var f := {"nom": nom, "p": p, "r": float(e["r"]) * base.x.length() * vue.U, "f": [], "trous": [], "noeud": noeud, "cases": []}
+	var f := {"nom": nom, "p": p, "r": float(e["r"]) * base.x.length() * vue.U, "f": [], "trous": [], "noeud": noeud, "cases": [],
+		"h": float(e.get("h", 9.0)) * base.y.length(), "mou": e.has("mou")}
+	# plus bas, on l'enjambe ou on marche dessus ; seul ce qui est plus haut arrête (data/vue3d.json « decor »)
+	f["bas"] = f["h"] < float(vue.conf["decor"]["enjambe_m"]) and not nom in vue.conf["decor"]["arretent"]
 	for cle in ["f", "trous"]:
 		for l in e.get(cle, []):
 			var q := PackedVector2Array()
@@ -141,6 +144,8 @@ func _pres(p: Vector2, r: float) -> Array:
 func sortie(p: Vector2, r: float, sauf: Node = null) -> Vector2:
 	var pire := Vector2.ZERO
 	for f in _pres(p, r):
+		if f["mou"] or f["bas"]:       # Axel, 1er janvier : « tout ce qu'il y a par terre me bloque »
+			continue
 		if f["noeud"] != null and (f["noeud"] == sauf or not is_instance_valid(f["noeud"])):
 			continue
 		if p.distance_squared_to(f["p"]) > (r + f["r"]) * (r + f["r"]):
@@ -158,6 +163,26 @@ func sortie(p: Vector2, r: float, sauf: Node = null) -> Vector2:
 			if s.length_squared() > pire.length_squared():
 				pire = s
 	return pire
+
+
+## De combien le pied se lève en p, sur une pierre ou un fagot que l'on franchit (m).
+func marche(p: Vector2) -> float:
+	var h := 0.0
+	for f in _cases.get(Vector2i((p / CASE).floor()), []):
+		if f["mou"] or not f["bas"] or p.distance_squared_to(f["p"]) > f["r"] * f["r"]:
+			continue
+		for q in f["f"]:
+			if Geometry2D.is_point_in_polygon(p, q):
+				h = maxf(h, f["h"] * 0.85 * smoothstep(0.0, 0.16 * vue.U, p.distance_to(_bord(p, q))))
+	return h
+
+
+## Est-on dans un buisson ? On le traverse, moins vite.
+func fourre(p: Vector2) -> bool:
+	for f in _cases.get(Vector2i((p / CASE).floor()), []):
+		if f["mou"] and p.distance_squared_to(f["p"]) < f["r"] * f["r"]:
+			return true
+	return false
 
 
 func libre(p: Vector2, r: float, sauf: Node = null) -> bool:
