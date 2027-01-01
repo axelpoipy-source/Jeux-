@@ -806,7 +806,7 @@ func _temps_tire(n: int) -> String:
 	var d := _duree_periode_meteo()
 	var t_milieu := (float(n) + 0.5) * d
 	var sid := _saison_a(t_milieu)
-	var poids: Dictionary = m["poids"].get(sid, {"clair": 1})
+	var poids: Dictionary = m["poids_3d" if Donnees.lisse and m.has("poids_3d") else "poids"].get(sid, {"clair": 1})
 	var total := 0.0
 	for k in poids:
 		total += float(poids[k])

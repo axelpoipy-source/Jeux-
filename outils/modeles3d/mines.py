@@ -48,7 +48,7 @@ def affleure(L, graine, sorte):
             o.append(pierre(p, (s * 1.4, s * .8, s), min(2, L + 1), i, ("26221f", "5d564f")))
         return tout(*o)
     if sorte == "ocre":
-        return bloc_(L, graine, (1.0, .36, .75), ("7a2a1c", "c4582f"), "", mousse=None, strates=.22, veine=[("d08a3a", 1.1, .05, .15)], tri=1800)
+        return bloc_(L, graine, (1.0, .36, .75), ("5f2019", "95402c"), "", mousse=None, strates=.22, veine=[("b07a42", 1.1, .05, .15)], tri=1800)
     roche, veine, (bas, haut), lustre = SORTES[sorte]
     veine = [(c, f, l * 1.4, g) for c, f, l, g in veine] if sorte != "or" else [("f2efe6", .8, .16, .6), ("e8b02e", 1.9, .045, 1.)]
     o = [bloc_(L, graine, (.95, .5, .7), roche, "", mousse=None, veine=veine, tri=1800, **({"strates": .28} if sorte == "houille" else {}))]

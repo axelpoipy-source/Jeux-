@@ -67,7 +67,7 @@ func jouer(geste: String, v: float, delta: float, ou := -1.0) -> void:
 	if ou >= 0.0 and geste != "va":
 		set("parameters/ou_%s/seek_request" % geste, ou * _duree(geste))
 	# le corps prend le temps de changer d'allure
-	_v = lerpf(_v, v, 1.0 - exp(-6.0 * delta))
+	_v = lerpf(_v, v, 1.0 - exp(-10.0 * delta))
 	set("parameters/pas/blend_position", clampf(_v, float(_vitesses[0]), float(_vitesses[-1])))
 	set("parameters/cadence/scale", v / foulee(_v))
 	advance(delta)

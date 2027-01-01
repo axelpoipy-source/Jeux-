@@ -143,6 +143,13 @@
       "brouillard": 2
     }
   },
+  "note_3d": "Axel (1/1/2027, essai 3D) : il pleut trop souvent. Dans la version 3D, ces chances-ci remplacent « poids » : de la pluie un jour sur neuf au printemps et en été, un sur six en automne.",
+  "poids_3d": {
+    "printemps": {"clair": 8, "nuageux": 3, "pluie": 1.1, "orage": 0.4, "brouillard": 0.6},
+    "ete": {"clair": 9, "nuageux": 2, "pluie": 0.6, "orage": 0.8},
+    "automne": {"clair": 6, "nuageux": 4, "pluie": 1.8, "orage": 0.5, "brouillard": 1.2},
+    "hiver": {"clair": 5, "nuageux": 3, "neige": 3, "brouillard": 1}
+  },
   "premiere_periode": "clair",
   "vent": {
     "note": "Le vent courbe la végétation (cime qui bouge, pied fixe). force : vent établi qui penche les plantes d'un seul côté (tempête). rafales : brises ponctuelles ; sans vent, rien ne bouge. souplesse : px de déplacement par px de hauteur à vent 1, selon la catégorie de l'objet. ressort/amorti : la plante suit le vent comme un ressort (léger retour après une brise).",
