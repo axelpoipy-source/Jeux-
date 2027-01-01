@@ -3,7 +3,7 @@ extends SceneTree
 ## xvfb-run -s "-screen 0 1280x720x24" godot --fixed-fps 60 --path . --rendering-driver opengl3 --resolution 1280x720 \
 ##   -s tests/capture_etages.gd -- dossier "tour_jardin:1:0,-8[,zoom,heure,lacet,plongée]" …
 ## étage, puis place du personnage en mètres depuis la porte (x à droite, y négatif vers le fond). « tous » : chaque plan, à son milieu.
-## NU=1 : sans l'interface ; FENETRE=ascenseur : cette fenêtre ouverte.
+## NU=1 : sans l'interface ; FENETRE=ascenseur : cette fenêtre ouverte ; GENS=1 : avec ceux qui y vivent.
 ## Le dessin est coupé pendant l'attente (render_loop_enabled) : demande --fixed-fps, et sans particules GPU.
 
 var _p: Node
@@ -28,6 +28,7 @@ func _initialize() -> void:
 		for x in [_p.hud, _p.get("guide")]:
 			if x is CanvasLayer or x is CanvasItem:
 				x.visible = false
+	etat.creatif = OS.get_environment("GENS") != ""
 	var depart: Vector2 = _p.humain.position
 	var conf: Dictionary = root.get_node("Donnees").plans_interieurs
 	var vues := Array(a.slice(1))
@@ -54,7 +55,7 @@ func _initialize() -> void:
 		_p.vue3d.lacet = deg_to_rad(n[4] if n.size() > 4 else 0.0)
 		_p.vue3d.plongee = deg_to_rad(n[5] if n.size() > 5 else 50.0)
 		var t0 := Time.get_ticks_msec()
-		for i in 40:
+		for i in (400 if etat.creatif else 40):
 			await process_frame
 		if OS.get_environment("FENETRE") != "":
 			_p.hud._ouvrir(OS.get_environment("FENETRE"))

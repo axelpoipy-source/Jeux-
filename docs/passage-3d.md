@@ -26,6 +26,7 @@ Toutes les règles du jeu restent celles de la carte à plat (16 unités = 1 mè
 | `crue_3d.gd`, `incendie_3d.gd`, `temps_3d.gd` | l'eau qui monte, le feu qui prend, le temps qu'il fait |
 | `traces_3d.gd`, `effets_3d.gd` | ce qui vole au travail et reste au sol ; fumées, poussières, gerbes |
 | `galerie_3d.gd`, `piece_3d.gd` | sous terre, et chez soi |
+| `grande_piece_3d.gd` | l'intérieur d'un grand bâtiment, un étage à la fois |
 
 Réglages : `data/vue3d.json`. Longueur des pas : `data/vue3d_allures.json`. Contours : `data/vue3d_empreintes.json`.
 
@@ -120,3 +121,13 @@ photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langu
 - **Gestes du corps** : `outils/modeles3d/gestes_corps.py` (saut, nage, coucher, lever). On nage dès que l'eau est au ventre (`vue_3d.NAGE_M`).
 - **Eau qui coule** : `rivieres.courant` donne le sens, `vue_3d.courant` la vitesse (pente, largeur : `data/vue3d.json` « courant »), `terrain_3d._courants` la porte aux sommets, `eau.gdshader` déplace rides et écume. Le nageur est emporté. L'image de l'écran lue par un shader a déjà reçu le ton AgX : la défaire par `vrai()`, sinon tout y vire au noir.
 - Vérifier : `tests/test_gestes_3d.gd` ; films : `tests/capture_gens_3d.gd` (arbre, chute, brule, marche, course, pierres, saut, nage, dormir, hutte, riviere).
+
+## Entrer dans les grands bâtiments (1er janvier, Axel : la tour jardin « ça devrait être une tour avec des escaliers et plein d'appartements »)
+
+- **Plans** : `outils/modeles3d/plans_interieurs.py` décrit 43 bâtiments (67 étages différents : murs, portes, meubles, cage d'escalier, places des gens), vérifie que chaque meuble et chaque porte s'atteint à pied, et écrit `data/carte/plans_interieurs.json`. `grands_interieurs.py` et `mobilier.py` en tirent `piece_<plan>.glb` et `mob_<meuble>.glb`. Changer un plan : relancer le premier, puis les modèles, puis l'import.
+- **Un étage = une pièce** : chacun a son rang dans `gen.interieurs` (« plan », « etage », « bas »), ouvert par `scripts/etages.gd`. Seulement en relief (`gen.en_relief`) ; à plat, l'ancienne pièce unique reste. Demander la pièce par `gen.piece(rang)`, jamais par `interieurs.json`, qui ne sait rien des étages.
+- **Escalier** : on marche dessus. Au milieu du palier, on passe d'un rang à l'autre et `vue3d.glisser_d_etage` décale caméra et corps du même pas : rien ne saute à l'œil. Ascenseur : `scripts/fenetre_ascenseur.gd`. Au toucher, `etages.vers` cherche le chemin par les portes.
+- **Chez soi dans une tour** : l'appartement du joueur est un des logements d'un étage ; on ne meuble que là.
+- **Ce que la cité a bâti** : `scripts/portes_cite.gd` pose une porte sur le bâtiment fini le plus proche ; on visite, on ne s'installe pas.
+- **Dessin** : `bati_dedans.gdshader` coupe net les murs (tranche brune), les façades tournées vers l'œil disparaissent, le vide autour est d'une seule teinte (`vide_etage`). De 70 000 à 165 000 triangles, 9 à 17 tracés.
+- Vérifier : `tests/test_etages.gd` ; images : `tests/capture_etages.gd` (« tous » : chaque étage).

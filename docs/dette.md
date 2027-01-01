@@ -768,7 +768,15 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 
 - Dans une partie à plusieurs, l'invité ne voit pas les causeries et ne peut pas parler aux gens : tout se passe chez l'hôte.
 - Les conversations sont muettes : aucune voix, aucun murmure de foule (un enregistrement demande l'accord de deux agents).
-- Les maisons que la cité bâtit seule ne s'ouvrent pas : on n'y voit personne. Celles que le joueur pose, si.
+- Les maisons que la cité bâtit seule s'ouvrent en 3D (`portes_cite.gd`), jamais à plat.
 - Les bouches ne bougent pas : on lit les gestes et les phrases.
 - Traductions jamais relues par quelqu'un dont c'est la langue.
 - Rythme des causeries et poids de l'humeur réglés à l'estime, pas par une longue partie.
+
+## Intérieur des grands bâtiments (01/01/2027)
+
+- À plat (2D), rien ne change : la tour jardin et l'immeuble gardent leur pièce unique, les autres grands bâtiments ne s'ouvrent pas. Une partie quittée à l'étage y reprend devant la porte.
+- Une tour ne montre que des étages d'habitation semblables (deux ou trois plans qui alternent), pas cinquante plans différents.
+- Dans un bâtiment bâti par la cité, on visite : pas de meubles à poser, et un poste de travail s'explique sans ouvrir sa fenêtre.
+- Dans une partie à plusieurs, l'invité n'ouvre pas les bâtiments de la cité, et n'ouvre les autres qu'après l'hôte.
+- Huit étages sur soixante-sept n'ont pas de places prévues pour les gens (écurie, rempart, haut des moulins et de l'horloge, salle des malades) : ils s'y tiennent au hasard.

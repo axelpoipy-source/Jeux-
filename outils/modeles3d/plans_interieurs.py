@@ -334,7 +334,6 @@ def appart_jardin(p, x0, y0, y1, k, num, miroir=False):
     s.o("plante_palme", -.45)
     s.e("television", 2.1)
     s.e("plante_pot", 3.15)
-    s.s("tableau", 1.7)
     p.fenetre("n", 1.5, rideau=k)
     p.fenetre("n", 4.1, .7, 1.4)
     p.fenetre("n", 6.4, 1.6, 1.3)
@@ -395,8 +394,8 @@ def tour_etage(n):
         p.fenetre("e", y)
     c = p.salle(3.4 - 2.0, -11.4, 3.4, -9.4)
     p.meuble("plante_palme", 2.95, -10.95)
-    for x in (-9.5, -4.5, 1.5, 9.5):
-        p.meuble("applique", x - .2, -7.44 - EP / 2, 180)
+    for x in (-11, -7, 7, 11):                                       # jamais sur un mur qu'on voit de dos : il s'efface, elles flotteraient
+        p.meuble("applique", x, -9.36 + EP / 2, 0)
     for x in (-8.5, 0, 8.5):
         p.lampe_en(x, -8.4)
     return p
@@ -933,7 +932,6 @@ def chateau():
     b.meuble("cheminee_pierre", 9.55, -8.9, 270)
     for s in (-1, 1):
         b.meuble("mannequin_armure", s * 1.9, -.6, 180)
-        b.meuble("bouclier", s * 3.2, -.03, 180)
     b.meuble("ratelier_armes", 9.7, -12.2, 270)
     b.meuble("coffre", 6.0, -13.6)
     b.meuble("coffre", 4.6, -13.6)

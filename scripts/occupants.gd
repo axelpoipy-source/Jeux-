@@ -47,8 +47,11 @@ func _ajouter(cle: String, graine: int, petit: bool) -> Occupant:
 
 
 # ------------------------------------------------------------------ chez les gens
+## En créatif, un grand bâtiment posé sans cité a aussi ses gens : sinon la tour serait vide.
 func _habite(rang: int) -> bool:
-	return rang >= 0 and ames.carte.cite != null and ames.carte.cite.existe() and not Etat.invite
+	if rang < 0 or Etat.invite:
+		return false
+	return ames.carte.cite != null and ames.carte.cite.existe() or Etat.creatif and not _coins(rang).is_empty()
 
 
 func _peupler(rang: int) -> void:
