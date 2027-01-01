@@ -554,6 +554,8 @@ func modele_de(def: Dictionary, p: Vector2) -> String:
 var _bords: Dictionary = {}
 
 func _au_bord_de_l_eau(p: Vector2) -> bool:
+	if carte == null:
+		return false
 	var q := Vector2i(p)
 	if not _bords.has(q):
 		_bords[q] = [40.0, 90.0].any(func(r): return range(8).any(func(k): return carte.eau_a(p + Vector2.from_angle(k * PI / 4.0) * r) != 0))

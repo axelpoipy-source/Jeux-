@@ -149,7 +149,7 @@ void fragment() {
 				float b = t.a * (0.65 + 0.35 * sin(TIME * 1.7 + ici.y * 3.0 + ici.x * 7.0)) * smoothstep(3.4, 0.6, ici.y);
 				braise = vec3(1.9, 0.42, 0.06) * b + vec3(0.9, 0.55, 0.15) * b * b * b;
 			}
-			ALBEDO = mix(ALBEDO, c * (0.10 + 1.80 * t.r), la);
+			ALBEDO = mix(ALBEDO, c * (0.25 + 1.50 * t.r), la);
 		} else if (peinte && !feuille) {
 			vec3 w = pow(abs(normalize(debout)), vec3(6.0));
 			w /= w.x + w.y + w.z;

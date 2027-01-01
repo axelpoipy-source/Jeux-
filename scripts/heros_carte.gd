@@ -1302,7 +1302,7 @@ func _maj_nage() -> void:
 
 ## La rivière emporte le nageur, plus fort où elle court (data/vue3d.json « courant »).
 func _porte_par_le_courant(delta: float) -> void:
-	var q := position + carte.vue3d.courant(position) * float(Donnees.vue3d["courant"]["porte"]) * 16.0 * delta
+	var q: Vector2 = position + carte.vue3d.courant(position) * float(Donnees.vue3d["courant"]["porte"]) * 16.0 * delta
 	if q != position and carte.libre(q, 4.0, self):
 		position = q
 

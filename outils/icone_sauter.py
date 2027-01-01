@@ -25,5 +25,7 @@ membre([(8.5, 4.7), (11.0, 4.9), (12.6, 3.3)], 1.2, PEAU)         # bras avant, 
 d.ellipse((8.1 * S, 0.9 * S, 11.0 * S, 3.8 * S), fill=PEAU)
 for x0, x1, y in ((4.0, 12.0, 14.4), (6.2, 9.8, 12.9)):
     membre([(x0, y), (x1, y)], 0.7, ELAN)
-im.resize((32, 32), Image.LANCZOS).save(A + "/ui/icone_sauter.png")
+petite = im.resize((32, 32), Image.LANCZOS)
+petite.putalpha(petite.getchannel("A").point(lambda a: 255 if a > 110 else 0))
+petite.save(A + "/ui/icone_sauter.png")
 im.resize((64, 64), Image.LANCZOS).save(A + "/lisse/ui/icone_sauter.lisse", "WEBP", lossless=True)
