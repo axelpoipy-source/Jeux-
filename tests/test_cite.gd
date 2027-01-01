@@ -60,7 +60,7 @@ func avancer(cite: Node, jours: float) -> void:
 
 func _jouer() -> void:
 	await images(5)
-	await _partie.nouvelle_partie(20)
+	await _partie.nouvelle_partie(6)
 	await images(5)
 	var cite: Node = _partie.monde.cite
 	var hud: Node = _partie.hud

@@ -58,7 +58,7 @@ func secondes(d: Node, n: int) -> void:
 
 func _jouer() -> void:
 	await images(5)
-	await _partie.nouvelle_partie(20)
+	await _partie.nouvelle_partie(16)
 	await images(5)
 	var hud: Node = _partie.hud
 	var cite: Node = _partie.monde.cite

@@ -30,7 +30,7 @@ func verifier(ok: bool, texte: String) -> void:
 func _process(_d: float) -> bool:
 	_n += 1
 	if _n == 3:
-		_p.nouvelle_partie(7)
+		_p.nouvelle_partie(3)
 	if _n == 10:
 		_essais()
 	return false

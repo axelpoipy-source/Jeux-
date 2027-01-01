@@ -64,6 +64,7 @@ func _jouer() -> void:
 	await images(5)
 	var etat := root.get_node("Etat")
 	var tech := root.get_node("Technologies")
+	root.get_node("Etat").version_neuve = 5      # ce test suit les lieux d'un monde précis (rempart, champs, fossés)
 	await _partie.nouvelle_partie(7)
 	await images(5)
 	for id in ["agriculture", "poterie", "bronze", "lance_bronze", "armee", "traites"]:
