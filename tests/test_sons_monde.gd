@@ -49,14 +49,16 @@ func _avis() -> void:
 	verifier(_sons_du_monde().size() > 20 and sans.is_empty(), "%d sons, chacun avec deux avis d'accord et sa source %s" % [_sons_du_monde().size(), str(sans)])
 
 
+## Une ambiance se compte par son enregistrement : le camion reprend celui du tracteur, déjà jugé.
 func _sons_du_monde() -> Array:
 	var res := []
 	for id in _s.donnees["sons"]:
 		if str(_s.donnees["sons"][id]["fichiers"][0]).begins_with("monde/"):
 			res.append(id)
 	for a in _s.donnees["ambiances"]:
-		if str(a["fichier"]).begins_with("monde/"):
-			res.append(a["id"])
+		var id := str(a["fichier"]).get_file().get_basename()
+		if str(a["fichier"]).begins_with("monde/") and not res.has(id):
+			res.append(id)
 	return res
 
 
