@@ -446,6 +446,7 @@
    "village_u": 150,
    "jonction_u": 20,
    "voie_u": 5.5,
+   "croise_u": 3.9,
    "ecart_u": 52,
    "patience_s": 4,
    "autour_u": 1000,

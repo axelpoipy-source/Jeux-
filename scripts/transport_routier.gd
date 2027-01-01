@@ -343,6 +343,13 @@ func _conduire(x: Dictionary, t: Dictionary, l: Dictionary, delta: float) -> voi
 	# la caisse vire moins vite que ses roues avant
 	var cap: float = Voies.cap(t["pts"], t["cumul"], x["s"], 10.0)
 	x["cap"] = rotate_toward(float(x.get("cap", cap)) if x.has("cap") and x["s"] > 1.0 else cap, cap, maxf(0.02, float(x["v"]) * 0.09) * delta)
+	# deux véhicules qui se croisent se serrent chacun sur leur bas-côté, sans se frôler
+	var serre := 0.0
+	for y in _flotte.values():
+		if y != x and y["w"] != null and y["w"].position.distance_to(p) < 110.0 and Vector2.from_angle(y["w"].a).dot(Vector2.from_angle(x["cap"])) < -0.5:
+			serre = float(c["croise_u"])
+	x["serre"] = move_toward(float(x.get("serre", 0.0)), serre, float(x["v"]) * 0.14 * delta)
+	p += Vector2(-sin(x["cap"]), cos(x["cap"]) * KY) * float(x["serre"])
 	x["p"] = p
 	x["w"].montrer(Transports.dessin(m, bord[0] if not bord.is_empty() else {}), p, x["cap"], x["s"])
 
