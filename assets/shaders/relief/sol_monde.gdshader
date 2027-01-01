@@ -112,7 +112,7 @@ void fragment() {
 	c *= 1.0 - 0.35 * saison.w;
 	float ng = saison.z * (1.0 - UV.y) * (1.0 - smoothstep(0.35, 0.7, COLOR.a));
 	c = mix(c, vec3(0.80, 0.87, 0.95) * (0.93 + 0.07 * b), smoothstep(0.30, 0.55, ng * mix(0.95, 0.72, foule) - (b - 0.5) * 0.7));
-	ALBEDO = c;
+	ALBEDO = c * a_l_ombre(monde);
 	float h0 = texture(bruit_monde, p * 0.55).r;
 	vec2 g = vec2(texture(bruit_monde, (p + vec2(0.06, 0.0)) * 0.55).r, texture(bruit_monde, (p + vec2(0.0, 0.06)) * 0.55).r) - h0;
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(-g.x * 1.3 - creuse.x, 0.0, -g.y * 1.3 - creuse.y, 0.0)).xyz - (VIEW_MATRIX * vec4(taille, 0.0)).xyz);

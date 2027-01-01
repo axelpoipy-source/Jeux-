@@ -112,6 +112,10 @@ nuages={
 "type": "float",
 "value": 0.45
 }
+nuee={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0.01)
+}
 devant_l_oeil={
 "type": "float",
 "value": 2.6

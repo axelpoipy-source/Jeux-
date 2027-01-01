@@ -125,6 +125,58 @@ def jupe(etages, teintes, graine, cotes=7, souple=.05):
     return assemble(*P)
 
 
+def ramilles(boules, bouts, L, graine, ec, yt, h, tronc):
+    """Les petites branches qui portent les feuilles, de la branche à la peau de chaque masse : l'hiver, c'est ce qui reste."""
+    r = np.random.default_rng(graine + 901)
+    V, N, F, I = [], [], [], []
+    somme = [0]
+    rang = [0.]                               # le tirage de la branche : elle se retire entière, avec ses rameaux
+
+    def brin(pts, ray):                       # trois côtés, la pointe fermée
+        pts = np.array(pts)
+        k = len(pts)
+        d = _u(pts[-1] - pts[0])
+        a = _u(np.cross(d, (.3, .2, .9)))
+        b = np.cross(d, a)
+        c = np.stack([a * np.cos(t) + b * np.sin(t) for t in (0, 2.094, 4.189)])
+        v = np.concatenate([(pts[i] + c * ray * (1 - i / (k - 1)) ** .8) for i in range(k - 1)] + [pts[-1:]])
+        q, z = np.arange(3), np.array([1, 2, 0])
+        f = [np.concatenate([np.stack([q, z, q + 3], 1), np.stack([z, z + 3, q + 3], 1)]) + 3 * i for i in range(k - 2)]
+        f.append(np.stack([q, z, np.full(3, 3)], 1) + [0, 0, 0] + 3 * (k - 2))
+        V.append(v)
+        N.append(np.concatenate([c] * (k - 1) + [d[None]]))
+        F.append(np.concatenate(f) + somme[0])
+        somme[0] += len(v)
+        I.append(np.full(len(v), -rang[0]))
+
+    gros = max(.010, .030 * min(1., tronc / .42))
+    for (c, s), dep in zip(boules, bouts):
+        c, s, dep = np.array(c, float), np.array(s, float), np.array(dep, float)
+        n = [15, 9, 5][L]
+        for i in range(n):
+            rang[0] = r.uniform(0, 1)
+            y = 1 - 1.4 * (i + .5) / n       # davantage vers le haut que vers le bas
+            a = i * 2.399 + r.uniform(-.3, .3)
+            d = np.array([np.cos(a) * (1 - y * y) ** .5 if abs(y) < 1 else 0, y, np.sin(a) * (1 - y * y) ** .5 if abs(y) < 1 else 0])
+            bout = c + d * s * r.uniform(.86, 1.06)
+            l = dep - c
+            u = np.clip((bout - c) @ l / max(l @ l, 1e-6) + .2 + r.uniform(0, .4), r.uniform(.02, .6), .85)        # elle part de la branche, un peu avant d'être en face
+            p = c + l * u
+            o = np.linalg.norm(bout - p)
+            mi = p + (bout - p) * .52 - UP * .13 * o + r.normal(0, .06, 3) * o
+            brin([[p, p + (mi - p) * .55 + r.normal(0, .05, 3) * o, mi + (bout - mi) * .35 + r.normal(0, .05, 3) * o - UP * .02 * o, bout], [p, mi, bout], [p, bout]][L], gros * [1, 1.3, 2.2][L] * r.uniform(.7, 1.1))
+            for j in range([5, 2, 0][L]):
+                u = r.uniform(.30, .92)
+                q = p + (mi - p) * u * 2 if u < .5 else mi + (bout - mi) * (u * 2 - 1)
+                e = _u(_u(bout - p) * .9 + r.normal(0, .55, 3) * (1, .6, 1) + UP * .45)
+                brin([q, q + e * np.mean(s) * r.uniform(.22, .42) * (1.25 - .6 * u)], gros * [.45, .7][L] * r.uniform(.7, 1.1))
+    v = np.concatenate(V)
+    m = len(v)
+    t = r.uniform(.1, .5, m)[:, None]
+    return {"v": v, "n": np.concatenate(N), "f": np.concatenate(F), "c": (rgb(ec[0]) * (1 - t) + rgb(ec[1]) * t) * .55, "g": np.full(m, .1), "ao": np.full(m, .9),
+            "s": np.clip((v[:, 1] - yt) / h, 0, 1) * .03, "uv2": np.stack([np.full(m, -1.), np.concatenate(I)], 1)}       # uv2 négatif : du bois, pour feuillage.gdshader
+
+
 def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d6750"), feuille=.235, n=5000, large=1., tronc=.42, haut=.36,
             tors=1., pointe=.5, forme=.55, taches=None, epines=False, fruits=None, tetard=False, mousse=.6, retombe=.35, sorte="ovale"):
     rr = np.random.default_rng(graine)
@@ -133,12 +185,14 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
     pli = rr.uniform(-.22, .22, 2) * tors * h / 7
     fourche = np.array([pli[0], yt, pli[1]])
     racines = rr.uniform(-.3, .3, 6), rr.uniform(.75, 1.25, 6)
+    bouts = []
     boules = [(c + fourche * (1, 0, 1) * np.clip(c[1] / yt - .6, 0, 1), s) for c, s in couronne(genre, h, rr, large, haut)]
     br = "6b5641"
     if genre == "cepee":
         for i, (c, s) in enumerate(boules):
             a = i * 2.399
             d = np.array([np.cos(a), 0, np.sin(a)])
+            bouts.append(d * tronc * 1.2 + UP * h * .15)
             f.ajoute(meche([d * tronc * .5 - UP * .1, d * tronc * 1.2 + UP * h * .15, c], tronc * .24, .015), br, .03)
     else:
         mil = fourche * (.35, .5, .35) + np.array([rr.uniform(-.1, .1), 0, rr.uniform(-.1, .1)]) * tors
@@ -152,9 +206,11 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
             f.ajoute(meche([d * tronc * .5 + (0, .55 * tronc / .42, 0), d * tronc * 1.15 + (0, .16 * tronc / .42, 0), d * l + (0, -.03, 0), d * l * 1.35 + (0, -.16, 0)], tronc * .42, .05 * tronc / .42), br, .16 * tronc / .42)
         for i, (c, s) in enumerate(boules):
             if genre == "colonne" and i % 2:
+                bouts.append((c[0] * .2, c[1] - s[1] * .5, c[2] * .2))
                 continue
             dep = fourche + (0, np.clip(c[1] - yt, -.1 * h, .45 * h) * (.35 if genre in ("rond", "pleureur") else (.0 if genre == "parasol" else .75)), 0)
             m = (dep + c) / 2 + (0, -h * .035 if genre != "parasol" else h * .02, 0)
+            bouts.append(m)
             f.ajoute(meche([dep, m, c], tronc * (.42 if genre in ("rond", "pleureur", "parasol") else .22), .03), br, .08 * min(1, tronc / .3))
     pas = max(.024, .045 * min(1., tronc / .36))
     m = f.maille(pas, [4200, 1100, 150, 36][L], ecorce(.035 * min(1, tronc / .4), 7 * (.42 / tronc) ** .5, graine) if L < 2 else None)
@@ -211,6 +267,8 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
     e = np.linalg.norm(o / ey, axis=1)
     fo["ao"] *= np.clip(.40 + .75 * e, .3, 1)
     fo["n"] = _u(fo["n"] + _u(o / ey) * .55)
+    if L < 3:
+        fo = assemble(fo, ramilles(boules, bouts, L, graine, ec, yt, h, tronc))
     out = {"argile": _sol(m), "feuillage": fo}
     if fruits and L < 2:
         coul, taille, nombre, sorte = fruits

@@ -119,6 +119,9 @@ func configurer(p: Node) -> void:
 	effets = Effets.new()
 	effets.vue = self
 	add_child(effets)
+	ambiance = preload("res://scripts/vue3d/ambiance_3d.gd").new()
+	ambiance.vue = self
+	add_child(ambiance)
 	moulins = Moulins3D.new()
 	moulins.vue = self
 	add_child(moulins)
@@ -680,6 +683,7 @@ func _process(delta: float) -> void:
 	_cadrer(h)
 	_eclaircir_l_herbe()
 	temps.avancer(delta, h)
+	ambiance.avancer(delta, h)
 	if _piece is GrandePiece:
 		_piece.suivre(delta, vise_vu, _nuit_du_ciel())
 		if not _a_preparer.is_empty() and GrandePiece.preparer(self, _a_preparer[0], 1.5):
@@ -1123,6 +1127,7 @@ const Bataille3D := preload("res://scripts/vue3d/bataille_3d.gd")
 const Crue3D := preload("res://scripts/vue3d/crue_3d.gd")
 var bataille: Node3D
 var mines: Node3D
+var ambiance: Node3D                    # nuages, faisceaux, papillons, feuilles (scripts/vue3d/ambiance_3d.gd)
 var moulins: Node3D
 var physique: Node3D                    # ce qui tombe, roule et flotte (scripts/vue3d/physique_3d.gd)
 const Moulins3D := preload("res://scripts/vue3d/moulins_3d.gd")

@@ -27,7 +27,7 @@
     {"h": 0.36, "soleil": [34, 70], "teinte": "ffeccc", "force": 1.19, "haut": "3a7cc6", "bas": "c4dfea", "amb": 0.53, "ambc": "b0c4e8", "brume": 0.0044, "brumec": "c6d8de", "nuit": 0.0},
     {"h": 0.5, "soleil": [56, 30], "teinte": "fff0d6", "force": 1.19, "haut": "2f74c4", "bas": "b9dcec", "amb": 0.54, "ambc": "b0c8ea", "brume": 0.0039, "brumec": "bcd6e2", "nuit": 0.0},
     {"h": 0.66, "soleil": [34, -40], "teinte": "ffe9c0", "force": 1.23, "haut": "3f7cc2", "bas": "d6e2e0", "amb": 0.52, "ambc": "a9bee4", "brume": 0.0039, "brumec": "cfd6cc", "nuit": 0.0},
-    {"h": 0.75, "soleil": [16, -62], "teinte": "ffc98a", "force": 1.19, "haut": "4a74b0", "bas": "f4cfa4", "amb": 0.45, "ambc": "9fa8d6", "brume": 0.0050, "brumec": "e2c4a0", "nuit": 0.0},
+    {"h": 0.75, "soleil": [16, -62], "teinte": "ffc98a", "force": 1.19, "haut": "4a74b0", "bas": "f4cfa4", "amb": 0.45, "ambc": "9fa8d6", "brume": 0.0050, "brumec": "cdbcb0", "nuit": 0.0},
     {"h": 0.82, "soleil": [14, -80], "teinte": "b9a8e0", "force": 0.44, "haut": "24356a", "bas": "8a6a86", "amb": 0.85, "ambc": "7c8cc4", "brume": 0.0060, "brumec": "5a5a80", "nuit": 0.6},
     {"h": 0.9, "soleil": [30, -160], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 1.15, "ambc": "6484c4", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0},
     {"h": 1.0, "soleil": [38, -210], "teinte": "8fb0ff", "force": 0.55, "haut": "0b1836", "bas": "24406b", "amb": 1.15, "ambc": "6484c4", "brume": 0.0060, "brumec": "1c3156", "nuit": 1.0}
@@ -64,6 +64,13 @@
     },
     "bousculer": {"sauf": ["sable_sol", "argile_sol", "ocre_sol"], "portee_m": 0.38, "large_m": 1.05, "haut_m": 0.34, "part": 0.5, "au_plus_m": 1.2},
     "charrie": {"tous_les_s": 1.6, "au_plus": 7, "portee_m": 26, "sortes": ["derive", "derive"]}
+  },
+  "ambiance": {
+    "note": "La lumière qui vit et les détails de l'air (scripts/vue3d/ambiance_3d.gd). nuages : l'ombre qu'ils promènent sur le pays ; faisceaux : le soleil bas entre les arbres ; papillons et feuilles mortes : combien, à quelle distance, en quelles saisons, près de combien d'arbres ; finesse : en dessous de cette qualité, on s'en passe.",
+    "nuages": {"large_m": 190, "m_par_s": 2.6, "force": 0.42},
+    "faisceaux": {"n": 14, "rayon_m": 22, "matiere": "trouee", "bois_m": 7, "arbres": 2, "finesse": 0.7},
+    "papillons": {"n": 12, "rayon_m": 15, "matiere": "papillon", "saisons": ["printemps", "ete"], "finesse": 0.5},
+    "feuilles": {"n": 110, "rayon_m": 12, "matiere": "feuille_morte", "saisons": ["automne"], "bois_m": 4, "arbres": 1, "finesse": 0.5}
   },
   "roche_du_pays": {"calcaire": "c9bd9f", "granite": "a39c94", "gres": "b09a80", "basalte": "6d6a6b"},
   "roches": ["roche", "cailloux", "grotte", "bloc_", "flanc_", "craie", "granit", "calcaire", "gres", "basalte", "aiguille", "dalle", "kopje", "galets", "lierre_rocher", "lichen", "eboulis", "front_taille", "galerie_", "affleure_", "eclat_", "tas_mine", "deblais_mine"],

@@ -269,7 +269,7 @@ void fragment() {
 		g = 0.0;
 	}
 #endif
-	ALBEDO = c;
+	ALBEDO = c * a_l_ombre(monde);
 	AO = COLOR.a;
 	AO_LIGHT_AFFECT = 0.45;
 	ROUGHNESS = mix(0.95, 0.12, g);

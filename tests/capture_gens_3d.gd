@@ -344,3 +344,30 @@ func hutte() -> void:
 	await _filmer(7.5, func(i):
 		if i == 10:
 			_p.humain.geste(6.5, Callable(), o.position, "dormir"))
+
+
+## La lumière qui vit : un bois au soleil bas, des papillons au printemps, des feuilles en automne, des nuages qui passent.
+## HEURE (0 à 1), SAISON (identifiant), LACET et PLONGEE (degrés) choisissent l'image.
+func ambiance() -> void:
+	var etat := root.get_node("Etat")
+	var de := func(nom: String, sinon: float) -> float: return float(OS.get_environment(nom)) if OS.get_environment(nom) != "" else sinon
+	var jour := float(etat._tribu()["duree_jour_s"])
+	etat.monde_creatif["temps"] = "clair"
+	etat.temps_jeu = (float(de.call("HEURE", 0.32)) + 1.0) * jour
+	for i in 400:
+		if OS.get_environment("SAISON") in ["", str(etat.saison().get("id"))]:
+			break
+		etat.temps_jeu += jour
+	etat.temps_jeu += float(de.call("JOURS", 0.0)) * jour
+	var l: Array = _p.monde.autour(_p.humain.position, 1400.0).filter(func(o): return "def" in o and str(o.def.get("espece", "")) != "")
+	if not l.is_empty():
+		_p.humain.position = l[l.size() / 2].position + Vector2(30, 60)
+	_camera(de.call("LACET", 0.0), de.call("PLONGEE", 16.0), 1.2)
+	await _attendre()
+	for i in 400:          # le temps que l'air se peuple
+		await process_frame
+	print("dit saison ", etat.saison().get("id"), " meteo ", etat.meteo().get("id"), " ", _p.vue3d.ambiance._bandes.values().map(func(b): return [b[1], range(b[0].multimesh.instance_count).filter(func(i): return b[0].multimesh.get_instance_transform(i).origin.y > -400).size()]), " soleil ", _p.vue3d._soleil.basis.z, " ", _p.monde.biome_a(_p.humain.position), " ", _p.vue3d.ambiance._bandes["faisceaux"][0].multimesh.get_instance_transform(3).origin, _p.vue3d.vers3(_p.humain.position), " ", _p.vue3d.get_viewport().get_camera_3d().global_position)
+	await _filmer(0.2)
+	if OS.get_environment("SANS") != "":        # la même image sans cette bande, pour comparer
+		_p.vue3d.ambiance.c[OS.get_environment("SANS")]["finesse"] = 99.0
+		await _filmer(0.2)

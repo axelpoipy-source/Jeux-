@@ -3,6 +3,14 @@
 global uniform vec4 saison;
 global uniform sampler2D bruit_monde : filter_linear_mipmap, repeat_enable;
 
+// L'ombre des nuages qui passe sur le pays (scripts/vue3d/ambiance_3d.gd). nuee : décalage, force, échelle.
+global uniform vec4 nuee;
+float a_l_ombre(vec3 p) {
+	if (nuee.z <= 0.0) { return 1.0; }
+	float n = textureLod(bruit_monde, p.xz * nuee.w + nuee.xy, 2.5).r;
+	return 1.0 - nuee.z * smoothstep(0.48, 0.60, n);
+}
+
 // Un bruit posé sur les trois faces : il ne s'étire jamais sur une paroi.
 float grain(vec3 p, vec3 n, float f) {
 	vec3 w = pow(abs(n), vec3(4.0));
