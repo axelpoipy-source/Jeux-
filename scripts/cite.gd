@@ -24,6 +24,7 @@ var regne: Node = null             # gouverner la cité (scripts/regne.gd), la t
 var diplomatie: Node = null        # voisins, soldats et guerre (scripts/diplomatie.gd)
 var marine: Node2D = null          # port, navires et pêche (scripts/marine.gd)
 var perils: Node = null            # crues, incendies, maladies, hivers durs (scripts/perils.gd)
+var vapeur: Node2D = null        # scripts/vapeur.gd
 var courant: Node2D = null       # scripts/courant.gd
 var espace: Node2D = null        # fusées, colonies et victoire (scripts/espace.gd)
 var _attente := 0.0
@@ -66,6 +67,9 @@ func configurer(c: Node2D, p: Node) -> void:
 	marine = Marine.new()
 	add_child(marine)
 	marine.configurer(self, partie)
+	vapeur = preload("res://scripts/vapeur.gd").new()
+	add_child(vapeur)
+	vapeur.configurer(self, partie)
 	courant = preload("res://scripts/courant.gd").new()
 	add_child(courant)
 	courant.configurer(self, partie)
@@ -77,6 +81,15 @@ func configurer(c: Node2D, p: Node) -> void:
 			_recettes[b["recette"]] = partie.camp.recette(b["recette"])
 	if existe():
 		_tout_redessiner()
+
+
+## Ce qui se tire d'un point à un autre, dans l'ordre où on l'apprend : {sorte : nœud}.
+func lignes() -> Dictionary:
+	return {"route": routes, "arbre_transmission": vapeur.lignes, "voie_ferree": voies, "ligne_electrique": courant.lignes}
+
+
+func ligne(sorte: String) -> Node2D:
+	return lignes().get(sorte)
 
 
 func existe() -> bool:
@@ -147,6 +160,7 @@ func peut_naitre() -> bool:
 ## Avance la cité de dj journées : vivres, matières, chantiers, savoir, naissances.
 func compter(dj: float) -> void:
 	_memo.clear()
+	vapeur.compter(dj)
 	courant.compter(dj)
 	perils.compter(dj)
 	var c: Dictionary = Etat.cite
@@ -283,14 +297,16 @@ func _rapporte(d: Dictionary) -> Dictionary:
 func fabriques() -> Array:
 	if not _memo.has("fabriques"):
 		var par := {}
+		var elans := {}                   # la courroie de la machine à vapeur : leurs artisans en font plus
 		for l in lots():
 			if bati(l):
 				par[l["t"] + "|" + l["r"]] = int(par.get(l["t"] + "|" + l["r"], 0)) + 1
+				elans[l["t"] + "|" + l["r"]] = float(elans.get(l["t"] + "|" + l["r"], 0.0)) + vapeur.elan(l)
 		var res := []
 		for cle in par:
 			var b := _batiment(cle.get_slice("|", 0), cle.get_slice("|", 1))
 			if b.has("fabrique"):
-				res.append({"fabrique": b["fabrique"], "postes": int(b["postes"]["artisan"]) * par[cle]})
+				res.append({"fabrique": b["fabrique"], "postes": int(b["postes"]["artisan"]) * par[cle], "elan": elans[cle] / par[cle]})
 		_memo["fabriques"] = res
 	return _memo["fabriques"]
 
@@ -306,7 +322,7 @@ func _fabriquer(n: int, dj: float, plafond: float) -> void:
 		return
 	for f in fabriques():
 		var d: Dictionary = f["fabrique"]
-		var part: float = minf(1.0, float(n) / en_tout) * int(f["postes"]) * dj * regne.effet("matieres") * apport("matieres")
+		var part: float = minf(1.0, float(n) / en_tout) * int(f["postes"]) * float(f["elan"]) * dj * regne.effet("matieres") * apport("matieres")
 		var pour_nous: bool = d.get("a_la_reserve", false)
 		if not d["produit"].keys().any(func(id): return Etat.tout_le_stock().get(id, 0) < int(d["assez"]) if pour_nous else float(s.get(id, 0.0)) < plafond):
 			continue
@@ -745,9 +761,9 @@ func _batir(travail: float) -> void:
 			return
 
 
-## Quelques pas de route ou de voie ferrée.
+## Quelques pas de route, de voie ferrée, d'arbre de transmission ou de ligne électrique.
 func _poser_un_chemin() -> bool:
-	for r in [routes, voies]:
+	for r in lignes().values():
 		if r.avancer(_puiser):
 			r.montrer()
 			return true
@@ -1198,10 +1214,8 @@ func _parcelle_libre(z: Rect2, gene: Array) -> bool:
 ## Dessine une rue : chaque terrain libre qui la borde devient un lot, que les habitants bâtiront seuls.
 ## Renvoie le nombre de lots ajoutés.
 func tracer(type: String, rue: PackedVector2Array) -> int:
-	if type == "route":
-		return routes.tracer(rue)
-	if type == "voie_ferree":
-		return voies.tracer(rue)
+	if lignes().has(type):
+		return ligne(type).tracer(rue)
 	if not existe() or quartier(type).is_empty() or rue.is_empty():
 		return 0
 	var plan := decouper(type, rue, obstacles(_cadre_de(rue).grow(120.0)))
@@ -1328,8 +1342,8 @@ func montrer_lots(changes: Array, partis: Array) -> void:
 		Etat.cite["lots"] = lots().filter(func(l): return not int(l["k"]) in partis)
 	for q in rues:
 		_refaire_rues(q)
-	routes.montrer()
-	voies.montrer()
+	for r in lignes().values():
+		r.montrer()
 	_apres_changement(-1)
 
 
@@ -1367,8 +1381,8 @@ func fonder() -> void:
 # ------------------------------------------------------------------ dessin
 func _tout_redessiner() -> void:
 	routes.reprendre_les_dalles()
-	routes.montrer()
-	voies.montrer()
+	for r in lignes().values():
+		r.montrer()
 	for l in lots():
 		if bati(l) or en_chantier(l):
 			_indexer(l)
@@ -1527,6 +1541,13 @@ func _nuit_de(l: Dictionary) -> String:
 	return str(dessins[_allure(l, dessins.size())]).trim_suffix(".png") + "_nuit.png"
 
 
+## Le courant arrive dans une rue, ou la quitte.
+func eclairer_les_rues() -> void:
+	for l in lots():
+		if bati(l) and _noeuds.has(int(l["k"])):
+			courant.eclairer(_noeuds[int(l["k"])], _nuit_de(l) if courant.rue_eclairee(int(l["q"])) else "")
+
+
 func _allure(l: Dictionary, n: int) -> int:
 	# deux voisines (numéros qui se suivent) n'ont jamais la même
 	var k := int(l["k"])
@@ -1567,7 +1588,7 @@ func _dessiner(l: Dictionary) -> void:
 	if s.texture != t:
 		s.texture = t
 		s.offset = Vector2(-int(t.get_size().x) / 2, -t.get_size().y)
-	courant.eclairer(s, _nuit_de(l) if bati(l) else "")
+	courant.eclairer(s, _nuit_de(l) if bati(l) and courant.rue_eclairee(int(l["q"])) else "")
 	# un lot qui attend ses bâtisseurs ne se voit que de haut, comme un trait de plan
 	s.visible = bati(l) or en_chantier(l) or partie.vue_haute
 
@@ -1734,7 +1755,7 @@ func reserve(p: Vector2) -> bool:
 
 ## Ce point est-il dans un quartier tracé, bâti ou non ?
 func dans_un_quartier(p: Vector2) -> bool:
-	if not routes.sous(p).is_empty() or not voies.sous(p).is_empty():
+	if lignes().values().any(func(t): return not t.sous(p).is_empty()):
 		return true
 	for q in Etat.cite.get("quartiers", []):
 		if q.has("pts"):                 # une rue dessinée : ses terrains, et elle-même

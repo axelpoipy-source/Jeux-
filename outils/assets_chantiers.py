@@ -735,6 +735,26 @@ PLANS["pompe_a_feu"] = {
               et("bois", "puits", 3, rangs=1),
               et("fer", "balancier", 6, rangs=2)]}
 
+PLANS["salle_machine"] = {
+    "zones": [("dalle", TOUT),
+              ("mur_g", P(54, 136, 150, 184, 150, 236, 54, 190)),
+              ("mur_d", P(150, 184, 180, 142, 204, 153, 204, 212, 150, 236)),
+              ("toit", P(48, 138, 80, 90, 182, 140, 150, 190)),
+              ("chem", P(124, 0, 145, 0, 145, 124, 124, 114)),
+              ("chaudiere", P(164, 234, 204, 212, 206, 192, 240, 212, 240, 240, 202, 256)),
+              ("houille_", P(200, 258, 226, 236, 250, 256, 236, 264, 204, 264)),
+              ("machine", P(28, 176, 44, 166, 76, 158, 130, 190, 146, 222, 126, 256, 28, 206))],
+    "ordre": [et("pierre", "dalle", 6, rangs=2),
+              et("brique", "mur_d", 6, rangs=4),
+              et("brique", "mur_g", 6, rangs=4),
+              et("bois", None, 3, caches=[[perche(54, 136, 80, 93, w=5), perche(150, 186, 180, 142, w=5)], [perche(80, 93, 180, 142, w=5)], [perche(102, 160, 130, 118, w=5)]]),
+              et("brique", "toit", 4, rangs=2),
+              et("brique", "chem", 5, rangs=4),
+              et("brique", "chaudiere", 3, rangs=2),
+              et("fer", "houille_", 1, rangs=1),
+              et("bois", None, 3, caches=[[perche(40, 204, 40, 170, w=4)], [perche(130, 250, 130, 205, w=4)], [perche(40, 170, 130, 205, w=4)]]),
+              et("fer", "machine", 9, rangs=3)]}
+
 PLANS["observatoire"] = {
     "zones": [("tour", TOUT),
               ("aile", R(98, 91, 165, 201)),

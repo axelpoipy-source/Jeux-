@@ -631,7 +631,8 @@ func duree_usage(meneur := true) -> float:
 		return float(def["entaille"].get("duree_usage", 1.5)) * f
 	if Repousse.d_un_coup(def):
 		f *= 1.0 + float(Donnees.repousse.get("part_geste", 0.0)) * (_cueillettes() - 1)
-	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f * carte.canaux.facteur_duree(self)
+	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f * carte.canaux.facteur_duree(self) \
+		* (carte.cite.vapeur.facteur_duree(self) if carte.cite != null and carte.cite.vapeur != null else 1.0)
 
 
 func _recolte() -> Dictionary:

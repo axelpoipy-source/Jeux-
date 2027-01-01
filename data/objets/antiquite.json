@@ -987,6 +987,7 @@
       },
       "portee_action_px": 6,
       "camp": {
+        "vapeur": {"demande": 4},
         "tache": "artisan",
         "transformations": [
           {
