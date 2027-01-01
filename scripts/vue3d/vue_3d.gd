@@ -119,6 +119,9 @@ func configurer(p: Node) -> void:
 	effets = Effets.new()
 	effets.vue = self
 	add_child(effets)
+	mines = Mines3D.new()
+	mines.vue = self
+	add_child(mines)
 	bataille = Bataille3D.new()
 	bataille.vue = self
 	add_child(bataille)
@@ -534,7 +537,7 @@ func part_batie(o: Node) -> float:
 
 ## Le modèle d'un objet, ou "" s'il n'en a pas encore.
 func modele_de(def: Dictionary, p: Vector2) -> String:
-	var id := str(def.get("id", ""))
+	var id := str(def.get("modele_3d", def.get("id", "")))
 	if not _choix.has(id):
 		var l: Array = []
 		for cle in [id, str(def.get("herite_de", "")), str(def.get("espece", "")), str(def.get("categorie", ""))]:      # chez les voisins, on bâtit comme chez nous
@@ -554,7 +557,7 @@ func modele_de(def: Dictionary, p: Vector2) -> String:
 var _bords: Dictionary = {}
 
 func _au_bord_de_l_eau(p: Vector2) -> bool:
-	if carte == null:
+	if carte == null:                              # au studio des photos (outils/lisse/rendus.gd), pas de carte
 		return false
 	var q := Vector2i(p)
 	if not _bords.has(q):
@@ -850,12 +853,16 @@ func _batir(m: Vector2i) -> void:
 
 
 func _refaire(m: Vector2i) -> void:
+	if not _terrains.has(m):                       # on est parti entre-temps (sorti d'une mine) : rien à refaire
+		return
 	var vieux: Node3D = _terrains[m]
 	var t: Node3D = vieux.get_script().new()
 	t.visible = false
 	add_child(t)
-	await t.batir(self, m, vieux.donnees)
-	if not vieux._herbe.is_empty():
+	await t.batir(self, m, carte.morceaux[m]["donnees"] if carte.morceaux.has(m) else vieux.donnees)
+	if not is_instance_valid(t):
+		return
+	if is_instance_valid(vieux) and not vieux._herbe.is_empty():
 		t.visible = false
 		await t.herber(true)
 	if not is_instance_valid(t):
@@ -881,8 +888,9 @@ func _garnir(m: Vector2i) -> void:
 		for o in charge["noeuds"]:
 			if is_instance_valid(o) and "def" in o and not a_part(o.def) and not Batis.famille_3d(o.def) and o.visible and (not o.epuise or o.def.get("epuisement", {}).has("animation_epuise")):
 				var plein: bool = not o.epuise and (not o.def.has("saisons_recolte") or o.en_saison())
-				liste.append([o.def["id"], o.position, o.def, plein, o])
-				s += "%s%d%s," % [o.def["id"], int(o.position.x), plein]
+				var de := _au_stade(o.def, o.usages)
+				liste.append([o.def["id"], o.position, de, plein, o])
+				s += "%s%d%s," % [de.get("modele_3d", o.def["id"]), int(o.position.x), plein]
 	else:
 		if not charge.is_empty() and t.signature != "":
 			return
@@ -891,12 +899,12 @@ func _garnir(m: Vector2i) -> void:
 			if str(o["id"]).begins_with("_"):
 				continue
 			var def: Dictionary = carte.def_carte(o["id"])
-			if def.is_empty() or a_part(def) or carte.retires.has(o["cle"]) or (carte.etats.get(o["cle"], {}) as Dictionary).get("epuise", false):
+			if def.is_empty() or a_part(def) or carte.retires.has(o["cle"]) or (carte.etats.get(o["cle"], {}) as Dictionary).get("epuise", false) and not def.has("galerie"):
 				continue
 			var plein: bool = not def.has("saisons_recolte") or saison in def["saisons_recolte"]
 			if not plein and def.get("hors_saison", "") == "cache":
 				continue
-			liste.append([o["id"], o["pos"].round(), def, plein])
+			liste.append([o["id"], o["pos"].round(), _au_stade(def, int((carte.etats.get(o["cle"], {}) as Dictionary).get("usages", 0))), plein])
 		s = "loin%d%s" % [liste.size(), saison]
 	if s == t.signature:
 		return
@@ -904,9 +912,18 @@ func _garnir(m: Vector2i) -> void:
 	t.garnir(liste)
 
 
+## Une galerie de mine change de forme à mesure qu'on la perce (scripts/gisements.gd).
+func _au_stade(def: Dictionary, usages: int) -> Dictionary:
+	if not def.has("galerie"):
+		return def
+	var d := def.duplicate()
+	d["modele_3d"] = Gisements.modele(def, usages)
+	return d
+
+
 ## Vit et bouge, ou change d'image : à montrer à part, pas avec le décor du morceau.
 func a_part(def: Dictionary) -> bool:
-	return conf["etapes"].has(def.get("id", "")) or def.has("comportement") or def.has("aquatique") or def.has("flammes") or def.has("lumiere")
+	return conf["etapes"].has(def.get("id", "")) or def.has("fosse") or def.has("comportement") or def.has("aquatique") or def.has("flammes") or def.has("lumiere")
 
 
 func _suivre_acteurs(delta: float) -> void:
@@ -955,7 +972,7 @@ func _recenser() -> void:
 	var fin := mini(_rang_recense + maxi(80, tous.size() / 24), tous.size())
 	for k in range(_rang_recense, fin):
 		var o = tous[k]
-		if o is ObjetCarteType and pres.distance_squared_to(o.position) < portee and (o.cle == "" or a_part(o.def)) and not Batis.famille_3d(o.def) and o.pont.is_empty() and not o.chantier.has("pont"):
+		if o is ObjetCarteType and pres.distance_squared_to(o.position) < portee and (o.cle == "" or a_part(o.def)) and not o.def.has("fosse") and not Batis.famille_3d(o.def) and o.pont.is_empty() and not o.chantier.has("pont"):
 			_vus[o.get_instance_id()] = o
 		elif not o is ObjetCarteType and pres.distance_squared_to(o.position) < portee and (o.has_meta("en3d") if o.has_meta("en3d") else _reconnaitre(o)):
 			_vus[o.get_instance_id()] = o
@@ -1064,6 +1081,8 @@ var _traits: Dictionary = {}
 const Bataille3D := preload("res://scripts/vue3d/bataille_3d.gd")
 const Crue3D := preload("res://scripts/vue3d/crue_3d.gd")
 var bataille: Node3D
+var mines: Node3D
+const Mines3D := preload("res://scripts/vue3d/mines_3d.gd")
 var crue: Node3D
 const Effets := preload("res://scripts/vue3d/effets_3d.gd")
 const Vehicules := preload("res://scripts/vue3d/vehicules_3d.gd")

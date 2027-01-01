@@ -4090,7 +4090,8 @@ func _remplir_carte(boite: Control) -> void:
 	if a == null:
 		return
 	var dessous: bool = partie.humain != null and partie.monde.sous_terre(partie.humain.position)
-	_titre(boite, str(Donnees.grottes.get("carte", {}).get("titre", Langue.t("Carte"))) if dessous else Langue.t("Carte"))
+	var mine: bool = dessous and partie.monde.gen.est_mine(partie.monde.gen.rang_grotte(partie.humain.position))
+	_titre(boite, str(Gisements.conf()["galerie"]["titre_carte"]) if mine else str(Donnees.grottes.get("carte", {}).get("titre", Langue.t("Carte"))) if dessous else Langue.t("Carte"))
 	var ecran := _taille_ecran()
 	var vue: Control = preload("res://scripts/vue_atlas.gd").new()
 	vue.custom_minimum_size = Vector2(clampf(ecran.x - 80, 220, 440), clampf(ecran.y - 130, 110, 230)).floor()

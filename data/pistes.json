@@ -59,6 +59,23 @@
       "montagne",
       "collines"
     ],
+    "fosse_malachite": ["collines"],
+    "galerie_malachite": ["montagne"],
+    "eclat_malachite": ["collines", "montagne"],
+    "fosse_hematite": ["collines", "savane", "desert"],
+    "galerie_hematite": ["montagne"],
+    "eclat_hematite": ["collines", "montagne", "savane", "desert"],
+    "fosse_galene": ["collines", "foret"],
+    "galerie_galene": ["montagne"],
+    "eclat_galene": ["collines", "montagne", "foret"],
+    "fosse_or": ["collines"],
+    "galerie_or": ["montagne"],
+    "eclat_or": ["collines", "montagne"],
+    "fosse_houille": ["collines", "foret", "plaine"],
+    "galerie_houille": ["montagne"],
+    "eclat_houille": ["collines", "montagne", "foret", "plaine"],
+    "fosse_silex": ["plaine", "collines"],
+    "fosse_ocre": ["plaine", "collines", "savane", "desert"],
     "flanc_cuivre": [
       "montagne"
     ],

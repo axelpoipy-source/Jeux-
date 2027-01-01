@@ -195,7 +195,7 @@ func _process(_delta: float) -> bool:
 		for o in gen.morceau(m.x, m.y)["objets"]:
 			if o["id"] == "grotte" and grotte_pos.x == INF:
 				grotte_pos = o["pos"]
-			if o["id"] == "flanc_cuivre" and cuivre_pos.x == INF:
+			if o["id"] in ["flanc_cuivre", "galerie_malachite", "fosse_malachite"] and cuivre_pos.x == INF:
 				cuivre_pos = o["pos"]
 	print("grotte à %.0f px du départ, filon de cuivre à %.0f px" % [grotte_pos.distance_to(depart), cuivre_pos.distance_to(depart)])
 	verifier(grotte_pos.x != INF, "une grotte sur la carte")
@@ -210,7 +210,10 @@ func _process(_delta: float) -> bool:
 			verifier(_vus.has("grotte_exploree"), "explorer la grotte (peinture pariétale)")
 	if cuivre_pos.x != INF:
 		k.suivre(cuivre_pos, true)
-		var fc: Node = k.objet_id_proche("flanc_cuivre", cuivre_pos, 4.0)
+		var fc: Node = null                  # caché sous la terre tant que la poterie n'est pas maîtrisée
+		for o in k._tous():
+			if "gisement" in o and o.def["id"] in ["flanc_cuivre", "galerie_malachite", "fosse_malachite"] and o.position.distance_to(cuivre_pos) < 4.0:
+				fc = o
 		verifier(fc != null and fc.gisement.get("minerai", "") == "malachite", "le filon porte de la malachite")
 	# --- animaux désynchronisés : une harde ne broute pas d'un même geste
 	k.suivre(depart, true)

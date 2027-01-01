@@ -1050,7 +1050,7 @@
     {
       "id": "orfevrerie",
       "decouverte_requise": true,
-      "a_trouver": "Trouve d'abord : pépite d'or, dans un flanc de montagne ou chez des marchands",
+      "a_trouver": "Trouve d'abord : pépite d'or, dans la montagne ou chez des marchands",
       "a_trouver_ressource": "pepite_or",
       "nom": "Orfèvrerie",
       "age": "antiquite",
@@ -1140,7 +1140,7 @@
     {
       "id": "argent",
       "decouverte_requise": true,
-      "a_trouver": "Trouve d'abord : galène, pierre grise et brillante, dans un flanc de montagne ou chez des marchands",
+      "a_trouver": "Trouve d'abord : galène, pierre grise et brillante, dans la montagne ou chez des marchands",
       "a_trouver_ressource": "galene",
       "nom": "Argent (coupellation)",
       "age": "antiquite",
@@ -1275,7 +1275,7 @@
       "a_faire_aussi": "Fonds d'abord du bronze au four de fondeur",
       "_doc_decouverte_aussi": "Remarque cochée par Axel le 26/12 : une cité apprenait le fer et la charrue lourde sans avoir jamais coulé de bronze.",
       "decouverte_requise": true,
-      "a_trouver": "Trouve d'abord : pierre rouge de fer (hématite) dans un flanc de montagne",
+      "a_trouver": "Trouve d'abord : pierre rouge de fer (hématite), dans les collines ou la montagne",
       "a_trouver_ressource": "hematite",
       "nom": "Fer",
       "age": "antiquite",

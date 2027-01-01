@@ -38,6 +38,8 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 	var niv: PackedFloat32Array = d["niveau"]
 	var fonds: PackedFloat32Array = d["fond"]
 	var rl: Dictionary = vue.conf["relief"]
+	_trous = vue.mines.trous(m, d)
+	_remue.resize(q * q if not _trous.is_empty() else 0)
 	for j in q:
 		if Souffle.trop():
 			await Souffle.pause()
@@ -58,6 +60,10 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 				h -= minf(nv, 1.5) / 1.5 * lerpf(float(rl["gue_m"]), float(rl["creux_m"]), smoothstep(0.15, 0.8, fd))
 			if not vue.buttes.is_empty():
 				h += vue.butte(Vector2(x, y))
+			if not _trous.is_empty():
+				var c: Vector3 = vue.mines.creux(_trous, Vector2(x, y))
+				h -= c.x
+				_remue[j * q + i] = c
 			hauts[j * q + i] = h
 			niveaux[j * q + i] = nv
 			eau_y[j * q + i] = base - float(rl["berge_m"])
@@ -70,6 +76,8 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 
 
 var _eau_y := PackedFloat32Array()
+var _trous: Array = []                # fosses de mine de ce morceau (scripts/vue3d/mines_3d.gd)
+var _remue := PackedVector3Array()    # ce qu'on y a creusé : mètres, terre à nu, paroi
 
 
 func eau(p: Vector2) -> float:
@@ -154,6 +162,10 @@ func _sol(q: int) -> void:
 			var greve := smoothstep(-0.9, 0.15, niveaux[k])
 			raide *= 1.0 - smoothstep(0.2, 0.6, greve)
 			c = c.lerp(vue.sols[vue.rang_roche][0], raide)
+			if not _trous.is_empty() and _remue[k].y > 0.0:
+				c = c.lerp(vue.mines.teinte(_trous, Vector2((m.x * n + i * pas) * u, (m.y * n + j * pas) * u), _remue[k]), _remue[k].y)
+				mt[1] *= 1.0 - _remue[k].y
+				raide = 0.0
 			c.a = greve
 			cs[k] = c
 			us[k] = Vector2(mt[1] * (1.0 - raide) * (1.0 - smoothstep(-1.0, -0.35, niveaux[k])), _chaleur(i * pas, j * pas))
@@ -230,7 +242,7 @@ func _eau(q: int, eau_y: PackedFloat32Array) -> void:
 	for j in q - 1:
 		for i in q - 1:
 			var k := j * q + i
-			if maxf(maxf(niveaux[k], niveaux[k + 1]), maxf(niveaux[k + q], niveaux[k + q + 1])) > -0.8:
+			if maxf(maxf(niveaux[k], niveaux[k + 1]), maxf(niveaux[k + q], niveaux[k + q + 1])) > -0.8 and (_remue.is_empty() or maxf(maxf(_remue[k].x, _remue[k + 1].x), maxf(_remue[k + q].x, _remue[k + q + 1].x)) <= 0.0):      # l'eau d'à côté n'entre pas dans une fosse
 				idx.append_array(PackedInt32Array([k, k + 1, k + q, k + 1, k + q + 1, k + q]))
 	if idx.is_empty():
 		return

@@ -106,6 +106,7 @@ var carte: Dictionary = {}          # data/carte/generation.json : carte vue de 
 var emprises: Dictionary = {}       # data/carte/emprises.json : boîte visible et base de chaque dessin du décor
 var pont_pieces: Dictionary = {}    # data/carte/pont_pieces.json : pièces d'un mètre de pont, par sens (scripts/pont.gd)
 var interieurs: Dictionary = {}     # data/carte/interieurs.json : l'intérieur des habitations (pièces, lumière, meubles)
+var gisements: Dictionary = {}      # data/gisements.json : minerais sous la terre, fosses et galeries de mine
 var grottes: Dictionary = {}        # data/carte/grottes.json : intérieur des grottes (galeries, trouvailles, obscurité)
 var atlas: Dictionary = {}          # data/carte/atlas.json : carte du monde qui se dévoile (couleurs, lieux, zoom)
 var symboles_carte: Dictionary = {} # data/carte/symboles.json : petits dessins semés sur la carte (outils/carte_symboles.py)
@@ -234,6 +235,7 @@ func charger() -> void:
 	symboles_carte = _lire(RACINE + "carte/symboles.json")
 	emprises = _lire(RACINE + "carte/emprises.json").get("objets", {})
 	grottes = _lire(RACINE + "carte/grottes.json")
+	gisements = _lire(RACINE + "gisements.json")
 	pont_pieces = _lire(RACINE + "carte/pont_pieces.json")
 	interieurs = _lire(RACINE + "carte/interieurs.json")
 	monde_vivant = _lire(RACINE + "monde_vivant.json")
