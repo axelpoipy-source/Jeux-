@@ -804,4 +804,4 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Une tour ne montre que des étages d'habitation semblables (deux ou trois plans qui alternent), pas cinquante plans différents.
 - Dans un bâtiment bâti par la cité, on visite : pas de meubles à poser, et un poste de travail s'explique sans ouvrir sa fenêtre.
 - Dans une partie à plusieurs, l'invité n'ouvre pas les bâtiments de la cité, et n'ouvre les autres qu'après l'hôte.
-- Huit étages sur soixante-sept n'ont pas de places prévues pour les gens (écurie, rempart, haut des moulins et de l'horloge, salle des malades) : ils s'y tiennent au hasard.
+- Huit étages sur soixante-huit n'ont pas de places prévues pour les gens (écurie, rempart, haut des moulins et de l'horloge, salle des malades) : ils s'y tiennent au hasard.

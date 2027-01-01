@@ -83,10 +83,28 @@ void fragment() {
 		}
 	}
 	float raide = smoothstep(0.80, 0.60, normalize(debout).y) * (1.0 - smoothstep(0.2, 0.6, COLOR.a));                        // la paroi : des bancs de roche, jamais la grève
+	vec3 taille = vec3(0.0);
 	if (raide > 0.0) {
-		float s = grain(monde * vec3(0.35, 1.6, 0.35), normalize(debout), 0.45);
-		float r = grain(monde, normalize(debout), 0.5);
-		c = mix(c, c * (0.45 + 1.1 * (0.55 * s + 0.45 * r)), raide);
+		vec3 nd = normalize(debout);
+		float bancs = textureLod(bruit_monde, p * 0.014, 3.0).r;
+		float y = monde.y + 3.0 * bancs + 0.05 * f;                                // des bancs à peine penchés
+		float s = grain(monde * vec3(0.35, 1.6, 0.35), nd, 0.45);
+		float r = grain(monde, nd, 0.5);
+		float cote = smoothstep(0.3, 0.7, nd.x * nd.x / max(nd.x * nd.x + nd.z * nd.z, 0.001));
+		vec4 ka = pierres(vec2(monde.x / 2.1 + 0.7 * b, y / 0.95));
+		vec4 kb = pierres(vec2(monde.z / 2.1 + 0.7 * b + 40.0, y / 0.95));
+		float net_r = smoothstep(1.2, 0.3, length(fwidth(monde)) / 0.3);
+		float joint = mix(smoothstep(0.0, 0.05 + 0.10 * f, ka.x), smoothstep(0.0, 0.05 + 0.10 * f, kb.x), cote);
+		float bloc = mix(ka.y, kb.y, cote);
+		vec3 rr = lin(COLOR.rgb) * (0.72 + 0.62 * (0.55 * s + 0.45 * r)) * mix(1.0, 0.80 + 0.40 * bloc, net_r);
+		rr = mix(rr, rr * vec3(1.08, 0.97, 0.82), smoothstep(0.5, 0.72, texture(bruit_monde, vec2(p.x + p.y, y * 0.4) * 0.09).r) * 0.8);   // coulures d'ocre
+		rr *= mix(1.0, 0.62 + 0.38 * joint, net_r);
+		float lit = fract(y / 0.37 + 0.3 * r);                                         // les lits de la pierre, fins et serrés
+		rr *= 1.0 - 0.26 * smoothstep(0.24, 0.0, lit) * net_r;
+		rr = mix(rr, rr * 0.74, smoothstep(0.42, 0.25, fract(y / 2.6)) * 0.45);       // un banc plus sombre sur deux
+		c = mix(c, rr, raide);
+		taille = (vec3(1.0, 0.0, 0.0) * ka.z + vec3(0.0, 1.0, 0.0) * ka.w) * (1.0 - cote) + (vec3(0.0, 0.0, 1.0) * kb.z + vec3(0.0, 1.0, 0.0) * kb.w) * cote;
+		taille = (taille * 0.55 + (vec3(ka.y, 0.0, kb.y) - 0.5) * 0.55) * raide * net_r;      // chaque bloc a sa facette
 	}
 	c = mix(c, c * vec3(1.18, 1.08, 0.80), smoothstep(0.5, 0.75, b) * 0.5 * UV.x * (1.0 - foule));
 	c *= mix(1.0, 0.78, smoothstep(0.45, 0.7, COLOR.a + (b - 0.5) * 0.2));
@@ -97,7 +115,7 @@ void fragment() {
 	ALBEDO = c;
 	float h0 = texture(bruit_monde, p * 0.55).r;
 	vec2 g = vec2(texture(bruit_monde, (p + vec2(0.06, 0.0)) * 0.55).r, texture(bruit_monde, (p + vec2(0.0, 0.06)) * 0.55).r) - h0;
-	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(-g.x * 1.3 - creuse.x, 0.0, -g.y * 1.3 - creuse.y, 0.0)).xyz);
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(-g.x * 1.3 - creuse.x, 0.0, -g.y * 1.3 - creuse.y, 0.0)).xyz - (VIEW_MATRIX * vec4(taille, 0.0)).xyz);
 	ROUGHNESS = 0.95;
 	creux = 1.0;
 	reflet = smoothstep(0.5, 0.75, COLOR.a) * 0.6;

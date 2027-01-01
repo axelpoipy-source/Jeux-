@@ -6023,6 +6023,8 @@
 "%d rues sans ligne": "%d条街没有电线",
 "Il faut une rivière pour faire tourner sa roue.": "需要有河流来推动水车。",
 "Glisse une maison où tu veux ; touche-la pour la tourner (R ou la molette quand tu la tiens)": "把房屋拖到任意位置；轻触可旋转（拿着时按R或滚动滚轮）",
+"La pente est trop raide.": "坡太陡了。",
+"la pente est trop raide": "坡太陡",
 "Le courant pour %d habitants, tant que le soleil brille": "阳光照耀时，为%d名居民供电",
 "Garde le courant en trop et le rend à %d habitants, toute une nuit": "储存多余的电，整夜供给%d名居民",
 "Le soleil se couche, les panneaux s'arrêtent : des accumulateurs garderaient le courant du jour pour la nuit.": "太阳落山，太阳能板停了：蓄电池能把白天的电留到夜里用。",

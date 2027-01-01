@@ -33,6 +33,7 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 	var q := n * FIN + 1
 	hauts.resize(q * q)
 	niveaux.resize(q * q)
+	_falaises.resize(q * q)
 	var eau_y := PackedFloat32Array()
 	eau_y.resize(q * q)
 	var niv: PackedFloat32Array = d["niveau"]
@@ -40,6 +41,7 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 	var rl: Dictionary = vue.conf["relief"]
 	_trous = vue.mines.trous(m, d)
 	var assises: Array = vue.moulins.assises(m)
+	var terrasses: Array = vue.moulins.terrasses(m)
 	_remue.resize(q * q if not _trous.is_empty() else 0)
 	for j in q:
 		if Souffle.trop():
@@ -59,6 +61,12 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 			h -= float(rl["berge_m"]) * smoothstep(-1.3, 0.0, nv)
 			if nv > 0.0:
 				h -= minf(nv, 1.5) / 1.5 * lerpf(float(rl["gue_m"]), float(rl["creux_m"]), smoothstep(0.15, 0.8, fd))
+			if nv < 0.0:
+				var mo: Vector3 = vue.monts(x, y)
+				h += mo.x
+				_falaises[j * q + i] = mo.y + mo.z * 0.5
+			if not terrasses.is_empty():
+				h = vue.moulins.terrasser(terrasses, Vector2(x, y), h)
 			if not vue.buttes.is_empty():
 				h += vue.butte(Vector2(x, y))
 			if not _trous.is_empty():
@@ -79,6 +87,7 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 
 
 var _eau_y := PackedFloat32Array()
+var _falaises := PackedFloat32Array()   # 1 sur une falaise, moins sur l'éboulis de son pied
 var _trous: Array = []                # fosses de mine de ce morceau (scripts/vue3d/mines_3d.gd)
 var _remue := PackedVector3Array()    # ce qu'on y a creusé : mètres, terre à nu, paroi
 
@@ -139,6 +148,30 @@ func _matiere(gx: float, gy: float, x: float, y: float) -> Array:
 	return [c, h]
 
 
+var _roches: Dictionary = {}
+## La couleur de la roche, selon le socle du pays : calcaire, granite, grès, basalte (data/vue3d.json « roche_du_pays ») ;
+## d'un pays à l'autre, elle change en une dizaine de mètres.
+func _roche_du_pays(gx: float, gy: float) -> Color:
+	if sous_terre:
+		return vue.sols[vue.rang_roche][0]
+	var g := (Vector2(m) * n + Vector2(gx, gy)) / 6.0
+	var c := Vector2i(g.floor())
+	var f := g - Vector2(c)
+	return _roche_en(c).lerp(_roche_en(c + Vector2i(1, 0)), f.x).lerp(_roche_en(c + Vector2i(0, 1)).lerp(_roche_en(c + Vector2i(1, 1)), f.x), f.y)
+
+
+func _roche_en(c: Vector2i) -> Color:
+	if not _roches.has(c):
+		var l: Dictionary = vue.conf["roche_du_pays"]
+		var s := Color(0, 0, 0)
+		for v in [Vector2i(-3, -3), Vector2i(3, -3), Vector2i(-3, 3), Vector2i(3, 3)]:
+			var q: Vector2i = c * 6 + v
+			var nom: String = vue.carte.gen.socle_a(q.x, q.y, vue.carte.biome_a(Vector2(q) * vue.carte.case_u))
+			s += (Color(str(l[nom])) if l.has(nom) else vue.sols[vue.rang_roche][0]) * 0.25
+		_roches[c] = Color(s, 1.0)
+	return _roches[c]
+
+
 func _sol(q: int) -> void:
 	var vs := PackedVector3Array()
 	var ns := PackedVector3Array()
@@ -164,7 +197,8 @@ func _sol(q: int) -> void:
 			var raide := smoothstep(0.25, 0.55, 1.0 - ns[k].y)      # une pente trop raide montre la roche
 			var greve := smoothstep(-0.9, 0.15, niveaux[k])
 			raide *= 1.0 - smoothstep(0.2, 0.6, greve)
-			c = c.lerp(vue.sols[vue.rang_roche][0], raide)
+			if raide > 0.01:
+				c = c.lerp(_roche_du_pays(i * pas, j * pas), raide)
 			if not _trous.is_empty() and _remue[k].y > 0.0:
 				c = c.lerp(vue.mines.teinte(_trous, Vector2((m.x * n + i * pas) * u, (m.y * n + j * pas) * u), _remue[k]), _remue[k].y)
 				mt[1] *= 1.0 - _remue[k].y
@@ -446,7 +480,12 @@ func garnir(liste: Array) -> void:
 			_decor.append(fume)
 		var noeud: Node = o[4] if o.size() > 4 else null
 		var place: Vector2 = o[1]
-		if _leger(def) > 0:
+		if o.size() > 5 and o[5] != Vector2.ZERO:            # le pied l'a poussée jusque-là
+			place += o[5]
+			t.origin = Vector3((place.x - vue.origine.x) / 16.0, hauteur(place), (place.y - vue.origine.y) / 16.0)
+			if noeud != null and "ecart_3d" in noeud:
+				noeud.ecart_3d = o[5]
+		elif _leger(def) > 0:
 			place += vue.formes.ecart(str(o[0]), nom, o[1], t.basis)
 			if place != o[1]:
 				t.origin = Vector3((place.x - vue.origine.x) / 16.0, hauteur(place), (place.y - vue.origine.y) / 16.0)

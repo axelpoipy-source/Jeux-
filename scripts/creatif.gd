@@ -214,6 +214,8 @@ static func place_valide(partie: Node, r: Dictionary, p: Vector2, a := 0.0) -> D
 	if roue and RoueAEau.tient(carte, RoueAEau.de(def), p, a) != "":
 		return {"ok": false, "raison": Langue.t("Il faut une rivière pour faire tourner sa roue.")}
 	if not roue and partie.camp.dans_l_eau(recette, p, a):
+		if carte.touche_une_paroi(partie.camp.sol_de(id, p, a)):
+			return {"ok": false, "raison": Langue.t("La pente est trop raide.")}
 		return _verdict("sur_terre")
 	if carte.sous_terre(p):
 		return {"ok": false, "raison": str(Donnees.grottes.get("camp_interdit", ""))}

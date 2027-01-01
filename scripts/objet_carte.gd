@@ -1172,6 +1172,8 @@ func _epuiser() -> void:
 	var ep: Dictionary = def.get("epuisement", {})
 	epuise = true
 	self.selectionne = false
+	if carte.en_3d() and str(def.get("action", "")) == "miner":
+		carte.vue3d.physique.gerbe("roche_brisee", position, Vector2.ZERO)      # elle éclate pour de bon, ses morceaux roulent
 	var revient_ailleurs := not Repousse.regle(def).is_empty()
 	if not Etat.invite and not Etat.creatif and revient_ailleurs and carte.repousse.partir(self):
 		_s_effacer()

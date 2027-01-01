@@ -1502,6 +1502,40 @@ LISSE, RESINE = ENDUIT("dfe2e0"), ("carreau", "b9c0c0")
 MOD = {"plinthe": "55595c", "portes_c": "7d8a90", "lampe": "f2f0e4"}
 
 
+def gare_routiere():
+    p = Plan("gare_routiere", 14, 9, LISSE, ("carreau", "b4b2a6"), h=4.2, pied=("carreau", "5f8f86", 1.2), **MOD)
+    p.meuble("guichet", -4.9, -6.2)                                       # la vente des billets, fermée sur le côté
+    p.cloison(-2.9, -9, -2.9, -6.2, [-7.3], 1.0)
+    p.meuble("casier_courrier", -5.0, -8.77)
+    p.cloison(3.4, -9, 3.4, -5.0)
+    p.cloison(3.4, -5.0, 7, -5.0, [4.6], 1.2)
+    q = p.salle(3.4, -9, 7, -5.0)                                         # le buffet
+    q.n("caisse_magasin", 1.5, .75)
+    q.n("etagere_murale", 1.3)
+    q.e("table_cafe", 2.4)
+    p.meuble("panneau_departs", .2, -7.4)
+    for s in (-1, 1):
+        p.meuble("banc_dossier", s * 2.2, -3.6, 180)
+    p.meuble("chariot_bagages", 2.3, -6.0)
+    p.meuble("carte_lignes", 6.97, -2.5, 270)
+    p.meuble("banc_dossier", 6.7, -2.5, 270)
+    p.meuble("carte_lignes", -6.97, -2.5, 90)
+    p.meuble("banc_dossier", -6.7, -2.5, 90)
+    for x in (-6.4, 6.4):
+        p.meuble("plante_palme", x, -.6)
+    for x in (-4.2, 4.2):
+        p.fenetre("s", x, 2.6, .9, 3.2)
+    for x in (-4.9, .2, 5.2):
+        p.fenetre("n", x, 1.8, 2.4, 3.7)
+    for x in (-4, 0, 4):
+        p.lampe_en(x, -3.0)
+    p.lampe_en(-4.9, -7.4)
+    p.lampe_en(.2, -6.5)
+    p.lampe_en(5.2, -7.2)
+    p.poste(-4.9, -5.4)
+    return p
+
+
 def centrale_electrique():
     p = Plan("centrale_electrique", 20, 14, USINE, ("carreau", "a3a196"), h=6., pied=("carreau", "c9cfca", 1.5), **MOD)
     for x in (-3.2, 3.2):
@@ -1931,7 +1965,7 @@ def batiments():
                    ("moulin_eau", lambda: moulin("moulin_eau", ("moellon", "a39a88"), ("pave", "8f8676"))), ("moulin_vent", lambda: moulin("moulin_vent", ("clin", "8f7050"), ("planche", "7d5c3e"))),
                    ("tour_guet", tour_guet), ("horloge", horloge), ("monastere", monastere), ("chateau_fort", chateau), ("draperie", draperie), ("hotel_de_ville", hotel_de_ville), ("universite", universite), ("cathedrale", cathedrale), ("halle", halle), ("hotel_dieu", hotel_dieu),
                    ("observatoire", observatoire), ("atelier_machines", atelier_machines), ("filature", filature), ("gare", gare), ("hopital", hopital), ("cabinet_physique", cabinet_physique), ("acierie", acierie), ("halle_dynamos", halle_dynamos), ("salle_accumulateurs", salle_accumulateurs), ("pompe_a_feu", pompe_a_feu),
-                   ("centrale_electrique", centrale_electrique), ("fonderie_aluminium", fonderie_aluminium), ("hangar_tracteurs", hangar_tracteurs), ("antenne_radio", antenne_radio), ("garage", garage), ("aerodrome", aerodrome), ("usine_engrais", usine_engrais), ("laboratoire", laboratoire), ("centrale_nucleaire", centrale_nucleaire), ("usine_puces", usine_puces), ("centre_spatial", centre_spatial), ("centre_calcul", centre_calcul),
+                   ("centrale_electrique", centrale_electrique), ("fonderie_aluminium", fonderie_aluminium), ("hangar_tracteurs", hangar_tracteurs), ("antenne_radio", antenne_radio), ("garage", garage), ("gare_routiere", gare_routiere), ("aerodrome", aerodrome), ("usine_engrais", usine_engrais), ("laboratoire", laboratoire), ("centrale_nucleaire", centrale_nucleaire), ("usine_puces", usine_puces), ("centre_spatial", centre_spatial), ("centre_calcul", centre_calcul),
                    ("ferme_verticale", ferme_verticale), ("centrale_fusion", centrale_fusion)):
         q = f()
         q = q if isinstance(q, list) else [q]

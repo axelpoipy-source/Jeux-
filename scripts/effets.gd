@@ -38,6 +38,8 @@ static func reglages() -> Dictionary:
 ## toutes directions, ou selon le cône « angle » autour de dir).
 func emettre(id: String, p: Vector2, dir := Vector2.ZERO, hauteur_en_plus := 0.0) -> void:
 	var d: Dictionary = Donnees.effets.get("effets", {}).get(id, {})
+	if carte != null and carte.en_3d() and carte.vue3d.physique != null:
+		carte.vue3d.physique.gerbe(id, p, dir)
 	if d.is_empty() or _parts.size() >= MAX_PARTICULES:
 		return
 	var couleurs: Array = d.get("couleurs", ["pierre_2"])

@@ -151,7 +151,7 @@ func _poser_et_effacer() -> void:
 		for c in C.chapitres(o):
 			for x in c["contenu"]:
 				for id in x["objets"]:
-					if D.objets[id].has("aquatique") or C._recette_de(id).has("pres_d_eau") \
+					if D.objets[id].has("aquatique") or C.recette_de(id).has("pres_d_eau") \
 							or D.objets[id].has("cloture"):      # elle se trace (tests/test_palissade.gd)
 						continue
 					var n := _poser([id], Vector2(0, 40))

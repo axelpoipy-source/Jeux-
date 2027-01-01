@@ -4,6 +4,7 @@ extends Node3D
 ## le morceau de terrain se refait quand un moulin paraît ou s'en va. Où il se pose : scripts/roue_a_eau.gd.
 
 const M := 16.0
+const Formes := preload("res://scripts/vue3d/formes_3d.gd")
 var vue: Node3D
 var _vus: Dictionary = {}             # moulin (instance) -> [place, clé]
 var _dans := 0.0
@@ -65,11 +66,128 @@ func sol(l: Array, p: Vector2, h: float) -> float:
 	return h
 
 
+# ------------------------------------------------------------------ sur une pente, chaque bâtiment a sa terrasse
+var _plans: Dictionary = {}           # clé -> [place, tour, cadre des murs (m), niveau (m), talus (m)], ou [] si le sol y est déjà plat
+
+
+## Ce qui est bâti : [clé, modèle, place, tour].
+func _batis() -> Array:
+	var l := []
+	if vue.carte.gen.monts == null:
+		return l
+	var ici: Vector2 = vue.ici()
+	var tous: Array = vue.carte.places.duplicate()
+	if vue.carte.vivant != null:
+		tous.append_array(vue.carte.vivant.noeuds)
+	for o in tous:
+		if not is_instance_valid(o) or not "def" in o or not "tour" in o or o.position.distance_squared_to(ici) > 1200.0 * 1200.0:
+			continue
+		var def: Dictionary = o.def
+		if not o.chantier.is_empty():
+			var r: Dictionary = vue.partie.camp.recette(str(o.chantier.get("recette", "")))
+			def = Donnees.objets.get(str(r.get("place_objet", "")), {})
+		if def.has("camp") and not def.has("roue_a_eau"):
+			l.append(["%s%s%.2f" % [def["id"], o.position, o.tour], vue.modele_de(def, o.position), o.position, o.tour])
+	var cite: Node = vue.carte.cite
+	if cite != null:
+		for e in cite.lots():
+			if e["t"] == "champs" or not (cite.bati(e) or cite.en_chantier(e)):
+				continue
+			var p := Vector2(float(e["x"]), float(e["y"]))
+			if p.distance_squared_to(ici) > 1200.0 * 1200.0:
+				continue
+			var nom: String = vue.cite.modele(e, str(e["r"]))
+			l.append(["%s%s%.2f" % [nom, p, cite.tour(e)], nom, cite.tourne(e, p), cite.tour(e)])
+	return l
+
+
+## La terrasse de ce bâtiment ; vide là où le sol est assez plat pour le porter tel quel.
+func _plan(b: Array) -> Array:
+	if _plans.has(b[0]):
+		return _plans[b[0]]
+	var res := []
+	var z := Rect2()
+	for f in Formes.de(b[1]).get("f", []):
+		for k in range(0, f.size(), 2):
+			var v := Vector2(f[k], f[k + 1])
+			z = z.expand(v) if z.size != Vector2.ZERO or z.position != Vector2.ZERO else Rect2(v, Vector2(0.01, 0.01))
+	if z.size.x > 1.2 and z.size.y > 1.2:
+		z = z.grow(0.35)
+		z.size.y += 0.6                     # le seuil
+		var mi: float = vue.sol_nu(b[2])
+		var bas := mi
+		var haut := mi
+		for c in [z.position, z.end, Vector2(z.position.x, z.end.y), Vector2(z.end.x, z.position.y)]:
+			var h: float = vue.sol_nu(b[2] + c.rotated(b[3]) * M)
+			bas = minf(bas, h)
+			haut = maxf(haut, h)
+		if haut - bas > 0.22:
+			res = [b[2], b[3], z, (bas + haut) * 0.5, clampf((haut - bas) * 1.1, 0.8, 4.0)]
+	_plans[b[0]] = res
+	return res
+
+
+func terrasses(m: Vector2i) -> Array:
+	var cadre := Rect2(Vector2(m) * vue.carte.n * M, Vector2.ONE * vue.carte.n * M).grow(260.0)
+	var res := []
+	for b in _batis():
+		if cadre.has_point(b[2]):
+			var t := _plan(b)
+			_poses[b[0]] = b[2]
+			if not t.is_empty():
+				res.append(t)
+	return res
+
+
+## Le sol h (m) en p, une fois les terrasses faites. Sous un mur, son niveau seul compte ; entre deux, le talus.
+func terrasser(l: Array, p: Vector2, h: float) -> float:
+	var somme := 0.0
+	var poids := 0.0
+	var fort := 0.0
+	for t in l:
+		var q: Vector2 = (p - t[0]).rotated(-t[1]) / M
+		var z: Rect2 = t[2]
+		var hors := Vector2(maxf(maxf(z.position.x - q.x, q.x - z.end.x), 0.0), maxf(maxf(z.position.y - q.y, q.y - z.end.y), 0.0)).length()
+		if hors >= t[4]:
+			continue
+		var w := 1.0 - smoothstep(0.0, float(t[4]), hors)
+		fort = maxf(fort, w)
+		w = w / (1.002 - w)
+		somme += w * float(t[3])
+		poids += w
+	return lerpf(h, somme / poids, fort) if poids > 0.0 else h
+
+
+var _poses: Dictionary = {}           # clé -> place : les terrasses déjà faites
+var _prochaines := 0.0
+
+
+func _suivre_les_terrasses() -> void:
+	var la := {}
+	for b in _batis():
+		la[b[0]] = b
+	for k in la:
+		if not _poses.has(k):
+			_poses[k] = la[k][2]
+			if not _plan(la[k]).is_empty():
+				_refaire(la[k][2], 260.0)
+	for k in _poses.keys():
+		if not la.has(k) and _poses[k].distance_squared_to(vue.ici()) < 1000.0 * 1000.0:
+			if not _plans.get(k, []).is_empty():
+				_refaire(_poses[k], 260.0)
+			_poses.erase(k)
+			_plans.erase(k)
+
+
 func _process(delta: float) -> void:
 	_dans -= delta
 	if not vue.active or _dans > 0.0 or vue.sous_terre or vue.dedans >= 0:
 		return
 	_dans = 0.4
+	_prochaines -= 1.0
+	if _prochaines <= 0.0 and vue.carte.gen.monts != null:
+		_prochaines = 3.0
+		_suivre_les_terrasses()
 	var la := {}
 	for o in _tous():
 		if o.position.distance_squared_to(vue.ici()) < 1200.0 * 1200.0:
@@ -86,7 +204,7 @@ func _process(delta: float) -> void:
 				_refaire(la[k][0])
 
 
-func _refaire(p: Vector2) -> void:
+func _refaire(p: Vector2, r := 110.0) -> void:
 	for x in [-1, 0, 1]:
 		for y in [-1, 0, 1]:
-			vue.a_refaire[vue.carte.morceau_de(p + Vector2(x, y) * 110.0)] = true
+			vue.a_refaire[vue.carte.morceau_de(p + Vector2(x, y) * r)] = true

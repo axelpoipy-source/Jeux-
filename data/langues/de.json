@@ -6023,6 +6023,8 @@
 "%d rues sans ligne": "%d Straßen ohne Leitung",
 "Il faut une rivière pour faire tourner sa roue.": "Es braucht einen Fluss, der sein Rad dreht.",
 "Glisse une maison où tu veux ; touche-la pour la tourner (R ou la molette quand tu la tiens)": "Zieh ein Haus, wohin du willst; tippe es an, um es zu drehen (R oder Mausrad, wenn du es hältst)",
+"La pente est trop raide.": "Der Hang ist zu steil.",
+"la pente est trop raide": "der Hang ist zu steil",
 "Le courant pour %d habitants, tant que le soleil brille": "Strom für %d Einwohner, solange die Sonne scheint",
 "Garde le courant en trop et le rend à %d habitants, toute une nuit": "Speichert überschüssigen Strom und gibt ihn %d Einwohnern zurück, eine ganze Nacht lang",
 "Le soleil se couche, les panneaux s'arrêtent : des accumulateurs garderaient le courant du jour pour la nuit.": "Die Sonne geht unter, die Module stehen still: Akkumulatoren würden den Strom des Tages für die Nacht aufheben.",

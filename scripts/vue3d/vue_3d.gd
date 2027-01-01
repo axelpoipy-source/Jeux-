@@ -122,6 +122,9 @@ func configurer(p: Node) -> void:
 	moulins = Moulins3D.new()
 	moulins.vue = self
 	add_child(moulins)
+	physique = preload("res://scripts/vue3d/physique_3d.gd").new()
+	add_child(physique)
+	physique.configurer(self)
 	mines = Mines3D.new()
 	mines.vue = self
 	add_child(mines)
@@ -153,6 +156,7 @@ func montrer(c: Node2D) -> void:
 	decor.vider()
 	batis.vider()
 	cite.vider()
+	physique.vider()
 	plans.vider()
 	chemins.vider()
 	formes.vider()
@@ -183,6 +187,25 @@ func relief(a: float) -> float:
 		if a < float(_points[k][0]):
 			return lerpf(float(_points[k - 1][1]), float(_points[k][1]), clampf((a - float(_points[k - 1][0])) / (float(_points[k][0]) - float(_points[k - 1][0])), 0.0, 1.0))
 	return float(_points[-1][1])
+
+
+## Ce qu'ajoutent collines, falaises et ravines en ce point (scripts/relief.gd) : mètres, paroi, éboulis.
+func monts(x: float, y: float) -> Vector3:
+	return carte.gen.monts.lire(x, y) if carte.gen.monts != null else Vector3.ZERO
+
+
+## Le sol loin de l'eau, avant qu'on y bâtisse (m).
+func sol_nu(p: Vector2) -> float:
+	return relief(altitude(p.x, p.y)) + bosse(p.x, p.y) * float(conf["relief"]["bosses_m"]) + monts(p.x, p.y).x
+
+
+## Une montée ralentit, une descente entraîne un peu : part de l'allure à plat, en allant de p vers d.
+func effort(p: Vector2, d: Vector2) -> float:
+	var l: Array = conf["demarche"]["pente"]
+	if sous_terre or dedans >= 0 or not pret_a(p):
+		return 1.0
+	var m := (pied_a(p + d * U * 0.8) - pied_a(p - d * U * 0.4)) / 1.2
+	return clampf(1.0 - m * float(l[0] if m > 0.0 else l[1]), float(l[2]), float(l[3]))
 
 
 func bosse(x: float, y: float) -> float:
@@ -903,8 +926,12 @@ func _garnir(m: Vector2i) -> void:
 			if is_instance_valid(o) and "def" in o and not a_part(o.def) and not Batis.famille_3d(o.def) and o.visible and (not o.epuise or o.def.get("epuisement", {}).has("animation_epuise")):
 				var plein: bool = not o.epuise and (not o.def.has("saisons_recolte") or o.en_saison())
 				var de := _au_stade(o.def, o.usages)
-				liste.append([o.def["id"], o.position, de, plein, o])
-				s += "%s%d%s," % [de.get("modele_3d", o.def["id"]), int(o.position.x), plein]
+				var bouge: Vector2 = physique.decalage(o.position)
+				if bouge == Vector2.INF:                       # le pied vient de la pousser : elle roule
+					s += "roule%d," % int(o.position.x)
+					continue
+				liste.append([o.def["id"], o.position, de, plein, o, bouge])
+				s += "%s%d%s%s," % [de.get("modele_3d", o.def["id"]), int(o.position.x), plein, "" if bouge == Vector2.ZERO else str(bouge)]
 	else:
 		if not charge.is_empty() and t.signature != "":
 			return
@@ -1097,6 +1124,7 @@ const Crue3D := preload("res://scripts/vue3d/crue_3d.gd")
 var bataille: Node3D
 var mines: Node3D
 var moulins: Node3D
+var physique: Node3D                    # ce qui tombe, roule et flotte (scripts/vue3d/physique_3d.gd)
 const Moulins3D := preload("res://scripts/vue3d/moulins_3d.gd")
 const Mines3D := preload("res://scripts/vue3d/mines_3d.gd")
 var crue: Node3D
