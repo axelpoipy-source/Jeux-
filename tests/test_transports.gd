@@ -56,7 +56,7 @@ func rouler(s: float) -> void:
 func _jouer() -> void:
 	_les_donnees()
 	await images(5)
-	await _partie.nouvelle_partie(7)
+	await _partie.nouvelle_partie(12)
 	await images(5)
 	var carte: Node = _partie.monde
 	var h: Node2D = _partie.humain
