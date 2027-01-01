@@ -32,7 +32,7 @@ func _jouer() -> void:
 	var techno = root.get_node("Technologies")
 	var d = root.get_node("Donnees")
 	await images(3)
-	await _p.nouvelle_partie(7)
+	await _p.nouvelle_partie(11)
 	await images(10)
 	for id in techno.etats:
 		techno.etats[id]["etat"] = "maitrisee"

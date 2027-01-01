@@ -332,6 +332,7 @@ func ouvrir_creation(g: int, creatif := Etat.creatif) -> void:
 ## Le jeu se fige et son interface se tait tant que la cinématique ou l'écran de création est devant.
 func _montrer_jeu(oui: bool) -> void:
 	get_tree().paused = not oui
+	get_viewport().disable_3d = not oui      # derrière un écran qui couvre tout, peindre le monde en relief ne servait qu'à ralentir
 	hud.visible = oui
 	hud.process_mode = Node.PROCESS_MODE_ALWAYS if oui else Node.PROCESS_MODE_DISABLED
 
