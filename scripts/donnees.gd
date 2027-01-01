@@ -86,6 +86,7 @@ var trains: Dictionary = {}          # data/trains_planches.json : voitures, voi
 var marine_planches: Dictionary = {} # data/marine_planches.json : les caps de chaque navire, découpés (outils/assets_marine.py)
 var montures: Dictionary = {}       # data/montures.json : où s'assoit un cavalier, image par image
 var caravanes: Dictionary = {}      # data/caravanes.json : caravanes de commerce et de guerre sur les routes
+var vapeur: Dictionary = {}         # data/vapeur.json : machines à vapeur et arbres de transmission
 var courant: Dictionary = {}        # data/courant.json : l'électricité de la cité
 var suivi: Dictionary = {}          # data/suivi.json : statistiques des parties d'essai (scripts/suivi.gd)
 var espace: Dictionary = {}         # data/espace.json : missions, colonies et victoire
@@ -232,6 +233,7 @@ func charger() -> void:
 	perils = _lire(RACINE + "perils.json")
 	champs = _lire(RACINE + "champs.json")
 	courant = _lire(RACINE + "courant.json")
+	vapeur = _lire(RACINE + "vapeur.json")
 	espace = _lire(RACINE + "espace.json")
 	suivi = _lire(RACINE + "suivi.json")
 	diplomatie = _lire(RACINE + "diplomatie.json")

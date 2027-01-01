@@ -32,14 +32,16 @@ Chalcopyrite, bauxite, câble, béton armé, aluminium, moteur.
 ### L'électricité (`data/courant.json`, `scripts/courant.gd`)
 
 - Une centrale brûle de la houille (8 par journée) ou, à défaut, du pétrole (4). Elle prend dans les matières de la cité puis dans la réserve de la tribu.
-- Elle alimente 4 000 foyers. Les usines branchées se servent d'abord, les logements ensuite.
+- Elle alimente 4 000 foyers, mais seulement ce que touchent ses **lignes**, tirées du doigt (Route, puis Ligne) : un câble et un acier pour dix pas. Une rue touchée s'allume en entier. La ligne passe au-dessus des rues, des rails et de l'eau. Ce qui est tout contre la centrale se passe de ligne.
+- La fenêtre **Électricité** (toucher une centrale, ou l'ampoule en vue du ciel) montre ce qui est produit et demandé, le combustible en journées, allume ou éteint chaque centrale, et dit qui est servi d'abord, ensuite, ou coupé. Une centrale dont on n'a pas besoin ne brûle rien. On est prévenu deux journées avant la fin du combustible.
+- Une ville d'avant les lignes garde ses centrales telles quelles : elles servent toute la cité ; les nouvelles demandent une ligne.
 - Plus il y a d'habitants servis, plus la ville bâtit vite, produit et attire du monde. La part se lit en vue du ciel, à côté de l'ampoule.
 - Sans courant, un bâtiment branché s'arrête : une ampoule barrée flotte au-dessus.
 - La nuit, tout ce qui a le courant s'allume : fenêtres, verrières, réverbères le long des rues dessinées par le joueur. Les cheminées fument tant qu'on brûle quelque chose.
 
 ### Choix faits à la place d'Axel
 
-- L'électricité est un service de la ville, sans fil ni câble à tirer maison par maison.
+- Axel a demandé une électricité à gérer (01/01/2027) : des lignes jusqu'aux rues et aux usines, jamais maison par maison.
 - Le minerai de cuivre et la bauxite viennent d'expéditions, pas de nouveaux filons : aucun monde déjà commencé n'est changé.
 - Les immeubles (60 habitants) remplacent peu à peu les vieilles maisons, comme les maisons à colombages avant eux. La cité peut monter à 20 000 habitants.
 - Certains bâtiments restent muets (centre de calcul, usine de puces, champ solaire, centrale à fusion) : pas encore de bon enregistrement.

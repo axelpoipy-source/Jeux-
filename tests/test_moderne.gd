@@ -80,6 +80,9 @@ func _jouer() -> void:
 	verifier(c.part() == 0.0 and not c.tourne(centrale), "une centrale sans rien à brûler ne sert à rien")
 	etat.reserve["houille"] = 40
 	c.compter(1.0)
+	verifier(etat.reserve["houille"] == 40 and c.part() == 0.0 and c.coupe(fonderie), "sans ligne, rien n'est servi et rien ne brûle")
+	aide.relier(cite, "ligne_electrique")
+	c.compter(1.0)
 	verifier(etat.reserve["houille"] == 32, "elle brûle sa houille (%s)" % etat.reserve["houille"])
 	verifier(c.part() == 1.0 and not c.coupe(fonderie) and c.tourne(centrale), "tout le monde est éclairé, la fonderie tourne")
 	verifier(cite.apport("chantier") > 1.0, "la ville bâtit plus vite")

@@ -80,8 +80,10 @@
       "texte": "Matières rapportées à la cité : +%d %%"
     },
     "cite_expeditions": {"icone": "ui/branche_voyage.png", "texte": "Expéditions de la cité : +%d %% de vitesse"},
-    "courant_produit": {"icone": "ui/courant/ampoule.png", "texte": "Le courant pour %d habitants"},
-    "courant_demande": {"icone": "ui/courant/ampoule.png", "texte": "Il lui faut l'électricité"},
+    "vapeur_produit": {"icone": "ui/energie/volant.png", "texte": "%d chevaux pour les ateliers, par un arbre"},
+    "vapeur_demande": {"icone": "ui/energie/volant.png", "texte": "Entraîné par un arbre, il travaille moitié plus vite"},
+    "courant_produit": {"icone": "ui/courant/ampoule.png", "texte": "Le courant pour %d habitants, par ses lignes"},
+    "courant_demande": {"icone": "ui/courant/ampoule.png", "texte": "Il lui faut l'électricité d'une ligne"},
     "cite_savoir": {
       "icone": "ui/point_savoir.png",
       "texte": "Savoir des scribes : +%d %%"

@@ -1613,6 +1613,7 @@
       "regle": "objet",
       "objets": [
         "pompe_a_feu",
+        "salle_machine",
         "filature"
       ],
       "portee_px": 160,
