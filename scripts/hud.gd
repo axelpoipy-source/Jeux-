@@ -2543,6 +2543,10 @@ func _remplir(arg) -> void:
 			_remplir_reserve(boite, arg)
 		"ratelier":
 			_remplir_ratelier(boite, arg)
+		"ascenseur":
+			var asc := preload("res://scripts/fenetre_ascenseur.gd").new()
+			boite.add_child(asc)
+			asc.construire(self)
 	_panneau.reset_size()
 	await get_tree().process_frame
 	if not is_instance_valid(_panneau) or not is_instance_valid(boite):
@@ -3631,7 +3635,7 @@ func grossissement(taille: Vector2) -> float:
 
 ## Fenêtres faites pour la souris (boutons de BOUTON unités, petites lignes) : au doigt, elles s'agrandissent
 ## tout entières, si bien que leurs boutons font 7 mm et que leurs mots suivent (Axel, 25/12).
-const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "espace", "poste", "bete", "echange", "metiers"]
+const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "espace", "poste", "bete", "echange", "metiers", "ascenseur"]
 ## Fenêtres déjà mesurées pour le doigt, mais écrites petit : au doigt, elles grossissent tant que tout tient à l'écran.
 const ELARGIES := ["menu", "tribu", "points", "nouvelle", "deuil", "defaite", "maj", "commandes", "langue", "aide", "savoir", "fiche", "ensemble"]
 const BOUTON := 26.0

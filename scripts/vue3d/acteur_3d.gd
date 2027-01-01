@@ -492,7 +492,7 @@ func _promener(p: Vector2, delta: float) -> void:
 		_elan = lerpf(_elan, clampf((_allure - avant) / delta, -9.0, 9.0), 1.0 - exp(-7.0 * delta))
 	position = vue.vers3(_ici)
 	_marche = lerpf(_marche, vue.formes.marche(_ici), 1.0 - exp(-13.0 * delta))
-	position.y = vue.pied_a(_ici) + _marche + _leve / vue.U
+	position.y = (vue.pied_a(_ici) if not vue.carte.gen.dedans(_ici) else vue.carte.gen.haut_piece(_ici, vue.carte.interieurs.etages.cote(double))) + _marche + _leve / vue.U
 	if _quidam and vue.eau(_ici) - position.y > 1.0:       # sans pont, une troupe passe l'eau profonde debout sur ses radeaux
 		position.y = vue.eau(_ici) + float(vue.conf["mains"]["fonds"]["radeau"])
 	if _quidam and _coucher():

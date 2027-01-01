@@ -972,6 +972,8 @@ func _maj_piece() -> void:
 	var rang := gen.rang_interieur(heros.position)
 	if not gen.plan(rang).is_empty():
 		rang = -1                          # un étage n'existe qu'en relief : rien à peindre à plat
+	elif rang >= 0 and not Donnees.interieurs["batiments"].has(str(gen.interieurs[rang]["id"])):
+		rang = -1                          # un grand bâtiment qui n'a pas de pièce à plat
 	var id := str(gen.interieurs[rang]["id"]) if rang >= 0 else ""
 	if _piece != null and (_piece.rang != rang or _piece.id != id):
 		_piece.queue_free()

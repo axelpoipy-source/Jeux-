@@ -747,6 +747,7 @@ func est_habitation() -> bool:
 
 ## Il est à l'intérieur, à l'endroit où l'on s'en sert : le toucher ne fait plus entrer (scripts/partie_carte.gd « passer »).
 var au_poste := false
+var poste_en := Vector2.INF             # où il se tourne pour s'en servir
 
 
 ## Ce par quoi on passe d'un lieu à un autre : grotte, habitation, sortie.

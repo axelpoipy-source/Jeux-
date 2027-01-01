@@ -262,8 +262,8 @@ void fragment() {
 	c = mix(c, vec3(0.012, 0.010, 0.009), 0.94 * roussi(monde));
 #ifdef DEDANS
 	if (!FRONT_FACING) {                  // l'épaisseur d'un mur coupé
-		c = vec3(0.060, 0.046, 0.036);
-		lueur = vec3(0.0);
+		c = vec3(0.0);
+		lueur = vec3(0.31, 0.20, 0.145);      // uni, sans lumière : on lit le mur plein
 		g = 0.0;
 	}
 #endif
@@ -275,6 +275,9 @@ void fragment() {
 	reflet = g;
 	creux = COLOR.a;
 	EMISSION = lisere(NORMAL, VIEW, ALBEDO, COLOR.a) + lueur * (1.0 - ng);
+#ifdef DEDANS
+	if (!FRONT_FACING) { NORMAL = vec3(0.0, 0.0, 1.0); EMISSION = lueur; AO = 1.0; creux = 1.0; }
+#endif
 }
 
 void light() {

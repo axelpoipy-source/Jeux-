@@ -7,7 +7,7 @@ extends Node
 
 var it: Node = null                    # scripts/interieurs.gd
 var _cote: Dictionary = {}             # personnage -> de quel côté du palier il était (-1, 1), ou 0 s'il n'y était pas
-var _va: Dictionary = {}               # personnage -> 1 s'il monte tout seul, -1 s'il descend
+var _va: Dictionary = {}               # personnage -> [1 s'il monte tout seul, -1 s'il descend ; là où il va]
 
 
 func carte() -> Node:
@@ -156,6 +156,11 @@ func suivre() -> void:
 			_changer(h, rang, cote)
 
 
+## De quel côté du palier il est (1 à droite, -1 à gauche), 0 s'il n'y est pas.
+func cote(h: Node) -> int:
+	return int(_cote.get(h, 0))
+
+
 func _changer(h: Node2D, rang: int, sens: int) -> void:
 	var n := niveaux(rang)
 	var k := etage(rang) + sens
@@ -169,8 +174,9 @@ func _changer(h: Node2D, rang: int, sens: int) -> void:
 	if h == it.partie.humain:
 		it.partie.annuler_placement()
 		it.partie.glisser_d_etage(d)
-	if _va.has(h):                         # il continue jusqu'en haut, ou jusqu'en bas, de la volée
-		_va.erase(h)
+	var va: Array = _va.get(h, [0, Vector2.INF])
+	_va.erase(h)
+	if va[0] == sens and not is_nan(h.cible.x) and h.cible.distance_to(va[1] + d) < 3.0:      # il finit la volée
 		var e := _cage(autre)
 		h.aller_vers(carte().gen.porte(autre) + Vector2(e[0] + sens * float(conf()["cage"][0]) / 4.0, e[1] + 12.0))
 
@@ -181,9 +187,9 @@ func prendre(h: Node2D, sens: int) -> void:
 	var e := _cage(rang)
 	if e.is_empty():
 		return
-	_va[h] = sens
 	var k: Array = conf()["cage"]
 	h.aller_vers(carte().gen.porte(rang) + Vector2(e[0] + sens * 8.0, e[1] - float(k[1]) - float(k[2]) / 2.0))
+	_va[h] = [sens, h.cible]
 
 
 ## L'ascenseur : un fondu, et l'on est à l'étage choisi.
@@ -246,12 +252,23 @@ func vers(h: Node2D, but: Vector2) -> Vector2:
 	var g := _grille(str(entree(rang)["plan"]), c)
 	var r: Dictionary = _routes.get(h, {})
 	if r.is_empty() or r["but"].distance_to(but) > 3.0 or r["rang"] != rang:
-		r = {"but": but, "rang": rang, "pts": _chemin(g, h.position - o, but - o)}
+		r = {"but": but, "rang": rang, "pts": _par_sa_volee(g, c, _va.get(h, []), h.position - o, but - o)}
 		_routes[h] = r
 	var pts: Array = r["pts"]
 	while pts.size() > 1 and (h.position - o).distance_to(pts[0]) < 3.0:
 		pts.pop_front()
 	return o + pts[0] if pts.size() > 1 else but
+
+
+## Le chemin ; vers l'étage voisin, il prend la bonne volée : à gauche on monte, à droite on descend.
+func _par_sa_volee(g: AStarGrid2D, c: Dictionary, va: Array, a: Vector2, b: Vector2) -> Array:
+	var k: Array = conf()["cage"]
+	if va.is_empty() or not c.has("escalier") or a.y < float(c["escalier"][1]) or b.y > float(c["escalier"][1]) - float(k[1]):
+		return _chemin(g, a, b)
+	var x: float = float(c["escalier"][0]) - float(va[0]) * float(k[0]) / 4.0
+	var y := float(c["escalier"][1])
+	var bas_de_volee := Vector2(x, y + 7.0)
+	return _chemin(g, a, bas_de_volee) + [Vector2(x, y - float(k[1]) - float(k[2]) / 2.0), b]
 
 
 func _libre_pres(g: AStarGrid2D, p: Vector2) -> Vector2i:

@@ -240,9 +240,12 @@ class Coque:
                 s.b.bloc(C + W * x + Y * y + n * .012, np.abs(W) * (.018 if h else .09) + Y * (.085 if h else .018) + np.abs(n) * .008, "enduit", "2a2018")
 
     def masse(s, x0, z0, x1, z1, H, y0=0.):
-        for P, W, l in (((x0, 0, z1), (1, 0, 0), x1 - x0), ((x1, 0, z0), (-1, 0, 0), x1 - x0), ((x1, 0, z1), (0, 0, -1), z1 - z0), ((x0, 0, z0), (0, 0, 1), z1 - z0)):
+        m = .004                                                      # deux masses voisines : jamais deux faces au même endroit
+        for P, W, l in (((x0, 0, z1 - m), (1, 0, 0), x1 - x0), ((x1, 0, z0 + m), (-1, 0, 0), x1 - x0), ((x1 - m, 0, z1), (0, 0, -1), z1 - z0), ((x0 + m, 0, z0), (0, 0, 1), z1 - z0)):
             s.face(P, W, l, H, [], y0=y0)
         s.dessus(x0, z0, x1, z1, H)
+        if y0 == 0.:
+            s.dessus(x0, z0, x1, z1, .025)                            # coupée, elle reste pleine : on n'y voit pas de plancher
 
     # ------------------------------------------------ la cage d'escalier
     def cage(s):

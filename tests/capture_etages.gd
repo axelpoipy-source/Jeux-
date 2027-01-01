@@ -3,6 +3,7 @@ extends SceneTree
 ## xvfb-run -s "-screen 0 1280x720x24" godot --fixed-fps 60 --path . --rendering-driver opengl3 --resolution 1280x720 \
 ##   -s tests/capture_etages.gd -- dossier "tour_jardin:1:0,-8[,zoom,heure,lacet,plongée]" …
 ## étage, puis place du personnage en mètres depuis la porte (x à droite, y négatif vers le fond). « tous » : chaque plan, à son milieu.
+## NU=1 : sans l'interface ; FENETRE=ascenseur : cette fenêtre ouverte.
 ## Le dessin est coupé pendant l'attente (render_loop_enabled) : demande --fixed-fps, et sans particules GPU.
 
 var _p: Node
@@ -55,6 +56,10 @@ func _initialize() -> void:
 		var t0 := Time.get_ticks_msec()
 		for i in 40:
 			await process_frame
+		if OS.get_environment("FENETRE") != "":
+			_p.hud._ouvrir(OS.get_environment("FENETRE"))
+			for i in 60:
+				await process_frame
 		RenderingServer.render_loop_enabled = true
 		for i in 4:
 			await process_frame

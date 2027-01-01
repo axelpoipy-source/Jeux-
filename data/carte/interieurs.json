@@ -55,6 +55,7 @@
   "fenetre": {
     "note": "Fenêtre Bâtiments quand on est chez soi : ce qu'on peut poser (dans l'ordre), puis ce qui est déjà là, à déplacer ou à reprendre.",
     "titre": "Chez soi", "poser": "À poser", "deja": "Déjà là", "deplacer": "Déplacer", "reprendre": "Reprendre", "vide": "Rien n'est encore posé ici.", "confort": "Bien meublée, la maison redonne +%d de vie par jour à la tribu (%d au plus)", "confort_icone": "ui/besoin_sante.png",
+    "chez_soi_icone": "ui/icone_camp.png",
     "ratelier": {"titre": "Râtelier à outils", "sac": "Tes outils", "pendus": "Au râtelier", "case": 34, "colonnes_sac": 4, "colonnes": 3, "rangs_visibles": 3, "vide": "Aucun outil libre dans ton sac"},
     "colonnes": 4, "case": [92, 82], "image_px": 44, "colonnes_la": 3, "case_la": [92, 46], "image_la_px": 26,
     "noms": {"lit_feuilles": "Lit de feuilles", "litiere_herbes": "Litière", "couche_peaux": "Fourrures", "foyer_hutte": "Foyer", "lampe_posee": "Lampe", "natte": "Natte", "siege_rondin": "Siège", "table_basse": "Table", "ratelier_outils": "Râtelier", "etabli_taille": "Établi", "panier_provisions": "Panier", "jarre_provisions": "Jarre", "statuette": "Statuette", "flute_os": "Flûte", "disque_pose": "Disque du ciel", "plan_pose": "Plan"},

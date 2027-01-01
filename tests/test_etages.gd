@@ -34,7 +34,7 @@ func _initialize() -> void:
 	_don = root.get_node("Donnees")
 	_etat.FICHIER_SAUVEGARDE = "user://test_etages.json"
 	_etat.effacer_sauvegarde()
-	_etat.evenement.connect(func(e, _d = null): _vus[e] = true)
+	_etat.refus.connect(func(t): _vus[t] = true)
 	_p = load("res://scenes/carte.tscn").instantiate()
 	_p.forcer_3d = true
 	root.add_child(_p)
@@ -166,8 +166,8 @@ func _telegraphe() -> void:
 	_vus.clear()
 	h.aller_agir(poste[0])
 	await _jusqua(func(): return not is_nan(h.cible.x), 1.0)
-	var fait := await _jusqua(func(): return _etat.evenements_vus.has("fait:examiner") or _vus.has("fait:examiner"), 14.0)
-	verifier(h.position.distance_to(poste[0].position) < 40.0, "il y est allé (%.0f unités), fait : %s" % [h.position.distance_to(poste[0].position), fait])
+	var fait := await _jusqua(func(): return _vus.has(str(o.def["description"])), 14.0)
+	verifier(fait and h.position.distance_to(poste[0].position) < 40.0, "il y va, l'écoute, et lit ce qu'il dit")
 	await _images(120)
 	verifier(not o.au_poste and o.est_entree(), "dehors, sa porte s'ouvre toujours")
 	_p.interieurs.sortir()
@@ -186,6 +186,7 @@ func _vieille_partie() -> void:
 	_p.monde.placer_objet("table_basse", _p.monde.gen.porte(o.piece) + Vector2(-30, -50))
 	_p.monde.placer_objet("lit_feuilles", _p.monde.gen.porte(o.piece) + Vector2(50, -50))
 	_p.monde.gen.en_relief = true
+	await _images(1)
 	var h: Node2D = _p.humain
 	h.position = o.position + Vector2(0, o.devant() + 14)
 	await _images(20)

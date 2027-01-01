@@ -896,7 +896,7 @@ func passer(o: Node) -> void:
 			"ascenseur":
 				hud._ouvrir("ascenseur")
 			"poste":
-				_au_poste()
+				_au_poste(o.position)
 			_:
 				interieurs.sortir()
 	elif str(o.def["passage"]) == "dehors":
@@ -906,15 +906,18 @@ func passer(o: Node) -> void:
 
 
 ## Dans un bâtiment de la cité, là où l'on s'en sert : ce qu'on faisait de dehors avant de pouvoir y entrer.
-func _au_poste() -> void:
+func _au_poste(ou: Vector2) -> void:
 	var o: Node = interieurs.maison(interieurs.rang_ici())
 	if o == null or humain.occupe():
 		return
 	o.au_poste = true
+	o.poste_en = ou
 	_touche = o
 	agir_sur(o)
 	if humain.occupe():
 		await get_tree().create_timer(o.duree_usage() + 0.4).timeout
+		if is_instance_valid(o) and str(o.def.get("action", "")) == "examiner" and not o.def.has("fenetre"):
+			Etat.refuser(str(o.def.get("description", "")))      # ce qu'on y entend, ce qu'on y voit
 	if is_instance_valid(o):
 		o.au_poste = false
 
@@ -1456,18 +1459,19 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		return
 	var anim: String = Defrichage.GESTE if Defrichage.vise(o) else h.anim_geste(o.def)
 	Sons.annoncer(h, o.def)
+	var ou: Vector2 = o.poste_en if o.get("au_poste") else o.position
 	if Etat.invite:
 		# marchands : la fenêtre s'ouvre ici ; tout autre geste se fait dans le monde de l'hôte
 		if o.def.get("camp") is Dictionary and o.def["camp"].get("choix", false) and not o.offres().is_empty():
-			h.geste(o.duree_usage(), func(): if is_instance_valid(o): hud.ouvrir_echange(o), o.position, h.anim_geste(o.def))
+			h.geste(o.duree_usage(), func(): if is_instance_valid(o): hud.ouvrir_echange(o), ou, h.anim_geste(o.def))
 			return
 		h.geste(o.duree_usage(), func():
 			if is_instance_valid(o):
 				ensemble.agir(o)
 				if "case" in o:
-					monde.champs.fait(o.case), o.position, anim)
+					monde.champs.fait(o.case), ou, anim)
 		return
-	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), o.position, anim)
+	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), ou, anim)
 
 
 ## Assez près pour qu'un toucher fasse agir : le personnage fait les quelques pas qui manquent.

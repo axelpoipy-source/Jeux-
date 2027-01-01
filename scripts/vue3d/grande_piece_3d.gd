@@ -56,12 +56,21 @@ static func preparer(v: Node3D, n: String, ms := 1e9) -> bool:
 	return true
 
 
+## Les murs ne portent pas d'ombre : la clarté traverse le plafond qu'on ne voit pas, et le téléphone dessine deux fois moins.
+func _sans_ombre(n: Node3D) -> Node3D:
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if n is MeshInstance3D:
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n
+
+
 func batir(v: Node3D, n: String, p: Dictionary) -> void:
 	vue = v
 	nom = n
 	plan = p
 	preparer(vue, n)
-	add_child(vue.scene("piece_" + n))
+	add_child(_sans_ombre(vue.scene("piece_" + n)))
 	var f: Dictionary = _faits[n]
 	if f["mesh"] != null:
 		var mi := MeshInstance3D.new()
@@ -87,7 +96,7 @@ func batir(v: Node3D, n: String, p: Dictionary) -> void:
 		for y in ([0.0] if int(e[2]) == 1 else []) + ([-h] if int(e[3]) == 1 else []):
 			var s: Node3D = vue.scene("escalier_" + str(plan["marches"]))
 			s.position = Vector3(float(e[0]) / vue.U, y, float(e[1]) / vue.U)
-			add_child(s)
+			add_child(_sans_ombre(s))
 	for k in mini(LAMPES, plan.get("lampes", []).size()):
 		var l := OmniLight3D.new()
 		l.light_color = Color(str(plan.get("teinte_lampe", "ffdcae")))

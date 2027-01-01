@@ -232,7 +232,7 @@ func _sol_plan(nom: String, c: Dictionary, d: Vector2, marge: float) -> bool:
 
 
 ## La hauteur du sol en p, dans un étage : 0, ou celle de la marche de l'escalier (m).
-func haut_piece(p: Vector2) -> float:
+func haut_piece(p: Vector2, cote := 0) -> float:
 	var c := plan(rang_interieur(p))
 	if not c.has("escalier"):
 		return 0.0
@@ -242,7 +242,9 @@ func haut_piece(p: Vector2) -> float:
 		return 0.0
 	var demi := float(Donnees.plans_interieurs["niveau_m"]) / 2.0
 	var t := minf(1.0, -d.y / float(k[1]))
-	return (demi if d.x < 0.0 else -demi) * t + 0.06 * sin(minf(1.0, t) * PI)
+	# l'image suit le marcheur d'un rien en retard : au palier, c'est le côté où il est vraiment qui dit la volée
+	var x := d.x if cote == 0 else float(cote)
+	return (demi if x < 0.0 else -demi) * t + 0.06 * sin(minf(1.0, t) * PI)
 
 
 ## p est-il sur le sol de sa pièce, à marge unités au moins des murs ? (même forme que son dessin)
