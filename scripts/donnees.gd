@@ -605,6 +605,25 @@ func texture(chemin: String) -> Texture2D:
 	return it
 
 
+## Pour un cadre dont les bords se répètent (StyleBoxTexture en carreaux) : à la jointure de deux carreaux, la carte
+## graphique prendrait la plus petite des images réduites, et un trait quadrillerait le cadre. Celle-ci n'en a pas.
+func texture_pavee(chemin: String) -> Texture2D:
+	var t := texture(chemin)
+	if not lisse or t == null or not t is ImageTexture:
+		return t
+	var cle := "pave|" + t.resource_name
+	if not _textures.has(cle):
+		var img := t.get_image()
+		if not img.has_mipmaps():
+			return t
+		img.clear_mipmaps()
+		var p := ImageTexture.create_from_image(img)
+		p.set_size_override(t.get_size())
+		p.resource_name = t.resource_name
+		_textures[cle] = p
+	return _textures[cle]
+
+
 ## La version 3D ne montre aucun pixel : chaque dessin de l'interface y a sa version lisse
 ## (assets/lisse/, outils/lisse/), deux fois plus fine que l'art au pixel, qui le remplace partout.
 var lisse := false
