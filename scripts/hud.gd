@@ -2241,7 +2241,7 @@ func basculer(nom: String) -> void:
 	# mode créatif : le sac s'ouvre sur tout ce qui existe, les bâtiments en sont une partie
 	if Etat.creatif and nom == "sac":
 		nom = "creatif"
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "langue", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "perils", "bataille", "voisins", "port", "espace", "tri", "creatif"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "langue", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "perils", "bataille", "voisins", "port", "transports", "espace", "tri", "creatif"]):
 		return
 	# la cité née, le bouton Bâtiments montre la ville d'en haut ; de là, il ouvre les grands bâtiments
 	if nom == "camp" and _panneau_nom != "camp" and not _vue_haute() and not _chez_soi() and partie.monde.get("cite") != null and partie.monde.cite.existe():
@@ -2477,6 +2477,8 @@ func _remplir(arg) -> void:
 			FenetreVoisins.new(self).remplir(boite, _panneau_arg)
 		"port":
 			FenetrePort.new(self).remplir(boite, _panneau_arg)
+		"transports":
+			FenetreTransports.new(self).remplir(boite, _panneau_arg)
 		"espace":
 			FenetreEspace.new(self).remplir(boite, _panneau_arg)
 		"carte":
@@ -3585,7 +3587,7 @@ func grossissement(taille: Vector2) -> float:
 
 ## Fenêtres faites pour la souris (boutons de BOUTON unités, petites lignes) : au doigt, elles s'agrandissent
 ## tout entières, si bien que leurs boutons font 7 mm et que leurs mots suivent (Axel, 25/12).
-const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "espace", "poste", "bete", "echange", "metiers"]
+const AGRANDIES := ["regne", "expeditions", "succession", "voisins", "perils", "port", "transports", "espace", "poste", "bete", "echange", "metiers"]
 ## Fenêtres déjà mesurées pour le doigt, mais écrites petit : au doigt, elles grossissent tant que tout tient à l'écran.
 const ELARGIES := ["menu", "tribu", "points", "nouvelle", "deuil", "defaite", "maj", "commandes", "langue", "aide", "savoir", "fiche", "ensemble"]
 const BOUTON := 26.0

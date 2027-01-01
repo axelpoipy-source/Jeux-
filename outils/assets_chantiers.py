@@ -536,6 +536,19 @@ PLANS["garage"] = {
     "zones": [("murs", TOUT), ("toit", P(23, 28, 80, 0, 176, 46, 118, 78)), ("auto", P(0, 60, 54, 56, 54, 100, 0, 112))],
     "ordre": [et("brique", "murs", 14, rangs=5), et("acier", "toit", 3, rangs=2), et("moteur", "auto", 2, rangs=1)]}
 
+# les lieux des transports (outils/assets_gares_route.py)
+PLANS["quai_marchandises"] = {
+    "zones": [("quai", TOUT), ("abri", P(28, 40, 120, 60, 120, 122, 28, 96)), ("toit", P(10, 44, 54, 0, 126, 34, 80, 80)), ("grue", P(116, 18, 168, 50, 168, 120, 116, 124)), ("bas", P(0, 92, 30, 84, 184, 126, 184, 168, 0, 168))],
+    "ordre": [et("pierre", "bas", 10, rangs=3), et("bois", "abri", 8, rangs=4), et("bois", "toit", 6, rangs=3), et("fer", "grue", 3, rangs=3), et("fer", ["quai"])]}
+
+PLANS["gare_routiere"] = {
+    "zones": [("murs", TOUT), ("sol", P(0, 150, 50, 128, 210, 200, 156, 236)), ("marquise", P(0, 98, 52, 74, 212, 150, 212, 166, 166, 182)), ("tour", R(122, 0, 200, 102))],
+    "ordre": [et("pierre", "sol", 8, rangs=2), et("brique", "murs", 12, rangs=4), et("brique", "tour", 6, rangs=6), et("acier", "marquise", 5, rangs=1)]}
+
+PLANS["arret_bus"] = {
+    "zones": [("abri", TOUT), ("toit", P(0, 12, 26, 0, 78, 24, 78, 44, 52, 44))],
+    "ordre": [et("bois", "abri", 3, rangs=3), et("acier", ["toit"])]}
+
 PLANS["hangar_tracteurs"] = {
     "zones": [("murs", TOUT), ("toit", P(56, 28, 104, 0, 156, 60, 98, 88)), ("tracteur", P(0, 84, 30, 70, 62, 78, 66, 128, 0, 128))],
     "ordre": [et("bois", "murs", 16, rangs=6), et("acier", "toit", 3, rangs=2), et("moteur", "tracteur", 2, rangs=1)]}

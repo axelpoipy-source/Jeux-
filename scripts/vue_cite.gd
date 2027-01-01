@@ -87,6 +87,8 @@ func configurer(h: CanvasLayer) -> void:
 				choisir(id)
 			else:
 				_boutons["sorte_" + id].set_pressed_no_signal(true))
+	var tr: Dictionary = Donnees.transports["textes"]
+	_bouton(choix, "transports", "ui/transports/train.png", tr["bouton"], tr["bouton_aide"], func(): choisir(""); hud.basculer("transports"))
 	var c: Dictionary = Donnees.cite["vue"]
 	var t: Dictionary = c["textes"]
 	for q in Donnees.cite["quartiers"]:
@@ -414,7 +416,7 @@ func _relacher(ecran: Vector2) -> void:
 		if hud._plan_vise == null:
 			partie.toucher_d_en_haut(hud._point_du_monde(ecran))
 		elif o != null and o.chantier.is_empty() and o.def.has("fenetre"):     # le port, au loin
-			hud._ouvrir(str(o.def["fenetre"]))
+			hud._ouvrir(str(o.def["fenetre"]), {"lieu": Transports.cle_de(o)})
 	if outil == "deplacer":
 		_poser_porte(ecran)
 	elif outil != "":

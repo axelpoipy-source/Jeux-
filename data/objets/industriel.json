@@ -337,7 +337,7 @@
     {
       "id": "gare",
       "nom": "gare",
-      "role": "Les trains en partent. Relie-la par des rails à une mine, un fourneau ou un voisin.",
+      "role": "Compose tes trains ici. Des rails la relient à une mine, un quai de marchandises ou un voisin.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -356,8 +356,9 @@
       },
       "portee_action_px": 8,
       "action": "examiner",
-      "libelle_action": "Regarder l'horloge",
-      "duree_usage": 2.0,
+      "fenetre": "transports",
+      "libelle_action": "Composer les trains",
+      "duree_usage": 1.0,
       "camp": {
         "gare": true,
         "note": "scripts/voies_ferrees.gd : une ligne finie qui part d'ici est en service."

@@ -1,0 +1,751 @@
+{
+ "note": "Les transports réguliers (Axel, 01/01/2027 : « des trains pour acheminer des matières ou commercer, des locomotives, des wagons de toute sorte », « des gares routières pour le transport en camion ou en bus »). Logique : scripts/transports.gd ; les trains qu'on voit : scripts/voies_ferrees.gd ; camions et bus : scripts/transport_routier.gd ; fenêtre : scripts/fenetre_transports.gd. État : Etat.cite « transports ». Une ligne = un arrêt relié à la gare ; elle a ses machines et ses voitures, que le joueur choisit. charge : unités par voyage. cout : pris dans les matières de la cité ou la réserve, rendu quand on retire.",
+ "carburant": {
+  "note": "brule : unités pour 1000 unités de sol parcourues, prises au départ de la gare. Une machine sans carburant reste à quai, sauf si sa ligne va en chercher (secours)."
+ },
+ "quais": {
+  "note": "Ce qui attend le train ou le camion à un arrêt. part : ce que les postes de l'arrêt produisent en plus, grâce au transport, par rapport à ce que leur métier rapporte déjà. max : au-delà, le tas ne grossit plus. Un arrêt qui consomme (haut fourneau) ne produit que ce qu'on lui a livré ; livre_jours : l'avance qu'on lui porte. plein_max : la cité range au plus tant de fois son stock habituel.",
+  "part": 0.5,
+  "max": 120,
+  "livre_jours": 0.5,
+  "plein_max": 1.5,
+  "metiers": {
+   "houillere": "mineur",
+   "haut_fourneau_coke": "fondeur",
+   "puits_petrole": "petrolier"
+  },
+  "ramassage": {
+   "note": "Le quai de marchandises, posé au loin : ce que le joueur y fait charger, selon ce qui se trouve à moins de autour_u. par_jour : pour un pays riche ; plein : combien d'objets de cette « action » ou de ces « ids » font un pays riche ; toujours : part qu'on a partout ; eau : au bord d'une eau ; technologie : le savoir qu'il faut.",
+   "objet": "quai_marchandises",
+   "recette": "batir_quai_marchandises",
+   "loin_max_u": 2000,
+   "autour_u": 420,
+   "liste": [
+    {
+     "id": "bois",
+     "par_jour": 60,
+     "plein": 24,
+     "action": "abattre"
+    },
+    {
+     "id": "pierre",
+     "par_jour": 44,
+     "plein": 5,
+     "toujours": 0.4,
+     "action": "miner"
+    },
+    {
+     "id": "argile",
+     "par_jour": 50,
+     "plein": 1,
+     "eau": true
+    },
+    {
+     "id": "hematite",
+     "par_jour": 30,
+     "plein": 1,
+     "ids": [
+      "flanc_fer"
+     ]
+    },
+    {
+     "id": "houille",
+     "par_jour": 54,
+     "plein": 1,
+     "technologie": "houillere",
+     "ids": [
+      "flanc_houille"
+     ]
+    },
+    {
+     "id": "vivres",
+     "par_jour": 60,
+     "plein": 1,
+     "toujours": 1.0
+    }
+   ]
+  }
+ },
+ "commerce": {
+  "note": "Vente régulière à un voisin : on vend « vend », on rapporte « achete » pour la même valeur (prix de scripts/caravanes.gd). Chaque livraison lasse un peu l'acheteur (lasse : part du prix perdue pour 100 unités), jusqu'à fond, et il retrouve l'envie en repos_jours. garde : ce que la cité ne vend jamais, part de son stock plein. relation : l'entente gagnée par voyage.",
+  "lasse": 0.14,
+  "fond": 0.45,
+  "repos_jours": 1.5,
+  "garde": 0.25,
+  "relation": 0.25,
+  "achat_plus": [
+   "houille",
+   "bois",
+   "pierre",
+   "argile",
+   "brique",
+   "tissu",
+   "laine",
+   "peau",
+   "acier",
+   "petrole",
+   "vivres"
+  ]
+ },
+ "voyageurs": {
+  "note": "Ce que les voitures de voyageurs ajoutent à la cité : « arrivees » par place, selon où va la ligne, jusqu'à max en tout ; il faut qu'un voyage ait été fait depuis moins de frais_jours.",
+  "par_place": {
+   "gare": 0.0016,
+   "voisin": 0.002,
+   "arret_bus": 0.0012,
+   "autre": 0.0004
+  },
+  "max": 1.4,
+  "frais_jours": 1.5,
+  "poste_prix": 1.05,
+  "bus_matieres": {
+   "par_arret": 0.015,
+   "max": 1.09
+  }
+ },
+ "moyens": {
+  "fer": {
+   "nom": "Trains",
+   "depart": "gare",
+   "icone": "ui/transports/train.png",
+   "places_max": 8,
+   "textes": {
+    "vide": "Relie une gare par des rails à un autre arrêt",
+    "connue": "Trace la voie ferrée depuis la vue du ciel"
+   },
+   "halte_s": 7,
+   "engins": [
+    {
+     "id": "vapeur",
+     "nom": "Locomotive à vapeur",
+     "icone": "ui/transports/vapeur.png",
+     "dessins": [
+      "locomotive",
+      "tender"
+     ],
+     "technologie": "chemin_de_fer",
+     "vitesse_u_s": 64,
+     "freine_u_s2": 26,
+     "tire": 5,
+     "brule": {
+      "houille": 2.2
+     },
+     "cout": {
+      "fer": 8,
+      "bois": 2
+     },
+     "fumee": true,
+     "cheminee_u": [
+      26,
+      38
+     ],
+     "role": "Tire 5 wagons, brûle de la houille."
+    },
+    {
+     "id": "electrique",
+     "nom": "Locomotive électrique",
+     "icone": "ui/transports/electrique.png",
+     "dessins": [
+      "electrique"
+     ],
+     "technologie": "electricite",
+     "vitesse_u_s": 92,
+     "freine_u_s2": 32,
+     "tire": 7,
+     "courant": true,
+     "cout": {
+      "acier": 8,
+      "cuivre": 4
+     },
+     "role": "Tire 7 wagons. Il lui faut le courant de la cité."
+    },
+    {
+     "id": "diesel",
+     "nom": "Locomotive diesel",
+     "icone": "ui/transports/diesel.png",
+     "dessins": [
+      "diesel"
+     ],
+     "technologie": "moteur_explosion",
+     "vitesse_u_s": 84,
+     "freine_u_s2": 30,
+     "tire": 8,
+     "brule": {
+      "petrole": 1.1
+     },
+     "cout": {
+      "acier": 10,
+      "moteur": 2
+     },
+     "role": "Tire 8 wagons, brûle du pétrole."
+    },
+    {
+     "id": "rapide",
+     "nom": "Train à grande vitesse",
+     "icone": "ui/transports/rapide.png",
+     "dessins": [
+      "rapide"
+     ],
+     "queue": "rapide_queue",
+     "technologie": "transistor",
+     "vitesse_u_s": 165,
+     "freine_u_s2": 46,
+     "tire": 5,
+     "courant": true,
+     "seulement": [
+      "voyageurs_rapide"
+     ],
+     "cout": {
+      "acier": 14,
+      "aluminium": 4
+     },
+     "role": "Voyageurs seulement, deux fois plus vite. Il lui faut le courant."
+    }
+   ],
+   "wagons": [
+    {
+     "id": "tombereau",
+     "nom": "Wagon tombereau",
+     "icone": "ui/transports/tombereau.png",
+     "technologie": "chemin_de_fer",
+     "dessin": "vide",
+     "charges": {
+      "houille": "houille",
+      "hematite": "minerai",
+      "pierre": "wagon_pierre",
+      "argile": "wagon_argile"
+     },
+     "porte": [
+      "houille",
+      "hematite",
+      "pierre",
+      "argile"
+     ],
+     "charge": 24,
+     "cout": {
+      "bois": 4,
+      "fer": 2
+     },
+     "role": "Houille, minerai, pierre, argile."
+    },
+    {
+     "id": "plat",
+     "nom": "Wagon à ranchers",
+     "icone": "ui/transports/plat.png",
+     "technologie": "chemin_de_fer",
+     "dessin": "plat",
+     "charges": {
+      "bois": "plat_bois",
+      "acier": "plat_acier",
+      "fer": "plat_acier"
+     },
+     "porte": [
+      "bois",
+      "fer",
+      "acier"
+     ],
+     "charge": 24,
+     "cout": {
+      "bois": 3,
+      "fer": 2
+     },
+     "role": "Troncs, fer et acier."
+    },
+    {
+     "id": "couvert",
+     "nom": "Wagon couvert",
+     "icone": "ui/transports/couvert.png",
+     "technologie": "chemin_de_fer",
+     "dessin": "couvert",
+     "porte": [
+      "vivres",
+      "brique",
+      "pot",
+      "tissu",
+      "drap",
+      "outillage",
+      "herbes",
+      "lin",
+      "laine",
+      "peau"
+     ],
+     "charge": 20,
+     "cout": {
+      "bois": 6,
+      "fer": 2
+     },
+     "role": "Vivres, briques, étoffes, outils : ce qui craint la pluie."
+    },
+    {
+     "id": "bestiaux",
+     "nom": "Wagon à bestiaux",
+     "icone": "ui/transports/bestiaux.png",
+     "technologie": "chemin_de_fer",
+     "dessin": "bestiaux",
+     "porte": [
+      "cheval",
+      "laine",
+      "peau",
+      "vivres"
+     ],
+     "charge": 22,
+     "cout": {
+      "bois": 6,
+      "fer": 2
+     },
+     "role": "Bêtes sur pied : vivres, laine, peaux, chevaux."
+    },
+    {
+     "id": "voyageurs",
+     "nom": "Voiture de voyageurs",
+     "icone": "ui/transports/voiture.png",
+     "technologie": "chemin_de_fer",
+     "dessin": "voiture",
+     "places": 40,
+     "cout": {
+      "bois": 8,
+      "fer": 2
+     },
+     "role": "40 places : plus de gens viennent vivre ici."
+    },
+    {
+     "id": "postal",
+     "nom": "Wagon postal",
+     "icone": "ui/transports/postal.png",
+     "technologie": "telegraphe",
+     "dessin": "postal",
+     "poste": true,
+     "cout": {
+      "bois": 6,
+      "fer": 2
+     },
+     "role": "Lettres et cours des marchés : on vend mieux."
+    },
+    {
+     "id": "citerne",
+     "nom": "Wagon-citerne",
+     "icone": "ui/transports/citerne.png",
+     "technologie": "puits_petrole",
+     "dessin": "citerne",
+     "porte": [
+      "petrole"
+     ],
+     "charge": 24,
+     "cout": {
+      "fer": 5
+     },
+     "role": "Pétrole."
+    },
+    {
+     "id": "voyageurs_acier",
+     "nom": "Voiture en acier",
+     "icone": "ui/transports/voiture_acier.png",
+     "technologie": "electricite",
+     "dessin": "voiture_acier",
+     "places": 70,
+     "cout": {
+      "acier": 5
+     },
+     "role": "70 places, chauffées et éclairées."
+    },
+    {
+     "id": "frigorifique",
+     "nom": "Wagon frigorifique",
+     "icone": "ui/transports/frigorifique.png",
+     "technologie": "electricite",
+     "dessin": "frigorifique",
+     "porte": [
+      "vivres"
+     ],
+     "charge": 36,
+     "cout": {
+      "acier": 4
+     },
+     "role": "Viande et poisson au froid : beaucoup de vivres."
+    },
+    {
+     "id": "conteneur",
+     "nom": "Wagon porte-conteneurs",
+     "icone": "ui/transports/conteneur.png",
+     "technologie": "transistor",
+     "dessin": "conteneur",
+     "porte": [
+      "vivres",
+      "brique",
+      "pot",
+      "tissu",
+      "drap",
+      "outillage",
+      "herbes",
+      "lin",
+      "laine",
+      "peau",
+      "fer",
+      "acier",
+      "bois"
+     ],
+     "charge": 40,
+     "cout": {
+      "acier": 6
+     },
+     "role": "Une grande caisse d'acier, pleine de tout."
+    },
+    {
+     "id": "voyageurs_rapide",
+     "nom": "Voiture à grande vitesse",
+     "icone": "ui/transports/voiture_rapide.png",
+     "technologie": "transistor",
+     "dessin": "voiture_rapide",
+     "places": 90,
+     "pour": "rapide",
+     "cout": {
+      "acier": 4,
+      "aluminium": 2
+     },
+     "role": "90 places, pour le train à grande vitesse."
+    }
+   ],
+   "rames": {
+    "note": "La rame donnée avec une nouvelle ligne, selon l'arrêt, sans rien payer.",
+    "houillere": [
+     "tombereau",
+     "tombereau",
+     "tombereau"
+    ],
+    "haut_fourneau_coke": [
+     "tombereau",
+     "tombereau",
+     "plat"
+    ],
+    "puits_petrole": [
+     "citerne",
+     "citerne"
+    ],
+    "quai_marchandises": [
+     "tombereau",
+     "plat"
+    ],
+    "gare": [
+     "voyageurs",
+     "voyageurs"
+    ],
+    "voisin": [
+     "voyageurs",
+     "couvert",
+     "couvert"
+    ]
+   }
+  },
+  "route": {
+   "nom": "Camions et bus",
+   "depart": "gare_routiere",
+   "icone": "ui/transports/camion.png",
+   "places_max": 6,
+   "technologie": "moteur_explosion",
+   "textes": {
+    "vide": "Relie une gare routière par une route à un autre arrêt",
+    "connue": "Trace la route depuis la vue du ciel"
+   },
+   "halte_s": 6,
+   "vitesse_u_s": 74,
+   "freine_u_s2": 60,
+   "terre": 0.7,
+   "accroche_u": 70,
+   "village_u": 150,
+   "jonction_u": 20,
+   "voie_u": 5.5,
+   "ecart_u": 52,
+   "patience_s": 4,
+   "autour_u": 1000,
+   "arrets": [
+    "houillere",
+    "haut_fourneau_coke",
+    "puits_petrole",
+    "quai_marchandises",
+    "arret_bus"
+   ],
+   "wagons": [
+    {
+     "id": "bache",
+     "nom": "Camion bâché",
+     "icone": "ui/transports/camion_bache.png",
+     "technologie": "moteur_explosion",
+     "dessin": "camion_bache",
+     "porte": [
+      "vivres",
+      "brique",
+      "pot",
+      "tissu",
+      "drap",
+      "outillage",
+      "herbes",
+      "lin",
+      "laine",
+      "peau"
+     ],
+     "charge": 16,
+     "brule": {
+      "petrole": 0.5
+     },
+     "cout": {
+      "acier": 3,
+      "moteur": 1
+     },
+     "role": "Tout ce qui craint la pluie."
+    },
+    {
+     "id": "benne",
+     "nom": "Camion-benne",
+     "icone": "ui/transports/camion_benne.png",
+     "technologie": "moteur_explosion",
+     "dessin": "camion_benne",
+     "charges": {
+      "houille": "camion_benne_houille",
+      "hematite": "camion_benne_minerai",
+      "pierre": "camion_benne_pierre",
+      "argile": "camion_benne_argile"
+     },
+     "porte": [
+      "houille",
+      "hematite",
+      "pierre",
+      "argile"
+     ],
+     "charge": 18,
+     "brule": {
+      "petrole": 0.5
+     },
+     "cout": {
+      "acier": 3,
+      "moteur": 1
+     },
+     "role": "Houille, minerai, pierre, argile."
+    },
+    {
+     "id": "plateau",
+     "nom": "Camion à ridelles",
+     "icone": "ui/transports/camion_plateau.png",
+     "technologie": "moteur_explosion",
+     "dessin": "camion_plateau",
+     "charges": {
+      "bois": "camion_plateau_bois",
+      "acier": "camion_plateau_acier",
+      "fer": "camion_plateau_acier"
+     },
+     "porte": [
+      "bois",
+      "fer",
+      "acier"
+     ],
+     "charge": 18,
+     "brule": {
+      "petrole": 0.5
+     },
+     "cout": {
+      "acier": 3,
+      "moteur": 1
+     },
+     "role": "Troncs, fer et acier."
+    },
+    {
+     "id": "camion_citerne",
+     "nom": "Camion-citerne",
+     "icone": "ui/transports/camion_citerne.png",
+     "technologie": "moteur_explosion",
+     "dessin": "camion_citerne",
+     "porte": [
+      "petrole"
+     ],
+     "charge": 18,
+     "brule": {
+      "petrole": 0.5
+     },
+     "cout": {
+      "acier": 4,
+      "moteur": 1
+     },
+     "role": "Pétrole."
+    },
+    {
+     "id": "betaillere",
+     "nom": "Bétaillère",
+     "icone": "ui/transports/betaillere.png",
+     "technologie": "moteur_explosion",
+     "dessin": "betaillere",
+     "porte": [
+      "cheval",
+      "laine",
+      "peau",
+      "vivres"
+     ],
+     "charge": 16,
+     "brule": {
+      "petrole": 0.5
+     },
+     "cout": {
+      "acier": 3,
+      "moteur": 1
+     },
+     "role": "Bêtes sur pied : vivres, laine, peaux, chevaux."
+    },
+    {
+     "id": "camion_frigo",
+     "nom": "Camion frigorifique",
+     "icone": "ui/transports/camion_frigo.png",
+     "technologie": "aluminium",
+     "dessin": "camion_frigo",
+     "porte": [
+      "vivres"
+     ],
+     "charge": 28,
+     "brule": {
+      "petrole": 0.6
+     },
+     "cout": {
+      "acier": 3,
+      "moteur": 1,
+      "aluminium": 1
+     },
+     "role": "Viande et poisson au froid : beaucoup de vivres."
+    },
+    {
+     "id": "semi",
+     "nom": "Semi-remorque",
+     "icone": "ui/transports/semi.png",
+     "technologie": "transistor",
+     "dessin": "semi",
+     "porte": [
+      "vivres",
+      "brique",
+      "pot",
+      "tissu",
+      "drap",
+      "outillage",
+      "herbes",
+      "lin",
+      "laine",
+      "peau",
+      "fer",
+      "acier",
+      "bois"
+     ],
+     "charge": 40,
+     "brule": {
+      "petrole": 0.9
+     },
+     "cout": {
+      "acier": 6,
+      "moteur": 2
+     },
+     "role": "Un conteneur entier sur la route."
+    },
+    {
+     "id": "autobus",
+     "nom": "Autobus",
+     "icone": "ui/transports/autobus.png",
+     "technologie": "moteur_explosion",
+     "dessin": "autobus",
+     "places": 30,
+     "vers": [
+      "arret_bus"
+     ],
+     "brule": {
+      "petrole": 0.4
+     },
+     "cout": {
+      "acier": 4,
+      "moteur": 1
+     },
+     "role": "D'un arrêt de bus à l'autre : on va travailler plus vite."
+    },
+    {
+     "id": "autocar",
+     "nom": "Autocar",
+     "icone": "ui/transports/autocar.png",
+     "technologie": "moteur_explosion",
+     "dessin": "autocar",
+     "places": 40,
+     "vers": [
+      "voisin"
+     ],
+     "brule": {
+      "petrole": 0.5
+     },
+     "cout": {
+      "acier": 4,
+      "moteur": 1
+     },
+     "role": "40 places, jusque chez les voisins."
+    }
+   ],
+   "rames": {
+    "note": "Les véhicules donnés avec une nouvelle ligne.",
+    "houillere": [
+     "benne"
+    ],
+    "haut_fourneau_coke": [
+     "benne",
+     "plateau"
+    ],
+    "puits_petrole": [
+     "camion_citerne"
+    ],
+    "quai_marchandises": [
+     "benne",
+     "plateau"
+    ],
+    "arret_bus": [
+     "autobus"
+    ],
+    "voisin": [
+     "bache",
+     "autocar"
+    ]
+   }
+  }
+ },
+ "textes": {
+  "sans_carburant": "Pas de %s : la machine reste à quai",
+  "sans_courant": "Pas de courant : la machine reste à quai",
+  "guerre": "En guerre : personne ne part",
+  "arretee": "Ligne arrêtée",
+  "rien_a_porter": "Rien à charger pour l'instant",
+  "wagon_manque": "Aucune voiture d'ici ne porte ça",
+  "manque": "Il manque %s",
+  "pleine": "Cette machine ne tire pas plus de %d wagons",
+  "places": "Pas plus de %d véhicules par ligne",
+  "pas_ici": "Cette voiture ne va pas avec cette machine",
+  "pas_la": "Ce véhicule ne dessert pas cet arrêt",
+  "roule": "En service",
+  "titre": "Gares et transports",
+  "rien_fer": "Relie une gare par des rails à une mine, un quai, une autre gare ou un voisin",
+  "rien_route": "Relie une gare routière par une route à une mine, un quai, un arrêt de bus ou un voisin",
+  "ligne_bus": "Ligne de bus",
+  "vers": "Vers %s",
+  "retour": "Retour",
+  "marche": "La ligne roule",
+  "arret": "La ligne est arrêtée",
+  "ajouter_fer": "Ajouter un wagon",
+  "ajouter_route": "Ajouter un véhicule",
+  "machine": "Changer de machine",
+  "vend": "Que leur vendre ?",
+  "achete": "Que rapporter ?",
+  "charge": "Que charger ici ?",
+  "vend_court": "On vend",
+  "achete_court": "On rapporte",
+  "sur_quai": "Sur le quai",
+  "attend": "Il attend",
+  "retirer": "Touche un wagon pour le ranger au dépôt, la machine pour en changer",
+  "retirer_route": "Touche un véhicule pour le ranger au dépôt",
+  "au_depot": "Au dépôt : %d",
+  "vide_fer": "La machine roule seule : ajoute un wagon",
+  "vide_route": "Aucun véhicule : ajoute un camion ou un bus",
+  "dernier": "Dernier voyage",
+  "voyageurs": "%d places assises",
+  "rien": "Rien",
+  "par_jour": "%d / j",
+  "en_tete": "En tête du train",
+  "bouton": "Gares et transports",
+  "bouton_aide": "Composer les trains, les camions et les bus, choisir ce qu'ils portent"
+ }
+}
