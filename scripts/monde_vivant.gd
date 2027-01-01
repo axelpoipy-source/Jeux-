@@ -774,6 +774,7 @@ func _poser_habitants(s: Dictionary, e: Dictionary, b: Dictionary) -> void:
 			o.coupe_habit = "chaud" if i % int(TenuesEpoque.conf()["voisins"]["chaud_un_sur"]) == 1 else "leger"
 		o.configurer(carte.def_carte(id), "", p, carte)
 		o._origine = s["centre"]
+		o.set_meta("voisins", s["cle"])       # parler avec l'un d'eux mène aussi à traiter avec les siens
 		carte._teinter(o)
 		if not enfant:
 			adultes += 1

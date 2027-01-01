@@ -38,6 +38,43 @@ static func corps(m: Dictionary, taille: Vector2, angle := -14.0) -> Portrait3D:
 	return p
 
 
+## N'importe qui du monde (passant, voisin, marchand, gens de la tribu), habillé comme il l'est, et qui fait des gestes.
+static func de(n: Node2D, ame: Ame, taille: Vector2) -> Portrait3D:
+	if ame.genre == "membre":
+		return corps(Etat.membre(int(ame.cle.substr(1))), taille)._vivant()
+	var p := corps({"variante": 0, "naissance": -1000000.0}, taille)
+	var qui := "enfant" if ame.enfant else ("femme" if ame.femme else "homme")
+	p._vetir(vue.robes.quelconque("homme", hash(n.cle if n.cle != "" else str(n.position))) if "def" in n and not n.def.has("comportement") else vue.robes.lire(n, qui), -14.0)
+	return p._vivant()
+
+
+var _expression: SkeletonModifier3D = null
+var _geste := ""
+
+
+func _vivant() -> Portrait3D:
+	_expression = preload("res://scripts/vue3d/expression_3d.gd").new()
+	_expression.configurer(_pied.get_child(-1).find_children("*", "Skeleton3D", true, false)[0], 0.0)
+	mimer("salue")
+	return self
+
+
+func mimer(geste: String) -> void:
+	_geste = geste
+	var ap: AnimationPlayer = _pied.get_child(-1).find_children("*", "AnimationPlayer", true, false)[0]
+	ap.play("joie" if geste == "joie" else "repos", 0.25)
+	_expression.jouer("", 0.0)
+	get_tree().create_timer(2.6).timeout.connect(func():
+		if is_instance_valid(self) and _geste == geste:
+			_geste = ""
+			ap.play("repos", 0.3)) if is_inside_tree() else null
+
+
+func _process(delta: float) -> void:
+	if _expression != null:
+		_expression.jouer(_geste, delta)
+
+
 ## Celui qu'on compose au début d'une partie (data/apparence.json : silhouette, peau, cheveux, vêtement), qui n'est
 ## encore personne dans la tribu : en pied sur « taille », ou son visage seul. soleil : d'où vient la lumière du décor.
 static func compose(perso: Dictionary, taille: Vector2, angle: float, visage := false, soleil := Vector3.ZERO) -> Portrait3D:

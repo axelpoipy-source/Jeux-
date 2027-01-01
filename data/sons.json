@@ -1804,6 +1804,9 @@
     "_doux": "Axel, 26/12 : aucun son ne ressort ni ne part d'un coup. « fondu_geste_s » : ce qu'un geste fini fait encore entendre s'éteint en ce temps, sauf un son plus court que « geste_bref_s ». Une ambiance déclare « fondu_s » (lente au crépuscule, sous la pluie) et « par_saison » (part de son niveau). Les effets de bus n'existent pas dans le navigateur : l'équilibre se fait par volume_db."
   },
   "moments": {
+    "saut": {"sons": ["pas_herbe"], "volume_db": -3},
+    "retombe": {"sons": ["pas_terre"], "volume_db": 1},
+    "plouf": {"sons": ["plouf"], "ecart_s": 1.5},
     "crue_deborde": {
       "sons": [
         "crue_monte"

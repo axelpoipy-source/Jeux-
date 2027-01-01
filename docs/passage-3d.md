@@ -14,6 +14,7 @@ Toutes les règles du jeu restent celles de la carte à plat (16 unités = 1 mè
 | `acteur_3d.gd` | ce qui vit ou change : gens, bêtes, feux, bâtiments, chantiers |
 | `demarche_3d.gd` | la marche des gens, continue de la flânerie au sprint |
 | `mains_3d.gd` | ce qu'on tient : poing fermé, outil, arc et flèche, panier qui pend, torche |
+| `expression_3d.gd` | les gestes de la conversation, posés sur n'importe quelle attitude |
 | `echine_3d.gd` | le dos des bêtes, qui suit leurs virages |
 | `batis_3d.gd` | clôtures, portes, champs, ponts, plan qu'on tient |
 | `formes_3d.gd` | les contours vrais : ce qu'on voit est ce qu'on touche |
@@ -114,3 +115,11 @@ photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langu
 - Le dormeur a ses « z » d'un trait lisse au-dessus de sa vraie tête (`signes_3d._ronfler`, `Sommeil.dessiner_lisse`) ; dans une hutte, on ne le voit plus et la hutte reste entière. Voir : `tests/capture_dormir.gd -- dossier vue3d [hutte]`.
 - La torche se tient haut, bras levé, flamme droite, dès qu'aucun geste n'occupe la main : `data/vue3d.json` « mains » « torche » (direction du bras, de l'avant-bras et du bois).
 - Une bête s'écarte des troncs selon le temps passé, jamais selon le nombre d'images : sur un appareil lent, elle n'entre plus dans un arbre (`acteur_3d._contourner`).
+
+## La matière et les gestes (1er janvier, retours d'Axel sur l'essai)
+- **Écorce** : `outils/modeles3d/ecorces_peintes.py` peint les couches de `ecorces.png` (13 essences, 14 calciné, 15 braises dans les fentes) ; `flore.py` (« ECORCES », `ecorcer`) dit laquelle par UV2, `argile.gdshader` la pose. Une nouvelle essence : une couche, une ligne.
+- **Pierres cassées** : `outils/modeles3d/cassure.py` taille par plans ; les galets ronds ne sont qu'au bord de l'eau (`vue_3d._au_bord_de_l_eau`).
+- **Arbre abattu** : `arbre_tombant.gd` dit où il bascule, `decor_3d.gd` le couche du côté libre. **Arbre brûlé** : `flammes.json` « en_3d » et « devient », deux objets de `prehistoire.json` ; jamais un feu de camp.
+- **Gestes du corps** : `outils/modeles3d/gestes_corps.py` (saut, nage, coucher, lever). On nage dès que l'eau est au ventre (`vue_3d.NAGE_M`).
+- **Eau qui coule** : `rivieres.courant` donne le sens, `vue_3d.courant` la vitesse (pente, largeur : `data/vue3d.json` « courant »), `terrain_3d._courants` la porte aux sommets, `eau.gdshader` déplace rides et écume. Le nageur est emporté. L'image de l'écran lue par un shader a déjà reçu le ton AgX : la défaire par `vrai()`, sinon tout y vire au noir.
+- Vérifier : `tests/test_gestes_3d.gd` ; films : `tests/capture_gens_3d.gd` (arbre, chute, brule, marche, course, pierres, saut, nage, dormir, hutte, riviere).
