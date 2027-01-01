@@ -185,6 +185,16 @@ func relief(a: float) -> float:
 	return float(_points[-1][1])
 
 
+## Ce qu'ajoutent collines, falaises et ravines en ce point (scripts/relief.gd) : mètres, paroi, éboulis.
+func monts(x: float, y: float) -> Vector3:
+	return carte.gen.monts.lire(x, y) if carte.gen.monts != null else Vector3.ZERO
+
+
+## Le sol loin de l'eau, avant qu'on y bâtisse (m).
+func sol_nu(p: Vector2) -> float:
+	return relief(altitude(p.x, p.y)) + bosse(p.x, p.y) * float(conf["relief"]["bosses_m"]) + monts(p.x, p.y).x
+
+
 func bosse(x: float, y: float) -> float:
 	return _bosses.get_noise_2d(x, y)
 

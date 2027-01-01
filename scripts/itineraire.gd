@@ -120,7 +120,7 @@ func _etendre(c: Vector2i) -> void:
 				pas *= float(k["route"])
 			else:
 				pas *= float(k["pays"].get(_carte.biome_a(p), 1.0))
-			if _gene.call(p):
+			if _gene.call(p) or _carte.sur_une_paroi(p):
 				pas *= float(k["gene"])
 			if [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(e): return _eau(v * 2 + e)):
 				pas *= float(k["berge"])       # un char ne longe pas l'eau au ras de la rive
@@ -240,6 +240,6 @@ func _degage(a: Vector2, b: Vector2) -> bool:
 	var n := ceili(a.distance_to(b) / 8.0)
 	for i in range(1, n):
 		var p := a.lerp(b, float(i) / n)
-		if _carte.eau_a(p) != 0 or _gene.call(p):
+		if _carte.eau_a(p) != 0 or _gene.call(p) or _carte.sur_une_paroi(p):
 			return false
 	return true

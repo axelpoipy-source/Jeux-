@@ -39,6 +39,31 @@ func lire(x: float, y: float) -> Vector2:
 	return _lire_dans(pan, q)
 
 
+## À combien de cases est la berge de la rivière la plus proche (« max » au plus, 0 dans l'eau).
+func loin(x: float, y: float, max_: float) -> float:
+	var q := _tordre(x, y)
+	var pan := _pan_de(q)
+	if not _pans.has(pan):
+		Souffle.d_une_traite(_calculer.bind(pan))
+	var cote := float(c["carreau_cases"]) * gen.case_u
+	var ici := Vector2i(floori(q.x / cote), floori(q.y / cote))
+	var n := ceili((max_ - 2.5) / float(c["carreau_cases"]))
+	var d := max_
+	var vus := {}
+	for j in range(-n, n + 1):
+		for i in range(-n, n + 1):
+			var liste = _pans[pan].get(ici + Vector2i(i, j))
+			if liste == null:
+				continue
+			for t: PackedFloat32Array in liste:
+				var a := Vector2(t[0], t[1])
+				if vus.has(a):
+					continue
+				vus[a] = true
+				d = minf(d, Geometry2D.get_closest_point_to_segment(q, a, Vector2(t[2], t[3])).distance_to(q) / gen.case_u - maxf(t[4], t[5]))
+	return maxf(d, 0.0)
+
+
 func _lire_dans(pan: Vector2i, q: Vector2) -> Vector2:
 	var cote := float(c["carreau_cases"]) * gen.case_u
 	var liste = _pans[pan].get(Vector2i(floori(q.x / cote), floori(q.y / cote)))

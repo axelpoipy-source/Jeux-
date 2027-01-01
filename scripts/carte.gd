@@ -593,11 +593,28 @@ func roche_bloque(p: Vector2) -> bool:
 	if gen.dedans(p):
 		return not gen.sol_piece(p, float(Donnees.interieurs.get("marge_corps_px", 4)))
 	if not gen.sous_terre(p):
-		return false
+		return sur_une_paroi(p)
 	var haut := float(Donnees.grottes.get("paroi_hauteur_px", 26))
 	for dy in [0.0, haut / 3.0, haut * 2.0 / 3.0, haut]:
 		if roche_en(p - Vector2(0, dy)):
 			return true
+	return false
+
+
+## Une falaise du monde en relief (scripts/relief.gd), trop raide pour y marcher ou y bâtir.
+func sur_une_paroi(p: Vector2) -> bool:
+	return en_3d() and gen.monts != null and not gen.sous_terre(p) and gen.monts.paroi(p)
+
+
+## Ce rectangle mord-il sur une falaise ?
+func touche_une_paroi(r: Rect2) -> bool:
+	if not en_3d() or gen.monts == null:
+		return false
+	var k := Vector2i((r.size / 14.0).ceil()).max(Vector2i.ONE)
+	for j in k.y + 1:
+		for i in k.x + 1:
+			if sur_une_paroi(r.position + r.size * Vector2(float(i) / k.x, float(j) / k.y)):
+				return true
 	return false
 
 
@@ -1103,6 +1120,8 @@ func touche_l_eau(r: Rect2) -> bool:
 	for j in range(a.y, b.y + 1):
 		for i in range(a.x, b.x + 1):
 			mouille = mouille or sommet(i, j)[1] != 0
+	if touche_une_paroi(r):       # une falaise non plus ne porte pas de maison
+		return true
 	if not mouille:               # le cas courant : aucune eau autour, rien à sonder
 		return false
 	var n := Vector2i((r.size / 3.0).ceil()).max(Vector2i.ONE)

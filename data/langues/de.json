@@ -6022,7 +6022,9 @@
 "%d rue sans ligne": "%d Straße ohne Leitung",
 "%d rues sans ligne": "%d Straßen ohne Leitung",
 "Il faut une rivière pour faire tourner sa roue.": "Es braucht einen Fluss, der sein Rad dreht.",
-"Glisse une maison où tu veux ; touche-la pour la tourner (R ou la molette quand tu la tiens)": "Zieh ein Haus, wohin du willst; tippe es an, um es zu drehen (R oder Mausrad, wenn du es hältst)"
+"Glisse une maison où tu veux ; touche-la pour la tourner (R ou la molette quand tu la tiens)": "Zieh ein Haus, wohin du willst; tippe es an, um es zu drehen (R oder Mausrad, wenn du es hältst)",
+"La pente est trop raide.": "Der Hang ist zu steil.",
+"la pente est trop raide": "der Hang ist zu steil"
 },
 "propres": {
 "nom|Charger": "Angreifen",

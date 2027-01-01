@@ -1338,7 +1338,7 @@ func refus_parcelle(type: String, p: Vector2, sauf := 0) -> String:
 	elif _voies(z).any(func(v): return v.intersects(z)):
 		dit = "rue"
 	elif carte.touche_l_eau(z):
-		dit = "eau"
+		dit = "pente" if carte.touche_une_paroi(z) else "eau"
 	elif carte.vivant != null and carte.vivant.reserve(z.get_center()):
 		dit = "voisins"
 	return str(conf()["vue"]["refus"][dit])
@@ -1518,7 +1518,7 @@ func _ce_qui_gene(l: Dictionary, p: Vector2, a := INF) -> String:
 	var gene := func(g: Rect2) -> bool:
 		return g.intersects(z) and not deja.any(func(d): return absf(float(d[0]) - g.get_center().x) < 3.0 and absf(float(d[1]) - g.end.y) < 3.0)
 	if carte.touche_l_eau(z):
-		return "eau"
+		return "pente" if carte.touche_une_paroi(z) else "eau"
 	if lots().any(func(a): return int(a["k"]) != k and gene.call(zone_de(a).grow(-1.0))):
 		return "pris"
 	if batiments(z, k).any(gene) or not carte.au_grand_air(z.get_center()):

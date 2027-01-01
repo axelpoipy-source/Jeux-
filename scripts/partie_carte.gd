@@ -708,7 +708,7 @@ func _rejoignable(a: Vector2, b: Vector2) -> bool:
 	var n := maxi(1, ceili(a.distance_to(b) / 6.0))
 	for k in n + 1:
 		var q := a.lerp(b, float(k) / float(n))
-		if monde.eau_bloque(q) and not monde.sur_pont(q):
+		if monde.eau_bloque(q) and not monde.sur_pont(q) or monde.sur_une_paroi(q):
 			return false
 	return true
 
