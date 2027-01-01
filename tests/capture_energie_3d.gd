@@ -3,6 +3,8 @@ extends "res://tests/capture_energie.gd"
 ## et une rue sans courant. « seul » : rien que ces images-là (vapeur, pres, tracer, lignes, nuit, noir).
 ## xvfb-run -a -s "-screen 0 1920x1080x24" godot --fixed-fps 60 --path . --rendering-driver opengl3 --resolution 1600x900 -s tests/capture_energie_3d.gd -- dossier [graine] [seul,…]
 
+const DEGAGE := 150.0      # unités sans arbre autour de ce qu'on photographie
+
 var _seul: PackedStringArray = []
 var _la: Node2D = null
 
@@ -21,7 +23,7 @@ func veut(nom: String) -> bool:
 
 ## Le personnage en p, l'œil tourné de lacet degrés, penché de plongée.
 func vue(nom: String, p: Vector2, zoom: float, heure: float, lacet: float, plongee: float) -> void:
-	_partie.monde.cite.regne.promenade = true      # le souverain à pied : sinon la vue du ciel se rouvre
+	_partie.monde.cite.regne.promenade = true
 	if _partie.vue_haute:
 		_partie.fermer_vue_haute()
 	_partie.humain.position = p
@@ -37,10 +39,19 @@ func vue(nom: String, p: Vector2, zoom: float, heure: float, lacet: float, plong
 	_partie.vue3d.lacet = deg_to_rad(lacet)
 	_partie.vue3d.plongee = deg_to_rad(plongee)
 	RenderingServer.render_loop_enabled = false
+	for i in 60:                           # le morceau de carte se remplit d'abord
+		await process_frame
+	for o in _partie.monde.autour(p, DEGAGE):      # pas d'arbre devant l'objectif
+		if _partie.monde.cite.naturel(o):
+			_partie.monde.retirer_objet(o)
 	var n := 0
 	while n < 1500 and (n < 90 or not _partie.vue3d.complet()):
 		await process_frame
 		n += 1
+	for m in _partie.vue3d._terrains:      # le décor suit sans attendre son tour
+		_partie.vue3d._garnir(m)
+	for i in 20:
+		await process_frame
 	RenderingServer.render_loop_enabled = true
 	for i in 12:
 		await process_frame
@@ -79,9 +90,9 @@ func _jouer(graine: int) -> void:
 	_poser("batir_salle_machine", rue[0] - Vector2(110, 60))
 	etat.reserve["houille"] = 40
 	etat.cite["population"] = 1500.0
+	cite.regne.commencer()                 # tout de suite : sinon il commence pendant une image et rouvre la vue du ciel
+	cite.regne.promenade = true
 	hud.visible = false
-	for p in rue:                          # pas d'arbre devant l'objectif
-		cite._raser(Rect2(p, Vector2.ZERO).grow(110.0))
 	var m: Rect2 = cite.vapeur.sources()[0]["r"]
 	if veut("tracer"):
 		_partie.ouvrir_vue_haute()
@@ -106,7 +117,6 @@ func _jouer(graine: int) -> void:
 		await vue("3d_2_rue", rue[i], 2.6, 0.45, rad_to_deg(atan2(d.x, d.y)), 12)
 		await vue("3d_2_arbre", rue[i], 0.9, 0.45, 8, 58)
 	if veut("pres"):
-		cite._raser(m.grow(150.0))
 		await vue("3d_3_machine", Vector2(m.get_center().x, m.end.y - 8), 2.2, 0.45, -24, 20)
 	if not (veut("lignes") or veut("nuit") or veut("noir")):
 		quit()
@@ -128,12 +138,12 @@ func _jouer(graine: int) -> void:
 	var q: PackedVector2Array = cite.trait_de(etat.cite["quartiers"][1])
 	var la: Vector2 = q[q.size() / 2] + Vector2(0, 30)
 	if veut("lignes"):
-		await vue("3d_4_lignes", la, 0.8, 0.45, 14, 38)
+		await vue("3d_4_lignes", _partie.feu_tribu().position + Vector2(40, 0), 0.5, 0.45, 0, 50)
 		await vue("3d_5_pylone", cite.courant.sources()[0]["r"].get_center() + Vector2(20, 60), 1.3, 0.45, -16, 20)
 	if veut("nuit"):
 		await vue("3d_6_nuit", la, 0.8, 0.9, 14, 38)
 	if veut("noir"):
-		cite.courant.regler("r%d" % int(etat.cite["quartiers"][1]["k"]), 2)
+		cite.courant.regler("rues", 2)
 		await vue("3d_7_rue_coupee", la, 0.8, 0.9, 14, 38)
 	quit()
 

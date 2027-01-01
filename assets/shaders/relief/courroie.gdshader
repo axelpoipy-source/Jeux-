@@ -7,7 +7,7 @@ uniform float avance = 0.0;
 uniform float rayon = 0.3;          // de la poulie : ce que la courroie fait tourner l'arbre
 uniform vec3 cuir : source_color = vec3(0.36, 0.22, 0.13);
 uniform vec3 fil : source_color = vec3(0.80, 0.70, 0.50);
-uniform vec3 fer : source_color = vec3(0.42, 0.42, 0.41);
+uniform vec3 fer : source_color = vec3(0.45, 0.42, 0.37);
 
 void fragment() {
 	vec3 c;

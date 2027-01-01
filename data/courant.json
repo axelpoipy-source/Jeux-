@@ -101,7 +101,7 @@
     "portee_rue_u": 110,
     "jointure_u": 16,
     "branche_haut_u": 40,
-    "appuis": {
+    "appuis": {"pied_u": 12, 
       "dessin": "sprites/energie/pylone.png",
       "pas_u": 132,
       "ecart_max_u": 230,
