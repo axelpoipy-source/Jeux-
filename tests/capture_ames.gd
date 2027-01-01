@@ -32,6 +32,8 @@ func _initialize() -> void:
 	etat.monde_creatif["epoque"] = "prehistoire"
 	Input.warp_mouse(Vector2(4, 500))
 	heure(0.45)
+	if OS.get_environment("PALIER") != "" and _p.vue3d != null:      # un film sans carte graphique : plus léger
+		_p.vue3d.regler_la_qualite(int(OS.get_environment("PALIER")))
 	A = _p.monde.ames
 	A.arretees = true
 	await call(a[1])
@@ -43,6 +45,8 @@ func heure(h: float) -> void:
 
 
 func attendre() -> void:
+	if OS.get_environment("ZOOM") != "":
+		_p._zoom_cible = OS.get_environment("ZOOM").to_float()
 	_p.monde.suivre(_p.humain.position, true)
 	_p._cadrer()
 	var n := 0
@@ -68,7 +72,10 @@ func photo(nom: String) -> void:
 	await process_frame
 	await RenderingServer.frame_post_draw
 	RenderingServer.render_loop_enabled = false
-	root.get_texture().get_image().save_png("%s/%s.png" % [_d, nom])
+	if nom.is_valid_int():
+		root.get_texture().get_image().save_jpg("%s/%s.jpg" % [_d, nom], 0.95)
+	else:
+		root.get_texture().get_image().save_png("%s/%s.png" % [_d, nom])
 
 
 func tribu(n: int) -> Vector2:
