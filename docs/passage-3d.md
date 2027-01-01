@@ -14,6 +14,7 @@ Toutes les règles du jeu restent celles de la carte à plat (16 unités = 1 mè
 | `acteur_3d.gd` | ce qui vit ou change : gens, bêtes, feux, bâtiments, chantiers |
 | `demarche_3d.gd` | la marche des gens, continue de la flânerie au sprint |
 | `mains_3d.gd` | ce qu'on tient : poing fermé, outil, arc et flèche, panier qui pend, torche |
+| `expression_3d.gd` | les gestes de la conversation, posés sur n'importe quelle attitude |
 | `echine_3d.gd` | le dos des bêtes, qui suit leurs virages |
 | `batis_3d.gd` | clôtures, portes, champs, ponts, plan qu'on tient |
 | `formes_3d.gd` | les contours vrais : ce qu'on voit est ce qu'on touche |

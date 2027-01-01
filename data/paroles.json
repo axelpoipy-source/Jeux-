@@ -1,0 +1,673 @@
+{
+ "note": "Ce que disent les gens (scripts/ames.gd). Par sujet de data/ames.json : « dire » l'ouvre, « oui », « non », « rit », « console » y répondent, « suite » reprend, « recit » se raconte à la veillée. « trait » : seuls ceux qui ont ce caractère le disent, et ils le préfèrent. %s : le « mot » du sujet. Ne jamais accorder avec celui qui parle : on ne sait pas si c'est un homme ou une femme. Tout se traduit (outils/langues.py).",
+ "sujets": {
+  "beau": {
+   "dire": [
+    {"t": "Quel beau soleil !"},
+    {"t": "Un temps pareil, ça donne envie de marcher."},
+    {"t": "Trop de soleil. Ma tête va cuire.", "trait": "grognon"}
+   ],
+   "oui": [
+    {"t": "Oui, profitons-en !"}
+   ],
+   "non": [
+    {"t": "Ça ne durera pas, regarde les nuages."}
+   ]
+  },
+  "pluie": {
+   "dire": [
+    {"t": "Encore cette pluie ! J'ai de l'eau jusque dans le cou."},
+    {"t": "La pluie, c'est bon pour les plantes."},
+    {"t": "Tu as entendu le tonnerre ? Je n'aime pas ça.", "trait": "peureux"}
+   ],
+   "oui": [
+    {"t": "Mettons-nous vite à l'abri."}
+   ],
+   "non": [
+    {"t": "Ce n'est que de l'eau !"}
+   ]
+  },
+  "hiver": {
+   "dire": [
+    {"t": "Ce froid me mord les doigts."},
+    {"t": "Vivement le printemps."},
+    {"t": "Regarde, mon souffle fait un nuage !", "trait": "joyeux"}
+   ],
+   "oui": [
+    {"t": "Viens près du feu, on sera mieux."}
+   ],
+   "non": [
+    {"t": "J'ai connu des hivers bien pires."}
+   ]
+  },
+  "printemps": {
+   "dire": [
+    {"t": "Ça sent la terre et les fleurs."},
+    {"t": "Les oiseaux sont revenus, tu les entends ?"}
+   ],
+   "oui": [
+    {"t": "Tout recommence, c'est beau."}
+   ],
+   "non": [
+    {"t": "Moi, le printemps me fait éternuer."}
+   ]
+  },
+  "ete": {
+   "dire": [
+    {"t": "Il fait chaud, on irait bien à la rivière."},
+    {"t": "Les baies sont mûres, c'est le meilleur moment."}
+   ],
+   "oui": [
+    {"t": "Bonne idée, allons-y plus tard !"}
+   ],
+   "non": [
+    {"t": "À l'ombre, c'est encore mieux."}
+   ]
+  },
+  "automne": {
+   "dire": [
+    {"t": "Les feuilles tombent. Il faut penser à l'hiver."},
+    {"t": "Il y a plein de champignons sous les arbres."}
+   ],
+   "oui": [
+    {"t": "Remplissons les réserves tant qu'on peut."}
+   ],
+   "non": [
+    {"t": "On a encore le temps, ne t'inquiète pas."}
+   ]
+  },
+  "etoiles": {
+   "dire": [
+    {"t": "Regarde toutes ces étoiles…"},
+    {"t": "Tu crois que quelqu'un nous regarde, là-haut ?"},
+    {"t": "Tu as entendu ce bruit, dans le noir ?", "trait": "peureux"}
+   ],
+   "oui": [
+    {"t": "Je me le demande chaque nuit."}
+   ],
+   "non": [
+    {"t": "Moi, je ne vois que le sommeil qui vient."}
+   ]
+  },
+  "faim": {
+   "dire": [
+    {"t": "J'ai le ventre vide. Il ne reste presque rien."},
+    {"t": "Il faudrait trouver à manger, et vite."}
+   ],
+   "oui": [
+    {"t": "Je partage ce que j'ai avec toi."}
+   ],
+   "non": [
+    {"t": "Chacun a faim, tu n'es pas à plaindre."}
+   ]
+  },
+  "soif": {
+   "dire": [
+    {"t": "J'ai la gorge sèche. Où est l'eau ?"}
+   ],
+   "oui": [
+    {"t": "Viens, on va boire ensemble."}
+   ],
+   "non": [
+    {"t": "Tiens bon, elle n'est pas loin."}
+   ]
+  },
+  "fatigue": {
+   "dire": [
+    {"t": "Je dormirais bien jusqu'à demain."},
+    {"t": "Mes jambes ne me portent plus."}
+   ],
+   "oui": [
+    {"t": "Repose-toi, je veille."}
+   ],
+   "rit": [
+    {"t": "Toi, tu dormirais debout !"}
+   ]
+  },
+  "abondance": {
+   "dire": [
+    {"t": "Les réserves sont pleines, quel soulagement !"},
+    {"t": "Ce soir, on mange bien."}
+   ],
+   "oui": [
+    {"t": "Je m'occupe du repas !"}
+   ],
+   "non": [
+    {"t": "Gardons-en pour les mauvais jours."}
+   ]
+  },
+  "naissance": {
+   "dire": [
+    {"t": "Tu as vu %s ? Quel beau bébé !"},
+    {"t": "Depuis cette naissance, je souris sans raison."}
+   ],
+   "oui": [
+    {"t": "La tribu grandit, c'est bon signe."}
+   ],
+   "rit": [
+    {"t": "Et quelle voix, la nuit !"}
+   ],
+   "recit": [
+    {"t": "Je me souviens de la nuit où %s a poussé son premier cri."}
+   ]
+  },
+  "deces": {
+   "dire": [
+    {"t": "%s me manque. Je pense à nos marches."},
+    {"t": "J'ai cru voir %s, ce matin, près du feu."}
+   ],
+   "oui": [
+    {"t": "Moi aussi. Reste un peu avec moi."}
+   ],
+   "console": [
+    {"t": "Tant qu'on en parle, rien n'est perdu."}
+   ],
+   "recit": [
+    {"t": "%s marchait devant nous. Gardons son nom vivant."}
+   ]
+  },
+  "predateur": {
+   "dire": [
+    {"t": "Il y a une bête qui rôde. Ne t'éloigne pas."},
+    {"t": "J'ai vu ses traces. Elles étaient énormes !"},
+    {"t": "Qu'elle vienne, cette bête ! Je l'attends.", "trait": "courageux"}
+   ],
+   "oui": [
+    {"t": "Gardons le feu allumé cette nuit."}
+   ],
+   "non": [
+    {"t": "Tu as eu peur d'un renard, oui !"}
+   ],
+   "recit": [
+    {"t": "La bête était là, dans le noir. Seul le feu nous séparait."}
+   ]
+  },
+  "savoir": {
+   "dire": [
+    {"t": "Tu as compris comment ça marche, toi : %s ?"},
+    {"t": "%s : ça va tout changer."},
+    {"t": "%s… On vivait très bien sans.", "trait": "grognon"}
+   ],
+   "oui": [
+    {"t": "J'ai regardé faire, c'est malin !"}
+   ],
+   "non": [
+    {"t": "Je n'y comprends rien du tout."}
+   ],
+   "recit": [
+    {"t": "Un jour, l'un de nous a essayé. Et nous avons su : %s."}
+   ]
+  },
+  "arrivee": {
+   "dire": [
+    {"t": "Tu as parlé avec %s ? On dirait quelqu'un de bien."}
+   ],
+   "oui": [
+    {"t": "Oui, on va bien s'entendre."}
+   ],
+   "non": [
+    {"t": "J'attends de voir."}
+   ],
+   "recit": [
+    {"t": "%s arrivait de loin, sans rien. Aujourd'hui, on ne se quitte plus."}
+   ]
+  },
+  "chantier": {
+   "dire": [
+    {"t": "Ça avance bien, ce qu'on bâtit !"},
+    {"t": "Bientôt, on ne reconnaîtra plus l'endroit."}
+   ],
+   "oui": [
+    {"t": "Quand je pense qu'il n'y avait que de l'herbe…"}
+   ],
+   "non": [
+    {"t": "Et tout ce bruit, tu l'entends ?"}
+   ]
+  },
+  "danger": {
+   "dire": [
+    {"t": "On l'a échappé belle. J'en tremble encore."},
+    {"t": "On s'est bien battus, tous ensemble.", "trait": "courageux"}
+   ],
+   "oui": [
+    {"t": "L'important, c'est qu'on soit là."}
+   ],
+   "console": [
+    {"t": "C'est fini maintenant. Respire."}
+   ],
+   "recit": [
+    {"t": "Ce jour-là, tout pouvait finir. Mais personne n'a reculé."}
+   ]
+  },
+  "chef": {
+   "dire": [
+    {"t": "%s sait où on va. J'ai confiance."},
+    {"t": "%s court partout, mais qui fait le travail ?", "trait": "grognon"}
+   ],
+   "oui": [
+    {"t": "Sans ça, on serait encore dans la grotte."}
+   ],
+   "non": [
+    {"t": "J'aurais fait autrement, moi."}
+   ]
+  },
+  "travail": {
+   "dire": [
+    {"t": "J'ai encore du travail jusqu'au soir."},
+    {"t": "À deux, on irait plus vite."},
+    {"t": "J'aime quand la journée est bien remplie.", "trait": "travailleur"}
+   ],
+   "oui": [
+    {"t": "Je te donne un coup de main tout à l'heure."}
+   ],
+   "non": [
+    {"t": "Et moi, tu crois que je me repose ?"}
+   ]
+  },
+  "enfants": {
+   "dire": [
+    {"t": "Les petits courent partout, quelle énergie !"},
+    {"t": "Un jour, ce seront eux qui nous porteront."}
+   ],
+   "oui": [
+    {"t": "On était pareils, à leur âge."}
+   ],
+   "rit": [
+    {"t": "Ils ont encore caché mes affaires !"}
+   ]
+  },
+  "reve": {
+   "dire": [
+    {"t": "J'ai rêvé que je volais au-dessus des arbres."},
+    {"t": "Qu'est-ce qu'il y a, derrière l'horizon ?"}
+   ],
+   "oui": [
+    {"t": "Raconte encore, j'aime t'écouter."}
+   ],
+   "rit": [
+    {"t": "Tu as encore mangé trop de champignons !"}
+   ]
+  },
+  "potin_ami": {
+   "dire": [
+    {"t": "Sans %s, l'autre jour, je ne m'en sortais pas."},
+    {"t": "Je m'entends bien avec %s."}
+   ],
+   "oui": [
+    {"t": "C'est vrai, on peut compter dessus."}
+   ],
+   "non": [
+    {"t": "Ah ? Avec moi, ça se passe moins bien."}
+   ]
+  },
+  "potin_rival": {
+   "dire": [
+    {"t": "%s m'agace, mais ne le répète pas."}
+   ],
+   "oui": [
+    {"t": "Je vois très bien ce que tu veux dire."}
+   ],
+   "non": [
+    {"t": "Vous devriez vous parler, tous les deux."}
+   ]
+  },
+  "amitie": {
+   "dire": [
+    {"t": "Ça me fait plaisir de te voir, toi."},
+    {"t": "Tu te rappelles comme on a ri, l'autre soir ?"}
+   ],
+   "oui": [
+    {"t": "Toujours là quand il faut !"}
+   ],
+   "rit": [
+    {"t": "J'en ai encore mal au ventre !"}
+   ]
+  },
+  "dispute": {
+   "dire": [
+    {"t": "Tu as encore pris mes affaires !"},
+    {"t": "Ne me regarde pas comme ça."}
+   ],
+   "oui": [
+    {"t": "Bon… On repart de zéro ?"}
+   ],
+   "non": [
+    {"t": "C'est toi qui as commencé !"}
+   ]
+  },
+  "jeu": {
+   "dire": [
+    {"t": "Tu ne m'attraperas pas !"},
+    {"t": "On joue à la bête et au chasseur ?"}
+   ],
+   "oui": [
+    {"t": "C'est moi la bête ! Grrr !"}
+   ],
+   "non": [
+    {"t": "Non, tu triches tout le temps !"}
+   ]
+  },
+  "pourquoi": {
+   "dire": [
+    {"t": "Pourquoi le soleil part la nuit ?"},
+    {"t": "Pourquoi les poissons ne se noient pas ?"},
+    {"t": "Quand je serai plus vieux que toi, je ferai comme %s !"}
+   ],
+   "oui": [
+    {"t": "Bonne question… Cherchons ensemble."}
+   ],
+   "rit": [
+    {"t": "Toi, tu poses trop de questions !"}
+   ]
+  },
+  "repas": {
+   "dire": [
+    {"t": "Tu sens cette bonne odeur ?"},
+    {"t": "Hier, j'ai mangé comme un ours !"}
+   ],
+   "oui": [
+    {"t": "Garde-moi une part !"}
+   ],
+   "non": [
+    {"t": "Toujours la même chose à manger…"}
+   ]
+  },
+  "feu": {
+   "dire": [
+    {"t": "Les flammes, je pourrais les regarder toute la nuit."}
+   ],
+   "oui": [
+    {"t": "Approche, il y a de la place."}
+   ],
+   "non": [
+    {"t": "Attention à tes cheveux !"}
+   ]
+  },
+  "ville": {
+   "dire": [
+    {"t": "Il y a de plus en plus de monde dans nos rues."},
+    {"t": "Avant, je connaissais tout le monde ici."}
+   ],
+   "oui": [
+    {"t": "Et chaque jour, une maison de plus !"}
+   ],
+   "non": [
+    {"t": "C'est trop bruyant pour moi."}
+   ]
+  },
+  "impots": {
+   "dire": [
+    {"t": "Encore des impôts ! Ils veulent ma chemise ?"},
+    {"t": "J'ai vu %s en ville, à pied, comme tout le monde."}
+   ],
+   "oui": [
+    {"t": "Chut ! On pourrait t'entendre."}
+   ],
+   "non": [
+    {"t": "Il faut bien payer les routes et les murs."}
+   ]
+  },
+  "ecrit": {
+   "dire": [
+    {"t": "J'apprends à lire les signes. C'est magique."}
+   ],
+   "oui": [
+    {"t": "Tu m'apprendras ?"}
+   ],
+   "non": [
+    {"t": "Moi, ma mémoire me suffit."}
+   ]
+  },
+  "foire": {
+   "dire": [
+    {"t": "À la foire, j'ai vu des étoffes de toutes les couleurs."}
+   ],
+   "oui": [
+    {"t": "On ira ensemble, la prochaine fois !"}
+   ],
+   "non": [
+    {"t": "Et ta bourse, elle est revenue pleine ?"}
+   ]
+  },
+  "usine": {
+   "dire": [
+    {"t": "Douze heures devant la machine… Mes oreilles sifflent."},
+    {"t": "Tu as vu cette fumée ? On ne voit plus le ciel."}
+   ],
+   "oui": [
+    {"t": "Il faudrait qu'on se fasse entendre."}
+   ],
+   "non": [
+    {"t": "Au moins, il y a du travail."}
+   ]
+  },
+  "train": {
+   "dire": [
+    {"t": "Le train est passé à toute vapeur, quel spectacle !"}
+   ],
+   "oui": [
+    {"t": "Un jour, je le prendrai jusqu'au bout."}
+   ],
+   "non": [
+    {"t": "Ça va trop vite, ce n'est pas naturel."}
+   ]
+  },
+  "lumiere": {
+   "dire": [
+    {"t": "La nuit, on y voit comme en plein jour !"},
+    {"t": "Pourvu que le courant ne saute pas ce soir."}
+   ],
+   "oui": [
+    {"t": "Ma grand-mère n'en croirait pas ses yeux."}
+   ],
+   "non": [
+    {"t": "On ne voit plus les étoiles."}
+   ]
+  },
+  "ecrans": {
+   "dire": [
+    {"t": "Tu as entendu les nouvelles, ce matin ?"},
+    {"t": "Mon ordinateur a encore planté."}
+   ],
+   "oui": [
+    {"t": "Ne m'en parle pas…"}
+   ],
+   "rit": [
+    {"t": "Tu as essayé de l'éteindre et de le rallumer ?"}
+   ]
+  },
+  "espace": {
+   "dire": [
+    {"t": "Des gens vivent là-haut, tu te rends compte ?"},
+    {"t": "Tu partirais, toi, sur une autre planète ?"}
+   ],
+   "oui": [
+    {"t": "Demain, si on me laisse une place !"}
+   ],
+   "non": [
+    {"t": "Je suis bien ici, avec les arbres."}
+   ]
+  },
+  "voisins": {
+   "dire": [
+    {"t": "On voit passer des gens qu'on ne connaît pas."},
+    {"t": "La tribu d'à côté apprend vite, je trouve."}
+   ],
+   "oui": [
+    {"t": "On devrait échanger avec eux."}
+   ],
+   "non": [
+    {"t": "Je garde un œil dessus."}
+   ]
+  },
+  "vend": {
+   "dire": [
+    {"t": "Approchez, approchez ! Tout vient de loin !"},
+    {"t": "Regarde cette pièce. Tu n'en trouveras pas deux."},
+    {"t": "Pour toi, je fais un bon prix."}
+   ],
+   "oui": [
+    {"t": "C'est du beau travail, je le reconnais."}
+   ],
+   "non": [
+    {"t": "À ce prix-là ? Tu rêves !"}
+   ],
+   "suite": [
+    {"t": "Allez, un peu moins, parce que c'est toi."}
+   ]
+  },
+  "achat": {
+   "dire": [
+    {"t": "Combien pour celui-là ?"},
+    {"t": "Tu viens d'où, avec tout ça ?"}
+   ],
+   "oui": [
+    {"t": "Touche, tu vas voir la qualité."}
+   ],
+   "suite": [
+    {"t": "De très loin. J'ai usé trois paires de semelles !"}
+   ]
+  },
+  "route": {
+   "dire": [
+    {"t": "La route est longue, et mes bêtes ont soif."},
+    {"t": "Là d'où je viens, on raconte des choses sur vous."}
+   ],
+   "oui": [
+    {"t": "Raconte-nous ce que tu as vu !"}
+   ],
+   "non": [
+    {"t": "Méfie-toi des chemins, la nuit."}
+   ]
+  },
+  "maison": {
+   "dire": [
+    {"t": "On est bien, ici, à l'abri."},
+    {"t": "Il faudrait réparer le toit avant la pluie."},
+    {"t": "Qui a encore laissé de la terre partout ?"}
+   ],
+   "oui": [
+    {"t": "Je m'en occupe demain, promis."}
+   ],
+   "rit": [
+    {"t": "Regarde tes pieds avant de parler !"}
+   ]
+  }
+ },
+ "communes": {
+  "salut": [
+   {"t": "Bonjour !"},
+   {"t": "Tiens, te voilà !"},
+   {"t": "Mmh. Salut.", "trait": "grognon"},
+   {"t": "Ah, te voilà ! Ça fait plaisir !", "trait": "joyeux"}
+  ],
+  "salut_nuit": [
+   {"t": "Bonsoir !"}
+  ],
+  "adieu": [
+   {"t": "Allez, à plus tard."},
+   {"t": "Bon, j'y retourne."},
+   {"t": "Prends soin de toi."}
+  ],
+  "adieu_fache": [
+   {"t": "On en reparlera."}
+  ],
+  "rapporte": [
+   {"t": "Tu connais la nouvelle ? C'est %s qui me l'a dit."}
+  ],
+  "oui": [
+   {"t": "Je pense comme toi."},
+   {"t": "Mais oui ! Et attends, ce n'est pas tout !", "trait": "bavard"},
+   {"t": "Oui.", "trait": "solitaire"},
+   {"t": "Ah oui ? Dis-m'en plus.", "trait": "curieux"},
+   {"t": "Si je peux t'aider, demande-moi.", "trait": "genereux"}
+  ],
+  "non": [
+   {"t": "Je ne suis pas de cet avis."},
+   {"t": "Pff. Tu racontes n'importe quoi.", "trait": "grognon"}
+  ],
+  "rit": [
+   {"t": "Ha ha ! Tu me feras toujours rire."}
+  ],
+  "console": [
+   {"t": "Je suis là. Ça va aller."}
+  ],
+  "triste": [
+   {"t": "Je n'ai pas le cœur à rire, aujourd'hui."}
+  ],
+  "conte": [
+   {"t": "Écoutez. C'était avant le feu.", "suite": 1},
+   {"t": "La nuit appartenait aux bêtes, et nous avions peur.", "suite": 1},
+   {"t": "Puis le ciel a frappé un arbre, et quelqu'un a osé approcher.", "suite": 1},
+   {"t": "On dit que la lune a été jalouse du soleil.", "suite": 2},
+   {"t": "Alors elle s'est coupée en morceaux, et ce sont les étoiles.", "suite": 2},
+   {"t": "Mais chaque mois, elle se recolle un peu.", "suite": 2},
+   {"t": "Mon grand-père a suivi un cerf pendant trois jours.", "suite": 3},
+   {"t": "Au bout du troisième, le cerf s'est retourné et l'a regardé.", "suite": 3},
+   {"t": "Il a baissé son arme. Derrière le cerf, il y avait cette vallée.", "suite": 3}
+  ],
+  "conte_souvenir": [
+   {"t": "Je vais vous raconter une histoire vraie."}
+  ],
+  "conte_fin": [
+   {"t": "Et c'est pour ça que nous sommes là, ce soir."}
+  ],
+  "ecoute": [
+   {"t": "Encore ! Encore !"},
+   {"t": "Je ne me lasse pas de cette histoire."}
+  ],
+  "entre": [
+   {"t": "Entre, fais comme chez toi !"},
+   {"t": "De la visite ! Installe-toi."},
+   {"t": "On ne frappe plus, maintenant ?", "trait": "grognon"}
+  ],
+  "joueur_inconnu": [
+   {"t": "On ne se connaît pas, je crois. Moi, c'est %s."}
+  ],
+  "joueur_ami": [
+   {"t": "Ah, te revoilà ! Je pensais justement à toi."}
+  ],
+  "joueur_connu": [
+   {"t": "Oui ? Qu'est-ce que tu veux savoir ?"}
+  ],
+  "joueur_trop": [
+   {"t": "Encore toi ? J'ai à faire, tu sais."}
+  ],
+  "humeur0": [
+   {"t": "Mal. Je ne tiens plus que par habitude."}
+  ],
+  "humeur1": [
+   {"t": "Pas très fort. J'ai connu de meilleurs jours."}
+  ],
+  "humeur2": [
+   {"t": "Ça va. Les jours passent."}
+  ],
+  "humeur3": [
+   {"t": "Bien ! Je n'ai pas à me plaindre."}
+  ],
+  "humeur4": [
+   {"t": "Ce sont les plus beaux jours de ma vie, je crois !"}
+  ],
+  "raison_ami": [
+   {"t": "Et puis il y a %s, ça aide."}
+  ],
+  "raison_deces": [
+   {"t": "Depuis le départ de %s, c'est difficile."}
+  ],
+  "raison_faim": [
+   {"t": "Le ventre vide, on voit tout en noir."}
+  ],
+  "vu": [
+   {"t": "%s : j'en ai vu %s."}
+  ],
+  "vu_rien": [
+   {"t": "Rien de spécial par ici, ces jours-ci."}
+  ],
+  "avis_rien": [
+   {"t": "Je ne connais pas encore grand monde."}
+  ],
+  "merci": [
+   {"t": "Pour moi ? Merci, je m'en souviendrai !"}
+  ]
+ }
+}

@@ -348,7 +348,7 @@ func point_vise(q: Vector2) -> Vector2:
 	var sol := vers_monde(q)
 	var meilleur: Node2D = null
 	var pres := INF
-	for o in carte.autour(sol, 420.0, true) + carte.humains():
+	for o in carte.autour(sol, 420.0, true) + carte.humains() + (carte.ames.a_toucher() if carte.ames != null else []):
 		if not is_instance_valid(o) or not o.visible or ("def" in o and (not o.offert() or not o.est_interactif())):
 			continue
 		var t := taille_de(o)
