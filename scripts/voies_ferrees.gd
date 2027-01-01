@@ -686,6 +686,7 @@ class Wagon extends Node2D:
 	var _long := 40.0
 	var qui := ""
 	var large := 8.0                       # demi-largeur de son ombre
+	var serre := 0.0                       # ce dont il s'est déjà rangé pour en croiser un autre
 	var roule := 0.0                       # le chemin fait par ses roues (vue 3D)
 
 	func _init() -> void:

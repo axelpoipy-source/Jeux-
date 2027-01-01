@@ -572,6 +572,9 @@ func _rouler_sur_les_rails(delta: float) -> void:
 	var d := Vector2.from_angle(w.a)
 	_cap = atan2(d.x, d.y)
 	_ici = w.position
+	if lourd and conf()["trains"].get(double.qui, {}).has("route"):          # en volume, un camion est plus large que son dessin : chacun sa file
+		var file: float = float(vue.conf["route"]["file_u"]) - float(Donnees.transports["moyens"]["route"]["voie_u"]) - float(w.serre)
+		_ici += Vector2(-d.y, d.x) * maxf(0.0, file)
 	var l: float = float(w._long) * 0.35
 	_demi = maxf(0.0, float(w._long) * 0.5 / vue.U - _rayon)
 	var sol: Callable = vue.pied_a if conf()["trains"].get(double.qui, {}).has("route") else vue.voie_a

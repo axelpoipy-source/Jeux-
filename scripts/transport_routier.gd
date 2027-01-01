@@ -351,6 +351,7 @@ func _conduire(x: Dictionary, t: Dictionary, l: Dictionary, delta: float) -> voi
 	x["serre"] = move_toward(float(x.get("serre", 0.0)), serre, float(x["v"]) * 0.14 * delta)
 	p += Vector2(-sin(x["cap"]), cos(x["cap"]) * KY) * float(x["serre"])
 	x["p"] = p
+	x["w"].serre = x["serre"]
 	x["w"].montrer(Transports.dessin(m, bord[0] if not bord.is_empty() else {}), p, x["cap"], x["s"])
 
 
