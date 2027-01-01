@@ -21,9 +21,9 @@ GENS = {
     "table_manger": [["assis", -.42, .62, 180], ["assis", .42, -.62, 0]], "table_cafe": [["assis", 0, .56, 180], ["assis", 0, -.56, 0]], "table_longue": [["assis", -.8, .78, 180], ["assis", .6, -.78, 0]], "table_conseil": [["assis", -.8, .78, 180], ["assis", .6, -.78, 0]],
     "lit_double": [["couche", -.36, 0, 0]], "lit_simple": [["couche", 0, 0, 0]], "lit_hopital": [["couche", 0, 0, 0]], "lit_hotel_dieu": [["couche", 0, 0, 0]],
     "table_telegraphe": [["assis", -.15, -.42, 0]], "bureau_chaise": [["assis", 0, -.36, 0]], "pupitre_copiste": [["assis", 0, -.42, 0]], "poste_ecrans": [["assis", -.45, -.48, 0], ["assis", .45, -.48, 0]], "table_studio": [["assis", 1.18, .65, 241]],
-    "cuisine": [["debout", -.5, .62, 180]], "guichet": [["debout", -1.2, -.7, 0], ["debout", 1.2, .7, 180]], "accueil": [["debout", 0, -.7, 0]], "caisse_magasin": [["debout", 0, -.7, 0]], "comptoir": [["debout", 0, -.7, 0]],
+    "cuisine": [["debout", .4, .72, 180]], "guichet": [["debout", -1.2, -.7, 0], ["debout", 1.2, .7, 180]], "accueil": [["debout", 0, -.7, 0]], "caisse_magasin": [["debout", 0, -.7, 0]], "comptoir": [["debout", 0, -.7, 0]],
     "etabli": [["travaille", 0, .7, 180]], "tour_metal": [["travaille", 0, .7, 180]], "metier_mecanique": [["travaille", 0, 1.0, 180]], "metier_tisser": [["assis", 0, .95, 180]], "enclume": [["travaille", .2, .65, 180]], "paillasse": [["travaille", 0, .7, 180]], "pupitre": [["travaille", 0, .7, 180]], "etal": [["debout", 0, -.85, 0]], "meules": [["travaille", 1.25, 0, 270]], "machine_puces": [["travaille", .6, 1.0, 180]],
-    "bac_culture": [], "bacs_culture": [["travaille", 0, .7, 180]], "potager": [["travaille", 0, .8, 180]], "jardiniere": [["travaille", 0, .7, 180]], "piano": [["assis", 0, .62, 180]], "trone": [["assis", 0, .1, 0]], "foyer_forge": [["travaille", 0, .95, 180]], "presse_imprimer": [["travaille", .95, .2, 270]],
+    "bac_culture": [], "bacs_culture": [["travaille", 0, .7, 180]], "potager": [["travaille", 0, .8, 180]], "jardiniere": [["travaille", 0, .7, 180]], "piano": [["assis", 0, .62, 180]], "trone": [["assis", 0, .1, 0]], "foyer_forge": [["travaille", 0, 1.2, 180]], "presse_imprimer": [["travaille", .95, .2, 270]],
 }
 
 
@@ -36,6 +36,18 @@ class Plan:
         s.m = None                     # miroir : (x de gauche, largeur)
 
     # ------------------------------------------------ poser
+    def places(s):
+        """Où se tiennent les gens (scripts/occupants.gd) : [x, y, geste, sens], 90 degrés = tourné vers nous."""
+        R = []
+        for nom, x, y, rot in s.mob:
+            for g, dx, dy, a in GENS.get(nom, GENS.get(nom.rstrip("0123456789"), [])):
+                if g == "couche":
+                    continue
+                r = np.radians(rot)
+                c, n = np.cos(r), np.sin(r)
+                R.append([round(float(x + dx * c + dy * n) * U, 1), round(float(y - dx * n + dy * c) * U, 1), g, int((90 - (a + rot)) % 360)])
+        return R
+
     def _x(s, x):
         return x if s.m is None else s.m[0] + (x if not s.m[2] else s.m[1] - x)
 
@@ -187,6 +199,9 @@ class Plan:
             d["ascenseur"] = u(*s.asc)
         if s.postes:
             d["postes"] = [u(*q) for q in s.postes]
+        pl = s.places()
+        if pl:
+            d["places"] = pl
         if s.lampes:
             d["lampes"] = [u(*q) for q in s.lampes]
         if s.lampe != "ffdcae":

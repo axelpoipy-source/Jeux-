@@ -208,8 +208,6 @@ func _tous() -> void:
 	var mal := []
 	var k := 0
 	for b in c["batiments"]:
-		if b in ["tour_jardin", "immeuble", "bureau_telegraphe"]:
-			continue
 		k += 1
 		var o: Node = _p.monde.placer_objet(b, _p.monde.gen.depart + Vector2(300.0 * k, -900))
 		if not o.est_entree():
@@ -227,6 +225,9 @@ func _tous() -> void:
 				buts.append(Vector2(p["escalier"][0], p["escalier"][1] + 10.0))
 			for q in p.get("postes", []):
 				buts.append(Vector2(q[0], q[1]))
+			for q in p.get("places", []):
+				if q[2] != "assis" and not _p.monde.gen.sol_piece(porte + Vector2(q[0], q[1]), 3.0):
+					mal.append("%s : personne ne tient en %s" % [_p.monde.gen.interieurs[rang]["plan"], q])
 			var g = _p.interieurs.etages._grille(str(_p.monde.gen.interieurs[rang]["plan"]), p)
 			for q in buts:
 				var ch: Array = _p.interieurs.etages._chemin(g, de, q)
@@ -238,4 +239,4 @@ func _tous() -> void:
 							mal.append("%s : %s traverse en %s" % [_p.monde.gen.interieurs[rang]["plan"], q, ici.lerp(pt, float(i) / n).round()])
 							break
 					ici = pt
-	verifier(mal.is_empty(), "les %d autres bâtiments s'ouvrent, et l'on y va partout à pied %s" % [k, mal])
+	verifier(mal.is_empty(), "les %d bâtiments s'ouvrent, et l'on y va partout à pied %s" % [k, mal])

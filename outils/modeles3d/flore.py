@@ -160,7 +160,7 @@ def feuillu(L=0, graine=1, h=7.6, genre="rond", teintes=CHENE, ec=("4a3a2b", "7d
     m = f.maille(pas, [4200, 1100, 150, 36][L], ecorce(.035 * min(1, tronc / .4), 7 * (.42 / tronc) ** .5, graine) if L < 2 else None)
     _teinte(m, *ec, 3.0, graine)
     m["c"] *= .72 if not taches else .92
-    if taches:                                 # l'écorce blanche du bouleau, barrée de noir
+    if taches and L == 3:                      # l'écorce blanche du bouleau, barrée de noir
         k = nuage(m["v"] * (1.6, 9, 1.6), 1, graine + 3)
         m["c"] += (rgb(taches) - m["c"]) * (np.clip((k + .05) * 9, 0, 1) * .92)[:, None]
     if mousse:
@@ -834,7 +834,9 @@ def tronc_couche(L=0, graine=1, l=1.7, r=.17, ec=("4b3728", "806349"), mousse="5
             q = Forme().ajoute(oeuf((-.3 + i * .16, r * 1.75 + .02 * (i % 2), .10 + .03 * (i % 2)), (.10 - .012 * i, .035, .10 - .012 * i), (18, 0, 0)), "d8c4a2", 0, lustre=.2)
             q.ajoute(meche([(-.3 + i * .16, r * 1.6, .02), (-.3 + i * .16, r * 1.72, .09)], .03, .035), "e8dcc2", .02)
             out.append(q.maille(.009, [360, 120, 40][L]))
+    k = np.concatenate([~k] + [np.zeros(len(x["v"]), bool) for x in out[1:]])
     m = assemble(*out)
+    m["bois"] = k
     return {"argile": _sol(m)}
 
 
@@ -858,6 +860,7 @@ def souche(L=0, graine=1, r=.27, h=.42):
     c = m["c"].copy()
     _mousse(m, "5d7a2c", .30, .9, graine, 9)
     m["c"][~z] = c[~z]
+    m["bois"] = z
     return {"argile": _sol(m)}
 
 
@@ -952,50 +955,28 @@ def fourmiliere(L=0, graine=1):
 
 
 # ------------------------------------------------------------------ les rochers
-def rocher(L=0, graine=1, t=(.95, .70, .8), teintes=("6f6d67", "a6a298"), mousse=None, facettes=11, force=.9, strates=0, colonnes=0, lisse=.045, grain=.05, neige=False, lichen=None, seuil=.62):
-    r = np.random.default_rng(graine)
+def rocher(L=0, graine=1, t=(.95, .70, .8), teintes=("6f6d67", "a6a298"), mousse=None, force=.9, strates=0, colonnes=0, galet=False, neige=False, lichen=None, seuil=.62, **k):
+    """Une roche cassée, aux pans francs et aux arêtes vives (cassure.py) ; seul le galet de rivière est rond."""
+    import cassure
     t = np.array(t, float)
-    pl = _u(r.normal(0, 1, (facettes, 3)) * (1, .8, 1))
-    pd = r.uniform(.62, .92, facettes)
+    if galet:
+        r = np.random.default_rng(graine)
 
-    def f(p):
-        q = p / t
-        if colonnes:                              # les orgues de basalte : des prismes de hauteurs différentes
-            s = .36
-            i = np.round(q[:, 0] / s - .5 * (np.round(q[:, 2] / s * 1.1547) % 2))
-            j = np.round(q[:, 2] / s * 1.1547)
-            best = np.full(len(q), 9.)
-            for dj in (-1, 0, 1):
-                for di in (-1, 0, 1):
-                    jj = j + dj
-                    ii = np.round(q[:, 0] / s - .5 * (jj % 2)) + di
-                    cx, cz = (ii + .5 * (jj % 2)) * s, jj * s / 1.1547
-                    R = np.hypot(cx, cz)
-                    h = 1.0 - .85 * R ** 1.6 + .30 * _hash(ii, jj, graine)
-                    x, z = np.abs(q[:, 0] - cx), np.abs(q[:, 2] - cz)
-                    hx = np.maximum(x, x * .5 + z * .866) - s * .485
-                    d = np.maximum(hx, q[:, 1] - h)
-                    d = np.where(R > .98, 9., d)
-                    best = np.minimum(best, d)
-            return best * t.min()
-        d = np.linalg.norm(q, axis=1) - 1
-        for a, b in zip(pl, pd):
-            e = q @ a - b
-            h = np.clip(.5 + .5 * (e - d) / lisse, 0, 1)
-            d = d + (e - d) * h + lisse * h * (1 - h)
-        if strates:
-            d = d + .055 * np.sin(q[:, 1] * strates + 1.2 * bruit(q, 1.2, graine)) * (np.abs(q[:, 1]) < .9)
-        return d * t.min()
-    a = Forme().ajoute((f, -t * 1.1 * (1, .35 if colonnes else 1, 1), t * (1.1, 1.4 if colonnes else 1.1, 1.1)), teintes[0], 0)
-    m = a.maille(.038 * max(t) / 1.0, [2200, 520, 90][L], (lambda p: grain * t.min() * nuage(p, 2.4 / t.min(), graine) + grain * .35 * t.min() * nuage(p, 9 / t.min(), graine + 5)) if not colonnes else None)
-    m["v"][:, 1] += t[1] * (.42 if not colonnes else 0)
-    _teinte(m, *teintes, 1.4 / t.min(), graine, .55)
-    if strates:
-        k = .5 + .5 * np.sin((m["v"][:, 1] - t[1] * .42) / t[1] * strates + 1.2 * bruit(m["v"] / t, 1.2, graine))
-        m["c"] *= (.80 + .28 * k)[:, None]
-    if L < 2 and not colonnes:
-        c = np.clip(np.abs(bruit(m["v"], 3.4 / t.min(), graine + 9)) * 5, 0, 1)
-        m["c"] *= (.66 + .34 * c)[:, None]
+        def f(p):
+            q = p / t
+            return (np.linalg.norm(q * (1 + .10 * np.sin(q[:, [1, 2, 0]] * 2.1 + graine)), axis=1) - 1) * t.min()
+        m = Forme().ajoute((f, -t * 1.2, t * 1.2), teintes[0], 0).maille(.05 * max(t), [420, 120, 36][L], lambda p: .02 * t.min() * nuage(p, 2.4 / t.min(), graine))
+        _teinte(m, *teintes, 1.4 / t.min(), graine, .55)
+        m["c"] *= r.uniform(.82, 1.12)
+    elif colonnes:
+        m = cassure.prismes(t * (1, 1.25, 1), graine, teintes, L)
+    elif strates:
+        m = cassure.bancs(t, graine, teintes, L, max(3, round(strates / 3)), **k)
+    else:
+        m = cassure.casse(t, graine, teintes, L, **k)
+    m.pop("_p", None)
+    if not colonnes:
+        m["v"][:, 1] += t[1] * (.42 if not galet else .6)
     if lichen:
         k = np.clip((nuage(m["v"], 3.2 / t.min(), graine + 21) - .12) * 9, 0, 1) * np.clip(m["n"][:, 1] + .8, 0, 1)
         m["c"] += (melange(lichen, .5 + .5 * nuage(m["v"], 1.1 / t.min(), graine + 4) * 1.6) - m["c"]) * (k * .85)[:, None]
@@ -1005,12 +986,7 @@ def rocher(L=0, graine=1, t=(.95, .70, .8), teintes=("6f6d67", "a6a298"), mousse
         k = np.clip((m["n"][:, 1] - .35 + .3 * nuage(m["v"], 2, graine)) * 5, 0, 1)
         m["c"] += (rgb("eef4fb") - m["c"]) * k[:, None]
         m["ao"] = m["ao"] + (1 - m["ao"]) * k * .6
-    if colonnes:                                  # arêtes vives : chaque face a ses points à elle
-        i = m["f"].reshape(-1)
-        fn = np.cross(m["v"][m["f"][:, 1]] - m["v"][m["f"][:, 0]], m["v"][m["f"][:, 2]] - m["v"][m["f"][:, 0]])
-        m = {k: x[i] for k, x in m.items() if k != "f"}
-        m["n"], m["f"] = np.repeat(_u(fn), 3, 0), np.arange(len(i)).reshape(-1, 3)
-    m["g"] = np.full(len(m["v"]), .8 if neige else .22)
+    m["g"] = np.full(len(m["v"]), .8) if neige else m["g"]
     m["s"] = np.zeros(len(m["v"]))
     return {"argile": _sol(m)}
 
@@ -1029,10 +1005,7 @@ def amas(L=0, graine=1, n=8, etendue=.8, t=.34, **k):
         q = etendue * np.sqrt(i / n)
         s = t * r.uniform(.55, 1.1) * (1.25 - .6 * i / n)
         m = rocher(L, graine * 20 + i, (s * r.uniform(1, 1.35), s * r.uniform(.6, .95 if pile else .7), s), **k)["argile"]
-        if L < 2:
-            m = allege(m, [420, 120][L] if not pile else [900, 220][L])
-        else:
-            m = allege(m, 36)
+        m.pop("_p", None)
         m["v"] = m["v"] + (np.cos(a) * q, (t * 1.1 * max(0, 1 - i / 4) if pile and i < 4 else 0), np.sin(a) * q)
         P.append(m)
     return {"argile": assemble(*P)}
@@ -1296,10 +1269,12 @@ MODELES = {
     "gres": (rocher, V(graine=218, teintes=("9c6a44", "d6a874"), strates=13)), "gres2": (rocher, V(graine=219, t=(.8, .85, .7), teintes=("9c6a44", "d6a874"), strates=12)),
     "basalte": (rocher, V(graine=220, t=(.8, 1.05, .8), teintes=("38383c", "6b6a70"), colonnes=1)),
     "aiguille": (rocher, V(graine=221, t=(.5, 1.45, .45), teintes=("6a6660", "a39d92"))),
-    "bloc_erratique": (rocher, V(graine=222, t=(1.05, .95, .95), teintes=("73706c", "a8a4a0"), lisse=.35, lichen=("9aa27c", "c2b878"))),
+    "bloc_erratique": (rocher, V(graine=222, t=(1.05, .95, .95), teintes=("73706c", "a8a4a0"), use=.05, lichen=("9aa27c", "c2b878"))),
     "dalle_givree": (rocher, V(graine=223, t=(1.15, .36, .9), teintes=("7d8894", "b4c0cc"), neige=True)),
-    "kopje": (amas, V(graine=224, n=6, etendue=.65, t=.62, pile=True, teintes=("9a6848", "cfa27a"), lisse=.35)),
-    "galets": (amas, V(graine=225, n=9, etendue=.75, t=.26, teintes=("77756f", "bdb8ac"), lisse=.5, grain=.02)),
+    "kopje": (amas, V(graine=224, n=6, etendue=.65, t=.62, pile=True, teintes=("9a6848", "cfa27a"), use=.04)),
+    "cailloux": (amas, V(graine=231, n=8, etendue=.72, t=.27, teintes=("77756f", "bdb8ac"))), "cailloux2": (amas, V(graine=232, n=6, etendue=.55, t=.33, teintes=("6f6a62", "b0a998"))),
+    "cailloux3": (amas, V(graine=233, n=11, etendue=.85, t=.22, teintes=("7c7568", "c2b9a6"))),
+    "galets": (amas, V(graine=225, n=9, etendue=.75, t=.26, teintes=("77756f", "bdb8ac"), galet=True)),
     "lierre_rocher": (lierre, V(graine=226)),
     "lichen_rocher": (rocher, V(graine=227, lichen=("a8ad86", "cf9a3e", "8fa08a"), teintes=("68655f", "9c978c"))),
 }
@@ -1323,6 +1298,24 @@ SORTES = {n: s for s, l in {
 FOND = "fond" in sys.argv               # « fond » : seulement les modèles d'horizon, sans refaire les autres
 
 
+# l'écorce de chaque espèce (ecorces_peintes.py), et sa finesse : 1, une planche de 1,2 m
+ECORCES = {n: (s, e) for s, e, l in (
+    ("chene", 1., "chene chene2 noyer"), ("chene", 1.4, "chataignier frene"), ("hetre", 1., "hetre figuier"), ("hetre", 1.8, "noisetier sorbier"),
+    ("bouleau", 1.4, "bouleau"), ("pin", 1., "pin cedre"), ("sapin", 1.4, "sapin sapin2"), ("sapin", 2.2, "epicea_nain"), ("pin", 1.8, "meleze meleze_dahurie"),
+    ("peuplier", 1.4, "peuplier"), ("chene", 1.4, "saule saule_tetard"), ("olivier", 1.8, "aulne_glutineux poirier"), ("platane", 1.4, "marula kigelia dragonnier"),
+    ("palmier", 1., "palmier dattier"), ("palmier", 2.2, "palmier_nain"), ("merisier", 1.4, "merisier prunier"), ("if", 1., "if cypres_chauve"),
+    ("olivier", 1.4, "olivier acacia pistachier pommier"), ("olivier", 2.2, "acacia_epineux jujubier"), ("baobab", 1., "baobab"), ("bois", 1.4, "arbre_mort"), ("bois", 3., "epineux_sec"),
+    ("chene", 1.4, "souche"), ("chene", 1.8, "tronc_couche pleurote")) for n in l.split()}
+
+
+def ecorcer(m, sorte, finesse=1., ou=None, couche=False):
+    """Donne à un tronc l'écorce de son espèce : UV2.x dit laquelle et sa finesse, UV2.y où elle est (négatif : un tronc couché le long de x)."""
+    from ecorces_peintes import SORTES as S
+    k = np.ones(len(m["v"])) if ou is None else ou.astype(float)
+    m["uv2"] = np.stack([np.full(len(k), -(S.index(sorte) + 1 + round((finesse - .6) / .4) / 10) / 1000), k * (-1 if couche else 1)], 1)
+    return m
+
+
 def un(a):
     nom, dossier = a
     f, k = MODELES[nom]
@@ -1334,6 +1327,8 @@ def un(a):
             continue
         o = f(L, **k)
         fr = o.pop("_fruits", None)
+        if nom in ECORCES and L < 3:
+            ecorcer(o["argile"], *ECORCES[nom], o["argile"].pop("bois", None), f is tronc_couche)
         if nom not in CADUCS and "feuillage" in o:
             o["aiguilles"] = o.pop("feuillage")
         if L == 3 or L == 2 and f is buisson:          # au loin, un buisson n'est que des masses, que la matière découpe en feuilles

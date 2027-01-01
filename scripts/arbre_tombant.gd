@@ -11,6 +11,10 @@ var _sens := 1.0
 var _t := 0.0
 var _a_terre := false
 var _long := 40.0
+var arbre: Dictionary = {}          # en 3D, le modèle lui-même bascule (scripts/vue3d/decor_3d.gd)
+var ou := Vector2.ZERO
+var vers := Vector2.RIGHT           # où il tombe : à l'opposé du bûcheron
+var plein := false                  # il porte encore ses fruits
 
 
 ## o : l'objet abattu, encore affiché ; bucheron : celui qui l'a coupé, ou null.
@@ -25,10 +29,21 @@ static func faire_tomber(o: Node2D, bucheron: Node2D) -> void:
 	var dx: float = o.position.x - bucheron.position.x if bucheron != null else 0.0
 	a._sens = signf(dx) if absf(dx) > 3.0 else (1.0 if hash([Etat.graine, o.position]) % 2 == 0 else -1.0)
 	a.position = o.position
+	a.arbre = o.def
+	a.ou = o.position
+	a.vers = Vector2.from_angle(float(hash([Etat.graine, o.position, "chute"]) % 628) / 100.0)
+	if bucheron != null and bucheron.position.distance_to(o.position) > 1.0:
+		a.vers = (o.position - bucheron.position).normalized()
+	a.add_to_group("arbres_tombants")
 	a._image = o.sprite.duplicate()
 	a.add_child(a._image)
 	a._long = FabriqueSprites.taille(o.def["sprite"]).y * 0.8
 	o.get_parent().add_child(a)
+
+
+## De combien il penche, en degrés.
+func penche() -> float:
+	return _angle(_t)
 
 
 func _process(delta: float) -> void:
@@ -67,5 +82,8 @@ func _toucher_terre() -> void:
 	var d := float(_conf["effet_px"])
 	while d < _long:
 		for e in _conf["effet"]:
-			_effets.emettre(str(e), position + Vector2(d * _sens, -2.0), Vector2(_sens, 0))
+			if Donnees.lisse:
+				_effets.emettre(str(e), ou + vers * d, vers)
+			else:
+				_effets.emettre(str(e), position + Vector2(d * _sens, -2.0), Vector2(_sens, 0))
 		d += float(_conf["effet_px"])
