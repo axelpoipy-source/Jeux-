@@ -1,6 +1,6 @@
 extends SceneTree
 ## Les gens qui vivent, à plat ou en 3D : images à assembler, ou photos de la fenêtre « parler ».
-## xvfb-run -s "-screen 0 1280x720x24" godot --fixed-fps 60 --path . --rendering-driver opengl3 -s tests/capture_ames.gd -- dossier scène [une image sur n] [plat]
+## xvfb-run -s "-screen 0 1280x720x24" godot --fixed-fps 60 --path . --rendering-driver opengl3 -s tests/capture_ames.gd -- dossier scène [une image sur n] [secondes] [plat]
 ## Scènes : causerie (ceux de la tribu près du feu), veillee, place (le marché de la cité), maison, parler, gestes (tous les
 ## gestes l'un après l'autre).
 
@@ -29,6 +29,8 @@ func _initialize() -> void:
 	await _p.nouvelle_partie(7)
 	_p.hud.fermer_panneau()
 	etat.creatif = true
+	etat.monde_creatif["epoque"] = "prehistoire"
+	Input.warp_mouse(Vector2(4, 500))
 	heure(0.45)
 	A = _p.monde.ames
 	A.arretees = true
@@ -50,6 +52,9 @@ func attendre() -> void:
 
 
 func filmer(s: float) -> void:
+	var a := OS.get_cmdline_user_args()
+	if a.size() > 3 and a[3].is_valid_float():
+		s = a[3].to_float()
 	for i in int(s * 60.0):
 		if i % _pas == 0:
 			await photo("%05d" % _n)
@@ -103,13 +108,17 @@ func veillee() -> void:
 	await tribu(5)
 	etat.signaler("naissance")
 	A.disperser(_p.humain.position, 999.0)
-	heure(0.95)
+	heure(0.0)
 	while not etat.est_nuit():
-		etat.temps_jeu += 10.0
+		etat.temps_jeu += 5.0
 	await attendre()
+	_p.humain.position = _p._place_libre_pres_de(_p.humain.position + Vector2(-52, 0), 0)
+	_p._cadrer()
 	for i in 20:
 		if A._veiller(membres()[0]):
 			break
+	for i in 420:
+		await process_frame
 	await filmer(22.0)
 
 
@@ -138,6 +147,30 @@ func maison() -> void:
 	await attendre()
 	print("habitants : ", A.occupants.gens.size())
 	A.arretees = false
+	for i in 540:
+		await process_frame
+	await filmer(20.0)
+
+
+func place() -> void:
+	etat.creatif = false
+	var c: Vector2 = await Aide.ville(_p)
+	_p.hud.fermer_panneau()
+	print("habitants : ville en ", c, " ", _p.monde.cite.population())
+	_p.humain.position = _p._place_libre_pres_de(c + Vector2(0, 46), 1)
+	heure(0.45)
+	A.arretees = false
+	etat.creatif = true                 # ni faim ni conseils pendant qu'on filme
+	etat.monde_creatif["epoque"] = "antiquite"
+	for o in _p.monde.autour(_p.humain.position + Vector2(0, 30), 110.0):      # un sol dégagé, comme une place qu'on entretient
+		if str(o.def.get("categorie", "")) in ["vegetation", "arbre", "buisson", "plante", "decor"] and o.position.y > c.y + 20.0:
+			_p.monde.retirer_objet(o)
+	await attendre()
+	for i in 40:
+		_p.monde.cite._suivre_passants()
+	for i in 240:
+		await process_frame
+	print("habitants : ", A.corps.values().map(func(f): return f.ame.genre))
 	await filmer(20.0)
 
 

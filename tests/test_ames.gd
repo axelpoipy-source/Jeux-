@@ -37,6 +37,7 @@ func _lancer() -> void:
 	await _tribu()
 	await _reponses()
 	await _sauvegarde()
+	await _ville()
 	print("test_ames : %s" % ("tout est bon" if erreurs == 0 else "%d erreur(s)" % erreurs))
 	quit(1 if erreurs > 0 else 0)
 
@@ -174,3 +175,49 @@ func _sauvegarde() -> void:
 	A.depuis_dict(d)
 	A._relever()
 	verifier(A.ames.has(c) and absf(A.ames[c].humeur - h) < 0.5, "une partie rouverte retrouve ses gens tels qu'ils étaient")
+
+
+## Dans la cité : des marchands derrière les étals, qui parlent aux clients, et du monde dans les maisons.
+func _ville() -> void:
+	etat.creatif = false
+	etat.temps_jeu = 0.45 * float(etat._tribu()["duree_jour_s"])
+	var c: Vector2 = await Aide.ville(_p)
+	verifier(c != Vector2.INF, "une ville et sa place")
+	_p.hud.fermer_panneau()
+	etat.creatif = true                 # personne n'a faim pendant qu'on regarde
+	_p.humain.position = _p._place_libre_pres_de(c + Vector2(0, 46), 1)
+	_p.monde.suivre(_p.humain.position, true)
+	var A = _p.monde.ames
+	A.arretees = false
+	for i in 40:
+		_p.monde.cite._suivre_passants()
+	await images(60 * 3)
+	# quelqu'un disparaît en pleine causerie (il rentre, il meurt, on regarde ailleurs) : l'autre reprend sa vie
+	A.disperser(_p.humain.position, 9999.0)
+	var l: Array = A.corps.values().filter(func(f): return f.ame.genre == "passant" and A.libre(f))
+	if l.size() >= 2:
+		A.causer([l[0], l[1]])
+		var parti = l[0]
+		parti.n.free()
+		await images(150)
+		verifier(parti.scene == null and l[1].scene == null or l[1].scene.gens.all(func(f): return is_instance_valid(f.n)), "quelqu'un s'en va au milieu d'une phrase, sans dommage")
+	else:
+		verifier(false, "des passants sur la place (%d)" % l.size())
+	var vendeurs: Array = A.occupants.gens.filter(func(o): return o.genre == "marchand")
+	verifier(not vendeurs.is_empty(), "des marchands derrière les étals (%d)" % vendeurs.size())
+	if not vendeurs.is_empty():
+		_p.hud.ouvrir_causerie(vendeurs[0])
+		verifier(_p.hud.panneau_ouvert() if _p.hud.has_method("panneau_ouvert") else _p.hud._panneau.visible, "on parle au marchand")
+		_p.hud.fermer_panneau()
+	var maison: Node = _p.monde.placer_objet("maison_briques", _p._place_libre_pres_de(c + Vector2(260, 0), 0))
+	await _p.interieurs.entrer(maison)
+	await images(150)
+	var chez: Array = A.occupants.gens.filter(func(o): return o.rang >= 0)
+	verifier(not chez.is_empty(), "des gens vivent dans la maison (%d)" % chez.size())
+	var q = chez[0].position if not chez.is_empty() else Vector2.ZERO
+	var bouge := false
+	for i in 20:
+		await images(60)
+		bouge = bouge or (not chez.is_empty() and chez.any(func(o): return o.position.distance_to(q) > 6.0 and A.fiche(o) != null))
+	verifier(bouge, "ils y vont et viennent")
+	verifier(chez.all(func(o): return _p.monde.gen.rang_interieur(o.position) == o.rang), "sans traverser les murs")

@@ -40,6 +40,7 @@ class Scene:
 var partie: Node = null
 var carte: Node = null
 var ames: Dictionary = {}            # {clé: Ame}
+var _entendus: Dictionary = {}      # {sujet: quand on l'a lancé pour la dernière fois}
 var corps: Dictionary = {}           # {instance: Fiche}
 var scenes: Array = []
 var occupants: Occupants = null
@@ -350,7 +351,7 @@ func _danger(p: Vector2) -> bool:
 
 
 func _travaille(f: Fiche) -> bool:
-	return f.ame.genre == "membre" and f.n.tache() != "libre" and f.n.peut_travailler()
+	return is_instance_valid(f.n) and f.ame.genre == "membre" and f.n.tache() != "libre" and f.n.peut_travailler()
 
 
 func _repos(f: Fiche) -> void:
@@ -625,10 +626,11 @@ func _aborder(s: Scene) -> void:
 		s.file.append({"f": f, "texte": _commune(a, "triste"), "icone": str(conf()["humeurs"][0]), "mimique": "triste"})
 		s.file.append({"f": autres[0], "texte": _commune(autres[0].ame, "console"), "icone": "ui/coeur.png", "mimique": "ouvre", "fait": ["console", f, autres[0]]})
 		return
-	var c := a.choisir(autres.map(func(g): return g.ame), contexte(s.centre), s.deja, _rng)
+	var c := a.choisir(autres.map(func(g): return g.ame), contexte(s.centre), s.deja + _entendus.keys().filter(func(x): return Etat.temps_jeu - float(_entendus[x]) < 45.0), _rng)
 	if c.is_empty():
 		return
 	var id := str(c["id"])
+	_entendus[id] = Etat.temps_jeu       # deux groupes voisins ne disent pas la même chose
 	var suj: Dictionary = conf()["sujets"][id]
 	var p: Dictionary = Donnees.paroles["sujets"][id]
 	s.deja.append(id)

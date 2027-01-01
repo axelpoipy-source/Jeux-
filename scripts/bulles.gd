@@ -84,7 +84,8 @@ func _placer(k: int, f, ecrit: bool, carte: Node) -> void:
 		tete = carte.vers_ecran(f.n.position, 24.0 if f.n.get_meta("vivant")["pose"] == "assis" else 14.0) / hud.scale
 	var pos := tete - Vector2(t.x / 2.0, t.y + 5.0)
 	var ecran: Vector2 = hud._taille_ecran()
-	b.visible = Rect2(Vector2(-10, -10), ecran + Vector2(20, 30)).has_point(tete)
+	# un signe ne se pose jamais sur les boutons du haut : sa tête doit être bien à l'écran
+	b.visible = Rect2(Vector2(-4, -10 if ecrit else 46), ecran + Vector2(8, 30)).has_point(tete)
 	if not b.visible:
 		return
 	pos.x = clampf(pos.x, 3.0, ecran.x - t.x - 3.0)
@@ -92,7 +93,7 @@ func _placer(k: int, f, ecrit: bool, carte: Node) -> void:
 		for r in _places:
 			if Rect2(pos, t).grow(1.0).intersects(r[0]):
 				pos.y = r[0].position.y - t.y - 2.0
-	pos.y = maxf(pos.y, 3.0)
+	pos.y = maxf(pos.y, 24.0)
 	b.position = pos.round()
 	b.modulate.a = force
 	b.pivot_offset = Vector2(t.x / 2.0, t.y)
