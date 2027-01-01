@@ -10,7 +10,7 @@ from glb import ecrire
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 CHENE, NOYER, PIN, NOIR, BLANC, CREME = "8a6340", "5a3a26", "b58a58", "1f1e1f", "e8e6df", "e6d9bd"
-FER, ACIER, LAITON, CUIVRE, FONTE = "4a4d50", "a9afb3", "c39a45", "b5653a", "2b2c2f"
+FER, ACIER, LAITON, CUIVRE, FONTE = "4a4d50", "a9afb3", "c39a45", "8f5a42", "2b2c2f"
 ROUGE, BLEU, VERT, OCRE = "9c3b31", "3c5d80", "4c6b4a", "b9873c"
 FEUILLES = ("24431f", "467433", "86a84a")
 PIERRE = "b3a891"
@@ -246,7 +246,7 @@ def cuisine(b, c="7f9a94"):
     for x, z in ((.17, -.12), (.43, -.12), (.17, .13), (.43, .13)):
         b.rond((x, .91, z), .085, .085, .012, "metal", FONTE, 14, .5)
         b.rond((x, .922, z), .05, .05, .004, "metal", "3a2420", 12, .4)
-    b.rond((.43, .925, -.12), .09, .10, .14, "metal", "b9472f", 16, .6, c_haut="5a2a18")
+    b.rond((.43, .925, -.12), .09, .10, .14, "metal", "8c3a30", 16, .6, c_haut="5a2a18")
     b.bloc((-.60, .912, 0), (.52, .006, .40), "metal", ACIER, g=.9)
     b.bloc((-.60, .914, 0), (.44, .006, .32), "metal", "6a7074", g=.7)
     b.barre((-.60, .91, -.24), (-.60, 1.16, -.24), .025, .025, "metal", ACIER, g=.9)
@@ -1125,7 +1125,7 @@ def linges(b):
     b.rond((-.25, .95, 0), .05, .04, .18, "enduit", "a86a3c", 12, .4, galbe=[(0, .04), (.5, .06), (.85, .02), (1, .03)])
 
 
-def lit_hopital(b, c="dfe4e2", bois=False):
+def lit_hopital(b, c="9fbcc6", bois=False):
     f, k = ("planche", CHENE) if bois else ("metal", "e0e0da")
     for z, h in ((-.96, 1.05), (.96, .80)):
         for x in (-.42, .42):
@@ -2173,7 +2173,7 @@ MOBILIER = {
     "voiture_garage": (voiture_garage, {}, 1.5, 3.0, 2.0, "rect"), "voiture_bleue": (voiture_bleue, {}, 1.5, 3.0, 2.0, "rect"), "tracteur_hangar": (tracteur_hangar, {}, 1.8, 2.9, 2.1, "rect"), "pont_levage": (pont_levage, {}, 2.9, 3.2, 2.4, "haut"), "pneus": (pneus, {}, 1.4, .68, .8, "rect"), "bidons": (bidons, {}, 1.26, 1.06, .9, "rect"),
     "avion": (avion, {}, 6.0, 4.3, 2.2, "rect"), "helice": (helice, {}, .2, .1, 2.4, "haut"), "pompe_balancier": (pompe_balancier, {}, 5.1, 1.3, 3.1, "rect"), "chaudiere": (chaudiere, {}, 1.72, 2.3, 2.5, "rect"), "tas_charbon": (tas_charbon, {}, 1.6, 1.6, .7, "rond"), "capsule": (capsule, {}, 2.5, 2.5, 1.9, "rond"), "maquette_fusee": (maquette_fusee, {}, .82, .82, 2.4, "rect"), "combinaison": (combinaison, {}, .84, .66, 1.8, "rond"),
     "machine_puces": (machine_puces, {}, 2.26, 1.4, 2.5, "rect"), "sas_air": (sas_air, {}, 1.78, 1.1, 2.45, "haut"), "presse_imprimer": (presse_imprimer, {}, 1.3, 1.5, 2.15, "rect"), "seche_feuilles": (seche_feuilles, {}, 1.9, .6, 2.15, "rect"), "armoire_archives": (corps_roue, {}, 1.46, .5, 1.95, "rect"), "bac_salpetre": (caveau_sel, {}, 2.2, 1.2, 1.0, "rect"), "chaudron": (chaudron, {}, 1.2, 1.2, 1.7, "rond"),
-    "lustre": (lustre, {}, 1.3, 1.3, 3.4, "haut"), "suspension": (suspension, {}, .6, .6, 3.4, "haut"), "neon": (neon, {}, 1.5, .22, 3.0, "haut"),
+    "lustre": (lustre, {}, 1.3, 1.3, 3.4, "haut"), "suspension": (suspension, {}, .6, .6, 3.4, "haut"),
 }
 TOURNE = {"rouet_bois": [0, 0, 1, 1.35, 18], "grand_engrenage": [0, 0, 1, 1.25, 12], "petit_engrenage": [0, 0, 1, 1.95, -27], "disque_verre": [0, 0, 1, 1.36, 140], "volant": [1, 0, 0, 1.15, 110], "helice": [0, 0, 1, 1.22, 0]}
 

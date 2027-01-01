@@ -1509,7 +1509,6 @@ def centrale_electrique():
     for x in (-6, 0, 6):
         p.lampe_en(x, -3.4)
         p.lampe_en(x, -9.6)
-        p.meuble("neon", x, -4.6)
     p.poste(0, -5.0)
     return p
 
@@ -1530,7 +1529,6 @@ def fonderie_aluminium():
     for x in (-5, 0, 5):
         p.lampe_en(x, -9)
         p.lampe_en(x, -3)
-        p.meuble("neon", x, -5.6)
     p.poste(0, -7.6)
     return p
 
@@ -1552,7 +1550,6 @@ def hangar_tracteurs():
         p.fenetre("n", x, 1.8, 2.2, 3.4)
         p.lampe_en(x, -6.5)
         p.lampe_en(x, -2.5)
-        p.meuble("neon", x, -3.9)
     p.poste(2.4, -5.6)
     return p
 
@@ -1604,7 +1601,6 @@ def garage():
         p.fenetre("n", x, 2.0, 1.9, 3.2)
         p.lampe_en(x, -6.4)
         p.lampe_en(x, -2.4)
-        p.meuble("neon", x, -4)
     p.poste(-.6, -6)
     return p
 
@@ -1631,7 +1627,6 @@ def aerodrome():
     for x in (-5, 5):
         p.fenetre("s", x, 3.0, 1.2, 3.6)
         p.lampe_en(x, -3)
-        p.meuble("neon", x, -3.4)
     p.fenetre("n", -3.6, 3.0, 2.2, 3.8)
     for y in (-5, -10.5):
         p.fenetre("o", y, 2.6, 1.4, 3.4)
@@ -1662,7 +1657,6 @@ def usine_engrais():
         p.fenetre("n", x, 2.4, 3.4, 4.6)
         p.lampe_en(x, -8.8)
         p.lampe_en(x, -3.5)
-        p.meuble("neon", x, -4.8)
     p.lampe_en(0, -6)
     p.poste(0, -9.6)
     return p
@@ -1684,7 +1678,6 @@ def laboratoire():
             p.fenetre("o" if s < 0 else "e", -10.4, 1.2, 1.0, 2.6)
             p.lampe_en(s * 4.5, -9)
             p.lampe_en(s * 4.5, -3)
-            p.meuble("neon", s * 4.5, -8.0)
             p.fenetre("s", s * 4.6, 2.2, .95, 2.7)
         if k == 0:
             p.meuble("accueil", -3.6, -3.4)
@@ -1735,8 +1728,6 @@ def centrale_nucleaire():
         p.fenetre("s", x, 1.8, 2.4, 3.8)
     for x, y in ((-4.4, -12.5), (-4.4, -5), (-8, -9), (0, -2.5), (6.5, -12), (6.5, -8), (6.5, -3)):
         p.lampe_en(x, y)
-    for x, y in ((-1, -4), (6.5, -9.2), (5, -3)):
-        p.meuble("neon", x, y)
     p.poste(6.5, -12.9)
     return p
 
@@ -1764,7 +1755,6 @@ def usine_puces():
         p.lampe_en(x, -2)
         for y in (-9.6, -6.4):
             p.lampe_en(x, y)
-            p.meuble("neon", x, y)
     p.poste(1.6, -7.2)
     return p
 
@@ -1811,7 +1801,6 @@ def centre_spatial():
         for x in (-6, 0, 6):
             for y in (-3.5, -9.5):
                 p.lampe_en(x, y)
-                p.meuble("neon", x, y)
     h.poste(1.7, -10.4)
     return [b, h]
 
@@ -1840,8 +1829,6 @@ def centre_calcul():
         for x in (-5, 0, 5):
             for y in (-2.6, -7.2, -10):
                 p.lampe_en(x, y) if x < 5 or y > -5 else None
-            p.meuble("neon", x, -4.9)
-            p.meuble("neon", x, -9.9) if x < 5 else None
         r.append(p)
     return r
 
@@ -1870,7 +1857,6 @@ def ferme_verticale():
         for x in (-3, 2.9):
             for y in (-3, -7.5):
                 p.lampe_en(x, y)
-                p.meuble("neon", x, y + .1)
         r.append(p)
     r[0].poste(-1.2, -3.4)
     return r
@@ -1890,7 +1876,6 @@ def centrale_fusion():
         p.fenetre("s", s * 6, 3.0, .8, 3.4)
         for y in (-3.5, -11):
             p.lampe_en(s * 6, y)
-            p.meuble("neon", s * 6, y + .2)
     p.meuble("ecran_mural", 0, -14.97)
     p.meuble("pupitre", -1.1, -14.55)
     p.meuble("pupitre", 1.1, -14.55)
