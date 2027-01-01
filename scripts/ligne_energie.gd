@@ -206,15 +206,16 @@ func _planter(r: Dictionary) -> Array:
 			voulus.append(i)
 			depuis = i
 	var murs: Array = cite.batiments(reseau._cadre(pts), 0, false)
+	var au_large: Array = murs.map(func(m): return m.grow(float(c.get("pied_u", 0.0))))
 	var avant: Appui = null
 	var mis := -1
 	for v in voulus:
 		var ou := -1
-		for d in [0, 1, -1, 2, -2, 3, -3]:
-			var i: int = v + d
-			if i > mis and i < pts.size() and _libre(pts[i], murs):
-				ou = i
-				break
+		for place in [au_large, murs]:    # le pied entier à l'aise, sinon où il tient
+			for d in [0, 1, -1, 2, -2, 3, -3]:
+				var i: int = v + d
+				if ou < 0 and i > mis and i < pts.size() and _libre(pts[i], place):
+					ou = i
 		if ou < 0:
 			continue
 		var a := Appui.new()
