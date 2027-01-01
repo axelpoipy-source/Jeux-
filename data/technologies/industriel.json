@@ -129,6 +129,7 @@
       },
       "effets": {
         "debloque": [
+          "batir_salle_machine",
           "batir_atelier_machines",
           "batir_maison_ouvriere"
         ],

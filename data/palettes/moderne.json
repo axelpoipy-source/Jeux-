@@ -243,6 +243,8 @@
     "ui/ressources/roche_lunaire.png",
     "ui/ressources/uranium.png",
     "ui/voisins/socle_moderne.png",
+    "sprites/energie/pylone.png",
+    "ui/energie/tableau_ligne.png",
     "sprites/chantiers/ferme_verticale.png",
     "sprites/chantiers/centrale_fusion.png",
     "sprites/chantiers/tour_jardin.png",
