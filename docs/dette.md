@@ -772,3 +772,12 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Une fosse n'arrête personne, on y descend par toutes ses marches ; rien ne s'éboule et l'eau n'y monte pas.
 - En 3D, le sol d'une fosse se refait en 12 étapes, pas à chaque coup de pic, pour ne pas peser sur le téléphone.
 - La première galerie s'ouvre en dix coups de pic, sans bois à fournir : les cadres viennent avec elle.
+
+## Des habitants qui vivent (01/01/2027)
+
+- Dans une partie à plusieurs, l'invité ne voit pas les causeries et ne peut pas parler aux gens : tout se passe chez l'hôte.
+- Les conversations sont muettes : aucune voix, aucun murmure de foule (un enregistrement demande l'accord de deux agents).
+- Les maisons que la cité bâtit seule ne s'ouvrent pas : on n'y voit personne. Celles que le joueur pose, si.
+- Les bouches ne bougent pas : on lit les gestes et les phrases.
+- Traductions jamais relues par quelqu'un dont c'est la langue.
+- Rythme des causeries et poids de l'humeur réglés à l'estime, pas par une longue partie.

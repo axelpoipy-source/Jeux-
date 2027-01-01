@@ -17,6 +17,16 @@ func construire(h: Node, p: Node) -> void:
 	add_theme_constant_override("separation", 4)
 	var nom := str(p.def.get("nom", Langue.t("Marchand")))
 	hud._titre(self, nom.left(1).to_upper() + nom.substr(1))
+	if hud.partie.monde.get("ames") != null and hud.partie.monde.ames.fiche(p) != null and not Etat.invite:
+		var b := Button.new()
+		b.name = "Parler"
+		b.text = Langue.t("Parler")
+		b.icon = Donnees.texture("ui/icone_aide.png")
+		b.focus_mode = Control.FOCUS_NONE
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		b.custom_minimum_size = Vector2(70, hud.pour_agrandir(20))
+		b.pressed.connect(func(): hud.ouvrir_causerie(p))
+		add_child(b)
 	var offres := sans_les_moins_bonnes(poste.offres())
 	var marchandises := en_vente(offres)
 	if marchandises.is_empty():
@@ -85,7 +95,7 @@ func construire(h: Node, p: Node) -> void:
 	for t in prix:
 		liste.add_child(_rangee(t, choisie))
 	var haut := prix.size() * (RANGEE + 3) - 3
-	var place := maxf(RANGEE * 2, hud.place_fenetre().y - 105.0)
+	var place := maxf(RANGEE * 2, hud.place_fenetre().y - 105.0 - (4.0 + hud.pour_agrandir(20) if has_node("Parler") else 0.0))
 	var defile := Defile.new()
 	defile.custom_minimum_size = Vector2(LARGEUR + (10 if haut > place else 0), minf(haut, place))
 	defile.add_child(liste)

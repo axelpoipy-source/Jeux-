@@ -33,6 +33,7 @@ var cite: Node2D = null                 # la cité : quartiers, habitants, rues 
 var enceinte: Enceinte = null           # palissades et clôtures (scripts/enceinte.gd)
 var canaux: Canaux = null               # canaux de pierre et leur eau (scripts/canaux.gd)
 var fosses: Fosses = null               # fossés et pieux croisés devant la palissade (scripts/fosses.gd)
+var ames: Node = null                   # la vie intérieure des gens et ce qu'ils se disent (scripts/ames.gd)
 var maraude: Node = null                # la bête qui vole la nuit dans la réserve (scripts/maraude.gd)
 var _poses_solides: Array = []          # parmi les objets posés, ceux qui barrent le passage
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
@@ -2617,7 +2618,7 @@ func vers_dict() -> Dictionary:
 			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
 	return {"etats": etats, "retires": retires.keys(), "nus": _nus_en_liste(), "places": p, "traces": traces.vers_liste(), "repousse": repousse.vers_dict(),
 		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "interieurs": gen.interieurs, "depart": [gen.depart.x, gen.depart.y],
-		"vivant": vivant.vers_dict() if vivant != null else {}, "maraude": maraude.vers_dict() if maraude != null else {}, "champs": champs.vers_dict()}
+		"vivant": vivant.vers_dict() if vivant != null else {}, "maraude": maraude.vers_dict() if maraude != null else {}, "champs": champs.vers_dict(), "ames": ames.vers_dict() if ames != null else {}}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -2651,6 +2652,8 @@ func depuis_dict(d: Dictionary) -> void:
 		vivant.depuis_dict(d.get("vivant", {}))
 	if maraude != null:
 		maraude.depuis_dict(d.get("maraude", {}))
+	if ames != null:
+		ames.depuis_dict(d.get("ames", {}))
 
 
 ## Tout ce qui marche (membres de la tribu, nomades, bêtes au sol) s'enfonce jusqu'aux genoux

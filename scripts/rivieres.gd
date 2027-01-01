@@ -58,6 +58,44 @@ func _lire_dans(pan: Vector2i, q: Vector2) -> Vector2:
 	return mieux
 
 
+## Le courant en p : où va l'eau (vecteur unité, vers l'aval) et la demi-largeur du lit en cases ; (0, 0, 0) hors du lit.
+## Deux bras qui se rejoignent mêlent leurs sens : l'eau tourne sans à-coup.
+func courant(x: float, y: float) -> Vector3:
+	var q := _tordre(x, y)
+	var pan := _pan_de(q)
+	if not _pans.has(pan):
+		Souffle.d_une_traite(_calculer.bind(pan))
+	var cote := float(c["carreau_cases"]) * gen.case_u
+	var liste = _pans[pan].get(Vector2i(floori(q.x / cote), floori(q.y / cote)))
+	if liste == null:
+		return Vector3.ZERO
+	var d := Vector2.ZERO
+	var large := 0.0
+	var poids := 0.0
+	for t: PackedFloat32Array in liste:
+		var v := Vector2(t[2] - t[0], t[3] - t[1])
+		var k := clampf(((q.x - t[0]) * v.x + (q.y - t[1]) * v.y) / maxf(v.length_squared(), 0.001), 0.0, 1.0)
+		var l := t[4] + (t[5] - t[4]) * k
+		var n := l + 1.5 - Vector2(q.x - t[0] - v.x * k, q.y - t[1] - v.y * k).length() / gen.case_u
+		if n <= 0.0:
+			continue
+		var w := n * n * n * l
+		d += v.normalized() * w
+		large += l * w
+		poids += w
+	if poids <= 0.0 or d.length_squared() < 1e-9:
+		return Vector3.ZERO
+	# le réseau se lit à travers une eau qui tremble : on redresse la direction
+	var e := 8.0
+	var a := (_tordre(x + e, y) - q) / e
+	var b := (_tordre(x, y + e) - q) / e
+	var det := a.x * b.y - b.x * a.y
+	if absf(det) > 0.05:
+		d = Vector2(b.y * d.x - b.x * d.y, a.x * d.y - a.y * d.x) / det
+	d = d.normalized()
+	return Vector3(d.x, d.y, large / poids)
+
+
 ## Les méandres : on lit le réseau à travers une eau qui tremble, il ondule.
 func _tordre(x: float, y: float) -> Vector2:
 	var f := float(c["meandre"]["force_cases"]) * gen.case_u

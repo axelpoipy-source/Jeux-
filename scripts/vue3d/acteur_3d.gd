@@ -58,6 +58,8 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			if Demarche.sait(_joueur):
 				_demarche = Demarche.new()
 				_demarche.configurer(_joueur, _pas)
+				_expression = Mimique.new()
+				_expression.configurer(_corps.find_children("*", "Skeleton3D", true, false)[0], float(absi(hash(o.get_instance_id())) % 100) / 100.0)
 				_mains = Mains.new()
 				_mains.configurer(vue, _corps.find_children("*", "Skeleton3D", true, false)[0])
 			_bete = "def" in o and _joueur.has_animation("couche") and o.def.has("comportement")
@@ -525,6 +527,8 @@ func _promener(p: Vector2, delta: float) -> void:
 		vers = atan2(double.geste_vers.x - _ici.x, double.geste_vers.y - _ici.y)     # face à ce qu'il travaille
 	elif "_arbre" in double and is_instance_valid(double._arbre) and double._main != null and double._main.visible:
 		vers = atan2(double._arbre.position.x - _ici.x, double._arbre.position.y - _ici.y)
+	elif double.has_meta("vivant") and double.get_meta("vivant")["vers"].distance_to(p) > 1.0:
+		vers = atan2(double.get_meta("vivant")["vers"].x - _ici.x, double.get_meta("vivant")["vers"].y - _ici.y)      # face à qui il parle
 	elif "regard" in double and double.regard != Vector2.ZERO:
 		vers = atan2(double.regard.x, double.regard.y)
 	elif _quidam:
@@ -555,6 +559,8 @@ func _promener(p: Vector2, delta: float) -> void:
 	elif (occupe or _quidam or a == "coucher") and _ou >= 0.0:
 		ou = _ou
 	_demarche.jouer(a, _allure, delta, ou)
+	_expression.miroir = _mains.occupee()
+	_expression.jouer(str(double.get_meta("vivant")["geste"]) if double.has_meta("vivant") and a != "va" and a != "couche" and ou < 0.0 else "", delta)
 	_mains.geste = a
 	_mains.instant = ou
 	_mains.tenir("pagaie" if barque != "" else ("" if a.begins_with("couch") or _nage or _sort_s > 0.0 else _tenu()))
@@ -744,6 +750,8 @@ func _marquer() -> void:
 
 
 const Mains := preload("res://scripts/vue3d/mains_3d.gd")
+const Mimique := preload("res://scripts/vue3d/expression_3d.gd")
+var _expression: SkeletonModifier3D = null      # ses gestes quand il parle (scripts/ames.gd)
 var _mains: SkeletonModifier3D = null
 var _ou := -1.0                        # où en est son geste
 var _coque: Node3D = null              # l'embarcation sous lui
@@ -765,6 +773,11 @@ func _geste_du_corps(occupe: bool) -> String:
 			_ou = double._sommeil.part() * 0.999
 			return "coucher"
 		return "couche"
+	if double.has_meta("vivant"):
+		var v: Dictionary = double.get_meta("vivant")
+		if v["pose"] != "" or v["geste"] == "joie":
+			return "joie" if v["pose"] == "" else str(v["pose"])
+		return "repos"
 	if _quidam:
 		var g := _geste_du_quidam()
 		if g != "":
