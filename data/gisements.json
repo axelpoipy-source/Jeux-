@@ -19,7 +19,6 @@
   "galerie_note": "On y entre après les coups de pic que dit « ouvert » de l'objet. Sous terre, la galerie avance par tronçons : le filon épuisé, on continue derrière lui. longueur, ecart, rayon, chambre, niche : en cases ; niche : la part des tronçons qui ont une poche de côté ; etai_cases : un cadre de bois tous les tant ; lampe : une lampe posée dans chaque chambre.",
   "galerie": {"longueur": [7.5, 9.0], "ecart": [-6.0, 6.0], "rayon": 1.7, "chambre": [3.6, 2.7], "niche": {"part": 0.55, "ecart": 6.0, "rayon": [2.6, 2.3]}, "etai": "etai_mine", "etai_cases": 2.6, "deblais": "deblais_mine", "lampe": "lampe_mine", "titre_carte": "Carte de la mine"},
   "messages": {
-    "morceau": "Ce morceau vient d'en dessous : un gisement dort sous la terre, là où il y en a le plus.",
     "percee": "La galerie est ouverte : tu peux entrer dans la montagne.",
     "avance": "Le filon est vidé. Derrière lui, la galerie continue.",
     "fini": "Le filon s'arrête ici : cette mine est épuisée.",

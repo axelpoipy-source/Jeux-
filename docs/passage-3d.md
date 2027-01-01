@@ -24,13 +24,14 @@ Toutes les règles du jeu restent celles de la carte à plat (16 unités = 1 mè
 | `bataille_3d.gd`, `reperes_3d.gd` | ordres, jauges, brouillard de guerre ; cercles et repères au sol |
 | `crue_3d.gd`, `incendie_3d.gd`, `temps_3d.gd` | l'eau qui monte, le feu qui prend, le temps qu'il fait |
 | `traces_3d.gd`, `effets_3d.gd` | ce qui vole au travail et reste au sol ; fumées, poussières, gerbes |
+| `mines_3d.gd` | les fosses de mine, creusées dans le sol, leur minerai et leurs déblais |
 | `galerie_3d.gd`, `piece_3d.gd` | sous terre, et chez soi |
 
 Réglages : `data/vue3d.json`. Longueur des pas : `data/vue3d_allures.json`. Contours : `data/vue3d_empreintes.json`.
 
 ## Les modèles
 
-Faits par code dans `outils/modeles3d/`, un fichier par famille (`flore`, `faune`, `volatiles`, `gens`, `habits`, `roches`, `prehistoire`, `village`, `antiquite`, `cites`, `engins`, `navires`, `interieurs`, `grotte`, `restes`, `divers`), chacun s'appelle `python <famille>.py dossier [noms]` ; copier ensuite les `.glb` dans `assets/modeles/`. Un modèle qui porte l'identifiant d'un objet, de son espèce ou de sa catégorie est pris tout seul ; sinon « modeles » de `data/vue3d.json`. Suffixes : `_moyen` et `_loin` (moins de détail), `_f` (fruits), `2` (variante), `_e1` et `_e2` (à moitié plein, plein).
+Faits par code dans `outils/modeles3d/`, un fichier par famille (`flore`, `faune`, `volatiles`, `gens`, `habits`, `roches`, `prehistoire`, `village`, `antiquite`, `cites`, `engins`, `navires`, `interieurs`, `grotte`, `restes`, `divers`, `mines`), chacun s'appelle `python <famille>.py dossier [noms]` ; copier ensuite les `.glb` dans `assets/modeles/`. Un modèle qui porte l'identifiant d'un objet, de son espèce ou de sa catégorie est pris tout seul ; sinon « modeles » de `data/vue3d.json`. Suffixes : `_moyen` et `_loin` (moins de détail), `_f` (fruits), `2` (variante), `_e1` et `_e2` (à moitié plein, plein).
 
 Un bâtiment regarde +z, sa façade à z = -0,2 m, son corps derrière ; un véhicule, un navire ou une bête regardent +z.
 

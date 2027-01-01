@@ -1105,7 +1105,7 @@
       {
         "id": "filon_fer",
         "gisement": "hematite",
-        "repere": {"apres": "bronze", "ressource": "hematite", "message": "Une falaise rouge comme la rouille se dresse au loin. L'endroit est marqué sur ta carte."},
+        "repere": {"apres": "bronze", "ressource": "hematite", "message": "Une roche rouge comme la rouille affleure, au loin. L'endroit est marqué sur ta carte."},
         "note": "Le minerai de fer est commun : une falaise d'hématite par territoire moyen, à distance raisonnable. Elle paraît stérile tant que le bronze n'est pas maîtrisé (data/objets/antiquite.json).",
         "territoire_morceaux": 10,
         "chance": 1.0,
@@ -1163,7 +1163,7 @@
       {
         "id": "filon_houille",
         "gisement": "houille",
-        "repere": {"apres": "haut_fourneau", "ressource": "houille", "message": "Des lits noirs rayent une falaise, au loin. L'endroit est marqué sur ta carte."},
+        "repere": {"apres": "haut_fourneau", "ressource": "houille", "message": "Des lits noirs affleurent, au loin. L'endroit est marqué sur ta carte."},
         "note": "Houille des temps modernes (docs/industriel.md) : une falaise par territoire moyen. Elle paraît stérile tant que le haut fourneau n'est pas maîtrisé. Groupe laissé en dernier, pour que les mondes déjà commencés gardent le reste en place.",
         "territoire_morceaux": 10,
         "chance": 1.0,

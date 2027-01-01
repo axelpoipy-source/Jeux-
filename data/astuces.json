@@ -431,6 +431,26 @@
       ]
     },
     {
+      "id": "gisement",
+      "rubrique": "mines",
+      "titre": "Sous la terre",
+      "texte": "Une pierre de minerai au sol vient d'en dessous. Là où il y en a le plus dort un gisement : creuse-le au pic, en fosse dans la plaine, en galerie dans la montagne.",
+      "declencheurs": [
+        "signal:extrait_malachite",
+        "signal:extrait_hematite",
+        "signal:extrait_houille"
+      ]
+    },
+    {
+      "id": "mine",
+      "rubrique": "mines",
+      "titre": "Dans la mine",
+      "texte": "Au bout de la galerie, le filon se montre. Vide-le au pic : la galerie continue derrière lui. Une torche en main éclaire loin.",
+      "declencheurs": [
+        "signal:mine_exploree"
+      ]
+    },
+    {
       "id": "cassiterite",
       "rubrique": "mines",
       "titre": "La pierre lourde",

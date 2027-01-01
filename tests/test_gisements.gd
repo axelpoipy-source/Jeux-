@@ -43,15 +43,16 @@ func _mondes() -> void:
 				var eclats: Array = d["objets"].filter(func(o): return str(o["cle"]).begins_with("m"))
 				for c in coeurs:
 					var def := _def(c["id"])
+					var biome: String = d["biomes"][(floori(c["pos"].y / 16.0) - d["j0"]) * d["cote"] + floori(c["pos"].x / 16.0) - d["i0"]]
 					var s: String = str(def.get("fosse", def.get("galerie", "")))
 					n[c["id"]] = int(n.get(c["id"], 0)) + 1
-					if def.has("fosse") and str(gen.sommet_brut(floori(c["pos"].x / 16.0), floori(c["pos"].y / 16.0))[2]) == "montagne":
+					if def.has("fosse") and biome == "montagne":
 						fosse_mont += 1
-					if def.has("galerie") and str(gen.sommet_brut(floori(c["pos"].x / 16.0), floori(c["pos"].y / 16.0))[2]) != "montagne":
+					if def.has("galerie") and biome != "montagne":
 						gal_plaine += 1
 					if def.has("fosse"):
-						var la: Vector2 = c["pos"] / gen.case_u - Vector2(cx, cy) * gen.n
-						if minf(minf(la.x, la.y), minf(gen.n - la.x, gen.n - la.y)) < 7.5:
+						var la: Vector2 = c["pos"] / gen.case_u - Vector2(cx, cy) * gen.n_morceau
+						if minf(minf(la.x, la.y), minf(gen.n_morceau - la.x, gen.n_morceau - la.y)) < 7.5:
 							hors += 1
 					var siens := eclats.filter(func(e): return e["id"] == _G.conf()["sortes"][s]["eclat"])
 					morceaux += siens.size()

@@ -763,3 +763,12 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - 3D : la cinématique garde ses décors peints ; lissés ; tous ses gens, de toutes les époques, sont filmés en 3D (`outils/lisse/figurants.gd`).
 - 3D : les cartes, tableaux et bannières des fenêtres sont les dessins d'avant, lissés (`outils/lisse/lisser.py`), pas refaits.
 - 3D : la clarté des fenêtres d'un bâtiment du camp suit l'heure, pas sa propre panne de courant (celle de la cité, si).
+
+## Gisements et mines (1/1/2027)
+
+- Seules les nouvelles parties ont des gisements ; un monde commencé garde ses falaises à minerai.
+- L'étain reste dans les graviers des torrents (choix d'Axel), sans gisement.
+- Les villageois ne descendent pas à la mine : le joueur creuse lui-même. Les mines de la cité (métiers) sont à part.
+- Une fosse n'arrête personne, on y descend par toutes ses marches ; rien ne s'éboule et l'eau n'y monte pas.
+- En 3D, le sol d'une fosse se refait en 12 étapes, pas à chaque coup de pic, pour ne pas peser sur le téléphone.
+- La première galerie s'ouvre en dix coups de pic, sans bois à fournir : les cadres viennent avec elle.
