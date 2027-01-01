@@ -966,6 +966,9 @@ func _contourner(delta: float) -> void:
 	var s: Vector2 = Vector2(sin(_cap), cos(_cap)) * _demi * vue.U
 	for k in [0.0, 0.9, -0.9]:
 		_ici += vue.formes.sortie(_ici + s * k, _rayon * 0.85 * vue.U, double) * part
+	var reste: Vector2 = vue.formes.sortie(_ici, _rayon * 0.75 * vue.U, double)      # poussé d'un côté puis de l'autre, son milieu ne s'enfonce jamais pour autant
+	if reste.length() > 0.22 * vue.U:
+		_ici += reste * (1.0 - 0.22 * vue.U / reste.length())
 
 
 func _poser(delta: float, tete: float) -> void:
