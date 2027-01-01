@@ -150,6 +150,7 @@
       "rubrique": "recolte",
       "titre": "Ramasser sans relâche",
       "texte": "Garde Espace (ou le bouton main) enfoncé : tu cueilles et ramasses tout ce qui t'entoure, l'un après l'autre, jusqu'à ce que tu lâches.",
+      "texte_3d": "Garde E (ou le bouton main) enfoncé : tu cueilles et ramasses tout ce qui t'entoure, l'un après l'autre, jusqu'à ce que tu lâches.",
       "declencheurs": [
         "fait:cueillir",
         "fait:ramasser"

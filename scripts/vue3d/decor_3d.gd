@@ -19,6 +19,9 @@ func configurer(v: Node3D) -> void:
 
 
 func vider() -> void:
+	for c in _tombes.values():
+		c["corps"].queue_free()
+	_tombes.clear()
 	for nom in _effaces:
 		for e in _effaces[nom].values():
 			e["corps"].queue_free()
@@ -148,9 +151,95 @@ func revoir_les_portees() -> void:
 				_traits[nom][k].multimesh.mesh = vue.maillage(nom + _suffixe(nom, k))
 
 
+## L'arbre qu'on vient d'abattre bascule pour de bon : il craque, pivote au bord de sa souche, se couche sur le terrain
+## tel qu'il est, puis s'efface (scripts/arbre_tombant.gd donne l'instant et le côté).
+const ArbreCoupe := preload("res://scripts/arbre_tombant.gd")
+const COUPE_M := 0.34
+var _tombes: Dictionary = {}           # ArbreTombant -> {corps, pose, axe, pivot, part}
+
+
+func _suivre_les_chutes() -> void:
+	for a in get_tree().get_nodes_in_group("arbres_tombants"):
+		if not _tombes.has(a):
+			var nom: String = vue.modele_de(a.arbre, a.ou)
+			if nom != "":
+				_tombes[a] = _coucher(a, nom)
+	for a in _tombes.keys():
+		var c: Dictionary = _tombes[a]
+		if not is_instance_valid(a) or a.is_queued_for_deletion():
+			c["corps"].queue_free()
+			_tombes.erase(a)
+			continue
+		var pied: Vector3 = vue.vers3(a.ou)
+		var tour := Basis(c["axe"], deg_to_rad(a.penche()) * float(c["part"]))
+		c["corps"].transform = Transform3D(tour * c["base"], pied + c["pivot"] - tour * c["pivot"])
+		if a.modulate.a < 1.0:
+			if c["matieres"].is_empty():
+				for mi in c["corps"].find_children("*", "MeshInstance3D", true, false) + [c["corps"]]:
+					for k in mi.mesh.get_surface_count():
+						var mt := _pali(mi.get_surface_override_material(k) if mi.get_surface_override_material(k) != null else mi.mesh.surface_get_material(k))
+						if mt != null:
+							mi.set_surface_override_material(k, mt)
+							c["matieres"].append(mt)
+			for mt in c["matieres"]:
+				mt.set_shader_parameter("efface", maxf(a.modulate.a, 0.0))
+
+
+func _coucher(a: ArbreCoupe, nom: String) -> Dictionary:
+	var mi := MeshInstance3D.new()
+	mi.mesh = vue.maillage(nom)
+	var base: Basis = vue.pose_de(a.arbre, nom, a.ou, Vector3.ZERO).basis
+	var e := base.get_scale().y
+	var r: float = float(Formes.de(nom).get("r", 0.25)) * 0.8
+	for k in mi.mesh.get_surface_count():                # coupé au-dessus de la souche, son bois clair se voit
+		var mt: Material = mi.mesh.surface_get_material(k)
+		if mt is ShaderMaterial and mt.shader == (vue.matiere("argile") as ShaderMaterial).shader:
+			var m2: ShaderMaterial = mt.duplicate()
+			m2.set_shader_parameter("coupe_bas", COUPE_M / e)
+			mi.set_surface_override_material(k, m2)
+	var bout := MeshInstance3D.new()
+	var cy := CylinderMesh.new()
+	cy.top_radius = r
+	cy.bottom_radius = r
+	cy.height = 0.04
+	cy.radial_segments = 20
+	var bois := StandardMaterial3D.new()
+	bois.albedo_color = Color("b98f5e")
+	bois.roughness = 0.9
+	cy.material = bois
+	bout.mesh = cy
+	bout.position = Vector3(0, COUPE_M / e + 0.02, 0)
+	mi.add_child(bout)
+	add_child(mi)
+	var long: float = mi.mesh.get_aabb().size.y * e
+	a.vers = _ou_la_place_est_libre(a.ou, a.vers, long)
+	var v := Vector3(a.vers.x, 0, a.vers.y)
+	# il se couche sur le terrain, qu'il monte ou qu'il descende
+	var pente := atan2(vue.hauteur(a.ou + a.vers * long * 12.0) - vue.hauteur(a.ou), long * 0.75)
+	return {"corps": mi, "base": base, "axe": Vector3.UP.cross(v).normalized(), "pivot": v * r * 0.7 + Vector3.UP * COUPE_M,
+		"part": clampf(1.0 - rad_to_deg(pente) / 84.0, 0.7, 1.25), "matieres": []}
+
+
+## Le bûcheron choisit son côté : le plus près de ce qu'il voulait, sans rocher, tronc ni maison sous l'arbre.
+func _ou_la_place_est_libre(ou: Vector2, vers: Vector2, long: float) -> Vector2:
+	var mieux := vers
+	var note := INF
+	for tour in [0.0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.8, -1.8]:
+		var q := vers.rotated(tour)
+		var n := absf(tour) * 0.8
+		for k in range(1, 9):
+			if not vue.formes.libre(ou + q * long * 2.0 * k, 8.0 if k > 3 else 4.0):
+				n += 1.0
+		if n < note:
+			note = n
+			mieux = q
+	return mieux
+
+
 func _process(d: float) -> void:
 	if not vue.active or _par_nom.is_empty():
 		return
+	_suivre_les_chutes()
 	_degager_la_vue(d)
 	var t0 := Time.get_ticks_usec()
 	var cam: Camera3D = vue.camera

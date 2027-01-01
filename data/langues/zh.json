@@ -5477,7 +5477,20 @@
 "Le titre du jeu s'écrit dans ta langue, à la fin de la cinématique.": "开场动画结尾，游戏标题会用你的语言显示。",
 "Toutes les nouveautés, même les plus anciennes, se lisent dans ta langue.": "所有更新内容，连最早的，都能用你的语言阅读。",
 "Noms de lieux, de villes et derniers boutons oubliés : plus rien ne reste en français.": "地名、城名和最后几个遗漏的按钮：不再有任何法语残留。",
-"auto": "自动"
+"auto": "自动",
+"Garde E (ou le bouton main) enfoncé : tu cueilles et ramasses tout ce qui t'entoure, l'un après l'autre, jusqu'à ce que tu lâches.": "按住 E（或手形按钮）：你会一个接一个地采摘、拾取身边的一切，直到松开。",
+"Sauter": "跳跃",
+"La rive est trop loin : tu n'irais pas plus loin à la nage": "离岸太远：再游就回不去了",
+"On ne dort pas dans l'eau : rejoins la rive": "不能在水里睡觉：先回到岸上",
+"L'arbre s'est consumé : son tronc noirci couve encore des braises.": "树烧尽了：焦黑的树干里还有余火。",
+"arbre brûlé, encore en braises": "烧焦的树，还有余火",
+"Se réchauffer aux braises": "在余火边取暖",
+"Les braises de l'arbre réchauffent encore.": "树的余火还很暖和。",
+"arbre calciné": "烧黑的树",
+"Abattre le tronc calciné": "砍倒烧黑的树干",
+"Marche avec Z, Q, S, D ou les flèches du clavier, saute avec Espace.": "用 W、A、S、D 或方向键行走，按空格键跳跃。",
+"Approche-toi et appuie sur E. Garde-le enfoncé pour tout ramasser autour de toi.": "走近后按 E。按住可拾取身边的一切。",
+"Tout près de lui, appuie sur E.": "走到它旁边，按 E。"
 },
 "propres": {
 "nom|Charger": "冲锋",

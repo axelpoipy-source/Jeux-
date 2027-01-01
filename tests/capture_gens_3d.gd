@@ -61,6 +61,37 @@ func _camera(lacet: float, plongee: float, zoom: float) -> void:
 	_p._zoom_cible = zoom
 
 
+## L'arbre foudroyé : il flambe, puis ses braises, puis son tronc froid.
+func brule() -> void:
+	var l: Array = _p.monde.autour(_p.humain.position, 900.0).filter(func(o): return "def" in o and str(o.def.get("espece", "")) == "chene" and not o.epuise)
+	l.sort_custom(func(a, b): return a.position.distance_to(_p.humain.position) < b.position.distance_to(_p.humain.position))
+	var ou: Vector2 = l[0].position
+	_p.humain.position = ou + Vector2(18, 52)
+	_camera(0, 24, 2.2)
+	await _attendre()
+	var conf: Dictionary = root.get_node("Donnees").flammes["incendie_arbre"]
+	l[0].embraser(conf, float(conf["duree_s"]) * 0.45)
+	await _filmer(0.6)
+	l[0]._brule = 0.2
+	await _filmer(2.0)
+	for o in _p.monde.places:
+		if is_instance_valid(o) and o.def["id"] == "braises_arbre":
+			o.vie = 0.1
+			break
+	await _filmer(1.0)
+
+
+## Un arbre abattu : il craque, bascule, se couche, puis s'efface.
+func chute() -> void:
+	var l: Array = _p.monde.autour(_p.humain.position, 900.0).filter(func(o): return "def" in o and str(o.def.get("espece", "")) in ["chene", "pin", "hetre", "bouleau"] and not o.epuise)
+	l.sort_custom(func(a, b): return a.position.distance_to(_p.humain.position) < b.position.distance_to(_p.humain.position))
+	_p.humain.position = l[0].position + Vector2(-14, 20)
+	_camera(0, 28, 1.3)
+	await _attendre()
+	l[0]._epuiser()
+	await _filmer(5.2)
+
+
 func arbre() -> void:
 	var mieux: Node = null
 	for o in _p.monde.autour(_p.humain.position, 700.0):
@@ -111,3 +142,76 @@ func pierres() -> void:
 		print("dit ", id, " ", _p.vue3d.echelle_de(d), " ", _p.vue3d.pose_de(d, "", h, Vector3.ZERO).basis.get_scale())
 	await _attendre()
 	await _filmer(0.05)
+
+
+func saut() -> void:
+	_camera(0, 10, 4)
+	await _attendre()
+	await _filmer(4.2, func(i):
+		_touches(["droite", "courir"] if i > 100 and i < 190 else [])
+		if i in [12, 150]:
+			_p.humain.sauter())
+
+
+## Sauter sur un rocher, en redescendre.
+func rocher() -> void:
+	var h: Vector2 = _p.humain.position
+	for o in _p.monde.autour(h, 300.0):
+		_p.monde.retirer_objet(o)
+	_p.monde.placer_objet("granit_1", h + Vector2(42, 0))
+	_camera(0, 10, 4)
+	await _attendre()
+	await _filmer(3.4, func(i):
+		_touches(["droite"] if i > 10 and i < 150 else [])
+		if i == 46:
+			_p.humain.sauter()
+		if i % 6 == 0:
+			print("dit ", i, " x ", snappedf(_p.humain.position.x - h.x, 0.1), " h ", snappedf(_p.humain.altitude, 0.01), " air ", _p.humain.en_l_air, " f ", snappedf(_p.humain.franchit, 0.01)))
+
+
+## De la rive à l'eau profonde, et retour.
+func nage() -> void:
+	var m: Node = _p.monde
+	var rive := Vector2.INF
+	var vers := Vector2.ZERO
+	var r := 40.0
+	while rive == Vector2.INF and r < 6000.0:
+		for k in 48:
+			var q: Vector2 = _p.humain.position + Vector2.from_angle(k * TAU / 48.0) * r
+			if m.eau_bloque(q) and m.eau_bloque(q + Vector2.from_angle(k * TAU / 48.0) * 90.0):
+				rive = q
+				vers = Vector2.from_angle(k * TAU / 48.0)
+				break
+		r += 12.0
+	print("dit rive ", rive, " à ", r)
+	while m.eau_a(rive) != 0:
+		rive -= vers * 4.0
+	_p.humain.position = rive - vers * 14.0
+	_camera(rad_to_deg(-vers.angle()), 14, 4)
+	await _attendre()
+	await _filmer(13.0, func(i):
+		_touches(["droite"] if i > 10 and i < 260 else (["droite", "courir"] if i >= 260 and i < 360 else (["gauche"] if i >= 420 and i < 740 else [])))
+		if i % 30 == 0:
+			print("dit ", i, " prof ", snappedf(_p.vue3d.profondeur(_p.humain.position), 0.01), " nage ", _p.humain.nage))
+
+
+func dormir() -> void:
+	_camera(0, 24, 4)
+	await _attendre()
+	await _filmer(7.5, func(i):
+		if i == 10:
+			_p.humain.geste(6.5, Callable(), null, "dormir"))
+
+
+## Entrer dormir dans sa hutte, en ressortir.
+func hutte() -> void:
+	var h: Vector2 = _p.humain.position
+	for o in _p.monde.autour(h, 300.0):
+		_p.monde.retirer_objet(o)
+	var o: Node = _p.monde.placer_objet("hutte_herbes", h + Vector2(0, -20))
+	_p.humain.position = o.position + Vector2(0, 26)
+	_camera(35, 20, 3)
+	await _attendre()
+	await _filmer(7.5, func(i):
+		if i == 10:
+			_p.humain.geste(6.5, Callable(), o.position, "dormir"))
