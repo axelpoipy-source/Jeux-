@@ -228,7 +228,7 @@ func _tous() -> void:
 			for q in p.get("postes", []):
 				buts.append(Vector2(q[0], q[1]))
 			for q in p.get("places", []):
-				if q[2] != "assis" and not _p.monde.gen.sol_piece(porte + Vector2(q[0], q[1]), 3.0):
+				if not q[2] in ["chaise", "table"] and not _p.monde.gen.sol_piece(porte + Vector2(q[0], q[1]), 3.0):
 					mal.append("%s : personne ne tient en %s" % [_p.monde.gen.interieurs[rang]["plan"], q])
 			var g = _p.interieurs.etages._grille(str(_p.monde.gen.interieurs[rang]["plan"]), p)
 			for q in buts:
