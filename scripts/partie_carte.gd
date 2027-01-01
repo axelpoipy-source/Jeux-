@@ -157,9 +157,16 @@ func _chercher_depart(pour_grotte := true) -> Vector2:
 	var d: Dictionary = Donnees.carte.get("depart", {})
 	var biomes: Array = d.get("biomes", ["plaine"])
 	var r_eau := int(d.get("eau_a_moins_de_cases", 10))
+	var pres: Dictionary = d.get("pres_d_une_foret", {})       # aucun arbre en plaine : le bois doit être tout près
+	if int(pres.get("depuis_version", 1)) > Etat.version_monde:
+		pres = {}
+	var second := Vector2.ZERO        # une bonne place, mais sous les arbres : on préfère la prairie, s'il y en a une guère plus loin
+	var loin := 0
 	var gen: GenerateurCarte = monde.gen
 	var c := gen.case_u
 	for rayon in range(0, int(d.get("recherche_cases", 600)), 6):
+		if second != Vector2.ZERO and rayon > loin:
+			return second
 		var points := maxi(1, rayon)       # un essai toutes les ~6 cases sur l'anneau
 		for k in points:
 			if Souffle.trop():
@@ -170,16 +177,25 @@ func _chercher_depart(pour_grotte := true) -> Vector2:
 			var s := gen.sommet_brut(i, j)
 			if s[2] != "" or not (s[1] in biomes):
 				continue
+			if second != Vector2.ZERO and not (s[1] in pres["biomes"]):
+				continue
 			# eau douce à proximité (sommets voisins, échantillonnés)
 			if not _eau_douce_autour(gen, i, j, r_eau):
+				continue
+			if not pres.is_empty() and not _milieu_autour(gen, i, j, pres):
 				continue
 			var p := Vector2(i * c + c * 0.5, j * c + c * 0.5)
 			# un bout de terre entre les eaux, trop petit pour la grotte : on cherche plus loin
 			if grotte.is_empty() or await _place_pour_grotte(p, grotte):
-				return p
+				if pres.is_empty() or s[1] in pres["biomes"]:
+					return p
+				if second == Vector2.ZERO:
+					second = p
+					loin = rayon + int(pres["detour_cases"])
+				continue
 			if defaut == Vector2.ZERO:
 				defaut = p
-	return defaut
+	return second if second != Vector2.ZERO else defaut
 
 
 func _eau_douce_autour(gen: GenerateurCarte, i: int, j: int, r_eau: int) -> bool:
@@ -190,6 +206,18 @@ func _eau_douce_autour(gen: GenerateurCarte, i: int, j: int, r_eau: int) -> bool
 			if t[2] in ["douce", "riviere", "fleuve"]:
 				return true
 	return false
+
+
+## Assez de forêt autour du départ ? (generation.json « depart » « pres_d_une_foret » : sur « points » sommets
+## de deux cercles à « cases » au plus, « au_moins » sont en forêt)
+func _milieu_autour(gen: GenerateurCarte, i: int, j: int, c: Dictionary) -> bool:
+	var vus := 0
+	var n := int(c["points"])
+	for k in n:
+		var q := Vector2.from_angle(TAU * k / n) * float(c["cases"]) * (1.0 if k % 2 == 0 else 0.6)
+		if gen.milieu_de(gen.sommet_brut(i + roundi(q.x), j + roundi(q.y))) in c["milieux"]:
+			vus += 1
+	return vus >= int(c["au_moins"])
 
 
 ## Le terrain seul (sans ce qui y pousse, pas encore posé) laisse-t-il une place à la grotte autour de p ?
@@ -664,21 +692,22 @@ func _poser_autour_du_depart(depart: Vector2) -> void:
 			if Souffle.trop():
 				await Souffle.pause()
 			_poser_pres_du_depart(depart, Donnees.a_la_place(str(e["objet"]), i), e.get("distance_px", [40, 160]),
-				"autour:%d:%d" % [k, i], float(e.get("ecart_px", 12)))
+				"autour:%d:%d" % [k, i], float(e.get("ecart_px", 12)), str(e.get("plutot_en", "")))
 
 
 ## Pose un objet du monde à une distance [min, max] du départ, sur une place libre, hors de l'eau,
 ## sans autre objet à moins d'ecart px, et rejoignable à pied en ligne droite (aucune eau
 ## infranchissable entre les deux). Rien n'est posé si la graine ne trouve pas de place.
-func _poser_pres_du_depart(depart: Vector2, id: String, d: Array, sel: String, ecart: float) -> Node:
-	var q := _place_pres_de(depart, _rayon_solide(id), d, sel, ecart)
+func _poser_pres_du_depart(depart: Vector2, id: String, d: Array, sel: String, ecart: float, plutot_en := "") -> Node:
+	var q := _place_pres_de(depart, _rayon_solide(id), d, sel, ecart, plutot_en)
 	var pose: Node = monde.placer_objet(id, q) if q != Vector2.INF else null
 	monde.suivre(depart, true)
 	return pose
 
 
 ## La place elle-même (Vector2.INF si la graine n'en trouve pas) ; à l'appelant de recentrer le monde.
-func _place_pres_de(depart: Vector2, rayon: float, d: Array, sel: String, ecart: float) -> Vector2:
+## plutot_en : biome préféré (une souche en forêt) ; les derniers essais s'en passent.
+func _place_pres_de(depart: Vector2, rayon: float, d: Array, sel: String, ecart: float, plutot_en := "") -> Vector2:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Etat.graine, sel])
 	for essai in 60:
@@ -692,6 +721,8 @@ func _place_pres_de(depart: Vector2, rayon: float, d: Array, sel: String, ecart:
 		if is_instance_valid(_grotte_depart) and _emprise_grotte(_grotte_depart.position, Donnees.carte["depart"]["grotte"]).has_point(q):
 			continue        # caché derrière la grotte, ou sur le pas de sa porte
 		if monde.eau_a(q) != 0 or not monde.libre(q, 10.0) or not _rejoignable(depart, q) or _encombre(q, ecart):
+			continue
+		if plutot_en != "" and essai < 40 and monde.biome_a(q) != plutot_en:
 			continue
 		# les derniers essais se contentent d'une place serrée, plutôt que de ne rien poser
 		if essai < 45 and _bouche_le_passage(q, rayon):

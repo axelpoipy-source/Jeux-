@@ -127,6 +127,7 @@ static func _indexer() -> void:
 		if not _poses.has(id) or not d.has("action") or Donnees.sans_tas(id):
 			continue
 		var lx: Array = en_plus.get(id, d.get("biomes", []) + lieux_regles.get(id, []))
+		lx = lx.filter(func(b): return not GenerateurCarte.banni(str(b), d))      # pas d'arbre en plaine (« milieux »)
 		var donne := {}
 		for r in d.get("ressource", {}):
 			donne[r] = true

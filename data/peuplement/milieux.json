@@ -1,0 +1,9 @@
+{
+  "_doc": "Forêts et prairies bien distinctes (Axel, 01/01/2027) : ces règles disent « milieux » (un milieu ou une nuance de data/carte/generation.json « milieux ») au lieu de « biomes », et ne valent que pour les mondes nés depuis depuis_version. « biomes_variantes » : où piocher les espèces.",
+  "regles": [
+    {"milieux": ["coeur_foret"], "biomes": [], "biomes_variantes": ["foret", "collines"], "depuis_version": 6, "type": "sous_bois", "tag": "interactif", "grappe": [0, 2], "etalement_px": 90, "objets": [{"categorie": "arbre", "poids": 5}, {"id": "pin_1", "poids": 0.4}, {"id": "pin_2", "poids": 0.4}, {"id": "pin_3", "poids": 0.4}], "commentaire": "Loin de toute prairie, la forêt se resserre."},
+    {"milieux": ["foret"], "biomes": [], "biomes_variantes": ["foret"], "depuis_version": 6, "type": "sous_bois", "tag": "decoratif", "grappe": [0, 2], "etalement_px": 60, "objets": [{"categorie": "herbe", "poids": 2}, {"categorie": "buisson", "poids": 1}], "commentaire": "Fougères et houx sous les arbres."},
+    {"milieux": ["lisiere"], "biomes": [], "biomes_variantes": ["plaine"], "depuis_version": 6, "type": "sol", "tag": "interactif", "grappe": [1, 3], "etalement_px": 60, "objets": [{"categorie": "buisson", "poids": 2}, {"categorie": "baies", "poids": 1}], "commentaire": "La lisière : des buissons avant les premiers arbres, pour passer peu à peu de la prairie à la forêt."},
+    {"milieux": ["plaine", "collines_nues"], "biomes": [], "biomes_variantes": ["plaine", "collines"], "depuis_version": 6, "type": "sol", "tag": "decoratif", "grappe": [1, 3], "etalement_px": 60, "objets": [{"categorie": "herbe", "poids": 3}, {"categorie": "fleur", "poids": 2}], "commentaire": "Sans arbres, l'herbe et les fleurs prennent toute la place."}
+  ]
+}

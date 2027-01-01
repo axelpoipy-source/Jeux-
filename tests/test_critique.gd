@@ -35,7 +35,7 @@ func _initialize() -> void:
 func _process(_d: float) -> bool:
 	n += 1
 	if n == 3:
-		p.nouvelle_partie(2)
+		p.nouvelle_partie(3)
 	if n < 14:
 		return false
 	p.hud.fermer_panneau()

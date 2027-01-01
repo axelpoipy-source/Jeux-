@@ -657,7 +657,7 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 	if Donnees.sans_tas(o["id"]) or retires.has(o["cle"]) or repousse.reprendre_ancien(o):
 		return
 	# la place d'un bâtiment des voisins : la végétation n'y pousse pas (les bêtes passent)
-	if vivant != null and vivant.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement"):
+	if vivant != null and vivant.reserve(o["pos"].round()) and not def_carte(o["id"]).has("comportement"):
 		return
 	if cite != null and cite.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement") \
 			and not def_carte(o["id"]).has("passage"):

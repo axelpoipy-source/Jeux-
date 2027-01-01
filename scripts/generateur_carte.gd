@@ -16,6 +16,7 @@ var _climats: Array = []           # biomes choisis par le climat, dans l'ordre 
 var _amplitude := 0.1              # force du bruit « melange »
 var _ceinture: Dictionary = {}     # generation.json « ceinture_froide »
 var _marquees: Array = []          # generation.json « climat_des_plantes »
+var _milieux: Dictionary = {}      # generation.json « milieux »
 var depart := Vector2.ZERO         # point de départ de la partie (aucun prédateur tout près)
 var niveau := -1.0                 # du dernier sommet_brut : l'eau au-dessus de la rive, voir _rivage
 var _cours := Vector2(-9, 0)       # du dernier sommet_brut : la rivière lue dans le réseau (Rivieres.lire)
@@ -42,6 +43,9 @@ func _init(g: int) -> void:
 	var cp: Dictionary = conf.get("climat_des_plantes", {})
 	if int(cp.get("depuis_version", 1)) <= Etat.version_monde:
 		_marquees = cp.get("regles", [])
+	_milieux = conf.get("milieux", {})
+	if int(_milieux.get("depuis_version", 1)) > Etat.version_monde:
+		_milieux = {}
 	for k in terrains.size():
 		index_terrain[terrains[k]["id"]] = k
 	var b: Dictionary = conf.get("bruits", {})
@@ -420,6 +424,39 @@ func sommet_brut(i: int, j: int) -> Array:
 	return [index_terrain[biome["terrain"]], biome["id"], ""]
 
 
+## Forêt et prairie ne se mélangent pas (generation.json « milieux », Axel, 01/01 : « des biomes forêt avec
+## uniquement des trucs qu'il y a dans la forêt et des biomes plaine sans arbre »). Le milieu d'un sommet est son
+## biome ; des collines, on sépare celles où la forêt monte de celles où l'herbe continue (« selon_terrain »).
+func milieu_de(s: Array) -> String:
+	var t: Dictionary = _milieux.get("selon_terrain", {}).get(s[1], {})
+	return str(t.get(terrains[s[0]]["id"], s[1])) if not t.is_empty() else str(s[1])
+
+
+## Le milieu (i, j) et, s'il le faut, sa nuance : « lisiere » pour une prairie qui touche la forêt, « coeur_foret »
+## pour une forêt loin de toute prairie. Les règles de peuplement à « milieux » s'en servent.
+func _nuances(milieu: String, i: int, j: int) -> Array:
+	var res := [milieu]
+	for nom in _milieux.get("nuances", {}):
+		var n: Dictionary = _milieux["nuances"][nom]
+		if not (milieu in n["de"]):
+			continue
+		var d := int(n["cases"])
+		var touche := false
+		for e in [Vector2i(d, 0), Vector2i(-d, 0), Vector2i(0, d), Vector2i(0, -d)]:
+			if milieu_de(sommet_brut(i + e.x, j + e.y)) in n["pres_de"]:
+				touche = true
+				break
+		if touche != bool(n.get("loin", false)):
+			res.append(nom)
+	return res
+
+
+## Ce que ce milieu n'accepte pas : une catégorie (arbres en plaine) ou une espèce (fleur des champs en forêt).
+static func banni(milieu: String, def: Dictionary) -> bool:
+	var m: Dictionary = Donnees.carte.get("milieux", {}).get("sans", {}).get(milieu, {})
+	return not m.is_empty() and (def.get("categorie", "") in m.get("categories", []) or def.get("espece", def.get("id", "")) in m.get("especes", []))
+
+
 ## Niveau de l'eau en un sommet d'altitude a : positif dans l'eau, négatif sur la terre, d'environ une
 ## unité par case. Entre deux sommets, la rive passe où il s'annule : elle suit la courbe des bruits au
 ## lieu des marches de la grille (critique du 24/12). Mêmes seuils que sommet_brut, donc même signe.
@@ -597,6 +634,7 @@ func morceau_etale(cx: int, cy: int) -> Dictionary:
 	fonds.resize(cote * cote)
 	var biomes: Array = []
 	biomes.resize(cote * cote)
+	var pays: Array = biomes if _milieux.is_empty() else biomes.duplicate()     # le biome, collines boisées ou nues à part
 	if reseau:
 		await reseau.preparer(Rect2(i0 * case_u, j0 * case_u, cote * case_u, cote * case_u))
 	for dj in cote:
@@ -609,6 +647,8 @@ func morceau_etale(cx: int, cy: int) -> Dictionary:
 			biomes[k] = s[1]
 			eau[k] = CODES_EAU[s[2]]
 			niveaux[k] = niveau
+			if not _milieux.is_empty():
+				pays[k] = milieu_de(s)
 			fonds[k] = fond
 	# berges : un sommet de terre voisin de l'eau prend le terrain de rive de son biome (sable sur
 	# la côte et dans les pays secs, boue ailleurs)
@@ -634,7 +674,8 @@ func morceau_etale(cx: int, cy: int) -> Dictionary:
 					ter[k] = index_terrain[id_rive]
 				if mer and biomes[k] != "montagne":
 					biomes[k] = conf["cote"]["id"]
-	var objets: Array = await _peupler(cx, cy, i0, j0, cote, ter, eau, rive, biomes)
+					pays[k] = biomes[k]
+	var objets: Array = await _peupler(cx, cy, i0, j0, cote, ter, eau, rive, biomes, pays)
 	objets = objets.filter(func(o): return not Donnees.objets.get(o["id"], {}).has("aquatique") or _tient_dans_l_eau(o, niveaux, i0, j0, cote))
 	return {"cx": cx, "cy": cy, "i0": i0, "j0": j0, "cote": cote, "terrains": ter, "eau": eau,
 		"rive": rive, "biomes": biomes, "objets": objets,
@@ -656,6 +697,8 @@ func regles() -> Array:
 	var exclus_cat: Array = p.get("exclus_categories", [])
 	var predateurs: bool = conf.get("predateurs", {}).get("actif", false)
 	for r in Donnees.peuplement:
+		if int(r.get("depuis_version", 1)) > Etat.version_monde:
+			continue
 		var de_predateurs := false
 		for o in r.get("objets", []):
 			if Donnees.objets.get(o.get("id", ""), {}).get("comportement", {}).has("predateur"):
@@ -693,9 +736,9 @@ var _permis_cache := {}
 ## grès, basalte) tiré de la graine parmi ceux de son biome ; une roche d'une famille n'est posée
 ## que sur son socle (pas de granite au milieu de la craie), et le silex au sol ne se trouve que là
 ## où le socle en contient (craie, calcaire) ou parmi les galets des plages.
-func objets_permis(r: Dictionary, biome: String, socle := "", chaud := false, marquees := 0) -> Array:
+func objets_permis(r: Dictionary, biome: String, socle := "", chaud := false, marquees := 0, milieu := "") -> Array:
 	var berge: bool = r.get("type", "sol") == "berge"
-	var cle := "%d|%s|%s|%s|%d" % [int(r.get("_rang", -1)), biome, socle, chaud, marquees]
+	var cle := "%d|%s|%s|%s|%d|%s" % [int(r.get("_rang", -1)), biome, socle, chaud, marquees, milieu]
 	if _permis_cache.has(cle):
 		return _permis_cache[cle]
 	var vb: Dictionary = conf.get("vegetation_biomes", {})
@@ -716,7 +759,7 @@ func objets_permis(r: Dictionary, biome: String, socle := "", chaud := false, ma
 	for o in r["objets"]:
 		var def: Dictionary = Donnees.objets.get(o["id"], {})
 		var espece: String = def.get("espece", o["id"])
-		if espece in exclus:
+		if espece in exclus or milieu != "" and banni(milieu, def):
 			continue
 		if socle != "":
 			var hors_socle := false
@@ -807,7 +850,7 @@ func _cousin(id: String, cx: int, cy: int, n := -1) -> String:
 
 
 func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArray, eau: PackedByteArray,
-		rive: PackedByteArray, biomes: Array) -> Array:
+		rive: PackedByteArray, biomes: Array, pays: Array) -> Array:
 	var p: Dictionary = conf.get("peuplement", {})
 	var z := int(p.get("zone_cases", 6))
 	var mult := float(p.get("multiplicateur", 1.0))
@@ -835,15 +878,20 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 			var chaud_zone := biome_zone in ["montagne", "collines"] and pays_chaud(i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2)
 			var socle_zone := socle_a(i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2, biome_zone)
 			var marquees := plantes_deplacees(i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2)
+			var pays_zone: String = pays[kc]
+			var nuances: Array = [] if _milieux.is_empty() else _nuances(pays_zone, i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2)
 			for r in regles():
-				if not (biome_zone in r.get("biomes", [])):
+				if r.has("milieux"):
+					if not r["milieux"].any(func(x): return x in nuances):
+						continue
+				elif not (biome_zone in r.get("biomes", [])):
 					continue
 				var type: String = r.get("type", "sol")
 				if type in ["crete", "falaise"] and biome_zone != "montagne" and biome_zone != "collines":
 					continue
 				if rng.randf() > float(r.get("chance", 1.0)) * mult:
 					continue
-				var permis := objets_permis(r, biome_zone, socle_zone, chaud_zone, marquees)
+				var permis := objets_permis(r, biome_zone, socle_zone, chaud_zone, marquees, "" if _milieux.is_empty() else pays_zone)
 				if permis.is_empty():
 					continue
 				if r.get("predateurs", false) and not predateur_permis:
@@ -856,7 +904,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						var di := zi + rng.randi_range(0, z - 1)
 						var dj := zj + rng.randi_range(0, z - 1)
 						var k := (1 + dj) * cote + (1 + di)
-						if eau[k] != 0 or biomes[k] != biome_zone and biomes[k] != conf["cote"]["id"]:
+						if eau[k] != 0 or pays[k] != pays_zone and biomes[k] != conf["cote"]["id"]:
 							continue
 						if (type == "berge") != (rive[k] != 0):
 							continue
@@ -909,7 +957,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						res.append({"id": _cousin(id, cx, cy, res.size()) if Donnees.objets[id].has("cousin") else id, "pos": pos, "cle": "%d:%d:%d" % [cx, cy, res.size()]})
 						break
 	_betes_posees.clear()
-	await _ordonner_plans(cx, cy, i0, j0, cote, eau, biomes, res)
+	await _ordonner_plans(cx, cy, i0, j0, cote, eau, pays, res)
 	_espacer(cx, cy, res)
 	_feuilles_au_pied(cx, cy, i0, j0, cote, eau, res)
 	for g in conf.get("rencontres", {}).get("groupes", []):
