@@ -17,9 +17,24 @@ static func vaut(v: Node3D, nom: String, qui: int, o: Node = null) -> bool:
 	return v.conf["mobiles"].has(nom) or o != null and "suivi" in o and (Ecuries.s_attelle(o) or Ecuries.a_un_haras(o)) or _cheminees(o) != [] or _foyer(v, nom, qui)
 
 
+## Le pied de ses fumées : celles d'une centrale, ou celles d'une usine (« flammes » de type fumée).
 static func _cheminees(o: Node) -> Array:
-	var c = o.def.get("camp", {}) if o != null and "def" in o else {}
-	return c.get("courant", {}).get("fumees", []) if c is Dictionary else []
+	if o == null or not "def" in o:
+		return []
+	var c = o.def.get("camp", {})
+	var l: Array = c.get("courant", {}).get("fumees", []).duplicate() if c is Dictionary else []
+	for f in o.def.get("flammes", []):
+		if str(f["type"]).begins_with("fumee"):
+			l.append([f["x"], f["y"]])
+	return l
+
+
+## Rien n'y bouge : pas d'eau, pas de courant, ou une machine à vapeur éteinte.
+func _a_l_arret() -> bool:
+	if not is_instance_valid(_objet) or vue.carte.camp.arrete(_objet):
+		return true
+	var v: Node = vue.carte.cite.vapeur if vue.carte.cite != null else null
+	return v != null and v.bloc(_objet).has("produit") and not v.tourne(_objet)
 
 
 static func _foyer(v: Node3D, nom: String, qui: int) -> bool:
@@ -64,7 +79,7 @@ func _process(delta: float) -> void:
 		return
 	if _objet != null and vue.horloge > _revoir:
 		_revoir = vue.horloge + 1.0
-		arret = not is_instance_valid(_objet) or vue.carte.camp.arrete(_objet)
+		arret = _a_l_arret()
 		for q in _fumees:
 			q.visible = not arret
 		if _betes != null and is_instance_valid(_objet):
@@ -85,6 +100,13 @@ func _process(delta: float) -> void:
 				n.rotation.z = float(c["angle"]) * sin(_t * v)
 			"monte":
 				n.position.y = float(c["en"][1]) + float(c["course"]) * sin(_t * v)
+			"piston", "bielle":          # la crosse va et vient, la bielle suit le bouton de la manivelle (« rayon », « long »)
+				var a := _t * v
+				var haut := float(c["rayon"]) * sin(a)
+				var long := float(c["long"])
+				n.position.x = float(c["en"][0]) + float(c["rayon"]) * cos(a) - sqrt(long * long - haut * haut)
+				if c["fait"] == "bielle":
+					n.rotation.z = asin(haut / long)
 			"jet":
 				n.visible = _elan > 0.05
 				n.scale = Vector3(1.0, _elan * (1.0 + 0.035 * sin(_t * 5.3) + 0.02 * sin(_t * 11.0)), 1.0)
