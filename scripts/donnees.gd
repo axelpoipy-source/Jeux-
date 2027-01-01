@@ -80,6 +80,8 @@ var regne: Dictionary = {}          # data/regne.json : gouverner la cité (titr
 var campagne: Dictionary = {}       # data/campagne.json : éclaireurs, marches, sièges, termes de paix
 var espionnage: Dictionary = {}     # data/espionnage.json : espions chez les voisins, espions chez nous, guet
 var bataille: Dictionary = {}       # data/bataille.json : corps, ordres, formations, moral de l'armée
+var ames: Dictionary = {}           # data/ames.json : caractères, humeurs, sujets et souvenirs des gens
+var paroles: Dictionary = {}        # data/paroles.json : ce qu'ils se disent
 var territoires: Dictionary = {}    # data/territoires.json : les terres entre les cités, leurs bornes et leurs gardes
 var combat: Dictionary = {}         # data/combat.json : la bataille en temps réel sur la carte
 var armee: Dictionary = {}          # data/armee.json : les soldats et ce qu'ils portent
@@ -251,6 +253,8 @@ func charger() -> void:
 	bataille = _lire(RACINE + "bataille.json")
 	combat = _lire(RACINE + "combat.json")
 	campagne = _lire(RACINE + "campagne.json")
+	ames = _lire(RACINE + "ames.json")
+	paroles = _lire(RACINE + "paroles.json")
 	territoires = _lire(RACINE + "territoires.json")
 	espionnage = _lire(RACINE + "espionnage.json")
 	caravanes = _lire(RACINE + "caravanes.json")

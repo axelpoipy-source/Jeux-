@@ -70,6 +70,7 @@ var evenements_vus: Dictionary = {}
 var _intuition_attente := 0.0
 # barre d'inventaire du bas : case (« case1 »…) -> id de ressource. Ce qu'elle montre reste compté
 # dans le sac ; la case choisie est ce qu'on a en main.
+var humeur_des_gens := 0.0         # ce que l'humeur de la tribu ajoute chaque jour à son état (scripts/ames.gd)
 var equipement: Dictionary = {}
 var case_main := "case1"
 var tri_ramassage: Array = []           # ce que la main ramasse : ressources et chapitres ; vide, tout (scripts/tri_ramassage.gd)
@@ -127,6 +128,7 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	rechauffe_membres.clear()
 	climat_camp = {}
 	camp_effets = {}
+	humeur_des_gens = 0.0
 	cite = {}
 	_ressenti.clear()
 	recettes_connues.clear()
@@ -1077,7 +1079,7 @@ func usure_du_jour() -> float:
 
 ## Ce qui la compense chaque jour : monuments, maison meublée, palissade fermée, parures du meneur.
 func bien_etre_du_camp() -> float:
-	return float(camp_effets.get("bonus_etat_jour", 0)) + float(camp_effets.get("confort", 0)) + parure_portee()
+	return float(camp_effets.get("bonus_etat_jour", 0)) + float(camp_effets.get("confort", 0)) + parure_portee() + humeur_des_gens
 
 
 ## Ce qui fait baisser ou remonter la vie de la tribu (data/besoins.json « vie »).

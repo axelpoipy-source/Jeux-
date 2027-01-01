@@ -1347,6 +1347,8 @@ func _bouger(delta: float) -> void:
 		mache -= delta
 		_animer("idle", Vector2.ZERO)
 		return
+	if c.has("curieux") and carte.ames != null and carte.ames.tenir(self, delta):
+		return
 	var cr: Dictionary = c.get("craintif", {})
 	var h: Node2D = carte.joueur_proche(position)
 	if _peur == "cache":

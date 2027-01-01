@@ -766,6 +766,8 @@ func _process(delta: float) -> void:
 			if f.is_valid():
 				f.call()
 		return
+	if not selectionne and carte.ames != null and carte.ames.tenir(self, delta):
+		return
 	if selectionne:
 		if _commandes(delta):
 			return
