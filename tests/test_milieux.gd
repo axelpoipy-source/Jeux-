@@ -22,6 +22,8 @@ func _initialize() -> void:
 	var nb := {}              # milieu -> sommets vus
 	var arbres := {}
 	var hors := {}
+	var coincees := 0         # bêtes nées dans une pierre ou un tronc
+	var betes := 0
 	for g in GRAINES:
 		var gen = Gen.new(g)
 		for cy in range(-60, 60, 11):
@@ -33,7 +35,11 @@ func _initialize() -> void:
 					for i in 24:
 						var mi: String = gen.milieu_de(gen.sommet_brut(cx * 24 + i, cy * 24 + j))
 						nb[mi] = nb.get(mi, 0) + 1
+				var durs: Array = m["objets"].filter(func(o): return gen._plan_de(o["id"]) in [Gen.PIERRE, Gen.TRONC]).map(func(o): return gen.base_au_sol(o["id"], o["pos"]))
 				for o in m["objets"]:
+					if D.objets.get(o["id"], {}).has("comportement") and not o.has("taniere"):
+						betes += 1
+						coincees += int(durs.any(func(r): return r.has_point(o["pos"])))
 					var c := Vector2i((o["pos"] / gen.case_u).floor())
 					var mi: String = gen.milieu_de(gen.sommet_brut(c.x, c.y))
 					var def: Dictionary = D.objets.get(o["id"], {})
@@ -49,6 +55,7 @@ func _initialize() -> void:
 	for mi in ["foret", "collines_boisees"]:
 		verifier(arbres.get(mi, 0) * 576.0 / maxf(1.0, nb.get(mi, 0)) > 18.0, "bien boisé : %s" % mi)
 	verifier(hors.is_empty(), "chaque chose dans son milieu %s" % [hors if not hors.is_empty() else ""])
+	verifier(betes > 50 and coincees == 0, "aucune bête ne naît dans une pierre (%d sur %d)" % [coincees, betes])
 	# une partie d'avant garde ses arbres en plaine
 	etat.version_monde = 5
 	var vieux := 0

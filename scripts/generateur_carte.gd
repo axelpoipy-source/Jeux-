@@ -1151,6 +1151,14 @@ func _ordonner_plans(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedB
 			return true)[0]
 	for o in retires_ici:
 		res.erase(o)
+	# une bête ne naît pas dans une pierre ou un tronc qu'on vient de ranger là
+	if not _milieux.is_empty():
+		for o in par_plan[BETE]:
+			if not Donnees.objets.get(o["id"], {}).has("comportement") or Donnees.objets[o["id"]].has("aquatique"):
+				continue
+			var genes: Array = bases.filter(func(q): return q.grow(portee + 6.0).has_point(o["pos"])).map(func(q): return q.grow(6.0))
+			o["pos"] = _glisser(o, portee, zone, i0, j0, cote, eau, biomes, func(p: Vector2) -> bool:
+				return not genes.any(func(q): return q.has_point(p)))[0]
 
 
 ## La place libre la plus proche de l'objet o (à portee au plus), jugée par convient : [position,
