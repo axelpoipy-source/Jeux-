@@ -1,4 +1,8 @@
 {
+"1er janvier, après-midi": "1月1日 下午",
+"Bâtis une machine à vapeur : son arbre et ses courroies font tourner tes ateliers moitié plus vite.": "建造一台蒸汽机：它的传动轴和皮带让你的作坊快上一半。",
+"Tire des lignes électriques de la centrale aux usines et aux rues : la nuit, ce qu'elles touchent s'allume.": "从发电站拉电线到工厂和街道：夜里，电线连到的地方都会亮起来。",
+"Choisis qui est servi d'abord quand la force manque, et surveille le charbon qui reste.": "动力不足时，选择先供给谁，并留意剩下的煤。",
 "textes": {
 "La viande crue rend %s malade : il faut la cuire": "生肉让 %s 生病：得烤熟",
 "La viande crue te rend malade : cuis-la sur un feu": "生肉让你生病：在火上烤熟",

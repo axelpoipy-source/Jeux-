@@ -1,4 +1,8 @@
 {
+"1er janvier, après-midi": "1 January, afternoon",
+"Bâtis une machine à vapeur : son arbre et ses courroies font tourner tes ateliers moitié plus vite.": "Build a steam engine: its shaft and belts make your workshops run half again as fast.",
+"Tire des lignes électriques de la centrale aux usines et aux rues : la nuit, ce qu'elles touchent s'allume.": "Draw power lines from the plant to factories and streets: at night, whatever they reach lights up.",
+"Choisis qui est servi d'abord quand la force manque, et surveille le charbon qui reste.": "Choose who gets served first when power runs short, and keep an eye on the coal left.",
 "textes": {
 "La viande crue rend %s malade : il faut la cuire": "Raw meat makes %s ill: it must be cooked",
 "La viande crue te rend malade : cuis-la sur un feu": "Raw meat makes you ill: cook it over a fire",

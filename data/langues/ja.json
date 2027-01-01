@@ -1,4 +1,8 @@
 {
+"1er janvier, après-midi": "1月1日 午後",
+"Bâtis une machine à vapeur : son arbre et ses courroies font tourner tes ateliers moitié plus vite.": "蒸気機関を建てよう。軸とベルトで工房が1.5倍の速さで動く。",
+"Tire des lignes électriques de la centrale aux usines et aux rues : la nuit, ce qu'elles touchent s'allume.": "発電所から工場や通りへ電線を引こう。夜になると、つながった所に明かりがともる。",
+"Choisis qui est servi d'abord quand la force manque, et surveille le charbon qui reste.": "力が足りないときに誰を先に動かすか選び、残りの石炭に気をつけよう。",
 "textes": {
 "La viande crue rend %s malade : il faut la cuire": "生肉で%sが病気に：火を通しましょう",
 "La viande crue te rend malade : cuis-la sur un feu": "生肉で病気になります：火で焼きましょう",

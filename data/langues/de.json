@@ -1,4 +1,8 @@
 {
+"1er janvier, après-midi": "1. Januar, Nachmittag",
+"Bâtis une machine à vapeur : son arbre et ses courroies font tourner tes ateliers moitié plus vite.": "Baue eine Dampfmaschine: Ihre Welle und ihre Riemen lassen deine Werkstätten um die Hälfte schneller arbeiten.",
+"Tire des lignes électriques de la centrale aux usines et aux rues : la nuit, ce qu'elles touchent s'allume.": "Zieh Stromleitungen vom Kraftwerk zu Fabriken und Straßen: Nachts leuchtet alles, was sie erreichen.",
+"Choisis qui est servi d'abord quand la force manque, et surveille le charbon qui reste.": "Wähle, wer zuerst versorgt wird, wenn die Kraft knapp wird, und behalte die restliche Kohle im Blick.",
 "textes": {
 "La viande crue rend %s malade : il faut la cuire": "Rohes Fleisch macht %s krank: Es muss gebraten werden",
 "La viande crue te rend malade : cuis-la sur un feu": "Rohes Fleisch macht dich krank: Brate es am Feuer",
