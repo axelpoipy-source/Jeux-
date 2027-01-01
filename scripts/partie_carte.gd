@@ -925,7 +925,7 @@ func _au_poste(ou: Vector2) -> void:
 	agir_sur(o)
 	if humain.occupe():
 		await get_tree().create_timer(o.duree_usage() + 0.4).timeout
-		if is_instance_valid(o) and str(o.def.get("action", "")) == "examiner" and not o.def.has("fenetre"):
+		if is_instance_valid(o) and str(o.def.get("action", "")) == "examiner" and (not o.def.has("fenetre") or monde.cite == null or not monde.cite.existe()):
 			Etat.refuser(str(o.def.get("description", "")))      # ce qu'on y entend, ce qu'on y voit
 	if is_instance_valid(o):
 		o.au_poste = false

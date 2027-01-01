@@ -50,6 +50,7 @@ func _initialize() -> void:
 	await _vieille_partie()
 	await _tous()
 	await _chez_la_cite()
+	await _gares()
 	await _reprise()
 	print("TOUT EST BON" if _ok else "DES ÉCHECS")
 	quit(0 if _ok else 1)
@@ -312,3 +313,24 @@ func _reprise() -> void:
 	var p: Vector2 = _p.interieurs.au_sol_connu(la)
 	verifier(_p.monde.au_grand_air(p), "rouverte à plat, elle reprend dehors, devant la tour")
 	_p.monde.gen.en_relief = true
+
+
+## Au guichet d'une gare, on compose ses trains, ses camions et ses bus, comme on le faisait de dehors.
+func _gares() -> void:
+	for id in ["gare_routiere", "gare"]:
+		var o: Node = _planter(id, 3)
+		_p.humain.position = o.position + Vector2(0, o.devant() + 14)
+		await _images(20)
+		_p.agir_sur(o)
+		await _jusqua(func(): return _p.interieurs.rang_ici() >= 0 and not _p._passe, 6.0)
+		await _images(20)
+		var n: Array = _p.monde.autour(_p.humain.position, 400.0).filter(func(x): return x.def["id"] == "poste_interieur")
+		verifier(n.size() == 1, "%s : on y entre, et il y a un guichet" % id)
+		if n.size() == 1:
+			_p.agir_sur(n[0])
+			verifier(await _jusqua(func(): return _p.hud._panneau_nom == "transports", 12.0), "le guichet ouvre la fenêtre des transports")
+			_p.hud.fermer_panneau()
+		_p.interieurs.sortir()
+		await _images(5)
+		await _jusqua(func(): return not _p._passe, 4.0)
+		_p.monde.retirer_objet(o)
