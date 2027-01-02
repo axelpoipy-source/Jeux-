@@ -176,6 +176,12 @@ func montrer(c: Node2D) -> void:
 	carte.gen.en_relief = true        # dès maintenant : une partie reprise à l'étage y cherche son sol
 	effets.guetter(carte.objets)
 	_gen = GenerateurCarte.new(carte.gen.graine)
+	# le même monde : ce que l'un a cherché, l'autre le sait
+	_gen._biomes_elus = carte.gen._biomes_elus
+	_gen._rivieres_elues = carte.gen._rivieres_elues
+	_gen._bancs_trouves = carte.gen._bancs_trouves
+	if _gen.reseau != null and carte.gen.reseau != null:
+		_gen.reseau._pans = carte.gen.reseau._pans
 	_bosses.seed = carte.gen.graine & 0xffff
 	sols.clear()
 	for t in carte.gen.terrains:
@@ -520,10 +526,13 @@ func matiere(nom: String) -> Material:
 	return _matieres[nom]
 
 
+var _scenes: Dictionary = {}
 const Rouage = preload("res://scripts/vue3d/rouage_3d.gd")
 func scene(nom: String, vivant := false) -> Node3D:
 	var ch := "res://assets/modeles/%s.glb" % nom
-	var s: Node3D = load(ch).instantiate()
+	if not _scenes.has(nom):
+		_scenes[nom] = load(ch)            # gardée : relue du disque à chaque bête croisée, elle figeait l'image
+	var s: Node3D = _scenes[nom].instantiate()
 	for mi in s.find_children("*", "MeshInstance3D", true, false):
 		_habiller(mi.mesh, vivant, nom)
 	return s
@@ -609,8 +618,11 @@ func _au_bord_de_l_eau(p: Vector2) -> bool:
 	return _bords[q]
 
 
+var _existe: Dictionary = {}           # demandé des centaines de fois par image
 func existe(nom: String) -> bool:
-	return ResourceLoader.exists("res://assets/modeles/%s.glb" % nom)
+	if not _existe.has(nom):
+		_existe[nom] = ResourceLoader.exists("res://assets/modeles/%s.glb" % nom)
+	return _existe[nom]
 
 
 var _echelles: Dictionary = {}
@@ -717,6 +729,7 @@ func _basculer(oui: bool) -> void:
 	_ciel_change = true
 	active = oui
 	visible = oui
+	Cadence.en_3d = oui
 	camera.current = oui
 	var ecran := get_viewport()
 	# sans ce lissage, chaque brin et chaque contour se découpe en marches d'escalier
@@ -810,7 +823,7 @@ func _suivre_terrain(p: Vector2) -> void:
 	if _image % 3 != 0:
 		return
 	_tour = (_tour + 1) % maxi(1, _terrains.size())
-	_garnir(_terrains.keys()[_tour])
+	_travail = Souffle.Travail.new(_garnir.bind(_terrains.keys()[_tour]))
 
 
 var _tour := 0
@@ -902,8 +915,31 @@ func _batir(m: Vector2i) -> void:
 	add_child(t)
 	_terrains[m] = t
 	await t.batir(self, m, d)
+	await _charger_les_modeles(d["objets"])
 	if is_instance_valid(t) and _terrains.get(m) == t:
-		_garnir(m)
+		await _garnir(m)
+
+
+## Les modèles d'un morceau se lisent un par un, avant qu'il ne se garnisse : tous ensemble, ils figeaient l'image.
+func _charger_les_modeles(objets: Array) -> void:
+	for o in objets:
+		if not Donnees.objets.has(o["id"]):
+			continue
+		var def: Dictionary = Donnees.objets[o["id"]]
+		var nom := modele_de(def, o["pos"])
+		if nom == "":
+			continue
+		if a_part(def) or Batis.famille_3d(def):
+			if not _scenes.has(nom) and existe(nom):
+				scene(nom).free()
+				if Souffle.trop():
+					await Souffle.pause()
+			continue
+		for suf in ["", "_moyen", "_loin", "_fond", "_f"]:
+			if not _maillages.has(nom + suf) and (suf == "" or existe(nom + suf)):
+				maillage(nom + suf)
+				if Souffle.trop():
+					await Souffle.pause()
 
 
 func _refaire(m: Vector2i) -> void:
@@ -967,7 +1003,7 @@ func _garnir(m: Vector2i) -> void:
 	if s == t.signature:
 		return
 	t.signature = s
-	t.garnir(liste)
+	await t.garnir(liste)
 
 
 ## Une galerie de mine change de forme à mesure qu'on la perce (scripts/gisements.gd).
@@ -987,6 +1023,12 @@ func a_part(def: Dictionary) -> bool:
 func _suivre_acteurs(delta: float) -> void:
 	_image += 1
 	_recenser()
+	while not _a_naitre.is_empty():
+		var o = _a_naitre.pop_front()
+		if is_instance_valid(o) and not _acteurs.has(o.get_instance_id()):
+			_naitre(o)
+			_vifs.append(_acteurs[o.get_instance_id()])
+			break
 	var abrite: bool = partie.humain != null and partie.humain.get("_sommeil") != null and partie.humain._sommeil.dedans()     # il dort dans sa hutte : elle reste entière
 	for a in _vifs:
 		if not is_instance_valid(a) or a.is_queued_for_deletion():
@@ -1020,6 +1062,19 @@ var _intrus_vus: Array = []
 const IntrusType := preload("res://scripts/intrus.gd")
 
 
+var _a_naitre: Array = []
+
+
+## Le corps 3D de o.
+func _naitre(o: Node2D) -> void:
+	var a: Node3D = Vehicules.new() if o.has_meta("en3d") and o.get_meta("en3d") == "chose" or "def" in o and conf["etapes"].has(o.def.get("id", "")) else Acteur.new()
+	add_child(a)
+	a.configurer(self, o)
+	a.rang = _acteurs.size()
+	_acteurs[o.get_instance_id()] = a
+	a.suivre(0.0)
+
+
 ## Qui est là, et à quel rythme le montrer : à chaque image près de nous et sous nos yeux, une sur deux au loin, une sur
 ## huit derrière la caméra ; une chose qui ne bouge pas, une sur douze.
 ## Le tour de la carte se fait par petites parts, une par image.
@@ -1044,6 +1099,7 @@ func _recenser() -> void:
 	_vus = {}
 	intrus = _intrus_vus
 	_intrus_vus = []
+	_a_naitre = []
 	_vifs = []
 	_masses = []
 	for o in carte.humains():
@@ -1056,16 +1112,15 @@ func _recenser() -> void:
 			_acteurs.erase(id)
 	var oeil := camera.global_position
 	var av := -camera.global_basis.z
+	var t0 := Time.get_ticks_usec()
 	for id in vus:
 		if not is_instance_valid(vus[id]):
 			continue
 		if not _acteurs.has(id):
-			var a: Node3D = Vehicules.new() if vus[id].has_meta("en3d") and vus[id].get_meta("en3d") == "chose" or "def" in vus[id] and conf["etapes"].has(vus[id].def.get("id", "")) else Acteur.new()
-			add_child(a)
-			a.configurer(self, vus[id])
-			a.rang = _acteurs.size()
-			_acteurs[id] = a
-			a.suivre(0.0)
+			if Time.get_ticks_usec() - t0 > 4000 and _terrains.size() > 6 and not _prepare and vus[id] != partie.humain and pres.distance_to(vus[id].position) > 14.0 * U:
+				_a_naitre.append(vus[id])      # les corps se montent un par un, les plus proches d'abord : toute une harde d'un coup figeait l'image
+				continue
+			_naitre(vus[id])
 		var q: Node3D = _acteurs[id]
 		var vers: Vector3 = q.position - oeil
 		var d := vers.length()
@@ -1212,13 +1267,22 @@ func _cadrer(h: Node2D) -> void:
 		la = _acteurs[h.get_instance_id()]._ici           # une bête se suit là où on la voit
 	if _suivi.x == INF or _suivi.distance_to(la) > (25.0 if _haute <= 0.0 else 90.0) * U:
 		_suivi = la
-	_suivi = _suivi.lerp(la, 1.0 if partie.vue_haute and _haute >= 1.0 else 1.0 - exp(-float(c["suit_par_s"]) * dt))
+	if partie.vue_haute and _haute >= 1.0:
+		_suivi = la
+	elif dt > 0.0:
+		# la caméra garde le même retard quelle que soit la durée de l'image : il avançait du même pas, elle non, et le
+		# personnage semblait reculer puis repartir à chaque image un peu longue
+		var k := float(c["suit_par_s"])
+		var retard: Vector2 = (la - _suivi_de) / dt / k if _suivi_de != Vector2.INF and _suivi_de.distance_to(la) < 6.0 * U else Vector2.ZERO
+		var d0: Vector2 = la if _suivi_de == Vector2.INF or retard == Vector2.ZERO else _suivi_de
+		_suivi = la - retard + (_suivi - d0 + retard) * exp(-k * dt)
+	_suivi_de = la
 	var vise := vers3(_suivi, lerpf(float(c["vise_m"]), 0.0, part))
 	if carte.gen.dedans(_suivi) and part <= 0.0:
 		vise.y += carte.gen.haut_piece(_suivi, carte.interieurs.etages.cote(h)) - carte.gen.haut_piece(_suivi)      # au palier, elle le suit à son étage
 	elif not carte.gen.dedans(_suivi):
 		vise.y = maxf(vise.y, eau(_suivi) - 0.5 + lerpf(float(c["vise_m"]), 0.0, part))      # celui qui nage se suit à la surface, pas au fond
-	_haut_vise = vise.y if is_nan(_haut_vise) else lerpf(_haut_vise, vise.y, 0.12)
+	_haut_vise = vise.y if is_nan(_haut_vise) else lerpf(_haut_vise, vise.y, 1.0 - exp(-7.7 * dt))
 	vise.y = _haut_vise
 	var pl := lerpf(plongee, plongee_haute, part)
 	var arriere := Vector3(sin(lacet) * cos(pl), sin(pl), cos(lacet) * cos(pl))
@@ -1263,6 +1327,7 @@ var horloge := 0.0                      # secondes jouées : jamais l'horloge de
 var vise_vu := Vector3.ZERO             # le personnage que la caméra regarde, à hauteur de poitrine
 var _haut_vise := NAN
 var _suivi := Vector2.INF
+var _suivi_de := Vector2.INF           # ce qu'elle suivait à l'image d'avant
 var regarde: Node2D = null             # ce que la caméra suit à la place du personnage, ou null
 
 

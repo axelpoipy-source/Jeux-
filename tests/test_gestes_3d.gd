@@ -1,5 +1,5 @@
 extends SceneTree
-## La 3D : il saute par-dessus une pierre basse et pas par-dessus une haute ; il nage dès que l'eau est au ventre et
+## La 3D : il passe de la marche à la course sans traîner et s'arrête quand on lâche ; il saute par-dessus une pierre basse et pas par-dessus une haute ; il nage dès que l'eau est au ventre et
 ## reprend pied à la rive ; un arbre brûlé laisse un tronc noirci, jamais un feu de camp ; ce qu'on prend disparaît aussitôt.
 var _ko := 0
 
@@ -37,6 +37,43 @@ func _initialize() -> void:
 	while n < 900 and (n < 60 or not v.complet()):
 		await process_frame
 		n += 1
+	# ---- de la marche à la course et retour en 0,3 s, arrêt dès la touche lâchée, clavier perdu (Axel, 2/1/2027)
+	var ou: Vector2 = h.position
+	_touches(["droite"])
+	for i in 90:
+		await process_frame
+	_touches(["droite", "courir"])
+	var deb: float = h._allure_3d
+	for i in 18:
+		await process_frame
+	var cours: float = h._allure_3d
+	_touches(["droite"])
+	for i in 18:
+		await process_frame
+	_verifier(deb < 1.01 and cours > 1.4 and h._allure_3d < 1.05, "marche, course, marche : 0,3 s chaque fois (%.2f, %.2f, %.2f)" % [deb, cours, h._allure_3d])
+	_touches(["droite", "courir"])
+	for i in 30:
+		await process_frame
+	_touches(["courir"])
+	for i in 30:
+		await process_frame
+	var la0: Vector2 = h.position
+	for i in 20:
+		await process_frame
+	_verifier(la0.distance_to(h.position) < 0.5, "la touche lâchée en courant, il s'arrête en une demi-seconde")
+	_touches([])
+	var e := InputEventKey.new()
+	e.keycode = OS.find_keycode_from_string(root.get_node("Donnees").controles["haut"][0])
+	e.pressed = true
+	Input.parse_input_event(e)
+	for i in 2:
+		await process_frame
+	var tenue := Input.is_action_pressed("haut")
+	root.get_node("Cadence").lacher_les_touches()
+	for i in 2:
+		await process_frame
+	_verifier(tenue and not Input.is_action_pressed("haut"), "la fenêtre quittée, aucune touche ne reste tenue")
+	h.position = ou
 	# ---- le saut
 	var ici: Vector2 = h.position
 	for o in m.autour(ici, 260.0):

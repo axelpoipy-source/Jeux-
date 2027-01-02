@@ -4,7 +4,7 @@ extends AnimationTree
 ## parcouru : à chaque vitesse, la longueur de pas d'une vraie personne, et des pieds qui ne glissent pas.
 ## Longueurs : data/vue3d_allures.json, écrit par outils/modeles3d/gens.py.
 
-## Un saut n'attend pas : secondes pour entrer dans ces gestes ou en sortir, au lieu de 0,32.
+## Un saut n'attend pas : secondes pour entrer dans ces gestes ou en sortir, au lieu de 0,24.
 const UNE_FOIS := ["saut", "saut_elan", "entre_eau", "sort_eau", "coucher"]
 const FONDUS := {"saut": 0.07, "saut_elan": 0.1, "coucher": 0.25}
 var _vitesses: Array = []
@@ -34,7 +34,7 @@ func configurer(j: AnimationPlayer, allures: Dictionary) -> void:
 	b.connect_node("cadence", 0, "pas")
 	var autres: Array = Array(j.get_animation_list()).filter(func(n): return not str(n).begins_with("va_") and n != "RESET")
 	var choix := AnimationNodeTransition.new()
-	choix.xfade_time = 0.32
+	choix.xfade_time = 0.24
 	choix.input_count = autres.size() + 1
 	choix.set_input_name(0, "va")
 	b.add_node("choix", choix)
@@ -67,13 +67,13 @@ func jouer(geste: String, v: float, delta: float, ou := -1.0) -> void:
 	if geste != _geste:
 		if geste == "va":
 			_v = maxf(v, 0.35)
-		(tree_root.get_node("choix") as AnimationNodeTransition).xfade_time = float(FONDUS.get(geste, FONDUS.get(_geste, 0.32)))
+		(tree_root.get_node("choix") as AnimationNodeTransition).xfade_time = float(FONDUS.get(geste, FONDUS.get(_geste, 0.24)))
 		_geste = geste
 		set("parameters/choix/transition_request", geste)
 	if ou >= 0.0 and geste != "va":
 		set("parameters/ou_%s/seek_request" % geste, ou * _duree(geste))
-	# le corps prend le temps de changer d'allure
-	_v = lerpf(_v, v, 1.0 - exp(-10.0 * delta))
+	# le corps change d'allure en souplesse, en 0,3 s au plus avec l'élan du héros (Axel, 2/1/2027)
+	_v = lerpf(_v, v, 1.0 - exp(-25.0 * delta))
 	set("parameters/pas/blend_position", clampf(_v, float(_vitesses[0]), float(_vitesses[-1])))
 	set("parameters/cadence/scale", v / foulee(_v))
 	advance(delta)
