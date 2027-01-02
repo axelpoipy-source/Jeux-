@@ -57,6 +57,26 @@ class Tas:
             k = [s.point(q, _u(UP * .6 + t), np.clip(rgb(coul) * r.uniform(.85, 1.2), 0, 1), .5, so, .8) for q in (a, m + t * large, b, m - t * large)]
             s.f += [[k[0], k[1], k[2]], [k[0], k[2], k[3]]]
 
+    def graminee(s, r, a, d, long, gros, coul, haut):
+        """Un épi vu de près : un axe mince qui penche, ses épillets serrés tout autour, de plus en plus courts."""
+        x = _u(np.cross(d, (.3, .1, .9)))
+        y = np.cross(d, x)
+        tombe = _u(d * [1, 0, 1] + cote(r.uniform(0, 6.28)) * .2) * long * .22
+        axe = lambda u: a + d * long * u + tombe * u * u - UP * long * .10 * u * u
+        so = lambda m: min(1., m[1] / haut) ** 1.5
+        c = np.clip(rgb(coul) * r.uniform(.85, 1.15), 0, 1)
+        for v in (x, y):
+            k = [s.point(q, _u(UP * .6 + v), c * .72, .5, so(q), .85) for q in (axe(0), axe(.45) + v * gros * .32, axe(1), axe(.45) - v * gros * .32)]
+            s.f += [[k[0], k[1], k[2]], [k[0], k[2], k[3]]]
+        tour = r.uniform(0, 6.28)
+        for i in range(9):
+            u = i / 11
+            w = tour + i * 2.4
+            v = x * np.cos(w) + y * np.sin(w)
+            e = gros * (1.15 - .7 * u)
+            k = [s.point(q, _u(UP * .6 + v), c * t, .5, so(q), .85) for q, t in ((axe(u), .7), (axe(u + .10) + v * e, 1.), (axe(min(1.05, u + .34)) + v * e * .75, 1.2))]
+            s.f += [k]
+
     def fleur(s, r, a, rayon, petales, coul, coeur, haut, creux=.25):
         """Une corolle ouverte vers le ciel, son coeur un peu plus haut."""
         so = min(1., a[1] / haut) ** 1.5
@@ -96,8 +116,13 @@ def haute(L, graine, n=15, h=.78, large=.019, rayon=.24, courbe=.42, tiges=6, ep
         s.brin(r, p, d, h * r.uniform(.5, 1.0), large * (1 if L == 0 else 2.0), r.uniform(.3, 1) * courbe, 3 if L == 0 else 1, h)
     for i in range(tiges if L == 0 else tiges // 2):
         p, d = pied(r, rayon * .8)
-        a = s.brin(r, p, d, h * r.uniform(.95, 1.3), .0045 if L == 0 else .008, r.uniform(.1, .3) * courbe, 2 if L == 0 else 1, h, .9)
-        s.epi(r, a[-1] - UP * .01, _u(a[-1] - a[-2] + d * .05), long * r.uniform(.8, 1.3), gros * (1 if L == 0 else 1.5), epi, h)
+        if L:
+            a = s.brin(r, p, d, h * r.uniform(.95, 1.3), .008, r.uniform(.1, .3) * courbe, 1, h, .9)
+            s.epi(r, a[-1] - UP * .01, _u(a[-1] - a[-2] + d * .05), long * r.uniform(.8, 1.3), gros * 1.2, epi, h)
+            continue
+        # de près (on joue par les yeux du personnage) : une tige qu'on voit monter jusqu'à l'épi
+        a = s.brin(r, p, d, h * r.uniform(.95, 1.3), .0042, r.uniform(.1, .3) * courbe, 2, h, .9, .55, rgb("8f9a52"), (1, .8, .55))
+        s.graminee(r, a[-1], _u(a[-1] - a[-2] + d * .05), long * r.uniform(.8, 1.3), gros * .62, epi, h)
     return s.fini()
 
 
