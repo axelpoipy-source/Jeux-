@@ -91,6 +91,15 @@ Outils en main et gestes : `tests/capture_gestes_3d.gd`.
 - **Ce qui ne change pas ne se recalcule pas** : une chose immobile se suit au recensement, une bête lointaine une image sur deux ou quatre, le ciel une sur trois, le tri du décor seulement quand l'œil bouge. Toute nouvelle boucle sur les acteurs passe par `vue._vifs`.
 - **Mesurer** : `godot --headless --fixed-fps 60 --path . -s tests/mesure_3d.gd -- palier=4` (`plat` pour la 2D). Le 30/12 : 7 ms à l'arrêt et 9 en marche contre 20 et 23 le matin (2D : 3 et 5) ; de 3,3 millions de triangles à 0,5 ou 0,65.
 
+### Allègement du 02/01/2027, sans toucher au rendu (Axel : « optimise la consommation de ressources du jeu, sans toucher au rendu ni au détail »)
+
+- **La carte à plat ne dessine rien en 3D** : `carte.sans_dessin` (vrai dès `construire` quand `Donnees.lisse`) ne crée ni tuiles, ni nappes, ni parois, ni eau ; seule la logique reste. Un code qui lit une tuile ou un détail du sol passe par `carte._a_un_detail(c)`, jamais par les calques.
+- **Un dessin du monde ne se charge pas s'il n'est pas montré** : `Donnees.texture_du_monde(chemin)` rend, en 3D, une image vide aux bonnes mesures (lues dans l'en-tête du fichier). Ce qui est montré dans une fenêtre passe par `Donnees.a_montrer(tex)`, ce dont on lit les points par `Donnees.image_de(tex)` : sinon, l'image est blanche. `FabriqueSprites.creer(decl, true)` pour un corps du monde, sans `true` pour une fenêtre.
+- Au départ d'une partie, les images gardées par la carte graphique passent de 615 à environ 125 Mo, la mémoire de calcul de 448 à 346 Mo.
+- **Le paquet de l'essai est serré sans rien perdre** (`outils/tasser_essai.py`, appelé par `exporter_essai.sh`) : 280 à 247 Mo, chaque fichier relu et comparé.
+- **Comparer deux versions point par point** : `FIGE=1000` avec `tests/capture_3d.gd` prend la photo toujours à la même image du jeu. Deux prises d'une même version diffèrent déjà un peu (jusqu'à 3 % dans une ville, où les gens bougent) : mesurer ce bruit avant de conclure.
+- **Où part la mémoire** : `tests/mesure_memoire.gd` (l'argument `fenetres` les ouvre toutes).
+
 ## Version d'essai
 
 Exporter le préréglage Web avec `custom_features="essai3d"` : la 3D s'ouvre seule et la sauvegarde est à part (`user://essai_3d.json`). Le `.pck` passe 100 Mo, limite d'un fichier sur GitHub : le couper en morceaux de 40 Mo que la page recolle (`outils/couper_essai.py`). Elle va dans `essai-3d/`, jamais à la racine.
@@ -164,7 +173,9 @@ Axel, 02/01/2027 : « les animations des animaux doivent être plus fluides », 
 
 ## Par ses yeux, et caméra libre (1er janvier, retours d'Axel)
 
-- **Première personne** : touche O ou tuile « Première personne » des Réglages (reculer la caméra en sort) ; `regard_3d.gd` pose la caméra à la place du crâne ; la tête se replie dans le col (`_cacher_sa_tete`, une forme invisible garde leur ombre). Souris capturée sur PC (Alt la rend), doigt qui glisse sur téléphone. Le corps fait face au regard ; un toucher agit sur ce qui est au milieu ou sous le doigt ; un tracé ou une pose repasse un instant à la vue de dehors.
+- **En survie, rien d'autre que ses yeux** (Axel, 2 janvier) : `regard_3d.obligatoire()` ; en créatif, touche O ou tuile « Première personne ». `regard_3d.gd` pose la caméra à la place du crâne ; la tête se replie dans le col (`_cacher_sa_tete`, une forme invisible garde leur ombre). Souris capturée sur PC (Alt la rend), doigt qui glisse sur téléphone. Le corps fait face au regard, et rien ne tourne le regard à la place du joueur. Il dort : ses paupières se ferment. Un test qui pose `forcer_3d` reste vu du dehors, sauf s'il pose `regard.impose`.
+- **La visée** (Axel, 2 janvier : plus de présélection, une touche pour interagir, le clic gauche porte l'outil là où vise le point du milieu) : `visee_3d.gd`, réglages `data/vue3d.json` « yeux » « visee ». `vu()` dit ce que montre le milieu de l'écran, `cible()` ce qui est à portée ; `hud._selection` et `partie.objet_a_portee` ne connaissent plus que cela à la première personne. `appuyer("main")` est la touche E ou le bouton main, `appuyer("outil")` le clic gauche ou le bouton de l'outil ; tenus, ils recommencent sur ce qu'on vise alors, jamais sur ce qui est à côté. Le héros ne marche jamais seul vers une chose ni ne poursuit une bête. Les bâtiments et les roches se visent au triangle près (leur maillage dans un petit espace physique à part), un arbre par son tronc puis sa ramure, un buisson par un œuf, une petite chose par une boîte large d'au moins « petit_m ».
+- **Bâtir, tracer, déconstruire** se font du regard, sans sortir de ses yeux : le plan se tient sous le point du milieu, la clôture suit le regard tant qu'on tient le clic, E valide, clic droit renonce. Houe en main, la case visée se dessine au sol.
 - **Caméra libre** : touche N ou tuile « Caméra libre », en créatif et dehors. Elle va jusqu'à « haut_m », le paysage se charge autour d'elle (`vue.ici()`), le personnage attend.
 - **Plafonds** : `plafond_3d.gd`, montrés seulement à qui regarde de l'intérieur : plats à poutres, ou ronds (chaume, peaux) selon la pièce ; la porte y ouvre sur le plein jour, la bouche d'une grotte aussi (`acteur_3d._ouvrir_sur_le_jour`).
 - Ce que les shaders retirent près de la caméra se règle sur « devant_l_oeil » et « heros_vu » : à la première personne, rien ne pâlit devant l'œil.

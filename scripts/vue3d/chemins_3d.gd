@@ -106,6 +106,5 @@ var _paves: Dictionary = {}
 
 func _pave(t: Texture2D) -> bool:
 	if not _paves.has(t):
-		var ch = Donnees._textures.find_key(t)
-		_paves[t] = ch != null and "pave" in str(ch)
+		_paves[t] = "pave" in t.resource_name
 	return _paves[t]

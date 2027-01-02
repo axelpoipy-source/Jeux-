@@ -88,12 +88,14 @@ func suivre_plan(o: Node, question: Rect2) -> void:
 func commencer(avec_gomme := false) -> void:
 	fermer()
 	gomme = avec_gomme
-	_mot.text = Creatif.texte("gommer") if gomme else str(conf()["textes"]["choisir"])
+	_mot.text = Creatif.texte("gommer") if gomme else str(conf()["textes"][("choisir_yeux_doigt" if hud._barre_tactile else "choisir_yeux") if hud.par_ses_yeux() else "choisir"])
 	actif = true
 
 
 ## Ce que l'outil vise en ce point de l'écran.
 func _sous(ecran: Vector2) -> Node:
+	if hud.par_ses_yeux() and hud.partie.vue3d.regard.tenue():
+		return hud._visee().a_retirer(gomme)
 	var p: Vector2 = hud._point_du_monde(ecran)
 	return Creatif.sous_la_gomme(hud.partie, p) if gomme else hud.partie.camp.bati_sous(p)
 
@@ -122,6 +124,14 @@ func entree(event: InputEvent) -> bool:
 	if event is InputEventKey and event.pressed and not event.echo and event.is_action("menu"):
 		arreter()
 		return true
+	if event is InputEventKey and event.pressed and not event.echo and event.is_action("agir") and hud.par_ses_yeux():
+		if is_instance_valid(bulle):
+			_confirmer()
+		else:
+			_choisir(hud._visee().a_retirer(gomme))
+		return true
+	if hud.par_ses_yeux() and not hud.partie.vue3d.regard.tenue() and event is InputEventMouse:
+		return _au_doigt(event)
 	if event is InputEventMouseMotion:
 		if not is_instance_valid(bulle):
 			_marquer(_sous(event.position))
@@ -131,11 +141,34 @@ func entree(event: InputEvent) -> bool:
 	if event.pressed:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			arreter()
-		elif gomme:
-			_effacer(_sous(event.position))
 		else:
-			demander(_sous(event.position))
+			_choisir(_sous(event.position))
 	return true
+
+
+func _choisir(o: Node) -> void:
+	if gomme:
+		_effacer(o)
+	else:
+		demander(o)
+
+
+## Au doigt, par ses yeux : glisser tourne la tête, toucher désigne.
+var _appui := Vector2.INF
+
+func _au_doigt(event: InputEvent) -> bool:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_appui = event.position
+			return true
+		if _appui != Vector2.INF and _appui.distance_to(event.position) <= float(Donnees.vue3d["yeux"]["glisse_px"]):
+			_choisir(_sous(event.position))
+		_appui = Vector2.INF
+		return true
+	if event is InputEventMouseMotion and _appui != Vector2.INF:
+		hud.partie.vue3d.regard.tourner(event.relative * deg_to_rad(float(Donnees.vue3d["yeux"]["doigt_degres"])))
+		return true
+	return false
 
 
 # ------------------------------------------------------------------ la bulle qui demande confirmation
@@ -243,6 +276,8 @@ func _process(_delta: float) -> void:
 	if actif and (ailleurs or hud._vue_haute()):
 		arreter()
 	_barre.visible = actif
+	if actif and not is_instance_valid(bulle) and hud.par_ses_yeux() and Engine.get_process_frames() % 4 == 0:
+		_marquer(hud._visee().a_retirer(gomme))      # ce que montre le point du milieu
 	if actif:
 		croix.custom_minimum_size = Vector2(cote(), cote())
 		_barre.reset_size()

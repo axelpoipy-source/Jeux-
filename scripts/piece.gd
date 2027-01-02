@@ -20,7 +20,7 @@ func preparer(k: Node2D, r: int, ident: String) -> void:
 	var conf: Dictionary = Donnees.interieurs
 	var d: Dictionary = conf["dessin"]
 	var s := Sprite2D.new()
-	s.texture = Donnees.texture("%s%s.png" % [d["dossier"], ident])
+	s.texture = Donnees.texture_du_monde("%s%s.png" % [d["dossier"], ident])
 	s.centered = false
 	s.scale = Vector2.ONE * (float(taille().x) / s.texture.get_width())
 	s.position = Vector2(-taille().x / 2.0, float(d["bas"]) - taille().y)
@@ -94,6 +94,8 @@ func _allumer() -> void:
 	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_feu.material = m
 	add_child(_feu)
+	if carte.sans_dessin:             # en 3D, le feu est celui de la vue (incendie_3d.gd)
+		return
 	var mur: Image = Donnees.image_art("%s%s.png" % [Donnees.interieurs["dessin"]["dossier"], id])
 	mur = mur.get_region(Rect2i(0, 0, mur.get_width(), int(float(c["mur"]) * Donnees.ECHELLE_ART)))
 	mur.convert(Image.FORMAT_RGBA8)

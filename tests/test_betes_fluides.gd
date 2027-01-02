@@ -63,10 +63,11 @@ func _initialize() -> void:
 				if a == null or not a.visible or a.rythme >= 10 or o.abattue:
 					continue
 				if not releve.has(o):
-					releve[o] = [[], [], [], s[1]]
+					releve[o] = [[], [], [], s[1], []]
 				releve[o][0].append(Vector2(a.position.x, a.position.z))
 				releve[o][1].append(a._cap)
 				releve[o][2].append(_pose(a))
+				releve[o][4].append(i)
 			await process_frame
 		var bilan := {}
 		for o in releve:
@@ -109,16 +110,22 @@ func _juger(r: Array) -> Array:
 	var saut := 0.0
 	var long := 0.0                          # recul d'affilée
 	var v0 := Vector2.ZERO
+	var suite := 0                           # images d'affilée où on la voit
 	for i in range(1, p.size()):
+		if r[4][i] - r[4][i - 1] > 1:            # sortie de l'image un moment, puis revenue : ce n'est pas un bond
+			suite = 0
+			long = 0.0
+			continue
+		suite += 1
 		var v: Vector2 = (p[i] - p[i - 1]) * PAR_S
 		vmax = maxf(vmax, v.length())
-		if i > 1:
+		if suite > 1:
 			coup = maxf(coup, v.distance_to(v0))
 		v0 = v
 		var cap := Vector2(sin(r[1][i]), cos(r[1][i]))
 		long = long - v.dot(cap) / PAR_S if v.dot(cap) < -0.02 else 0.0
 		recul = maxf(recul, long)
-		if i > 4 and p[i].distance_to(p[i - 4]) * PAR_S / 4.0 > 0.25:
+		if suite > 4 and p[i].distance_to(p[i - 4]) * PAR_S / 4.0 > 0.25:
 			marche += 1
 			figees += int(v.length() < 0.02)
 		for k in mini(r[2][i].size(), r[2][i - 1].size()):

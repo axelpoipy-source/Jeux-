@@ -768,6 +768,8 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - 3D : la cinématique garde ses décors peints ; lissés ; tous ses gens, de toutes les époques, sont filmés en 3D (`outils/lisse/figurants.gd`).
 - 3D : les cartes, tableaux et bannières des fenêtres sont les dessins d'avant, lissés (`outils/lisse/lisser.py`), pas refaits.
 
+- Première personne en survie (02/01/2027) : la feuille d'un buisson ou d'une ramure se vise par une forme simple (œuf, boîte), pas feuille par feuille ; l'aise des visées (« yeux » « visee ») est réglée à l'estime, jamais mesurée sur le PC ni le téléphone d'Axel. Une flèche tirée sur une bête hors de sa portée vole au sol visé sans la toucher. Le mode créatif garde la vue du dehors et la caméra libre. À plat (jeu en ligne principal), rien ne change.
+
 ## Gisements et mines (1/1/2027)
 
 - Seules les nouvelles parties ont des gisements ; un monde commencé garde ses falaises à minerai.

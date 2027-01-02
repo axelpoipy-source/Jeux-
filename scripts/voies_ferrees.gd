@@ -332,7 +332,7 @@ static func cap(pts: PackedVector2Array, cumul: PackedFloat32Array, s: float, la
 
 func _dessiner(sur: Node2D, pont: bool) -> void:
 	var c: Dictionary = Donnees.trains["voie"]
-	var t := Donnees.texture(c["planche"])
+	var t := Donnees.texture_du_monde(c["planche"])
 	var e := float(Donnees.ECHELLE_ART)
 	var cote := float(c["case"]) / e
 	var pas := float(c["pas_u"])
@@ -662,7 +662,7 @@ class Poteau extends Node2D:
 
 	func _draw() -> void:
 		var c: Dictionary = Donnees.cite["voie_ferree"]["telegraphe"]
-		var t := Donnees.texture(str(c["dessin"]))
+		var t := Donnees.texture_du_monde(str(c["dessin"]))
 		var e := float(Donnees.ECHELLE_ART)
 		draw_texture_rect(t, Rect2(Vector2(-t.get_width() / 2.0, 2.0 * e - t.get_height()) / e, Vector2(t.get_size()) / e), false)
 		if vers == null or not is_instance_valid(vers):
@@ -708,7 +708,7 @@ class Wagon extends Node2D:
 		var caps: Array = d["caps"][posmod(int(s / float(Donnees.trains["tour_u"]) * d["caps"].size()), d["caps"].size())]
 		var n := caps.size() - 1
 		var c: Array = caps[clampi(roundi((b + PI / 2.0) / PI * n), 0, n)]
-		var t := Donnees.texture(str(d["planche"]))
+		var t := Donnees.texture_du_monde(str(d["planche"]))
 		if c != _case or g != _gauche or t != _planche:
 			_case = c
 			_gauche = g
@@ -778,7 +778,7 @@ class Vapeur extends Node2D:
 		var c: Dictionary = Donnees.trains["vapeur"]
 		var e := float(Donnees.ECHELLE_ART)
 		var cote := float(c["case"]) / e
-		var t := Donnees.texture(str(c["planche"]))
+		var t := Donnees.texture_du_monde(str(c["planche"]))
 		var vie := float(Donnees.cite["voie_ferree"]["train"]["bouffee_vie_s"])
 		for b in _bouffees:
 			var i := mini(int(c["images"]) - 1, int(b[1] / vie * int(c["images"])))

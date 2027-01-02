@@ -99,6 +99,9 @@ func entourer() -> void:
 	var vise = vue.partie.hud._selection if vue.partie != null and vue.partie.hud != null else null
 	if _montre != null:
 		_montre.visible = false
+	if vue.partie != null and vue.partie.par_ses_yeux():      # le point du milieu dit ce qu'on vise : rien au sol, sauf la case que la houe va ouvrir
+		_marquer_la_case()
+		return
 	if vise == null or not is_instance_valid(vise) or not vue.partie.hud.visible or not vise.visible or not "def" in vise or vise.def.has("aquatique"):
 		return
 	var nom: String = vue.modele_de(vise.def, vise.position)
@@ -124,6 +127,26 @@ func entourer() -> void:
 	_montre.position = vue.vers3(vise.position) + Vector3(0, 0.07, 0)
 	_montre.rotation.y = -float(vise.angle_3d()) if vise.has_method("angle_3d") else 0.0
 	_montre.scale = Vector3.ONE * (1.0 + (0.006 if cle is String else 0.025) * sin(vue.horloge * 4.0))
+
+
+## Houe en main, le carré de terre que le clic gauche travaillera.
+func _marquer_la_case() -> void:
+	var p: Vector2 = vue.regard.visee.case_visee() if vue.partie.hud.visible else Vector2.INF
+	if p == Vector2.INF:
+		return
+	if not _anneaux.has("case"):
+		var c: float = vue.carte.case_u / vue.U / 2.0 - 0.04
+		_anneaux["case"] = vue.effets.ruban("sable_3", PackedVector2Array([Vector2(-c, -c), Vector2(c, -c), Vector2(c, c), Vector2(-c, c)]), 0.05)
+		vue.add_child(_anneaux["case"])
+	_montre = _anneaux["case"]
+	_montre.visible = true
+	_montre.scale = Vector3.ONE
+	_montre.position = vue.vers3(p) + Vector3(0, 0.07, 0)
+	# couché sur la pente : deux mètres de pré penché cacheraient la moitié du carré
+	var d: float = vue.carte.case_u / 2.0
+	var x := Vector3(2.0 * d / vue.U, vue.hauteur(p + Vector2(d, 0)) - vue.hauteur(p - Vector2(d, 0)), 0).normalized()
+	var z := Vector3(0, vue.hauteur(p + Vector2(0, d)) - vue.hauteur(p - Vector2(0, d)), 2.0 * d / vue.U).normalized()
+	_montre.basis = Basis(x, z.cross(x).normalized(), z)
 
 
 ## Le tour de ce bâtiment au sol, à une main de ses murs.

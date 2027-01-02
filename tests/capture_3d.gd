@@ -68,6 +68,9 @@ func _initialize() -> void:
 		while n < 1500 and (n < 90 or not _p.vue3d.complet()):
 			await process_frame
 			n += 1
+		# FIGE=900 : la photo se prend toujours à la même image du jeu, pour comparer deux versions point par point
+		while Engine.get_process_frames() < int(OS.get_environment("FIGE")) * (k - 1):
+			await process_frame
 		RenderingServer.render_loop_enabled = true
 		for i in 4:
 			await process_frame
@@ -90,6 +93,9 @@ func _initialize() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(a[0].replace(".png", "%d.png" % (k - 2)))
 		print("vue ", k - 2, " : ", n, " images, ", Time.get_ticks_msec() - t0, " ms, triangles ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), ", tracés ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		print("mémoire : images %.1f Mo, modèles %.1f Mo, calcul %.1f Mo, %d objets, %d noeuds" % [Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1e6,
+			Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1e6, Performance.get_monitor(Performance.MEMORY_STATIC) / 1e6,
+			Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
 		if OS.get_environment("PESE") != "":              # PESE=1 : ce qui coûte le plus de triangles
 			await _peser()
 		RenderingServer.render_loop_enabled = false
