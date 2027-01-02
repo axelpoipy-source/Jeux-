@@ -686,6 +686,7 @@ func battre(points: PackedVector3Array) -> void:
 	l[Mesh.ARRAY_TEX_UV2] = _nu_partout()
 	_poser_le_sol(l)
 	a_reherber = not _herbe.is_empty()
+	tapisse = false
 
 
 ## La distance au bord du chemin en g (cases du morceau) : l'herbe ne pousse pas dessus.
@@ -963,6 +964,26 @@ func _ajouter(vs, ns, cs, us, idx, matiere: String, ombre: bool, cu := PackedFlo
 	mi.mesh = me
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre and false else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+
+
+## Hautes herbes, fleurs et fougères, par nappes (scripts/vue3d/tapis_3d.gd) ; l'ancien tapis reste jusqu'au nouveau.
+const Tapis := preload("res://scripts/vue3d/tapis_3d.gd")
+var tapis: Node3D = null
+var tapisse := false
+
+
+func tapisser() -> void:
+	tapisse = true
+	if sous_terre or not vue.conf.has("tapis") or vue.carte.dedans((Vector2(m) + Vector2(0.5, 0.5)) * n * vue.carte.case_u):
+		return
+	var neuf: Node3D = Tapis.new()
+	neuf.visible = tapis == null
+	add_child(neuf)
+	await neuf.batir(self)
+	if tapis != null:
+		tapis.queue_free()
+	tapis = neuf
+	tapis.visible = true
 
 
 ## L'herbe : par carrés de 8 cases, pour ne dessiner que ce qui est devant et tout près.

@@ -301,14 +301,14 @@ func _invite() -> void:
 	E.inventaire.clear()
 	E.ajouter({"biface": 1})
 	E.equiper("biface")
+	var h: String = o.cle
+	var ha: String = a.cle
 	o.agir(p.humain.membre_id)
 	_abattre(a)
 	E.invite = true
 	k.appliquer_changements(m.changements().duplicate(true))
 	E.invite = false
 	await process_frame
-	var h: String = m.repousse.fiches.keys()[-2]
-	var ha: String = m.repousse.fiches.keys()[-1]
 	verifier(_chez(k, h) == null and _chez(k, ha) != null and _chez(k, ha).epuise, "chez l'invité, le buisson a disparu et l'arbre n'est qu'une souche")
 	E.temps_jeu += 20 * 360.0
 	verifier(await _attendre(h), "le buisson revient chez l'hôte")

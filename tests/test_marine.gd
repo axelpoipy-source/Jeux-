@@ -55,6 +55,7 @@ func _peupler(cite: Node, habitants: int) -> void:
 func _jouer() -> void:
 	_marine = load("res://scripts/marine.gd")
 	await images(5)
+	root.get_node("Etat").version_neuve = 7      # ce test suit les lieux d'un monde précis (le port et sa bataille)
 	await _partie.nouvelle_partie(3)
 	await images(5)
 	var cite: Node = _partie.monde.cite

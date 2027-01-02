@@ -812,6 +812,14 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Dans une partie à plusieurs, l'invité n'ouvre pas les bâtiments de la cité, et n'ouvre les autres qu'après l'hôte.
 - Huit étages sur soixante-huit n'ont pas de places prévues pour les gens (écurie, rempart, haut des moulins et de l'horloge, salle des malades) : ils s'y tiennent au hasard.
 
+## Un monde plein (02/01/2027)
+
+- Le tapis de fleurs et de hautes herbes n'existe qu'en 3D : il ne se cueille pas, et la carte à plat ne le montre pas.
+- Les oiseaux qui passent au loin ne se chassent pas, ne se posent pas et sont muets.
+- Une partie commencée avant reçoit le tapis et les oiseaux, pas les nouveaux fourrés, rochers et troupeaux.
+- Fluidité mesurée sans carte graphique, jamais sur le PC ni le téléphone d'Axel.
+- Vu en passant, pas corrigé : contre une attaque par la mer, les chances annoncées comptent des soldats sans équipement et nos navires (6,9 contre 1), alors que sur la carte seuls des habitants sans arme se battent ; selon le lieu du port, 49 habitants peuvent perdre contre 11 guerriers (`tests/test_marine.gd`, monde de version 8).
+
 ## Fossés et canaux creusés en 3D (02/01/2027)
 
 - Un fossé se creuse case par case, d'un coup chacune : on ne voit pas la terre descendre pelletée après pelletée.

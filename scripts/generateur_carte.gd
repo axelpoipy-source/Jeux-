@@ -855,6 +855,10 @@ func morceau_etale(cx: int, cy: int) -> Dictionary:
 	if monts and en_relief:                 # rien ne pousse sur une paroi : ce qui y tombait se retrouve à son pied
 		for o in objets:
 			o["pos"] = monts.au_pied(o["pos"])
+			for k in 3:                        # la carte arrondit la place : au ras du bord, l'arrondi la remettait dans la paroi
+				if not monts.paroi(o["pos"].round()):
+					break
+				o["pos"] = monts.au_pied(o["pos"].round())
 		await _tombes_de_la_falaise(cx, cy, i0, j0, cote, biomes, objets)
 	return {"cx": cx, "cy": cy, "i0": i0, "j0": j0, "cote": cote, "terrains": ter, "eau": eau,
 		"rive": rive, "biomes": biomes, "objets": objets,
@@ -1067,6 +1071,8 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 	# prédateurs : rares, un au plus par territoire (data/carte/generation.json « predateurs »)
 	var conf_pr: Dictionary = conf.get("predateurs", {})
 	var predateur_permis := not conf_pr.is_empty() and morceau_elu(conf_pr, cx, cy)
+	# autour de la grotte de départ, on garde de la place pour bâtir
+	var au_depart := ((Vector2(cx, cy) + Vector2(0.5, 0.5)) * n).distance_to(depart / case_u)
 	for zj in range(0, n, z):
 		for zi in range(0, n, z):
 			if Souffle.trop():
@@ -1080,10 +1086,16 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 			var pays_zone: String = pays[kc]
 			var nuances: Array = [] if _milieux.is_empty() else _nuances(pays_zone, i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2)
 			for r in regles():
+				if Souffle.trop():
+					await Souffle.pause()
 				if r.has("milieux"):
 					if not r["milieux"].any(func(x): return x in nuances):
 						continue
 				elif not (biome_zone in r.get("biomes", [])):
+					continue
+				if r.has("loin_du_depart_cases") and au_depart < float(r["loin_du_depart_cases"]):
+					continue
+				if r.has("nappe") and not _dans_la_nappe(r["nappe"], i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2):
 					continue
 				var type: String = r.get("type", "sol")
 				if type in ["crete", "falaise"] and biome_zone != "montagne" and biome_zone != "collines":
@@ -1128,7 +1140,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						if r.get("predateurs", false):
 							predateur_permis = false      # un seul par territoire
 						if Donnees.objets[id].has("comportement") and not Donnees.objets[id].get("comportement", {}).has("voler"):
-							var betes := _placer_betes(id, pos, rng, res, cx, cy, biome_zone)
+							var betes: Array = await _placer_betes(id, pos, rng, res, cx, cy, biome_zone)
 							if betes.is_empty():
 								break
 							var vrai := _cousin(id, cx, cy)
@@ -1191,6 +1203,22 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 		await _chercher_morceau_de_biome(conf["tanieres"], floori(float(cx) / nt), floori(float(cy) / nt))
 	_tanieres(cx, cy, i0, j0, cote, eau, biomes, res)
 	return res
+
+
+var _nappes: Dictionary = {}
+
+
+## Une règle à « nappe » (data/peuplement/vivant.json) ne joue que par îlots : là où un bruit tiré de la graine est haut.
+func _dans_la_nappe(c: Dictionary, i: int, j: int) -> bool:
+	var nom := str(c["bruit"])
+	if not _nappes.has(nom):
+		var b := FastNoiseLite.new()
+		b.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		b.seed = hash([graine, "nappe", nom]) & 0x7fffffff
+		b.frequency = 1.0
+		b.fractal_type = FastNoiseLite.FRACTAL_NONE
+		_nappes[nom] = b
+	return _nappes[nom].get_noise_2d(i / float(c["long_m"]), j / float(c["long_m"])) > float(c["seuil"])
 
 
 ## Ce qui doit rester rare (generation.json « rares » : les ossements, critique du 24/12) : un morceau de
@@ -1365,10 +1393,13 @@ func _ordonner_plans(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedB
 			var p0: Vector2 = o["pos"]
 			var en_harde: bool = Donnees.objets[o["id"]]["comportement"].has("troupeau")
 			var rayon := int(faune.get("rayon_troupeau_cases", 10) if en_harde else faune.get("rayon_seul_cases", 5))
-			var genes: Array = bases.filter(func(q): return q.grow(portee + 6.0).has_point(o["pos"])).map(func(q): return q.grow_side(SIDE_BOTTOM, q.size.x * 0.35).grow(6.0))      # en 3D, une pierre déborde devant son pied
-			o["pos"] = _glisser(o, portee, zone, i0, j0, cote, eau, biomes, func(p: Vector2) -> bool:
-				return not genes.any(func(q): return q.has_point(p)) and (p == p0 or not o.has("biome") \
-					or part_du_biome(p, o["biome"], rayon) >= float(faune.get("part_min", 0.8))))[0]
+			for loin_px in [portee, portee * 3.0]:      # au milieu d'un chaos de rochers, il faut chercher plus loin
+				var genes: Array = bases.filter(func(q): return q.grow(loin_px + 6.0).has_point(o["pos"])).map(func(q): return q.grow_side(SIDE_BOTTOM, q.size.x * 0.35).grow(6.0))      # en 3D, une pierre déborde devant son pied
+				o["pos"] = _glisser(o, loin_px, zone, i0, j0, cote, eau, biomes, func(p: Vector2) -> bool:
+					return not genes.any(func(q): return q.has_point(p)) and (p == p0 or not o.has("biome") \
+						or part_du_biome(p, o["biome"], rayon) >= float(faune.get("part_min", 0.8))))[0]
+				if not genes.any(func(q): return q.has_point(o["pos"])):
+					break
 
 
 ## La place libre la plus proche de l'objet o (à portee au plus), jugée par convient : [position,
@@ -1471,6 +1502,13 @@ func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Arr
 	if biome_regle != "" and biome != biome_regle:
 		return []
 	var tr: Dictionary = c.get("troupeau", {})
+	if not tr.is_empty():                  # demandé d'abord : compter le biome autour coûte bien plus cher
+		# troupeau : une seule harde de cette espèce par territoire de n x n morceaux, dans le morceau
+		# que la graine choisit
+		var n_t := maxi(1, int(f.get("territoire_troupeau_morceaux", 2)))
+		var choisi := posmod(hash([graine, id, floori(float(cx) / n_t), floori(float(cy) / n_t)]), n_t * n_t)
+		if choisi != posmod(cx, n_t) + n_t * posmod(cy, n_t):
+			return []
 	var rayon := int(f.get("rayon_troupeau_cases", 10)) if not tr.is_empty() else int(f.get("rayon_seul_cases", 5))
 	if part_du_biome(p, biome, rayon) < float(f.get("part_min", 0.8)):
 		return []
@@ -1481,12 +1519,6 @@ func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Arr
 				return []
 		_betes_posees.append([id, p])
 		return [{"id": id, "pos": p, "cle": "%d:%d:%d" % [cx, cy, deja.size()], "biome": biome}]
-	# troupeau : une seule harde de cette espèce par territoire de n x n morceaux, dans le morceau
-	# que la graine choisit
-	var n_t := maxi(1, int(f.get("territoire_troupeau_morceaux", 2)))
-	var choisi := posmod(hash([graine, id, floori(float(cx) / n_t), floori(float(cy) / n_t)]), n_t * n_t)
-	if choisi != posmod(cx, n_t) + n_t * posmod(cy, n_t):
-		return []
 	for b in _betes_posees:
 		if b[0] == id:
 			return []
@@ -1497,6 +1529,8 @@ func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Arr
 	var cle_t := "t%d:%d:%s" % [cx, cy, id]
 	var res := []
 	for k in n:
+		if Souffle.trop():                 # toute une harde d'un coup figeait l'image
+			await Souffle.pause()
 		for _essai in 8:
 			var q := p + Vector2(rng.randf_range(-1, 1), rng.randf_range(-0.6, 0.6)) * ecart_t * sqrt(float(n))
 			var sq := sommet_brut(roundi(q.x / case_u), roundi(q.y / case_u))
