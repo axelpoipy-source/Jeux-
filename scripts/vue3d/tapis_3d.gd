@@ -63,6 +63,7 @@ func batir(t: Node3D) -> void:
 	for pj in n / PAN:
 		for pi in n / PAN:
 			var par := {}
+			var pleins: Array = vue.formes.pleins((Vector2(coin) + Vector2(pi, pj) * PAN) * u, PAN * u)
 			for x in nappes:
 				if Souffle.trop():
 					await Souffle.pause()
@@ -91,7 +92,7 @@ func batir(t: Node3D) -> void:
 					if not b in x["milieux"]:
 						continue
 					var p: Vector2 = (Vector2(coin) + g) * u
-					if creuses.has(Enceinte.case_de(p)) or not vue.formes.libre(p, 2.0):
+					if creuses.has(Enceinte.case_de(p)) or vue.formes.perce(pleins, p, 0.3 * ec * vue.U) or not vue.formes.libre(p, 2.0):
 						continue
 					# au coeur de la nappe, plus haut et plus serré qu'à son bord
 					var haut := ec * lerpf(0.72, 1.0, clampf(dedans * 0.6, 0.0, 1.0))

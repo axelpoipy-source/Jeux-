@@ -1339,10 +1339,13 @@ func _ordonner_plans(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedB
 			var p0: Vector2 = o["pos"]
 			var en_harde: bool = Donnees.objets[o["id"]]["comportement"].has("troupeau")
 			var rayon := int(faune.get("rayon_troupeau_cases", 10) if en_harde else faune.get("rayon_seul_cases", 5))
-			var genes: Array = bases.filter(func(q): return q.grow(portee + 6.0).has_point(o["pos"])).map(func(q): return q.grow_side(SIDE_BOTTOM, q.size.x * 0.35).grow(6.0))      # en 3D, une pierre déborde devant son pied
-			o["pos"] = _glisser(o, portee, zone, i0, j0, cote, eau, biomes, func(p: Vector2) -> bool:
-				return not genes.any(func(q): return q.has_point(p)) and (p == p0 or not o.has("biome") \
-					or part_du_biome(p, o["biome"], rayon) >= float(faune.get("part_min", 0.8))))[0]
+			for loin_px in [portee, portee * 3.0]:      # au milieu d'un chaos de rochers, il faut chercher plus loin
+				var genes: Array = bases.filter(func(q): return q.grow(loin_px + 6.0).has_point(o["pos"])).map(func(q): return q.grow_side(SIDE_BOTTOM, q.size.x * 0.35).grow(6.0))      # en 3D, une pierre déborde devant son pied
+				o["pos"] = _glisser(o, loin_px, zone, i0, j0, cote, eau, biomes, func(p: Vector2) -> bool:
+					return not genes.any(func(q): return q.has_point(p)) and (p == p0 or not o.has("biome") \
+						or part_du_biome(p, o["biome"], rayon) >= float(faune.get("part_min", 0.8))))[0]
+				if not genes.any(func(q): return q.has_point(o["pos"])):
+					break
 
 
 ## La place libre la plus proche de l'objet o (à portee au plus), jugée par convient : [position,

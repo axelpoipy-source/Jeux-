@@ -695,6 +695,8 @@ func herbe_genee(p: Vector2) -> void:
 	var cle := Vector2i(p)
 	if not t.connus.has(cle):
 		t.connus[cle] = true
+		if is_instance_valid(t.tapis):         # ses fleurs non plus ne traversent pas une pierre
+			t.tapisse = false
 		if not t._herbe.is_empty():
 			t.a_reherber = true
 
