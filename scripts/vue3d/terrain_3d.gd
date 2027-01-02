@@ -227,6 +227,7 @@ var _sol_n: PackedVector3Array
 var _nu := PackedVector2Array()        # en chaque sommet, à combien de mètres on est du bord d'un chemin de terre, de pavés (positif : dessus)
 var chemins := 0                       # ce qui est déjà peint (scripts/vue3d/chemins_3d.gd)
 var a_reherber := false
+var connus: Dictionary = {}              # choses pleines déjà vues ici : l'herbe ne se refait que pour une nouvelle
 
 
 ## Peint les chemins dans le sol. points : (x, y, rayon) en unités du monde ; rayon négatif : des pavés ;
@@ -385,6 +386,7 @@ func herber(oui: bool) -> void:
 			if Souffle.trop():
 				await Souffle.pause()
 			var par := {}
+			var pleins: Array = vue.formes.pleins((Vector2(m) * n + Vector2(pi, pj) * PAN) * float(vue.carte.case_u), PAN * float(vue.carte.case_u))
 			for e in int(PAN * PAN * float(h["par_m2"]) * vue.densite):
 				var g := Vector2(pi + rng.randf(), pj + rng.randf()) * PAN
 				var nom: String = noms[rng.randi() % noms.size()]
@@ -393,10 +395,10 @@ func herber(oui: bool) -> void:
 				var tire := rng.randf()
 				var k := int(g.y * FIN) * q + int(g.x * FIN)
 				var part: float = _sol_u[k].x
-				if tire > part or vue.carte.nus.has(Vector2i(m.x * n + int(g.x), m.y * n + int(g.y))) or _foule(g) > -0.06 - 0.12 * ec:
+				if tire > part or _sol_n[k].y < 0.72 or vue.carte.nus.has(Vector2i(m.x * n + int(g.x), m.y * n + int(g.y))) or _foule(g) > -0.06 - 0.12 * ec:
 					continue
 				var p: Vector2 = (Vector2(m) * n + g) * float(vue.carte.case_u)
-				if creuses.has(Enceinte.case_de(p)):
+				if creuses.has(Enceinte.case_de(p)) or vue.formes.perce(pleins, p, 0.2 * ec * vue.U):      # l'herbe s'arrête au pied des roches, des troncs et des murs
 					continue
 				var tb := Basis(Vector3.UP, ang).scaled(Vector3(ec, ec * (0.7 + 0.55 * part) * (0.75 + 0.6 * vue.trouble(p.x * 0.6, p.y * 0.6)), ec))
 				if not par.has(nom):
@@ -444,22 +446,24 @@ func herber(oui: bool) -> void:
 ## Le décor immobile : liste de [identifiant, place (unités du monde), clé]. Un modèle se dessine d'un seul trait
 ## pour tout le morceau ; une chose sans modèle garde son dessin.
 ## Ce qui peut se décaler d'un pas pour n'entrer dans rien : 0 jamais, 1 un arbre, un bloc, 2 une pierre, un buisson, des feuilles.
-func _leger(def: Dictionary) -> int:
-	if def.has("camp"):
-		return 0
-	var c := str(def.get("categorie", ""))
-	return 2 if c in vue.conf["decor"]["legers"] else 1 if c in vue.conf["decor"]["lourds"] else 0
+var _garni := 0                         # qui garnit en ce moment : un second passage fait taire le premier
 
 
 func garnir(liste: Array) -> void:
+	_garni += 1
+	var moi := _garni
 	for d in _decor:
 		d.queue_free()
 	_decor.clear()
 	vue.formes.retirer(m)
 	var par := {}
 	# les arbres, les pans de roche et ce qu'on a bâti prennent leur place ; pierres et buissons s'en écartent
-	liste.sort_custom(func(a, b): return _leger(a[2]) < _leger(b[2]))
+	liste.sort_custom(func(a, b): return vue.leger(a[2]) < vue.leger(b[2]))
 	for o in liste:
+		if Souffle.trop():
+			await Souffle.pause()
+			if not is_inside_tree() or moi != _garni:
+				return
 		var def: Dictionary = o[2]
 		var ici := Vector3((o[1].x - vue.origine.x) / 16.0, hauteur(o[1]), (o[1].y - vue.origine.y) / 16.0)
 		var nom: String = vue.modele_de(def, o[1])
@@ -478,24 +482,30 @@ func garnir(liste: Array) -> void:
 			add_child(fume)
 			fume.position = ici - position
 			_decor.append(fume)
-		var noeud: Node = o[4] if o.size() > 4 else null
+		var noeud: Node = o[4] if o.size() > 4 and is_instance_valid(o[4]) else null
 		var place: Vector2 = o[1]
 		if o.size() > 5 and o[5] != Vector2.ZERO:            # le pied l'a poussée jusque-là
 			place += o[5]
-			t.origin = Vector3((place.x - vue.origine.x) / 16.0, hauteur(place), (place.y - vue.origine.y) / 16.0)
+			t = vue.pose_de(def, nom, o[1], Vector3((place.x - vue.origine.x) / 16.0, hauteur(place), (place.y - vue.origine.y) / 16.0), place)
 			if noeud != null and "ecart_3d" in noeud:
 				noeud.ecart_3d = o[5]
-		elif _leger(def) > 0:
+		elif vue.leger(def) > 0:
 			place += vue.formes.ecart(str(o[0]), nom, o[1], t.basis)
+			if vue.leger(def) > 1:
+				place = vue.formes.hors_des_pleins(place, nom, t.basis)
 			if place != o[1]:
-				t.origin = Vector3((place.x - vue.origine.x) / 16.0, hauteur(place), (place.y - vue.origine.y) / 16.0)
+				t = vue.pose_de(def, nom, o[1], Vector3((place.x - vue.origine.x) / 16.0, hauteur(place), (place.y - vue.origine.y) / 16.0), place)
 			if noeud != null and "ecart_3d" in noeud:
 				noeud.ecart_3d = place - o[1]
-		vue.formes.poser(m, nom, place, t.basis, noeud)
+		vue.formes.poser(m, nom, place, t.basis, noeud, vue.leger(def))
 		var g: Vector2 = o[1] / vue.carte.case_u - Vector2(m) * n
 		var ch := _chaleur(clampf(g.x, 0.0, n - 0.01), clampf(g.y, 0.0, n - 0.01))
 		for x in ([nom, nom + "_f"] if o[3] and vue.existe(nom + "_f") else [nom]):
 			if not par.has(x):
 				par[x] = []
 			par[x].append([t, ch, noeud, absi(hash(str(o[0])))])
+	if Souffle.trop():
+		await Souffle.pause()
+		if not is_inside_tree() or moi != _garni:
+			return
 	vue.decor.poser(m, par)

@@ -102,7 +102,21 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			c.basis = b
 		_cap = b.get_euler().y
 		rotation.y = -float(o.tour)
-		vue.formes.poser(o.get_instance_id(), modele, o.position, Basis(Vector3.UP, rotation.y) * b, o)
+		_leger = vue.leger(o.def) if o.chantier.is_empty() and not o.est_bati() else 0
+		_assise = Basis(Vector3.UP, rotation.y) * b
+		laisser_la_place()
+
+
+var _leger := 0                        # une pierre, un buisson : il s'écarte de ce qui pèse plus que lui
+var _assise := Basis.IDENTITY
+
+
+## Pose sa forme là où rien ne la mord : hors du mur qu'on vient de monter.
+func laisser_la_place() -> void:
+	vue.formes.retirer(double.get_instance_id())
+	if _leger > 0:
+		double.ecart_3d = vue.formes.ecart(str(double.def.get("id", "")), modele, double.position, _assise)
+	vue.formes.poser(double.get_instance_id(), modele, double.position + double.ecart_3d, _assise, double, _leger)
 
 
 var _habits: Dictionary = {}
@@ -470,6 +484,8 @@ func suivre(delta: float) -> void:
 		_corps.rotation.y = _cap
 		_animer()
 		return
+	if _leger > 0:
+		p += double.ecart_3d
 	position = vue.vers3(p)
 	position.y = vue.pied_a(p) if not ("def" in double and double.def.has("aquatique")) else vue.hauteur(p)      # le poisson passe sous le pont
 	if _bati:
@@ -557,8 +573,12 @@ const Demarche := preload("res://scripts/vue3d/demarche_3d.gd")
 var _demarche: AnimationTree = null
 var _marche := 0.0                     # ce qu'il enjambe lève son pied (m)
 var _glisse := Vector2.ZERO            # vitesse du corps (m/s)
+var _but := Vector2.INF                # où était son double à l'image d'avant
 var _elan := 0.0                       # accélération lissée (m/s²)
 var _vire := 0.0                       # rotation lissée (rad/s)
+
+
+var _inertie := 0.0                    # secondes que met le corps à suivre
 
 
 func _promener(p: Vector2, delta: float) -> void:
@@ -572,19 +592,25 @@ func _promener(p: Vector2, delta: float) -> void:
 		p = p.lerp(double._sommeil.lit_ou, smoothstep(0.0, 0.9, entre))
 	if _ici == Vector2.INF or _ici.distance_to(p) > 8.0 * vue.U:      # il a changé d'endroit d'un coup (chargement, porte)
 		_ici = p
+		_but = p
 		_glisse = Vector2.ZERO
 	var avant := _allure
 	if delta > 0.0:
 		# un ressort sans rebond : pas de départ ni d'arrêt d'un coup
-		var w := 2.0 / float(vue.conf["nage"]["inertie_s"] if _nage else c["inertie_s"])
-		var x := w * delta
-		var e := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
-		var ecart: Vector2 = (_ici - p) / vue.U
-		var tmp := (_glisse + ecart * w) * delta
-		_glisse = (_glisse - tmp * w) * e
-		_ici = p + (ecart + tmp) * e * vue.U
+		# dans l'eau il a plus d'élan ; il l'acquiert et le perd peu à peu, sinon il bondit d'un mètre en touchant la rive
+		_inertie = lerpf(_inertie, float(vue.conf["nage"]["inertie_s"] if _nage else c["inertie_s"]), 1.0 - exp(-3.0 * delta)) if _inertie > 0.0 else float(c["inertie_s"])
+		var w := 2.0 / _inertie
+		# résolu exactement, le but avançant à vitesse égale pendant l'image : une image longue ne change rien à son retard
+		var v: Vector2 = (p - _but) / vue.U / delta if _but != Vector2.INF and _but.distance_to(p) < 6.0 * vue.U else Vector2.ZERO
+		var de: Vector2 = _but if v != Vector2.ZERO else p
+		var z: Vector2 = (_ici - de) / vue.U + v * 2.0 / w
+		var z1: Vector2 = _glisse - v + z * w
+		var e := exp(-w * delta)
+		_ici = p + ((z + z1 * delta) * e - v * 2.0 / w) * vue.U
+		_glisse = v + (z1 - (z + z1 * delta) * w) * e
 		_allure = _glisse.length()
 		_elan = lerpf(_elan, clampf((_allure - avant) / delta, -9.0, 9.0), 1.0 - exp(-7.0 * delta))
+	_but = p
 	position = vue.vers3(_ici)
 	var tribu := "franchit" in double
 	_marche = lerpf(_marche, vue.formes.marche(_ici, double.franchit if tribu else 0.0), 1.0 - exp(-13.0 * delta))

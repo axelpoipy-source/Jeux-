@@ -1331,7 +1331,7 @@ func _allure_dans_l_eau(voulue: float, delta: float) -> float:
 		v = lerpf(float(n["au_gue"]), float(n["brasse"]), clampf(carte.vue3d.profondeur(position) / carte.vue3d.NAGE_M, 0.0, 1.0)) * minf(1.0, voulue)
 	_sans_pas = 0.0
 	_reste_m = INF
-	_allure_3d = move_toward(_allure_3d, v / pleine, float(n["elan"] if _allure_3d * pleine < v else n["frein"]) / pleine * delta)
+	_allure_3d = move_toward(_allure_3d, v / pleine, (float(n["elan"]) if _allure_3d * pleine < v else float(n["frein"]) + float(n["freine_par_s"]) * (_allure_3d * pleine - v)) / pleine * delta)      # entré en courant, l'eau le retient : il glissait quatre secondes touche relâchée
 	return _allure_3d
 
 
@@ -1364,17 +1364,27 @@ func _montee_en_allure(f: float, delta: float) -> float:
 	_reste_m = INF
 	if not court and _en_marche < float(c["trot_apres_s"]):
 		f = minf(f, pas)
-	var elan := float(c["elan_marche"]) if _allure_3d < pas else (float(c["elan_course"]) if f > _allure_3d else float(c["frein"]))
+	var elan := float(c["elan_marche"]) if _allure_3d < pas else (float(c["elan_course"]) if f > _allure_3d or f >= pas else float(c["frein"]))
 	_allure_3d = move_toward(_allure_3d, f, elan / pleine * delta)
 	return _allure_3d
 
 
 ## Avance dans la direction dir (unitaire), en glissant le long des obstacles. allure : part de la
 ## vitesse de marche (manette à demi poussée).
+var _charge_trop := false
+
+
 func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
+	if allure <= 0.0:
+		court = false                # touche relâchée en pleine course : il ralentit, il ne court pas sans fin (Axel, 2/1/2027)
 	var f := float(Donnees.personnage.get("course", {}).get("facteur_vitesse", 1.6)) if court else allure
 	# un sac plus lourd que ce qu'on peut porter : on marche au ralenti
-	if selectionne and Etat.trop_charge():
+	if carte.en_3d() and selectionne:
+		if Engine.get_process_frames() % 8 == 0:      # le poids du sac se recompte pièce par pièce : pas à chaque image
+			_charge_trop = Etat.trop_charge()
+	else:
+		_charge_trop = selectionne and Etat.trop_charge()
+	if _charge_trop:
 		f *= float(Etat.portage().get("vitesse_trop_charge", 1.0))
 	if selectionne:
 		f *= Etat.allure_gourde()

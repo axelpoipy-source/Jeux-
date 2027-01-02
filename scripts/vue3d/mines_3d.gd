@@ -85,14 +85,41 @@ func _process(delta: float) -> void:
 		return
 	_dans = 0.3
 	var la := {}
-	for o in vue.carte.autour(vue.ici(), 900.0):
-		if o.def.has("fosse") and o.visible:
+	for o in _gisements_autour(vue.ici(), 900.0):
+		if o.visible:
 			la[o.get_instance_id()] = o
 	for k in _vues.keys():
 		if not la.has(k):
 			_ranger(k)
 	for k in la:
 		_suivre(k, la[k])
+
+
+## Les gisements de chaque morceau, relevés une fois : relire trois fois par seconde tout le décor alentour donnait
+## un à-coup à chaque fois.
+var _releve: Dictionary = {}           # morceau -> [combien d'objets, le dernier, ses gisements]
+
+
+func _gisements_autour(p: Vector2, r: float) -> Array:
+	var res := []
+	var cote: float = vue.carte.case_u * vue.carte.n
+	for m in _releve.keys():
+		if not vue.carte.morceaux.has(m):
+			_releve.erase(m)
+	for m in vue.carte.morceaux:
+		if not Rect2(p, Vector2.ZERO).grow(r + 48.0).intersects(Rect2(Vector2(m) * cote, Vector2(cote, cote))):
+			continue
+		var l: Array = vue.carte.morceaux[m]["noeuds"]
+		var dernier: int = l[-1].get_instance_id() if not l.is_empty() and is_instance_valid(l[-1]) else 0
+		var e: Array = _releve.get(m, [])
+		if e.is_empty() or e[0] != l.size() or e[1] != dernier:
+			e = [l.size(), dernier, l.filter(func(o): return is_instance_valid(o) and "def" in o and o.def.has("fosse"))]
+			_releve[m] = e
+		res.append_array(e[2])
+	for o in vue.carte.places:
+		if is_instance_valid(o) and "def" in o and o.def.has("fosse"):
+			res.append(o)
+	return res.filter(func(o): return is_instance_valid(o) and p.distance_to(o.position) <= r + 48.0)
 
 
 func _ranger(k: int) -> void:

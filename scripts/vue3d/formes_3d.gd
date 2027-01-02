@@ -14,14 +14,14 @@ static func de(nom: String) -> Dictionary:
 
 
 ## Pose la forme du modèle nom, tournée et agrandie comme lui. qui : la clé qui sert à la retirer.
-func poser(qui: Variant, nom: String, p: Vector2, base: Basis, noeud: Node = null) -> void:
+func poser(qui: Variant, nom: String, p: Vector2, base: Basis, noeud: Node = null, leger := 0) -> void:
 	var e := de(nom)
 	if e.is_empty():
 		return
 	if noeud != null and "rayon_3d" in noeud:
 		noeud.rayon_3d = float(e["r"]) * base.x.length() * vue.U
 	var f := {"nom": nom, "p": p, "r": float(e["r"]) * base.x.length() * vue.U, "f": [], "trous": [], "noeud": noeud, "cases": [],
-		"h": float(e.get("h", 9.0)) * base.y.length(), "mou": e.has("mou")}
+		"h": float(e.get("h", 9.0)) * base.y.length(), "mou": e.has("mou"), "leger": leger, "qui": qui}
 	# plus bas, on l'enjambe ou on marche dessus ; seul ce qui est plus haut arrête (data/vue3d.json « decor »)
 	f["bas"] = f["h"] < float(vue.conf["decor"]["enjambe_m"]) and not nom in vue.conf["decor"]["arretent"]
 	for cle in ["f", "trous"]:
@@ -51,6 +51,64 @@ func poser(qui: Variant, nom: String, p: Vector2, base: Basis, noeud: Node = nul
 	if not _par.has(qui):
 		_par[qui] = []
 	_par[qui].append(f)
+	_bousculer(f)
+	if not f["mou"] and (f["h"] > 0.25 or f["r"] > 0.5 * vue.U):
+		vue.herbe_genee(f["p"])
+
+
+var _poussees: Dictionary = {}         # paires déjà séparées : chaque chose ne se déplace qu'une fois pour une autre
+
+
+## Une chose qui vient après (un bâtiment qu'on monte, un arbre du morceau d'à côté) prend la place d'une plus légère :
+## la pierre ou le buisson s'écarte au lieu de rester dans le mur (Axel, 2/1/2027).
+func _bousculer(f: Dictionary) -> void:
+	if f["leger"] <= 0 and not f["mou"]:     # un bâtiment neuf : les places déjà trouvées autour de lui ne valent plus
+		var neuf := "%s%s" % [f["nom"], Vector2i(f["p"])]
+		if not _poussees.has(neuf):
+			_poussees[neuf] = true
+			var large: float = f["r"] + 3.0 * vue.U
+			for k in _ecarts.keys():
+				if _ecarts[k][1].distance_squared_to(f["p"]) < large * large:
+					_ecarts.erase(k)
+	for g in _pres_de(f["p"], f["r"]):
+		if g["leger"] <= f["leger"] or not (g["qui"] is Vector2i or g["qui"] is int) or is_same(g["qui"], f["qui"]) or f["p"].distance_to(g["p"]) > f["r"] + g["r"]:
+			continue
+		var cle := "%s%s/%s%s" % [g["nom"], Vector2i(g["p"]), f["nom"], Vector2i(f["p"])]
+		if _poussees.has(cle) or not f["f"].any(func(q): return g["f"].any(func(t): return not Geometry2D.intersect_polygons(q, t).is_empty())):
+			continue
+		_poussees[cle] = true
+		for k in _ecarts.keys():
+			if _ecarts[k][1].distance_squared_to(g["p"]) < 9.0 * vue.U * vue.U:
+				_ecarts.erase(k)
+		vue.a_ecarter[g["qui"]] = true
+
+
+func _pres_de(p: Vector2, r: float) -> Array:
+	var res := []
+	var a := Vector2i(((p - Vector2.ONE * r) / CASE).floor())
+	var b := Vector2i(((p + Vector2.ONE * r) / CASE).floor())
+	for y in range(a.y, b.y + 1):
+		for x in range(a.x, b.x + 1):
+			for f in _cases.get(Vector2i(x, y), []):
+				if not f in res:
+					res.append(f)
+	return res
+
+
+## Ce qui empêche l'herbe de pousser dans ce carré (les choses pleines : roches, troncs, murs).
+func pleins(coin: Vector2, cote: float) -> Array:
+	return _pres_de(coin + Vector2.ONE * cote * 0.5, cote * 0.5 + 2.0 * vue.U).filter(func(f): return not f["mou"])
+
+
+## Une touffe large de marge, en p, entrerait-elle dans une de ces choses ?
+func perce(l: Array, p: Vector2, marge: float) -> bool:
+	for f in l:
+		if p.distance_squared_to(f["p"]) > (f["r"] + marge) * (f["r"] + marge):
+			continue
+		for q in f["f"]:
+			if Geometry2D.is_point_in_polygon(p, q) or _bord(p, q).distance_to(p) < marge:
+				return true
+	return false
 
 
 var _ecarts: Dictionary = {}           # chose -> son décalage, trouvé une fois pour toutes : rien ne bouge sous nos yeux
@@ -60,7 +118,7 @@ var _ecarts: Dictionary = {}           # chose -> son décalage, trouvé une foi
 func ecart(id: String, nom: String, p: Vector2, base: Basis) -> Vector2:
 	var cle := "%s%d,%d" % [id, int(p.x), int(p.y)]
 	if _ecarts.has(cle):
-		return _ecarts[cle]
+		return _ecarts[cle][0]
 	var e := de(nom)
 	var res := Vector2.ZERO
 	if not e.is_empty() and not e.get("f", []).is_empty():
@@ -75,8 +133,11 @@ func ecart(id: String, nom: String, p: Vector2, base: Basis) -> Vector2:
 		var portee: float = float(vue.conf["decor"]["ecart_max_m"]) * vue.U
 		var mieux := _mord(l, p, r)
 		if mieux > 1.5:
+			var bati := _pres_de(p, r).any(func(f): return f["leger"] <= 0 and p.distance_to(f["p"]) < r + f["r"])
 			var a0 := float(absi(hash(cle)) % 628) / 100.0
-			for d in [0.25, 0.5, 0.75, 1.0]:
+			for d in [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0]:
+				if d > 1.0 and not bati:          # seul un bâtiment repousse plus loin
+					break
 				for k in 10:
 					var v: Vector2 = Vector2.from_angle(a0 + k * TAU / 10.0) * portee * d
 					if vue.eau(p + v) > vue.hauteur(p + v) and vue.eau(p) <= vue.hauteur(p):
@@ -87,8 +148,34 @@ func ecart(id: String, nom: String, p: Vector2, base: Basis) -> Vector2:
 						res = v
 				if mieux <= 1.5:
 					break
-	_ecarts[cle] = res
+	_ecarts[cle] = [res, p]
 	return res
+
+
+## Une plante sans contour (fleur, herbe haute, champignon) sort de la roche ou du mur où la carte l'a semée.
+func hors_des_pleins(p: Vector2, nom: String, base: Basis) -> Vector2:
+	if not de(nom).is_empty() and not de(nom).get("f", []).is_empty():
+		return p
+	var marge: float = clampf(vue.maillage(nom).get_aabb().size.x * 0.3 * base.x.length(), 0.05, 0.35) * vue.U
+	var q := p
+	for tour in 3:
+		var pire := Vector2.ZERO
+		for f in _pres_de(q, marge):
+			if f["mou"] or q.distance_squared_to(f["p"]) > (f["r"] + marge) * (f["r"] + marge):
+				continue
+			for l in f["f"]:
+				var b := _bord(q, l)
+				var d := q.distance_to(b)
+				var dedans := Geometry2D.is_point_in_polygon(q, l)
+				if dedans or d < marge:
+					var n: Vector2 = (q - b) / d if d > 0.01 else (q - f["p"]).normalized()
+					var s: Vector2 = -n * (d + marge) if dedans else n * (marge - d)
+					if s.length_squared() > pire.length_squared():
+						pire = s
+		if pire == Vector2.ZERO:
+			break
+		q += pire * 1.02
+	return q if q.distance_to(p) < 3.0 * vue.U else p
 
 
 ## Surface partagée entre les contours l, posés en p, et tout ce qui est déjà là.

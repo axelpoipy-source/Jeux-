@@ -167,3 +167,13 @@ Axel, 02/01/2027 : « les animations des animaux doivent être plus fluides », 
 - **Caméra libre** : touche N ou tuile « Caméra libre », en créatif et dehors. Elle va jusqu'à « haut_m », le paysage se charge autour d'elle (`vue.ici()`), le personnage attend.
 - **Plafonds** : `plafond_3d.gd`, montrés seulement à qui regarde de l'intérieur : plats à poutres, ou ronds (chaume, peaux) selon la pièce ; la porte y ouvre sur le plein jour, la bouche d'une grotte aussi (`acteur_3d._ouvrir_sur_le_jour`).
 - Ce que les shaders retirent près de la caméra se règle sur « devant_l_oeil » et « heros_vu » : à la première personne, rien ne pâlit devant l'œil.
+
+## Arbres à branches, rien ne se fond dans rien (2 janvier, retours d'Axel)
+
+- **Un arbre a son bois** (« il faut des branches, pas juste un tronc et des feuilles posées dans le vide ») : `outils/modeles3d/flore.py`, `PORTS` dit le port de chaque espèce (hauteur du fût, charpentières, angle, houppier), `charpente()` fait les branches, les feuilles pendent à leurs bouts. Les premières branches laissent passer debout. L'aulne blanc est l'objet `cypres_chauve` (nom gardé pour les parties commencées), son modèle `aulne_blanc`.
+- **Empreintes** : après `empreintes.py`, ne garder que les choses qui bloquent le pas ; meubles (`mob_*`) et escaliers n'y entrent pas.
+- **Qui laisse la place** : `vue.leger(def)` : 0 un bâtiment, 1 un arbre ou un gros bloc, 2 une pierre ou un buisson. Le plus léger s'écarte (`formes_3d.gd` `ecart`, `_bousculer`), même si le bâtiment arrive après lui. L'herbe s'arrête au pied de ce qui est plein (`terrain_3d.gd` `herber`, `formes.perce`).
+- **Dans la pente** : `data/vue3d.json` « pierres » « suivent_la_pente », les catégories qui se couchent sur le sol (`vue.pose_de`).
+- **Le lointain net** : les peintures du sol et des roches ont un second motif, plus large, qui prend le relais au loin (`sol_monde`, `argile`) ; `lissage.gdshader` raffermit sans grain ; filtrage anisotrope de niveau 3.
+- **Cadence** : en 3D, un pas trop long se borne (`cadence.gd`), la caméra suit par un ressort exact ; une touche dont le relâcher s'est perdu est lâchée (`lacher_les_touches`). Marche et course : 0,3 s au plus, `data/vue3d.json` « demarche ».
+- Vérifier : `tests/test_accords_3d.gd`, `tests/test_gestes_3d.gd`.

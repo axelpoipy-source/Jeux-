@@ -63,6 +63,7 @@ limits/webrtc/max_channel_in_buffer_kb=4096
 
 ; Pixels nets : filtrage « nearest », jamais d'interpolation.
 textures/canvas_textures/default_texture_filter=0
+textures/default_filters/anisotropic_filtering_level=3
 environment/defaults/default_clear_color=Color(0.239, 0.29, 0.42, 1)
 ; Pas d'arrondi du moteur : il cale chaque personnage sur l'unité du monde (4 pixels d'écran en 1080p) et la
 ; caméra sur le pixel de la zone de jeu, d'où des micro-saccades en marchant (Axel, 23/12). C'est

@@ -298,13 +298,30 @@ func entree(e: InputEvent) -> bool:
 	h._pointeur = milieu
 	h._souris = true
 	if e is InputEventMouseMotion:
-		tourner(e.relative * deg_to_rad(float(vue.conf["yeux"]["souris_degres"])))
+		if not _sursaut(e.relative):
+			tourner(e.relative * deg_to_rad(float(vue.conf["yeux"]["souris_degres"])))
 		if h._maintien:
 			vue.partie.glisser(h._point_du_monde(milieu))
 		return true
 	if e is InputEventMouseButton:
 		e.position = milieu
 		e.global_position = milieu
+	return false
+
+
+## Sous Windows, le navigateur glisse parfois, souris tenue, un faux mouvement de plusieurs centaines de points, souvent
+## en arrière : la vue sautait puis revenait. Un écart énorme que rien n'annonçait ne compte pas ; s'il dure, c'est la main.
+var _geste_px := 0.0
+var _sursauts := 0
+
+
+func _sursaut(d: Vector2) -> bool:
+	var l := d.length()
+	if l > 110.0 and l > _geste_px * 6.0 and _sursauts < 2:
+		_sursauts += 1
+		return true
+	_sursauts = 0
+	_geste_px = lerpf(_geste_px, l, 0.35)
 	return false
 
 

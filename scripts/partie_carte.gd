@@ -1267,7 +1267,8 @@ func _process(delta: float) -> void:
 			Etat._ressenti.erase("rechauffe_dit")     # le message reviendra au prochain feu
 		if hud:
 			hud.maj_tribu()
-	if _depuis_sauvegarde >= SAUVEGARDE_AUTO_S and Etat.vivant:
+	# en 3D, la sauvegarde attend qu'il s'arrête un instant : écrite en pleine course, elle se voyait
+	if _depuis_sauvegarde >= SAUVEGARDE_AUTO_S and Etat.vivant and (not monde.en_3d() or _depuis_sauvegarde >= SAUVEGARDE_AUTO_S * 3.0 or humain == null or humain.allure_vue < 4.0):
 		sauvegarder()
 
 
