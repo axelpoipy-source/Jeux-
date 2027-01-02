@@ -92,7 +92,7 @@
     ]
   },
   "touches_3d": {
-    "note": "La version 3D : Espace saute (Axel, 1er janvier), E agit, comme dans les jeux en 3D ; le reste ne change pas.",
+    "note": "La version 3D : Espace saute (Axel, 1er janvier), E agit sur ce que vise le point du milieu, le clic gauche y porte l'outil en main (2 janvier), comme dans les jeux en 3D ; le reste ne change pas.",
     "sauter": ["Space"],
     "yeux": ["O"],
     "camera_libre": ["N"],
@@ -113,7 +113,8 @@
     "bas": "Aller en bas",
     "agir": "Agir / ramasser",
     "sauter": "Sauter",
-    "yeux": "Première personne (Alt : rendre la souris)",
+    "agir_3d": "Se servir de ce qu'on regarde",
+    "yeux": "Première personne, en créatif (Alt : rendre la souris)",
     "camera_libre": "Caméra libre, en créatif (Espace : monter)",
     "fabriquer": "Fabriquer",
     "utiliser": "Utiliser ce qu'on a en main (ou clic droit)",
@@ -165,6 +166,7 @@
     "note_refus": "refus : pourquoi une action ne se fait pas, dit par Etat.refuser (hud.refuser_pour). Aucun refus muet (demande d'Axel, 22/12) : tout nouveau refus a sa phrase, 60 signes au plus.",
     "refus": {
       "rien": "Rien à portée",
+      "rien_vise": "Il n'y a rien à toucher là où tu regardes",
       "tri": "Rien ici de ce que tu as choisi de ramasser",
       "enfant": "Trop jeune pour faire cela",
       "enfant_tache": "Trop jeune pour travailler",

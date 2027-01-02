@@ -190,7 +190,7 @@
     "effet": "poussiere_chute",
     "textes": {
       "deplacer": "Déplacer le chantier", "annuler": "Annuler le chantier : tout ce qui est déposé revient",
-      "deconstruire": "Déconstruire", "choisir": "Touche le bâtiment à déconstruire", "quitter": "Arrêter",
+      "deconstruire": "Déconstruire", "choisir": "Touche le bâtiment à déconstruire", "choisir_yeux": "Regarde le bâtiment à déconstruire et appuie sur E", "choisir_yeux_doigt": "Regarde le bâtiment à déconstruire et appuie sur la main", "quitter": "Arrêter",
       "rendu": "Ce qui te revient", "confirmer": "Retirer", "garder": "Garder",
       "feu": "Le feu réunit la tribu : il reste", "derniere_reserve": "Il faut garder une réserve", "reserve_pleine": "Vide d'abord la réserve", "brule": "Trop tard, ça brûle"
     }

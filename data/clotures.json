@@ -230,6 +230,8 @@
     "gomme": "Effacer",
     "reprendre": "Revenir en arrière",
     "aide": "Trace ta palissade. Touche un pieu pour y mettre une porte.",
+    "touches_yeux": "Clic gauche tenu : tracer en regardant. %s : valider. Clic droit : annuler. Retour arrière : défaire. %s : effacer.",
+    "bouton_yeux": "Tiens le bouton au-dessus de la main et regarde où tracer.",
     "aide_gomme": "Passe sur ce que tu veux enlever.",
     "fermee": "Enceinte fermée : les bêtes restent dehors",
     "ouverte": "Il reste une ouverture : les bêtes passent",

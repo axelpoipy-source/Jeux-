@@ -15,9 +15,13 @@ static func conf() -> Dictionary:
 	return Donnees.camp.get("degager", {})
 
 
+## Par ses yeux, la touche d'action cueille à la main même bâton en main : lui n'arrache que d'un clic (visee_3d.gd).
+static var a_la_main := false
+
+
 ## Le joueur a-t-il en main de quoi dégager ?
 static func en_main() -> bool:
-	return Etat.en_main_pour(GESTE) != ""
+	return not a_la_main and Etat.en_main_pour(GESTE) != ""
 
 
 ## L'outil est en main et cet objet peut s'enlever.
