@@ -1025,6 +1025,8 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 	# prédateurs : rares, un au plus par territoire (data/carte/generation.json « predateurs »)
 	var conf_pr: Dictionary = conf.get("predateurs", {})
 	var predateur_permis := not conf_pr.is_empty() and morceau_elu(conf_pr, cx, cy)
+	# autour de la grotte de départ, on garde de la place pour bâtir
+	var au_depart := ((Vector2(cx, cy) + Vector2(0.5, 0.5)) * n).distance_to(depart / case_u)
 	for zj in range(0, n, z):
 		for zi in range(0, n, z):
 			if Souffle.trop():
@@ -1044,6 +1046,8 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 					if not r["milieux"].any(func(x): return x in nuances):
 						continue
 				elif not (biome_zone in r.get("biomes", [])):
+					continue
+				if r.has("loin_du_depart_cases") and au_depart < float(r["loin_du_depart_cases"]):
 					continue
 				if r.has("nappe") and not _dans_la_nappe(r["nappe"], i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2):
 					continue
