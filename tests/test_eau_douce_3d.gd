@@ -35,6 +35,9 @@ func _initialize() -> void:
 	await _lac(lieux["lac"])
 	await _nager(lieux["trou"])
 	await _mer(gen)
+	_sans_lac_sur_le_sable()
+	for q in [Vector2(2919.5, -3472.4)] + _plages(gen, 30).slice(0, 3).map(func(r): return r[0]):      # la première : là où l'on a vu le trou
+		await _eau_vue(q)
 	etat.effacer_sauvegarde()
 	print("test_eau_douce_3d : ", "OK" if echecs == 0 else "%d ÉCHEC(S)" % echecs)
 	quit(1 if echecs else 0)
@@ -199,3 +202,53 @@ func _mer(g) -> void:
 		bas = minf(bas, y)
 		haut = maxf(haut, y)
 	verifier(haut - bas > 0.15 and haut - bas < 1.6, "la houle monte et descend (%.2f m)" % (haut - bas))
+
+
+## Les plages de ce monde, de la plus large à la moins large : [ligne d'eau, vers le large, largeur, cases d'eau douce sur le sable].
+func _plages(g, combien: int) -> Array:
+	var res := []
+	for k in 3000:
+		var q: Vector2 = g.depart + Vector2.from_angle(k * 2.4) * sqrt(k) * 260.0
+		var v := Vector3.ZERO
+		for e in 4:
+			v = g.au_large(q.x, q.y)
+			if absf(v.z) > 60.0:
+				break
+			q += Vector2(v.x, v.y) * -v.z * 16.0
+		if absf(v.z) > 60.0 or absf(g.au_large(q.x, q.y).z) > 0.2 or g.reseau.lire(q.x, q.y).x > -6.0 or res.any(func(r): return r[0].distance_to(q) < 700.0):
+			continue
+		var n := 0
+		for m in range(1, int(g.largeur_plage(q.x, q.y))):
+			var s: Vector2 = ((q - Vector2(v.x, v.y) * m * 16.0) / 16.0).round()
+			n += int(g.au_large(s.x * 16.0, s.y * 16.0).z < -0.5 and g.sommet_brut(int(s.x), int(s.y))[2] == "douce")
+		res.append([q, Vector2(v.x, v.y), g.largeur_plage(q.x, q.y), n])
+		if res.size() >= combien:
+			break
+	res.sort_custom(func(a, b): return a[2] > b[2])
+	return res
+
+
+## Un lac né en pleine plage y creusait un grand trou à sec (essai 3D, 02/01/2027).
+func _sans_lac_sur_le_sable() -> void:
+	var vues := 0
+	var cases := 0
+	for graine in [7, 11, 42, 2027]:
+		for r in _plages(load("res://scripts/generateur_carte.gd").new(graine), 40):
+			vues += 1
+			cases += r[3]
+	verifier(vues > 60 and cases == 0, "aucun lac sur le sable (%d plages de quatre mondes, %d cases)" % [vues, cases])
+
+
+## Là où la carte dit « de l'eau », on en voit : ni trou à sec, ni eau sous le sol.
+func _eau_vue(p: Vector2) -> void:
+	await _aller(p)
+	var v = _p.vue3d
+	var eaux := 0
+	var sec := 0
+	for j in range(-36, 37):
+		for i in range(-36, 37):
+			var q: Vector2 = ((p / 16.0).round() + Vector2(i, j)) * 16.0
+			if v.pret_a(q) and _p.monde.eau_a(q) != 0:
+				eaux += 1
+				sec += int(v._terrains[_p.monde.morceau_de(q)].niveau(q) < -0.6 or v.eau(q) < v.hauteur(q) - 0.1)
+	verifier(eaux > 100 and sec <= eaux / 200, "toute l'eau de la carte se voit autour de cette plage (%d cases, %d à sec)" % [eaux, sec])

@@ -36,7 +36,7 @@ func _eau(x: float, y: float) -> float:
 	var a: float = gen.relief(x, y)
 	var d := (a - float(alt["mer"])) / float(conf["rivage"]["pente_mer"])
 	if a < float(alt["collines"]) + 0.1:
-		d = minf(d, maxf((float(conf["bruits"]["lac"]["seuil"]) - gen._b("lac", x, y)) / float(conf["rivage"]["pente_lac"]), (a - float(alt["collines"])) / float(conf["rivage"]["pente_mer"])))
+		d = minf(d, -gen.cases_de_lac(x, y, a))
 	return minf(minf(d, gen.reseau.loin(x, y, 30.0)), 30.0)
 
 

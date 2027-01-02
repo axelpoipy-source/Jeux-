@@ -51,8 +51,7 @@ func dans_un_lac(x: float, y: float) -> float:
 	var a := gen.relief(x, y)
 	if a > float(alt["collines"]) + 0.5 or a < float(alt["mer"]) - 0.06:
 		return -99.0
-	var r: Dictionary = gen.conf["rivage"]
-	return minf((gen._b("lac", x, y) - float(gen.conf["bruits"]["lac"]["seuil"])) / float(r["pente_lac"]), (float(alt["collines"]) - a) / float(r["pente_mer"]))
+	return gen.cases_de_lac(x, y, a)
 
 
 ## Le lac de ce nœud, ou [] ; il se reconnaît de proche en proche, une fois pour toutes.

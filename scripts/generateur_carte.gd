@@ -554,7 +554,7 @@ func sommet_brut(i: int, j: int) -> Array:
 				var t := "eau_profonde" if v < largeur * 0.45 else "eau"
 				return [index_terrain[t], "fleuve", "fleuve"]
 			return [index_terrain["eau"], "riviere", "riviere"]
-	if a < float(alt["collines"]) and _b("lac", x, y) > float(bconf["lac"]["seuil"]):
+	if a < float(alt["collines"]) and cases_de_lac(x, y, a) > 0.0:
 		return [index_terrain["eau"], "lac", "douce"]
 	var mo: Dictionary = conf["montagne"]
 	if a > float(alt["neige"]):
@@ -589,6 +589,16 @@ func au_large(x: float, y: float) -> Vector3:
 	var l := maxf(g.length(), 0.0012)
 	g /= l
 	return Vector3(g.x, g.y, (float(conf["altitudes"]["mer"]) - _b("altitude", x, y) * e) / l)
+
+
+## À combien de cases on est dans un lac (négatif : à terre), a étant l'altitude que dessinent les rives. Aucun ne
+## naît sur la plage : il s'arrête derrière elle (« lac_cases »), sinon son lit creusait un trou à sec dans le sable.
+func cases_de_lac(x: float, y: float, a: float) -> float:
+	var c: Dictionary = conf["rivage"]
+	var n := minf((_b("lac", x, y) - float(conf["bruits"]["lac"]["seuil"])) / float(c["pente_lac"]), (float(conf["altitudes"]["collines"]) - a) / float(c["pente_mer"]))
+	if n > -10.0 and not _plage.is_empty():
+		n = minf(n, -au_large(x, y).z - largeur_plage(x, y) - float(_plage["lac_cases"]))
+	return n
 
 
 ## Largeur de la plage en ce point de la côte, en cases (generation.json « plage »).
@@ -657,9 +667,9 @@ func _rivage(x: float, y: float, a: float) -> void:
 		fond = maxf(fond, clampf((largeur - v) / float(r.get("largeur_max", largeur)), 0.0, 1.0))
 	var collines := float(alt["collines"])
 	if a > large and a < collines + 0.1:
-		var l := _b("lac", x, y) - float(conf["bruits"]["lac"]["seuil"])
-		niveau = maxf(niveau, minf(l / float(c["pente_lac"]), (collines - a) / float(c["pente_mer"])))
-		fond = maxf(fond, clampf(l / float(c["creux_lac"]), 0.0, 1.0))
+		var l := cases_de_lac(x, y, a)
+		niveau = maxf(niveau, l)
+		fond = maxf(fond, clampf(l * float(c["pente_lac"]) / float(c["creux_lac"]), 0.0, 1.0))
 	niveau = clampf(niveau, 0.06, 2.0) if niveau > 0.0 else clampf(niveau, -2.0, -0.06)
 
 
