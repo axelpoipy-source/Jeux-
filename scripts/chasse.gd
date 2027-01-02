@@ -168,7 +168,7 @@ static func porter(o: Node, h: Node2D, meneur := true) -> void:
 		perdre_trait(o, h, meneur)      # envolée, terrée ou déjà tombée : le trait passe
 		return
 	var c := reglages("coup")
-	var d: float = h.position.distance_to(o.position)
+	var d: float = h.position.distance_to(h.partie.la_ou_on_la_voit(o) if meneur and h.partie != null and h.partie.has_method("la_ou_on_la_voit") else o.position)
 	var lim := portee_coup(o, meneur)
 	var touche: bool = d <= lim + float(c.get("tolerance_px", 12))
 	if arme_de_jet(arme(o.def, meneur)):
@@ -233,6 +233,10 @@ static func _faire(o: Node, h: Node2D) -> void:
 ## prédateur qui bat en retraite n'est pas poursuivi.
 static func _suite(o: Node, h: Node2D, meneur: bool) -> void:
 	if not is_instance_valid(h) or h.distant:
+		return
+	# par ses yeux, le joueur vise chaque coup : personne ne court la bête à sa place
+	if meneur and h.partie != null and h.partie.has_method("par_ses_yeux") and h.partie.par_ses_yeux() and is_instance_valid(o) \
+			and (o.abattue or munition_manquante(o.def) == ""):
 		return
 	if is_instance_valid(o) and o.est_interactif() and not (est_predateur(o.def) and not o.abattue and o.fuit()) \
 			and a_traquer(o, meneur) and o.verifier(meneur)["ok"]:

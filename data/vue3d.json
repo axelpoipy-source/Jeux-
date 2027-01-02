@@ -8,7 +8,13 @@
   "yeux": {
     "note": "Voir par les yeux du personnage (Axel, 1er janvier). passe_s : le temps d'entrer dans sa tête ; yeux_m, devant_m : ses yeux, au-dessus et en avant de l'os de la tête ; pres_m : plus près, rien n'est dessiné ; rame_m : en barque, ses yeux reculent et montent d'autant ; tete_par_s : plus petit, le pas secoue moins ; feuilles_m : les feuilles plus proches s'écartent.",
     "passe_s": 0.5, "ouverture": 68, "yeux_m": 0.07, "devant_m": 0.10, "baisse_devant_m": 0.2, "pres_m": 0.05, "rame_m": 0.14, "tete_par_s": 7.0, "feuilles_m": 0.3,
-    "baisse_m": 1.0, "sans_main_s": 0.8, "souris_degres": 0.11, "doigt_degres": 0.22, "glisse_px": 9
+    "baisse_m": 1.0, "sans_main_s": 0.8, "souris_degres": 0.11, "doigt_degres": 0.22, "glisse_px": 9,
+    "sol_m": 0.3, "dort_noir": 0.9,
+    "visee": {
+      "note": "Ce que vise le point au centre de l'écran (Axel, 2 janvier), scripts/vue3d/visee_3d.gd. loin_u : au-delà, on ne nomme plus rien ; portee_u : jusqu'où va la main, en unités du monde, depuis le bord de la chose ; sol_u : jusqu'où vont la houe et le bâton ; bras_m : le long du regard, l'eau et les champs ; tir_u : où retombe une flèche tirée dans le vide ; pose_u, retire_u, trace_u : d'où l'on pose, retire, clôture ; tronc_m : largeur d'un tronc pour la visée, sa ramure ne compte que s'il n'y a rien d'autre ; petit_m : la moindre largeur d'une petite chose ; aise_bete_m : marge autour d'une bête ; repete_s : touche tenue, temps avant que le geste recommence ; repete : gestes qui recommencent.",
+      "loin_u": 200, "nomme_m": 7.0, "portee_u": 34, "sol_u": 46, "bras_m": 4.0, "tir_u": 150, "pose_u": 190, "retire_u": 260, "trace_u": 190, "tronc_m": 0.85, "petit_m": 0.42, "aise_bete_m": 0.14, "repete_s": 0.3,
+      "repete": ["ramasser", "cueillir", "fouiller", "abattre", "miner", "chasser", "effrayer", "pecher", "batir", "boire", "explorer"]
+    }
   },
   "libre": {
     "note": "La caméra libre du mode créatif : vitesses en mètres par seconde, plus vite en courant et en altitude.",

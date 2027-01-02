@@ -1,7 +1,7 @@
 extends SceneTree
 ## Le personnage en mouvement, filmé de près (images à assembler) : ses gestes, l'arbre contre lui, l'eau où il entre.
 ## xvfb-run -s "-screen 0 1280x720x24" godot --fixed-fps 60 --path . --rendering-driver opengl3 -s tests/capture_gens_3d.gd -- dossier scène [une image sur n]
-## Scènes : arbre (au pied du plus proche arbre), marche, course, saut, nage.
+## Scènes : visee (la survie par ses yeux), arbre (au pied du plus proche arbre), marche, course, saut, nage.
 
 var _p: Node
 var _d: String
@@ -483,3 +483,88 @@ func yeux() -> void:
 		r.fermer_libre()
 		await _filmer(0.3)
 	print("dit fini ", r.part, " ", r.libre)
+
+
+## La survie par ses yeux : ce qu'il vise, sa case à la houe, le plan qu'il tient, sa clôture, puis les boutons du téléphone.
+func visee() -> void:
+	var etat := root.get_node("Etat")
+	var r: Node = _p.vue3d.regard
+	var h: Node2D = _p.humain
+	var m: Node = _p.monde
+	etat.creatif = false
+	r.impose = true
+	r.tenue_pour_essai = true
+	_p.hud.visible = true
+	for k in 4000:                             # un pré au sec, loin de la grotte du départ
+		var q: Vector2 = h.position + Vector2(cos(k * 2.4), sin(k * 2.4)) * (220.0 + sqrt(float(k)) * 20.0)
+		if m.champs.bechable(m.champs.case_de(q + Vector2(4, 24)))["ok"] and not m.touche_l_eau(Rect2(q - Vector2(90, 90), Vector2(180, 180))):
+			h.position = q
+			break
+	for o in m.autour(h.position, 60.0):
+		if "def" in o and not o.def.has("camp"):
+			m.retirer_objet(o)
+	for id in ["taille_silex", "maitrise_feu", "emmanchement"]:
+		root.get_node("Technologies").maitriser(id)
+	_p.hud.fermer_panneau()
+	if _p.hud.guide:
+		_p.hud.guide.visible = false
+	await _attendre()
+	var tenir := func(id: String) -> void:
+		etat.inventaire[id] = maxi(1, int(etat.inventaire.get(id, 0)))
+		etat.equipement[etat.case_main] = id
+	var voir := func(ou: Vector2, haut: float, duree := 0.1) -> void:
+		for k in 3:
+			var d: Vector3 = _p.vue3d.vers3(ou, haut) - _p.vue3d.camera.global_position
+			_p.vue3d.lacet = atan2(-d.x, -d.z)
+			r.tangage = atan2(d.y, Vector2(d.x, d.z).length())
+			for i in 8:
+				await process_frame
+		await _filmer(duree)
+	var s: Node = m.placer_objet("silex_sol", h.position + Vector2(-8, -26))
+	await voir.call(s.position, 0.05)
+	await voir.call(s.position + Vector2(60, -90), 0.0)          # rien de visé, la pierre à ses pieds
+	tenir.call("biface")
+	var a: Node = m.placer_objet("chene_1", h.position + Vector2(26, -20))
+	await _attendre()
+	await voir.call(a.position, 1.3)
+	r.visee.appuyer("outil")
+	r.visee.relacher()
+	for i in 20:
+		await process_frame
+	await _filmer(0.02)
+	var b: Node = m.placer_objet("cerf", h.position + Vector2(-40, 10))
+	b.set_process(false)
+	tenir.call("lance")
+	await _attendre()
+	await voir.call(b.position, 0.8)
+	m.retirer_objet(b)
+	tenir.call("houe")
+	await voir.call(h.position + Vector2(20, 24), 0.0)
+	r.visee.appuyer("outil")
+	r.visee.relacher()
+	for i in 200:
+		await process_frame
+	await voir.call(h.position + Vector2(4, 24), 0.0)
+	etat.creatif = true
+	etat.regler_option("yeux", true)
+	_p.commencer_placement(load("res://scripts/creatif.gd").a_poser(["hutte_herbes"]))
+	_p.vue3d.lacet = 0.6
+	r.tangage = -0.25
+	for i in 40:
+		await process_frame
+	await _filmer(0.1)
+	_p.annuler_placement()
+	_p.hud.trace.commencer("pieux")
+	await voir.call(h.position + Vector2(-60, -50), 0.0)
+	_p.hud.trace.poser_la_main()
+	await voir.call(h.position + Vector2(40, -60), 0.0)
+	_p.hud.trace.valider()
+	etat.creatif = false
+	r.tenue_pour_essai = false
+	tenir.call("biface")
+	_p.hud._taille_bouton_agir(true)
+	s = m.placer_objet("silex_sol", h.position + Vector2(8, 24))
+	await voir.call(s.position, 0.05)
+	_p.hud.basculer("menu")
+	await _filmer(0.1)
+	etat.regler_option("yeux", false)

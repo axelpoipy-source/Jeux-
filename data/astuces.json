@@ -150,7 +150,7 @@
       "rubrique": "recolte",
       "titre": "Ramasser sans relâche",
       "texte": "Garde Espace (ou le bouton main) enfoncé : tu cueilles et ramasses tout ce qui t'entoure, l'un après l'autre, jusqu'à ce que tu lâches.",
-      "texte_3d": "Garde E (ou le bouton main) enfoncé : tu cueilles et ramasses tout ce qui t'entoure, l'un après l'autre, jusqu'à ce que tu lâches.",
+      "texte_3d": "Regarde une chose, le point du milieu dessus, et appuie sur E (ou sur la main) : tu la prends. Garde la touche enfoncée et tourne la tête vers la suivante.",
       "declencheurs": [
         "fait:cueillir",
         "fait:ramasser"
@@ -235,6 +235,7 @@
       "rubrique": "outils",
       "titre": "Le sac et les mains",
       "texte": "Tout ce que tu ramasses va dans le sac à dos (icône en haut). Un outil ne sert que s'il est en main : choisis sa case dans la barre du bas, à la molette ou en la touchant. Sac ouvert, Ctrl + clic (ou un appui long) envoie une chose dans la barre, et l'en retire.",
+      "texte_3d": "Tout ce que tu ramasses va dans le sac à dos (icône en haut). Choisis l'outil à prendre en main dans la barre du bas, à la molette ou en la touchant : le clic gauche (au doigt, le bouton de l'outil) s'en sert là où tu regardes. Sac ouvert, Ctrl + clic (ou un appui long) envoie une chose dans la barre, et l'en retire.",
       "declencheurs": [
         "fait:equiper",
         "echec:outil_au_sac"
@@ -291,6 +292,7 @@
       "rubrique": "outils",
       "titre": "Dégager le sol",
       "texte": "Bâton à fouir en main, touche une herbe, un buisson, une souche ou un rocher pour l'enlever pour de bon. Garde la main appuyée : tout le cercle autour de toi se vide. Les arbres, eux, s'abattent d'abord à la hache.",
+      "texte_3d": "Bâton à fouir en main, regarde une herbe, un buisson, une souche ou un rocher et fais un clic gauche (au doigt, le bouton de l'outil) : il s'en va pour de bon. Garde le clic enfoncé et passe au suivant. Les arbres, eux, s'abattent d'abord à la hache.",
       "declencheurs": [
         "signal:baton_fouir_taille",
         "fait:degager"
@@ -301,6 +303,7 @@
       "rubrique": "recolte",
       "titre": "Bêcher et semer",
       "texte": "Houe en main, glisse le doigt sur l'herbe : ton champ prend la forme que tu traces. Repasse sur la terre bêchée pour semer les grains de ton sac. Quand les épis sont mûrs, moissonne-les, à la faucille si tu en as une. Rien ne pousse l'hiver.",
+      "texte_3d": "Houe en main, regarde l'herbe et fais un clic gauche (au doigt, le bouton de l'outil) : case après case, ton champ prend la forme que tu veux. Un clic sur la terre bêchée sème les grains de ton sac. Quand les épis sont mûrs, moissonne-les, à la faucille si tu en as une. Rien ne pousse l'hiver.",
       "declencheurs": [
         "signal:houe_faite",
         "fait:becher"

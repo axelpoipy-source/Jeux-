@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2027-01-02c",
+      "date": "2 janvier, petit matin",
+      "notes": [
+        {
+          "icone": "ui/reglages/yeux.png",
+          "texte": "Essai 3D : en survie, tu joues maintenant toujours par les yeux de ton personnage."
+        },
+        {
+          "icone": "ui/guide/main.png",
+          "texte": "Plus rien n'est choisi à ta place : regarde une chose et appuie sur E pour t'en servir."
+        },
+        {
+          "icone": "ui/ressources/biface.png",
+          "texte": "Clic gauche avec un outil : il frappe, creuse ou bêche là où vise le point du milieu de l'écran."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Bâtir, clôturer et démolir se font aussi du regard, sans quitter les yeux de ton personnage."
+        }
+      ]
+    },
+    {
       "id": "2027-01-02b",
       "date": "2 janvier, petit matin",
       "notes": [
