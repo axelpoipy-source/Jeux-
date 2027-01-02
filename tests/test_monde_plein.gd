@@ -23,6 +23,7 @@ func _initialize() -> void:
 	etat.effacer_sauvegarde()
 	var choses := {7: 0, 8: 0}
 	var betes := {7: 0, 8: 0}
+	var morceaux := {7: 0, 8: 0}
 	var arbres := 0
 	for version in [7, 8]:
 		etat.version_monde = version
@@ -32,6 +33,7 @@ func _initialize() -> void:
 				for cx in range(-60, 60, 10):
 					if not gen.milieu_de(gen.sommet_brut(cx * 24 + 12, cy * 24 + 12)) in ["plaine", "collines_nues"]:
 						continue
+					morceaux[version] += 1
 					for o in gen.morceau(cx, cy)["objets"]:
 						var def: Dictionary = D.objets.get(o["id"], {})
 						choses[version] += 1
@@ -39,7 +41,10 @@ func _initialize() -> void:
 						var c := Vector2i((o["pos"] / gen.case_u).floor())
 						if version == 8 and def.get("categorie", "") in ["arbre", "fruitier"] and gen.milieu_de(gen.sommet_brut(c.x, c.y)) in ["plaine", "collines_nues"]:
 							arbres += 1
-	verifier(choses[8] > choses[7] * 1.1 and choses[8] < choses[7] * 1.6, "la prairie est plus remplie, sans étouffer le jeu (%d choses, avant %d)" % [choses[8], choses[7]])
+	# par morceau de prairie : les plages en ont pris quelques-uns
+	var plein := float(choses[8]) / morceaux[8]
+	var avant := float(choses[7]) / morceaux[7]
+	verifier(plein > avant * 1.1 and plein < avant * 1.6, "la prairie est plus remplie, sans étouffer le jeu (%.1f choses par morceau, avant %.1f)" % [plein, avant])
 	verifier(betes[8] > betes[7] * 1.1 and betes[8] < betes[7] * 2.2, "plus de bêtes (%d, avant %d)" % [betes[8], betes[7]])
 	verifier(arbres == 0, "toujours aucun arbre en plaine")
 
