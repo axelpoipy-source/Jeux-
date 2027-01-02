@@ -808,3 +808,10 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Dans un bâtiment bâti par la cité, on visite : pas de meubles à poser, et un poste de travail s'explique sans ouvrir sa fenêtre.
 - Dans une partie à plusieurs, l'invité n'ouvre pas les bâtiments de la cité, et n'ouvre les autres qu'après l'hôte.
 - Huit étages sur soixante-huit n'ont pas de places prévues pour les gens (écurie, rempart, haut des moulins et de l'horloge, salle des malades) : ils s'y tiennent au hasard.
+
+## Fossés et canaux creusés en 3D (02/01/2027)
+
+- Un fossé se creuse case par case, d'un coup chacune : on ne voit pas la terre descendre pelletée après pelletée.
+- On descend dans un fossé et on en remonte sans effort particulier ; il ne s'éboule pas et la pluie ne le remplit pas. À plat (2D), il reste un dessin.
+- Dans un canal, l'eau scintille sur place : elle ne montre pas son sens comme une rivière.
+- La fosse à provisions du camp et le trou d'eau restent des modèles posés sur le sol.

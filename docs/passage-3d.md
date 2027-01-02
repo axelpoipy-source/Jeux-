@@ -26,6 +26,7 @@ Toutes les règles du jeu restent celles de la carte à plat (16 unités = 1 mè
 | `bataille_3d.gd`, `reperes_3d.gd` | ordres, jauges, brouillard de guerre ; cercles et repères au sol |
 | `crue_3d.gd`, `incendie_3d.gd`, `temps_3d.gd` | l'eau qui monte, le feu qui prend, le temps qu'il fait |
 | `traces_3d.gd`, `effets_3d.gd` | ce qui vole au travail et reste au sol ; fumées, poussières, gerbes |
+| `fosses_3d.gd` | fossés et canaux, creusés d'un trait dans le sol ; l'eau et les margelles des canaux ; leur tracé pâle |
 | `mines_3d.gd` | les fosses de mine, creusées dans le sol, leur minerai et leurs déblais |
 | `galerie_3d.gd`, `piece_3d.gd` | sous terre, et chez soi |
 | `grande_piece_3d.gd` | l'intérieur d'un grand bâtiment, un étage à la fois |
