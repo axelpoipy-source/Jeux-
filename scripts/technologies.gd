@@ -84,11 +84,16 @@ func a_apprendre(req: Dictionary) -> String:
 
 
 func modificateur(cle: String) -> float:
+	if not _qui_modifie.has(cle):
+		_qui_modifie[cle] = Donnees.technologies.filter(func(t): return t.get("effets", {}).get("modificateurs", {}).has(cle))
 	var m := 1.0
-	for t in Donnees.technologies:
+	for t in _qui_modifie[cle]:
 		if etat(t["id"]) == MAITRISEE:
-			m *= float(t.get("effets", {}).get("modificateurs", {}).get(cle, 1.0))
+			m *= float(t["effets"]["modificateurs"][cle])
 	return m * Etat.modificateur_porte(cle)
+
+
+var _qui_modifie: Dictionary = {}      # modificateur -> les savoirs qui y touchent (demandé à chaque image)
 
 
 # ------------------------------------------------------------------ points de savoir

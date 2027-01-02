@@ -726,8 +726,9 @@ func regler_dessin(s: Sprite3D, a: AnimatedSprite2D) -> void:
 	if t == null:
 		s.visible = false
 		return
-	if s.texture != t:
-		s.texture = t
+	if s.get_meta("image", null) != t:
+		s.set_meta("image", t)
+		s.texture = Donnees.a_montrer(t)
 	s.pixel_size = absf(a.scale.y) / U
 	s.centered = a.centered
 	s.offset = Vector2(a.offset.x, -a.offset.y) + Vector2(a.position.x, -a.position.y) / maxf(absf(a.scale.y), 0.01) \
@@ -1335,16 +1336,17 @@ const ObjetCarteType := preload("res://scripts/objet_carte.gd")
 ## la bête, large comme elle. Au repos, leurs doubles de la carte s'écartent aussi, pour ne pas revenir l'un dans l'autre.
 func _ecarter(delta: float) -> void:
 	var l: Array = _vifs.filter(func(a): return is_instance_valid(a) and a._rayon > 0.0 and a.visible and a._ici != Vector2.INF and a.position.distance_squared_to(camera.position) < 3600.0)
+	var tailles: Array = l.map(func(a): return a._demi + a._rayon)
 	for i in l.size():
 		var a: Node3D = l[i]
 		for j in range(i + 1, l.size()):
 			var b: Node3D = l[j]
+			var portee: float = (tailles[i] + tailles[j] + 0.7) * U
+			if a._ici.distance_squared_to(b._ici) > portee * portee:      # presque toutes les paires s'arrêtent là
+				continue
 			var la: bool = a is Vehicules and a.lourd
 			var lb: bool = b is Vehicules and b.lourd
 			if la and lb:                        # les voitures d'un même train se touchent
-				continue
-			var portee: float = (a._demi + a._rayon + b._demi + b._rayon + 0.7) * U
-			if a._ici.distance_squared_to(b._ici) > portee * portee:
 				continue
 			var da: Vector2 = Vector2(sin(a._cap), cos(a._cap)) * a._demi * U
 			var db: Vector2 = Vector2(sin(b._cap), cos(b._cap)) * b._demi * U
