@@ -2,6 +2,32 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2027-01-02a",
+      "date": "2 janvier, nuit",
+      "notes": [
+        {
+          "icone": "ui/ressources/bois.png",
+          "texte": "Essai 3D : les arbres ont de vraies branches, chaque espèce a sa silhouette, et l'aulne blanc est enfin un aulne."
+        },
+        {
+          "icone": "ui/reglages/yeux.png",
+          "texte": "De loin comme de près, les arbres, les rochers et le sol restent nets."
+        },
+        {
+          "icone": "ui/icone_recentrer.png",
+          "texte": "Fini les à-coups en marchant et la touche qui reste bloquée. On passe de la marche à la course en un instant."
+        },
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "L'herbe ne traverse plus les rochers, et une pierre s'écarte quand tu bâtis dessus."
+        },
+        {
+          "icone": "ui/icone_carte.png",
+          "texte": "Sur les falaises, les pierres se couchent dans la pente."
+        }
+      ]
+    },
+    {
       "id": "2027-01-01za",
       "date": "1er janvier, nuit",
       "notes": [

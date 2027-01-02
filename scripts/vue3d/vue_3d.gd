@@ -170,7 +170,10 @@ func montrer(c: Node2D) -> void:
 	formes.vider()
 	if _travail:
 		_travail.abandonner()
+	if _presse != null:
+		_presse.abandonner()
 	_travail = null
+	_presse = null
 	carte = c
 	carte.vue3d = self
 	carte.gen.en_relief = true        # dès maintenant : une partie reprise à l'étage y cherche son sol
@@ -817,6 +820,9 @@ func reherber(coin: Vector2, cote: float) -> void:
 				t.a_reherber = true
 
 
+var _presse: Souffle.Travail = null     # le décor changé sous les yeux du joueur, mené avant tout le reste
+
+
 func _suivre_terrain(p: Vector2) -> void:
 	var c: Vector2i = carte.morceau_de(p)
 	var r := _rayon(p)
@@ -827,18 +833,21 @@ func _suivre_terrain(p: Vector2) -> void:
 			formes.retirer(m)
 			_terrains.erase(m)
 	for m in a_ecarter:
-		a_ecarter.erase(m)
 		if m is int:
+			a_ecarter.erase(m)
 			if _acteurs.has(m) and is_instance_valid(_acteurs[m].double):
 				_acteurs[m].laisser_la_place()
-		elif _terrains.has(m):
-			_terrains[m].signature = ""
-			changes[m] = true
-		break
-	for m in changes:                      # ce qu'on prend disparaît tout de suite, même si le lointain se construit encore
-		changes.erase(m)
-		_garnir(m)
-		break
+			break
+	# ce qu'on prend disparaît en quelques images, même si le lointain se construit encore ; jamais d'une traite, l'image se figerait
+	if _presse == null:
+		for m in changes:
+			changes.erase(m)
+			_presse = Souffle.Travail.new(_garnir.bind(m))
+			break
+	if _presse != null:
+		if _presse.avancer(7.0):
+			_presse = null
+		return
 	if _travail != null:
 		if _travail.avancer(8.0 if _prepare else (4.0 if _terrains.size() > 6 else 40.0)):
 			_travail = null
@@ -860,6 +869,15 @@ func _suivre_terrain(p: Vector2) -> void:
 	if d <= 2:
 		_travail = Souffle.Travail.new(_batir.bind(voulu))
 		return
+	for m in a_ecarter:                    # une fois les voisins posés, et par petites parts : sinon tout se redispose à chaque voisin
+		if m is int:
+			continue
+		a_ecarter.erase(m)
+		if _terrains.has(m) and _terrains[m].pret:
+			_terrains[m].signature = ""
+			_travail = Souffle.Travail.new(_garnir.bind(m))
+			return
+		break
 	# l'herbe près du personnage passe avant les lointains : il ne la rattrape jamais en courant
 	for m in _terrains:
 		var t = _terrains[m]
