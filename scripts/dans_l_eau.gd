@@ -70,9 +70,10 @@ func _genoux() -> float:
 func _process(delta: float) -> void:
 	_temps += delta
 	# une bête hors de l'écran : personne ne voit ses pattes
-	if not ("membre_id" in corps) and is_instance_valid(corps.get("carte")) and not corps.carte.en_vue(corps.position):
+	var bete := not ("membre_id" in corps) and is_instance_valid(corps.get("carte"))
+	if bete and not corps.carte.en_vue(corps.position):
 		return
-	if not ("membre_id" in corps) and corps.get("carte") != null and corps.carte.en_3d():      # l'eau du modèle est celle du décor : ici, seulement les clapotis
+	if bete and corps.carte.en_3d():      # l'eau du modèle est celle du décor : ici, seulement les clapotis
 		_en_retard += delta
 		if (Engine.get_process_frames() + get_instance_id()) % 6 != 0:
 			return
@@ -267,7 +268,11 @@ class Coque extends Node2D:
 		type = t
 		voile = hissee
 		vers_gauche = gauche
+		set_process(type != "" and voile)
 		queue_redraw()
+
+	func _ready() -> void:
+		set_process(type != "" and voile)      # une par bête et par personne : rien à faire sans voile
 
 	func _decl() -> Dictionary:
 		return Donnees.carte.get("navigation", {}).get("coques", {}).get(type, {}).get("voile" if voile else "nue", {})

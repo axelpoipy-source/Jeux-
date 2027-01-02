@@ -10,9 +10,10 @@ extends RefCounted
 ## profil (abattre -> frapper). Voir vue() et nom().
 
 
-static func creer(decl: Dictionary) -> AnimatedSprite2D:
+## du_monde : il ne vit que sur la carte à plat (Donnees.texture_du_monde).
+static func creer(decl: Dictionary, du_monde := false) -> AnimatedSprite2D:
 	var sp := AnimatedSprite2D.new()
-	var tex: Texture2D = Donnees.texture(decl["feuille"])
+	var tex: Texture2D = Donnees.texture_du_monde(decl["feuille"]) if du_monde else Donnees.texture(decl["feuille"])
 	var w := int(decl["cadre"][0])
 	var h := int(decl["cadre"][1])
 	var frames := SpriteFrames.new()
@@ -25,7 +26,7 @@ static func creer(decl: Dictionary) -> AnimatedSprite2D:
 	var dirs: Dictionary = decl.get("directions", {})
 	for v in dirs:
 		var d: Dictionary = dirs[v]
-		var tv: Texture2D = Donnees.texture(d["feuille"]) if d.has("feuille") else tex
+		var tv: Texture2D = tex if not d.has("feuille") else Donnees.texture_du_monde(d["feuille"]) if du_monde else Donnees.texture(d["feuille"])
 		var anims: Dictionary = d.get("animations", {})
 		for nom in anims:
 			_ajouter(frames, "%s_%s" % [nom, v], anims[nom], tv, w, h)
@@ -121,7 +122,7 @@ static func peint(sp: AnimatedSprite2D, p: Vector2, marge := 0.0) -> bool:
 	if at == null or at.atlas == null:
 		return true
 	if not _pleins.has(at.atlas):
-		var img := at.atlas.get_image()
+		var img := Donnees.image_de(at.atlas)
 		if img == null:
 			return true
 		if img.is_compressed():

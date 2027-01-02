@@ -90,11 +90,11 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		if gens:
 			var ep: String = TenuesEpoque.actuelle() if epoque_habit == "*" else epoque_habit
 			decl = TenuesEpoque.habiller(decl, ep, coupe_habit if coupe_habit != "" else TenuesEpoque.coupe_de(decl["feuille"]))
-			sprite = FabriqueSprites.creer(decl)
+			sprite = FabriqueSprites.creer(decl, true)
 			sprite.material = Apparence.materiau(-1, {}, ep, hash([Etat.graine, c, position]))
 			feuille_portee = decl["feuille"]
 		else:
-			sprite = FabriqueSprites.creer(decl)
+			sprite = FabriqueSprites.creer(decl, true)
 		_offset_sol = sprite.offset.y
 		_largeur = float(def["sprite"]["cadre"][0])
 		add_child(sprite)
@@ -2631,7 +2631,7 @@ func _ajouter_flamme(type: String, p: Vector2, faible: Dictionary = {}) -> void:
 func _poser_flammes() -> void:
 	if def.has("sprite_devant"):
 		_devant = FabriqueSprites.creer({"feuille": def["sprite_devant"], "cadre": def["sprite"]["cadre"],
-			"animations": {"statique": {"ligne": 0, "frames": 1, "fps": 1}}})
+			"animations": {"statique": {"ligne": 0, "frames": 1, "fps": 1}}}, true)
 		_devant.flip_h = sprite.flip_h
 		add_child(_devant)
 	var sens := -1.0 if sprite.flip_h else 1.0
@@ -2701,7 +2701,7 @@ func _maj_eteint() -> void:
 		if eteint:
 			var s: Dictionary = def["sprite"].duplicate()
 			s["feuille"] = _si_eteint()["feuille"]
-			var froid := FabriqueSprites.creer(s)
+			var froid := FabriqueSprites.creer(s, true)
 			sprite.sprite_frames = froid.sprite_frames
 			froid.free()
 		else:
@@ -2754,7 +2754,7 @@ func embraser(conf: Dictionary, reste := -1.0) -> void:
 	if conf.has("lumiere") and _lumiere == null:
 		_creer_lumiere(conf["lumiere"])
 		_lumiere.position = Vector2(0, round(u.get_center().y))
-	var img := _image_arbre()
+	var img: Image = null if carte.sans_dessin else _image_arbre()      # en 3D, les flammes sont celles de la vue (incendie_3d.gd)
 	if img:
 		var c := FabriqueSprites.taille(def["sprite"])
 		var marge := int(conf.get("marge", 24))
@@ -2779,7 +2779,7 @@ func _image_arbre() -> Image:
 	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
 	if not (t is AtlasTexture) or t.atlas == null:
 		return null
-	var tout: Image = t.atlas.get_image()
+	var tout := Donnees.image_de(t.atlas)
 	if tout == null:
 		return null
 	var e := float(tout.get_width()) / float(t.atlas.get_width())
@@ -2808,7 +2808,7 @@ func _rect_dessine() -> Rect2:
 	var c := FabriqueSprites.taille(def["sprite"])
 	var r := Rect2(-c.x / 2.0, -c.y, c.x, c.y)
 	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
-	var img := t.get_image() if t else null
+	var img: Image = null if t == null else Donnees.image_de(t.atlas).get_region(t.region) if t is AtlasTexture and t.atlas else t.get_image()
 	if img:
 		var u := img.get_used_rect()
 		var e := float(t.get_height()) / float(img.get_height())
@@ -3097,7 +3097,7 @@ func _haut_dessin() -> float:
 	var h: float = -FabriqueSprites.taille(def["sprite"]).y
 	if t is AtlasTexture and t.atlas:
 		# les feuilles sont dessinées plus fin que leur taille dans le monde (Donnees.ECHELLE_ART)
-		var img: Image = t.atlas.get_image()
+		var img := Donnees.image_de(t.atlas)
 		var k := float(img.get_width()) / float(t.atlas.get_width()) if img else 1.0
 		if img:
 			var u := img.get_region(Rect2i(Rect2(t.region.position * k, t.region.size * k))).get_used_rect()

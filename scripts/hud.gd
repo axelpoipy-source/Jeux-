@@ -6045,7 +6045,7 @@ func _remplir_deuil(boite: Control, d) -> void:
 	var h: Node2D = partie.humain
 	if h.sprite and h.sprite.sprite_frames:
 		var visage := TextureRect.new()
-		visage.texture = h.sprite.sprite_frames.get_frame_texture("idle" if h.sprite.sprite_frames.has_animation("idle") else h.sprite.animation, 0)
+		visage.texture = Donnees.a_montrer(h.sprite.sprite_frames.get_frame_texture("idle" if h.sprite.sprite_frames.has_animation("idle") else h.sprite.animation, 0))
 		visage.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		boite.add_child(visage)

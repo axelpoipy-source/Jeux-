@@ -1596,7 +1596,7 @@ func _texture_finie(l: Dictionary) -> Texture2D:
 	var dessins: Array = _batiment(l["t"], l["r"]).get("dessins", [])
 	if dessins.is_empty():
 		return _texture(l["r"], partie.camp.pieces(_recettes[l["r"]]).size())
-	return Donnees.texture(dessins[_allure(l, dessins.size())])
+	return Donnees.texture_du_monde(dessins[_allure(l, dessins.size())])
 
 
 ## Le dessin de ses fenêtres allumées, "" si cette maison-là n'en a pas.
@@ -1685,7 +1685,7 @@ func _tasser(s: Sprite2D, large: int, p: Vector2) -> void:
 	var a: Dictionary = Donnees.carte.get("assises", {})
 	var h := hash([Etat.graine, "assise", s.position]) if p.x == 0.0 else hash([Etat.graine, "assise", s.position, p])
 	var plaque := Sprite2D.new()
-	plaque.texture = Donnees.texture("%s/%s_%d_%d.png" % [a["dossier"], carte.terrain_assise(s.position, a), large, 1 + h % int(a["variantes"])])
+	plaque.texture = Donnees.texture_du_monde("%s/%s_%d_%d.png" % [a["dossier"], carte.terrain_assise(s.position, a), large, 1 + h % int(a["variantes"])])
 	plaque.flip_h = h & 16 == 16
 	plaque.position = p
 	plaque.z_as_relative = false
@@ -1714,7 +1714,7 @@ func _meubler(s: Sprite2D, l: Dictionary) -> void:
 ## Un dessin posé par son pied, à l'échelle du décor.
 func _pied(parent: Node, dessin: String, p: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()
-	s.texture = Donnees.texture(dessin)
+	s.texture = Donnees.texture_du_monde(dessin)
 	s.centered = false
 	s.position = p.round()
 	s.offset = Vector2(-int(s.texture.get_size().x) / 2, -s.texture.get_size().y)

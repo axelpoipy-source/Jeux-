@@ -7,6 +7,7 @@ extends Node2D
 const ObjetCarte := preload("res://scripts/objet_carte.gd")
 
 var gen: GenerateurCarte
+var sans_dessin := false             # en 3D : le sol plat ne se montre jamais, ses tuiles et son eau ne se créent donc pas
 var vue3d: Node3D = null            # la vue en 3D (scripts/vue3d/vue_3d.gd), ou null : la carte plate se dessine
 var heros: Node2D = null
 var effets: Node2D = null        # particules des actions (scripts/effets.gd, data/effets.json)
@@ -59,11 +60,12 @@ var atlas: Atlas = null                  # carte du monde qui se dévoile (scrip
 
 
 func construire(graine: int) -> void:
+	sans_dessin = Donnees.lisse
 	gen = GenerateurCarte.new(graine)
 	case_u = gen.case_u
 	n = gen.n_morceau
 	var conf_nappes: Array = Donnees.carte.get("nappes", [])
-	for k in gen.terrains.size():
+	for k in 0 if sans_dessin else gen.terrains.size():
 		if Souffle.trop():
 			await Souffle.pause()
 		var t: Dictionary = gen.terrains[k]
@@ -98,7 +100,7 @@ func construire(graine: int) -> void:
 			if nd["tuiles"] in nw.get("tuiles", []):
 				nappe["wang"] = float(nw.get("part", 0.5))           # planche PixelLab : rangée = code de Wang
 			_nappes.append(nappe)
-	if _eaux == null:
+	if _eaux == null and not sans_dessin:
 		_creer_eaux()
 	if Souffle.trop():
 		await Souffle.pause()
@@ -164,6 +166,8 @@ func _creer_eaux() -> void:
 
 ## Rouge : le niveau de l'eau (0,5 à la rive) ; vert : sa profondeur ; bleu : la mer.
 func _poser_eau(m: Vector2i, d: Dictionary) -> void:
+	if sans_dessin:
+		return
 	_oter_eau(m)
 	var eau: PackedByteArray = d["eau"]
 	if not d.has("fond") or eau.count(0) == eau.size():
@@ -234,6 +238,12 @@ func _periode(calque: TileMapLayer) -> int:
 ## Détails du sol (data/carte/generation.json « details ») : chaque planche est une ligne de cases
 ## de 32 px, de n'importe quelle longueur ; toutes les planches d'un terrain forment son choix.
 func _construire_details() -> void:
+	if sans_dessin:
+		for id in Donnees.carte.get("details", {}):
+			var dd: Dictionary = Donnees.carte["details"][id]
+			if gen.index_terrain.has(id) and not dd.get("planches", []).is_empty():
+				_choix_details[gen.index_terrain[id]] = {"densite": float(dd.get("densite", 0.1))}
+		return
 	var ts := TileSet.new()
 	var t := int(case_u) * Donnees.ECHELLE_ART
 	ts.tile_size = Vector2i(t, t)
@@ -500,13 +510,14 @@ func _charger(m: Vector2i, etale := false, pret := {}) -> void:
 		_masque_sale = true
 	if etale:
 		# le sol par rangées et les objets par lots, dans les images qui viennent
-		_sol_du[m] = true
-		for cj in n:
-			_en_attente.append([m, cj])
+		if not sans_dessin:
+			_sol_du[m] = true
+			for cj in n:
+				_en_attente.append([m, cj])
 		for o in d["objets"] + repousse.du_morceau(m):
 			_en_attente.append([m, o])
 		return
-	for cj in n:
+	for cj in 0 if sans_dessin else n:
 		_poser_rang(m, e, cj)
 	for o in d["objets"] + repousse.du_morceau(m):
 		_poser(e, o)
@@ -735,7 +746,7 @@ func _decharger(m: Vector2i) -> void:
 				lot = []
 	if not lot.is_empty():
 		_a_effacer.append([m, lot])
-	for cj in n:
+	for cj in 0 if sans_dessin else n:
 		_a_effacer.append([m, cj])
 	_oter_eau(m)
 	morceaux.erase(m)
@@ -1381,11 +1392,12 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 			if (dx != 0 or dy != 0) and not Rect2(Vector2(m + Vector2i(dx, dy)) * cote, Vector2(cote, cote)).grow(r + e["rayon_solides"]).has_point(p):
 				continue
 			for o in e["solides"]:
-				if o == ignore or not is_instance_valid(o) or not o.visible or en3 and (o.rayon_3d > 0.0 or vue3d.se_franchit(o)):
+				if not is_instance_valid(o):
 					continue
 				var d: Vector2 = p - o.position
 				d.y *= 2.0       # emprise au sol aplatie (vue 3/4)
-				if d.length() < r + o.rayon_solide:
+				# la distance d'abord : elle écarte presque tout, à moindre frais (20 appels par image)
+				if d.length() < r + o.rayon_solide and o != ignore and o.visible and not (en3 and (o.rayon_3d > 0.0 or vue3d.se_franchit(o))):
 					return false
 	for o in _poses_solides:
 		if is_instance_valid(o) and o != ignore and o.rayon_solide > 0.0 and not (en3 and (o.rayon_3d > 0.0 or vue3d.se_franchit(o))):
@@ -1602,8 +1614,14 @@ func autour(p: Vector2, r: float, dessin := false) -> Array:
 	if interieurs != null:
 		candidats.append_array(interieurs.portes.noeuds)
 		candidats.append_array(vivant.murs)
+	# cette boucle passe des centaines d'objets plusieurs fois par image : l'emprise (objet_carte.emprise) s'y lit sans
+	# appel, et la portée du dessin ne se demande qu'à ceux qui sont assez près
+	var en3 := en_3d()
 	for o in candidats:
-		if is_instance_valid(o) and o is ObjetCarte and p.distance_to(o.position) <= (minf(r, o.portee_dessin()) if dessin else r) + o.emprise():
+		if not is_instance_valid(o) or not o is ObjetCarte:
+			continue
+		var loin: float = p.distance_to(o.position) - (maxf(o.rayon_solide, o.rayon_3d) if en3 else o.rayon_solide)
+		if loin <= r and (not dessin or loin <= 0.0 or loin <= o.portee_dessin()):
 			res.append(o)
 	return res
 
@@ -2194,7 +2212,25 @@ func _au_sec(c: Vector2i) -> bool:
 
 func _mettre_a_nu(c: Vector2i) -> void:
 	nus[c] = true
-	_details.erase_cell(c)
+	if _details != null:
+		_details.erase_cell(c)
+
+
+## Un petit détail du sol (caillou, touffe, fleur) sur la case c ? La même règle que _poser_rang.
+func _a_un_detail(c: Vector2i) -> bool:
+	if _details != null:
+		return _details.get_cell_source_id(c) != -1
+	var m := Vector2i(floori(float(c.x) / n), floori(float(c.y) / n))
+	if nus.has(c) or not morceaux.has(m) or gen.dedans(Vector2(0, c.y * case_u)):
+		return false
+	var d: Dictionary = morceaux[m]["donnees"]
+	var cote: int = d["cote"]
+	var k := (1 + c.y - m.y * n) * cote + 1 + c.x - m.x * n
+	var t: int = d["lit"][k]
+	for v in [k, k + 1, k + cote, k + cote + 1]:
+		if d["lit"][v] != t or d["eau"][v] != 0:
+			return false
+	return _choix_details.has(t) and float((hash([gen.graine, c.x, c.y]) & 0x7fffffff) % 10000) / 10000.0 < _choix_details[t]["densite"]
 
 
 ## Le sol a-t-il été dégagé en p ? Rien ne doit y repousser.
@@ -2206,7 +2242,7 @@ func degage_a(p: Vector2) -> bool:
 func detail_au_sol(centre: Vector2, r: float, depuis: Vector2) -> Vector2:
 	var res := Vector2.INF
 	for c in _cases_du_cercle(centre, r):
-		if _details.get_cell_source_id(c) != -1 and _au_sec(c):
+		if _a_un_detail(c) and _au_sec(c):
 			var q := (Vector2(c) + Vector2(0.5, 0.5)) * case_u
 			if res == Vector2.INF or q.distance_to(depuis) < res.distance_to(depuis):
 				res = q
@@ -2531,7 +2567,7 @@ func _asseoir(o: Node) -> void:
 	var dossier: String = a.get("dossier", "props/carte/assises")
 	var plaque := Sprite2D.new()
 	plaque.name = "Assise"
-	plaque.texture = Donnees.texture("%s/%s_%d_%d.png" % [dossier, famille, lw, v])
+	plaque.texture = Donnees.texture_du_monde("%s/%s_%d_%d.png" % [dossier, famille, lw, v])
 	plaque.flip_h = (h >> 4) & 1 == 1
 	plaque.position = Vector2(0, round(lh * dec))
 	plaque.z_as_relative = false
@@ -2545,7 +2581,7 @@ func _asseoir(o: Node) -> void:
 		for cote in [-1, 1]:
 			var t := Sprite2D.new()
 			var ht := hash([h, cote])
-			t.texture = Donnees.texture("%s/touffe_%s_%d.png" % [dossier, famille, 1 + ht % int(tf.get("variantes", 4))])
+			t.texture = Donnees.texture_du_monde("%s/touffe_%s_%d.png" % [dossier, famille, 1 + ht % int(tf.get("variantes", 4))])
 			t.centered = true
 			t.offset = Vector2(0, -t.texture.get_height() * 0.5 + 3)
 			t.position = Vector2(round(cote * o._largeur * float(tf.get("ecart", 0.42))), float(tf.get("y", 1)))
@@ -2612,7 +2648,7 @@ func _refaire_sentiers() -> void:
 			if _dans_assise(p, o, r0) or _dans_assise(p, feu, r1) or eau_a(p) != 0:
 				continue
 			var hi := hash([h, i, "v"])
-			marques.append([Donnees.texture("%s/sentier_%s_%d.png" % [dossier, terrain_assise(p, a), 1 + hi % int(cfg.get("variantes", 4))]),
+			marques.append([Donnees.texture_du_monde("%s/sentier_%s_%d.png" % [dossier, terrain_assise(p, a), 1 + hi % int(cfg.get("variantes", 4))]),
 				p.round(), hi & 16 == 16])
 	_sentiers.marques = marques
 	_sentiers.queue_redraw()

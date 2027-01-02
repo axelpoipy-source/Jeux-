@@ -613,6 +613,64 @@ func texture(chemin: String) -> Texture2D:
 	return it
 
 
+## Le dessin d'une chose de la carte à plat. En 3D la carte vit sans être dessinée : il n'en faut que les mesures,
+## jamais les pixels (une feuille de personnage pèse 2,5 Mo sur la carte graphique). Ce qui doit quand même le montrer
+## passe par a_montrer ; ce qui en lit les pixels, par image_de.
+func texture_du_monde(chemin: String) -> Texture2D:
+	if not lisse:
+		return texture(chemin)
+	chemin = habillage_textures.get(chemin, chemin)
+	if _mesures.has(chemin):
+		return _mesures[chemin]
+	var t := _taille_importee(chemin)
+	if t == Vector2i.ZERO or FileAccess.file_exists("res://assets/lisse/" + chemin.get_basename() + ".lisse"):
+		_mesures[chemin] = texture(chemin)
+		return _mesures[chemin]
+	var p := PlaceholderTexture2D.new()
+	p.size = Vector2(t / ECHELLE_ART)
+	p.resource_name = chemin
+	_mesures[chemin] = p
+	return p
+
+
+var _mesures: Dictionary = {}      # chemin -> le même dessin sans ses pixels
+
+
+## Taille en pixels d'une image importée, lue dans l'en-tête de son fichier sans la décoder.
+func _taille_importee(chemin: String) -> Vector2i:
+	var c := ConfigFile.new()
+	if c.load("res://assets/" + chemin + ".import") != OK:
+		return Vector2i.ZERO
+	var f := FileAccess.open(str(c.get_value("remap", "path", "")), FileAccess.READ)
+	if f == null or f.get_buffer(4).get_string_from_ascii() != "GST2":
+		return Vector2i.ZERO
+	f.get_32()
+	var l := f.get_32()
+	return Vector2i(l, f.get_32())
+
+
+## Les pixels d'un dessin, même s'il n'est sur la carte à plat que par ses mesures.
+func image_de(tex: Texture2D) -> Image:
+	if not tex is PlaceholderTexture2D:
+		return tex.get_image()
+	var img: Image = load("res://assets/" + tex.resource_name).get_image()
+	if img.is_compressed():
+		img.decompress()
+	return img
+
+
+## Le même dessin, prêt à se voir.
+func a_montrer(tex: Texture2D) -> Texture2D:
+	if tex is PlaceholderTexture2D and tex.resource_name != "":
+		return texture(tex.resource_name)
+	if tex is AtlasTexture and tex.atlas is PlaceholderTexture2D:
+		var at := AtlasTexture.new()
+		at.atlas = texture(tex.atlas.resource_name)
+		at.region = tex.region
+		return at
+	return tex
+
+
 ## Pour un cadre dont les bords se répètent (StyleBoxTexture en carreaux) : à la jointure de deux carreaux, la carte
 ## graphique prendrait la plus petite des images réduites, et un trait quadrillerait le cadre. Celle-ci n'en a pas.
 func texture_pavee(chemin: String) -> Texture2D:
@@ -643,6 +701,7 @@ func passer_au_lisse(oui: bool) -> void:
 		return
 	lisse = oui
 	_textures.clear()
+	_mesures.clear()
 	_feuilles_des_buissons(oui)
 	_lire_touches()
 	for a in astuces.get("astuces", []) if oui else []:
@@ -712,7 +771,9 @@ func pixels(tex: Texture2D) -> Image:
 
 ## Combien de pixels d'une texture font une unité d'interface : 2 pour l'art au pixel, 4 pour une image lisse.
 func finesse(tex: Texture2D) -> int:
-	return maxi(1, roundi(tex.get_image().get_width() / maxf(1.0, tex.get_size().x)))
+	if not tex.has_meta("finesse"):              # relire l'image de la carte graphique coûte cher : une seule fois
+		tex.set_meta("finesse", maxi(1, roundi(tex.get_image().get_width() / maxf(1.0, tex.get_size().x))))
+	return tex.get_meta("finesse")
 
 
 ## Une texture faite d'une image composée à la main, à tant de pixels par unité.

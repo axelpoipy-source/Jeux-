@@ -72,9 +72,9 @@ func rhabiller() -> void:
 	if not sp.sprite_frames.has_animation(ANIM):
 		var cadre := _cadre()
 		FabriqueSprites._ajouter(sp.sprite_frames, ANIM, {"ligne": _tenue, "frames": _conf("images")["colonnes"].size(), "fps": 1},
-			Donnees.texture(str(feuilles["dormeur"]) % src[0]), int(cadre.x), int(cadre.y))
+			Donnees.texture_du_monde(str(feuilles["dormeur"]) % src[0]), int(cadre.x), int(cadre.y))
 	for o in _ombres:
-		o.texture = Donnees.texture(str(feuilles["ombre"]) % src[0])
+		o.texture = Donnees.texture_du_monde(str(feuilles["ombre"]) % src[0])
 		_corps.move_child(o, 0)          # sous le personnage
 	_montrer()
 

@@ -128,8 +128,7 @@ func _batir() -> void:
 
 
 func _nom_du_dessin(s: Sprite2D) -> String:
-	var ch = Donnees._textures.find_key(s.texture)
-	return str(ch).get_file().get_basename() if ch != null else ""
+	return s.texture.resource_name.get_file().get_basename() if s.texture != null else ""
 
 
 ## Range un modèle posé en p, et son contour vrai.

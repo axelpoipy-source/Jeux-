@@ -39,7 +39,7 @@ static func _visage(sf: SpriteFrames, variante: int, traits: Dictionary, epoque 
 	var anim := "idle_face" if sf.has_animation("idle_face") else ("idle" if sf.has_animation("idle") else sf.get_animation_names()[0])
 	var at := sf.get_frame_texture(anim, 0) as AtlasTexture
 	# les textures du jeu annoncent leur taille en unités du monde ; leurs pixels sont plus fins
-	var feuille := at.atlas.get_image()
+	var feuille := Donnees.image_de(at.atlas)
 	var e := roundi(feuille.get_width() / at.atlas.get_size().x)
 	var img := feuille.get_region(Rect2i(Vector2i(at.region.position) * e, Vector2i(at.region.size) * e))
 	img.convert(Image.FORMAT_RGBA8)

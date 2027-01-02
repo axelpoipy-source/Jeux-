@@ -10,4 +10,7 @@ open('export_presets.cfg', 'w').write(s[:i] + t)
 P
 godot --headless --path . --export-release Web "$1/index.html" > /tmp/export.log 2>&1
 cp /tmp/prereglages.cfg export_presets.cfg
+# le même contenu, serré plus fort (30 Mo de moins à télécharger) ; sans l'outil, l'essai se publie quand même
+python3 -c "import zstandard, PIL" 2>/dev/null || pip install -q zstandard pillow
+python3 outils/tasser_essai.py "$1/index.pck" || echo "non tassé"
 python3 outils/couper_essai.py "$1"
