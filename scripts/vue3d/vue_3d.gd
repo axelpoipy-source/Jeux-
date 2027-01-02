@@ -671,6 +671,14 @@ func normale(p: Vector2, r: float) -> Vector3:
 	return Vector3(-x / (r * (1.0 if is_nan(v[0]) or is_nan(v[1]) else 2.0)), 1.0, -y / (r * (1.0 if is_nan(v[2]) or is_nan(v[3]) else 2.0))).normalized()
 
 
+## 0 : ce qui ne bouge pas (un bâtiment) ; 1 : un arbre, un gros bloc ; 2 : une pierre, un buisson, qui laissent la place.
+func leger(def: Dictionary) -> int:
+	if def.has("camp"):
+		return 0
+	var c := str(def.get("categorie", ""))
+	return 2 if c in conf["decor"]["legers"] else 1 if c in conf["decor"]["lourds"] else 0
+
+
 var a_ecarter: Dictionary = {}         # morceaux où une pierre doit laisser la place à ce qui vient de se poser
 
 
@@ -819,7 +827,10 @@ func _suivre_terrain(p: Vector2) -> void:
 			_terrains.erase(m)
 	for m in a_ecarter:
 		a_ecarter.erase(m)
-		if _terrains.has(m):
+		if m is int:
+			if _acteurs.has(m) and is_instance_valid(_acteurs[m].double):
+				_acteurs[m].laisser_la_place()
+		elif _terrains.has(m):
 			_terrains[m].signature = ""
 			changes[m] = true
 		break

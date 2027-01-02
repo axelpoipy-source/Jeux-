@@ -446,13 +446,6 @@ func herber(oui: bool) -> void:
 ## Le décor immobile : liste de [identifiant, place (unités du monde), clé]. Un modèle se dessine d'un seul trait
 ## pour tout le morceau ; une chose sans modèle garde son dessin.
 ## Ce qui peut se décaler d'un pas pour n'entrer dans rien : 0 jamais, 1 un arbre, un bloc, 2 une pierre, un buisson, des feuilles.
-func _leger(def: Dictionary) -> int:
-	if def.has("camp"):
-		return 0
-	var c := str(def.get("categorie", ""))
-	return 2 if c in vue.conf["decor"]["legers"] else 1 if c in vue.conf["decor"]["lourds"] else 0
-
-
 var _garni := 0                         # qui garnit en ce moment : un second passage fait taire le premier
 
 
@@ -465,7 +458,7 @@ func garnir(liste: Array) -> void:
 	vue.formes.retirer(m)
 	var par := {}
 	# les arbres, les pans de roche et ce qu'on a bâti prennent leur place ; pierres et buissons s'en écartent
-	liste.sort_custom(func(a, b): return _leger(a[2]) < _leger(b[2]))
+	liste.sort_custom(func(a, b): return vue.leger(a[2]) < vue.leger(b[2]))
 	for o in liste:
 		if Souffle.trop():
 			await Souffle.pause()
@@ -496,15 +489,15 @@ func garnir(liste: Array) -> void:
 			t = vue.pose_de(def, nom, o[1], Vector3((place.x - vue.origine.x) / 16.0, hauteur(place), (place.y - vue.origine.y) / 16.0), place)
 			if noeud != null and "ecart_3d" in noeud:
 				noeud.ecart_3d = o[5]
-		elif _leger(def) > 0:
+		elif vue.leger(def) > 0:
 			place += vue.formes.ecart(str(o[0]), nom, o[1], t.basis)
-			if _leger(def) > 1:
+			if vue.leger(def) > 1:
 				place = vue.formes.hors_des_pleins(place, nom, t.basis)
 			if place != o[1]:
 				t = vue.pose_de(def, nom, o[1], Vector3((place.x - vue.origine.x) / 16.0, hauteur(place), (place.y - vue.origine.y) / 16.0), place)
 			if noeud != null and "ecart_3d" in noeud:
 				noeud.ecart_3d = place - o[1]
-		vue.formes.poser(m, nom, place, t.basis, noeud, _leger(def))
+		vue.formes.poser(m, nom, place, t.basis, noeud, vue.leger(def))
 		var g: Vector2 = o[1] / vue.carte.case_u - Vector2(m) * n
 		var ch := _chaleur(clampf(g.x, 0.0, n - 0.01), clampf(g.y, 0.0, n - 0.01))
 		for x in ([nom, nom + "_f"] if o[3] and vue.existe(nom + "_f") else [nom]):

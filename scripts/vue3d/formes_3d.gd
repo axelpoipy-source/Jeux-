@@ -62,8 +62,16 @@ var _poussees: Dictionary = {}         # paires déjà séparées : chaque chose
 ## Une chose qui vient après (un bâtiment qu'on monte, un arbre du morceau d'à côté) prend la place d'une plus légère :
 ## la pierre ou le buisson s'écarte au lieu de rester dans le mur (Axel, 2/1/2027).
 func _bousculer(f: Dictionary) -> void:
+	if f["leger"] <= 0 and not f["mou"]:     # un bâtiment neuf : les places déjà trouvées autour de lui ne valent plus
+		var neuf := "%s%s" % [f["nom"], Vector2i(f["p"])]
+		if not _poussees.has(neuf):
+			_poussees[neuf] = true
+			var large: float = f["r"] + 3.0 * vue.U
+			for k in _ecarts.keys():
+				if _ecarts[k][1].distance_squared_to(f["p"]) < large * large:
+					_ecarts.erase(k)
 	for g in _pres_de(f["p"], f["r"]):
-		if g["leger"] <= f["leger"] or not g["qui"] is Vector2i or is_same(g["qui"], f["qui"]) or f["p"].distance_to(g["p"]) > f["r"] + g["r"]:
+		if g["leger"] <= f["leger"] or not (g["qui"] is Vector2i or g["qui"] is int) or is_same(g["qui"], f["qui"]) or f["p"].distance_to(g["p"]) > f["r"] + g["r"]:
 			continue
 		var cle := "%s%s/%s%s" % [g["nom"], Vector2i(g["p"]), f["nom"], Vector2i(f["p"])]
 		if _poussees.has(cle) or not f["f"].any(func(q): return g["f"].any(func(t): return not Geometry2D.intersect_polygons(q, t).is_empty())):

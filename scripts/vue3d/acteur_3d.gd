@@ -99,7 +99,21 @@ func configurer(v: Node3D, o: Node2D) -> void:
 			c.basis = b
 		_cap = b.get_euler().y
 		rotation.y = -float(o.tour)
-		vue.formes.poser(o.get_instance_id(), modele, o.position, Basis(Vector3.UP, rotation.y) * b, o)
+		_leger = vue.leger(o.def) if o.chantier.is_empty() and not o.est_bati() else 0
+		_assise = Basis(Vector3.UP, rotation.y) * b
+		laisser_la_place()
+
+
+var _leger := 0                        # une pierre, un buisson : il s'écarte de ce qui pèse plus que lui
+var _assise := Basis.IDENTITY
+
+
+## Pose sa forme là où rien ne la mord : hors du mur qu'on vient de monter.
+func laisser_la_place() -> void:
+	vue.formes.retirer(double.get_instance_id())
+	if _leger > 0:
+		double.ecart_3d = vue.formes.ecart(str(double.def.get("id", "")), modele, double.position, _assise)
+	vue.formes.poser(double.get_instance_id(), modele, double.position + double.ecart_3d, _assise, double, _leger)
 
 
 var _habits: Dictionary = {}
@@ -431,6 +445,8 @@ func suivre(delta: float) -> void:
 	if _demarche:
 		_promener(p, delta)
 		return
+	if _leger > 0:
+		p += double.ecart_3d
 	position = vue.vers3(p)
 	position.y = vue.pied_a(p) if not ("def" in double and double.def.has("aquatique")) else vue.hauteur(p)      # le poisson passe sous le pont
 	if _bati:
