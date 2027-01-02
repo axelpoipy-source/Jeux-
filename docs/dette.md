@@ -817,3 +817,12 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Dans un canal, l'eau scintille sur place : elle ne montre pas son sens comme une rivière.
 - La fosse à provisions du camp et le trou d'eau restent des modèles posés sur le sol.
 - Creuser refait le sol du morceau touché en une fois : 8 à 40 ms relevés sur la machine de test (sans carte graphique), jamais sur un vrai téléphone.
+
+## Mer, plages et rivières en 3D (02/01/2027)
+
+- L'écoulement est calculé une fois par morceau, au moment où il se bâtit (débit, pente, obstacles) ; ensuite seuls le niveau et la force changent avec la pluie et la saison. Un pilier de pont ou une barque n'y fait donc pas de remous ; un gros rocher, si.
+- Le débit n'est pas sauvegardé : il se retrouve d'après le temps des dernières périodes.
+- Plages de sable : mondes neufs seulement (version 8). Une partie commencée a les vagues, pas les plages ; les mondes d'avant la version 5 gardent leurs rivières sans réseau, donc sans vallée.
+- Une rivière de pente forte tombe de marche en marche (0,7 m) ; il n'y a pas encore de grande cascade d'un seul jet.
+- La vue à plat ne change pas : vagues, courant et vallées ne se voient qu'en 3D.
+- Fluidité mesurée au processeur seulement (marche au palier 4 : 9,9 ms contre 9,5 avant), jamais sur un vrai téléphone.

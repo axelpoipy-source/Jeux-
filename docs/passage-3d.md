@@ -178,3 +178,13 @@ Axel, 02/01/2027 : « les animations des animaux doivent être plus fluides », 
 - **Le lointain net** : les peintures du sol et des roches ont un second motif, plus large, qui prend le relais au loin (`sol_monde`, `argile`) ; `lissage.gdshader` raffermit sans grain ; filtrage anisotrope de niveau 3.
 - **Cadence** : en 3D, un pas trop long se borne (`cadence.gd`), la caméra suit par un ressort exact ; une touche dont le relâcher s'est perdu est lâchée (`lacher_les_touches`). Marche et course : 0,3 s au plus, `data/vue3d.json` « demarche ».
 - Vérifier : `tests/test_accords_3d.gd`, `tests/test_gestes_3d.gd`.
+
+## Mer, plages et rivières qui coulent (2 janvier, demandes d'Axel)
+
+- **La houle** : `vagues.gdshaderinc` (ce qu'on voit) et `houle_3d.gd` (ce qui flotte, la nage) portent la même formule, à changer ensemble. Tout part de `gen.au_large(x, y)` : vers le large, mètres de la ligne d'eau. Sur une plage, une nappe monte sur le sable, le mouille et se retire ; l'horizon est prolongé par `vue_3d._prolonger_la_mer`.
+- **Le niveau des rivières** : `rivieres.gd` descend chaque rivière de la source à la mer en gardant le plus bas de ce qu'elle a traversé ; les derniers mètres suivent « estuaire_pente ». `vallees.gd` creuse la terre jusqu'à ce niveau et tient les lacs plats ; une forte pente se coupe en marches (`Vallees.marche`).
+- **L'écoulement** : `terrain_3d.profondeur_de` tire profondeur et vitesse du débit et de la pente (formule de Manning), `_courants` fait contourner les rochers et les rives (corrections de pression), l'écume naît où l'eau va plus vite que ses propres vagues (nombre de Froude) et le courant l'emporte. La pluie et la saison montent et pressent l'eau par l'uniforme global `debit`.
+- **Les bruits se lisent en mètres** (`x / case_u`) : lus en unités, ils changent à chaque sommet et la rive part en dents de scie. Le bord de l'eau est fait par le shader (COLOR.g), le sol plonge dessous un peu avant.
+- **Deux morceaux voisins** se calculent avec un rang de plus (`_ourlet`) : même pente au bord, pas de pli.
+- Une variable passée au fragment doit valoir partout quelque chose de juste, même là où elle ne sert pas : elle se mélange d'un sommet à l'autre (un faux banc de sable barrait les embouchures).
+- Vérifier : `tests/test_eau_douce_3d.gd`, `tests/capture_plage.gd` (graine 7 ou 11).
