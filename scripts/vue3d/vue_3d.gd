@@ -133,6 +133,9 @@ func configurer(p: Node) -> void:
 	mines = Mines3D.new()
 	mines.vue = self
 	add_child(mines)
+	fosses = Fosses3D.new()
+	fosses.vue = self
+	add_child(fosses)
 	bataille = Bataille3D.new()
 	bataille.vue = self
 	add_child(bataille)
@@ -1268,11 +1271,13 @@ const Bataille3D := preload("res://scripts/vue3d/bataille_3d.gd")
 const Crue3D := preload("res://scripts/vue3d/crue_3d.gd")
 var bataille: Node3D
 var mines: Node3D
+var fosses: Node3D                     # fossés et canaux creusés dans le sol
 var ambiance: Node3D                    # nuages, faisceaux, papillons, feuilles (scripts/vue3d/ambiance_3d.gd)
 var moulins: Node3D
 var physique: Node3D                    # ce qui tombe, roule et flotte (scripts/vue3d/physique_3d.gd)
 const Moulins3D := preload("res://scripts/vue3d/moulins_3d.gd")
 const Mines3D := preload("res://scripts/vue3d/mines_3d.gd")
+const Fosses3D := preload("res://scripts/vue3d/fosses_3d.gd")
 var crue: Node3D
 const Effets := preload("res://scripts/vue3d/effets_3d.gd")
 const Vehicules := preload("res://scripts/vue3d/vehicules_3d.gd")
