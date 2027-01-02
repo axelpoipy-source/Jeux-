@@ -789,6 +789,7 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Un camion ou un bus ne montre pas ses voyageurs, et personne ne monte ni ne descend à l'arrêt.
 - La locomotive électrique lève son pantographe sans fil au-dessus des rails.
 - Une ligne de bus n'a qu'une boucle, qui passe par tous les arrêts reliés.
+- En 3D, une bête lancée peut se trouver jusqu'à 3 m derrière ou devant sa place dans le jeu, le temps de prendre son élan ou de s'arrêter ; les règles de la chasse suivent la place du jeu.
 - Sur la carte à plat, bêtes et véhicules se traversent ; seuls les gens se rangent et font attendre. En 3D, bêtes et gens s'écartent d'un véhicule.
 - L'équilibre (quantités, prix, places) est réglé par calcul, pas encore éprouvé dans une longue partie.
 

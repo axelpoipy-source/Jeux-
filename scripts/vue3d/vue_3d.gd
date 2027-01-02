@@ -996,11 +996,23 @@ func _suivre_acteurs(delta: float) -> void:
 			continue
 		# ce que personne ne regarde avance par plus grands pas : même chemin, bien moins de calcul
 		a.attente += delta
-		if a.rythme <= 1 or (_image + a.rang) % a.rythme == 0:
+		if a is Acteur and a.rythme <= 2 and a.vivant() and not a._demarche:
+			a.avancer(delta)
+			if not a.arrive():                             # la moitié du chemin qui restait
+				a.glisser(delta)
+			elif a.rythme == 2:                            # calculé pour deux images d'un coup, celle-ci et la suivante
+				a.suivre(a.attente + delta)
+				a.attente = -delta
+			else:
+				a.suivre(a.attente)
+				a.attente = 0.0
+		elif a.rythme <= 1 or (_image + a.rang) % a.rythme == 0:
 			a.suivre(a.attente)
 			if a.rythme > 1 and a is Acteur:
 				a.avancer(a.attente)
 			a.attente = 0.0
+		elif a is Acteur and a.rythme == 2:                # entre deux, il continue sur sa lancée
+			a.glisser(delta)
 	for a in _masses:                                          # un bâtiment ne cache pas le personnage
 		if is_instance_valid(a) and is_instance_valid(a.double):
 			a.degager_la_vue(camera.global_position, Vector3.INF if partie.vue_haute or abrite else vise_vu, delta, (_image + a.rang) % 6 == 0)
@@ -1083,7 +1095,7 @@ func _recenser() -> void:
 			continue
 		else:
 			var pres_m := (14.0 if q is Acteur and q.petit() else 34.0) * finesse       # un poisson se voit moins loin qu'un cerf
-			q.rythme = (1 if d < pres_m else (2 if d < pres_m * 1.8 else 4)) if devant else 10
+			q.rythme = (1 if d < pres_m or q is Vehicules and q.bouge() else (2 if d < pres_m * 1.8 or q is Acteur and q.vivant() else 4)) if devant else 10
 		_vifs.append(q)
 		q.animer(devant)
 

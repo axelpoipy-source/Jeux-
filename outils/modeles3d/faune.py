@@ -1,7 +1,7 @@
 """Toutes les bêtes à quatre pattes : une même façon de faire (corps en gaines ovales, pattes à trois segments, squelette
 commun), des mesures par espèce, et leurs allures (repos, brouter, marche, course, chute).
 
-    python faune.py ../../assets/modeles [noms…]
+    python faune.py ../../assets/modeles [gestes] [noms…]      (gestes : refait les mouvements, garde les corps)
 
 Mesures : tout est en parts de la hauteur au garrot G (m) ; z vers l'avant, y vers le haut. Écrit aussi
 data/vue3d_allures.json : la longueur d'une foulée, pour que les pieds ne glissent pas dans le jeu."""
@@ -10,7 +10,7 @@ import os
 import sys
 import numpy as np
 from argile import Forme, assemble, boule, fuseau, meche, nuage, oeuf, rgb, tourner
-from glb import ecrire, quat
+from glb import ecrire, quat, reanimer
 from gestes import arc, plie
 
 
@@ -843,7 +843,7 @@ class Rig:
                 M = RX(A)
                 v = M @ (q[2] - q[3])
                 l1, l2 = np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[2] - q[1])
-                coude, bout = plie(a, but + v, l1, l2, vers)
+                coude, bout = plie(a, portee(a, but + v, l1 + l2), l1, l2, vers)
                 W[f"{m}.haut.{c}"] = arc(q[1] - q[0], coude - a)
                 W[f"{m}.bas.{c}"] = arc(q[2] - q[1], bout - coude)
                 W[f"{m}.canon.{c}"] = arc(q[3] - q[2], but - bout)
@@ -867,22 +867,62 @@ class Rig:
         return ts, r, {"bassin": np.array(b)}
 
 
+def portee(a, but, l):
+    """Une patte presque tendue s'allonge de moins en moins : le genou ne claque pas quand elle arrive au bout."""
+    d = but - a
+    n = np.linalg.norm(d)
+    d0 = .90 * l
+    return but if n <= d0 else a + d / n * (d0 + (.995 * l - d0) * np.tanh((n - d0) / (.995 * l - d0)))
+
+
 def pas(u, foulee, pose, leve, av, t, vif=1.):
-    """Un pied : posé, il recule avec le sol ; levé, il revient replié. -> dz, dy, pli du canon, pli du pied."""
+    """Un pied : posé, il recule avec le sol ; il quitte le sol et s'y pose à la vitesse du sol, sans à-coup ; levé, il
+    revient replié. -> dz, dy, pli du canon, pli du pied."""
     u %= 1
     lp = np.hypot(t["av"][3][1] - t["av"][4][1], t["av"][3][0] - t["av"][4][0])
+    fin = lambda k: 10 * k * vif                         # le talon se lève avant le pied, puis suit
     if u < pose:
         k = u / pose
-        fin = max(0, (k - .70) / .30)
-        return foulee * pose * (.5 - k), lp * .45 * fin ** 1.5, 10 * fin * vif, 42 * fin ** 1.4
+        e = np.clip((k - .62) / .38, 0, 1)
+        e = e * e * (3 - 2 * e) * .5 + e ** 3 * .5
+        return foulee * pose * (.5 - k), lp * .45 * e, fin(e), 42 * e
     k = (u - pose) / (1 - pose)
-    e = k * k * (3 - 2 * k)
+    m = -min((1 - pose) / pose, 1.1)                     # l'élan du sol, au départ et à l'arrivée
+    h = (k ** 3 - 2 * k * k + k) * m + k * k * (3 - 2 * k) + (k ** 3 - k * k) * m
     a = np.sin(np.pi * k)
-    pli = (78 if av else 34) * vif * a * (1 - .35 * k) + 10 * vif * (1 - k) ** 3
-    return foulee * pose * (-.5 + e) , leve * a ** .9 + lp * .45 * (1 - k) ** 3, pli, 42 * (1 - k) ** 1.2 + 55 * a * (1 - k * .8) - 10 * k ** 3
+    a = a * a * (1.5 - .5 * a)                           # part et revient en douceur
+    r = (1 - k) ** 3 * (1 + 2.2 * k)
+    pli = (78 if av else 34) * vif * a * (1 - .35 * k) + fin(r)
+    return foulee * pose * (-.5 + h), leve * a + lp * .45 * r, pli, 42 * r + 55 * a * (1 - k * .8)
+
+
+def mele(a, b, w):
+    """Entre deux attitudes du corps (les pieds à part)."""
+    if isinstance(a, tuple):
+        return tuple(mele(x, y, w) for x, y in zip(a, b))
+    return a + (b - a) * w
 
 
 TROT = 1.45                       # la foulée du trot, en foulées de pas
+
+
+# les appuis de chaque patte dans le tour, et la part du tour où elle porte : pas, trot, galop
+APPUIS = {"pas": ((0, .22, .5, .72), .64), "trot": ((0, .52, .5, 1.02), .43), "galop": ((0, .40, .11, .53), .27), "amble": ((0, .25, .5, .75), .52), "bond": ((0, .42, .03, .50), .24)}
+PATTES = ("ar.g", "av.g", "ar.d", "av.d")
+
+
+def train(t):
+    """Les tours d'une bête, du pas le plus lent au grand galop : [allure, allure suivante, part, foulée (parts de G),
+    tours par seconde]. Le jeu passe de l'un au suivant selon la vitesse vraie, comme pour les gens (demarche_3d.gd)."""
+    fm, fc = t["foulee"]
+    if t.get("bond"):                                      # le lapin sautille, puis bondit
+        return [("bond", "bond", 0, fc * k, f) for k, f in ((.16, .9), (.30, 1.5), (.50, 1.9), (.75, 2.4), (1.0, 2.9), (1.3, 3.2))]
+    p = [("pas", "pas", 0, fm * k, f) for k, f in ((.36, .36), (.62, .62), (.85, .88), (1.05, 1.12))]
+    if t["pied"] == "colonne":                             # le mammouth allonge l'amble, il ne galope pas
+        return p + [("pas", "amble", .5, fm * 1.2, 1.18), ("amble", "amble", 0, fc * .98, 1.22), ("amble", "amble", 0, fc * 1.25, 1.35)]
+    v = fm * 1.05 * 1.12
+    return p + [("pas", "trot", .5, fm * 1.14, 1.26), ("trot", "trot", 0, fm * 1.25, 1.40), ("trot", "trot", 0, fm * 1.50, 1.62), ("trot", "trot", 0, fm * 1.70, 1.80),
+                ("trot", "galop", .5, fc * .80, 1.95), ("galop", "galop", 0, fc * .85, 2.05), ("galop", "galop", 0, fc, 2.35), ("galop", "galop", 0, fc * 1.3, 2.6)]
 
 
 def allures(t):
@@ -892,37 +932,50 @@ def allures(t):
     lourd = t["pied"] == "colonne"
     nq = t["pied"] == "patte"
 
-    def marche(u):
-        pose = .64 if not lourd else .70
-        ph = {"ar.g": 0, "av.g": .22, "ar.d": .5, "av.d": .72}
-        P = {k: pas(u - p, fm, pose, .10 if not lourd else .05, k[:2] == "av", t, .62 if not lourd else .25) for k, p in ph.items()}
+    def pas_(u, k):                                        # k : l'ampleur du pas, 1 pour une foulée ordinaire
         b = Cs(2 * u - .1)
-        return dict(y=-.018 + .008 * b, bassin=(.8 * S(2 * u), 2.2 * S(u), 1.6 * Cs(u)), torse=(-.8 * S(2 * u), -3.5 * S(u), -2.2 * Cs(u)), cou1=(3 + 2.6 * Cs(2 * u + .15), 1 * S(u), 0),
-                    cou2=(1.5 * Cs(2 * u + .1), 0, 0), tete=(-3 - 2.5 * Cs(2 * u + .12), .5 * S(u), 0), queue=(5 * S(2 * u), 14 * S(u)), oreilles=(4 * S(2 * u), 4 * S(2 * u + .3)), pieds=P, trompe=8 + 5 * S(u))
+        return dict(y=-.018 + .008 * b * k, bassin=(.8 * S(2 * u) * k, 2.2 * S(u) * k, 1.6 * Cs(u) * k), torse=(-.8 * S(2 * u) * k, -3.5 * S(u) * k, -2.2 * Cs(u) * k), cou1=(3 * k + 2.6 * Cs(2 * u + .15) * k, 1 * S(u) * k, 0),
+                    cou2=(1.5 * Cs(2 * u + .1) * k, 0, 0), tete=(-3 * k - 2.5 * Cs(2 * u + .12) * k, .5 * S(u) * k, 0), queue=(5 * S(2 * u) * k, 14 * S(u) * k), oreilles=(4 * S(2 * u) * k, 4 * S(2 * u + .3) * k), trompe=8 + 5 * S(u) * k)
 
-    def course(u):
-        bond = t.get("bond")
-        if lourd:                                              # le mammouth trotte, il ne galope pas
-            ph, pose, sp, sa = {"ar.g": 0, "av.g": .25, "ar.d": .5, "av.d": .75}, .52, 1.0, .01
-        elif bond:
-            ph, pose, sp, sa = {"ar.g": 0, "ar.d": .03, "av.g": .42, "av.d": .50}, .24, 17., .16
-        else:
-            ph, pose, sp, sa = {"ar.g": 0, "ar.d": .11, "av.g": .40, "av.d": .53}, .27, (10. if nq else 6.), .05 + t["saut"]
-        P = {k: pas(u - p, fc, pose, .16 if not lourd else .07, k[:2] == "av", t, 1. if not lourd else .35) for k, p in ph.items()}
-        if not lourd:                                          # le dos se tend quand les pattes s'ouvrent, s'arrondit quand elles se rejoignent
-            k = Cs(u - .30)                                    # +1 : pattes avant posées, dos tendu
-            w = Cs(u - .62)
-            return dict(y=-.035 + sa * .5 * (1 + Cs(u - .78)) , z=0, bassin=(-5.5 * w + sp * .5 * w, 0, 0), torse=(-sp * w + 2.5 * k, 0, 0), cou1=(9 + 6 * Cs(u - .55), 0, 0), cou2=(4 + 3 * Cs(u - .5), 0, 0),
-                        tete=(-9 - 6 * Cs(u - .5), 0, 0), queue=(-26 + 14 * Cs(u - .4) if not t.get("entier") else -38 + 10 * Cs(u), 4 * S(u)), oreilles=(-22, -22), pieds=P)
+    def amble(u, k):
         b = Cs(2 * u)
-        return dict(y=-.02 + .012 * b, bassin=(1.5 * S(2 * u), 2 * S(u), 2.5 * Cs(u)), torse=(0, -3 * S(u), -3 * Cs(u)), cou1=(-4 + 3 * b, 0, 0), tete=(4 - 2 * b, 0, 0), queue=(-25, 12 * S(u)), oreilles=(-20, -20), pieds=P, trompe=26 + 8 * S(u))
+        return dict(y=-.02 + .012 * b * k, bassin=(1.5 * S(2 * u) * k, 2 * S(u), 2.5 * Cs(u)), torse=(0., -3 * S(u), -3 * Cs(u)), cou1=(-4 + 3 * b, 0, 0), cou2=(0., 0, 0), tete=(4 - 2 * b, 0, 0), queue=(-25, 12 * S(u)), oreilles=(-20, -20), trompe=26 + 8 * S(u))
 
-    def trot(u):                                           # les pattes vont par diagonales, le corps rebondit deux fois
-        ph = {"ar.g": 0, "av.d": .02, "ar.d": .5, "av.g": .52}
-        P = {k: pas(u - p, fm * TROT, .43, .15, k[:2] == "av", t, .95) for k, p in ph.items()}
+    def trot(u, k):                                        # les pattes vont par diagonales, le corps rebondit deux fois
         b = Cs(2 * (u - .46))
-        return dict(y=-.030 + .024 * b, bassin=(.6 * b, 1.6 * S(u), 1.4 * Cs(u)), torse=(-1.0 * b, -2.4 * S(u), -1.6 * Cs(u)), cou1=(-3 + 2.2 * Cs(2 * (u - .52)), 0, 0), cou2=(1.4 * Cs(2 * (u - .55)), 0, 0),
-                    tete=(1 - 2.6 * Cs(2 * (u - .56)), .6 * S(u), 0), queue=(-12 + 7 * Cs(2 * (u - .6)), 7 * S(u)), oreilles=(6 * Cs(2 * (u - .6)), 6 * Cs(2 * (u - .6))), pieds=P)
+        return dict(y=-.030 + .024 * b * k, bassin=(.6 * b, 1.6 * S(u), 1.4 * Cs(u)), torse=(-1.0 * b, -2.4 * S(u), -1.6 * Cs(u)), cou1=(-3 + 2.2 * Cs(2 * (u - .52)), 0, 0), cou2=(1.4 * Cs(2 * (u - .55)), 0, 0),
+                    tete=(1 - 2.6 * Cs(2 * (u - .56)), .6 * S(u), 0), queue=(-12 + 7 * Cs(2 * (u - .6)), 7 * S(u)), oreilles=(6 * Cs(2 * (u - .6)), 6 * Cs(2 * (u - .6))), trompe=10.)
+
+    def galop(u, k):                                       # le dos se tend quand les pattes s'ouvrent, s'arrondit quand elles se rejoignent
+        bond = t.get("bond")
+        sp, sa = (17., .16) if bond else ((10. if nq else 6.), .05 + t["saut"])
+        sp, sa = sp * min(k, 1.15), sa * min(k, 1.1)
+        o, w = Cs(u - .30), Cs(u - .62)                    # o = 1 : pattes avant posées, dos tendu
+        return dict(y=-.035 + sa * .5 * (1 + Cs(u - .78)), bassin=(-5.5 * w * k + sp * .5 * w, 0, 0), torse=(-sp * w + 2.5 * o, 0, 0), cou1=((9 + 6 * Cs(u - .55)) * k, 0, 0), cou2=((4 + 3 * Cs(u - .5)) * k, 0, 0),
+                    tete=((-9 - 6 * Cs(u - .5)) * k, 0, 0), queue=((-26 + 14 * Cs(u - .4) if not t.get("entier") else -38 + 10 * Cs(u)) * k, 4 * S(u)), oreilles=(-22 * k, -22 * k), trompe=10.)
+    CORPS = {"pas": pas_, "amble": amble, "trot": trot, "galop": galop, "bond": galop}
+    PLEIN = {"pas": fm, "amble": fc, "trot": fm * TROT, "galop": fc, "bond": fc}
+    # hauteur où passe le pied, et combien la patte se replie
+    LEVE = {"pas": (.05, .25) if lourd else (.10, .62), "amble": (.07, .35), "trot": (.15, .95), "galop": (.16, 1.), "bond": (.16, 1.)}
+
+    def tour(x):
+        """Une boucle du train : tous commencent quand le postérieur gauche se pose."""
+        a, b, w, foulee, _ = x
+
+        def f(u):
+            ka, kb = foulee / PLEIN[a], foulee / PLEIN[b]
+            if w:
+                ka = kb = 1.
+            d = {k: mele(v, CORPS[b](u, kb)[k], w) for k, v in CORPS[a](u, ka).items()}
+            (pa, ta), (pb, tb) = APPUIS[a], APPUIS[b]
+            leve, vif = mele(LEVE[a], LEVE[b], w)
+            k = np.clip(ka, .45, 1.15)
+            pose = ta + (tb - ta) * w
+            if not w:                                      # lentement, le pied porte plus longtemps ; lancé, moins
+                pose += .05 * (1 - np.clip(ka, .3, 1.3)) * (1.6 if a == "pas" else 1)
+            d["pieds"] = {n: pas(u - p - (q - p) * w, foulee, pose, leve * k, n[:2] == "av", t, vif * (.35 + .65 * k)) for n, p, q in zip(PATTES, pa, pb)}
+            return d
+        return f
 
     def repos(u):
         r = S(2 * u)
@@ -992,13 +1045,11 @@ def allures(t):
                     queue=(26, 34), oreilles=(-8 + 20 * np.exp(-((u - .4) / .04) ** 2), -8), pieds=P, trompe=20)
 
     k = G ** .5
-    A = {"couche": g.film(couche, 5., 10), "repos": g.film(repos, 5., 12), "marche": g.film(marche, .95 * k + .15), "course": g.film(course, (.40 * k + .10) if not lourd else 1.1), "tombe": g.film(tombe, .9), "attaque": g.film(attaque, .7)}
-    if not lourd and not t.get("bond"):
-        A["trot"] = g.film(trot, .55 * k + .12)
+    A = {"couche": g.film(couche, 5., 20), "repos": g.film(repos, 5., 20), "tombe": g.film(tombe, .9, 50), "attaque": g.film(attaque, .7, 50)}
+    for i, x in enumerate(train(t)):                    # tous d'une seconde : le jeu règle leur cadence sur le chemin parcouru
+        A[f"va_{i:02d}"] = g.film(tour(x), 1., 48)
     if t["broute"]:
-        A["broute"] = g.film(broute, 6., 12)
-    if t.get("bond"):                                   # le lapin ne marche pas, il sautille
-        A["marche"] = g.film(lambda u: course(u), .55)
+        A["broute"] = g.film(broute, 6., 30)
     return g, A
 
 
@@ -1027,18 +1078,38 @@ def faire(a):
     m = assemble(m, *ex)
     m["s"] = np.zeros(len(m["v"]))
     ecrire(f"{dossier}/{nom}.glb", {"argile": m}, g.local, A)
-    f = t["foulee"]
-    return nom, len(m["f"]), {"marche": round(f[1 if t.get("bond") else 0] * t["G"], 3), "trot": round(f[0] * TROT * t["G"], 3), "course": round(f[1] * t["G"], 3)}
+    return nom, len(m["f"]), longueurs(t)
+
+
+def longueurs(t):
+    """Ce que lit le jeu (data/vue3d_allures.json) : chaque tour, la vitesse où il va (m/s), la longueur d'une boucle (m),
+    et entre quelles vitesses on change d'allure : on traverse, on n'y reste pas."""
+    T = train(t)
+    G, f = t["G"], t["foulee"]
+    # une petite bête fait ses foulées plus vite qu'une grosse : la cadence suit la longueur des pattes
+    vif = np.clip(G, .22, 3.) ** -.25 * 1.05
+    v = [round(x[3] * G * x[4] * vif, 3) for x in T]
+    return {"marche": round((f[1] * .5 if t.get("bond") else f[0]) * G, 3), "tours": [f"va_{i:02d}" for i in range(len(T))], "vitesses": v,
+            "foulees": [round(x[3] * G, 3) for x in T], "passages": [[v[i - 1], v[i + 1]] for i, x in enumerate(T) if x[2]]}
+
+
+def regeste(a):
+    """Seulement les gestes, dans un modèle déjà fait : son corps ne change pas."""
+    nom, dossier = a
+    t = var(ESPECES[nom], nom=nom)
+    reanimer(f"{dossier}/{nom}.glb", allures(t)[1])
+    return nom, 0, longueurs(t)
 
 
 if __name__ == "__main__":
     from multiprocessing import Pool
-    d, noms = sys.argv[1], sys.argv[2:] or list(ESPECES)
+    geste = "gestes" in sys.argv[2:]
+    d, noms = sys.argv[1], [x for x in sys.argv[2:] if x != "gestes"] or list(ESPECES)
     os.makedirs(d, exist_ok=True)
     F = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/vue3d_allures.json")
     J = json.load(open(F)) if os.path.exists(F) else {"note": "Écrit par outils/modeles3d/faune.py : mètres parcourus par une boucle de marche ou de course de chaque modèle."}
     with Pool(4) as p:
-        for nom, n, f in p.imap_unordered(faire, [(x, d) for x in noms]):
+        for nom, n, f in p.imap_unordered(regeste if geste else faire, [(x, d) for x in noms]):
             J[nom] = f
             print(nom, n, flush=True)
     json.dump(J, open(F, "w"), ensure_ascii=False, indent=1)

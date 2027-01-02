@@ -62,11 +62,14 @@ func configurer(v: Node3D, o: Node2D) -> void:
 				_expression.configurer(_corps.find_children("*", "Skeleton3D", true, false)[0], float(absi(hash(o.get_instance_id())) % 100) / 100.0)
 				_mains = Mains.new()
 				_mains.configurer(vue, _corps.find_children("*", "Skeleton3D", true, false)[0])
-			_bete = "def" in o and _joueur.has_animation("couche") and o.def.has("comportement")
+			_hasard = float(absi(hash([double.position.round(), modele])) % 1000) / 1000.0
+			_bete = "def" in o and Allure.sait(_joueur) and o.def.has("comportement")
+			_libre = not _bete and _demarche == null and "def" in o and (o.def.has("comportement") or o.def.has("aquatique"))
 			if _bete:
 				_echine = Echine.new()
 				_corps.find_children("*", "Skeleton3D", true, false)[0].add_child(_echine)
-			_hasard = float(absi(hash([double.position.round(), modele])) % 1000) / 1000.0
+				_train = Allure.new()
+				_train.configurer(_joueur, _pas, _echine, _hasard)
 		if vue.existe(modele + "_e1"):
 			_etats = [_corps]
 			for k in 2:
@@ -109,6 +112,7 @@ var _revoir := 0.0
 
 ## De loin, un maillage allégé ; de temps en temps, on regarde s'il s'est changé.
 func eloigner(d: float) -> void:
+	_pattes_nettes = d < float(vue.conf["betes"]["nettes_m"])
 	_s_effacer(d)
 	if _habits.is_empty():
 		return
@@ -187,8 +191,31 @@ func inerte() -> bool:
 
 
 func avancer(delta: float) -> void:
-	if _joueur != null and _demarche == null and _joueur.active and _joueur.callback_mode_process == AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL:
+	if _joueur != null and _demarche == null and _train == null and _joueur.active and _joueur.callback_mode_process == AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL:
 		_joueur.advance(delta)
+
+
+## Un être vivant ne se recalcule que quand il est arrivé là où le dernier calcul le mène.
+func arrive() -> bool:
+	return not (_bete or _libre) or position.is_equal_approx(_pose)
+
+
+## Entre deux images où il se recalcule, un être vivant un peu loin continue sur sa lancée : on ne le voit jamais figé une
+## image sur deux.
+func glisser(delta: float) -> void:
+	if not visible or assise != null:
+		return
+	if _demarche != null:
+		position += Vector3(_glisse.x, 0.0, _glisse.y) * delta
+	elif _bete or _libre:
+		position = _pose
+		if _bete and _pattes_nettes:           # pas trop loin, ses pattes aussi bougent à chaque image
+			_animer_la_bete(delta)
+			_deja += delta
+
+
+func vivant() -> bool:
+	return _demarche != null or _bete or _libre
 
 
 func petit() -> bool:
@@ -197,9 +224,9 @@ func petit() -> bool:
 
 ## Hors de l'image, le corps garde sa pose.
 func animer(oui: bool) -> void:
-	if _joueur != null and _demarche == null and _joueur.active != oui:
+	if _joueur != null and _demarche == null and _train == null and _joueur.active != oui:
 		_joueur.active = oui
-	if _joueur != null and _demarche == null:              # vu de loin, il ne change de pose que quand on le déplace
+	if _joueur != null and _demarche == null and _train == null:              # vu de loin, il ne change de pose que quand on le déplace
 		var seul := AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if rythme > 1 else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 		if _joueur.callback_mode_process != seul:
 			_joueur.callback_mode_process = seul
@@ -431,6 +458,18 @@ func suivre(delta: float) -> void:
 	if _demarche:
 		_promener(p, delta)
 		return
+	if _bete:
+		_mener(p, delta)
+		_avant = p
+		_animer_la_bete(maxf(0.0, delta - _deja))
+		_deja = 0.0
+		return
+	if _libre:
+		_accompagner(p, delta)
+		_avant = p
+		_corps.rotation.y = _cap
+		_animer()
+		return
 	position = vue.vers3(p)
 	position.y = vue.pied_a(p) if not ("def" in double and double.def.has("aquatique")) else vue.hauteur(p)      # le poisson passe sous le pont
 	if _bati:
@@ -441,22 +480,14 @@ func suivre(delta: float) -> void:
 		var e := maxi(0, ["vide", "moyen", "plein"].find(str(double.sprite.animation)))
 		for k in 3:
 			_etats[k].visible = k == e
-	if "_hauteur_vol" in double:
-		position.y += double._hauteur_vol / vue.U
-		if double.def.has("aquatique"):
-			position.y = maxf(position.y + 0.12, vue.eau(p) - 0.10 - 0.05 * float(double.def["aquatique"].get("profondeur_px", [3])[0]))
-		elif str(double.def.get("comportement", {}).get("type", "")) == "voler":
-			position.y += float(double.def["comportement"].get("hauteur_px", [60])[0]) / vue.U
 	if _avant != Vector2.INF and delta > 0.0:
 		var d := p - _avant
 		var v: float = d.length() / vue.U / delta
 		_allure = lerpf(_allure, v if v < 20.0 else 0.0, 1.0 - exp(-12.0 * delta))
-		if _bete:
-			_mener(p, delta)
-		elif d.length() > 0.02:
+		if d.length() > 0.02:
 			_cap = lerp_angle(_cap, atan2(d.x, d.y), 1.0 - exp(-10.0 * delta))
 	_avant = p
-	if not _bete and _allure < 0.15 and "regard" in double and double.regard != Vector2.ZERO:
+	if _allure < 0.15 and "regard" in double and double.regard != Vector2.ZERO:
 		_cap = lerp_angle(_cap, atan2(double.regard.x, double.regard.y), 1.0 - exp(-7.0 * delta))
 	if _corps:
 		_corps.rotation.y = _cap
@@ -485,32 +516,34 @@ func _animer() -> void:
 			_joueur.seek(9.0, true)           # déjà à terre quand on arrive
 		return
 	_tombe = false
-	var nom := str(double.sprite.animation).trim_suffix("_face").trim_suffix("_dos")
-	var a: String = GESTES.get(nom, "repos")
-	if _bete and a in ["marche", "course", "repos"]:
-		a = _allure_de_bete()
-	elif a == "marche" and _allure < 0.05:
+	var a: String = _geste_voulu()
+	if a == "marche" and _allure < 0.05:
 		a = "repos"
-	if "_bond" in double and (double._bond > 0.0 or double._ramasse > 0.0) and _joueur.has_animation("attaque"):
-		a = "attaque"
-	elif a == "repos" and _joueur.has_animation("broute") and "_peur" in double and double._peur == "calme" and double._charge.is_empty() and not double.epuise:
-		# tranquille, elle broute un moment, relève la tête, recommence : chacune à son heure
-		if fmod(vue.horloge + _hasard * 40.0, 23.0 + 9.0 * _hasard) < 13.0:
-			a = "broute"
+	a = _occupation(a)
 	if not _joueur.has_animation(a):
 		a = "repos" if _joueur.has_animation("repos") else str(_joueur.get_animation_list()[0])
 	if _joueur.current_animation != a:
-		# d'une allure à l'autre, les pattes gardent leur place dans le pas
-		var phase := _joueur.current_animation_position / maxf(_joueur.current_animation_length, 0.01) if _joueur.current_animation in ["marche", "trot", "course"] else -1.0
-		_joueur.play(a, (0.4 if _bete else 0.25) if a != "vol" else 0.0)
-		if phase >= 0.0 and a in ["marche", "trot", "course"]:
-			_joueur.seek(phase * _joueur.current_animation_length)
-		if a in ["repos", "vol", "nage", "broute"]:
+		_joueur.play(a, 0.3 if a != "vol" else 0.16)            # il ouvre ses ailes
+		if a in ["repos", "vol", "nage", "broute", "marche"]:
 			_joueur.seek(_hasard * _joueur.current_animation_length)
-	# le pied reste où il se pose : la cadence suit le chemin parcouru
+	# le pied reste où il se pose, la nageoire pousse : la cadence suit le chemin parcouru
 	_joueur.speed_scale = 1.0
-	if a in ["marche", "trot", "course", "nage"]:
-		_joueur.speed_scale = clampf(maxf(_allure, absf(_tourne) * 0.25) * _joueur.current_animation_length / float(_pas.get("marche" if a == "nage" else a, 1.45)), 0.3, 3.0)
+	if a in ["marche", "nage"]:
+		_joueur.speed_scale = clampf(maxf(_allure, absf(_tourne) * 0.1 * float(a == "nage")) * _joueur.current_animation_length / float(_pas.get("marche", 1.45)), 0.3, 3.0)
+
+
+func _geste_voulu() -> String:
+	return GESTES.get(str(double.sprite.animation).trim_suffix("_face").trim_suffix("_dos"), "repos")
+
+
+## Il mord ; ou, tranquille, il broute un moment, relève la tête, recommence : chacun à son heure.
+func _occupation(a: String) -> String:
+	if "_bond" in double and (double._bond > 0.0 or double._ramasse > 0.0) and _joueur.has_animation("attaque"):
+		return "attaque"
+	if a == "repos" and _joueur.has_animation("broute") and "_peur" in double and double._peur == "calme" and double._charge.is_empty() and not double.epuise:
+		if fmod(vue.horloge + _hasard * 40.0, 23.0 + 9.0 * _hasard) < 13.0:
+			return "broute"
+	return a
 
 
 var _ne := Time.get_ticks_msec()
@@ -918,127 +951,291 @@ func _embarquer() -> String:
 ## freine, tourne en avançant sur une courbe, la tête d'abord, puis l'encolure, le dos et la croupe. Réglé dans
 ## data/vue3d.json « betes ».
 const Echine := preload("res://scripts/vue3d/echine_3d.gd")
+const Allure := preload("res://scripts/vue3d/allure_3d.gd")
 var _bete := false
+var _libre := false                    # un oiseau, un poisson
+var _train: AnimationTree = null       # ses allures
 var _echine: SkeletonModifier3D
 var _ici := Vector2.INF                # où l'on voit la bête (unités du monde)
 var _vit := 0.0                        # sa vitesse (m/s), vers son cap
 var _tourne := 0.0                     # sa vitesse de rotation (rad/s)
 var _voulue := Vector2.ZERO            # vitesse de la bête du jeu, lissée (m/s)
+var _file := Vector2.ZERO              # vitesse à laquelle on la voit se déplacer, poussées comprises (m/s)
+var _partait := Vector2.ZERO           # la même, au calcul d'avant
+var _monte_vite := 0.0                 # et s'élever
+var _attend := 0.0                     # depuis quand la bête du jeu n'a pas bougé
+var _pas_du_jeu := 0.0                 # le temps entre ses deux derniers pas
+var _mesuree := Vector2.ZERO           # sa vitesse, mesurée de l'un à l'autre (m/s)
+var _pattes_nettes := true
+var _deja := 0.0                       # le temps déjà passé par ses pattes depuis le dernier calcul (s)
+var _tire := Vector2.ZERO              # ce qui la ramène à sa vraie place (m/s)
+
+
+## Où serait la bête du jeu à cet instant. Un peu loin, elle ne vit qu'une image sur deux, et plus loin quelques fois par
+## seconde : entre deux de ses pas, on la suit sur sa lancée au lieu de l'attendre puis de la rattraper d'un bond.
+func _suivre_le_jeu(p: Vector2, delta: float) -> Vector2:
+	_attend += delta
+	_partait = _file
+	if p != _avant:
+		_pas_du_jeu = minf(_attend, 0.5)
+		_mesuree = ((p - _avant) / vue.U / maxf(_pas_du_jeu, 0.004)).limit_length(20.0)
+		_attend = 0.0
+	elif _attend > _pas_du_jeu * 1.6 + 0.02:
+		_mesuree = Vector2.ZERO
+	_voulue = _voulue.lerp(_mesuree, 1.0 - exp(-9.0 * delta))
+	return p + _mesuree * minf(_attend, _pas_du_jeu) * vue.U
+
+
+## Elle a changé d'endroit d'un coup (chargement, terrier) : on la pose là, sans la faire courir.
+func _a_saute(p: Vector2) -> bool:
+	return _ici == Vector2.INF or p.distance_to(_avant) / vue.U > 2.0 + 14.0 * minf(_attend, 0.5)
+
+
+func _reposer(p: Vector2) -> void:
+	_ici = p
+	_voulue = Vector2.ZERO
+	_mesuree = Vector2.ZERO
+	_file = Vector2.ZERO
+	_tire = Vector2.ZERO
+	_sortie = Vector2.ZERO
+	_ecarte_voulu = Vector2.ZERO
+	_vit = 0.0
+	_tourne = 0.0
+	_attend = 0.0
+	_monte_vite = 0.0
+	_cap = atan2(double.regard.x, double.regard.y) if "regard" in double and double.regard != Vector2.ZERO else _hasard * TAU
+	position = vue.vers3(_ici)
+	position.y = _hauteur_voulue(p)
+	_pose = position
 
 
 func _mener(p: Vector2, delta: float) -> void:
-	var c: Dictionary = vue.conf["betes"]
-	var saut: float = p.distance_to(_avant) / vue.U
-	if _ici == Vector2.INF or saut > 2.0 or double.abattue:
-		if _ici == Vector2.INF or saut > 2.0:
-			_ici = p
-			_voulue = Vector2.ZERO
-			_vit = 0.0
-			_cap = atan2(double.regard.x, double.regard.y) if double.regard != Vector2.ZERO else _hasard * TAU
-		_ici = _ici.lerp(p, 1.0 - exp(-3.0 * delta))
+	if _a_saute(p):
+		_reposer(p)
 		_poser(delta, 0.0)
 		return
-	_voulue = _voulue.lerp((p - _avant) / vue.U / delta, 1.0 - exp(-9.0 * delta))
+	if delta <= 0.0:
+		return
+	if double.abattue:
+		_ici = _ici.lerp(p, 1.0 - exp(-3.0 * delta))
+		_vit = 0.0
+		_file = Vector2.ZERO
+		_poser(delta, 0.0)
+		return
+	var tete := _conduire(_suivre_le_jeu(p, delta), delta, clampf(float(_pas.get("marche", 1.0)), 0.3, 2.2), 1.0)
+	_poser(delta, tete)
+
+
+## Elle avance vers « p » comme un vrai corps : élan, freinage, virage en avançant, la tête d'abord. Rend de combien elle
+## tourne la tête.
+func _conduire(p: Vector2, delta: float, taille: float, agile: float) -> float:
+	var c: Dictionary = vue.conf["betes"]
 	var ecart: Vector2 = (p - _ici) / vue.U
-	var but: Vector2 = _voulue + ecart * float(c["rattrape"])
+	# ce qui la gêne, un tronc ou une voisine : elle ralentit devant et prend le large, en tournant
+	var gene := _gene(delta)
+	var rejoint: Vector2 = ecart * float(c["rattrape"])
+	if _voulue.length() > 0.3:             # partie un peu trop loin, elle ralentit et se laisse rejoindre : elle ne fait pas demi-tour
+		var sens := _voulue.normalized()
+		var long := rejoint.dot(sens)
+		if long < 0.0:
+			rejoint = (rejoint - sens * long) * 0.3 + sens * maxf(long, -0.75 * _voulue.length())
+	var but: Vector2 = _voulue + rejoint + gene
 	var allant := but.length()
-	var taille: float = clampf(float(_pas.get("marche", 1.0)), 0.3, 2.2)
 	var tete := 0.0
 	var vers := _cap
-	var bouge := _voulue.length() > 0.12 or ecart.length() > 0.35 + 0.15 * taille
+	var bouge := _voulue.length() > 0.12 or ecart.length() > (0.35 + 0.15 * taille if _vit < 0.05 else 0.12)
+	# arrêtée un peu plus loin que la bête du jeu : elle ne fait pas demi-tour pour si peu, c'est l'autre qui la rejoint
+	if _bete and bouge and _voulue.length() < 0.3 and ecart.length() < 3.0 and ecart.dot(Vector2(sin(_cap), cos(_cap))) < 0.3 * ecart.length() and vue.carte.libre(_ici, 3.0, double) and vue.carte.eau_a(_ici) == 0:
+		bouge = false
+		double.position = double.position.lerp(_ici, 1.0 - exp(-5.0 * delta))
+		_avant = double.position
 	if bouge and allant > 0.05:
 		vers = atan2(but.x, but.y)
-	elif double.regard != Vector2.ZERO:
+	elif "regard" in double and double.regard != Vector2.ZERO:
 		vers = atan2(double.regard.x, double.regard.y)
 	var reste := angle_difference(_cap, vers)
+	# distancée, elle y met tout son corps : départ plus franc, virage plus serré
+	var presse := clampf(ecart.length() - 0.6, 0.0, 1.3)
 	if not bouge:
 		allant = 0.0
 		tete = clampf(reste, -1.1, 1.1)
-		if absf(reste) < float(c["tete_seule"]):         # elle tourne la tête, les pattes ne bougent pas
+		if absf(reste) < float(c["tete_seule"]) and absf(_tourne) < 0.3:         # elle tourne la tête, les pattes ne bougent pas
 			reste = 0.0
-		else:                                            # elle se retourne à petits pas, en avançant un peu
-			allant = 0.22 * taille
+		elif absf(reste) > 0.06:                         # elle se retourne à petits pas, en avançant un peu
+			allant = 0.22 * taille * clampf(absf(reste) * 2.0, 0.3, 1.0)
 	else:
 		# trop de travers : elle ralentit d'abord, puis prend le virage
 		allant *= clampf(1.15 - absf(reste) / float(c["travers"]), 0.12, 1.0)
+		allant = maxf(0.15 * taille, allant + minf(0.0, gene.dot(Vector2(sin(_cap), cos(_cap)))))
 		tete = clampf(reste * 0.7, -0.8, 0.8)
-	var monte := float(c["elan"]) * (0.5 + 0.35 * taille)
-	_vit = move_toward(_vit, allant, (monte if allant > _vit else float(c["frein"])) * delta)
+	var monte := float(c["elan"]) * (0.5 + 0.35 * taille) * (1.0 + 0.5 * presse)
+	# lancée, elle freine d'autant plus fort que la place lui manque
+	var place := maxf(0.3, ecart.dot(Vector2(sin(_cap), cos(_cap))))
+	var freine := clampf((_vit * _vit - allant * allant) * 0.5 / place, float(c["frein"]), float(c["frein"]) * 2.3)
+	_vit = move_toward(_vit, allant, (monte if allant > _vit else freine) * delta)
 	# plus elle va vite, plus le virage est large
-	var tourne_max := minf(float(c["tourne"]) / sqrt(taille), float(c["penche"]) / maxf(_vit, 0.4))
+	var tourne_max := minf(float(c["tourne"]) * agile / sqrt(taille), float(c["penche"]) / maxf(_vit, 0.4)) * (1.0 + 0.6 * presse)
 	var voulu := clampf(reste * 3.2, -tourne_max, tourne_max)
-	_tourne = lerpf(_tourne, voulu, 1.0 - exp(-float(c["souplesse"]) * delta))
+	_tourne = lerpf(_tourne, voulu, 1.0 - exp(-float(c["souplesse"]) * agile * (1.0 + presse) * delta))
 	_cap = wrapf(_cap + _tourne * delta, -PI, PI)
-	_ici += Vector2(sin(_cap), cos(_cap)) * _vit * delta * vue.U
-	# jamais bien loin de sa vraie place
-	ecart = (p - _ici) / vue.U
-	var libre := float(c["ecart_max"])
-	if ecart.length() > libre:
-		_ici += ecart * (1.0 - libre / ecart.length()) * (1.0 - exp(-6.0 * delta)) * vue.U
-	_allure = _vit
-	_poser(delta, tete)
+	var avant := Vector2(sin(_cap), cos(_cap))
+	# jamais bien loin de sa vraie place, jamais dans un tronc : elle y est ramenée par un élan, pas d'un bond, et jamais à
+	# reculons
+	var laisse := float(c["ecart_max"]) + 0.18 * _voulue.length()             # lancée, on lui laisse le temps de s'élancer
+	var trop := ecart * (1.0 - laisse / ecart.length()) * 3.0 if ecart.length() > laisse else Vector2.ZERO
+	_tire = _tire.move_toward(_tire.lerp(trop + gene, 1.0 - exp(-12.0 * delta)), float(c["cote"]) * delta)
+	var recule := minf(0.0, _tire.dot(avant))
+	_file = avant * _vit + _tire - avant * recule
+	_ici += (_partait + _file) * 0.5 * delta * vue.U
+	_allure = maxf(0.0, _file.dot(avant))
+	return tete
 
 
 var _pousse := 0
 var _cherche := 0.0
+var _sortie := Vector2.ZERO            # ce qui reste à faire pour sortir d'un arbre ou d'un rocher (unités)
+var _ecarte_voulu := Vector2.ZERO      # la vitesse que lui donnent ses voisins (unités par seconde)
+var _ecarte_image := -1
+var _pose := Vector3.ZERO              # où la mettre à l'image suivante, quand elle ne se calcule qu'une image sur deux
 
 
 ## Écarté par un autre corps.
 func pousser(v: Vector2, delta: float) -> void:
 	if v == Vector2.ZERO or ("abattue" in double and double.abattue):
 		return
-	_ici += v
 	_pousse = 8                          # on l'a déplacé : son corps cherche encore où tenir pendant quelques images
-	if _bete and _allure < 0.6 and vue.carte.libre(double.position + v * 0.5, 3.0, double):
+	if not _bete:
+		_ici += v
+		return
+	if _ecarte_image != vue._image:
+		_ecarte_voulu = Vector2.ZERO
+		_ecarte_image = vue._image
+	_ecarte_voulu += v / maxf(delta, 0.001)
+	if _allure < 0.6 and vue.carte.libre(double.position + v * 0.5, 3.0, double):
 		double.position += v * minf(1.0, 4.0 * delta)
+		_avant = double.position         # ce n'est pas un pas de sa part
 
 
-## Le corps entier reste hors des arbres et des rochers, pas seulement son milieu.
-func _contourner(delta: float) -> void:
+## De quel côté et à quelle vitesse s'écarter (m/s) pour que le corps entier, pas seulement son milieu, reste hors des
+## arbres, des rochers et des autres bêtes.
+func _gene(delta: float) -> Vector2:
+	if not _bete:
+		return Vector2.ZERO
+	if vue._image - _ecarte_image > 2:
+		_ecarte_voulu = Vector2.ZERO
 	_pousse = maxi(0, _pousse - 1)
 	_cherche += delta
-	# une image sur deux suffit ; quand les images sont rares, à chacune, et d'un pas plus franc
-	if (_allure < 0.05 and _pousse == 0) or double.abattue or _cherche < 0.024:
-		return
-	var part := 0.5 if _cherche < 0.045 else 0.9
-	_cherche = 0.0
-	var s: Vector2 = Vector2(sin(_cap), cos(_cap)) * _demi * vue.U
-	for k in [0.0, 0.9, -0.9]:
-		_ici += vue.formes.sortie(_ici + s * k, _rayon * 0.85 * vue.U, double) * part
-	var reste: Vector2 = vue.formes.sortie(_ici, _rayon * 0.75 * vue.U, double)      # poussé d'un côté puis de l'autre, son milieu ne s'enfonce jamais pour autant
-	if reste.length() > 0.22 * vue.U:
-		_ici += reste * (1.0 - 0.22 * vue.U / reste.length())
+	if (_allure < 0.05 and _pousse == 0) or double.abattue:
+		_sortie = Vector2.ZERO
+	elif _cherche > 0.024:               # une image sur deux suffit
+		_cherche = 0.0
+		var s: Vector2 = Vector2(sin(_cap), cos(_cap)) * _demi * vue.U
+		var ou := _ici
+		for k in [0.0, 0.9, -0.9]:
+			ou += vue.formes.sortie(ou + s * k, _rayon * 0.85 * vue.U, double) * 0.8
+		var reste: Vector2 = vue.formes.sortie(ou, _rayon * 0.75 * vue.U, double)      # poussé d'un côté puis de l'autre, son milieu ne s'enfonce jamais pour autant
+		if reste.length() > 0.22 * vue.U:
+			ou += reste * (1.0 - 0.22 * vue.U / reste.length())
+		_sortie = ou - _ici
+	return ((_ecarte_voulu + _sortie * 8.0) / vue.U).limit_length(3.0)
 
 
 func _poser(delta: float, tete: float) -> void:
-	_contourner(delta)
-	var h := position.y
-	position = vue.vers3(_ici)
-	position.y = position.y if _hauteur_nulle() else h
+	_montrer(vue.pied_a(_ici), 16.0, delta)
 	# l'échine suit la courbe ; à toute allure, le corps se penche vers l'intérieur
 	var l: float = clampf(float(_pas.get("marche", 1.0)), 0.3, 2.2)
 	_echine.courbe = lerpf(_echine.courbe, clampf(_tourne * l * 0.42 / maxf(_vit, 0.7), -0.75, 0.75), 1.0 - exp(-7.0 * delta))
-	_echine.tete = lerpf(_echine.tete, tete, 1.0 - exp(-5.0 * delta))
+	_echine.tete = lerpf(_echine.tete, tete, 1.0 - exp(-4.0 * delta))
+	_corps.rotation.y = _cap
 	_corps.rotation.z = lerpf(_corps.rotation.z, clampf(-_tourne * _vit * 0.045, -0.22, 0.22), 1.0 - exp(-6.0 * delta))
 	# le corps suit la pente du terrain
 	var a: Vector2 = Vector2(sin(_cap), cos(_cap)) * l * 0.4 * vue.U
 	_corps.rotation.x = lerpf(_corps.rotation.x, clampf(atan2(vue.vers3(_ici - a).y - vue.vers3(_ici + a).y, l * 0.8), -0.5, 0.5), 1.0 - exp(-8.0 * delta))
 
 
-func _hauteur_nulle() -> bool:
-	return double._hauteur_vol == 0.0
+## Calculée une image sur deux, elle fait la moitié du chemin à celle-ci et l'autre moitié à la suivante (« glisser »).
+func _montrer(y: float, vite: float, delta: float) -> void:
+	var avant := _pose
+	_pose = vue.vers3(_ici)
+	_pose.y = _a_la_hauteur(avant.y, y, vite, delta)
+	if avant.distance_squared_to(_pose) > 4.0:
+		position = _pose
+	elif rythme == 2:
+		var d := (_partait - _file) * delta * 0.125            # sa vitesse change pendant ce temps : elle est un peu avant ou après la moitié
+		position = (avant + _pose) * 0.5 + Vector3(d.x, 0.0, d.y)
+	else:
+		position = _pose
 
 
-## Au pas, au trot ou au galop selon sa vitesse : on change d'allure quand les pattes iraient trop vite.
-func _allure_de_bete() -> String:
-	var c: Dictionary = vue.conf["betes"]
-	var ici := _joueur.current_animation
-	if _vit < 0.05 and absf(_tourne) < 0.25:
-		return "repos"
-	var v := maxf(_vit, absf(_tourne) * 0.2)
-	var pas := float(_pas.get("marche", 1.0)) * float(c["pas_par_s"]) * (1.12 if ici == "marche" else 0.92)
-	if v < pas:
-		return "marche"
-	if _joueur.has_animation("trot") and v < float(_pas.get("trot", 1.6)) * float(c["trot_par_s"]) * (1.12 if ici == "trot" else 0.92):
-		return "trot"
-	return "course"
+## Le sol monte et descend sous elle sans marche d'escalier.
+func _a_la_hauteur(avant: float, vise: float, vite: float, delta: float) -> float:
+	if delta <= 0.0 or absf(vise - avant) > 3.0:
+		_monte_vite = 0.0
+		return vise
+	var y := lerpf(avant, vise, 1.0 - exp(-vite * delta))
+	_monte_vite = (y - avant) / delta
+	return y
+
+
+func _animer_la_bete(delta: float) -> void:
+	if not "sprite" in double or double.sprite == null:
+		return
+	if double.abattue:
+		var deja := not _tombe and Time.get_ticks_msec() - _ne < 1500      # déjà à terre quand on arrive
+		_tombe = true
+		_train.jouer("tombe", 0.0, delta, deja)
+		return
+	_tombe = false
+	var a := _geste_voulu()
+	var pattes := maxf(_allure, absf(_tourne) * 0.25 * clampf(float(_pas.get("marche", 1.0)), 0.3, 1.6))
+	if a in ["marche", "course", "repos"]:             # elle marche si on la voit avancer, quoi qu'en dise son dessin à plat
+		a = "va" if pattes > (0.05 if _train.geste == "va" else 0.12) else "repos"
+	a = _occupation(a)
+	_train.jouer(a if _train.sait_faire(a) else "repos", pattes, delta)
+
+
+# ------------------------------------------------------------------ oiseaux et poissons
+## Au sol ou dans l'eau, il avance la tête la première et tourne en avançant ; en vol, il file sur une courbe et penche
+## dans ses virages.
+func _accompagner(p: Vector2, delta: float) -> void:
+	if _a_saute(p):
+		_reposer(p)
+		return
+	if delta <= 0.0:
+		return
+	var vole := _en_vol()
+	var suit := _suivre_le_jeu(p, delta)
+	if not vole:
+		_conduire(suit, delta, 0.3, 1.5)
+	else:
+		_vit = _file.length()
+		# un ressort sans rebond, qui ne demande jamais plus que ses ailes ne peuvent
+		var w := 7.0
+		var force: Vector2 = ((suit - _ici) / vue.U * w * w + (_voulue - _file) * 2.0 * w).limit_length(float(vue.conf["betes"]["ailes"]))
+		# qui part du mauvais côté se tourne d'abord, et ne file que la tête devant
+		var face := Vector2(sin(_cap), cos(_cap)).dot(force.normalized())
+		if _file.length() < 2.5:
+			force *= clampf(face, 0.04, 1.0)
+		_file += force * delta
+		_ici += (_partait + _file) * 0.5 * delta * vue.U
+		_allure = _file.length()
+		var va: Vector2 = _file if _allure > 1.5 else _voulue
+		var vers := atan2(va.x, va.y) if va.length() > 0.3 else _cap
+		var vif := 6.0 if _allure > 2.5 else 11.0
+		_tourne = lerpf(_tourne, clampf(angle_difference(_cap, vers) * 6.0, -vif, vif), 1.0 - exp(-14.0 * delta))
+		_cap = wrapf(_cap + _tourne * delta, -PI, PI)
+	_corps.rotation.z = lerpf(_corps.rotation.z, clampf(-_tourne * 0.28, -0.6, 0.6) if vole else 0.0, 1.0 - exp(-5.0 * delta))
+	_montrer(_hauteur_voulue(_ici), 9.0, delta)
+
+
+func _en_vol() -> bool:
+	return not double.def.has("aquatique") and (double._hauteur_vol > 0.0 or str(double.def.get("comportement", {}).get("type", "")) == "voler")
+
+
+func _hauteur_voulue(p: Vector2) -> float:
+	if double.def.has("aquatique"):                # il passe sous le pont
+		return maxf(vue.hauteur(p) + 0.12, vue.eau(p) - 0.10 - 0.05 * float(double.def["aquatique"].get("profondeur_px", [3])[0]))
+	var y: float = vue.pied_a(p) + double._hauteur_vol / vue.U
+	if str(double.def.get("comportement", {}).get("type", "")) == "voler":
+		y += float(double.def["comportement"].get("hauteur_px", [60])[0]) / vue.U
+	return y
