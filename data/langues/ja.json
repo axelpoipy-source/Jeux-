@@ -6067,7 +6067,18 @@
 "1er janvier, nuit": "1月1日、夜",
 "Essai 3D : joue par les yeux de ton personnage, si tu veux. Touche O, ou « Première personne » dans les Réglages.": "3D体験版：好みで、キャラクターの目線で遊べます。Oキー、または設定の「一人称視点」で。",
 "Tu vois tes mains travailler et nager, et chaque maison a maintenant son vrai plafond au-dessus de ta tête.": "働く手や泳ぐ手が見え、どの家にも頭上に本物の天井ができました。",
-"En créatif, la caméra s'envole : touche N, ou « Caméra libre » dans les Réglages. Survole ton monde où tu veux.": "クリエイティブではカメラが飛び立ちます：Nキー、または設定の「フリーカメラ」で。自分の世界を自由に見下ろそう。"
+"En créatif, la caméra s'envole : touche N, ou « Caméra libre » dans les Réglages. Survole ton monde où tu veux.": "クリエイティブではカメラが飛び立ちます：Nキー、または設定の「フリーカメラ」で。自分の世界を自由に見下ろそう。",
+"2 janvier, nuit": "1月2日 夜",
+"Essai 3D : les arbres ont de vraies branches, chaque espèce a sa silhouette, et l'aulne blanc est enfin un aulne.": "3D体験版：木に本物の枝がつき、種類ごとに姿が変わりました。シロハンノキもようやくハンノキらしくなりました。",
+"De loin comme de près, les arbres, les rochers et le sol restent nets.": "近くても遠くても、木も岩も地面もくっきり見えます。",
+"Fini les à-coups en marchant et la touche qui reste bloquée. On passe de la marche à la course en un instant.": "歩くときのカクつきも、キーが押されたままになることもなくなりました。歩きから走りへ一瞬で変わります。",
+"L'herbe ne traverse plus les rochers, et une pierre s'écarte quand tu bâtis dessus.": "草が岩を突き抜けなくなり、石の上に建てると石がよけてくれます。",
+"Sur les falaises, les pierres se couchent dans la pente.": "崖の石は斜面に沿って横たわります。",
+"2 janvier, petit matin": "1月2日 早朝",
+"Essai 3D : les fossés creusent vraiment la terre, d'un seul trait. Tu peux y descendre.": "3D体験版：堀が本当に地面に掘られ、ひとつながりになりました。中に下りられます。",
+"L'eau des canaux coule au fond, jusque dans la rivière.": "水路の水は底を流れ、川まで続きます。",
+"Les animaux passent du pas au trot, puis au galop, sans à-coup, de près comme de loin.": "動物は近くでも遠くでも、歩きから速歩、駆け足へとなめらかに移ります。",
+"Le décor se met à jour sans figer l'image.": "景色が変わるときも画面が止まりません。"
 },
 "propres": {
 "nom|Charger": "突撃",

@@ -137,6 +137,9 @@ func configurer(p: Node) -> void:
 	mines = Mines3D.new()
 	mines.vue = self
 	add_child(mines)
+	fosses = Fosses3D.new()
+	fosses.vue = self
+	add_child(fosses)
 	bataille = Bataille3D.new()
 	bataille.vue = self
 	add_child(bataille)
@@ -174,7 +177,10 @@ func montrer(c: Node2D) -> void:
 	formes.vider()
 	if _travail:
 		_travail.abandonner()
+	if _presse != null:
+		_presse.abandonner()
 	_travail = null
+	_presse = null
 	carte = c
 	carte.vue3d = self
 	carte.gen.en_relief = true        # dès maintenant : une partie reprise à l'étage y cherche son sol
@@ -825,6 +831,9 @@ func reherber(coin: Vector2, cote: float) -> void:
 				t.tapisse = false
 
 
+var _presse: Souffle.Travail = null     # le décor changé sous les yeux du joueur, mené avant tout le reste
+
+
 func _suivre_terrain(p: Vector2) -> void:
 	var c: Vector2i = carte.morceau_de(p)
 	var r := _rayon(p)
@@ -835,18 +844,21 @@ func _suivre_terrain(p: Vector2) -> void:
 			formes.retirer(m)
 			_terrains.erase(m)
 	for m in a_ecarter:
-		a_ecarter.erase(m)
 		if m is int:
+			a_ecarter.erase(m)
 			if _acteurs.has(m) and is_instance_valid(_acteurs[m].double):
 				_acteurs[m].laisser_la_place()
-		elif _terrains.has(m):
-			_terrains[m].signature = ""
-			changes[m] = true
-		break
-	for m in changes:                      # ce qu'on prend disparaît tout de suite, même si le lointain se construit encore
-		changes.erase(m)
-		_garnir(m)
-		break
+			break
+	# ce qu'on prend disparaît en quelques images, même si le lointain se construit encore ; jamais d'une traite, l'image se figerait
+	if _presse == null:
+		for m in changes:
+			changes.erase(m)
+			_presse = Souffle.Travail.new(_garnir.bind(m))
+			break
+	if _presse != null:
+		if _presse.avancer(7.0):
+			_presse = null
+		return
 	if _travail != null:
 		if _travail.avancer(8.0 if _prepare else (4.0 if _terrains.size() > 6 else 40.0)):
 			_travail = null
@@ -868,6 +880,15 @@ func _suivre_terrain(p: Vector2) -> void:
 	if d <= 2:
 		_travail = Souffle.Travail.new(_batir.bind(voulu))
 		return
+	for m in a_ecarter:                    # une fois les voisins posés, et par petites parts : sinon tout se redispose à chaque voisin
+		if m is int:
+			continue
+		a_ecarter.erase(m)
+		if _terrains.has(m) and _terrains[m].pret:
+			_terrains[m].signature = ""
+			_travail = Souffle.Travail.new(_garnir.bind(m))
+			return
+		break
 	# l'herbe près du personnage passe avant les lointains : il ne la rattrape jamais en courant
 	for m in _terrains:
 		var t = _terrains[m]
@@ -1115,11 +1136,23 @@ func _suivre_acteurs(delta: float) -> void:
 			continue
 		# ce que personne ne regarde avance par plus grands pas : même chemin, bien moins de calcul
 		a.attente += delta
-		if a.rythme <= 1 or (_image + a.rang) % a.rythme == 0:
+		if a is Acteur and a.rythme <= 2 and a.vivant() and not a._demarche:
+			a.avancer(delta)
+			if not a.arrive():                             # la moitié du chemin qui restait
+				a.glisser(delta)
+			elif a.rythme == 2:                            # calculé pour deux images d'un coup, celle-ci et la suivante
+				a.suivre(a.attente + delta)
+				a.attente = -delta
+			else:
+				a.suivre(a.attente)
+				a.attente = 0.0
+		elif a.rythme <= 1 or (_image + a.rang) % a.rythme == 0:
 			a.suivre(a.attente)
 			if a.rythme > 1 and a is Acteur:
 				a.avancer(a.attente)
 			a.attente = 0.0
+		elif a is Acteur and a.rythme == 2:                # entre deux, il continue sur sa lancée
+			a.glisser(delta)
 	for a in _masses:                                          # un bâtiment ne cache pas le personnage
 		if is_instance_valid(a) and is_instance_valid(a.double):
 			a.degager_la_vue(camera.global_position, Vector3.INF if partie.vue_haute or abrite else vise_vu, delta, (_image + a.rang) % 6 == 0)
@@ -1215,7 +1248,7 @@ func _recenser() -> void:
 			continue
 		else:
 			var pres_m := (14.0 if q is Acteur and q.petit() else 34.0) * finesse       # un poisson se voit moins loin qu'un cerf
-			q.rythme = (1 if d < pres_m else (2 if d < pres_m * 1.8 else 4)) if devant else 10
+			q.rythme = (1 if d < pres_m or q is Vehicules and q.bouge() else (2 if d < pres_m * 1.8 or q is Acteur and q.vivant() else 4)) if devant else 10
 			if "pas_de_vie" in q.double:
 				q.double.pas_de_vie = 4 if q.rythme >= 4 and not q.double.def.get("comportement", {}).has("predateur") else 2
 		_vifs.append(q)
@@ -1275,11 +1308,13 @@ const Crue3D := preload("res://scripts/vue3d/crue_3d.gd")
 var bataille: Node3D
 var mines: Node3D
 var vols: Node3D                        # les oiseaux qui traversent le pays (scripts/vue3d/vols_3d.gd)
+var fosses: Node3D                     # fossés et canaux creusés dans le sol
 var ambiance: Node3D                    # nuages, faisceaux, papillons, feuilles (scripts/vue3d/ambiance_3d.gd)
 var moulins: Node3D
 var physique: Node3D                    # ce qui tombe, roule et flotte (scripts/vue3d/physique_3d.gd)
 const Moulins3D := preload("res://scripts/vue3d/moulins_3d.gd")
 const Mines3D := preload("res://scripts/vue3d/mines_3d.gd")
+const Fosses3D := preload("res://scripts/vue3d/fosses_3d.gd")
 var crue: Node3D
 const Effets := preload("res://scripts/vue3d/effets_3d.gd")
 const Vehicules := preload("res://scripts/vue3d/vehicules_3d.gd")

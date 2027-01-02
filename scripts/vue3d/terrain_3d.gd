@@ -96,7 +96,17 @@ func eau(p: Vector2) -> float:
 	return _lire(_eau_y, p)
 
 
+## À combien de cases on est de la rive (positif : dans l'eau).
+func niveau(p: Vector2) -> float:
+	return _lire(niveaux, p)
+
+
 func hauteur(p: Vector2) -> float:          # p : unités du monde, dans ce morceau
+	return _lire(hauts, p) - creux(p, vue.fosses.autour(p)).x if creusable else _lire(hauts, p)
+
+
+## Le sol tel qu'il était avant qu'on y creuse un fossé ou un canal.
+func plein(p: Vector2) -> float:
 	return _lire(hauts, p)
 
 
@@ -219,6 +229,133 @@ func _sol(q: int) -> void:
 	_sol_u = us
 	_sol_n = ns
 	_ajouter(vs, ns, cs, us, idx, "sol_monde", true)
+	creusable = true
+	if Souffle.trop():
+		await Souffle.pause()
+	vue.fosses.relire()
+	creuser()
+
+
+# ------------------------------------------------------------------ fossés et canaux (scripts/vue3d/fosses_3d.gd)
+var creusable := false                 # un sol de plein air, déjà posé
+var canal: MeshInstance3D = null       # l'eau et les margelles de ce morceau
+var _entame := false
+
+
+## Ce qu'un fossé ôte ici (fosses_3d.creux_de) ; tout au bord de l'eau, la terre rejetée n'y fait pas de langue.
+func creux(p: Vector2, pres: Array) -> Vector4:
+	if pres.is_empty():
+		return Vector4.ZERO
+	var x: Vector4 = vue.fosses.creux_de(pres, p)
+	return x * (1.0 - smoothstep(-1.5, -0.5, _lire(niveaux, p))) if x.x <= 0.0 else x
+
+
+## Ouvre le sol là où passe un fossé ou un canal : ces carrés-là se redécoupent plus fin, les autres ne changent pas.
+func creuser() -> void:
+	if not creusable:
+		return
+	var q := n * FIN + 1
+	var u: float = vue.carte.case_u
+	var pas := u / FIN
+	var coin := Vector2(m) * n * u
+	var f: Node3D = vue.fosses
+	var ouverts := {}
+	var r: float = (f.portee() * 16.0 + pas + Enceinte.pas()) / pas
+	for k in f._segs:
+		var c := (Enceinte.centre_de(k) - coin) / pas
+		if c.x < -r or c.y < -r or c.x > q + r or c.y > q + r:
+			continue
+		for s in f._segs[k]["l"]:
+			var cadre := Rect2(s[0], Vector2.ZERO).expand(s[1]).grow(f.portee() * 16.0)
+			var a := ((cadre.position - coin) / pas).floor().clamp(Vector2.ZERO, Vector2.ONE * (q - 1))
+			var b := ((cadre.end - coin) / pas).ceil().clamp(Vector2.ZERO, Vector2.ONE * (q - 1))
+			for j in range(int(a.y), int(b.y)):
+				for i in range(int(a.x), int(b.x)):
+					ouverts[j * q + i] = true
+	if ouverts.is_empty() and not _entame:
+		return
+	_entame = not ouverts.is_empty()
+	var l := ((get_child(0) as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)
+	var vs: PackedVector3Array = l[Mesh.ARRAY_VERTEX].slice(0, q * q)
+	var ns := _sol_n.duplicate()
+	var cs := _sol_c.duplicate()
+	var us := _sol_u.duplicate()
+	var idx := PackedInt32Array()
+	for j in q - 1:
+		for i in q - 1:
+			var k := j * q + i
+			if not ouverts.has(k):
+				idx.append_array([k, k + 1, k + q, k + 1, k + q + 1, k + q])
+	var sub: int = f.SUB
+	_fins = PackedVector3Array()
+	for k in ouverts:
+		var i: int = k % q
+		var j: int = k / q
+		var d0 := vs.size()
+		var pres: Array = f._autour(Enceinte.case_de(coin + Vector2(i + 0.5, j + 0.5) * pas))
+		for b in sub + 1:
+			for a in sub + 1:
+				var ta := float(a) / sub
+				var tb := float(b) / sub
+				var p := coin + Vector2(i + ta, j + tb) * pas
+				var h := lerpf(lerpf(hauts[k], hauts[k + 1], ta), lerpf(hauts[k + q], hauts[k + q + 1], ta), tb)
+				var nn := _sol_n[k].lerp(_sol_n[k + 1], ta).lerp(_sol_n[k + q].lerp(_sol_n[k + q + 1], ta), tb)
+				var c := _sol_c[k].lerp(_sol_c[k + 1], ta).lerp(_sol_c[k + q].lerp(_sol_c[k + q + 1], ta), tb)
+				var w := _sol_u[k].lerp(_sol_u[k + 1], ta).lerp(_sol_u[k + q].lerp(_sol_u[k + q + 1], ta), tb)
+				var x := creux(p, pres)
+				if x.y > 0.0 or x.x != 0.0:
+					h -= x.x
+					nn = Vector3(nn.x / maxf(nn.y, 0.2) + x.z, 1.0, nn.z / maxf(nn.y, 0.2) + x.w)
+					var t: Color = f.teinte(pres, p, x.x)
+					c = Color(c.lerp(t, x.y), c.a * (1.0 - x.y))
+					w.x = lerpf(w.x, -1.0, x.y)        # sous zéro : de la terre qu'on vient d'ouvrir (sol_monde.gdshader)
+				vs.append(Vector3(float(i + ta) / FIN, h, float(j + tb) / FIN))
+				ns.append(nn.normalized())
+				cs.append(c)
+				us.append(w)
+				_fins.append(Vector3(k, ta, tb))
+		for b in sub:
+			for a in sub:
+				var e := d0 + b * (sub + 1) + a
+				idx.append_array([e, e + 1, e + sub + 1, e + 1, e + sub + 2, e + sub + 1])
+	var neuf := []
+	neuf.resize(Mesh.ARRAY_MAX)
+	neuf[Mesh.ARRAY_VERTEX] = vs
+	neuf[Mesh.ARRAY_NORMAL] = ns
+	neuf[Mesh.ARRAY_COLOR] = cs
+	neuf[Mesh.ARRAY_TEX_UV] = us
+	if not _nu.is_empty():
+		neuf[Mesh.ARRAY_TEX_UV2] = _nu_partout()
+	neuf[Mesh.ARRAY_INDEX] = idx
+	_poser_le_sol(neuf)
+	if canal != null:
+		canal.queue_free()
+		canal = null
+	var me: ArrayMesh = f.canaux(self, m)
+	if me != null:
+		canal = MeshInstance3D.new()
+		canal.mesh = me
+		add_child(canal)
+
+
+var _fins := PackedVector3Array()      # ce qui s'est ajouté au sol : son carré, et où il y est
+
+
+func _nu_partout() -> PackedVector2Array:
+	var q := n * FIN + 1
+	var l := _nu.duplicate()
+	for e in _fins:
+		var k := int(e.x)
+		l.append(_nu[k].lerp(_nu[k + 1], e.y).lerp(_nu[k + q].lerp(_nu[k + q + 1], e.y), e.z))
+	return l
+
+
+func _poser_le_sol(l: Array) -> void:
+	var mi := get_child(0) as MeshInstance3D
+	var neuf := ArrayMesh.new()
+	neuf.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, l)
+	neuf.surface_set_material(0, mi.mesh.surface_get_material(0))
+	mi.mesh = neuf
 
 
 var _sol_c: PackedColorArray
@@ -259,11 +396,8 @@ func battre(points: PackedVector3Array) -> void:
 		_nu[k] = Vector2(-3.0, goudron[k])
 	var me: ArrayMesh = (get_child(0) as MeshInstance3D).mesh
 	var l := me.surface_get_arrays(0)
-	l[Mesh.ARRAY_TEX_UV2] = _nu
-	var neuf := ArrayMesh.new()
-	neuf.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, l)
-	neuf.surface_set_material(0, me.surface_get_material(0))
-	(get_child(0) as MeshInstance3D).mesh = neuf
+	l[Mesh.ARRAY_TEX_UV2] = _nu_partout()
+	_poser_le_sol(l)
 	a_reherber = not _herbe.is_empty()
 	tapisse = false
 
@@ -397,10 +531,12 @@ func herber(oui: bool) -> void:
 	rng.seed = hash([vue.carte.gen.graine, "herbe3d", m])
 	var q := n * FIN + 1
 	var noms: Array = h["modeles"]
-	var creuses := {}                     # rien ne pousse au fond d'un canal ou d'un fossé
+	var creuses := {}                     # rien ne pousse sous les pieux croisés ; un fossé, un canal se demandent plus bas
 	for sys in [vue.carte.canaux, vue.carte.fosses]:
 		if sys != null:
-			creuses.merge(sys.murs)
+			for k in sys.murs:
+				if not vue.fosses.creuse(str(sys.murs[k]["famille"])):
+					creuses[k] = true
 	const PAN := 8
 	for pj in n / PAN:
 		for pi in n / PAN:
@@ -419,7 +555,7 @@ func herber(oui: bool) -> void:
 				if tire > part or _sol_n[k].y < 0.72 or vue.carte.nus.has(Vector2i(m.x * n + int(g.x), m.y * n + int(g.y))) or _foule(g) > -0.06 - 0.12 * ec:
 					continue
 				var p: Vector2 = (Vector2(m) * n + g) * float(vue.carte.case_u)
-				if creuses.has(Enceinte.case_de(p)) or vue.formes.perce(pleins, p, 0.2 * ec * vue.U):      # l'herbe s'arrête au pied des roches, des troncs et des murs
+				if creuses.has(Enceinte.case_de(p)) or vue.fosses.creux(p).y > 0.12 or vue.formes.perce(pleins, p, 0.2 * ec * vue.U):      # l'herbe s'arrête au pied des roches, des troncs et des murs
 					continue
 				var tb := Basis(Vector3.UP, ang).scaled(Vector3(ec, ec * (0.7 + 0.55 * part) * (0.75 + 0.6 * vue.trouble(p.x * 0.6, p.y * 0.6)), ec))
 				if not par.has(nom):

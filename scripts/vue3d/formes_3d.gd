@@ -21,7 +21,8 @@ func poser(qui: Variant, nom: String, p: Vector2, base: Basis, noeud: Node = nul
 	if noeud != null and "rayon_3d" in noeud:
 		noeud.rayon_3d = float(e["r"]) * base.x.length() * vue.U
 	var f := {"nom": nom, "p": p, "r": float(e["r"]) * base.x.length() * vue.U, "f": [], "trous": [], "noeud": noeud, "cases": [],
-		"h": float(e.get("h", 9.0)) * base.y.length(), "mou": e.has("mou"), "leger": leger, "qui": qui}
+		"h": float(e.get("h", 9.0)) * base.y.length(), "mou": e.has("mou"), "leger": leger, "qui": qui, "n": _numero}
+	_numero += 1
 	# plus bas, on l'enjambe ou on marche dessus ; seul ce qui est plus haut arrête (data/vue3d.json « decor »)
 	f["bas"] = f["h"] < float(vue.conf["decor"]["enjambe_m"]) and not nom in vue.conf["decor"]["arretent"]
 	for cle in ["f", "trous"]:
@@ -56,7 +57,8 @@ func poser(qui: Variant, nom: String, p: Vector2, base: Basis, noeud: Node = nul
 		vue.herbe_genee(f["p"])
 
 
-var _poussees: Dictionary = {}         # paires déjà séparées : chaque chose ne se déplace qu'une fois pour une autre
+var _numero := 0                       # le rang de chaque forme : comparer deux formes entières coûte cher
+var _poussees: Dictionary = {}         # déjà fait : une chose ne fait redisposer son voisinage qu'une fois
 
 
 ## Une chose qui vient après (un bâtiment qu'on monte, un arbre du morceau d'à côté) prend la place d'une plus légère :
@@ -70,10 +72,12 @@ func _bousculer(f: Dictionary) -> void:
 			for k in _ecarts.keys():
 				if _ecarts[k][1].distance_squared_to(f["p"]) < large * large:
 					_ecarts.erase(k)
+	if f["leger"] >= 2:                    # rien n'est plus léger qu'une pierre
+		return
 	for g in _pres_de(f["p"], f["r"]):
 		if g["leger"] <= f["leger"] or not (g["qui"] is Vector2i or g["qui"] is int) or is_same(g["qui"], f["qui"]) or f["p"].distance_to(g["p"]) > f["r"] + g["r"]:
 			continue
-		var cle := "%s%s/%s%s" % [g["nom"], Vector2i(g["p"]), f["nom"], Vector2i(f["p"])]
+		var cle := "%s/%s%s" % [g["qui"], f["nom"], Vector2i(f["p"])]      # une fois par morceau voisin : sinon deux choses se renvoient la balle
 		if _poussees.has(cle) or not f["f"].any(func(q): return g["f"].any(func(t): return not Geometry2D.intersect_polygons(q, t).is_empty())):
 			continue
 		_poussees[cle] = true
@@ -84,15 +88,14 @@ func _bousculer(f: Dictionary) -> void:
 
 
 func _pres_de(p: Vector2, r: float) -> Array:
-	var res := []
+	var res := {}
 	var a := Vector2i(((p - Vector2.ONE * r) / CASE).floor())
 	var b := Vector2i(((p + Vector2.ONE * r) / CASE).floor())
 	for y in range(a.y, b.y + 1):
 		for x in range(a.x, b.x + 1):
 			for f in _cases.get(Vector2i(x, y), []):
-				if not f in res:
-					res.append(f)
-	return res
+				res[f["n"]] = f
+	return res.values()
 
 
 ## Ce qui empêche l'herbe de pousser dans ce carré (les choses pleines : roches, troncs, murs).
@@ -181,15 +184,15 @@ func hors_des_pleins(p: Vector2, nom: String, base: Basis) -> Vector2:
 ## Surface partagée entre les contours l, posés en p, et tout ce qui est déjà là.
 func _mord(l: Array, p: Vector2, r: float) -> float:
 	var s := 0.0
-	var vus := []
+	var vus := {}
 	var a := Vector2i(((p - Vector2.ONE * r) / CASE).floor())
 	var b := Vector2i(((p + Vector2.ONE * r) / CASE).floor())
 	for y in range(a.y, b.y + 1):
 		for x in range(a.x, b.x + 1):
 			for f in _cases.get(Vector2i(x, y), []):
-				if f in vus or p.distance_squared_to(f["p"]) > (r + f["r"]) * (r + f["r"]):
+				if vus.has(f["n"]) or p.distance_squared_to(f["p"]) > (r + f["r"]) * (r + f["r"]):
 					continue
-				vus.append(f)
+				vus[f["n"]] = true
 				for c in l:
 					var q := PackedVector2Array()
 					for v in c:
