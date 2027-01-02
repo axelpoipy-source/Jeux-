@@ -1038,6 +1038,8 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 			var pays_zone: String = pays[kc]
 			var nuances: Array = [] if _milieux.is_empty() else _nuances(pays_zone, i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2)
 			for r in regles():
+				if Souffle.trop():
+					await Souffle.pause()
 				if r.has("milieux"):
 					if not r["milieux"].any(func(x): return x in nuances):
 						continue
@@ -1084,7 +1086,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						if r.get("predateurs", false):
 							predateur_permis = false      # un seul par territoire
 						if Donnees.objets[id].has("comportement") and not Donnees.objets[id].get("comportement", {}).has("voler"):
-							var betes := _placer_betes(id, pos, rng, res, cx, cy, biome_zone)
+							var betes: Array = await _placer_betes(id, pos, rng, res, cx, cy, biome_zone)
 							if betes.is_empty():
 								break
 							var vrai := _cousin(id, cx, cy)
@@ -1443,6 +1445,13 @@ func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Arr
 	if biome_regle != "" and biome != biome_regle:
 		return []
 	var tr: Dictionary = c.get("troupeau", {})
+	if not tr.is_empty():                  # demandé d'abord : compter le biome autour coûte bien plus cher
+		# troupeau : une seule harde de cette espèce par territoire de n x n morceaux, dans le morceau
+		# que la graine choisit
+		var n_t := maxi(1, int(f.get("territoire_troupeau_morceaux", 2)))
+		var choisi := posmod(hash([graine, id, floori(float(cx) / n_t), floori(float(cy) / n_t)]), n_t * n_t)
+		if choisi != posmod(cx, n_t) + n_t * posmod(cy, n_t):
+			return []
 	var rayon := int(f.get("rayon_troupeau_cases", 10)) if not tr.is_empty() else int(f.get("rayon_seul_cases", 5))
 	if part_du_biome(p, biome, rayon) < float(f.get("part_min", 0.8)):
 		return []
@@ -1453,12 +1462,6 @@ func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Arr
 				return []
 		_betes_posees.append([id, p])
 		return [{"id": id, "pos": p, "cle": "%d:%d:%d" % [cx, cy, deja.size()], "biome": biome}]
-	# troupeau : une seule harde de cette espèce par territoire de n x n morceaux, dans le morceau
-	# que la graine choisit
-	var n_t := maxi(1, int(f.get("territoire_troupeau_morceaux", 2)))
-	var choisi := posmod(hash([graine, id, floori(float(cx) / n_t), floori(float(cy) / n_t)]), n_t * n_t)
-	if choisi != posmod(cx, n_t) + n_t * posmod(cy, n_t):
-		return []
 	for b in _betes_posees:
 		if b[0] == id:
 			return []
@@ -1469,6 +1472,8 @@ func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Arr
 	var cle_t := "t%d:%d:%s" % [cx, cy, id]
 	var res := []
 	for k in n:
+		if Souffle.trop():                 # toute une harde d'un coup figeait l'image
+			await Souffle.pause()
 		for _essai in 8:
 			var q := p + Vector2(rng.randf_range(-1, 1), rng.randf_range(-0.6, 0.6)) * ecart_t * sqrt(float(n))
 			var sq := sommet_brut(roundi(q.x / case_u), roundi(q.y / case_u))

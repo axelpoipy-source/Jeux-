@@ -108,6 +108,8 @@ func batir(t: Node3D) -> void:
 				de_loin[nom].append_array(par[nom])
 				await _trait(nom, par[nom], rng, false, Vector3(pi + 0.5, 0, pj + 0.5) * PAN, PAN)
 	for nom in de_loin:
+		if de_loin[nom].size() < 5:        # trois brins au loin ne valent pas un trait de plus
+			continue
 		await _trait(nom + "_loin", de_loin[nom], rng, true, Vector3(n * 0.5, 0, n * 0.5), n)
 
 
@@ -147,6 +149,7 @@ func _trait(nom: String, touffes: Array, rng: RandomNumberGenerator, loin: bool,
 	mi.set_meta("loin", loin)
 	add_child(mi)
 	regler(mi)
+	eclaircir(terrain.vue.camera.global_position)
 
 
 ## Selon la qualité de l'appareil : jusqu'où il se voit, et quelle part de ses touffes (data/vue3d.json « allege »).
@@ -156,6 +159,18 @@ func regler(mi: MultiMeshInstance3D) -> void:
 	# la distance se compte au milieu du carré : on garde la demi-diagonale en plus, le shader coupe touffe par touffe
 	mi.visibility_range_end = portee(vue) + terrain.n * 0.71 if mi.get_meta("loin") else pres(vue) + PAN * 0.71 + 0.5
 	mi.multimesh.visible_instance_count = ceili(mi.multimesh.instance_count * lerpf(float(c["part_min"]), 1.0, vue.brins))
+
+
+## Au loin, une fleur sur trois suffit à remplir l'image : elles s'éclaircissent peu à peu, quelques-unes à la fois.
+func eclaircir(oeil: Vector3) -> void:
+	var c: Dictionary = terrain.vue.conf["tapis"]
+	var d := Vector2(oeil.x - global_position.x - terrain.n * 0.5, oeil.z - global_position.z - terrain.n * 0.5).length()
+	var part := lerpf(1.0, float(c["part_loin"]), smoothstep(float(c["dru_m"]), float(c["clair_m"]), d)) * lerpf(float(c["part_min"]), 1.0, terrain.vue.brins)
+	for mi in get_children():
+		if mi.get_meta("loin"):
+			var combien := ceili(mi.multimesh.instance_count * part)
+			if absi(combien - mi.multimesh.visible_instance_count) > 3:
+				mi.multimesh.visible_instance_count = combien
 
 
 static func portee(vue: Node3D) -> float:

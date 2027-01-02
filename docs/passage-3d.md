@@ -155,3 +155,10 @@ photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langu
 - **Caméra libre** : touche N ou tuile « Caméra libre », en créatif et dehors. Elle va jusqu'à « haut_m », le paysage se charge autour d'elle (`vue.ici()`), le personnage attend.
 - **Plafonds** : `plafond_3d.gd`, montrés seulement à qui regarde de l'intérieur : plats à poutres, ou ronds (chaume, peaux) selon la pièce ; la porte y ouvre sur le plein jour, la bouche d'une grotte aussi (`acteur_3d._ouvrir_sur_le_jour`).
 - Ce que les shaders retirent près de la caméra se règle sur « devant_l_oeil » et « heros_vu » : à la première personne, rien ne pâlit devant l'œil.
+
+## Un monde plein (2 janvier, Axel : « le monde fait très vide »)
+
+- **Le tapis** : `tapis_3d.gd`, un par morceau de sol, monté après l'herbe rase. Hautes herbes, fleurs, fougères, laîches et coussins poussent par nappes (un bruit tiré de la graine par nappe) ; rien dans l'eau, sur un chemin, une terre dégagée, une paroi, ni sur la place d'une chose posée. Réglages « tapis » de `data/vue3d.json` : une nappe est une ligne (milieux, modèles, longueur, seuil, densité). Modèles `outils/modeles3d/tapis.py` (un modèle fin, un `_loin`), matière « tapis » peinte par `herbe.gdshader` : UV2.x à 1 garde la couleur du modèle (pétale, épi). Le shader passe lui-même chaque touffe du modèle fin au simple (« pres », COLOR.a = 0,5). Un MultiMesh sans `use_colors` multiplie les couleurs du modèle par n'importe quoi : les fleurs brillaient comme des braises.
+- **Les vols** : `vols_3d.gd`, réglages « vols » : passereaux au ras de l'herbe, nuées, grues en V, rapaces. Du décor seulement.
+- **Les vraies choses** (fourrés, rochers, baies, hardes) : `data/peuplement/vivant.json`, mondes de version 8. Une bête de plus coûte vingt fois plus qu'une fleur.
+- Coût mesuré le 2 janvier (`tests/mesure_3d.gd`, palier 4, même machine) : image moyenne en marchant 8,6 → 9,8 ms, à l'arrêt 6,1 → 6,9 ms ; triangles en pleine prairie 0,57 → 0,86 million.

@@ -861,9 +861,13 @@ func _eclaircir_l_herbe() -> void:
 			if absi(n - mi.multimesh.visible_instance_count) > 8 or mi.multimesh.visible_instance_count < 0:
 				mi.multimesh.visible_instance_count = n
 		break
+	_rang_tapis = (_rang_tapis + 1) % maxi(1, tous.size())
+	if not tous.is_empty() and is_instance_valid(_terrains[tous[_rang_tapis]].tapis):
+		_terrains[tous[_rang_tapis]].tapis.eclaircir(o)
 
 
 var _rang_herbe := 0
+var _rang_tapis := 0
 
 
 ## Pendant la cinématique : le paysage des alentours et son herbe, pour qu'il sorte de sa grotte dans un pays fini.

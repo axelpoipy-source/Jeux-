@@ -22,7 +22,7 @@
   },
   "herbe": {"par_m2": 13.0, "loin": 0.3, "pres_m": 15, "portee_m": 34, "modeles": ["touffe1", "touffe1", "touffe2"]},
   "tapis": {"note": "Le tapis des pays (Axel, 2/1/2027 : « le monde fait très vide »), du décor qui pousse par nappes, scripts/vue3d/tapis_3d.gd. nappes : milieux où elle pousse, modeles (outils/modeles3d/tapis.py), bruit (deux nappes de même bruit se superposent), long_m (sa longueur), seuil (plus haut : plus rare), par_m2 (touffes au coeur), taille, herbe_min (part d'herbe du sol). pres_m : au-delà, trois fois moins de brins ; portee_m : jusqu'où il se voit ; part_min : ce qu'en garde l'appareil le plus modeste ; par_dessus : catégories qui n'écartent pas le tapis.",
-    "pres_m": 13, "portee_m": 78, "part_min": 0.25, "par_dessus": ["herbe", "fleur", "legume", "grain"],
+    "pres_m": 10, "dru_m": 18, "clair_m": 55, "part_loin": 0.35, "portee_m": 78, "part_min": 0.25, "par_dessus": ["herbe", "fleur", "legume", "grain"],
     "nappes": [
       {"milieux": ["plaine", "collines_nues"], "modeles": ["tapis_haute1", "tapis_haute1", "tapis_haute2"], "bruit": "pre", "long_m": 34, "seuil": 0.0, "par_m2": 2.6, "taille": [0.75, 1.2]},
       {"milieux": ["plaine", "collines_nues"], "modeles": ["tapis_marguerites", "tapis_boutons_or"], "bruit": "fleurs_a", "long_m": 22, "seuil": 0.1, "par_m2": 1.5},
