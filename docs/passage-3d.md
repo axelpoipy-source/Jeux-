@@ -185,7 +185,8 @@ Axel, 02/01/2027 : « les animations des animaux doivent être plus fluides », 
 - **Le tapis** : `tapis_3d.gd`, un par morceau de sol, monté après l'herbe rase. Hautes herbes, fleurs, fougères, laîches et coussins poussent par nappes (un bruit tiré de la graine par nappe) ; rien dans l'eau, sur un chemin, une terre dégagée, une paroi, ni sur la place d'une chose posée. Réglages « tapis » de `data/vue3d.json` : une nappe est une ligne (milieux, modèles, longueur, seuil, densité). Modèles `outils/modeles3d/tapis.py` (un modèle fin, un `_loin`), matière « tapis » peinte par `herbe.gdshader` : UV2.x à 1 garde la couleur du modèle (pétale, épi). Le shader passe lui-même chaque touffe du modèle fin au simple (« pres », COLOR.a = 0,5). Un MultiMesh sans `use_colors` multiplie les couleurs du modèle par n'importe quoi : les fleurs brillaient comme des braises.
 - **Les vols** : `vols_3d.gd`, réglages « vols » : passereaux au ras de l'herbe, nuées, grues en V, rapaces. Du décor seulement.
 - **Les vraies choses** (fourrés, rochers, baies, hardes) : `data/peuplement/vivant.json`, mondes de version 8. Une bête de plus coûte vingt fois plus qu'une fleur.
-- Coût mesuré le 2 janvier (`tests/mesure_3d.gd`, palier 4, même machine) : image moyenne en marchant 8,6 → 9,8 ms, à l'arrêt 6,1 → 6,9 ms ; triangles en pleine prairie 0,57 → 0,86 million.
+- Coût mesuré le 2 janvier (`tests/mesure_3d.gd`, palier 4) : processeur 8,2 → 8,3 ms par image en marchant, 6,5 → 6,2 ms à l'arrêt ; triangles en pleine prairie 0,57 → 0,86 million, pour la carte graphique.
+- On joue par les yeux du personnage : regarder toute plante du tapis à un mètre, pas seulement du dehors (les épis y faisaient des losanges flottants).
 
 ## Arbres à branches, rien ne se fond dans rien (2 janvier, retours d'Axel)
 
