@@ -815,3 +815,4 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - On descend dans un fossé et on en remonte sans effort particulier ; il ne s'éboule pas et la pluie ne le remplit pas. À plat (2D), il reste un dessin.
 - Dans un canal, l'eau scintille sur place : elle ne montre pas son sens comme une rivière.
 - La fosse à provisions du camp et le trou d'eau restent des modèles posés sur le sol.
+- Creuser refait le sol du morceau touché en une fois : 8 à 40 ms relevés sur la machine de test (sans carte graphique), jamais sur un vrai téléphone.

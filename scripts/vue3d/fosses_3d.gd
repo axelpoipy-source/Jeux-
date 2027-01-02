@@ -240,7 +240,8 @@ func canaux(t: Node3D, m: Vector2i) -> ArrayMesh:
 			var o := Vector3((ici.x - coin.x) / M, 0, (ici.y - coin.y) / M)
 			if e["eau"]:
 				for v in ruban(ici, e["bras"], float(c["eau_m"]), onde):
-					_point(a, o + v - Vector3(0, float(c["eau_bas_m"]), 0), Vector3.UP, Color(str(c["eau"])) if Vector2(v.x, v.z).length() < 1.4 else Color(str(Donnees.vue3d["fosses"]["lit"])), 20, 0.9, Vector2(v.x, v.z))
+					var loin_ := Vector2(v.x, v.z).length()      # à l'embouchure, le ruban plonge dans le lit : son bout ne se voit pas
+					_point(a, o + v - Vector3(0, float(c["eau_bas_m"]) + 0.3 * smoothstep(1.5, 1.8, loin_), 0), Vector3.UP, Color(str(c["eau"])).lerp(Color(str(Donnees.vue3d["fosses"]["lit"])), smoothstep(1.2, 1.7, loin_)), 20, 0.9, Vector2(v.x, v.z))
 			if c.has("margelle"):
 				_margelles(a, o, ici, e["rives"], c["margelle"], haut)
 	if a["v"].is_empty():
