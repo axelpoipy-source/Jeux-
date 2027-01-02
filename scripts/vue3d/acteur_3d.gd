@@ -474,7 +474,7 @@ func suivre(delta: float) -> void:
 		return
 	if _bete:
 		_mener(p, delta)
-		_avant = p
+		_avant = double.position         # elle a pu le faire venir vers elle : ce n'est pas un pas de sa part
 		_animer_la_bete(maxf(0.0, delta - _deja))
 		_deja = 0.0
 		return
@@ -1116,7 +1116,8 @@ func _conduire(p: Vector2, delta: float, taille: float, agile: float) -> float:
 	_tire = _tire.move_toward(_tire.lerp(trop + gene, 1.0 - exp(-12.0 * delta)), float(c["cote"]) * delta)
 	var recule := minf(0.0, _tire.dot(avant))
 	_file = avant * _vit + _tire - avant * recule
-	_ici += (_partait + _file) * 0.5 * delta * vue.U
+	var moyen := (_partait + _file) * 0.5
+	_ici += (moyen - avant * minf(0.0, moyen.dot(avant))) * delta * vue.U      # elle a tourné entre-temps : toujours pas à reculons
 	_allure = maxf(0.0, _file.dot(avant))
 	return tete
 
