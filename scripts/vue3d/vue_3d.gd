@@ -128,6 +128,9 @@ func configurer(p: Node) -> void:
 	vols = preload("res://scripts/vue3d/vols_3d.gd").new()
 	vols.vue = self
 	add_child(vols)
+	touffes = preload("res://scripts/vue3d/touffes_3d.gd").new()
+	touffes.vue = self
+	add_child(touffes)
 	moulins = Moulins3D.new()
 	moulins.vue = self
 	add_child(moulins)
@@ -765,6 +768,7 @@ func _process(delta: float) -> void:
 	_cadrer(h)
 	_suivre_plafond()
 	_eclaircir_l_herbe()
+	touffes.suivre()
 	temps.avancer(delta, h)
 	ambiance.avancer(delta, h)
 	vols.avancer(delta, h)
@@ -940,13 +944,10 @@ func _eclaircir_l_herbe() -> void:
 			if absi(n - mi.multimesh.visible_instance_count) > 8 or mi.multimesh.visible_instance_count < 0:
 				mi.multimesh.visible_instance_count = n
 		break
-	_rang_tapis = (_rang_tapis + 1) % maxi(1, tous.size())
-	if not tous.is_empty() and is_instance_valid(_terrains[tous[_rang_tapis]].tapis):
-		_terrains[tous[_rang_tapis]].tapis.eclaircir(o)
 
 
 var _rang_herbe := 0
-var _rang_tapis := 0
+var touffes: Node3D                    # ce qui se voit du tapis (touffes_3d.gd)
 
 
 ## Pendant la cinématique : le paysage des alentours et son herbe, pour qu'il sorte de sa grotte dans un pays fini.
@@ -1554,9 +1555,7 @@ func regler_la_qualite(k: int) -> void:
 	matiere("tapis").set_shader_parameter("pres", Tapis.pres(self))
 	for mi in get_tree().get_nodes_in_group("herbe_3d"):
 		etendre_l_herbe(mi)
-	for t in _terrains.values():
-		if is_instance_valid(t.tapis):
-			t.tapis.tout_regler()
+	touffes.perime = true
 
 
 ## Jusqu'où se voit un carré d'herbe : ses vrais brins de près, une seule pointe chacun plus loin.

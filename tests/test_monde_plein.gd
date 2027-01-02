@@ -70,10 +70,8 @@ func _initialize() -> void:
 			var def: Dictionary = D.objets.get(o["id"], {})
 			if not def.has("comportement") and not str(def.get("categorie", "")) in D.vue3d["tapis"]["par_dessus"] and not p.monde.retires.has(o["cle"]) and not str(o["id"]).begins_with("_"):
 				prises[Vector2i((o["pos"] / 16.0).floor())] = true
-		for mi in t.tapis.get_children():
-			if not mi.get_meta("loin"):
-				continue
-			var b: PackedFloat32Array = mi.multimesh.buffer
+		for x in t.tapis.plantes():
+			var b: PackedFloat32Array = x[1]
 			for k in range(0, b.size(), 20):
 				var q: Vector2 = (Vector2(t.m * t.n) + Vector2(b[k + 3], b[k + 11])) * 16.0
 				touffes += 1
@@ -97,8 +95,8 @@ func _initialize() -> void:
 		n += 1
 	var restes := 0
 	for t in p.vue3d._terrains.values():
-		for mi in t.tapis.get_children() if is_instance_valid(t.tapis) else []:
-			var b: PackedFloat32Array = mi.multimesh.buffer
+		for x in t.tapis.plantes() if is_instance_valid(t.tapis) else []:
+			var b: PackedFloat32Array = x[1]
 			for k in range(0, b.size(), 20):
 				restes += int(Vector2i((Vector2(t.m * t.n) + Vector2(b[k + 3], b[k + 11])).floor()) in cases)
 	verifier(restes == 0, "la terre dégagée reste nue (%d touffes)" % restes)

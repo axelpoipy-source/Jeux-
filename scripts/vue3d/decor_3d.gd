@@ -5,13 +5,20 @@ extends Node3D
 
 const BUDGET_US := 1100
 const CARRE := 8.0
+const TOURNE := 0.16                   # ce que l'œil tourne avant que les silhouettes d'autour s'allument (radians)
+const TAS := 7                         # six listes pour l'image, une pour ce qui attend autour
 var vue: Node3D
 var _par_nom: Dictionary = {}          # modèle -> {morceau: [[milieu, rayon, places, 20 nombres par place], …]}, un par carré de 8 m
 var _traits: Dictionary = {}           # modèle -> [près, moyen, loin, ombre, ombre au loin, horizon] (MultiMeshInstance3D)
+var _blocs: Dictionary = {}            # modèle -> {morceau: [milieu, rayon, nombres]} : les mêmes, tout le morceau ensemble
+var _tailles: Dictionary = {}          # modèle -> ce que le plus grand dépasse de son pied (mètres)
 var _portees: Dictionary = {}          # modèle -> [près, moyen, plus rien] (mètres)
 var _file: Array = []
 var _av := Vector3.FORWARD
 var _vire := 0.0
+var _coin := 1.0                       # l'angle du coin de l'image, un tour de tête compris
+var _vu_de := Vector3.INF
+var _vu_vers := Vector3.ZERO
 
 
 func configurer(v: Node3D) -> void:
@@ -35,6 +42,7 @@ func vider() -> void:
 			r.queue_free()
 	_rouages.clear()
 	_par_nom.clear()
+	_blocs.clear()
 	_traits.clear()
 	_file.clear()
 	_tries.clear()
@@ -43,6 +51,7 @@ func vider() -> void:
 ## Ce que le morceau m montre : {modèle: [[Transform3D, chaleur du pays], …]}.
 func poser(m: Vector2i, quoi: Dictionary) -> void:
 	for nom in _par_nom:
+		_blocs[nom].erase(m)
 		if _par_nom[nom].erase(m) and not quoi.has(nom):
 			_presser(nom)
 	for r in _rouages.get(m, []):
@@ -59,9 +68,11 @@ func poser(m: Vector2i, quoi: Dictionary) -> void:
 				_rouages[m].append(r)
 	for nom in quoi:
 		var carres := {}
+		var long := 0.0
 		for e in quoi[nom]:
 			var t: Transform3D = e[0]
 			var b := t.basis
+			long = maxf(long, maxf(b.x.length_squared(), maxf(b.y.length_squared(), b.z.length_squared())))
 			var k := Vector2i((Vector2(t.origin.x, t.origin.z) / CARRE).floor())
 			if not carres.has(k):
 				carres[k] = [Vector3.ZERO, 0.0, PackedVector3Array(), PackedFloat32Array()]
@@ -75,8 +86,22 @@ func poser(m: Vector2i, quoi: Dictionary) -> void:
 		var l := carres.values()
 		if not _par_nom.has(nom):
 			_par_nom[nom] = {}
+			_blocs[nom] = {}
 			_creer(nom)
 		_par_nom[nom][m] = l
+		var boite: AABB = vue.maillage(nom).get_aabb().merge(vue.maillage(nom + _suffixe(nom, 5)).get_aabb())
+		_tailles[nom] = maxf(_tailles.get(nom, 0.0), boite.position.abs().max(boite.end.abs()).length() * sqrt(long))
+		_blocs[nom].erase(m)
+		if l.size() > 1:
+			var bas: Vector3 = Vector3.INF
+			var haut: Vector3 = -Vector3.INF
+			var tout := PackedFloat32Array()
+			for c in l:
+				tout.append_array(c[3])
+				for q in c[2]:
+					bas = bas.min(q)
+					haut = haut.max(q)
+			_blocs[nom][m] = [(bas + haut) * 0.5, bas.distance_to(haut) * 0.5, tout]
 		_presser(nom)
 
 
@@ -96,10 +121,11 @@ func _presser(nom: String) -> void:
 	_file.push_front(nom)
 
 
-## Le modèle de chaque liste : de près, à mi-distance, au loin, les deux ombres (près, loin), et l'horizon.
+## Le modèle de chaque liste : de près, à mi-distance, au loin, les deux ombres (près, loin), l'horizon, puis les
+## silhouettes qui attendent hors de l'image : elles ne s'allument que si l'œil a bougé depuis ce tri (_attendre).
 func _suffixe(nom: String, k: int) -> String:
 	var leger: bool = vue.finesse < 0.75               # un appareil modeste : des ombres plus simples
-	for suf in [[""], ["_moyen"], ["_loin"], ["_loin" if leger else "_moyen"], ["_fond", "_loin"] if leger else ["_loin"], ["_fond", "_loin"]][k]:
+	for suf in [[""], ["_moyen"], ["_loin"], ["_loin" if leger else "_moyen"], ["_fond", "_loin"] if leger else ["_loin"], ["_fond", "_loin"]][mini(k, 5)]:
 		if suf == "" or ResourceLoader.exists("res://assets/modeles/%s%s.glb" % [nom, suf]):
 			return suf
 	return ""
@@ -109,7 +135,7 @@ func _creer(nom: String) -> void:
 	var fruits := nom.ends_with("_f")
 	var t := []
 	_mesurer(nom)
-	for k in 6:
+	for k in TAS:
 		var suf := _suffixe(nom, k)
 		if fruits and k > 0:
 			t.append(null)
@@ -245,7 +271,7 @@ func _process(d: float) -> void:
 	var cam: Camera3D = vue.camera
 	var o := cam.global_position
 	var av := -cam.global_basis.z
-	var bord := cos(deg_to_rad(cam.fov * 0.5 * maxf(1.0, get_viewport().get_visible_rect().size.aspect())) + 0.4)
+	var bord := _ouvrir()
 	# la caméra tourne : tout se retrie plus vite, pour que rien n'apparaisse en silhouette au bord de l'image
 	_vire = maxf(_vire * 0.9, av.angle_to(_av))
 	_av = av
@@ -260,6 +286,10 @@ func _process(d: float) -> void:
 		_trier(nom, o, av, bord)
 		if Time.get_ticks_usec() - t0 > budget:
 			break
+	if not (o == _vu_de and av == _vu_vers):
+		_attendre(o, av, bord)
+	_vu_de = o
+	_vu_vers = av
 
 
 ## Un tour complet des espèces, sans attendre que chacune ait son image.
@@ -271,8 +301,16 @@ func trier_tout() -> void:
 			await get_tree().process_frame
 
 
+## Ce que l'image embrasse : le cosinus de l'angle où l'on trie encore tout (rendu), et le coin de l'image (_coin).
+func _ouvrir() -> float:
+	var cam: Camera3D = vue.camera
+	var cote := get_viewport().get_visible_rect().size.aspect()
+	_coin = atan(tan(deg_to_rad(cam.fov * 0.5)) * Vector2(1.0, cote).length()) + TOURNE
+	return cos(deg_to_rad(cam.fov * 0.5 * maxf(1.0, cote)) + 0.4)
+
+
 func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
-	_tries[nom] = [o, av]
+	_tries[nom] = [o, av, bord]
 	var p: Array = _portees[nom]
 	var a2: float = p[0] * p[0]
 	var b2: float = p[1] * p[1]
@@ -283,9 +321,27 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 	var sobre: bool = vue.finesse < 0.65 and not vue.partie.vue_haute       # un téléphone ne dessine que ce qui est devant lui
 	var ombre2 := portee_ombre * portee_ombre
 	var ombre_nette2 := pow(float(vue.conf["decor"]["ombre_nette_m"]) * vue.finesse, 2.0)      # au-delà, l'ombre d'une silhouette
-	var l := [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
+	# ce qui peut s'éteindre d'ici au prochain tri : hors du coin de l'image, sa taille, un pas et un tour de tête compris
+	var grand: float = _tailles.get(nom, 2.0) + 1.3
+	var hors := _hors(grand, 12.0)          # de plus près que 12 m, toujours allumé
+	var hors_loin := _hors(grand, maxf(12.0, maxf(p[1], portee_ombre)))
+	var l := []
+	for k in TAS:
+		l.append(PackedFloat32Array())
 	var a_part: Dictionary = _effaces.get(nom, {})
+	var blocs: Dictionary = _blocs[nom]
 	for m in _par_nom[nom]:
+		if blocs.has(m) and a_part.is_empty():  # tout le morceau attend hors de l'image, trop loin pour y jeter son ombre : d'un bloc
+			var x: Array = blocs[m]
+			var v: Vector3 = x[0] - o
+			var d := v.length()
+			var r: float = x[1]
+			if d - r > p[2]:
+				continue
+			if d - r > portee_ombre and d - r > 12.0 and d + r < p[2] and v.dot(av) + r < minf(bord, hors) * (d - r):
+				if not sobre:
+					l[6].append_array(x[2])
+				continue
 		for e in _par_nom[nom][m]:
 			var v: Vector3 = e[0] - o
 			var d := v.length()
@@ -297,10 +353,23 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 				if not derriere:
 					l[5 if d * d > f2 else 2].append_array(e[3])
 				elif not sobre:
-					l[5].append_array(e[3])
+					l[6 if d - r > 12.0 and v.dot(av) + r < hors_loin * (d - r) else 5].append_array(e[3])
 				continue
 			var places: PackedVector3Array = e[2]
 			var nombres: PackedFloat32Array = e[3]
+			# tout le carré attend hors de l'image : d'un bloc, et seules les ombres se comptent une à une
+			if d - r > 12.0 and d + r < p[2] and a_part.is_empty() and v.dot(av) + r < minf(bord, hors) * (d - r):
+				if not sobre:
+					l[6].append_array(nombres)
+				if d - r >= portee_ombre:
+					continue
+				for i in places.size():
+					var q := places[i].distance_squared_to(o)
+					if q < ombre_nette2 and not vue.partie.vue_haute:
+						l[3].append_array(nombres.slice(i * 20, i * 20 + 20))
+					elif q < ombre2:
+						l[4].append_array(nombres.slice(i * 20, i * 20 + 20))
+				continue
 			for i in places.size():
 				var w := places[i] - o
 				var q := w.length_squared()
@@ -314,7 +383,7 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 				# hors de l'image, une silhouette suffit : elle est déjà là si la caméra tourne
 				if q > 36.0 and w.dot(av) < bord * sqrt(q):
 					if not sobre:
-						l[5].append_array(un)
+						l[6 if q > 144.0 and w.dot(av) < hors * sqrt(q) else 5].append_array(un)
 				elif q > f2:
 					l[5].append_array(un)
 				elif q >= b2:
@@ -327,12 +396,14 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 					l[3].append_array(un)
 				elif q < ombre2:
 					l[4].append_array(un)
-	for k in 6:
-		var mi: MultiMeshInstance3D = _traits[nom][k]
-		if mi == null:
-			continue
+	for k in TAS:
 		var n: int = l[k].size() / 20
-		mi.visible = n > 0
+		var mi: MultiMeshInstance3D = _traits[nom][k]
+		if mi == null or n == 0 and not mi.visible and k < 6:
+			continue
+		mi.visible = n > 0 and k < 6
+		if k == 6:
+			mi.set_meta("combien", n)
 		if n == 0:
 			continue
 		var mm := mi.multimesh             # de la place d'avance : changer la taille de la liste coûte cher au téléphone
@@ -341,6 +412,22 @@ func _trier(nom: String, o: Vector3, av: Vector3, bord: float) -> void:
 		l[k].resize(mm.instance_count * 20)
 		mm.buffer = l[k]
 		mm.visible_instance_count = n
+
+
+## À cette distance au moins, le cosinus de l'angle au-delà duquel rien de cette taille n'entre dans l'image.
+func _hors(grand: float, d: float) -> float:
+	return cos(minf(PI, _coin + asin(grand / d))) if d > grand else -2.0
+
+
+## Les silhouettes hors de l'image ne se dessinent que le temps qu'on refasse la liste, quand l'œil a pu les rejoindre :
+## d'ici là, la marge du tri (_hors) suffit.
+func _attendre(o: Vector3, av: Vector3, bord: float) -> void:
+	for nom in _traits:
+		var mi: MultiMeshInstance3D = _traits[nom][6]
+		if mi == null:
+			continue
+		var vu: Array = _tries.get(nom, [])
+		mi.visible = mi.get_meta("combien", 0) > 0 and (vu.is_empty() or absf(vu[2] - bord) > 0.02 or o.distance_squared_to(vu[0]) > 1.5 or av.angle_to(vu[1]) > TOURNE)
 
 
 # ------------------------------------------------------------------ ce qui passe devant
@@ -542,7 +629,7 @@ func _mettre_a_part(nom: String, p: Vector3, n: PackedFloat32Array) -> void:
 
 func _trier_ici(nom: String) -> void:
 	var cam: Camera3D = vue.camera
-	_trier(nom, cam.global_position, -cam.global_basis.z, cos(deg_to_rad(cam.fov * 0.5 * maxf(1.0, get_viewport().get_visible_rect().size.aspect())) + 0.4))
+	_trier(nom, cam.global_position, -cam.global_basis.z, _ouvrir())
 
 
 ## Chaque matière qui pâlit se prépare d'avance, un grain devant l'objectif : la première fois qu'un arbre s'efface, la

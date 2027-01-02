@@ -21,34 +21,35 @@ varying float gel;                         // la neige sur les brins
 
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
-	vec3 q = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float loin = distance(o.xz, CAMERA_POSITION_WORLD.xz);
-	VERTEX.y *= 1.0 - smoothstep(portee * 0.7, portee, loin);
-	float v = texture(bruit_monde, q.xz * 0.012 + vec2(TIME * 0.03, TIME * 0.012)).r;
-	float ploie = (v - 0.35) * 0.55 + sin(TIME * 2.4 + q.x * 1.7 + q.z) * 0.05;
-	ploie = ploie * (0.4 + 0.6 * souffle) + (souffle - 1.0) * 0.28;
-	VERTEX.x += ploie * UV.y * 0.55;
-	VERTEX.z += ploie * UV.y * 0.25;
-	vec2 du_centre = abs(o.xz - couchee_centre);
-	float plat = max(du_centre.x, du_centre.y) < couchee_cote * 0.48 ? textureLod(couchee, o.xz / couchee_cote, 0.0).r : 0.0;
-	VERTEX.y = VERTEX.y * (1.0 - plat) - 0.05 * plat;
-	for (int k = 0; k < 4; k++) {              // les brins s'écartent devant les jambes et se relèvent derrière
-		vec2 e = o.xz - passants[k].xz;
-		float f = clamp(1.0 - length(e) / max(passants[k].w, 0.001), 0.0, 1.0);
-		VERTEX.xz += normalize(e + 0.001) * f * UV.y * 0.30;
-		VERTEX.y *= 1.0 - 0.45 * f;
-	}
-	fond = teinte_recue ? INSTANCE_CUSTOM.rgb : prairie(o.xz);
-	haut = UV.y;
-	clair = a_l_ombre(o);
-	float froid = teinte_recue ? INSTANCE_CUSTOM.a : 1.0;
-	fond = mix(fond, vec3(dot(fond, vec3(0.45, 0.50, 0.05))) * vec3(1.45, 1.02, 0.50), saison.x * 0.62 * froid);       // l'automne la jaunit
-	propre = vec2(UV2.x, saison.x * froid);
-	gel = smoothstep(0.25, 0.85, saison.z * froid);
-	VERTEX.y *= 1.0 - 0.76 * gel;              // la neige monte : il n'en dépasse que les pointes
-	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.6));
-	if (pres > 0.0 && (loin < pres) == (COLOR.a < 0.75)) {
+	if (pres > 0.0 && (loin < pres) == (COLOR.a < 0.75)) {       // l'autre modèle est là : celui-ci ne coûte rien de plus
 		VERTEX = vec3(0.0);
+	} else {
+		vec3 q = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		VERTEX.y *= 1.0 - smoothstep(portee * 0.7, portee, loin);
+		float v = texture(bruit_monde, q.xz * 0.012 + vec2(TIME * 0.03, TIME * 0.012)).r;
+		float ploie = (v - 0.35) * 0.55 + sin(TIME * 2.4 + q.x * 1.7 + q.z) * 0.05;
+		ploie = ploie * (0.4 + 0.6 * souffle) + (souffle - 1.0) * 0.28;
+		VERTEX.x += ploie * UV.y * 0.55;
+		VERTEX.z += ploie * UV.y * 0.25;
+		vec2 du_centre = abs(o.xz - couchee_centre);
+		float plat = max(du_centre.x, du_centre.y) < couchee_cote * 0.48 ? textureLod(couchee, o.xz / couchee_cote, 0.0).r : 0.0;
+		VERTEX.y = VERTEX.y * (1.0 - plat) - 0.05 * plat;
+		for (int k = 0; k < 4; k++) {              // les brins s'écartent devant les jambes et se relèvent derrière
+			vec2 e = o.xz - passants[k].xz;
+			float f = clamp(1.0 - length(e) / max(passants[k].w, 0.001), 0.0, 1.0);
+			VERTEX.xz += normalize(e + 0.001) * f * UV.y * 0.30;
+			VERTEX.y *= 1.0 - 0.45 * f;
+		}
+		fond = teinte_recue ? INSTANCE_CUSTOM.rgb : prairie(o.xz);
+		haut = UV.y;
+		clair = a_l_ombre(o);
+		float froid = teinte_recue ? INSTANCE_CUSTOM.a : 1.0;
+		fond = mix(fond, vec3(dot(fond, vec3(0.45, 0.50, 0.05))) * vec3(1.45, 1.02, 0.50), saison.x * 0.62 * froid);       // l'automne la jaunit
+		propre = vec2(UV2.x, saison.x * froid);
+		gel = smoothstep(0.25, 0.85, saison.z * froid);
+		VERTEX.y *= 1.0 - 0.76 * gel;              // la neige monte : il n'en dépasse que les pointes
+		NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.6));
 	}
 }
 

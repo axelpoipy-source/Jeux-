@@ -5,9 +5,17 @@ extends Node3D
 ## la place de chaque chose posée, et se voit bien plus loin que l'herbe rase.
 ## Réglages : data/vue3d.json « tapis » ; modèles : outils/modeles3d/tapis.py ; matière : herbe.gdshader.
 
-const PAN := 12                        # cases de côté d'un carré : ce qu'on dessine d'un trait
+const PAN := 12                        # cases de côté d'un carré : ce qu'on sème ensemble
+const CARREAU := 3                     # cases de côté d'un carreau de près, puis de loin : ce que touffes_3d.gd montre ou non
+const CARREAU_LOIN := 8
 static var _bruits: Dictionary = {}    # « graine nom » -> FastNoiseLite
 var terrain: Node3D
+var _fines: Array = []                 # [plante, 20 nombres par touffe] : le modèle fin
+var _loin: Array = []                  # les mêmes, du modèle simple, mêlées sur tout le morceau
+var _carreaux: Dictionary = {}         # loin ou non -> les touffes rangées
+var _rangees: Dictionary = {}          # loin ou non -> [part, place du morceau] quand on les a rangées
+
+var tour: Dictionary = {}              # loin ou non -> [milieu, rayon] de tout le tapis
 
 
 static func bruit(graine: int, nom: String, long_m: float) -> FastNoiseLite:
@@ -107,16 +115,22 @@ func batir(t: Node3D) -> void:
 				if not de_loin.has(nom):
 					de_loin[nom] = []
 				de_loin[nom].append_array(par[nom])
-				await _trait(nom, par[nom], rng, false, Vector3(pi + 0.5, 0, pj + 0.5) * PAN, PAN)
+				await _garder(_fines, nom, par[nom], rng)
 	for nom in de_loin:
 		if de_loin[nom].size() < 5:        # trois brins au loin ne valent pas un trait de plus
 			continue
-		await _trait(nom + "_loin", de_loin[nom], rng, true, Vector3(n * 0.5, 0, n * 0.5), n)
+		await _garder(_loin, nom + "_loin", de_loin[nom], rng)
+	if Souffle.trop():
+		await Souffle.pause()
+	carreaux(false)
+	if Souffle.trop():
+		await Souffle.pause()
+	carreaux(true)
 
 
-## Un trait : toutes les touffes d'une plante dans un carré. Mêlées : un appareil modeste n'en dessine que les premières,
-## prises partout. Chaque touffe passe d'elle-même du modèle fin au modèle simple (herbe.gdshader « pres »).
-func _trait(nom: String, touffes: Array, rng: RandomNumberGenerator, loin: bool, milieu: Vector3, cote_m: float) -> void:
+## Toutes les touffes d'une plante, mêlées : un appareil modeste n'en dessine que les premières, prises partout. Chaque
+## touffe passe d'elle-même du modèle fin au modèle simple (herbe.gdshader « pres »).
+func _garder(ou: Array, nom: String, touffes: Array, rng: RandomNumberGenerator) -> void:
 	if Souffle.trop():
 		await Souffle.pause()
 	for i in range(touffes.size() - 1, 0, -1):
@@ -127,51 +141,66 @@ func _trait(nom: String, touffes: Array, rng: RandomNumberGenerator, loin: bool,
 	var nombres := PackedFloat32Array()
 	for v in touffes:
 		nombres.append_array(v)
-	if loin:
+	if is_same(ou, _loin):
 		for k in range(15, nombres.size(), 20):
 			nombres[k] = 0.5                 # dit au shader : je suis le modèle simple
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true                     # sans elles, ce rendu multiplie les couleurs du modèle par n'importe quoi
-	mm.use_custom_data = true
-	mm.mesh = terrain.vue.maillage(nom)
-	mm.instance_count = touffes.size()
-	mm.buffer = nombres
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# le moteur mesure la distance au milieu de la boîte : celle du carré, à sa vraie hauteur
+	ou.append([nom, nombres])
+
+
+## Ce qui a poussé ici, chaque touffe une fois : [[plante, 20 nombres par touffe], …].
+func plantes() -> Array:
+	return _loin
+
+
+## Les touffes de ce morceau, rangées par carreau, à leur place dans la vue : touffes_3d.gd ne dessine que ce qui se voit.
+## [[milieu, demi-hauteur, {plante: [nombres, rang de chacune parmi les mêlées, combien elles sont en tout]}], …]. À
+## ranger de nouveau si la vue se recentre ou, pour les fines, si la qualité change (on n'en garde que les premières).
+func carreaux(loin: bool) -> Array:
+	var vue: Node3D = terrain.vue
+	var part := 1.0 if loin else lerpf(float(vue.conf["tapis"]["part_min"]), 1.0, vue.brins)
+	var ou: Vector3 = terrain.position
+	if _rangees.get(loin, []) == [part, ou]:
+		return _carreaux[loin]
+	_rangees[loin] = [part, ou]
+	var cote := CARREAU_LOIN if loin else CARREAU
+	var par := {}
+	for f in _loin if loin else _fines:
+		var nombres: PackedFloat32Array = f[1]
+		var tous := nombres.size() / 20
+		for i in ceili(tous * part):
+			var un := nombres.slice(i * 20, i * 20 + 20)
+			var cle := Vector2i(int(un[3]) / cote, int(un[11]) / cote)
+			un[3] += ou.x
+			un[7] += ou.y
+			un[11] += ou.z
+			if not par.has(cle):
+				par[cle] = [un[7], un[7], {}]
+			var c: Array = par[cle]
+			c[0] = minf(c[0], un[7])
+			c[1] = maxf(c[1], un[7])
+			if not c[2].has(f[0]):
+				c[2][f[0]] = [PackedFloat32Array(), PackedInt32Array(), tous]
+			c[2][f[0]][0].append_array(un)
+			c[2][f[0]][1].append(i)
+	var l := []
+	for cle in par:
+		var c: Array = par[cle]
+		l.append([Vector3(ou.x + (cle.x + 0.5) * cote, (c[0] + c[1]) * 0.5 + 0.5, ou.z + (cle.y + 0.5) * cote), (c[1] - c[0]) * 0.5 + 1.2, c[2]])
+	_carreaux[loin] = l
 	var bas := INF
 	var haut := -INF
-	for k in range(7, nombres.size(), 20):
-		bas = minf(bas, nombres[k])
-		haut = maxf(haut, nombres[k])
-	mi.custom_aabb = AABB(Vector3(milieu.x - cote_m * 0.5 - 0.5, bas, milieu.z - cote_m * 0.5 - 0.5), Vector3(cote_m + 1.0, haut - bas + 1.5, cote_m + 1.0))
-	mi.set_meta("loin", loin)
-	add_child(mi)
-	regler(mi)
-	eclaircir(terrain.vue.camera.global_position)
-
-
-## Selon la qualité de l'appareil : jusqu'où il se voit, et quelle part de ses touffes (data/vue3d.json « allege »).
-func regler(mi: MultiMeshInstance3D) -> void:
-	var vue: Node3D = terrain.vue
-	var c: Dictionary = vue.conf["tapis"]
-	# la distance se compte au milieu du carré : on garde la demi-diagonale en plus, le shader coupe touffe par touffe
-	mi.visibility_range_end = portee(vue) + terrain.n * 0.71 if mi.get_meta("loin") else pres(vue) + PAN * 0.71 + 0.5
-	mi.multimesh.visible_instance_count = ceili(mi.multimesh.instance_count * lerpf(float(c["part_min"]), 1.0, vue.brins))
+	for c in l:
+		bas = minf(bas, c[0].y - c[1])
+		haut = maxf(haut, c[0].y + c[1])
+	tour[loin] = [Vector3(ou.x + terrain.n * 0.5, (bas + haut) * 0.5, ou.z + terrain.n * 0.5), Vector3(terrain.n * 0.5, (haut - bas) * 0.5, terrain.n * 0.5).length()]
+	return l
 
 
 ## Au loin, une fleur sur trois suffit à remplir l'image : elles s'éclaircissent peu à peu, quelques-unes à la fois.
-func eclaircir(oeil: Vector3) -> void:
+func part_de_loin(oeil: Vector3) -> float:
 	var c: Dictionary = terrain.vue.conf["tapis"]
-	var d := Vector2(oeil.x - global_position.x - terrain.n * 0.5, oeil.z - global_position.z - terrain.n * 0.5).length()
-	var part := lerpf(1.0, float(c["part_loin"]), smoothstep(float(c["dru_m"]), float(c["clair_m"]), d)) * lerpf(float(c["part_min"]), 1.0, terrain.vue.brins)
-	for mi in get_children():
-		if mi.get_meta("loin"):
-			var combien := ceili(mi.multimesh.instance_count * part)
-			if absi(combien - mi.multimesh.visible_instance_count) > 3:
-				mi.multimesh.visible_instance_count = combien
+	var d := Vector2(oeil.x - terrain.position.x - terrain.n * 0.5, oeil.z - terrain.position.z - terrain.n * 0.5).length()
+	return lerpf(1.0, float(c["part_loin"]), smoothstep(float(c["dru_m"]), float(c["clair_m"]), d)) * lerpf(float(c["part_min"]), 1.0, terrain.vue.brins)
 
 
 static func portee(vue: Node3D) -> float:
@@ -181,8 +210,3 @@ static func portee(vue: Node3D) -> float:
 ## Jusqu'où une touffe garde son modèle fin.
 static func pres(vue: Node3D) -> float:
 	return float(vue.conf.get("tapis", {}).get("pres_m", 13)) * lerpf(1.0, vue.finesse, 0.8)
-
-
-func tout_regler() -> void:
-	for mi in get_children():
-		regler(mi)

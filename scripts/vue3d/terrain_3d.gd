@@ -511,6 +511,7 @@ func tapisser() -> void:
 		tapis.queue_free()
 	tapis = neuf
 	tapis.visible = true
+	vue.touffes.perime = true
 
 
 ## L'herbe : par carrés de 8 cases, pour ne dessiner que ce qui est devant et tout près.
