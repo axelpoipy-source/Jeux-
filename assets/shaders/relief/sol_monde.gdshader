@@ -5,6 +5,7 @@ shader_type spatial;
 // Brins et cailloux dessinés (outils/modeles3d/sols_peints.py) : le sol reste net de près, jamais une couleur floue.
 uniform sampler2D herbe_peinte : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D terre_peinte : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D roche_peinte : filter_linear_mipmap_anisotropic, repeat_enable;
 varying vec3 monde;
 varying vec3 debout;
 
@@ -43,6 +44,13 @@ void fragment() {
 	c *= mix(0.86 + 0.28 * a, 0.80 + 0.40 * a, part) * (0.88 + 0.24 * mix(f, b, 0.5));
 	float hp = texture(herbe_peinte, p * 0.36).r;
 	float tp = texture(terre_peinte, p * 0.24).r;
+	// au loin, un brin est plus petit qu'un point de l'image et tout devenait une couleur floue : les mêmes dessins, plus grands, prennent le relais
+	float au_loin = smoothstep(0.012, 0.05, length(fwidth(p)));
+	if (au_loin > 0.0) {
+		vec2 gx = dFdx(p), gy = dFdy(p);
+		hp = mix(hp, clamp(0.45 + (textureGrad(herbe_peinte, p * 0.083 + 0.31, gx * 0.083, gy * 0.083).r - 0.45) * 1.15, 0.0, 1.0), au_loin * 0.75);
+		tp = mix(tp, textureGrad(terre_peinte, p * 0.061 + 0.17, gx * 0.061, gy * 0.061).r, au_loin * 0.75);
+	}
 	// le bord d'une matière est découpé par les brins, il ne se dilue pas
 	if (ouverte > 0.0) {                              // sur la paroi, la terre se voit de face, pas étirée depuis le dessus
 		vec3 nd = normalize(debout);
@@ -104,6 +112,12 @@ void fragment() {
 		float joint = mix(smoothstep(0.0, 0.05 + 0.10 * f, ka.x), smoothstep(0.0, 0.05 + 0.10 * f, kb.x), cote);
 		float bloc = mix(ka.y, kb.y, cote);
 		vec3 rr = lin(COLOR.rgb) * (0.72 + 0.62 * (0.55 * s + 0.45 * r)) * mix(1.0, 0.80 + 0.40 * bloc, net_r);
+		// la même pierre dessinée que les rochers, nette de près comme de loin
+		vec2 qa = vec2(mix(monde.x, monde.z, cote), -monde.y);
+		float px = length(fwidth(monde));
+		float cassure = texture(roche_peinte, qa * 0.42).r;
+		cassure = mix(cassure, texture(roche_peinte, qa * 0.11 + 0.4).r, 0.25 + 0.55 * smoothstep(0.01, 0.05, px));
+		rr *= 0.30 + 1.45 * cassure;
 		rr = mix(rr, rr * vec3(1.08, 0.97, 0.82), smoothstep(0.5, 0.72, texture(bruit_monde, vec2(p.x + p.y, y * 0.4) * 0.09).r) * 0.8);   // coulures d'ocre
 		rr *= mix(1.0, 0.62 + 0.38 * joint, net_r);
 		float lit = fract(y / 0.37 + 0.3 * r);                                         // les lits de la pierre, fins et serrés
