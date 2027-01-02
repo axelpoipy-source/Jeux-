@@ -155,6 +155,11 @@ void fragment() {
 			w /= w.x + w.y + w.z;
 			vec2 e = peinture_ech;
 			float q = texture(peinture, vec2(monde.z, -monde.y) * e).r * w.x + texture(peinture, vec2(monde.x, -monde.y) * e).r * w.z + texture(peinture, monde.xz * e.x).r * w.y;
+			float au_loin = smoothstep(0.012, 0.05, length(fwidth(monde)));       // de loin, le même dessin en plus grand : jamais une couleur floue
+			if (au_loin > 0.0) {
+				vec2 g = (w.y > 0.5 ? monde.xz : vec2(w.x > w.z ? monde.z : monde.x, -monde.y)) * 0.13 + 0.4;
+				q = mix(q, textureLod(peinture, g, log2(max(length(fwidth(monde)) * 0.13 * 1024.0, 1.0))).r, au_loin * 0.7);
+			}
 			ALBEDO *= mix(1.0, 0.30 + 1.45 * q, peinture_force);
 		}
 		ALBEDO = mix(ALBEDO, vec3(0.80, 0.87, 0.95), neige_ici(monde, normalize(debout), chaud));
