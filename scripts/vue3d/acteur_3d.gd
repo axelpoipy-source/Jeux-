@@ -1092,7 +1092,8 @@ func _conduire(p: Vector2, delta: float, taille: float, agile: float) -> float:
 	else:
 		# trop de travers : elle ralentit d'abord, puis prend le virage
 		allant *= clampf(1.15 - absf(reste) / float(c["travers"]), 0.12, 1.0)
-		allant = maxf(0.15 * taille, allant + minf(0.0, gene.dot(Vector2(sin(_cap), cos(_cap)))))
+		var contre := minf(0.0, gene.dot(Vector2(sin(_cap), cos(_cap))))
+		allant = maxf(0.15 * taille * clampf(1.0 + contre, 0.0, 1.0), allant + contre)      # le nez contre un rocher, elle cesse d'avancer
 		tete = clampf(reste * 0.7, -0.8, 0.8)
 	var monte := float(c["elan"]) * (0.5 + 0.35 * taille) * (1.0 + 0.5 * presse)
 	# lancée, elle freine d'autant plus fort que la place lui manque
@@ -1109,6 +1110,9 @@ func _conduire(p: Vector2, delta: float, taille: float, agile: float) -> float:
 	# reculons
 	var laisse := float(c["ecart_max"]) + 0.18 * _voulue.length()             # lancée, on lui laisse le temps de s'élancer
 	var trop := ecart * (1.0 - laisse / ecart.length()) * 3.0 if ecart.length() > laisse else Vector2.ZERO
+	var face := minf(0.0, gene.dot(avant))      # un tronc juste devant : elle ne peut pas reculer, elle le contourne
+	if face < 0.0:
+		gene -= avant.orthogonal() * face * (1.0 if gene.dot(avant.orthogonal()) >= 0.0 else -1.0)
 	_tire = _tire.move_toward(_tire.lerp(trop + gene, 1.0 - exp(-12.0 * delta)), float(c["cote"]) * delta)
 	var recule := minf(0.0, _tire.dot(avant))
 	_file = avant * _vit + _tire - avant * recule
@@ -1151,9 +1155,9 @@ func _gene(delta: float) -> Vector2:
 		_ecarte_voulu = Vector2.ZERO
 	_pousse = maxi(0, _pousse - 1)
 	_cherche += delta
-	if (_allure < 0.05 and _pousse == 0) or double.abattue:
+	if double.abattue:
 		_sortie = Vector2.ZERO
-	elif _cherche > 0.024:               # une image sur deux suffit
+	elif _cherche > (0.024 if _allure >= 0.05 or _pousse > 0 or _sortie != Vector2.ZERO else 0.3):      # arrêtée, elle regarde encore de temps en temps : un arbre a pu se poser là               # une image sur deux suffit
 		_cherche = 0.0
 		var s: Vector2 = Vector2(sin(_cap), cos(_cap)) * _demi * vue.U
 		var ou := _ici
