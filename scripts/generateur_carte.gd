@@ -13,6 +13,8 @@ var terrains: Array = []           # définitions, dans l'ordre d'empilement
 var index_terrain: Dictionary = {} # id -> rang
 var _bruits: Dictionary = {}
 var _climats: Array = []           # biomes choisis par le climat, dans l'ordre d'essai
+var _plage: Dictionary = {}         # generation.json « plage », vide pour un monde commencé avant elles
+var _bruit_plage := FastNoiseLite.new()
 var _amplitude := 0.1              # force du bruit « melange »
 var _ceinture: Dictionary = {}     # generation.json « ceinture_froide »
 var _marquees: Array = []          # generation.json « climat_des_plantes »
@@ -67,6 +69,14 @@ func _init(g: int) -> void:
 		n.fractal_type = FastNoiseLite.FRACTAL_FBM
 		n.fractal_octaves = int(rb.get("octaves", 2))
 		_bruits[nom] = n
+	_plage = conf.get("plage", {})
+	if int(_plage.get("depuis_version", 1)) > Etat.version_monde:
+		_plage = {}
+	else:
+		_bruit_plage.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		_bruit_plage.seed = hash([graine, "plage"]) & 0x7fffffff
+		_bruit_plage.frequency = 1.0 / (float(_plage["long_cases"]) * case_u)
+		_bruit_plage.fractal_type = FastNoiseLite.FRACTAL_NONE
 	_gisements = int(Donnees.gisements.get("depuis_version", 1 << 30)) <= Etat.version_monde
 	if int(conf.get("rivieres", {}).get("depuis_version", 1 << 30)) <= Etat.version_monde:
 		reseau = Rivieres.new(self)
@@ -517,7 +527,7 @@ func sommet_brut(i: int, j: int) -> Array:
 	var alt: Dictionary = conf["altitudes"]
 	var m := _b("melange", x, y) * _amplitude
 	# l'altitude est étirée (le bruit fractal reste le plus souvent entre -0,6 et 0,6)
-	var a := _b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)) + m * 0.5
+	var a := _meler(_b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)), m)
 	_rivage(x, y, a)
 	if a < float(alt["mer_profonde"]):
 		return [index_terrain["eau_profonde"], "mer", "mer"]
@@ -549,12 +559,42 @@ func sommet_brut(i: int, j: int) -> Array:
 		return [index_terrain[mo["neige"]], "montagne", ""]
 	if a > float(alt["montagne"]):
 		return [index_terrain[mo["terrain"]], "montagne", ""]
+	if not _plage.is_empty() and a < float(alt["mer"]) + float(_plage["jusqu_a"]) and au_large(x, y).z > -largeur_plage(x, y):
+		return [index_terrain[conf["cote"]["terrain"]], conf["cote"]["id"], ""]
 	var t := _temperature(x, y, a, m)
 	var h := _b("humidite", x, y) * 1.8 + m
 	var biome: Dictionary = biome_climat(t, h)
 	if a > float(alt["collines"]) and biome["id"] in ["plaine", "foret"]:
 		return [index_terrain[biome["terrain"]], conf["collines"]["id"], ""]
 	return [index_terrain[biome["terrain"]], biome["id"], ""]
+
+
+## L'altitude que dessinent les rives et les biomes : le relief, brouillé par « melange ». Près de la mer le brouillage
+## s'efface (mondes à plages) : la côte devient une ligne douce, que les vagues peuvent suivre.
+func _meler(a: float, m: float) -> float:
+	if _plage.is_empty():
+		return a + m * 0.5
+	var c: Array = _plage["calme"]
+	return a + m * 0.5 * smoothstep(float(c[0]), float(c[1]), absf(a - float(conf["altitudes"]["mer"])))
+
+
+## Vers le large : (x, y), la direction de la pleine mer, et z, à combien de cases on est de la ligne d'eau
+## (positif en mer, négatif sur terre). Sûr tout près du rivage, approché plus loin.
+func au_large(x: float, y: float) -> Vector3:
+	var e := float(conf["altitudes"].get("etirement", 1.3))
+	var pas := case_u * 2.0
+	var g := Vector2(_b("altitude", x - pas, y) - _b("altitude", x + pas, y), _b("altitude", x, y - pas) - _b("altitude", x, y + pas)) * e / 4.0
+	var l := maxf(g.length(), 0.0012)
+	g /= l
+	return Vector3(g.x, g.y, (float(conf["altitudes"]["mer"]) - _b("altitude", x, y) * e) / l)
+
+
+## Largeur de la plage en ce point de la côte, en cases (generation.json « plage »).
+func largeur_plage(x: float, y: float) -> float:
+	var l: Array = _plage["largeur_cases"]
+	var s: Array = _plage["seuils"]
+	return lerpf(float(l[0]), float(l[1]), smoothstep(float(s[0]), float(s[1]), _bruit_plage.get_noise_2d(x, y))) \
+		+ _b("melange", x, y) * float(_plage["bord_cases"])
 
 
 ## Forêt et prairie ne se mélangent pas (generation.json « milieux », Axel, 01/01 : « des biomes forêt avec
@@ -626,7 +666,7 @@ func temperature(i: int, j: int) -> float:
 	var x := i * case_u
 	var y := j * case_u
 	var m := _b("melange", x, y) * _amplitude
-	var a := _b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)) + m * 0.5
+	var a := _meler(_b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)), m)
 	return _temperature(x, y, a, m)
 
 
@@ -1065,6 +1105,10 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 							continue
 						if (type == "berge") != (rive[k] != 0):
 							continue
+						if r.has("de_l_eau_cases"):      # sur la plage, à telle distance de la mer
+							var loin := -au_large((i0 + 1 + di) * case_u, (j0 + 1 + dj) * case_u).z
+							if loin < float(r["de_l_eau_cases"][0]) or loin > float(r["de_l_eau_cases"][1]):
+								continue
 						var pos := Vector2((i0 + 1 + di) * case_u + rng.randf_range(2.0, case_u - 2.0),
 							(j0 + 1 + dj) * case_u + rng.randf_range(2.0, case_u - 2.0))
 						var libre := true
@@ -1807,7 +1851,7 @@ func altitude(i: int, j: int) -> float:
 
 
 func relief(x: float, y: float) -> float:
-	return _b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)) + _b("melange", x, y) * _amplitude * 0.5
+	return _meler(_b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)), _b("melange", x, y) * _amplitude)
 
 
 ## Une case de berge d'une petite rivière (pas d'un lac, d'un fleuve ni de la mer), en terre d'un

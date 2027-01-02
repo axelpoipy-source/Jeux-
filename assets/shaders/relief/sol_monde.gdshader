@@ -3,6 +3,8 @@ shader_type spatial;
 #include "res://assets/shaders/relief/sol.gdshaderinc"
 // Le sol du monde. COLOR.rgb : matière du sol en ce point ; COLOR.a : part mouillée (rive) ; UV.x : part d'herbe.
 // Brins et cailloux dessinés (outils/modeles3d/sols_peints.py) : le sol reste net de près, jamais une couleur floue.
+// CUSTOM0, sur la plage : x, 40 mètres moins la distance à la mer (0 : loin d'elle) ; y, 1 sur la côte, 0 dans une embouchure.
+#include "res://assets/shaders/relief/vagues.gdshaderinc"
 uniform sampler2D herbe_peinte : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D terre_peinte : filter_linear_mipmap_anisotropic, repeat_enable;
 varying vec3 monde;
@@ -30,7 +32,9 @@ vec4 pierres(vec2 p) {
 	return vec4(d, h1(ia + 3.0), n * (1.0 - smoothstep(0.05, 0.24, d)));
 }
 
-void vertex() { debout = NORMAL; monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+varying vec2 greve;
+
+void vertex() { greve = CUSTOM0.xy * step(0.001, CUSTOM0.x); debout = NORMAL; monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
 void fragment() {
 	vec2 p = monde.xz;
@@ -112,13 +116,25 @@ void fragment() {
 	c *= 1.0 - 0.35 * saison.w;
 	float ng = saison.z * (1.0 - UV.y) * (1.0 - smoothstep(0.35, 0.7, COLOR.a));
 	c = mix(c, vec3(0.80, 0.87, 0.95) * (0.93 + 0.07 * b), smoothstep(0.30, 0.55, ng * mix(0.95, 0.72, foule) - (b - 0.5) * 0.7));
+	float mouille = 0.0;
+	if (greve.x > 0.5 && greve.y > 0.01) {                       // la plage : le sable que les vagues viennent de lécher
+		float x = 40.0 - greve.x;
+		vec3 na = nappe(p);
+		float sable = greve.y * (1.0 - smoothstep(0.05, 0.3, UV.x));
+		mouille = smoothstep(-0.45, 0.25, na.y - x) * sable;
+		float frais = smoothstep(8.0, 3.5, x + (b - 0.5) * 5.0) * sable;
+		vec3 sec = mix(c, lin(vec3(0.90, 0.82, 0.64)) * (0.62 + 0.55 * tp) * (0.90 + 0.20 * a), 0.75 * sable * (1.0 - foule) * (1.0 - smoothstep(0.3, 0.55, ng)));
+		c = sec * mix(vec3(1.0), vec3(0.84, 0.81, 0.78), frais);
+		c *= mix(vec3(1.0), vec3(0.80, 0.78, 0.77), mouille);
+		mouille *= 1.0 - smoothstep(0.0, 1.6, max(x - na.x, 0.0) * na.z);      // l'eau bue, le sable ne brille plus
+	}
 	ALBEDO = c * a_l_ombre(monde);
 	float h0 = texture(bruit_monde, p * 0.55).r;
 	vec2 g = vec2(texture(bruit_monde, (p + vec2(0.06, 0.0)) * 0.55).r, texture(bruit_monde, (p + vec2(0.0, 0.06)) * 0.55).r) - h0;
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(-g.x * 1.3 - creuse.x, 0.0, -g.y * 1.3 - creuse.y, 0.0)).xyz - (VIEW_MATRIX * vec4(taille, 0.0)).xyz);
 	ROUGHNESS = 0.95;
 	creux = 1.0;
-	reflet = smoothstep(0.5, 0.75, COLOR.a) * 0.6;
+	reflet = max(smoothstep(0.5, 0.75, COLOR.a) * 0.6, mouille * 0.75);
 }
 
 void light() {

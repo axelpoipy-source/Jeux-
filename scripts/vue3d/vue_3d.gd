@@ -182,6 +182,8 @@ func montrer(c: Node2D) -> void:
 		var s: Array = conf["sols"].get(t["id"], ["808080", 0])
 		sols.append([Color(str(s[0])), float(s[1])])
 	rang_roche = int(carte.gen.index_terrain["roche"])
+	_horizon_ici = Vector2i(1 << 30, 0)
+	matiere("eau").set_shader_parameter("plages", not carte.gen._plage.is_empty())
 	carte.visibility_layer = COUCHE_PLATE
 
 
@@ -291,7 +293,7 @@ func profondeur(p: Vector2) -> float:
 ## À quelle hauteur se tient quelqu'un en p : au sol, sur la pierre où il a sauté, ou porté par l'eau.
 func appui(p: Vector2, franchit := 0.0) -> float:
 	var y: float = pied_a(p) + formes.marche(p, franchit)
-	return maxf(y, eau(p) - NAGE_M) if carte.eau_bloque(p) and not carte.sur_pont(p) else y
+	return maxf(y, surface(p) - NAGE_M) if carte.eau_bloque(p) and not carte.sur_pont(p) else y
 
 
 ## Ce qui a un modèle mais pas de contour à hauteur de corps (un caillou, un silex) n'arrête personne.
@@ -363,6 +365,94 @@ func herbe_a(p: Vector2) -> float:
 func eau(p: Vector2) -> float:
 	var t = _terrains.get(carte.morceau_de(p))
 	return t.eau(p) if t != null and t.pret else -100.0
+
+
+## La surface de l'eau en p en ce moment, vague comprise : ce qui flotte y monte et y descend.
+func surface(p: Vector2) -> float:
+	return eau(p) + houle(p)
+
+
+## Ce que la houle de la mer soulève en p (m), 0 ailleurs.
+func houle(p: Vector2) -> float:
+	var t = _terrains.get(carte.morceau_de(p))
+	if t == null or not t.pret or not "_large" in t or t._large.is_empty():
+		return 0.0
+	var l: Vector4 = t.large(p)
+	return Houle3D.hauteur((p - origine) / U, l.z, _houle.x, _houle.y) * ((1.0 - l.w) if t._plages else smoothstep(0.0, 4.0, l.z)) if l.z > 0.0 else 0.0
+
+
+var _houle := Vector2(0, 1)             # secondes, force
+
+
+## Le vent lève la mer ; le temps des vagues avance du même pas que le reste.
+func _lever_la_houle(delta: float) -> void:
+	var c: Dictionary = conf["vagues"]
+	_houle.x = fmod(_houle.x + delta, Houle3D.VAGUE_S * 500.0)
+	_houle.y = clampf(float(c["force"]) + (temps._souffle - 1.0) * float(c["vent"]), 0.5, float(c["force_max"]))
+	RenderingServer.global_shader_parameter_set("houle", _houle)
+
+
+## La mer jusqu'à l'horizon : au-delà des morceaux bâtis, de grands carreaux d'eau, là où il n'y a que la mer. Refaite
+## quand on change de morceau, et seulement s'il y a de la mer alentour.
+var _horizon: MeshInstance3D
+var _horizon_ici := Vector2i(1 << 30, 0)
+
+
+func _prolonger_la_mer() -> void:
+	var c: Vector2i = carte.morceau_de(ici())
+	if _horizon != null:
+		_horizon.visible = not sous_terre and dedans < 0
+	var cle := c + Vector2i(0, 1 << 20) * _rayon(ici())
+	if cle == _horizon_ici or sous_terre or dedans >= 0 or _travail != null:
+		return
+	_horizon_ici = cle
+	if _horizon == null:
+		_horizon = MeshInstance3D.new()
+		_horizon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_horizon.extra_cull_margin = 50.0
+		add_child(_horizon)
+	var r := _rayon(ici())
+	var loin := r + int(conf["vagues"]["horizon_morceaux"])
+	var cote: float = carte.n * carte.case_u
+	var mer := float(_gen.conf["altitudes"]["mer"])
+	var l := 2 * loin + 2
+	var ds := PackedFloat32Array()
+	for j in l:
+		for i in l:
+			ds.append((mer - altitude((c.x - loin + i) * cote, (c.y - loin + j) * cote)) / 0.005)
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	var vs := PackedVector3Array()
+	var ns := PackedVector3Array()
+	var cs := PackedColorArray()
+	var us := PackedVector2Array()
+	var cu := PackedFloat32Array()
+	var y := -float(conf["relief"]["berge_m"])
+	for j in l - 1:
+		for i in l - 1:
+			if maxi(absi(i - loin), absi(j - loin)) <= r:
+				continue
+			var k := j * l + i
+			if minf(minf(ds[k], ds[k + 1]), minf(ds[k + l], ds[k + l + 1])) <= 0.0:
+				continue
+			for e in [0, 1, l, 1, l + 1, l]:
+				vs.append(vers3_plat(Vector2(c.x - loin + i + e % l, c.y - loin + j + e / l) * cote) + Vector3(0, y, 0))
+				ns.append(Vector3.UP)
+				cs.append(Color(1, 1, 0))
+				us.append(Vector2.ZERO)
+				cu.append_array(PackedFloat32Array([maxf(ds[k + e], 60.0), -float(conf["vagues"]["fond_m"]), 0.0, 1.0]))
+	if vs.is_empty():
+		_horizon.mesh = null
+		return
+	a[Mesh.ARRAY_VERTEX] = vs
+	a[Mesh.ARRAY_NORMAL] = ns
+	a[Mesh.ARRAY_COLOR] = cs
+	a[Mesh.ARRAY_TEX_UV] = us
+	a[Mesh.ARRAY_CUSTOM0] = cu
+	var me := ArrayMesh.new()
+	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	me.surface_set_material(0, matiere("eau"))
+	_horizon.mesh = me
 
 
 func vers3_plat(p: Vector2) -> Vector3:
@@ -695,6 +785,8 @@ func _process(delta: float) -> void:
 	_eclaircir_l_herbe()
 	temps.avancer(delta, h)
 	ambiance.avancer(delta, h)
+	_lever_la_houle(delta)
+	_prolonger_la_mer()
 	if _piece is GrandePiece:
 		_piece.suivre(delta, vise_vu, _nuit_du_ciel())
 		if not _a_preparer.is_empty() and GrandePiece.preparer(self, _a_preparer[0], 1.5):
@@ -735,6 +827,7 @@ func _basculer(oui: bool) -> void:
 
 func _recentrer(p: Vector2) -> void:
 	origine = (p / (U * 24.0)).floor() * U * 24.0
+	_horizon_ici = Vector2i(1 << 30, 0)
 	for m in _terrains:
 		_terrains[m].position = vers3_plat(Vector2(m) * carte.n * carte.case_u)
 		_terrains[m].signature = ""

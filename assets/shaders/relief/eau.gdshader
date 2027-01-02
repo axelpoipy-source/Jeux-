@@ -2,11 +2,15 @@ shader_type spatial;
 render_mode cull_disabled;
 // L'eau : fond vu par transparence, vaguelettes, ciel et rives qui s'y reflètent, éclats du soleil, écume au bord.
 // Une rivière coule : UV, son courant en m/s, COLOR.b, ses remous (terrain_3d._courants) ; mer et lacs n'ont que leur houle.
+// La mer a ses vagues : CUSTOM0, x : mètres de la ligne d'eau, vers le large ; y : hauteur du fond au-dessus de la mer ;
+// zw : vers le large, d'autant plus court que l'on est dans une embouchure, où la houle se perd.
 // COLOR.r : profondeur (0 rive, 1 profond) ; COLOR.g : distance à la rive (0 à 1 pour 3 m).
 #include "res://assets/shaders/relief/ciel.gdshaderinc"
 uniform sampler2D ecran : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 uniform sampler2D profondeur : hint_depth_texture, filter_nearest, repeat_disable;
 global uniform sampler2D bruit_monde : filter_linear_mipmap, repeat_enable;
+#include "res://assets/shaders/relief/vagues.gdshaderinc"
+uniform bool plages = true;               // un monde d'avant les plages n'a pas de nappe sur son sable
 uniform vec4 claire : source_color = vec4(0.30, 0.62, 0.60, 1.0);
 uniform vec4 sombre : source_color = vec4(0.05, 0.20, 0.29, 1.0);
 uniform vec2 courant = vec2(0.35, 0.1);
@@ -20,7 +24,21 @@ vec3 vrai(vec3 c) {
 	return 0.61 * pow(c, vec3(0.327)) / (1.0 - 0.82 * min(c, vec3(1.0)));
 }
 
-void vertex() { monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+varying vec4 mer;
+varying float creux;                      // mètres d'eau sous la vague
+
+void vertex() {
+	monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	mer = CUSTOM0;
+	float part = length(CUSTOM0.zw);
+	creux = 0.0;
+	if (part > 0.01) {
+		float h = max(vague_mer(monde.xz, CUSTOM0.x).x * part, plages ? CUSTOM0.y + 0.03 : -9.0);      // la nappe court au ras du sable
+		VERTEX.y += h;
+		monde.y += h;
+		creux = h - CUSTOM0.y;
+	}
+}
 
 float vague(vec2 p, float t) {
 	return texture(bruit_monde, p * 0.10 + courant * t * 0.05).r + 0.55 * texture(bruit_monde, p * 0.26 - courant.yx * t * 0.045 + 0.4).r
@@ -60,16 +78,24 @@ void fragment() {
 			g = mix(g, gr * (0.35 + 0.45 * smoothstep(0.4, 2.4, allure)), riv);
 		}
 	}
+	float part = length(mer.zw);
+	vec3 va = vec3(0.0);
+	if (part > 0.01) {                     // le dos et le front de la vague
+		va = vague_mer(p, mer.x);
+		float pente = (vague_mer(p, mer.x + 0.12).x - vague_mer(p, mer.x - 0.12).x) / 0.24;
+		g += mer.zw * pente * 1.25;
+	}
 	float loin = 1.0 / (1.0 + 0.055 * length(VERTEX));      // au loin les rides se fondent, sinon elles scintillent
 	vec3 n = normalize(vec3(-g.x * 0.75 * loin, 1.0, -g.y * 0.75 * loin));
 	vec3 v = normalize(CAMERA_POSITION_WORLD - monde);
-	float prof = COLOR.r;
+	float prof = mix(COLOR.r, clamp(creux / 1.6, 0.0, 1.0), step(0.01, part));
 	// le fond, brisé par les vagues
 	vec3 dessous = vrai(texture(ecran, SCREEN_UV + n.xz * 0.035 * prof).rgb);
 	vec3 corps = mix(claire.rgb, sombre.rgb, smoothstep(0.1, 0.85, prof)) * (0.35 + 0.65 * clamp(ciel_bas.r + ciel_bas.g, 0.0, 1.0));
 	// au bord, l'eau est claire : le sable se voit au travers et le jour y joue ; elle fonce avec le fond, jamais l'inverse
 	float peu = smoothstep(0.0, 0.10, prof);
-	vec3 c = mix(dessous * mix(vec3(1.0), claire.rgb * 1.5 + 0.35, 0.55 * peu) * (1.0 + 0.45 * peu), corps, max(smoothstep(0.0, 0.75, prof) * 0.88, 0.42 * peu));
+	vec3 c = mix(dessous * mix(vec3(1.0), claire.rgb * 1.5 + 0.35, 0.55 * peu) * (1.0 + 0.45 * peu), corps, max(smoothstep(0.0, 0.75, prof) * 0.88, 0.42 * peu * (1.0 - 0.75 * min(part * 2.0, 1.0) * smoothstep(0.35, 0.05, prof))));
+	c = mix(c, claire.rgb * 1.25 * (0.35 + 0.65 * clamp(ciel_bas.r + ciel_bas.g, 0.0, 1.0)), clamp(va.x * 1.5, 0.0, 0.5) * part);      // le jour passe au travers de la crête
 	// ce qui se mire
 	vec3 r = reflect(-v, n);
 	r.y = abs(r.y);
@@ -114,16 +140,45 @@ void fragment() {
 	float o = texture(bruit_monde, p * 0.33 + courant * t * 0.05).r;
 	float bord = COLOR.g * 3.0 + (o - 0.5) * 0.55 + sin(t * 0.8 + o * 9.0) * 0.05;
 	float ec = smoothstep(0.20, 0.08, bord) + 0.5 * (smoothstep(0.42, 0.47, bord) - smoothstep(0.50, 0.58, bord)) * smoothstep(0.45, 0.6, o);
+	float voile = 1.0;
+	if (part > 0.01) {
+		float d = mer.x, f = va.y;
+		float n1 = texture(bruit_monde, p * 0.045 + va.z * 0.37).r - 0.5;
+		float maille = dentelle(p + mer.zw * 0.25 * sin(t * 0.7 + p.x));
+		// la crête se brise en approchant, par pans ; derrière elle, l'écume se défait en dentelle
+		float brise = smoothstep(14.0 + 22.0 * n1, 7.0 + 14.0 * n1, d) * smoothstep(-0.5, 2.0, d);
+		float front = mix(0.17, 0.44, smoothstep(8.0, 26.0, d));
+		float cv = brise * (f < 0.5 ? 1.25 * exp(-f * 6.5) : smoothstep(1.0 - front * 0.75, 1.0 - front * 0.1, f) * 1.25);
+		cv = max(cv, 0.30 * smoothstep(9.0, 2.0, d));
+		cv = max(cv, 0.9 * smoothstep(0.08, 0.16, n1 + 0.05 * (houle.y - 1.0)) * exp(-f * 11.0) * step(f, 0.5) * smoothstep(12.0, 22.0, d));      // au large, quelques moutons
+		float mousse = smoothstep(1.0 - cv, 1.28 - cv, maille * 0.96 + 0.02);
+		if (plages) {
+			vec3 na = nappe(p);
+			float bout = na.x + d;                         // mètres jusqu'au bout de la nappe
+			voile = smoothstep(0.0, 0.10, bout);
+			float monte = 1.0 - smoothstep(0.25, 0.6, na.z);
+			float ourlet = smoothstep(0.75, 0.10, bout) * (0.55 + 0.45 * monte);
+			mousse = max(mousse, smoothstep(1.0 - ourlet, 1.25 - ourlet, maille * 0.9 + 0.12 * monte + 0.05) * smoothstep(3.0, 1.0, d));
+			mousse = max(mousse, smoothstep(0.55, 0.85, maille) * (0.75 - 0.5 * na.z) * smoothstep(2.5, 0.0, d));
+		}
+		ec = mix(ec, mousse, min(part * 2.0, 1.0));
+	}
 	if (riv > 0.0) {             // des filets d'écume filent avec le courant ; où l'eau dévale, elle blanchit
 		float amas = texture(bruit_monde, p * 0.06).r * 0.65 + texture(bruit_monde, p * 0.14 + 0.2).r * 0.35;
 		float seuil = 0.585 - 0.10 * COLOR.b - 0.45 * (amas - 0.46);
 		float fi = smoothstep(seuil, seuil + 0.17, eaux.y) * (0.20 + 0.55 * COLOR.b) * smoothstep(0.25, 0.8, allure);
 		ec = max(ec * mix(1.0, 0.6, riv), fi * smoothstep(0.02, 0.10, prof));
 	}
-	c = mix(c, (ciel_bas.rgb * 0.45 + soleil_teinte.rgb * 0.5), clamp(ec, 0.0, 1.0) * 0.75);
+	vec3 blanc = ciel_bas.rgb * 0.45 + soleil_teinte.rgb * 0.5;
+	if (part > 0.01) {                     // l'écume de mer a du relief : bulles, creux, et un côté au soleil
+		float b0 = texture(bruit_monde, p * 1.3).r;
+		float b1 = texture(bruit_monde, p * 1.3 + soleil_dir.xz * 0.07).r;
+		blanc = (ciel_bas.rgb * 0.50 + soleil_teinte.rgb * 0.62 * clamp(0.72 + 1.5 * (b0 - b1) + 0.55 * dot(n.xz, soleil_dir.xz), 0.25, 1.15)) * (0.84 + 0.28 * b0);
+	}
+	c = mix(c, blanc, clamp(ec, 0.0, 1.0) * mix(0.75, 0.92, min(part * 2.0, 1.0)));
 	ALBEDO = vec3(0.0);
 	EMISSION = c;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	ALPHA = smoothstep(0.0, 0.03, prof);
+	ALPHA = smoothstep(0.0, 0.03 - 0.02 * step(0.01, part), prof) * voile;
 }

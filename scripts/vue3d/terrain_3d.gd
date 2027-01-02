@@ -42,6 +42,8 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 	_trous = vue.mines.trous(m, d)
 	var assises: Array = vue.moulins.assises(m)
 	var terrasses: Array = vue.moulins.terrasses(m)
+	await _reperer_la_mer(cote, alt)
+	var mer_y := -float(rl["berge_m"])
 	_remue.resize(q * q if not _trous.is_empty() else 0)
 	for j in q:
 		if Souffle.trop():
@@ -61,6 +63,19 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 			h -= float(rl["berge_m"]) * smoothstep(-1.3, 0.0, nv)
 			if nv > 0.0:
 				h -= minf(nv, 1.5) / 1.5 * lerpf(float(rl["gue_m"]), float(rl["creux_m"]), smoothstep(0.15, 0.8, fd))
+			var ey := base - float(rl["berge_m"])
+			if not _mer.is_empty():
+				var me := _mer[k].lerp(_mer[k + 1], a).lerp(_mer[k + cote].lerp(_mer[k + cote + 1], a), b)      # (x, y) vers le large, mètres, part d'embouchure
+				if me.w < 1.0 and me.z > -30.0:
+					var ici := 1.0 - me.w
+					var pl: Dictionary = vue.conf["vagues"]
+					if me.z > 0.0:
+						h = lerpf(h, mer_y - float(pl["fond_m"]) * (1.0 - exp(-me.z * float(pl["fond_pente"]) / float(pl["fond_m"]))), ici)
+					else:
+						h = lerpf(h, mer_y - me.z * float(pl["plage_pente"]) + vue.bosse(x * 3.0, y * 3.0) * 0.22 * smoothstep(3.0, 9.0, -me.z), ici * (1.0 - smoothstep(8.0, 24.0, -me.z)))
+					ey = lerpf(ey, mer_y, ici * (1.0 - smoothstep(20.0, 30.0, -me.z)))
+					nv = lerpf(nv, clampf(me.z * 0.5, -2.0, 2.0), ici * (1.0 - smoothstep(6.0, 12.0, -me.z)))
+				_large[j * q + i] = me
 			if nv < 0.0:
 				var mo: Vector3 = vue.monts(x, y)
 				h += mo.x
@@ -77,13 +92,61 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 				h = vue.moulins.sol(assises, Vector2(x, y), h)
 			hauts[j * q + i] = h
 			niveaux[j * q + i] = nv
-			eau_y[j * q + i] = base - float(rl["berge_m"])
+			eau_y[j * q + i] = ey
 	_eau_y = eau_y
 	await _sol(q)
 	await _eau(q, eau_y)
 	pret = true
 	position = vue.vers3_plat(Vector2(m) * n * u)
 	visible = true
+
+
+var _mer := PackedVector4Array()         # aux sommets des cases, vide loin de la mer : vers le large (x, y), mètres de la ligne d'eau, part d'embouchure
+var _plages := false                      # le monde a ses plages : la mer y monte en nappes sur le sable
+var _large := PackedVector4Array()       # la même chose à chaque sommet du sol
+
+
+## Où est la mer : sans elle, rien. Dans un monde d'avant les plages (generation.json « plage »), seule l'eau a ses vagues.
+func _reperer_la_mer(cote: int, alt: PackedFloat32Array) -> void:
+	var gen = vue.carte.gen
+	if sous_terre:
+		return
+	_plages = not gen._plage.is_empty()
+	var mer := float(gen.conf["altitudes"]["mer"])
+	var haut := mer + float(gen.conf["plage"]["jusqu_a"])
+	var bas := INF
+	for a in alt:
+		bas = minf(bas, a)
+	if bas > haut:
+		return
+	_mer.resize(cote * cote)
+	_mer.fill(Vector4(0, 0, -999, 1))
+	_large.resize((n * FIN + 1) * (n * FIN + 1))
+	_large.fill(Vector4(0, 0, -999, 1))
+	var u: float = vue.carte.case_u
+	for j in cote:
+		if Souffle.trop():
+			await Souffle.pause()
+		for i in cote:
+			var x: float = (donnees["i0"] + i) * u
+			var y: float = (donnees["j0"] + j) * u
+			var l: Vector3 = gen.au_large(x, y)
+			var e := 0.0 if _plages else 1.0
+			if _plages and l.z < 12.0 and gen.reseau != null:
+				e = smoothstep(-4.0, -0.8, gen.reseau.lire(x, y).x) * (1.0 - smoothstep(4.0, 12.0, l.z))
+			_mer[j * cote + i] = Vector4(l.x, l.y, clampf(l.z, -60.0, 400.0), e)
+
+
+## La place de p par rapport à la mer, comme _large ; z vaut -999 loin d'elle.
+func large(p: Vector2) -> Vector4:
+	if _large.is_empty():
+		return Vector4(0, 0, -999, 1)
+	var q := n * FIN + 1
+	var g: Vector2 = (p / vue.carte.case_u - Vector2(m) * n) * FIN
+	var i := clampi(int(g.x), 0, q - 2)
+	var j := clampi(int(g.y), 0, q - 2)
+	var k := j * q + i
+	return _large[k].lerp(_large[k + 1], g.x - i).lerp(_large[k + q].lerp(_large[k + q + 1], g.x - i), g.y - j)
 
 
 var _eau_y := PackedFloat32Array()
@@ -196,6 +259,8 @@ func _sol(q: int) -> void:
 			var c: Color = mt[0]
 			var raide := smoothstep(0.25, 0.55, 1.0 - ns[k].y)      # une pente trop raide montre la roche
 			var greve := smoothstep(-0.9, 0.15, niveaux[k])
+			if _plages and not _large.is_empty() and _large[k].z > -40.0:
+				greve *= _large[k].w                         # le sable de la mer n'est pas le limon d'une rivière
 			raide *= 1.0 - smoothstep(0.2, 0.6, greve)
 			if raide > 0.01:
 				c = c.lerp(_roche_du_pays(i * pas, j * pas), raide)
@@ -218,7 +283,13 @@ func _sol(q: int) -> void:
 	_sol_c = cs
 	_sol_u = us
 	_sol_n = ns
-	_ajouter(vs, ns, cs, us, idx, "sol_monde", true)
+	var cu := PackedFloat32Array()
+	if _plages and not _large.is_empty():
+		cu.resize(q * q * 2)
+		for k in q * q:
+			cu[k * 2] = clampf(40.0 + _large[k].z, 0.0, 80.0)
+			cu[k * 2 + 1] = 1.0 - _large[k].w
+	_ajouter(vs, ns, cs, us, idx, "sol_monde", true, cu, Mesh.ARRAY_CUSTOM_RG_FLOAT)
 
 
 var _sol_c: PackedColorArray
@@ -260,7 +331,7 @@ func battre(points: PackedVector3Array) -> void:
 	var l := me.surface_get_arrays(0)
 	l[Mesh.ARRAY_TEX_UV2] = _nu
 	var neuf := ArrayMesh.new()
-	neuf.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, l)
+	neuf.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, l, [], {}, 0 if l[Mesh.ARRAY_CUSTOM0] == null else Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	neuf.surface_set_material(0, me.surface_get_material(0))
 	(get_child(0) as MeshInstance3D).mesh = neuf
 	a_reherber = not _herbe.is_empty()
@@ -285,7 +356,7 @@ func _eau(q: int, eau_y: PackedFloat32Array) -> void:
 	for j in q - 1:
 		for i in q - 1:
 			var k := j * q + i
-			if maxf(maxf(niveaux[k], niveaux[k + 1]), maxf(niveaux[k + q], niveaux[k + q + 1])) > -0.8 and (_remue.is_empty() or maxf(maxf(_remue[k].x, _remue[k + 1].x), maxf(_remue[k + q].x, _remue[k + q + 1].x)) <= 0.0):      # l'eau d'à côté n'entre pas dans une fosse
+			if (maxf(maxf(niveaux[k], niveaux[k + 1]), maxf(niveaux[k + q], niveaux[k + q + 1])) > -0.8 or not _large.is_empty() and _large[k].z > -8.0 and _large[k].w < 1.0) and (_remue.is_empty() or maxf(maxf(_remue[k].x, _remue[k + 1].x), maxf(_remue[k + q].x, _remue[k + q + 1].x)) <= 0.0):      # l'eau d'à côté n'entre pas dans une fosse
 				idx.append_array(PackedInt32Array([k, k + 1, k + q, k + 1, k + q + 1, k + q]))
 	if idx.is_empty():
 		return
@@ -305,7 +376,17 @@ func _eau(q: int, eau_y: PackedFloat32Array) -> void:
 		vs[k] = Vector3((k % q) / float(FIN), eau_y[k], (k / q) / float(FIN))
 		ns[k] = Vector3.UP
 		cs[k] = Color(clampf((eau_y[k] - hauts[k]) / 1.6, 0.0, 1.0), clampf((niveaux[k] + 0.25) / 3.0, 0.0, 1.0), flux[k].z)
-	_ajouter(vs, ns, cs, us, idx, "eau", false)
+	var cu := PackedFloat32Array()
+	if not _large.is_empty():
+		cu.resize(q * q * 4)
+		for k in q * q:
+			var l := _large[k]
+			var v := Vector2(l.x, l.y).normalized() * ((1.0 - l.w) if _plages else smoothstep(0.3, 1.5, niveaux[k]) * smoothstep(0.0, 4.0, l.z)) if l.z > -40.0 else Vector2.ZERO
+			cu[k * 4] = l.z
+			cu[k * 4 + 1] = hauts[k] - eau_y[k]
+			cu[k * 4 + 2] = v.x
+			cu[k * 4 + 3] = v.y
+	_ajouter(vs, ns, cs, us, idx, "eau", false, cu, Mesh.ARRAY_CUSTOM_RGBA_FLOAT)
 
 
 ## Le courant de chaque sommet de l'eau : (x, y) en m/s, et z, ses remous (0 à 1). L'eau accélère où le lit descend et où il se
@@ -340,7 +421,7 @@ func _courants(q: int, eau_y: PackedFloat32Array) -> PackedVector3Array:
 	return res
 
 
-func _ajouter(vs, ns, cs, us, idx, matiere: String, ombre: bool) -> void:
+func _ajouter(vs, ns, cs, us, idx, matiere: String, ombre: bool, cu := PackedFloat32Array(), sorte := 0) -> void:
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = vs
@@ -348,8 +429,10 @@ func _ajouter(vs, ns, cs, us, idx, matiere: String, ombre: bool) -> void:
 	a[Mesh.ARRAY_COLOR] = cs
 	a[Mesh.ARRAY_TEX_UV] = us
 	a[Mesh.ARRAY_INDEX] = idx
+	if not cu.is_empty():
+		a[Mesh.ARRAY_CUSTOM0] = cu
 	var me := ArrayMesh.new()
-	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, 0 if cu.is_empty() else sorte << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	me.surface_set_material(0, vue.matiere(matiere))
 	var mi := MeshInstance3D.new()
 	mi.mesh = me

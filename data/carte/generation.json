@@ -875,6 +875,16 @@
     "neige": "neige",
     "rive": "roche"
   },
+  "plage": {
+    "note": "Axel (02/01/2027) : « il faut des vagues sur la mer et des plages ». Mondes nés depuis depuis_version. Une bande de sable borde la mer, large de largeur_cases [là où elle se resserre, là où elle s'étale] selon un bruit long de long_cases (seuils : où il passe de l'un à l'autre) ; bord_cases : ce que son bord côté terre ondule. calme : sur cet écart d'altitude autour du niveau de la mer, le brouillage des biomes s'efface, la côte est une ligne douce. jusqu_a : altitude au-dessus de la mer où l'on ne cherche plus de plage. Une règle de peuplement peut déclarer « de_l_eau_cases » [près, loin]. Vagues : data/vue3d.json « vagues ».",
+    "depuis_version": 8,
+    "largeur_cases": [5, 24],
+    "long_cases": 170,
+    "seuils": [-0.45, 0.35],
+    "bord_cases": 5.0,
+    "calme": [0.02, 0.1],
+    "jusqu_a": 0.2
+  },
   "cote": {
     "id": "cote",
     "terrain": "sable"
