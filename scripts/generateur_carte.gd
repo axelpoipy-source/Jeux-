@@ -813,6 +813,10 @@ func morceau_etale(cx: int, cy: int) -> Dictionary:
 	if monts and en_relief:                 # rien ne pousse sur une paroi : ce qui y tombait se retrouve à son pied
 		for o in objets:
 			o["pos"] = monts.au_pied(o["pos"])
+			for k in 3:                        # la carte arrondit la place : au ras du bord, l'arrondi la remettait dans la paroi
+				if not monts.paroi(o["pos"].round()):
+					break
+				o["pos"] = monts.au_pied(o["pos"].round())
 		await _tombes_de_la_falaise(cx, cy, i0, j0, cote, biomes, objets)
 	return {"cx": cx, "cy": cy, "i0": i0, "j0": j0, "cote": cote, "terrains": ter, "eau": eau,
 		"rive": rive, "biomes": biomes, "objets": objets,

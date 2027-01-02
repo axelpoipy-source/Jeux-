@@ -816,6 +816,7 @@ Suite du rapport « usage dans le jeu, usage à l'époque ». Un commit par suje
 - Les oiseaux qui passent au loin ne se chassent pas, ne se posent pas et sont muets.
 - Une partie commencée avant reçoit le tapis et les oiseaux, pas les nouveaux fourrés, rochers et troupeaux.
 - Fluidité mesurée sans carte graphique, jamais sur le PC ni le téléphone d'Axel.
+- Vu en passant, pas corrigé : contre une attaque par la mer, les chances annoncées comptent des soldats sans équipement et nos navires (6,9 contre 1), alors que sur la carte seuls des habitants sans arme se battent ; selon le lieu du port, 49 habitants peuvent perdre contre 11 guerriers (`tests/test_marine.gd`, monde de version 8).
 
 ## Fossés et canaux creusés en 3D (02/01/2027)
 
