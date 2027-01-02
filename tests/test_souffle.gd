@@ -51,5 +51,18 @@ func _initialize() -> void:
 		memes = memes and str(t.resultat) == str(d1.morceau(k, 4))
 	verifier(memes, "calculé par petites parts, coupé ou abandonné : même monde, et rien ne reste en cours")
 	verifier(parts > 20, "le calcul se partage bien (%d parts)" % parts)
+	# un morceau de carte libéré pendant qu'on le bâtit (on est parti en courant) : le travail finit, il ne bloque pas les suivants
+	var gd := GDScript.new()
+	gd.source_code = "extends Node\nfunc batir() -> void:\n\tfor i in 50:\n\t\tawait Souffle.pause()\n"
+	gd.reload()
+	var chantier := Node.new()
+	chantier.set_script(gd)
+	var perdu := Souffle.Travail.new(chantier.batir)
+	perdu.avancer(1.0)
+	chantier.free()
+	var essais := 0
+	while essais < 20 and not perdu.avancer(1.0):
+		essais += 1
+	verifier(essais < 20, "ce qu'on abandonne en route ne bloque pas la suite")
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 	quit(0 if echecs == 0 else 1)

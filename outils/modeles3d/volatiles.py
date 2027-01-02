@@ -7,8 +7,8 @@ import os
 import sys
 import numpy as np
 from argile import Forme, assemble, boule, fuseau, meche, nuage, oeuf, rgb, tourner
-from faune import _u, gaine, plie, arc, spline, var
-from glb import ecrire, quat
+from faune import _u, gaine, plie, portee, arc, spline, var
+from glb import ecrire, quat, reanimer
 
 S = lambda x: np.sin(2 * np.pi * x)
 C = lambda x: np.cos(2 * np.pi * x)
@@ -237,7 +237,8 @@ def oiseau(nom, t):
                     o0 = oc + W["corps"] @ (pos["cuisse." + c] - O)
                     but = pos["doigts." + c] + np.array([0, dy, dz])
                     q0, q1, q2 = (pos[n_ + c] for n_ in ("cuisse.", "tarse.", "doigts."))
-                    ge, bo = plie(o0, but, np.linalg.norm(q1 - q0), np.linalg.norm(q2 - q1), (0, 0, -1))
+                    l1, l2 = np.linalg.norm(q1 - q0), np.linalg.norm(q2 - q1)
+                    ge, bo = plie(o0, portee(o0, but, l1 + l2), l1, l2, (0, 0, -1))
                     A = arc(q1 - q0, ge - o0)
                     M = arc(q2 - q1, bo - ge)
                     r_["cuisse." + c] = W["corps"].T @ A
@@ -254,28 +255,37 @@ def oiseau(nom, t):
         un, z = np.ones((k, 3)), np.full((k, 3), .001)
         return ts, {n_: np.array(q) for n_, q in R.items()}, {"corps": np.array(B)}, {"pliees": z if vol else un, "aile1.g": un if vol else z, "aile1.d": un if vol else z}
 
-    fo = t["foulee"]
+    # jamais un pas plus grand que la jambe ne le permet
+    jambe = np.linalg.norm(pos["tarse.g"] - pos["cuisse.g"]) + np.linalg.norm(pos["doigts.g"] - pos["tarse.g"])
+    fo = min(t["foulee"], 2.7 * jambe)
     lp = H * .62
+    lisse = lambda x: x * x * (3 - 2 * x)
 
     def pied(u):
+        """Posé, il recule avec le sol ; il le quitte et s'y repose à la vitesse du sol."""
         u %= 1
         if u < .6:
             k = u / .6
-            return fo * .6 * (.5 - k) * .5, .02 * max(0, k - .7) / .3, 40 * max(0, k - .7) / .3
+            e = lisse(max(0, k - .7) / .3)
+            return fo * .6 * (.5 - k), .02 * e, 40 * e
         k = (u - .6) / .4
-        return fo * .6 * .5 * (-1 + 2 * k * k * (3 - 2 * k)), lp * .30 * np.sin(np.pi * k), 40 * (1 - k) + 30 * np.sin(np.pi * k)
+        h = (k ** 3 - 2 * k * k + k) * -.667 + k * k * (3 - 2 * k) + (k ** 3 - k * k) * -.667
+        a = np.sin(np.pi * k) ** 2
+        return fo * .6 * (-.5 + h), lp * .30 * a + .02 * (1 - lisse(k)), 40 * (1 - lisse(k)) + 30 * a
     droit = {"pieds": {"g": (0, 0, 0), "d": (0, 0, 0)}}
-    lisse = lambda x: x * x * (3 - 2 * x)
 
     def regard(u):
         """Un oiseau regarde par à-coups."""
         suite = [(0, 0), (.10, 0), (.13, 32), (.34, 32), (.37, -18), (.55, -18), (.58, 8), (.80, 8), (.83, 0), (1, 0)]
-        return np.interp(u, *zip(*suite))
+        for (a, x), (b, y) in zip(suite, suite[1:]):
+            if u <= b:
+                return x + (y - x) * lisse((u - a) / (b - a))
+        return 0.
     repos = lambda u: dict(ou=(0, .003 * S(3 * u), 0), cou=(1.5 * S(3 * u), regard(u) * .35, 0), tete=(4 * S(2 * u), regard(u), regard(u) * .25), queue=(4 * S(3 * u) + 14 * np.exp(-((u - .46) / .02) ** 2), 0, 0), **droit)
 
     def marche(u):
         q = (2 * u) % 1                                        # la tête attend, puis rattrape le corps
-        av = (.5 - q) * .5 if q < .6 else -.05 + (q - .6) / .4 * .30
+        av = (.5 - q) * .5 if q < .6 else -.05 + lisse((q - .6) / .4) * .30
         return dict(ou=(0, .008 * C(2 * u), 0), corps=(2 * S(2 * u), 2 * S(u), 3 * C(u)), cou=(30 * av, 0, -3 * C(u)), tete=(-30 * av, 0, 0), queue=(3 * S(2 * u), 0, 0), pieds={"g": pied(u), "d": pied(u + .5)})
 
     def picore(u):
@@ -298,7 +308,7 @@ def oiseau(nom, t):
         k = lisse(min(1, u / .6))
         return dict(ou=(.10 * k, -(O[1] - a * .85) * k, 0), corps=(8 * k, 0, -86 * k), cou=(20 * k, 0, 18 * k), tete=(10 * k, 0, 0), aile1=(0, 30, 30 * k), aile2=(0, -60, 0), queue=(0, 0, 0))
     k = L ** .5
-    A = {"repos": film(repos, 5., False, 12), "marche": film(marche, .75 * k + .12, False), "broute": film(picore, 3.4, False, 20), "vol": film(vol, .52 * k + .06, True, 40), "plane": film(plane, 4., True, 12), "tombe": film(tombe, .7, False)}
+    A = {"repos": film(repos, 5., False, 40), "marche": film(marche, .75 * k + .12, False, 60), "broute": film(picore, 3.4, False, 40), "vol": film(vol, .52 * k + .06, True, 60), "plane": film(plane, 4., True, 20), "tombe": film(tombe, .7, False, 60)}
     return m, loc, A, round(fo * L * .5 / .6 * .6 * 2, 3)
 
 
@@ -410,7 +420,7 @@ def poisson(nom, t):
     pos = {n_: q for n_, _, q in os_}
     loc = [(n_, p, (q - (pos[p] if p else 0)) * L) for n_, p, q in os_]
 
-    def film(duree, amp, k=25):
+    def film(duree, amp, k=49):
         ts = np.arange(k) / (k - 1)
         R = {"corps": [quat(tourner(0, amp * .30 * S(u + .30), 0)) for u in ts]}
         for j in range(4):
@@ -482,6 +492,9 @@ def chauve_souris():
     return m, loc, {"vol": (ts * .20, {n_: np.array(q) for n_, q in R.items()}, {"corps": np.array(B)})}, 1.
 
 
+GESTES = "gestes" in sys.argv[2:]
+
+
 def faire(a):
     nom, d = a
     if nom in OISEAUX:
@@ -490,13 +503,16 @@ def faire(a):
         m, o, A, fo = poisson(nom, POISSONS[nom])
     else:
         m, o, A, fo = chauve_souris()
-    ecrire(f"{d}/{nom}.glb", {"argile": m}, o, A)
+    if GESTES:                                             # seulement les gestes : le corps ne change pas
+        reanimer(f"{d}/{nom}.glb", A)
+    else:
+        ecrire(f"{d}/{nom}.glb", {"argile": m}, o, A)
     return nom, len(m["f"]), {"marche": fo, "course": fo}
 
 
 if __name__ == "__main__":
     from multiprocessing import Pool
-    d, noms = sys.argv[1], sys.argv[2:] or [*OISEAUX, *POISSONS, "chauve_souris"]
+    d, noms = sys.argv[1], [x for x in sys.argv[2:] if x != "gestes"] or [*OISEAUX, *POISSONS, "chauve_souris"]
     F = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/vue3d_allures.json")
     J = json.load(open(F))
     with Pool(4) as p:

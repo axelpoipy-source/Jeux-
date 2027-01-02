@@ -47,6 +47,9 @@ class Travail extends RefCounted:
 	func avancer(ms: float) -> bool:
 		if fini:
 			return true
+		if _lance and suite.get_connections().is_empty():
+			fini = true                          # ce qu'il bâtissait a disparu en route : sans cela il attendrait toujours, et tout le reste avec lui
+			return true
 		var avant := [Souffle.actif, Souffle.budget_ms, Souffle._debut, Souffle._travail]
 		Souffle._travail = self
 		Souffle.commencer(ms)

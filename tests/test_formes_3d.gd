@@ -56,7 +56,7 @@ func _initialize() -> void:
 		await process_frame
 		if i < 100 or i % 10 != 0:
 			continue
-		var l: Array = v._acteurs.values().filter(func(a): return a._bete and a.visible and not a.double.abattue)
+		var l: Array = v._acteurs.values().filter(func(a): return a._bete and a.visible and a.rythme < 10 and not a.double.abattue)      # celles qui sont hors de la vue attendent
 		for a in l:
 			var s: float = formes.sortie(a._ici, a._rayon * 12.0, a.double).length() / 16.0
 			if s > pire:

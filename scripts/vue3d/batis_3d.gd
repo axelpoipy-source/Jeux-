@@ -54,7 +54,7 @@ static func famille_3d(def: Dictionary) -> bool:
 func _clore() -> void:
 	var murs := {}
 	var plans := {}
-	for sys in [vue.carte.canaux, vue.carte.fosses, vue.carte.enceinte]:       # fossés et pieux croisés ne se raccordent qu'entre eux
+	for sys in [vue.carte.canaux, vue.carte.fosses, vue.carte.enceinte]:       # fossés et canaux se creusent à part : fosses_3d.gd
 		if sys != null:
 			for k in sys.murs:
 				murs[k] = [sys.murs[k], sys._bras(k, sys.murs[k]["liens"])]
@@ -64,7 +64,7 @@ func _clore() -> void:
 	var par := {}
 	for k in murs:
 		var s: Dictionary = murs[k][0]
-		if s["porte"] or not is_instance_valid(s["o"]) or not s["o"].visible or not vue.existe("bras_" + str(s["famille"])):
+		if s["porte"] or not is_instance_valid(s["o"]) or not s["o"].visible or vue.fosses.creuse(str(s["famille"])) or not vue.existe("bras_" + str(s["famille"])):
 			continue
 		var b := Vector2i((Vector2(k) / BLOC).floor())
 		if not par.has(b):
@@ -76,7 +76,7 @@ func _clore() -> void:
 		voulues[cle] = true
 		var signe := str(vue.origine) + str(par[b].filter(func(q): return vue.pret_a(Vector2(q[0]) * u)).size())      # le sol n'arrive pas partout d'un coup
 		for q in par[b]:
-			signe += "%s%s%s%d;" % [q[0], _famille(q), q[2], Enceinte.etat_de(q[1])]
+			signe += "%s%s%s%d;" % [q[0], str(q[1]["famille"]), q[2], Enceinte.etat_de(q[1])]
 		if _faits.get(cle, "") == signe:
 			continue
 		_faits[cle] = signe
@@ -84,7 +84,7 @@ func _clore() -> void:
 			vue.reherber(Vector2(b) * BLOC * u, BLOC * u)
 		var quoi := {}
 		for q in par[b]:
-			for x in _sections(q[0], _famille(q), q[2], u, Enceinte.etat_de(q[1])):
+			for x in _sections(q[0], str(q[1]["famille"]), q[2], u, Enceinte.etat_de(q[1])):
 				if not quoi.has(x[0]):
 					quoi[x[0]] = []
 				quoi[x[0]].append([x[1], 0.0])
@@ -100,9 +100,14 @@ func _clore() -> void:
 			_plans.queue_free()
 		_plans = Node3D.new()
 		add_child(_plans)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for k in plans:
 			var s: Dictionary = plans[k][0]
-			if s["porte"]:
+			if vue.fosses.creuse(str(s["famille"])):
+				var sys: Node = vue.carte.canaux if vue.carte.canaux.tient(str(s["famille"])) else vue.carte.fosses
+				vue.fosses.tracer(st, k, str(s["famille"]), plans[k][1], sys._existe)
+			elif s["porte"]:
 				if vue.existe("porte_%s_cadre" % s["famille"]):
 					var n := _porte(k, s, u)
 					vue.palir(n["noeud"])
@@ -114,6 +119,7 @@ func _clore() -> void:
 					mi.transform = x[1]
 					_plans.add_child(mi)
 			vue.palir(_plans)
+		_plans.add_child(_a_plat(st))
 	# les portes
 	for k in _portes.keys():
 		if not murs.has(k) or not murs[k][0]["porte"] or _portes[k]["axe"] != murs[k][0]["axe"] or _portes[k]["origine"] != vue.origine:
@@ -164,8 +170,6 @@ func _suivre_le_trait() -> void:
 					_dalle(st, champs.rect(c), Color(Donnees.couleur("eau_2"), 0.4))
 		for k in t.neuf:
 			var f: String = t.famille
-			if t._canal() and not eau.has(k) and vue.existe("bras_%s_sec" % f):
-				f += "_sec"
 			if t.neuf[k] == "porte":
 				if vue.existe("porte_%s_cadre" % f):
 					_trait.add_child(_porte(k, {"famille": f, "axe": Enceinte.axe_pour(k, t.existe)}, u)["noeud"])
@@ -175,6 +179,9 @@ func _suivre_le_trait() -> void:
 				bras = t.enceinte().liens(k, func(q): return t.neuf.has(q) or t.enceinte().a(q).get("famille", "") == t.famille)
 			else:
 				bras = t.enceinte().liens(k, t.existe).filter(func(d): return not t._porte(k + d) if t.existe(k + d) else true)
+			if vue.fosses.creuse(f):
+				vue.fosses.tracer(st, k, f, bras, func(q): return t.neuf.has(q) or t.existe(q), eau.has(k))
+				continue
 			for x in _sections(k, f, bras, u):
 				if vue.existe(x[0]):
 					var mi := MeshInstance3D.new()
@@ -182,6 +189,11 @@ func _suivre_le_trait() -> void:
 					mi.transform = x[1]
 					_trait.add_child(mi)
 		vue.palir(_trait)
+	_trait.add_child(_a_plat(st))
+
+
+## Ce qui se marque au sol sans relief : des aplats translucides.
+func _a_plat(st: SurfaceTool) -> MeshInstance3D:
 	var sol := MeshInstance3D.new()
 	sol.mesh = st.commit()
 	if sol.mesh != null and sol.mesh.get_surface_count() > 0:
@@ -194,7 +206,7 @@ func _suivre_le_trait() -> void:
 			_mt_dalle.cull_mode = BaseMaterial3D.CULL_DISABLED
 		sol.material_override = _mt_dalle
 		sol.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_trait.add_child(sol)
+	return sol
 
 
 var _mt_dalle: StandardMaterial3D = null
@@ -207,12 +219,6 @@ func _dalle(st: SurfaceTool, r: Rect2, c: Color) -> void:
 		st.add_vertex(l[i])
 
 
-## Un canal où l'eau ne passe pas montre son fond sec.
-func _famille(q: Array) -> String:
-	var f := str(q[1]["famille"])
-	return f + "_sec" if f.begins_with("canal") and not vue.carte.canaux.coule.has(q[0]) and vue.existe("bras_%s_sec" % f) else f
-
-
 ## Les demi-sections de la case k, vers chacune de ses voisines, posées sur la pente du terrain.
 func _sections(k: Vector2i, f: String, bras: Array, u: float, etat := 0) -> Array:
 	if bras.is_empty():
@@ -221,7 +227,7 @@ func _sections(k: Vector2i, f: String, bras: Array, u: float, etat := 0) -> Arra
 	var c := Enceinte.centre_de(k)
 	var o: Vector3 = vue.vers3(c)
 	for d in bras:
-		var nom := "bras_" + f.trim_suffix("_sec") + ("_d" if d.x != 0 and d.y != 0 and vue.existe("bras_%s_d" % f.trim_suffix("_sec")) else "") + ("_sec" if f.ends_with("_sec") else "")
+		var nom := "bras_" + f + ("_d" if d.x != 0 and d.y != 0 and vue.existe("bras_%s_d" % f) else "")
 		var v: Vector3 = vue.vers3(c + Vector2(d) * u / 2.0) - o
 		var plat := Vector2(v.x, v.z)
 		var x := v / plat.length()                      # la pente penche les lisses, les pieux restent droits

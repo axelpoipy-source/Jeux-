@@ -58,7 +58,7 @@ func poser(qui: Variant, nom: String, p: Vector2, base: Basis, noeud: Node = nul
 
 
 var _numero := 0                       # le rang de chaque forme : comparer deux formes entières coûte cher
-var _poussees: Dictionary = {}         # paires déjà séparées : chaque chose ne se déplace qu'une fois pour une autre
+var _poussees: Dictionary = {}         # déjà fait : une chose ne fait redisposer son voisinage qu'une fois
 
 
 ## Une chose qui vient après (un bâtiment qu'on monte, un arbre du morceau d'à côté) prend la place d'une plus légère :
@@ -77,7 +77,7 @@ func _bousculer(f: Dictionary) -> void:
 	for g in _pres_de(f["p"], f["r"]):
 		if g["leger"] <= f["leger"] or not (g["qui"] is Vector2i or g["qui"] is int) or is_same(g["qui"], f["qui"]) or f["p"].distance_to(g["p"]) > f["r"] + g["r"]:
 			continue
-		var cle := "%s%s/%s%s" % [g["nom"], Vector2i(g["p"]), f["nom"], Vector2i(f["p"])]
+		var cle := "%s/%s%s" % [g["qui"], f["nom"], Vector2i(f["p"])]      # une fois par morceau voisin : sinon deux choses se renvoient la balle
 		if _poussees.has(cle) or not f["f"].any(func(q): return g["f"].any(func(t): return not Geometry2D.intersect_polygons(q, t).is_empty())):
 			continue
 		_poussees[cle] = true
