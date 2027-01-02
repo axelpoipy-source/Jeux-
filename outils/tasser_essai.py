@@ -48,7 +48,7 @@ def _image(w):
     i = Image.open(io.BytesIO(w))
     i.load()
     e = io.BytesIO()
-    i.save(e, 'webp', lossless=True, quality=100, method=6, exact=True)
+    i.save(e, 'webp', lossless=True, quality=75, method=4, exact=True)      # aussi petit qu'au plus lent (100, 6), 50 fois plus vite
     e = e.getvalue()
     if len(e) >= len(w) or e[12:16] != b'VP8L':
         return None

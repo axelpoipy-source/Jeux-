@@ -88,6 +88,15 @@ Outils en main et gestes : `tests/capture_gestes_3d.gd`.
 - **Ce qui ne change pas ne se recalcule pas** : une chose immobile se suit au recensement, une bête lointaine une image sur deux ou quatre, le ciel une sur trois, le tri du décor seulement quand l'œil bouge. Toute nouvelle boucle sur les acteurs passe par `vue._vifs`.
 - **Mesurer** : `godot --headless --fixed-fps 60 --path . -s tests/mesure_3d.gd -- palier=4` (`plat` pour la 2D). Le 30/12 : 7 ms à l'arrêt et 9 en marche contre 20 et 23 le matin (2D : 3 et 5) ; de 3,3 millions de triangles à 0,5 ou 0,65.
 
+### Allègement du 02/01/2027, sans toucher au rendu (Axel : « optimise la consommation de ressources du jeu, sans toucher au rendu ni au détail »)
+
+- **La carte à plat ne dessine rien en 3D** : `carte.sans_dessin` (vrai dès `construire` quand `Donnees.lisse`) ne crée ni tuiles, ni nappes, ni parois, ni eau ; seule la logique reste. Un code qui lit une tuile ou un détail du sol passe par `carte._a_un_detail(c)`, jamais par les calques.
+- **Un dessin du monde ne se charge pas s'il n'est pas montré** : `Donnees.texture_du_monde(chemin)` rend, en 3D, une image vide aux bonnes mesures (lues dans l'en-tête du fichier). Ce qui est montré dans une fenêtre passe par `Donnees.a_montrer(tex)`, ce dont on lit les points par `Donnees.image_de(tex)` : sinon, l'image est blanche. `FabriqueSprites.creer(decl, true)` pour un corps du monde, sans `true` pour une fenêtre.
+- Au départ d'une partie, les images gardées par la carte graphique passent de 615 à environ 125 Mo, la mémoire de calcul de 448 à 346 Mo.
+- **Le paquet de l'essai est serré sans rien perdre** (`outils/tasser_essai.py`, appelé par `exporter_essai.sh`) : 280 à 247 Mo, chaque fichier relu et comparé.
+- **Comparer deux versions point par point** : `FIGE=1000` avec `tests/capture_3d.gd` prend la photo toujours à la même image du jeu. Deux prises d'une même version diffèrent déjà un peu (jusqu'à 3 % dans une ville, où les gens bougent) : mesurer ce bruit avant de conclure.
+- **Où part la mémoire** : `tests/mesure_memoire.gd` (l'argument `fenetres` les ouvre toutes).
+
 ## Version d'essai
 
 Exporter le préréglage Web avec `custom_features="essai3d"` : la 3D s'ouvre seule et la sauvegarde est à part (`user://essai_3d.json`). Le `.pck` passe 100 Mo, limite d'un fichier sur GitHub : le couper en morceaux de 40 Mo que la page recolle (`outils/couper_essai.py`). Elle va dans `essai-3d/`, jamais à la racine.
