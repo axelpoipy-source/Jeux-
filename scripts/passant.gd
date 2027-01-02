@@ -75,7 +75,7 @@ func _habiller() -> void:
 		sprite.centered = false
 		sprite.offset = Vector2(-int(decl["cadre"][0]) / 2, -int(decl["cadre"][1]))
 	else:
-		sprite = FabriqueSprites.creer(decl)
+		sprite = FabriqueSprites.creer(decl, true)
 		_corps[cle] = sprite.sprite_frames
 	sprite.material = Apparence.materiau(v, p, _epoque) if not enfant else Apparence.materiau(-1, {"vetement": p["vetement"]} if _epoque != "" else {}, _epoque)
 	var m: Dictionary = decl["animations"].get("marche", {})

@@ -583,7 +583,7 @@ func _dessiner_route() -> void:
 
 ## Le bâtiment tel qu'il sera, en transparence : aucun cadre, aucun quadrillage (Axel, 24/12).
 func _silhouette(sur: Node2D, l: Dictionary, pied: Vector2, teinte: Color, retourne := false) -> void:
-	var t: Texture2D = partie.monde.cite.apercu(l)
+	var t: Texture2D = Donnees.a_montrer(partie.monde.cite.apercu(l))
 	var r := Rect2(pied - Vector2(int(t.get_size().x) / 2, t.get_size().y), t.get_size())
 	if retourne:
 		r.size.x = -r.size.x

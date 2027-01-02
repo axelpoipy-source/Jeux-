@@ -270,7 +270,7 @@ class Soldat extends Node2D:
 		var epoque := TenuesEpoque.actuelle() if int(v["blason"]) >= 0 else ""      # les brigands n'ont que des peaux
 		_decl = TenuesEpoque.choisir(tenues, tenue, epoque)
 		var cle := str(_decl["feuille"])
-		sprite = FabriqueSprites.creer(_decl)
+		sprite = FabriqueSprites.creer(_decl, true)
 		if _corps.has(cle):
 			sprite.sprite_frames = _corps[cle]
 		else:

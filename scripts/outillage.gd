@@ -70,7 +70,7 @@ static func preparer(sprite: AnimatedSprite2D, feuille: String, mvt: String, vue
 		sf.set_animation_speed(nom, cadence)
 		sf.set_animation_loop(nom, true)
 		var base := sf.get_frame_texture(sprite.animation, 0) as AtlasTexture
-		var atlas: Texture2D = Donnees.texture(feuille)
+		var atlas: Texture2D = Donnees.texture_du_monde(feuille)
 		for im in images:
 			var at := AtlasTexture.new()
 			at.atlas = atlas

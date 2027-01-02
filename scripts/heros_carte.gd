@@ -119,7 +119,7 @@ func mettre_a_jour_apparence() -> void:
 	_outil_anim = ""
 	_decale = false
 	var ancien := sprite
-	sprite = FabriqueSprites.creer(decl)
+	sprite = FabriqueSprites.creer(decl, true)
 	sprite.material = Apparence.materiau_membre(m, not enfant, epoque, tenue)
 	Coiffe.poser(sprite, decl, coiffe)
 	if ancien:

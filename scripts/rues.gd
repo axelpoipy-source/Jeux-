@@ -158,7 +158,7 @@ func _dalles(points: Array, pave: bool) -> Array:
 		par_dessin[t].append(_connus[p][1])
 	var res := []
 	for t in par_dessin:
-		res.append([Donnees.texture(t), par_dessin[t]])
+		res.append([Donnees.texture_du_monde(t), par_dessin[t]])
 	return res
 
 
@@ -199,7 +199,7 @@ func goudronner(pts: PackedVector2Array) -> void:
 
 func _dessiner_le_goudron() -> void:
 	var c: Dictionary = Donnees.trains["route"]
-	var t := Donnees.texture(str(c["planche"]))
+	var t := Donnees.texture_du_monde(str(c["planche"]))
 	var e := float(Donnees.ECHELLE_ART)
 	var cote := Vector2.ONE * float(c["case"]) / e
 	var v := int(c["variantes"])

@@ -146,7 +146,7 @@ func eclairer(s: Node2D, nuit: String) -> void:
 		f.name = "nuit"
 		f.material = _fenetres
 		s.add_child(f)
-	f.texture = Donnees.texture(nuit)
+	f.texture = Donnees.texture_du_monde(nuit)
 	f.centered = s.centered
 	f.offset = s.offset
 	f.flip_h = s.flip_h
