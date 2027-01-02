@@ -24,6 +24,7 @@ var niveau := -1.0                 # du dernier sommet_brut : l'eau au-dessus de
 var _cours := Vector2(-9, 0)       # du dernier sommet_brut : la rivière lue dans le réseau (Rivieres.lire)
 var monts: Relief                   # collines, falaises et ravines des mondes en 3D, sinon null (scripts/relief.gd)
 var reseau: Rivieres               # les rivières des mondes nés depuis « rivieres.depuis_version », sinon null
+var vallees: Vallees                # la hauteur de leur eau dans le monde en relief, null sans elles
 var fond := 0.0                    # et la profondeur de cette eau, 0 au bord, 1 au plus creux
 const CODES_EAU := {"": 0, "douce": 1, "mer": 2, "riviere": 3, "fleuve": 4}
 
@@ -80,6 +81,7 @@ func _init(g: int) -> void:
 	_gisements = int(Donnees.gisements.get("depuis_version", 1 << 30)) <= Etat.version_monde
 	if int(conf.get("rivieres", {}).get("depuis_version", 1 << 30)) <= Etat.version_monde:
 		reseau = Rivieres.new(self)
+		vallees = Vallees.new(self)
 	if reseau and int(conf.get("relief", {}).get("depuis_version", 1 << 30)) <= Etat.version_monde:
 		monts = Relief.new(self)
 

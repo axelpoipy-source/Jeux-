@@ -4,6 +4,7 @@ shader_type spatial;
 // Le sol du monde. COLOR.rgb : matière du sol en ce point ; COLOR.a : part mouillée (rive) ; UV.x : part d'herbe.
 // Brins et cailloux dessinés (outils/modeles3d/sols_peints.py) : le sol reste net de près, jamais une couleur floue.
 // CUSTOM0, sur la plage : x, 40 mètres moins la distance à la mer (0 : loin d'elle) ; y, 1 sur la côte, 0 dans une embouchure.
+// Loin de la mer (x nul), y : les galets d'une rivière.
 #include "res://assets/shaders/relief/vagues.gdshaderinc"
 uniform sampler2D herbe_peinte : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D terre_peinte : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -33,8 +34,9 @@ vec4 pierres(vec2 p) {
 }
 
 varying vec2 greve;
+varying float galets;
 
-void vertex() { greve = CUSTOM0.xy * step(0.001, CUSTOM0.x); debout = NORMAL; monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void vertex() { greve = CUSTOM0.xy * step(0.001, CUSTOM0.x); galets = CUSTOM0.y * step(CUSTOM0.x, 0.001); debout = NORMAL; monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
 void fragment() {
 	vec2 p = monde.xz;
@@ -50,9 +52,26 @@ void fragment() {
 	float net = mix(smoothstep(0.20, 0.32, part + (hp - 0.45) * 0.5) * 0.6, part, smoothstep(0.5, 0.65, part));
 	c = max(c + (lin(vec3(0.44, 0.51, 0.29)) - lin(vec3(0.74, 0.64, 0.46))) * (net - part) * 0.7, vec3(0.01));
 	c *= mix(0.35 + 1.36 * tp, 0.42 + 1.30 * hp, smoothstep(0.15, 0.45, net));
-	c = mix(c, lin(vec3(0.60, 0.51, 0.37)) * (0.35 + 1.36 * tp), smoothstep(0.28, 0.36, COLOR.a + (hp - 0.45) * 0.25) * max(smoothstep(0.0, 0.2, part), smoothstep(0.62, 0.80, COLOR.a)));   // la rive est de limon, et le fond aussi
-	// les chemins : la terre battue que l'herbe mange au bord, les pavés dont les dernières pierres s'égrènent
+	vec3 limon = mix(mix(lin(vec3(0.53, 0.48, 0.38)), lin(vec3(0.62, 0.55, 0.42)), smoothstep(0.35, 0.65, b)), lin(vec3(0.80, 0.71, 0.54)), smoothstep(0.5, 14.0, greve.x));      // près de la mer, du sable
+	float rive = smoothstep(0.28, 0.36, COLOR.a + (hp - 0.45) * 0.25) * max(smoothstep(0.0, 0.2, part), smoothstep(0.62, 0.80, COLOR.a));
+	c = mix(c, limon * (0.35 + 1.36 * tp), rive);   // la rive est de limon, et le fond aussi
 	vec2 creuse = vec2(0.0);
+	if (galets > 0.02) {                      // des galets roulés : des gros, et des petits dans leurs vides
+		float px = length(fwidth(p));
+		vec4 gros = pierres(p / 0.19 + b);
+		vec4 menu = pierres(p / 0.075 + 17.0);
+		float amas = texture(bruit_monde, p * 0.10 + 0.3).r;
+		float la = smoothstep(0.62, 0.50, 1.0 - galets + (amas - 0.5) * 1.1 + (menu.y - 0.5) * 0.25);
+		float fin = smoothstep(0.06, 0.02, px);
+		float g1 = step(0.45, gros.y) * smoothstep(0.03, 0.10, gros.x);
+		float tire = mix(menu.y, fract(gros.y * 5.3), g1);
+		vec3 gal = mix(lin(vec3(0.44, 0.43, 0.41)), lin(vec3(0.74, 0.71, 0.65)), tire);
+		gal = mix(gal, lin(vec3(0.58, 0.45, 0.35)), step(0.80, fract(tire * 9.7)));
+		gal *= mix(0.45 + 0.55 * smoothstep(0.0, 0.16, menu.x), 1.0, g1) * (0.85 + 0.3 * f);
+		c = mix(c, mix(lin(vec3(0.57, 0.54, 0.48)) * (0.7 + 0.6 * f), gal, fin), la);
+		creuse = mix(menu.zw * 0.35, gros.zw * 0.55, g1) * la * fin;
+	}
+	// les chemins : la terre battue que l'herbe mange au bord, les pavés dont les dernières pierres s'égrènent
 	float foule = 0.0;
 	if (max(UV2.x, UV2.y) > -0.9 && UV2 != vec2(0.0)) {
 		foule = smoothstep(-0.05, 0.07, UV2.x + (hp - 0.45) * 0.22 + (b - 0.5) * 0.25);

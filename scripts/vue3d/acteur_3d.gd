@@ -569,7 +569,7 @@ func _promener(p: Vector2, delta: float) -> void:
 	var saute: bool = tribu and double.en_l_air
 	if tribu:
 		_dans_l_eau(delta)
-		if vue.carte.eau_bloque(_ici) and not vue.carte.sur_pont(_ici):
+		if vue.carte.eau_a(_ici) != 0 and not vue.carte.sur_pont(_ici):
 			y = maxf(y, vue.surface(_ici) - vue.NAGE_M + 0.03 * sin(vue.horloge * 1.7 + _hasard * 9.0) * _flotte)
 		if saute:
 			y = maxf(y, double.altitude)

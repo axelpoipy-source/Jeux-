@@ -212,7 +212,10 @@ func monts(x: float, y: float) -> Vector3:
 
 ## Le sol loin de l'eau, avant qu'on y bâtisse (m).
 func sol_nu(p: Vector2) -> float:
-	return relief(altitude(p.x, p.y)) + bosse(p.x, p.y) * float(conf["relief"]["bosses_m"]) + monts(p.x, p.y).x
+	var h := relief(altitude(p.x, p.y))
+	if "vallees" in carte.gen and carte.gen.vallees != null:
+		h = carte.gen.vallees.sol(p, h)
+	return h + bosse(p.x, p.y) * float(conf["relief"]["bosses_m"]) + monts(p.x, p.y).x
 
 
 ## Une montée ralentit, une descente entraîne un peu : part de l'allure à plat, en allant de p vers d.
@@ -268,27 +271,11 @@ func pied_a(p: Vector2) -> float:
 const NAGE_M := 1.02
 
 
-## Le courant en p, tel que la pente et la largeur du lit le font : m/s vers l'aval, et z, ses remous.
-func courant_brut(p: Vector2, c: Dictionary) -> Vector3:
-	var f: Vector3 = carte.gen.reseau.courant(p.x, p.y)
-	if f.z <= 0.0:
-		return Vector3.ZERO
-	var d := Vector2(f.x, f.y)
-	var bras := float(c["pente_sur_m"]) * U
-	var haut: float = relief(altitude(p.x - d.x * bras, p.y - d.y * bras))
-	var bas: float = relief(altitude(p.x + d.x * bras, p.y + d.y * bras))
-	var pente := maxf(haut - bas, 0.0) / (2.0 * float(c["pente_sur_m"]))
-	var v := lerpf(float(c["lent"]), float(c["plat"]), 1.0 / (1.0 + f.z * float(c["large"]))) + float(c["pente"]) * sqrt(pente)
-	v = minf(v, float(c["rapide"]))
-	return Vector3(d.x * v, d.y * v, smoothstep(float(c["remous"][0]), float(c["remous"][1]), v))
-
-
-## Le courant de l'eau en p (m/s, sur la carte) : il porte le nageur et ce qui flotte.
+## Le courant de l'eau en p (m/s, sur la carte), calculé sur le vrai lit (terrain_3d._courants) : il porte le nageur et ce
+## qui flotte, et fait tourner les roues. Après la pluie, il force.
 func courant(p: Vector2) -> Vector2:
-	if carte.gen == null or not "reseau" in carte.gen or carte.gen.reseau == null or sous_terre or not carte.eau_bloque(p) and carte.eau_a(p) == 0:
-		return Vector2.ZERO
-	var f := courant_brut(p, conf["courant"])
-	return Vector2(f.x, f.y)
+	var t = _terrains.get(carte.morceau_de(p))
+	return t.courant(p) * vigueur() if t != null and t.pret and not sous_terre else Vector2.ZERO
 
 
 ## Profondeur de l'eau en p (m), négative au sec.
@@ -299,7 +286,7 @@ func profondeur(p: Vector2) -> float:
 ## À quelle hauteur se tient quelqu'un en p : au sol, sur la pierre où il a sauté, ou porté par l'eau.
 func appui(p: Vector2, franchit := 0.0) -> float:
 	var y: float = pied_a(p) + formes.marche(p, franchit)
-	return maxf(y, surface(p) - NAGE_M) if carte.eau_bloque(p) and not carte.sur_pont(p) else y
+	return maxf(y, surface(p) - NAGE_M) if carte.eau_a(p) != 0 and not carte.sur_pont(p) else y
 
 
 ## Ce qui a un modèle mais pas de contour à hauteur de corps (un caillou, un silex) n'arrête personne.
@@ -370,7 +357,7 @@ func herbe_a(p: Vector2) -> float:
 ## Hauteur de l'eau en p (loin sous terre s'il n'y en a pas).
 func eau(p: Vector2) -> float:
 	var t = _terrains.get(carte.morceau_de(p))
-	return t.eau(p) if t != null and t.pret else -100.0
+	return t.eau(p) + (_debit.x * t.riviere(p) if _debit.x != 0.0 else 0.0) if t != null and t.pret else -100.0
 
 
 ## La surface de l'eau en p en ce moment, vague comprise : ce qui flotte y monte et y descend.
@@ -385,6 +372,39 @@ func houle(p: Vector2) -> float:
 		return 0.0
 	var l: Vector4 = t.large(p)
 	return Houle3D.hauteur((p - origine) / U, l.z, _houle.x, _houle.y) * ((1.0 - l.w) if t._plages else smoothstep(0.0, 4.0, l.z)) if l.z > 0.0 else 0.0
+
+
+# ------------------------------------------------------------------ le débit des rivières
+var _debit := Vector2(0, 1)             # mètres de plus ou de moins, vitesse par rapport à l'ordinaire
+var _vise := 0.0
+var _regarde_le_ciel := -1000.0
+
+
+func vigueur() -> float:
+	return _debit.y
+
+
+## La pluie des derniers jours gonfle les rivières, l'été les assèche, la fonte des neiges les remplit au printemps
+## (data/vue3d.json « debit »). Tout se relit dans le temps qu'il a fait : rien à garder dans la partie.
+func _grossir_les_rivieres(delta: float) -> void:
+	var c: Dictionary = conf["debit"]
+	_regarde_le_ciel -= delta
+	var d_abord := _regarde_le_ciel < -900.0
+	if _regarde_le_ciel <= 0.0:
+		_regarde_le_ciel = 2.0
+		var m := Etat.meteo()
+		var n := int(m.get("periode", 0))
+		var eau := float(c["pluies"].get(m.get("id", ""), 0.0)) * float(m.get("force", 1.0))
+		var garde := 1.0
+		for k in range(1, int(c["periodes"]) + 1):
+			garde *= float(c["garde"])
+			if n - k >= 0:
+				eau += garde * float(c["pluies"].get(Etat.temps_periode(n - k, Etat.biome_ici), 0.0))
+		_vise = clampf(float(c["saisons"].get(Etat.saison().get("id", ""), 0.0)) + eau, -1.0, 1.0)
+	var h := _vise * float(c["monte_m"] if _vise > 0.0 else c["baisse_m"])
+	_debit.x = h if d_abord else lerpf(_debit.x, h, 1.0 - exp(-delta / float(c["suit_s"])))
+	_debit.y = clampf(1.0 + _debit.x * float(c["force"]), 0.5, 1.7)
+	RenderingServer.global_shader_parameter_set("debit", _debit)
 
 
 var _houle := Vector2(0, 1)             # secondes, force
@@ -444,7 +464,7 @@ func _prolonger_la_mer() -> void:
 			for e in [0, 1, l, 1, l + 1, l]:
 				vs.append(vers3_plat(Vector2(c.x - loin + i + e % l, c.y - loin + j + e / l) * cote) + Vector3(0, y, 0))
 				ns.append(Vector3.UP)
-				cs.append(Color(1, 1, 0))
+				cs.append(Color(1, 1, 0, 0))
 				us.append(Vector2.ZERO)
 				cu.append_array(PackedFloat32Array([maxf(ds[k + e], 60.0), -float(conf["vagues"]["fond_m"]), 0.0, 1.0]))
 	if vs.is_empty():
@@ -798,6 +818,7 @@ func _process(delta: float) -> void:
 	temps.avancer(delta, h)
 	ambiance.avancer(delta, h)
 	_lever_la_houle(delta)
+	_grossir_les_rivieres(delta)
 	_prolonger_la_mer()
 	if _piece is GrandePiece:
 		_piece.suivre(delta, vise_vu, _nuit_du_ciel())
@@ -868,6 +889,10 @@ func _suivre_terrain(p: Vector2) -> void:
 	var r := _rayon(p)
 	for m in _terrains.keys():
 		if maxi(absi(m.x - c.x), absi(m.y - c.y)) > r + 1:
+			# le travail qui modelait ce morceau s'en va avec lui : sans cela on l'attendait pour toujours, et plus rien ne se bâtissait
+			if _travail != null and (_travail._f.get_object() == _terrains[m] or m in _travail._f.get_bound_arguments()):
+				_travail.abandonner()
+				_travail = null
 			_terrains[m].queue_free()
 			decor.oublier(m)
 			formes.retirer(m)

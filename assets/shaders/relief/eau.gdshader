@@ -4,7 +4,8 @@ render_mode cull_disabled;
 // Une rivière coule : UV, son courant en m/s, COLOR.b, ses remous (terrain_3d._courants) ; mer et lacs n'ont que leur houle.
 // La mer a ses vagues : CUSTOM0, x : mètres de la ligne d'eau, vers le large ; y : hauteur du fond au-dessus de la mer ;
 // zw : vers le large, d'autant plus court que l'on est dans une embouchure, où la houle se perd.
-// COLOR.r : profondeur (0 rive, 1 profond) ; COLOR.g : distance à la rive (0 à 1 pour 3 m).
+// COLOR.r : mètres d'eau, plus 0,4, sur 2,4 ; COLOR.a : 1 dans une rivière, dont le débit global « debit » (x : mètres, y :
+// vitesse) fait monter et forcer l'eau ; COLOR.g : distance à la rive (0 à 1 pour 3 m).
 #include "res://assets/shaders/relief/ciel.gdshaderinc"
 uniform sampler2D ecran : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 uniform sampler2D profondeur : hint_depth_texture, filter_nearest, repeat_disable;
@@ -24,7 +25,10 @@ vec3 vrai(vec3 c) {
 	return 0.61 * pow(c, vec3(0.327)) / (1.0 - 0.82 * min(c, vec3(1.0)));
 }
 
+global uniform vec2 debit;
 varying vec4 mer;
+varying vec2 versant;                     // la pente de l'eau, aux marches d'une cascade
+varying float eau_m;
 varying float creux;                      // mètres d'eau sous la vague
 
 void vertex() {
@@ -32,6 +36,12 @@ void vertex() {
 	mer = CUSTOM0;
 	float part = length(CUSTOM0.zw);
 	creux = 0.0;
+	versant = NORMAL.xz / NORMAL.y * COLOR.a;
+	eau_m = COLOR.r * 2.4 - 0.4;
+	float monte = debit.x * COLOR.a * clamp((eau_m + 0.25) * 2.0, 0.0, 1.0);      // comme terrain_3d.riviere
+	VERTEX.y += monte;
+	monde.y += monte;
+	eau_m += monte;
 	if (part > 0.01) {
 		float h = max(vague_mer(monde.xz, CUSTOM0.x).x * part, plages ? CUSTOM0.y + 0.03 : -9.0);      // la nappe court au ras du sable
 		VERTEX.y += h;
@@ -65,16 +75,17 @@ void fragment() {
 	float t = TIME;
 	vec2 p = monde.xz;
 	float e = 0.10;
-	float allure = length(UV);
+	vec2 flux = UV * mix(1.0, debit.y, COLOR.a);
+	float allure = length(flux);
 	float riv = smoothstep(0.04, 0.22, allure);
 	float h = vague(p, t);
 	vec2 g = vec2(vague(p + vec2(e, 0.0), t), vague(p + vec2(0.0, e), t)) - h;
 	vec2 eaux = vec2(0.0);
 	if (riv > 0.0) {
-		vec2 sens = UV / max(allure, 0.001);
-		eaux = coule(p, UV, sens, t);
+		vec2 sens = flux / max(allure, 0.001);
+		eaux = coule(p, flux, sens, t);
 		if (reflets_vrais) {
-			vec2 gr = vec2(coule(p + vec2(e, 0.0), UV, sens, t).x, coule(p + vec2(0.0, e), UV, sens, t).x) - eaux.x;
+			vec2 gr = vec2(coule(p + vec2(e, 0.0), flux, sens, t).x, coule(p + vec2(0.0, e), flux, sens, t).x) - eaux.x;
 			g = mix(g, gr * (0.35 + 0.45 * smoothstep(0.4, 2.4, allure)), riv);
 		}
 	}
@@ -86,9 +97,9 @@ void fragment() {
 		g += mer.zw * pente * 1.25;
 	}
 	float loin = 1.0 / (1.0 + 0.055 * length(VERTEX));      // au loin les rides se fondent, sinon elles scintillent
-	vec3 n = normalize(vec3(-g.x * 0.75 * loin, 1.0, -g.y * 0.75 * loin));
+	vec3 n = normalize(vec3(-g.x * 0.75 * loin + versant.x, 1.0, -g.y * 0.75 * loin + versant.y));
 	vec3 v = normalize(CAMERA_POSITION_WORLD - monde);
-	float prof = mix(COLOR.r, clamp(creux / 1.6, 0.0, 1.0), step(0.01, part));
+	float prof = mix(eau_m / 1.6, clamp(creux / 1.6, 0.0, 1.0), step(0.01, part));
 	// le fond, brisé par les vagues
 	vec3 dessous = vrai(texture(ecran, SCREEN_UV + n.xz * 0.035 * prof).rgb);
 	vec3 corps = mix(claire.rgb, sombre.rgb, smoothstep(0.1, 0.85, prof)) * (0.35 + 0.65 * clamp(ciel_bas.r + ciel_bas.g, 0.0, 1.0));
