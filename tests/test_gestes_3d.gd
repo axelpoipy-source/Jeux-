@@ -143,7 +143,7 @@ func _initialize() -> void:
 	while rive == Vector2.INF and r < 6000.0:
 		for k in 48:
 			var q: Vector2 = ici + Vector2.from_angle(k * TAU / 48.0) * r
-			if m.eau_bloque(q) and m.eau_bloque(q + Vector2.from_angle(k * TAU / 48.0) * 90.0):
+			if range(0, 15).all(func(e): return m.eau_bloque(q + Vector2.from_angle(k * TAU / 48.0) * e * 12.0)):      # une vraie étendue, pas le bord d'une mare où l'on a pied
 				rive = q
 				vers = Vector2.from_angle(k * TAU / 48.0)
 				break
