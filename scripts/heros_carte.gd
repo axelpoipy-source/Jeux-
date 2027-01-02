@@ -1292,19 +1292,21 @@ func _monter_et_tomber(delta: float) -> void:
 var _avant_saut := Vector2.INF
 
 
-## A-t-il de l'eau jusqu'au ventre ? Alors il nage, jusqu'à ce qu'il ait pied.
+## A-t-il de l'eau jusqu'au ventre ? Alors il nage, jusqu'à ce qu'il ait pied. La profondeur seule décide : une petite rivière
+## qui se passe à gué a aussi ses trous d'eau (Axel, 02/01/2027 : « la nage ne se déclenche pas très bien dans les rivières »).
 func _maj_nage() -> void:
-	if not carte.en_3d() or not carte.eau_bloque(position) or en_bateau() or carte.sur_pont(position):
+	if not carte.en_3d() or carte.eau_a(position) == 0 or en_bateau() or carte.sur_pont(position):
 		nage = false
 		_rive = position
 		return
 	var prof: float = carte.vue3d.profondeur(position)
-	if prof < carte.vue3d.NAGE_M - 0.08:
+	if prof < carte.vue3d.NAGE_M - 0.15:
 		nage = false
 		_rive = position
 	elif not nage and not en_l_air and prof >= carte.vue3d.NAGE_M:
 		nage = true
-		carte.signaler_bord(position)      # l'idée du radeau, de la pirogue ou du pont vient à celui qui nage
+		if carte.eau_bloque(position):
+			carte.signaler_bord(position)  # l'idée du radeau, de la pirogue ou du pont vient à celui qui nage
 
 
 ## La rivière emporte le nageur, plus fort où elle court (data/vue3d.json « courant »).
@@ -1397,7 +1399,7 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		if saut_s >= 0.0 and not en_l_air and not saut_elan and saut_s <= _appel_s():
 			f = 0.0                  # il se ramasse avant de sauter
 	var milieu := 1.0
-	if carte.en_3d() and carte.eau_bloque(position) and not en_bateau() and not carte.sur_pont(position) and not en_l_air:
+	if carte.en_3d() and carte.eau_a(position) != 0 and (nage or carte.eau_bloque(position) or carte.vue3d.profondeur(position) > 0.5) and not en_bateau() and not carte.sur_pont(position) and not en_l_air:
 		f = _allure_dans_l_eau(f, delta)
 	else:
 		if carte.en_3d():

@@ -619,8 +619,8 @@ func _promener(p: Vector2, delta: float) -> void:
 	var saute: bool = tribu and double.en_l_air
 	if tribu:
 		_dans_l_eau(delta)
-		if vue.carte.eau_bloque(_ici) and not vue.carte.sur_pont(_ici):
-			y = maxf(y, vue.eau(_ici) - vue.NAGE_M + 0.03 * sin(vue.horloge * 1.7 + _hasard * 9.0) * _flotte)
+		if vue.carte.eau_a(_ici) != 0 and not vue.carte.sur_pont(_ici):
+			y = maxf(y, vue.surface(_ici) - vue.NAGE_M + 0.03 * sin(vue.horloge * 1.7 + _hasard * 9.0) * _flotte)
 		if saute:
 			y = maxf(y, double.altitude)
 		if saute != _sautait:          # le pied quitte ou retrouve le sol sans à-coup, même sur une pente
@@ -630,7 +630,7 @@ func _promener(p: Vector2, delta: float) -> void:
 		y += _rattrape
 	position.y = y
 	if _quidam and vue.eau(_ici) - position.y > 1.0:       # sans pont, une troupe passe l'eau profonde debout sur ses radeaux
-		position.y = vue.eau(_ici) + float(vue.conf["mains"]["fonds"]["radeau"])
+		position.y = vue.surface(_ici) + float(vue.conf["mains"]["fonds"]["radeau"])
 	if _quidam and _coucher():
 		_demarche.jouer("tombe", 0.0, delta, 0.999 * _chute)
 		_mains.tenir("")
@@ -960,7 +960,7 @@ func _embarquer() -> String:
 			_toile.position = Vector3(q[0], q[1], q[2])
 	var t: float = vue.horloge + _hasard * 9.0
 	var danse := 0.022 * sin(t * 1.3)
-	position.y = maxf(vue.eau(_ici), vue.pied_a(_ici)) + danse + float(vue.conf["mains"]["fonds"].get(b, 0.1))
+	position.y = maxf(vue.surface(_ici), vue.pied_a(_ici)) + danse + float(vue.conf["mains"]["fonds"].get(b, 0.1))
 	if _toile != null and is_instance_valid(_toile):
 		# la voile qui viendrait se mettre entre lui et nos yeux remonte à sa vergue
 		var vers_oeil: Vector3 = vue.camera.global_position - global_position

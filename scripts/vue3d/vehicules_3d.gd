@@ -406,7 +406,7 @@ func _voguer(delta: float) -> void:
 	_ici = b.position
 	var t: float = vue.horloge + _hasard * 20.0
 	position = vue.vers3_plat(_ici)
-	var y: float = vue.eau(_ici)
+	var y: float = vue.surface(_ici)
 	position.y = y if y > -50.0 else 0.0
 	var gros := float(Marine.type(b.type)["long_u"]) / 200.0
 	var danse := 0.035 / maxf(0.4, gros)
@@ -682,7 +682,7 @@ func suivre(delta: float) -> void:
 			return
 		"radeau":
 			position = vue.vers3_plat(double.position)
-			position.y = vue.eau(double.position) + 0.02 * sin(vue.horloge * 1.4 + _hasard * 9.0)
+			position.y = vue.surface(double.position) + 0.02 * sin(vue.horloge * 1.4 + _hasard * 9.0)
 			return
 		"echelle":
 			_porter_l_echelle()

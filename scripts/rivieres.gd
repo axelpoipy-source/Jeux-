@@ -13,7 +13,7 @@ extends RefCounted
 var gen: GenerateurCarte
 var c: Dictionary
 var ecart: float               # entre deux points, en unités
-var _pans: Dictionary = {}     # pan -> {carreau -> traits de rivière qui y passent [ax, ay, bx, by, demi-largeur en a, en b]}
+var _pans: Dictionary = {}     # pan -> {carreau -> traits de rivière qui y passent [ax, ay, bx, by, demi-largeur en a, en b, niveau de l'eau en a, en b (m)]}
 var _meandre := FastNoiseLite.new()
 const HAUT := 0.8660254        # hauteur d'une rangée de triangles
 const LOIN := 1 << 29
@@ -140,6 +140,36 @@ func preparer(r: Rect2) -> void:
 			await _calculer(pan)
 
 
+## Les bouts de rivière dont le carreau touche (x, y).
+func traits_en(x: float, y: float) -> Array:
+	var q := _tordre(x, y)
+	var pan := _pan_de(q)
+	if not _pans.has(pan):
+		Souffle.d_une_traite(_calculer.bind(pan))
+	var cote := float(c["carreau_cases"]) * gen.case_u
+	return _pans[pan].get(Vector2i(floori(q.x / cote), floori(q.y / cote)), [])
+
+
+## Les bouts de rivière à moins de Vallees.LARGE cases du cadre r, chacun une fois.
+func traits_autour(r: Rect2) -> Array:
+	var z := Rect2(_tordre(r.position.x, r.position.y), Vector2.ZERO)
+	for i in 5:
+		for j in 5:
+			var p := r.position + r.size * Vector2(i, j) / 4.0
+			z = z.expand(_tordre(p.x, p.y))
+	z = z.grow((Vallees.LARGE + 3.0) * gen.case_u)
+	var cote := float(c["carreau_cases"]) * gen.case_u
+	var pan := _pan_de(z.get_center())
+	if not _pans.has(pan):
+		Souffle.d_une_traite(_calculer.bind(pan))
+	var vus := {}
+	for j in range(floori(z.position.y / cote), floori(z.end.y / cote) + 1):
+		for i in range(floori(z.position.x / cote), floori(z.end.x / cote) + 1):
+			for t: PackedFloat32Array in _pans[pan].get(Vector2i(i, j), []):
+				vus[[t[0], t[1], t[2], t[3]]] = t
+	return vus.values()
+
+
 # ------------------------------------------------------------------ calculer
 func _point(u: int, v: int) -> Vector2:
 	var h := hash([gen.graine, "source", u, v])
@@ -260,9 +290,34 @@ func _calculer(pan: Vector2i) -> void:
 			debit[k] += 1
 			if aval[k] < 6:
 				debit[_vers(k, aval[k], n, v0)] += debit[k]
+	# le niveau de l'eau (m) : en descendant chaque rivière, le plus bas de ce qu'elle a traversé. Jamais elle ne remonte ;
+	# où la terre est plus haute, elle s'y creuse une vallée (scripts/vallees.gd)
+	var seuil := int(c["debit_min"])
+	var coudes := PackedFloat32Array()
+	coudes.resize(n * n)
+	coudes.fill(INF)
+	var milieux := coudes.duplicate()
+	for prix in range(fin, -1, -1):
+		if casiers[prix] == null or gen.vallees == null:
+			continue
+		for k: int in casiers[prix]:
+			if cout[k] != prix or debit[k] < seuil:
+				continue
+			if Souffle.trop():
+				await Souffle.pause()
+			var k2 := _vers(k, aval[k] % 6, n, v0)
+			var l := largeur(debit[k])
+			coudes[k] = minf(coudes[k], _bas(pts[k], pts[k2], l))
+			milieux[k] = minf(coudes[k], _bas((pts[k] + pts[k2]) * 0.5, pts[k2], l))
+			if aval[k] < 6:
+				coudes[k2] = minf(coudes[k2], milieux[k])
+			else:                                  # elle arrive à la mer à son niveau, par une pente douce, jamais par une bosse
+				var d := _jusqu_a_la_cote(pts[k], pts[k2], mer)
+				var demi := pts[k].distance_to(pts[k2]) * 0.5 / gen.case_u
+				coudes[k] = minf(coudes[k], maxf(d - 5.0, 0.0) * float(c["estuaire_pente"]))
+				milieux[k] = minf(milieux[k], maxf(d - demi - 5.0, 0.0) * float(c["estuaire_pente"]))
 	# les rivières de ce pan : une courbe par point, du milieu d'un affluent au milieu de l'aval ; tous les
 	# affluents d'un point se rejoignent ainsi sans angle
-	var seuil := int(c["debit_min"])
 	for v in range(marge - 2, marge + np + 2):
 		if Souffle.trop():
 			await Souffle.pause()
@@ -282,12 +337,36 @@ func _calculer(pan: Vector2i) -> void:
 				var ka: int = k + vois[d].x + vois[d].y * n
 				if aval[ka] == posmod(d + 3, 6) and debit[ka] >= seuil:
 					source = false
-					_courbe(traits, (pts[ka] + p) * 0.5, p, m, largeur(debit[ka]), l)
+					_courbe(traits, (pts[ka] + p) * 0.5, p, m, largeur(debit[ka]), l, milieux[ka], coudes[k], milieux[k])
 			if source:
-				_courbe(traits, p, (p + m) * 0.5, m, float(c["source"]), l)
+				_courbe(traits, p, (p + m) * 0.5, m, float(c["source"]), l, coudes[k], (coudes[k] + milieux[k]) * 0.5, milieux[k])
 			if au_bout:
-				_courbe(traits, m, (m + bout) * 0.5, bout, l, l * float(c["embouchure"]))
+				_courbe(traits, m, (m + bout) * 0.5, bout, l, l * float(c["embouchure"]), milieux[k], milieux[k] * 0.35, 0.0)
 	_pans[pan] = traits
+
+
+## Combien de cases de a à la ligne d'eau, en allant vers b, un point en pleine mer.
+func _jusqu_a_la_cote(a: Vector2, b: Vector2, mer: float) -> float:
+	var l := a.distance_to(b) / gen.case_u
+	for i in 24:
+		var q := a.lerp(b, i / 24.0)
+		var p: Vector2 = 2.0 * q - _tordre(q.x, q.y)
+		if gen.relief(p.x, p.y) < mer:
+			return l * maxf(i - 1, 0) / 24.0
+	return l
+
+
+## Le plus bas de la terre en travers de la rivière, en ce point du réseau ; dans un lac, le niveau du lac.
+func _bas(q: Vector2, vers: Vector2, l: float) -> float:
+	var t := (vers - q).normalized().orthogonal() * (l + 1.0) * gen.case_u
+	var h := INF
+	for e in [Vector2.ZERO, t, -t, t * (1.0 + 6.0 / (l + 1.0)), -t * (1.0 + 6.0 / (l + 1.0))]:
+		var w := _tordre(q.x + e.x, q.y + e.y)
+		var p: Vector2 = 2.0 * (q + e) - w
+		h = minf(h, gen.vallees.terre(p.x, p.y))
+		if e == Vector2.ZERO:
+			h = minf(h, gen.vallees.lac_brut(p.x, p.y))
+	return h
 
 
 ## Les points en pleine mer. Un creux d'eau salée de quelques points n'en est pas une : les rivières le
@@ -338,7 +417,7 @@ func largeur(debit: int) -> float:
 
 
 ## Une courbe de a à b, tirée vers t, rangée en petits traits dans les carreaux qu'elle touche.
-func _courbe(traits: Dictionary, a: Vector2, t: Vector2, b: Vector2, la: float, lb: float) -> void:
+func _courbe(traits: Dictionary, a: Vector2, t: Vector2, b: Vector2, la: float, lb: float, na: float, nt: float, nb: float) -> void:
 	var cote := float(c["carreau_cases"]) * gen.case_u
 	var pas := 5
 	var p := a
@@ -348,7 +427,8 @@ func _courbe(traits: Dictionary, a: Vector2, t: Vector2, b: Vector2, la: float, 
 		var l0 := lerpf(la, lb, s - 1.0 / pas)
 		var l1 := lerpf(la, lb, s)
 		var r := Rect2(p, Vector2.ZERO).expand(q).grow((maxf(l0, l1) + 2.5) * gen.case_u)
-		var trait_ := PackedFloat32Array([p.x, p.y, q.x, q.y, l0, l1])
+		var s0 := s - 1.0 / pas
+		var trait_ := PackedFloat32Array([p.x, p.y, q.x, q.y, l0, l1, lerpf(lerpf(na, nt, s0), lerpf(nt, nb, s0), s0), lerpf(lerpf(na, nt, s), lerpf(nt, nb, s), s)])
 		for j in range(floori(r.position.y / cote), floori(r.end.y / cote) + 1):
 			for k in range(floori(r.position.x / cote), floori(r.end.x / cote) + 1):
 				var ca := Vector2i(k, j)
