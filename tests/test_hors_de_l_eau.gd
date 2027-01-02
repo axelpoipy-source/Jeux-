@@ -60,7 +60,7 @@ func _part_mouillee(r: Rect2) -> float:
 			eau += 1 if _sondes[q] else 0
 			x += 2.0
 		y += 2.0
-	return float(eau) / maxf(1.0, n)
+	return 0.0 if eau <= 1 else float(eau) / maxf(1.0, n)      # un seul point, c'est l'arrondi de la rive
 
 
 func _jouer() -> void:
@@ -91,13 +91,13 @@ func _jouer() -> void:
 						var part := _part_mouillee(sol)
 						if posmod(dx + dy, 64) == 8 and creatif.place_valide(p, {"place_objet": r["place_objet"]}, ou)["ok"]:
 							poses_creatif += 1
-							if part > 0.03:      # un seul point de sonde sur un petit foyer en fait 0,026
+							if part > 0.03:
 								creatifs[r["id"]] = part
 						if p.camp.dans_l_eau(r, ou):
 							refuses += 1
 							continue
 						acceptes += 1
-						if part > 0.03:      # un seul point de sonde sur un petit foyer en fait 0,026
+						if part > 0.03:
 							mouilles[r["id"]] = maxf(part, mouilles.get(r["id"], 0.0))
 	print("%d places acceptées, %d refusées" % [acceptes, refuses])
 	verifier(acceptes > 500 and refuses > 500, "on bâtit au bord de l'eau, pas dedans")

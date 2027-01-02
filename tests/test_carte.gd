@@ -49,7 +49,9 @@ func _process(delta: float) -> bool:
 		var k: Node = _partie.monde
 		# reproductibilité
 		var a: Dictionary = k.gen.morceau(1, -2)
-		var b: Dictionary = load("res://scripts/generateur_carte.gd").new(7).morceau(1, -2)
+		var neuf = load("res://scripts/generateur_carte.gd").new(7)
+		neuf.depart = k.gen.depart       # gardé avec la partie : ce qui pousse autour de la grotte en dépend
+		var b: Dictionary = neuf.morceau(1, -2)
 		verifier(a["terrains"] == b["terrains"] and a["objets"].size() == b["objets"].size(), "même graine, même morceau de carte")
 		var c: Dictionary = load("res://scripts/generateur_carte.gd").new(8).morceau(1, -2)
 		verifier(c["terrains"] != a["terrains"], "autre graine, autre carte")
