@@ -5,7 +5,7 @@ extends SceneTree
 ## x : mètres de la ligne d'eau (négatif : à terre) ; lacet 0 : face à la mer ; n images, une toutes les « pas » soixantièmes
 ## de seconde (film). PLAGE=3 : la quatrième plage trouvée depuis le départ, la plus large par défaut. METEO=orage. VIEUX=7 : un
 ## monde d'avant les plages. LIEU=rapide, fleuve, ruisseau, lac ou gorge : une rivière au lieu d'une plage (x : mètres vers
-## l'amont ; lacet 0 : face à l'amont).
+## l'amont ; MOULIN=1 : avec un moulin à eau ; lacet 0 : face à l'amont).
 
 var _p: Node
 
@@ -81,6 +81,18 @@ func _initialize() -> void:
 		l.sort_custom(func(x, y): return x[2] > y[2])
 	var b: Array = l[int(OS.get_environment("PLAGE"))]
 	print("plage en ", b[0], ", large de ", b[2], " m ; ", l.map(func(x): return roundi(x[2])))
+	if OS.get_environment("MOULIN") != "":     # un moulin à eau, posé comme le joueur le pose
+		_p.commencer_placement(load("res://scripts/creatif.gd").a_poser(["moulin_eau"]))
+		_p.humain.position = b[0]
+		_p.monde.suivre(b[0], true)
+		for e in 40:
+			_p.deplacer_placement(b[0] + Vector2.from_angle(e * 2.4) * sqrt(e) * 30.0)
+			if _p.placement["ok"]:
+				b = [_p.placement["pos"], b[1], b[2]]
+				print("plage en ", b[0], " : le moulin est posé")
+				break
+		_p.valider_placement()
+		_p.annuler_placement()
 	for k in range(2, a.size()):
 		var v := a[k].split_floats(",")
 		_p.humain.annuler()

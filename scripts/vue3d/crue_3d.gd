@@ -66,6 +66,17 @@ func _tendre(c: Node, coin: Vector2) -> void:
 			fond[k] = maxf(vue.hauteur(p), vue.eau(p)) if prof[k].x > 0.0 or prof[k].y > 0.0 or (i + j) % 2 == 0 else vue.hauteur(p)
 		if Souffle.trop():
 			await Souffle.pause()
+	for tour in 6:                         # et la boue gagne toute l'eau claire qu'elle touche
+		for j in range(1, COTE - 1):
+			for i in range(1, COTE - 1):
+				var k := j * COTE + i
+				if prof[k].x <= 0.05:
+					var v := prof[k + 1].max(prof[k - 1]).max(prof[k + COTE]).max(prof[k - COTE])
+					if v.x > 0.05 and vue.profondeur(coin + Vector2(i, j) * PAS) > 0.0:
+						prof[k] = v
+						fond[k] = vue.eau(coin + Vector2(i, j) * PAS)
+			if Souffle.trop():
+				await Souffle.pause()
 	# la surface de l'eau est lisse, le terrain ne l'est pas : elle suit la pente, jamais les bosses
 	for sens in [0, 1, 0, 1, 0, 1]:
 		var neuf := fond.duplicate()
@@ -93,11 +104,14 @@ func _tendre(c: Node, coin: Vector2) -> void:
 			var p := coin + Vector2(i, j) * PAS
 			var h := fond[k] + haut * prof[k].x - 0.12
 			h = maxf(h, vue.hauteur(p) + 0.34 * prof[k].x * prof[k].x - 0.12)       # au large, aucune butte ni aucun champ ne reste au sec
+			if prof[k].x > 0.0:
+				h = maxf(h, vue.eau(p) + 0.06)         # la boue couvre aussi l'eau claire de la rivière
 			y[k] = h if prof[k].x > 0.05 else -99.0
 			vs[k] = Vector3((p.x - vue.origine.x) / vue.U, h, (p.y - vue.origine.y) / vue.U)
 			ns[k] = Vector3.UP
 			var creux: float = h - vue.hauteur(p)              # une bosse qui affleure a son liseré d'écume
-			cs[k] = Color(clampf(creux * 0.75, 0.0, 0.9) * smoothstep(0.0, 0.2, prof[k].x), clampf(minf(prof[k].y / 48.0, maxf(creux, 0.0) * 0.8), 0.0, 1.0), 0.0)
+			# la couleur dit les mètres d'eau comme dans eau.gdshader, mais ni le débit de la rivière ni la houle ne la touchent
+			cs[k] = Color((1.6 * clampf(creux * 0.75, 0.0, 0.9) * smoothstep(0.0, 0.2, prof[k].x) + 0.4) / 2.4, (clampf(minf(prof[k].y / 48.0, maxf(creux, 0.0) * 0.8), 0.0, 1.0) * 3.0 + 0.6) / 3.6, 0.0, 0.0)
 		if Souffle.trop():
 			await Souffle.pause()
 	var idx := PackedInt32Array()
@@ -129,8 +143,11 @@ func _tendre(c: Node, coin: Vector2) -> void:
 	a[Mesh.ARRAY_NORMAL] = ns
 	a[Mesh.ARRAY_COLOR] = cs
 	a[Mesh.ARRAY_INDEX] = idx
+	var calme := PackedFloat32Array()      # sans ces zéros, la carte graphique y lirait une vague de la mer
+	calme.resize(COTE * COTE * 4)
+	a[Mesh.ARRAY_CUSTOM0] = calme
 	var me := ArrayMesh.new()
-	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	_nappe.mesh = me
 
 

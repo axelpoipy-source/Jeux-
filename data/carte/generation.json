@@ -652,7 +652,7 @@
     }
   },
   "rivieres": {
-    "note": "Réseau des rivières (Axel, 24/12 : « que les rivières se rejoignent en fleuve et finissent dans la mer »), scripts/rivieres.gd, pour les mondes nés depuis cette version. Des points tous les ecart_cases (déplacés de hasard) s'écoulent vers la mer par le chemin le moins cher : vallee tient l'eau dans les creux du bruit riviere, montee l'empêche de remonter, cote [min, étendue] rend certaines embouchures plus chères, pour que les rivières se réunissent avant la côte. cout_max : longueur la plus grande d'une rivière. debit_min : points réunis pour qu'une rivière paraisse. Demi-largeurs en cases : source, largeur [min, max], grossit (par racine du débit), fleuve_au_dela (infranchissable à pied), embouchure (fois plus large au bout). mer_points : une mer plus petite est traversée. pan et marge : taille calculée d'un coup, en points. meandre : force trop grande pour sa longueur, le lit se casse. Vérifier : tests/test_rivieres.gd.",
+    "note": "Réseau des rivières (Axel, 24/12 : « que les rivières se rejoignent en fleuve et finissent dans la mer »), scripts/rivieres.gd, pour les mondes nés depuis cette version. Des points tous les ecart_cases (déplacés de hasard) s'écoulent vers la mer par le chemin le moins cher : vallee tient l'eau dans les creux du bruit riviere, montee l'empêche de remonter, cote [min, étendue] rend certaines embouchures plus chères, pour que les rivières se réunissent avant la côte. cout_max : longueur la plus grande d'une rivière. debit_min : points réunis pour qu'une rivière paraisse. Demi-largeurs en cases : source, largeur [min, max], grossit (par racine du débit), fleuve_au_dela (infranchissable à pied), embouchure (fois plus large au bout). mer_points : une mer plus petite est traversée. pan et marge : taille calculée d'un coup, en points. estuaire_pente : mètres par mètre, la pente des derniers pas avant la mer. meandre : force trop grande pour sa longueur, le lit se casse. Vérifier : tests/test_rivieres.gd.",
     "depuis_version": 5,
     "ecart_cases": 34,
     "hasard": 0.55,
@@ -663,6 +663,7 @@
     "montee": 30.0,
     "cote": [0, 200],
     "mer_points": 12,
+    "estuaire_pente": 0.02,
     "cout_max": 1100,
     "debit_min": 2,
     "largeur": [1.2, 5.0],

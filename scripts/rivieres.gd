@@ -311,6 +311,11 @@ func _calculer(pan: Vector2i) -> void:
 			milieux[k] = minf(coudes[k], _bas((pts[k] + pts[k2]) * 0.5, pts[k2], l))
 			if aval[k] < 6:
 				coudes[k2] = minf(coudes[k2], milieux[k])
+			else:                                  # elle arrive à la mer à son niveau, par une pente douce, jamais par une bosse
+				var d := _jusqu_a_la_cote(pts[k], pts[k2], mer)
+				var demi := pts[k].distance_to(pts[k2]) * 0.5 / gen.case_u
+				coudes[k] = minf(coudes[k], maxf(d - 5.0, 0.0) * float(c["estuaire_pente"]))
+				milieux[k] = minf(milieux[k], maxf(d - demi - 5.0, 0.0) * float(c["estuaire_pente"]))
 	# les rivières de ce pan : une courbe par point, du milieu d'un affluent au milieu de l'aval ; tous les
 	# affluents d'un point se rejoignent ainsi sans angle
 	for v in range(marge - 2, marge + np + 2):
@@ -338,6 +343,17 @@ func _calculer(pan: Vector2i) -> void:
 			if au_bout:
 				_courbe(traits, m, (m + bout) * 0.5, bout, l, l * float(c["embouchure"]), milieux[k], milieux[k] * 0.35, 0.0)
 	_pans[pan] = traits
+
+
+## Combien de cases de a à la ligne d'eau, en allant vers b, un point en pleine mer.
+func _jusqu_a_la_cote(a: Vector2, b: Vector2, mer: float) -> float:
+	var l := a.distance_to(b) / gen.case_u
+	for i in 24:
+		var q := a.lerp(b, i / 24.0)
+		var p: Vector2 = 2.0 * q - _tordre(q.x, q.y)
+		if gen.relief(p.x, p.y) < mer:
+			return l * maxf(i - 1, 0) / 24.0
+	return l
 
 
 ## Le plus bas de la terre en travers de la rivière, en ce point du réseau ; dans un lac, le niveau du lac.

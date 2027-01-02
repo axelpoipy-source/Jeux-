@@ -5,7 +5,8 @@ render_mode cull_disabled;
 // La mer a ses vagues : CUSTOM0, x : mètres de la ligne d'eau, vers le large ; y : hauteur du fond au-dessus de la mer ;
 // zw : vers le large, d'autant plus court que l'on est dans une embouchure, où la houle se perd.
 // COLOR.r : mètres d'eau, plus 0,4, sur 2,4 ; COLOR.a : 1 dans une rivière, dont le débit global « debit » (x : mètres, y :
-// vitesse) fait monter et forcer l'eau ; COLOR.g : distance à la rive (0 à 1 pour 3 m).
+// vitesse) fait monter et forcer l'eau ; COLOR.g : mètres de la rive, plus 0,75, sur 3,5 : là où
+// il n'y a pas de vagues, c'est lui qui dessine le bord de l'eau, le sol est déjà dessous.
 #include "res://assets/shaders/relief/ciel.gdshaderinc"
 uniform sampler2D ecran : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 uniform sampler2D profondeur : hint_depth_texture, filter_nearest, repeat_disable;
@@ -35,13 +36,13 @@ void vertex() {
 	monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	mer = CUSTOM0;
 	float part = length(CUSTOM0.zw);
-	creux = 0.0;
 	versant = NORMAL.xz / NORMAL.y * COLOR.a;
 	eau_m = COLOR.r * 2.4 - 0.4;
 	float monte = debit.x * COLOR.a * clamp((eau_m + 0.25) * 2.0, 0.0, 1.0);      // comme terrain_3d.riviere
 	VERTEX.y += monte;
 	monde.y += monte;
 	eau_m += monte;
+	creux = eau_m;                         // là où la vague s'éteint, le même fond : sinon un faux haut-fond court d'un sommet à l'autre
 	if (part > 0.01) {
 		float h = max(vague_mer(monde.xz, CUSTOM0.x).x * part, plages ? CUSTOM0.y + 0.03 : -9.0);      // la nappe court au ras du sable
 		VERTEX.y += h;
@@ -106,7 +107,7 @@ void fragment() {
 	// au bord, l'eau est claire : le sable se voit au travers et le jour y joue ; elle fonce avec le fond, jamais l'inverse
 	float peu = smoothstep(0.0, 0.10, prof);
 	vec3 c = mix(dessous * mix(vec3(1.0), claire.rgb * 1.5 + 0.35, mix(0.55, 0.32, riv) * peu) * (1.0 + 0.45 * peu), corps, max(smoothstep(0.0, 0.75, prof) * 0.88, mix(0.42, 0.20, riv) * peu * (1.0 - 0.75 * min(part * 2.0, 1.0) * smoothstep(0.35, 0.05, prof))));
-	if (part > 0.01) {                     // sur le sable, une eau claire : du blond au turquoise, à mesure que le fond s'en va
+	if (plages && part > 0.01) {           // sur le sable, une eau claire : du blond au turquoise, à mesure que le fond s'en va
 		float jour = 0.35 + 0.65 * clamp(ciel_bas.r + ciel_bas.g, 0.0, 1.0);
 		vec3 blond = mix(vec3(0.66, 0.55, 0.34), claire.rgb * vec3(1.35, 1.30, 1.22), smoothstep(0.02, 0.26, prof)) * jour;
 		c = mix(c, blond, min(part * 2.0, 1.0) * 0.72 * smoothstep(0.0, 0.03, prof) * smoothstep(0.55, 0.12, prof));
@@ -154,8 +155,10 @@ void fragment() {
 	c += soleil_teinte.rgb * smoothstep(0.25, 0.7, s) * 1.6;
 	// écume : deux lisérés qui respirent
 	float o = texture(bruit_monde, p * 0.33 + courant * t * 0.05).r;
-	float bord = COLOR.g * 3.0 + (o - 0.5) * 0.55 + sin(t * 0.8 + o * 9.0) * 0.05;
+	float rive = COLOR.g * 3.5 - 0.75 + debit.x * COLOR.a * 1.3 + (texture(bruit_monde, p * 0.11).r - 0.5) * 0.5;
+	float bord = rive + 0.12 + (o - 0.5) * 0.55 + sin(t * 0.8 + o * 9.0) * 0.05;
 	float ec = smoothstep(0.20, 0.08, bord) + 0.5 * (smoothstep(0.42, 0.47, bord) - smoothstep(0.50, 0.58, bord)) * smoothstep(0.45, 0.6, o);
+	ec *= mix(0.15 + 0.85 * smoothstep(0.47, 0.62, texture(bruit_monde, p * 0.19 + 0.3).r), 1.0, step(0.01, part));      // l'écume ne tient que par endroits
 	float voile = 1.0;
 	if (part > 0.01) {
 		float d = mer.x, f = va.y;
@@ -199,5 +202,5 @@ void fragment() {
 	EMISSION = c;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	ALPHA = smoothstep(0.0, 0.03 - 0.02 * step(0.01, part), prof) * voile;
+	ALPHA = smoothstep(0.0, 0.03 - 0.02 * step(0.01, part), prof) * voile * mix(smoothstep(-0.12, 0.16, rive), 1.0, step(0.01, part));
 }
