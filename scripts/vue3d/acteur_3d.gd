@@ -150,8 +150,9 @@ var _pales: Array = []
 func _s_effacer(d: float) -> void:
 	if modele == "" or double == vue.partie.humain or not ("def" in double and double.def.has("comportement") or not "def" in double):
 		return
-	var pres := maxf(1.3, _demi + 0.9)
-	var veut := clampf((d - pres) / 1.0, 0.12, 1.0)
+	var yeux: bool = vue.regard.part > 0.5     # par ses yeux, on regarde les gens et les bêtes en face : ils ne pâlissent que contre le visage
+	var pres := maxf(0.45, _demi * 0.6) if yeux else maxf(1.3, _demi + 0.9)
+	var veut := clampf((d - pres) / (0.4 if yeux else 1.0), 0.12, 1.0)
 	if veut >= 1.0 and _pale >= 1.0 or absf(veut - _pale) < 0.01:
 		return
 	_palir(move_toward(_pale, veut, 0.12))
@@ -474,7 +475,7 @@ func suivre(delta: float) -> void:
 		return
 	if _bete:
 		_mener(p, delta)
-		_avant = p
+		_avant = double.position         # elle a pu le faire venir vers elle : ce n'est pas un pas de sa part
 		_animer_la_bete(maxf(0.0, delta - _deja))
 		_deja = 0.0
 		return
@@ -1116,7 +1117,8 @@ func _conduire(p: Vector2, delta: float, taille: float, agile: float) -> float:
 	_tire = _tire.move_toward(_tire.lerp(trop + gene, 1.0 - exp(-12.0 * delta)), float(c["cote"]) * delta)
 	var recule := minf(0.0, _tire.dot(avant))
 	_file = avant * _vit + _tire - avant * recule
-	_ici += (_partait + _file) * 0.5 * delta * vue.U
+	var moyen := (_partait + _file) * 0.5
+	_ici += (moyen - avant * minf(0.0, moyen.dot(avant))) * delta * vue.U      # elle a tourné entre-temps : toujours pas à reculons
 	_allure = maxf(0.0, _file.dot(avant))
 	return tete
 

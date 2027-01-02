@@ -1684,6 +1684,7 @@ func _reveiller(e: Array) -> void:
 	e[0].vivre_au_loin(_t_loin - float(e[1]))
 	if is_instance_valid(e[0]) and not e[0].is_queued_for_deletion():
 		e[0].reveiller()
+	e[0] = null      # si elle se rendort avant son tour, une seule ligne la fait vivre : deux lui feraient faire deux fois le chemin
 
 
 func _suivre_au_loin(delta: float) -> void:

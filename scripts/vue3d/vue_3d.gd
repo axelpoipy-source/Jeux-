@@ -1134,7 +1134,7 @@ func _suivre_acteurs(delta: float) -> void:
 			a.glisser(delta)
 	for a in _masses:                                          # un bâtiment ne cache pas le personnage
 		if is_instance_valid(a) and is_instance_valid(a.double):
-			a.degager_la_vue(camera.global_position, Vector3.INF if partie.vue_haute or abrite else vise_vu, delta, (_image + a.rang) % 6 == 0)
+			a.degager_la_vue(camera.global_position, Vector3.INF if partie.vue_haute or abrite or regard.part > 0.5 else vise_vu, delta, (_image + a.rang) % 6 == 0)
 	if _image % 2 == 0:
 		_ecarter(delta * 2.0)
 	_suivre_traits()

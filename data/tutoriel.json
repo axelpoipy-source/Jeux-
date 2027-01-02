@@ -38,8 +38,9 @@
           "evenement": "silex_ramasse"
         },
         "pc": "Approche-toi et appuie sur Espace. Garde-la enfoncée pour tout ramasser autour de toi.",
-        "pc_3d": "Approche-toi et appuie sur E. Garde-le enfoncé pour tout ramasser autour de toi.",
-        "tactile": "Touche-le, ou approche-toi et appuie sur la main. Garde-la appuyée pour tout ramasser autour de toi."
+        "pc_3d": "Tourne la tête à la souris, mets le point du milieu sur le silex et appuie sur E.",
+        "tactile": "Touche-le, ou approche-toi et appuie sur la main. Garde-la appuyée pour tout ramasser autour de toi.",
+        "tactile_3d": "Glisse le doigt pour tourner la tête, mets le point du milieu sur le silex et appuie sur la main."
       },
       {
         "id": "idee",
@@ -65,6 +66,8 @@
         "icone": "ui/ressources/biface.png",
         "objectif": "Taille un biface",
         "explication": "Avec 2 silex et une pierre, taille un biface : il abat les arbres et chasse. S'il te manque une chose, touche-la dans le livre : il dit où la trouver.",
+        "pc_3d": "Biface en main, regarde un tronc et frappe d'un clic gauche.",
+        "tactile_3d": "Biface en main, regarde un tronc et appuie sur le bouton de l'outil.",
         "condition": {
           "evenement": "biface_taille"
         }
@@ -117,8 +120,9 @@
         "objectif": "Trouve un autre humain",
         "explication": "Seul, on ne va pas loin. Un inconnu erre non loin d'ici : va à sa rencontre, il te suivra.",
         "pc": "Tout près de lui, appuie sur Espace.",
-        "pc_3d": "Tout près de lui, appuie sur E.",
+        "pc_3d": "Tout près de lui, regarde-le et appuie sur E.",
         "tactile": "Tout près de lui, appuie sur la main.",
+        "tactile_3d": "Tout près de lui, regarde-le et appuie sur la main.",
         "condition": {
           "membres": 2
         }

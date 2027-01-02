@@ -270,6 +270,17 @@ func _ready() -> void:
 	_bouton_saut.visible = false
 	_bouton_saut.pressed.connect(func(): _sauter(); rebondir(_bouton_saut))
 	_racine.add_child(_bouton_saut)
+	# par ses yeux, au doigt : l'outil qu'on tient, au-dessus de la main ; c'est le clic gauche du téléphone (2 janvier)
+	_bouton_outil = Button.new()
+	_bouton_outil.focus_mode = Control.FOCUS_NONE
+	_bouton_outil.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bouton_outil.expand_icon = true
+	_bouton_outil.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_bouton_outil.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	_bouton_outil.visible = false
+	_bouton_outil.button_down.connect(_presser_outil)
+	_bouton_outil.button_up.connect(func(): trace.lever_la_main())
+	_racine.add_child(_bouton_outil)
 	# juste au-dessus : tout ramasser, ou seulement ce qu'on choisit (demande d'Axel, 23/12)
 	_bouton_tri = _ajouter_bouton("tri", "tri", func(): basculer("tri"), _racine)
 	_bouton_tri.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -392,6 +403,32 @@ func _ajuster_racine() -> void:
 		_remplir(_panneau_arg)
 
 
+var _bouton_outil: Button = null
+var _clic_tenu := false              # bouton gauche enfoncé, la souris menant le regard
+
+
+func _presser_outil() -> void:
+	rebondir(_bouton_outil)
+	if trace.actif:
+		trace.poser_la_main()
+	elif Etat.est_outil(Etat.en_main()):
+		_visee().appuyer("outil")
+	else:
+		utiliser_main()
+
+
+## Il montre ce qu'on tient, et ne paraît que si on peut s'en servir ainsi.
+func _suivre_bouton_outil(yeux: bool) -> void:
+	var id := Etat.en_main()
+	var sert: bool = trace.actif or not Etat._gestes(id).is_empty() or Etat.est_aliment(id)
+	_bouton_outil.visible = yeux and _bouton_agir_tactile and _panneau == null and partie.placement.is_empty() and (sert or _bouton_outil.is_pressed())
+	if not _bouton_outil.visible:
+		return
+	var t := Donnees.texture("ui/icone_agir.png" if trace.actif else Donnees.icone_ressource(id))
+	if _bouton_outil.icon != t:
+		_bouton_outil.icon = t
+
+
 ## La barre d'inventaire tient entre la bulle d'aide et le bouton d'action.
 func _placer_barre() -> void:
 	if barre == null or _bulle == null or _bouton_agir == null:
@@ -404,6 +441,11 @@ func _placer_barre() -> void:
 	_bouton_saut.offset_left = _bouton_saut.offset_right - s
 	_bouton_saut.offset_bottom = _bouton_agir.offset_bottom
 	_bouton_saut.offset_top = _bouton_saut.offset_bottom - s
+	_bouton_outil.add_theme_constant_override("icon_max_width", _bouton_agir.get_theme_constant("icon_max_width"))
+	_bouton_outil.offset_right = _bouton_agir.offset_right
+	_bouton_outil.offset_left = _bouton_outil.offset_right - s
+	_bouton_outil.offset_bottom = _bouton_agir.offset_top - 5
+	_bouton_outil.offset_top = _bouton_outil.offset_bottom - s
 	barre.placer(ecran, _bulle.offset_right + 3, ecran.x + (_bouton_saut if _bouton_saut.visible else _bouton_agir).offset_left - 3)
 	var c := _cote_barre()
 	_bouton_tri.offset_right = roundf((_bouton_agir.offset_left + _bouton_agir.offset_right + c) / 2)
@@ -1407,6 +1449,14 @@ func _rafraichir_aide() -> void:
 ## enchaîne seul les gestes sur ce qui l'entoure, jusqu'au relâché (data/controles.json).
 func _agir_maintenu(delta: float) -> void:
 	var tenu := main_tenue()
+	if par_ses_yeux():
+		_agir_tenu_s = 0.0
+		_entree_visee = null
+		if _panneau != null or _anneau != null or not Etat.vivant or trace.actif or outils.actif \
+				or _visee().tient() == "main" and not tenu or _visee().tient() == "outil" and not _clic_tenu and not _bouton_outil.is_pressed():
+			_visee().relacher()
+		_visee().suivre(delta)
+		return
 	_suivre_entree(tenu)
 	if not tenu or _panneau != null or _capture != "" or not Etat.vivant:
 		_agir_tenu_s = 0.0
@@ -1455,6 +1505,13 @@ func _suivre_entree(tenu: bool) -> void:
 
 func _agir() -> void:
 	if partie == null or partie.humain == null:
+		return
+	if par_ses_yeux():
+		rebondir(_bouton_agir)
+		if trace.actif:
+			trace.valider()
+		else:
+			_visee().appuyer("main")
 		return
 	partie.set("_touche", null)       # le bouton main : le geste rapide, pas la fenêtre
 	if _vivre_a_manger():
@@ -1507,6 +1564,9 @@ func utiliser_main() -> void:
 		_manger(id, c)
 	elif id == "" or _panneau != null:
 		secouer(c)
+	elif Etat.est_outil(id) and par_ses_yeux():
+		rebondir(c)
+		_visee().appuyer("outil")
 	elif Etat.est_outil(id):
 		if _selection != null and is_instance_valid(_selection):
 			_agir()
@@ -1551,7 +1611,7 @@ func _rien_d_utile() -> bool:
 
 ## Un vivre en main et rien à faire autour : le bouton d'action (et Espace) le mange.
 func _vivre_a_manger() -> bool:
-	return barre.visible and _rien_d_utile() and Etat.est_aliment(Etat.en_main()) and partie != null and partie.humain != null \
+	return not par_ses_yeux() and barre.visible and _rien_d_utile() and Etat.est_aliment(Etat.en_main()) and partie != null and partie.humain != null \
 			and not partie.humain.occupe() and partie.humain.cible_objet == null
 
 
@@ -1855,6 +1915,15 @@ func _en_3d() -> bool:
 	return partie != null and partie.get("vue3d") != null and partie.monde != null and partie.monde.en_3d()
 
 
+## Par les yeux du personnage : tout se vise du point au milieu de l'écran (scripts/vue3d/visee_3d.gd).
+func par_ses_yeux() -> bool:
+	return _en_3d() and partie.par_ses_yeux()
+
+
+func _visee() -> RefCounted:
+	return partie.vue3d.regard.visee
+
+
 func _vue_haute() -> bool:
 	return partie != null and partie.get("vue_haute") == true
 
@@ -1883,7 +1952,7 @@ func _process(_delta: float) -> void:
 	_faire_signe()
 	# la barre laisse la place aux fenêtres et à la pose d'un bâtiment, sauf au sac, qu'elle prolonge
 	barre.visible = not _placement.visible and not outils.actif and not trace.actif and (_panneau == null or _panneau_nom in ["sac", "creatif"])
-	_bouton_tri.visible = _tri_utile and _panneau == null and not _placement.visible and not _vue_haute()
+	_bouton_tri.visible = _tri_utile and not par_ses_yeux() and _panneau == null and not _placement.visible and not _vue_haute()
 	_suivre_anneau()
 	if _vue_haute():
 		barre.visible = false
@@ -1895,7 +1964,7 @@ func _process(_delta: float) -> void:
 		_suivre_plan()
 	var h: Node = partie.humain
 	# chercher l'objet à portée parcourt les objets voisins : 7 à 8 fois par seconde suffit
-	if Engine.get_process_frames() % 8 == 1 or (_proche != null and not is_instance_valid(_proche)):
+	if Engine.get_process_frames() % (3 if par_ses_yeux() else 8) == 1 or (_proche != null and not is_instance_valid(_proche)):
 		_proche = partie.objet_a_portee(h)
 	var proche: Node = _proche
 	if _cible and (not is_instance_valid(_cible) or not _cible.est_interactif() or h.cible_objet != _cible):
@@ -1909,7 +1978,10 @@ func _process(_delta: float) -> void:
 			_selection.selectionne = true
 	# le bouton reste sous le doigt qui le tient, même entre deux objets
 	var a_manger := _vivre_a_manger()
-	_bouton_agir.visible = (_selection != null or a_manger or _bouton_agir.is_pressed()) and _panneau == null and not trace.actif
+	var yeux := par_ses_yeux()
+	_bouton_agir.visible = (_selection != null or a_manger or _bouton_agir.is_pressed()) and _panneau == null and not trace.actif \
+		and not (yeux and not _bouton_agir_tactile)      # à la souris, le point du milieu le dit déjà
+	_suivre_bouton_outil(yeux)
 	_bouton_saut.visible = _bouton_agir_tactile and Donnees.lisse and _panneau == null and not trace.actif
 	_icone_bouton_agir(Etat.en_main() if a_manger else "")
 	_agir_maintenu(_delta)
@@ -1919,6 +1991,8 @@ func _process(_delta: float) -> void:
 
 # ------------------------------------------------------------------ entrées
 func _input(event: InputEvent) -> void:
+	if _clic_tenu and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_clic_tenu = false
 	if _en_3d() and partie.vue3d.regard.entree(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -2036,6 +2110,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _panneau == null and Etat.vivant and _en_3d() and partie.vue3d.regard.au_doigt(event):
 			get_viewport().set_input_as_handled()
 			return
+		if par_ses_yeux() and partie.vue3d.regard.tenue():
+			_clic_tenu = event.pressed and _panneau == null and Etat.vivant
+			if _clic_tenu:
+				_visee().appuyer("outil")
+			get_viewport().set_input_as_handled()
+			return
 		if event.pressed and _panneau == null and Etat.vivant:
 			_maintien = partie.toucher_monde(_point_du_monde(event.position))
 			get_viewport().set_input_as_handled()
@@ -2082,7 +2162,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif Etat.invite and ["suivant", "vitesse", "pause_jeu", "sauver_vite", "charger_vite"].any(func(a): return event.is_action(a)):
 		Etat.refuser(_ensemble().message("a_l_hote"))
-	elif _en_3d() and InputMap.has_action("yeux") and event.is_action("yeux"):
+	elif _en_3d() and InputMap.has_action("yeux") and event.is_action("yeux") and not partie.vue3d.regard.obligatoire():
 		partie.vue3d.regard.choisir_yeux(not partie.vue3d.regard.veut_yeux())
 	elif _en_3d() and Etat.creatif and InputMap.has_action("camera_libre") and event.is_action("camera_libre"):
 		_basculer_camera_libre()
@@ -2094,6 +2174,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.physical_keycode >= KEY_1 and event.physical_keycode < KEY_1 + Etat.emplacements().size():
 		# rangée des chiffres, par la place de la touche (sur un clavier français, elle écrit & é " …)
 		Etat.choisir_case(Etat.emplacements()[event.physical_keycode - KEY_1])
+	elif event.is_action("agir") and par_ses_yeux():
+		_visee().appuyer("main")
 	elif event.is_action("agir"):
 		if _selection != null and is_instance_valid(_selection) and _selection.has_method("verifier"):
 			_montrer_outil(_selection.verifier())
@@ -2165,6 +2247,8 @@ func _entree_placement(event: InputEvent) -> bool:
 			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		partie.tourner_placement(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
 		return true
+	if par_ses_yeux():
+		return _poser_des_yeux(event)
 	if event is InputEventMouseMotion:
 		if _glisse_plan:
 			partie.deplacer_placement(_point_du_monde(event.position) + _prise_plan)
@@ -2192,8 +2276,36 @@ func _entree_placement(event: InputEvent) -> bool:
 	return true
 
 
+## Par ses yeux, le plan est au bout du regard : clic gauche ou la touche d'action le posent, clic droit l'annule. Au doigt,
+## glisser tourne la tête et les boutons valident.
+func _poser_des_yeux(event: InputEvent) -> bool:
+	if event is InputEventKey and event.pressed and not event.echo and event.is_action("agir"):
+		_valider_des_yeux()
+		return true
+	if not (event is InputEventMouseButton) or not event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT] or not partie.vue3d.regard.tenue():
+		return false
+	if event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		partie.annuler_placement()
+	elif event.pressed:
+		_valider_des_yeux()
+	return true
+
+
+func _valider_des_yeux() -> void:
+	partie.deplacer_placement(_pied_sous(_visee().milieu()))
+	var plan: Node2D = partie.placement["fantome"]
+	partie.valider_placement()
+	if not partie.placement.is_empty() and partie.placement["fantome"] != plan:      # en créatif, le suivant attend qu'on regarde ailleurs
+		_pose_ici = _visee().place_du_plan(_visee().milieu())
+		_suivre_placement(true)
+
+
 ## Où est le pied du plan pour que son dessin soit centré sur ce point de l'écran.
 func _pied_sous(ecran: Vector2) -> Vector2:
+	if par_ses_yeux():
+		var v: Vector2 = _visee().place_du_plan(ecran)
+		return v if partie.placement["fantome"] is Pont or RoueAEau.suit(partie.monde, partie.placement["recette"]) \
+			else v - partie.coeur_placement() if partie.se_tourne() else v + Vector2(0, partie.rect_placement().size.y / 2.0)
 	if partie.placement["fantome"] is Pont or RoueAEau.suit(partie.monde, partie.placement["recette"]):
 		return _point_du_monde(ecran)
 	if partie.placement["tour"] != 0.0:
@@ -2208,14 +2320,17 @@ func _suivre_placement(avec_camp: bool) -> void:
 	if not _placement.visible:
 		_glisse_plan = false
 		return
-	if _souris:
+	var yeux := par_ses_yeux()
+	if yeux:
+		partie.deplacer_placement(_pied_sous(_visee().milieu()))
+	elif _souris:
 		partie.deplacer_placement(_pied_sous(_pointeur))
 	else:
 		partie.deplacer_placement(partie.placement["pos"])
 	# ce qu'on vient de poser se voit : le plan suivant ne reparaît que si la souris s'en écarte
-	if _pose_ici != Vector2.INF and _point_du_monde(_pointeur).distance_to(_pose_ici) > ECART_REPOSE:
+	if _pose_ici != Vector2.INF and (_visee().place_du_plan(_visee().milieu()) if yeux else _point_du_monde(_pointeur)).distance_to(_pose_ici) > ECART_REPOSE:
 		_pose_ici = Vector2.INF
-	var cache := _souris and _pose_ici != Vector2.INF
+	var cache := (_souris or yeux) and _pose_ici != Vector2.INF
 	partie.placement["fantome"].visible = not cache
 	partie.placement["zone"].visible = not cache
 	var ok: bool = partie.placement["ok"] or cache
@@ -2238,13 +2353,13 @@ func _suivre_placement(avec_camp: bool) -> void:
 	_placement.size = _placement.get_combined_minimum_size()
 	var ecran := _taille_ecran()
 	var p := Vector2(ecran.x / 2.0, ecran.y - 62.0)
-	if not _souris:
+	if not _souris and not yeux:
 		var r: Rect2 = partie.monde.rect_ecran(partie.rect_placement())
 		p = Vector2(r.get_center().x, r.end.y) / float(Donnees.ECHELLE_ART) + Vector2(0, 6)
 		if p.y + _placement.size.y > ecran.y - 4.0:      # plus la place dessous : au-dessus du plan
 			p.y = r.position.y / float(Donnees.ECHELLE_ART) - _placement.size.y - 6.0
 	# la croix ne bouge pas quand la raison du refus change à sa droite (la souris la ratait)
-	p.x -= cote / 2.0 if _souris else _placement.size.x / 2.0
+	p.x -= cote / 2.0 if _souris and not yeux else _placement.size.x / 2.0
 	_placement.position = p.clamp(Vector2(4, 4), (ecran - _placement.size - Vector2(4, 4)).max(Vector2(4, 4))).round()
 
 
@@ -2290,6 +2405,8 @@ func _montrer_longueur() -> void:
 ## Point du monde sous un évènement : sa propre position, pas celle du pointeur (un deuxième doigt
 ## touche ailleurs que le premier, resté sur la manette).
 func _point_du_monde(p: Vector2) -> Vector2:
+	if trace.actif and par_ses_yeux():
+		return _visee().sol_vise(p)
 	# qui trace une rue ou une enceinte vise le sol, même devant une maison
 	var viser: bool = partie.placement.is_empty() and not trace.actif and not (partie.vue_haute and vue_cite.outil not in ["", "effacer", "deplacer"])
 	return partie.monde.vers_monde(p, viser)
@@ -4833,10 +4950,11 @@ func _suivre_etiquette() -> void:
 	var vp := get_viewport()
 	var tactile := _barre_tactile
 	# au doigt, le nom reste un instant après le toucher puis s'efface
-	if tactile and Time.get_ticks_msec() / 1000.0 > _etiquette_jusqu:
+	var yeux: bool = par_ses_yeux() and _panneau == null and (tactile or partie.vue3d.regard.tenue()) and _anneau == null and not trace.actif and not outils.actif
+	if tactile and not yeux and Time.get_ticks_msec() / 1000.0 > _etiquette_jusqu:
 		_etiquette.visible = false
 		return
-	var sur := vp.gui_get_hovered_control()
+	var sur := vp.gui_get_hovered_control() if not yeux else null
 	var c: Control = sur
 	while c != null and c.tooltip_text == "":
 		c = c.get_parent() as Control
@@ -4853,10 +4971,13 @@ func _suivre_etiquette() -> void:
 	if c != null and c.is_visible_in_tree():
 		texte = c.tooltip_text
 		_etiquette_de = c
+	elif yeux:
+		texte = _nom_vise()
+		_etiquette_de = null
 	elif sur == null and _panneau == null and nom_de_jauge(_racine.get_local_mouse_position()) != "":
 		texte = nom_de_jauge(_racine.get_local_mouse_position())      # une jauge, pas le décor derrière
 		_etiquette_de = _besoins
-	elif sur == null and _panneau == null and partie and partie.monde and not (_vue_haute() and vue_cite.outil != ""):
+	elif sur == null and _panneau == null and partie and partie.monde and not par_ses_yeux() and not (_vue_haute() and vue_cite.outil != ""):
 		# la souris sur la carte : l'objet sous le pointeur, quelques fois par seconde
 		# (jamais dans la même image que les autres recherches : 0 et 1, dans _process et heros_carte)
 		if Engine.get_process_frames() % 6 == 4:
@@ -4876,6 +4997,11 @@ func _suivre_etiquette() -> void:
 	_etiquette.visible = true
 	var p := _racine.get_local_mouse_position()
 	var ecran := _taille_ecran()
+	if yeux:      # sous le point du milieu, sans jamais le toucher
+		p = ecran / 2.0
+		_etiquette.reset_size()
+		_etiquette.position = (p + Vector2(-_etiquette.size.x / 2.0, 11)).round()
+		return
 	var pos := p + Vector2(6, 9)
 	# une icône de la barre : le nom se pose dessous, jamais par-dessus les icônes voisines
 	if _etiquette_de is Control and _etiquette_de.get_parent() == _boutons:
@@ -4929,6 +5055,24 @@ func _objet_survole(p: Vector2) -> Node:
 	if partie.monde.has_method("objet_sous"):
 		return partie.monde.objet_sous(p)
 	return null
+
+
+## Ce que montre le point du milieu : son nom, et la touche quand il est à portée de main.
+func _nom_vise() -> String:
+	if Engine.get_process_frames() % 3 != 1 and is_instance_valid(_survol_monde):
+		return _mot_vise
+	var v: Dictionary = _visee().vu()
+	_survol_monde = v["o"]
+	_mot_vise = ""
+	if v["o"] == null or not v["pres"] and v["m"] > float(_visee().conf()["nomme_m"]):
+		return ""
+	_mot_vise = _nom_dans_le_monde(v["o"]) if v["quoi"] != "gens" else Langue.t("Parler")
+	if v["pres"] and _mot_vise != "" and not _barre_tactile:
+		_mot_vise = "%s · %s" % [Donnees.touche_de("agir"), _mot_vise]
+	return _mot_vise
+
+
+var _mot_vise := ""
 
 
 func _nom_dans_le_monde(o: Node) -> String:
@@ -5199,7 +5343,7 @@ func _remplir_menu(boite: Control) -> void:
 		ts.modulate = Color.WHITE if Suivi.d_accord() else Color(1, 1, 1, 0.45)
 	if _en_3d() and not _vue_haute():
 		var yeux: bool = partie.vue3d.regard.veut_yeux()
-		_tuile(grille, "ui/reglages/yeux.png", Langue.t("Vue de dehors") if yeux else Langue.t("Première personne"), func():
+		if not partie.vue3d.regard.obligatoire(): _tuile(grille, "ui/reglages/yeux.png", Langue.t("Vue de dehors") if yeux else Langue.t("Première personne"), func():
 			fermer_panneau()
 			partie.vue3d.regard.choisir_yeux(not yeux)).name = "Yeux"
 		if Etat.creatif:
@@ -5838,15 +5982,21 @@ func _remplir_commandes(boite: Control) -> void:
 	haut.alignment = BoxContainer.ALIGNMENT_END
 	boite.add_child(haut)
 	_bouton(haut, Langue.t("Retour"), func(): _capture = ""; _ouvrir("menu"))
-	_ligne(boite, Langue.t("Marcher : Z, Q, S, D (ou les flèches) ; sur téléphone, la manette en bas à gauche. Toucher un objet tout proche, ou la main : agir."), "ciel_2", 300)
+	var yeux: bool = _en_3d() and partie.vue3d.regard.obligatoire()
+	if yeux:
+		_ligne(boite, Langue.t("Marcher : Z, Q, S, D (ou les flèches) ; la souris tourne la tête. E : se servir de ce que montre le point du milieu. Clic gauche : y porter l'outil qu'on tient. Sur téléphone : la manette, un doigt qui glisse, la main et le bouton de l'outil."), "ciel_2", 300)
+	else:
+		_ligne(boite, Langue.t("Marcher : Z, Q, S, D (ou les flèches) ; sur téléphone, la manette en bas à gauche. Toucher un objet tout proche, ou la main : agir."), "ciel_2", 300)
 	var grille := GridContainer.new()
 	grille.columns = 4
 	grille.add_theme_constant_override("h_separation", 4)
 	grille.add_theme_constant_override("v_separation", 1)
 	boite.add_child(grille)
 	for action in Donnees.controles:
+		if yeux and action in ["yeux", "camera_libre"]:
+			continue                     # en survie, on ne voit que par ses yeux
 		var l := Label.new()
-		l.text = Donnees.noms_commandes.get(action, action)
+		l.text = Donnees.noms_commandes.get(action + "_3d" if Donnees.lisse else action, Donnees.noms_commandes.get(action, action))
 		l.custom_minimum_size = Vector2(96, 0)
 		l.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
 		grille.add_child(l)
