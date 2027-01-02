@@ -78,7 +78,7 @@ def feuilles(centres, dirs, normales, taille, couleurs, ao, souple, r, pli=.35, 
     return {"v": v, "n": nn, "f": f, "c": c, "g": np.full(n * 4, .25), "ao": k(ao), "s": k(souple)}
 
 
-def rameaux(centres, dirs, normales, taille, couleurs, ao, souple, r, sorte, pli=.22):
+def rameaux(centres, dirs, normales, taille, couleurs, ao, souple, r, sorte, pli=.22, plat=False):
     """Un rameau peint par centre (feuilles_peintes.py) : une carte pliée le long de sa tige, le pied au centre de la masse."""
     n = len(centres)
     d = _u(dirs)
@@ -102,10 +102,16 @@ def rameaux(centres, dirs, normales, taille, couleurs, ao, souple, r, sorte, pli
     uv[miroir, :, 0] = x0 + x1 - uv[miroir, :, 0]
     c = np.repeat(couleurs, 6, 0)
     k = lambda x, m=(1,) * 6: (np.broadcast_to(np.asarray(x, float), (n,))[:, None] * np.array(m)).reshape(-1)
-    return {"v": v, "n": nn, "f": f, "c": c, "g": np.full(n * 6, .25), "ao": k(ao, (.82, .82, .82, 1, 1, 1)), "s": k(souple, (.8, .8, .8, 1.1, 1.1, 1.1)), "uv2": uv.reshape(-1, 2)}
+    o = {"v": v, "n": nn, "f": f, "c": c, "g": np.full(n * 6, .25), "ao": k(ao, (.82, .82, .82, 1, 1, 1)), "s": k(souple, (.8, .8, .8, 1.1, 1.1, 1.1)), "uv2": uv.reshape(-1, 2)}
+    if plat:                                                            # à l'horizon, la carte n'est pas pliée : moitié moins de triangles
+        q = (np.arange(n)[:, None] * 6 + np.array([0, 2, 3, 5])).reshape(-1)
+        o = {k: x[q] for k, x in o.items() if k != "f"}
+        i = np.arange(n)[:, None] * 4
+        o["f"] = np.stack([i + 0, i + 1, i + 3, i + 0, i + 3, i + 2], 2).reshape(-1, 3)
+    return o
 
 
-def houppe(c, r3, n, taille, teintes, r, graine, souple=.03, retombe=.35, bosses=.22, sorte=None):
+def houppe(c, r3, n, taille, teintes, r, graine, souple=.03, retombe=.35, bosses=.22, sorte=None, plat=False):
     """Une masse de feuillage : cœur sombre et feuilles sur sa peau bosselée. -> (cœur, feuilles)."""
     c, r3 = _v(c), _v(r3)
     k = np.arange(n) + .5
@@ -123,7 +129,7 @@ def houppe(c, r3, n, taille, teintes, r, graine, souple=.03, retombe=.35, bosses
     col = melange(teintes, t)
     ao = np.clip(.40 + .38 * haut + .35 * (prof - .74) / .3 + .15 * b, .3, 1)
     if sorte:
-        fe = rameaux(q, dirs, nor, taille * r.uniform(.8, 1.2, n), col, ao, souple * (1 + .5 * haut), r, sorte)
+        fe = rameaux(q, dirs, nor, taille * r.uniform(.8, 1.2, n), col, ao, souple * (1 + .5 * haut), r, sorte, plat=plat)
     else:
         fe = feuilles(q, dirs, nor, taille * r.uniform(.75, 1.25, n), col, ao, souple * (1 + .5 * haut), r)
     # le cœur

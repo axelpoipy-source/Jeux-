@@ -74,9 +74,9 @@ void fragment() {
 	if (houppe) {
 		// la face la plus tournée vers nous choisit d'où l'on peint ; les creux s'ouvrent au bord, la silhouette devient feuillue
 		vec3 c = abs(cote);
-		vec3 k = place * 0.34 + tirage;
-		vec3 kx = dFdx(place) * 0.34;
-		vec3 ky = dFdy(place) * 0.34;
+		vec3 k = place * 0.62 + tirage;
+		vec3 kx = dFdx(place) * 0.62;
+		vec3 ky = dFdy(place) * 0.62;
 		vec4 f = c.y > c.x && c.y > c.z ? textureGrad(masse, k.xz, kx.xz, ky.xz) : c.x > c.z ? textureGrad(masse, k.zy, kx.zy, ky.zy) : textureGrad(masse, k.xy, kx.xy, ky.xy);
 		float face = abs(dot(normalize(NORMAL), VIEW));
 		if (f.a < 1.02 - 1.25 * face) { discard; }

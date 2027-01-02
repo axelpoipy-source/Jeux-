@@ -6067,7 +6067,18 @@
 "1er janvier, nuit": "1. Januar, Nacht",
 "Essai 3D : joue par les yeux de ton personnage, si tu veux. Touche O, ou « Première personne » dans les Réglages.": "3D-Test: Spiel durch die Augen deiner Figur, wenn du magst. Taste O oder „Ego-Perspektive“ in den Einstellungen.",
 "Tu vois tes mains travailler et nager, et chaque maison a maintenant son vrai plafond au-dessus de ta tête.": "Du siehst deine Hände arbeiten und schwimmen, und jedes Haus hat nun eine echte Decke über dir.",
-"En créatif, la caméra s'envole : touche N, ou « Caméra libre » dans les Réglages. Survole ton monde où tu veux.": "Im Kreativmodus hebt die Kamera ab: Taste N oder „Freie Kamera“ in den Einstellungen. Überflieg deine Welt frei."
+"En créatif, la caméra s'envole : touche N, ou « Caméra libre » dans les Réglages. Survole ton monde où tu veux.": "Im Kreativmodus hebt die Kamera ab: Taste N oder „Freie Kamera“ in den Einstellungen. Überflieg deine Welt frei.",
+"2 janvier, nuit": "2. Januar, nachts",
+"Essai 3D : les arbres ont de vraies branches, chaque espèce a sa silhouette, et l'aulne blanc est enfin un aulne.": "3D-Test: Die Bäume haben echte Äste, jede Art hat ihre eigene Gestalt, und die Grauerle ist endlich eine Erle.",
+"De loin comme de près, les arbres, les rochers et le sol restent nets.": "Ob nah oder fern: Bäume, Felsen und Boden bleiben scharf.",
+"Fini les à-coups en marchant et la touche qui reste bloquée. On passe de la marche à la course en un instant.": "Kein Ruckeln mehr beim Gehen und keine hängende Taste mehr. Vom Gehen zum Laufen geht es im Nu.",
+"L'herbe ne traverse plus les rochers, et une pierre s'écarte quand tu bâtis dessus.": "Gras wächst nicht mehr durch Felsen, und ein Stein weicht zur Seite, wenn du darauf baust.",
+"Sur les falaises, les pierres se couchent dans la pente.": "An den Klippen liegen die Steine in der Hangneigung.",
+"2 janvier, petit matin": "2. Januar, frühmorgens",
+"Essai 3D : les fossés creusent vraiment la terre, d'un seul trait. Tu peux y descendre.": "3D-Test: Gräben werden wirklich in die Erde gegraben, in einem Zug. Du kannst hinuntersteigen.",
+"L'eau des canaux coule au fond, jusque dans la rivière.": "Das Kanalwasser fließt am Grund, bis in den Fluss.",
+"Les animaux passent du pas au trot, puis au galop, sans à-coup, de près comme de loin.": "Tiere wechseln ohne Ruckeln vom Schritt in den Trab und in den Galopp, nah und fern.",
+"Le décor se met à jour sans figer l'image.": "Die Umgebung ändert sich, ohne dass das Bild stockt."
 },
 "propres": {
 "nom|Charger": "Angreifen",

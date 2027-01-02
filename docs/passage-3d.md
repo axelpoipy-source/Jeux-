@@ -15,7 +15,8 @@ Toutes les règles du jeu restent celles de la carte à plat (16 unités = 1 mè
 | `demarche_3d.gd` | la marche des gens, continue de la flânerie au sprint |
 | `mains_3d.gd` | ce qu'on tient : poing fermé, outil, arc et flèche, panier qui pend, torche |
 | `expression_3d.gd` | les gestes de la conversation, posés sur n'importe quelle attitude |
-| `echine_3d.gd` | le dos des bêtes, qui suit leurs virages |
+| `echine_3d.gd` | le dos des bêtes, qui suit leurs virages ; d'un geste à l'autre, l'écart entre les deux poses qui fond |
+| `allure_3d.gd` | l'allure d'une bête à quatre pattes, du pas au galop, attelées et montées comprises |
 | `batis_3d.gd` | clôtures, portes, champs, ponts, plan qu'on tient |
 | `formes_3d.gd` | les contours vrais : ce qu'on voit est ce qu'on touche |
 | `rouage_3d.gd` | ce qui bouge sur un bâtiment (« mobiles »), les cheminées (« foyers »), la bête attelée, la fusée |
@@ -26,6 +27,7 @@ Toutes les règles du jeu restent celles de la carte à plat (16 unités = 1 mè
 | `bataille_3d.gd`, `reperes_3d.gd` | ordres, jauges, brouillard de guerre ; cercles et repères au sol |
 | `crue_3d.gd`, `incendie_3d.gd`, `temps_3d.gd` | l'eau qui monte, le feu qui prend, le temps qu'il fait |
 | `traces_3d.gd`, `effets_3d.gd` | ce qui vole au travail et reste au sol ; fumées, poussières, gerbes |
+| `fosses_3d.gd` | fossés et canaux, creusés d'un trait dans le sol ; l'eau et les margelles des canaux ; leur tracé pâle |
 | `mines_3d.gd` | les fosses de mine, creusées dans le sol, leur minerai et leurs déblais |
 | `galerie_3d.gd`, `piece_3d.gd` | sous terre, et chez soi |
 | `grande_piece_3d.gd` | l'intérieur d'un grand bâtiment, un étage à la fois |
@@ -61,6 +63,7 @@ La machine à vapeur (`energie.py`) bouge par « mobiles » : « tourne » pour 
 - Une seule ombre par personne ; près d'un feu, celle du feu l'emporte.
 - Un pas vaut un pas : longueur de pas d'une vraie personne à cette vitesse, pieds qui ne glissent pas, passage de la marche à la course qui prend son temps.
 - Une bête tourne en avançant, la tête d'abord, ralentit avant un demi-tour, ne pivote jamais sur place en courant.
+- Aucun à-coup, aucun retour en arrière, aucune bête figée une image sur deux (Axel, 02/01/2027) : voir « Les bêtes, sans à-coup ».
 - Rien ne traverse rien.
 
 ## Vérifier
@@ -116,11 +119,21 @@ photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langu
 - Un bâtiment entre la caméra et le héros pâlit (`acteur_3d.degager_la_vue`, « decor » « devant » « bati_reste »).
 - Deux navires gardent de l'eau entre leurs coques, à la mesure de leur longueur (`flotte.gd` `_derriere`, `_ancrages`, `_contourner`).
 
+## Les bêtes, sans à-coup
+
+Axel, 02/01/2027 : « les animations des animaux doivent être plus fluides », « des à-coups, comme des retours en arrière ».
+- **Une seule allure continue** : `outils/modeles3d/faune.py` (« train ») écrit douze tours « va_00 »… du pas lent au grand galop, tous au même instant de la foulée, 48 images chacun ; `allure_3d.gd` glisse de l'un au suivant selon la vitesse vraie, et la cadence suit le chemin parcouru. Entre deux allures on ne fait que passer (« passages »). Les pieds quittent et touchent le sol à la vitesse du sol.
+- **Refaire les gestes sans refaire les corps** : `python3 faune.py ../../assets/modeles gestes [noms]`, `volatiles.py` de même ; les `.glb.import` de ces modèles gardent `animation/fps=60`.
+- **À chaque image** : au loin, la bête du jeu ne vit qu'une image sur deux, ou toutes les 0,4 s ; celle qu'on voit continue sur sa lancée entre-temps (`_suivre_le_jeu`). Calculée une image sur deux, elle se montre quand même à chacune (`_montrer`, `glisser`).
+- **Tout ce qui la déplace est une vitesse, jamais un saut** : tronc, voisine, retard passent par `_gene` et `_tire`, limités en élan (« cote » de « betes », `data/vue3d.json`), et jamais vers l'arrière. Ne jamais ajouter directement à `_ici` ni à `position`.
+- Lancée puis arrêtée, elle ne fait pas demi-tour pour un mètre de trop : c'est la bête du jeu qui la rejoint.
+- Vérifier : `tests/test_betes_fluides.gd` (à-coup, recul, images figées, de 8 à 46 m).
+
 ## Dormir, porter la torche, les bêtes et le décor
 
 - Le dormeur a ses « z » d'un trait lisse au-dessus de sa vraie tête (`signes_3d._ronfler`, `Sommeil.dessiner_lisse`) ; dans une hutte, on ne le voit plus et la hutte reste entière. Voir : `tests/capture_dormir.gd -- dossier vue3d [hutte]`.
 - La torche se tient haut, bras levé, flamme droite, dès qu'aucun geste n'occupe la main : `data/vue3d.json` « mains » « torche » (direction du bras, de l'avant-bras et du bois).
-- Une bête s'écarte des troncs selon le temps passé, jamais selon le nombre d'images : sur un appareil lent, elle n'entre plus dans un arbre (`acteur_3d._contourner`).
+- Une bête s'écarte des troncs selon le temps passé, jamais selon le nombre d'images : sur un appareil lent, elle n'entre plus dans un arbre (`acteur_3d._gene`).
 
 ## La matière et les gestes (1er janvier, retours d'Axel sur l'essai)
 - **Écorce** : `outils/modeles3d/ecorces_peintes.py` peint les couches de `ecorces.png` (13 essences, 14 calciné, 15 braises dans les fentes) ; `flore.py` (« ECORCES », `ecorcer`) dit laquelle par UV2, `argile.gdshader` la pose. Une nouvelle essence : une couche, une ligne.
@@ -155,3 +168,13 @@ photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langu
 - **Caméra libre** : touche N ou tuile « Caméra libre », en créatif et dehors. Elle va jusqu'à « haut_m », le paysage se charge autour d'elle (`vue.ici()`), le personnage attend.
 - **Plafonds** : `plafond_3d.gd`, montrés seulement à qui regarde de l'intérieur : plats à poutres, ou ronds (chaume, peaux) selon la pièce ; la porte y ouvre sur le plein jour, la bouche d'une grotte aussi (`acteur_3d._ouvrir_sur_le_jour`).
 - Ce que les shaders retirent près de la caméra se règle sur « devant_l_oeil » et « heros_vu » : à la première personne, rien ne pâlit devant l'œil.
+
+## Arbres à branches, rien ne se fond dans rien (2 janvier, retours d'Axel)
+
+- **Un arbre a son bois** (« il faut des branches, pas juste un tronc et des feuilles posées dans le vide ») : `outils/modeles3d/flore.py`, `PORTS` dit le port de chaque espèce (hauteur du fût, charpentières, angle, houppier), `charpente()` fait les branches, les feuilles pendent à leurs bouts. Les premières branches laissent passer debout. L'aulne blanc est l'objet `cypres_chauve` (nom gardé pour les parties commencées), son modèle `aulne_blanc`.
+- **Empreintes** : après `empreintes.py`, ne garder que les choses qui bloquent le pas ; meubles (`mob_*`) et escaliers n'y entrent pas.
+- **Qui laisse la place** : `vue.leger(def)` : 0 un bâtiment, 1 un arbre ou un gros bloc, 2 une pierre ou un buisson. Le plus léger s'écarte (`formes_3d.gd` `ecart`, `_bousculer`), même si le bâtiment arrive après lui. L'herbe s'arrête au pied de ce qui est plein (`terrain_3d.gd` `herber`, `formes.perce`).
+- **Dans la pente** : `data/vue3d.json` « pierres » « suivent_la_pente », les catégories qui se couchent sur le sol (`vue.pose_de`).
+- **Le lointain net** : les peintures du sol et des roches ont un second motif, plus large, qui prend le relais au loin (`sol_monde`, `argile`) ; `lissage.gdshader` raffermit sans grain ; filtrage anisotrope de niveau 3.
+- **Cadence** : en 3D, un pas trop long se borne (`cadence.gd`), la caméra suit par un ressort exact ; une touche dont le relâcher s'est perdu est lâchée (`lacher_les_touches`). Marche et course : 0,3 s au plus, `data/vue3d.json` « demarche ».
+- Vérifier : `tests/test_accords_3d.gd`, `tests/test_gestes_3d.gd`.

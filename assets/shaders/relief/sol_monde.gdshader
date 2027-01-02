@@ -1,13 +1,14 @@
 shader_type spatial;
 #include "res://assets/shaders/relief/lumiere.gdshaderinc"
 #include "res://assets/shaders/relief/sol.gdshaderinc"
-// Le sol du monde. COLOR.rgb : matière du sol en ce point ; COLOR.a : part mouillée (rive) ; UV.x : part d'herbe.
+// Le sol du monde. COLOR.rgb : matière du sol en ce point ; COLOR.a : part mouillée (rive) ; UV.x : part d'herbe ; sous zéro, de la terre ouverte.
 // Brins et cailloux dessinés (outils/modeles3d/sols_peints.py) : le sol reste net de près, jamais une couleur floue.
 // CUSTOM0, sur la plage : x, 40 mètres moins la distance à la mer (0 : loin d'elle) ; y, 1 sur la côte, 0 dans une embouchure.
 // Loin de la mer (x nul), y : les galets d'une rivière.
 #include "res://assets/shaders/relief/vagues.gdshaderinc"
 uniform sampler2D herbe_peinte : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D terre_peinte : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D roche_peinte : filter_linear_mipmap_anisotropic, repeat_enable;
 varying vec3 monde;
 varying vec3 debout;
 
@@ -40,15 +41,29 @@ void vertex() { greve = CUSTOM0.xy * step(0.001, CUSTOM0.x); galets = CUSTOM0.y 
 
 void fragment() {
 	vec2 p = monde.xz;
+	float part = max(UV.x, 0.0);
+	float ouverte = clamp(-UV.x, 0.0, 1.0);          // fossé, canal : la terre qu'on vient d'ouvrir (terrain_3d.creuser)
 	float a = texture(bruit_monde, p * 0.011).r;
 	float b = texture(bruit_monde, p * 0.16).r;
 	float f = texture(bruit_monde, p * 0.8).r;
 	vec3 c = lin(COLOR.rgb);
-	c *= mix(0.86 + 0.28 * a, 0.80 + 0.40 * a, UV.x) * (0.88 + 0.24 * mix(f, b, 0.5));
+	c *= mix(0.86 + 0.28 * a, 0.80 + 0.40 * a, part) * (0.88 + 0.24 * mix(f, b, 0.5));
 	float hp = texture(herbe_peinte, p * 0.36).r;
 	float tp = texture(terre_peinte, p * 0.24).r;
-	float part = UV.x;
+	// au loin, un brin est plus petit qu'un point de l'image et tout devenait une couleur floue : les mêmes dessins, plus grands, prennent le relais
+	float au_loin = smoothstep(0.012, 0.05, length(fwidth(p)));
+	if (au_loin > 0.0) {
+		vec2 gx = dFdx(p), gy = dFdy(p);
+		hp = mix(hp, clamp(0.45 + (textureGrad(herbe_peinte, p * 0.083 + 0.31, gx * 0.083, gy * 0.083).r - 0.45) * 1.15, 0.0, 1.0), au_loin * 0.75);
+		tp = mix(tp, textureGrad(terre_peinte, p * 0.061 + 0.17, gx * 0.061, gy * 0.061).r, au_loin * 0.75);
+	}
 	// le bord d'une matière est découpé par les brins, il ne se dilue pas
+	if (ouverte > 0.0) {                              // sur la paroi, la terre se voit de face, pas étirée depuis le dessus
+		vec3 nd = normalize(debout);
+		float cote_x = nd.x * nd.x / max(nd.x * nd.x + nd.z * nd.z, 0.001);
+		float tv = mix(texture(terre_peinte, monde.xy * 0.24).r, texture(terre_peinte, monde.zy * 0.24).r, smoothstep(0.35, 0.65, cote_x));
+		tp = mix(tp, tv, ouverte * smoothstep(0.85, 0.6, nd.y));
+	}
 	float net = mix(smoothstep(0.20, 0.32, part + (hp - 0.45) * 0.5) * 0.6, part, smoothstep(0.5, 0.65, part));
 	c = max(c + (lin(vec3(0.44, 0.51, 0.29)) - lin(vec3(0.74, 0.64, 0.46))) * (net - part) * 0.7, vec3(0.01));
 	c *= mix(0.35 + 1.36 * tp, 0.42 + 1.30 * hp, smoothstep(0.15, 0.45, net));
@@ -105,7 +120,7 @@ void fragment() {
 			foule = max(foule, pav);
 		}
 	}
-	float raide = smoothstep(0.80, 0.60, normalize(debout).y) * (1.0 - smoothstep(0.2, 0.6, COLOR.a));                        // la paroi : des bancs de roche, jamais la grève
+	float raide = smoothstep(0.80, 0.60, normalize(debout).y) * (1.0 - smoothstep(0.2, 0.6, COLOR.a)) * (1.0 - smoothstep(0.0, 0.3, ouverte));                        // la paroi : des bancs de roche, jamais la grève
 	vec3 taille = vec3(0.0);
 	if (raide > 0.0) {
 		vec3 nd = normalize(debout);
@@ -120,6 +135,12 @@ void fragment() {
 		float joint = mix(smoothstep(0.0, 0.05 + 0.10 * f, ka.x), smoothstep(0.0, 0.05 + 0.10 * f, kb.x), cote);
 		float bloc = mix(ka.y, kb.y, cote);
 		vec3 rr = lin(COLOR.rgb) * (0.72 + 0.62 * (0.55 * s + 0.45 * r)) * mix(1.0, 0.80 + 0.40 * bloc, net_r);
+		// la même pierre dessinée que les rochers, nette de près comme de loin
+		vec2 qa = vec2(mix(monde.x, monde.z, cote), -monde.y);
+		float px = length(fwidth(monde));
+		float cassure = texture(roche_peinte, qa * 0.42).r;
+		cassure = mix(cassure, texture(roche_peinte, qa * 0.11 + 0.4).r, 0.25 + 0.55 * smoothstep(0.01, 0.05, px));
+		rr *= 0.30 + 1.45 * cassure;
 		rr = mix(rr, rr * vec3(1.08, 0.97, 0.82), smoothstep(0.5, 0.72, texture(bruit_monde, vec2(p.x + p.y, y * 0.4) * 0.09).r) * 0.8);   // coulures d'ocre
 		rr *= mix(1.0, 0.62 + 0.38 * joint, net_r);
 		float lit = fract(y / 0.37 + 0.3 * r);                                         // les lits de la pierre, fins et serrés
@@ -129,9 +150,9 @@ void fragment() {
 		taille = (vec3(1.0, 0.0, 0.0) * ka.z + vec3(0.0, 1.0, 0.0) * ka.w) * (1.0 - cote) + (vec3(0.0, 0.0, 1.0) * kb.z + vec3(0.0, 1.0, 0.0) * kb.w) * cote;
 		taille = (taille * 0.55 + (vec3(ka.y, 0.0, kb.y) - 0.5) * 0.55) * raide * net_r;      // chaque bloc a sa facette
 	}
-	c = mix(c, c * vec3(1.18, 1.08, 0.80), smoothstep(0.5, 0.75, b) * 0.5 * UV.x * (1.0 - foule));
+	c = mix(c, c * vec3(1.18, 1.08, 0.80), smoothstep(0.5, 0.75, b) * 0.5 * part * (1.0 - foule));
 	c *= mix(1.0, 0.78, smoothstep(0.45, 0.7, COLOR.a + (b - 0.5) * 0.2));
-	c = mix(c, c * vec3(1.06, 0.95, 0.72), saison.x * 0.7 * UV.x * (1.0 - foule) * (1.0 - UV.y));       // l'herbe jaunit
+	c = mix(c, c * vec3(1.06, 0.95, 0.72), saison.x * 0.7 * part * (1.0 - foule) * (1.0 - UV.y));       // l'herbe jaunit
 	c *= 1.0 - 0.35 * saison.w;
 	float ng = saison.z * (1.0 - UV.y) * (1.0 - smoothstep(0.35, 0.7, COLOR.a));
 	c = mix(c, vec3(0.80, 0.87, 0.95) * (0.93 + 0.07 * b), smoothstep(0.30, 0.55, ng * mix(0.95, 0.72, foule) - (b - 0.5) * 0.7));
@@ -150,6 +171,7 @@ void fragment() {
 	ALBEDO = c * a_l_ombre(monde);
 	float h0 = texture(bruit_monde, p * 0.55).r;
 	vec2 g = vec2(texture(bruit_monde, (p + vec2(0.06, 0.0)) * 0.55).r, texture(bruit_monde, (p + vec2(0.0, 0.06)) * 0.55).r) - h0;
+	g *= 1.0 - 0.9 * ouverte * smoothstep(0.9, 0.6, normalize(debout).y);      // vu du dessus, ce grain rayerait la paroi
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(-g.x * 1.3 - creuse.x, 0.0, -g.y * 1.3 - creuse.y, 0.0)).xyz - (VIEW_MATRIX * vec4(taille, 0.0)).xyz);
 	ROUGHNESS = 0.95;
 	creux = 1.0;

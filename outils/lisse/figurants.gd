@@ -118,6 +118,8 @@ func _filmer(cle: String, q: Dictionary, pour_de_vrai: bool) -> Dictionary:
 	_cam.look_at_from_position(vise + Vector3(0, sin(p), cos(p)) * 20.0, vise)
 	var modele := str(c["bete"]) if bete else _corps(c)
 	var metres: float = root.get_node("Donnees").vue3d_allures.get(modele, {}).get("marche", 1.45)
+	if bete and root.get_node("Donnees").vue3d_allures.get(modele, {}).has("foulees"):
+		metres = root.get_node("Donnees").vue3d_allures[modele]["foulees"][2]              # « va_02 »
 	if not bete:
 		metres = root.get_node("Donnees").vue3d_allures[modele]["foulees"][2]              # « va_125 »
 	var decl := {"feuille": "figurants/%s.png" % cle, "cadre": [l, h], "pied": bas, "foulee": snappedf(metres * 16.0, 0.01), "animations": {}}
@@ -164,9 +166,8 @@ func _geste(ap: AnimationPlayer, base: String, bete: bool) -> String:
 	if not bete:
 		return GESTES[base]
 	var l: PackedStringArray = ap.get_animation_list()
-	for q in l:
-		if base == "marche" and q.begins_with("va"):
-			return q
+	if base == "marche" and "va_02" in l:          # un pas tranquille
+		return "va_02"
 	return "repos"
 
 

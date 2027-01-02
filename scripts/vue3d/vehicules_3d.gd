@@ -116,7 +116,7 @@ func eloigner(_d: float) -> void:
 
 func animer(oui: bool) -> void:
 	for b in _betes:
-		b.joueur.active = oui
+		b.train.active = oui
 
 
 func inerte() -> bool:
@@ -125,6 +125,11 @@ func inerte() -> bool:
 
 func perime() -> bool:
 	return _sorte == "wagon" and double.qui != get_meta("quoi", "") or _sorte == "navire" and str([double.type, double.canons, Navire.epoque_a_bord()]) != get_meta("quoi", "")
+
+
+## Il roule, marche ou vogue : on le suit à chaque image.
+func bouge() -> bool:
+	return not _sorte in ["dessin", "etape", "echelle"]
 
 
 func pousser(_v: Vector2, _delta: float) -> void:
@@ -147,29 +152,21 @@ func _roue(ou: Node3D, nom: String, p: Vector3, r: float, autour := Vector3.RIGH
 
 
 # ------------------------------------------------------------------ les bêtes
+const Allure := preload("res://scripts/vue3d/allure_3d.gd")
+const Echine := preload("res://scripts/vue3d/echine_3d.gd")
+
+
 class Bete:
 	var corps: Node3D
 	var joueur: AnimationPlayer
 	var os: Skeleton3D
-	var pas: Dictionary
-	var c: Dictionary
 	var hasard := 0.0
+	var train: AnimationTree
 
-	## Au pas, au trot ou au galop : les pattes suivent le chemin parcouru.
-	func aller(v: float) -> void:
-		var ici := joueur.current_animation
-		var a := "repos"
-		if v > 0.08:
-			a = "marche"
-			if v > float(pas["marche"]) * float(c["pas_par_s"]) * (1.12 if ici == "marche" else 0.92):
-				a = "trot" if joueur.has_animation("trot") and v < float(pas.get("trot", 1.6)) * float(c["trot_par_s"]) * (1.12 if ici == "trot" else 0.92) else "course"
-		if not joueur.has_animation(a):
-			a = "marche"
-		if ici != a:
-			var phase := joueur.current_animation_position / maxf(joueur.current_animation_length, 0.01) if ici in ["marche", "trot", "course"] else hasard
-			joueur.play(a, 0.4)
-			joueur.seek(phase * joueur.current_animation_length)
-		joueur.speed_scale = 1.0 if a == "repos" else clampf(v * joueur.current_animation_length / float(pas.get(a, 1.5)), 0.3, 3.0)
+	## Au pas, au trot ou au galop : les pattes suivent le chemin parcouru (allure_3d.gd).
+	func aller(v: float, delta: float) -> void:
+		if train.active:
+			train.jouer("va" if v > (0.05 if train.geste == "va" else 0.12) else "repos", v, delta)
 
 
 ## Une bête et son harnais (data/vue3d.json « vehicules » « betes »).
@@ -180,11 +177,11 @@ func _atteler(ou: Node3D, quoi: String, p: Vector3, harnais: Variant = null, rob
 	b.corps = _poser(ou, nom, p)
 	b.os = b.corps.find_children("*", "Skeleton3D", true, false)[0]
 	b.joueur = b.corps.find_children("*", "AnimationPlayer", true, false)[0]
-	for a in b.joueur.get_animation_list():
-		b.joueur.get_animation(a).loop_mode = Animation.LOOP_NONE if a in ["tombe", "attaque"] else Animation.LOOP_LINEAR
-	b.pas = Donnees.vue3d_allures[nom]
-	b.c = vue.conf["betes"]
 	b.hasard = fposmod(_hasard + _betes.size() * 0.37, 1.0)
+	var echine: SkeletonModifier3D = Echine.new()
+	b.os.add_child(echine)
+	b.train = Allure.new()
+	b.train.configurer(b.joueur, Donnees.vue3d_allures[nom], echine, b.hasard)
 	if robe != Color.WHITE:
 		_teinter(b.corps, robe)
 	for h in (d["harnais"] if harnais == null else harnais):
@@ -671,7 +668,7 @@ func suivre(delta: float) -> void:
 		"etape":
 			position = vue.vers3(double.position)
 			for b in _betes:
-				b.aller(0.0)
+				b.aller(0.0, delta)
 			_animer_le_marchand(delta)
 			return
 		"dessin":
@@ -722,7 +719,7 @@ func suivre(delta: float) -> void:
 		_caisse.rotation.z = 0.012 * sin(_chemin * 5.3) * minf(1.0, _allure)
 		_caisse.position.y = 0.012 * absf(sin(_chemin * 7.1)) * minf(1.0, _allure)
 	for b in _betes:
-		b.aller(maxf(_allure, absf(tourne) * 0.35))
+		b.aller(maxf(_allure, absf(tourne) * 0.35), delta)
 	for g in _gens:
 		g.suivre(delta)
 	if has_meta("engin"):

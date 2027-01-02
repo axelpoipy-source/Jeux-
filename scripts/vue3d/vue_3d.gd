@@ -133,6 +133,9 @@ func configurer(p: Node) -> void:
 	mines = Mines3D.new()
 	mines.vue = self
 	add_child(mines)
+	fosses = Fosses3D.new()
+	fosses.vue = self
+	add_child(fosses)
 	bataille = Bataille3D.new()
 	bataille.vue = self
 	add_child(bataille)
@@ -170,7 +173,10 @@ func montrer(c: Node2D) -> void:
 	formes.vider()
 	if _travail:
 		_travail.abandonner()
+	if _presse != null:
+		_presse.abandonner()
 	_travail = null
+	_presse = null
 	carte = c
 	carte.vue3d = self
 	carte.gen.en_relief = true        # dès maintenant : une partie reprise à l'étage y cherche son sol
@@ -631,7 +637,7 @@ func matiere(nom: String) -> Material:
 		if nom in ["feuillage", "houppes"]:
 			mt.set_shader_parameter("caduc", true)
 		if nom == "sol_monde":
-			for t in ["herbe_peinte", "terre_peinte"]:
+			for t in ["herbe_peinte", "terre_peinte", "roche_peinte"]:
 				mt.set_shader_parameter(t, load("res://assets/shaders/relief/bruits/%s.png" % t))
 		if nom == "galerie":
 			for t in ["roche_peinte", "terre_peinte"]:
@@ -756,13 +762,59 @@ func echelle_de(def: Dictionary) -> float:
 	return _echelles[id]
 
 
-func pose_de(def: Dictionary, _nom: String, p: Vector2, ici: Vector3) -> Transform3D:
+## sol : là où la chose repose vraiment, si on l'a écartée de p. Une pierre se couche dans la pente (Axel, 2/1/2027).
+func pose_de(def: Dictionary, nom: String, p: Vector2, ici: Vector3, sol := Vector2.INF) -> Transform3D:
 	if def.has("camp") or str(def.get("categorie", "")) in conf["poses_droites"] or str(def.get("id", "")) in conf["poses_droites"]:
 		return Transform3D(Basis.from_scale(Vector3.ONE * echelle_de(def)), ici)      # bâti, bouche de grotte : tourné vers nous
 	var h := absi(hash([Vector2i(p), "pose"]))
 	var v: Array = conf["pierres"]["varie"] if str(def.get("categorie", "")) in ["rocher", "bloc_mine", "craie_mine"] else [0.86, 1.14]
 	var e := echelle_de(def) * lerpf(float(v[0]), float(v[1]), float(h % 997) / 997.0)
-	return Transform3D(Basis(Vector3.UP, float(h % 6283) / 1000.0).scaled(Vector3(e, e, e)), ici)
+	var b := Basis(Vector3.UP, float(h % 6283) / 1000.0)
+	if str(def.get("categorie", "")) in conf["pierres"]["suivent_la_pente"] and not carte.gen.dedans(p):
+		var f: Dictionary = formes.de(nom)
+		var large: float = float(f.get("r", 0.3)) * e
+		var n := normale(p if sol == Vector2.INF else sol, clampf(large, 0.3, 1.2))
+		var pente := Vector3.UP.angle_to(n)
+		if pente > 0.03:
+			# une aiguille de roche reste presque droite, et s'enfonce d'autant ; un bloc se couche tout à fait
+			var suit := clampf(1.7 - 0.5 * float(f.get("h", 0.3)) / maxf(0.1, float(f.get("r", 0.3))), 0.35, 1.0)
+			b = Basis(Vector3.UP.cross(n).normalized(), pente * suit) * b
+			ici -= n * large * (0.08 * pente + 0.9 * tan(minf(pente * (1.0 - suit), 1.0)))
+	return Transform3D(b.scaled(Vector3(e, e, e)), ici)
+
+
+## La droite qui sort du sol en p, prise sur r mètres de part et d'autre.
+func normale(p: Vector2, r: float) -> Vector3:
+	var h := hauteur(p)
+	var v := []
+	for d in [Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]:
+		v.append(hauteur(p + d * U) if pret_a(p + d * U) else NAN)
+	var x: float = (v[0] if not is_nan(v[0]) else h) - (v[1] if not is_nan(v[1]) else h)
+	var y: float = (v[2] if not is_nan(v[2]) else h) - (v[3] if not is_nan(v[3]) else h)
+	return Vector3(-x / (r * (1.0 if is_nan(v[0]) or is_nan(v[1]) else 2.0)), 1.0, -y / (r * (1.0 if is_nan(v[2]) or is_nan(v[3]) else 2.0))).normalized()
+
+
+## 0 : ce qui ne bouge pas (un bâtiment) ; 1 : un arbre, un gros bloc ; 2 : une pierre, un buisson, qui laissent la place.
+func leger(def: Dictionary) -> int:
+	if def.has("camp"):
+		return 0
+	var c := str(def.get("categorie", ""))
+	return 2 if c in conf["decor"]["legers"] else 1 if c in conf["decor"]["lourds"] else 0
+
+
+var a_ecarter: Dictionary = {}         # morceaux où une pierre doit laisser la place à ce qui vient de se poser
+
+
+## Une chose pleine vient de se poser en p : si l'herbe d'ici ne la connaissait pas, elle se refait.
+func herbe_genee(p: Vector2) -> void:
+	var t = _terrains.get(carte.morceau_de(p))
+	if t == null or not "a_reherber" in t:
+		return
+	var cle := Vector2i(p)
+	if not t.connus.has(cle):
+		t.connus[cle] = true
+		if not t._herbe.is_empty():
+			t.a_reherber = true
 
 
 ## Le dessin plat d'une chose sans modèle, debout face à la caméra.
@@ -891,6 +943,9 @@ func reherber(coin: Vector2, cote: float) -> void:
 				t.a_reherber = true
 
 
+var _presse: Souffle.Travail = null     # le décor changé sous les yeux du joueur, mené avant tout le reste
+
+
 func _suivre_terrain(p: Vector2) -> void:
 	var c: Vector2i = carte.morceau_de(p)
 	var r := _rayon(p)
@@ -904,10 +959,22 @@ func _suivre_terrain(p: Vector2) -> void:
 			decor.oublier(m)
 			formes.retirer(m)
 			_terrains.erase(m)
-	for m in changes:                      # ce qu'on prend disparaît tout de suite, même si le lointain se construit encore
-		changes.erase(m)
-		_garnir(m)
-		break
+	for m in a_ecarter:
+		if m is int:
+			a_ecarter.erase(m)
+			if _acteurs.has(m) and is_instance_valid(_acteurs[m].double):
+				_acteurs[m].laisser_la_place()
+			break
+	# ce qu'on prend disparaît en quelques images, même si le lointain se construit encore ; jamais d'une traite, l'image se figerait
+	if _presse == null:
+		for m in changes:
+			changes.erase(m)
+			_presse = Souffle.Travail.new(_garnir.bind(m))
+			break
+	if _presse != null:
+		if _presse.avancer(7.0):
+			_presse = null
+		return
 	if _travail != null:
 		if _travail.avancer(8.0 if _prepare else (4.0 if _terrains.size() > 6 else 40.0)):
 			_travail = null
@@ -929,6 +996,15 @@ func _suivre_terrain(p: Vector2) -> void:
 	if d <= 2:
 		_travail = Souffle.Travail.new(_batir.bind(voulu))
 		return
+	for m in a_ecarter:                    # une fois les voisins posés, et par petites parts : sinon tout se redispose à chaque voisin
+		if m is int:
+			continue
+		a_ecarter.erase(m)
+		if _terrains.has(m) and _terrains[m].pret:
+			_terrains[m].signature = ""
+			_travail = Souffle.Travail.new(_garnir.bind(m))
+			return
+		break
 	# l'herbe près du personnage passe avant les lointains : il ne la rattrape jamais en courant
 	for m in _terrains:
 		var t = _terrains[m]
@@ -1163,11 +1239,23 @@ func _suivre_acteurs(delta: float) -> void:
 			continue
 		# ce que personne ne regarde avance par plus grands pas : même chemin, bien moins de calcul
 		a.attente += delta
-		if a.rythme <= 1 or (_image + a.rang) % a.rythme == 0:
+		if a is Acteur and a.rythme <= 2 and a.vivant() and not a._demarche:
+			a.avancer(delta)
+			if not a.arrive():                             # la moitié du chemin qui restait
+				a.glisser(delta)
+			elif a.rythme == 2:                            # calculé pour deux images d'un coup, celle-ci et la suivante
+				a.suivre(a.attente + delta)
+				a.attente = -delta
+			else:
+				a.suivre(a.attente)
+				a.attente = 0.0
+		elif a.rythme <= 1 or (_image + a.rang) % a.rythme == 0:
 			a.suivre(a.attente)
 			if a.rythme > 1 and a is Acteur:
 				a.avancer(a.attente)
 			a.attente = 0.0
+		elif a is Acteur and a.rythme == 2:                # entre deux, il continue sur sa lancée
+			a.glisser(delta)
 	for a in _masses:                                          # un bâtiment ne cache pas le personnage
 		if is_instance_valid(a) and is_instance_valid(a.double):
 			a.degager_la_vue(camera.global_position, Vector3.INF if partie.vue_haute or abrite else vise_vu, delta, (_image + a.rang) % 6 == 0)
@@ -1263,7 +1351,7 @@ func _recenser() -> void:
 			continue
 		else:
 			var pres_m := (14.0 if q is Acteur and q.petit() else 34.0) * finesse       # un poisson se voit moins loin qu'un cerf
-			q.rythme = (1 if d < pres_m else (2 if d < pres_m * 1.8 else 4)) if devant else 10
+			q.rythme = (1 if d < pres_m or q is Vehicules and q.bouge() else (2 if d < pres_m * 1.8 or q is Acteur and q.vivant() else 4)) if devant else 10
 		_vifs.append(q)
 		q.animer(devant)
 
@@ -1320,11 +1408,13 @@ const Bataille3D := preload("res://scripts/vue3d/bataille_3d.gd")
 const Crue3D := preload("res://scripts/vue3d/crue_3d.gd")
 var bataille: Node3D
 var mines: Node3D
+var fosses: Node3D                     # fossés et canaux creusés dans le sol
 var ambiance: Node3D                    # nuages, faisceaux, papillons, feuilles (scripts/vue3d/ambiance_3d.gd)
 var moulins: Node3D
 var physique: Node3D                    # ce qui tombe, roule et flotte (scripts/vue3d/physique_3d.gd)
 const Moulins3D := preload("res://scripts/vue3d/moulins_3d.gd")
 const Mines3D := preload("res://scripts/vue3d/mines_3d.gd")
+const Fosses3D := preload("res://scripts/vue3d/fosses_3d.gd")
 var crue: Node3D
 const Effets := preload("res://scripts/vue3d/effets_3d.gd")
 const Vehicules := preload("res://scripts/vue3d/vehicules_3d.gd")
