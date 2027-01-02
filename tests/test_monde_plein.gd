@@ -42,8 +42,8 @@ func _initialize() -> void:
 						if version == 8 and def.get("categorie", "") in ["arbre", "fruitier"] and gen.milieu_de(gen.sommet_brut(c.x, c.y)) in ["plaine", "collines_nues"]:
 							arbres += 1
 	# par morceau de prairie : les plages en ont pris quelques-uns
-	var plein := float(choses[8]) / morceaux[8]
-	var avant := float(choses[7]) / morceaux[7]
+	var plein: float = float(choses[8]) / morceaux[8]
+	var avant: float = float(choses[7]) / morceaux[7]
 	verifier(plein > avant * 1.1 and plein < avant * 1.6, "la prairie est plus remplie, sans étouffer le jeu (%.1f choses par morceau, avant %.1f)" % [plein, avant])
 	verifier(betes[8] > betes[7] * 1.1 and betes[8] < betes[7] * 2.2, "plus de bêtes (%d, avant %d)" % [betes[8], betes[7]])
 	verifier(arbres == 0, "toujours aucun arbre en plaine")
