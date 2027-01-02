@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, shadows_disabled;
+render_mode cull_disabled, shadows_disabled, fog_disabled;      // sans la brume : sinon il se perd dans le ciel
 // Un oiseau vu de loin, dans un vol (scripts/vue3d/vols_3d.gd) : il bat des ailes, puis plane un instant.
 // UV.x : distance au corps le long de l'aile ; UV.y : 1 sous le ventre. INSTANCE_CUSTOM : instant de départ, clarté, entrain.
 #include "res://assets/shaders/relief/lumiere.gdshaderinc"

@@ -31,7 +31,11 @@ func _tous() -> Array:
 ## Le niveau de l'eau sous sa roue (m), tel que le terrain le fait.
 func niveau(c: Dictionary, p: Vector2, tour: float) -> float:
 	var w := RoueAEau.moyeu(c, p, tour)
-	return vue.relief(vue.altitude(w.x, w.y)) - float(vue.conf["relief"]["berge_m"])
+	var v: Vallees = vue.carte.gen.vallees
+	var eau := v.eau(w) if v != null else NAN
+	if is_nan(eau):
+		return vue.relief(vue.altitude(w.x, w.y)) - float(vue.conf["relief"]["berge_m"])
+	return eau
 
 
 ## Les moulins qui touchent ce morceau : [place, tour, réglage, niveau de l'eau].

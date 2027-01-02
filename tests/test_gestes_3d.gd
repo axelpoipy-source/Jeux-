@@ -39,6 +39,12 @@ func _initialize() -> void:
 		n += 1
 	# ---- de la marche à la course et retour en 0,3 s, arrêt dès la touche lâchée, clavier perdu (Axel, 2/1/2027)
 	var ou: Vector2 = h.position
+	# on part d'où rien n'arrête ni ne mouille vers la droite : dans l'eau, on ne court pas
+	for k in 400:
+		var q: Vector2 = ou + Vector2.from_angle(k * 2.4) * sqrt(k) * 14.0
+		if range(0, 130, 5).all(func(x): return m.eau_a(q + Vector2(x, 0)) == 0 and m.libre(q + Vector2(x, 0), 7.0, h)):
+			h.position = q
+			break
 	_touches(["droite"])
 	for i in 90:
 		await process_frame

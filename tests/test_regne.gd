@@ -137,6 +137,9 @@ func _jouer() -> void:
 	var h: Node2D = _partie.humain
 	_partie.monde.placer_objet("feu_tribu", h.position + Vector2(40, 0))
 	_partie.monde.placer_objet("puits", h.position + Vector2(70, 60))
+	for o in _partie.monde.autour(h.position + Vector2(-60, 60), 60.0):      # comme à la pose, rien de ce qui poussait là ne reste devant
+		if not o.def.has("camp"):
+			_partie.monde.retirer_objet(o)
 	var four: Node2D = _partie.monde.placer_objet("four_potier", h.position + Vector2(-60, 60))
 	_etat.gestion_tribu = true
 	_etat.etat_tribu = 100.0

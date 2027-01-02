@@ -403,9 +403,10 @@ func _mouiller() -> void:
 	for x in _quai["petits"]:
 		var devant: Vector2 = x[0] + Vector2.from_angle(x[1]) * 26.0
 		var autres: Array = pris.filter(func(q): return q[2] > 11.0) + [pris[0]]
-		x.append(_coins(devant, b, autres, 13.0))
-		if x[2].is_empty():                    # serrée entre deux coques : elle sort au plus juste
-			x[2] = _coins(devant, b, autres, 10.5)
+		x.append([])
+		for ecart in [15.0, 13.0, 10.5]:       # large d'abord ; serrée entre deux coques, elle sort au plus juste
+			if x[2].is_empty():
+				x[2] = _coins(devant, b, autres, ecart)
 
 
 ## Les lieux de pêche qu'on atteint depuis p sans toucher aucun de ces navires : un chemin chacun.

@@ -207,7 +207,7 @@ func _avancer(b: Array, dt: float) -> void:
 	v.y -= G * dt
 	var p: Vector2 = b[P]
 	var sol: float = vue.pied_a(p)
-	var eau: float = vue.eau(p)
+	var eau: float = vue.surface(p)
 	var trempe := 0.0
 	if eau > sol + 0.02 and not vue.carte.sur_pont(p):
 		trempe = clampf((eau - b[Y] + r) / (2.0 * r), 0.0, 1.0)

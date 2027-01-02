@@ -125,6 +125,14 @@ souffle={
 "type": "float",
 "value": 1.0
 }
+debit={
+"type": "vec2",
+"value": Vector2(0, 1)
+}
+houle={
+"type": "vec2",
+"value": Vector2(0, 1)
+}
 nuit={
 "type": "float",
 "value": 0.0

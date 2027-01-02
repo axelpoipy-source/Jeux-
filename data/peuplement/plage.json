@@ -1,0 +1,223 @@
+{
+ "_doc": "La plage (Axel, 02/01/2027 : « il faut des vagues sur la mer et des plages »), mondes de version 8 et plus. « de_l_eau_cases » : à quelle distance de la mer, en cases (1 m). Du bord vers la terre : ce que la vague laisse, le bois flotté en haut de la grève, puis l'herbe des dunes.",
+ "regles": [
+  {
+   "biomes": [
+    "cote"
+   ],
+   "type": "plage",
+   "tag": "decoratif",
+   "grappe": [
+    2,
+    4
+   ],
+   "etalement_px": 40,
+   "chance": 0.75,
+   "depuis_version": 8,
+   "de_l_eau_cases": [
+    2.5,
+    7
+   ],
+   "objets": [
+    {
+     "id": "coquillages_1",
+     "poids": 3
+    },
+    {
+     "id": "coquillages_2",
+     "poids": 3
+    },
+    {
+     "id": "coquillages_3",
+     "poids": 3
+    },
+    {
+     "id": "etoile_de_mer_1",
+     "poids": 1
+    },
+    {
+     "id": "etoile_de_mer_2",
+     "poids": 1
+    },
+    {
+     "id": "algues_1",
+     "poids": 2
+    },
+    {
+     "id": "algues_2",
+     "poids": 2
+    },
+    {
+     "id": "algues_3",
+     "poids": 2
+    }
+   ],
+   "commentaire": "La laisse de mer : coquillages et algues, là où la vague s'arrête."
+  },
+  {
+   "biomes": [
+    "cote"
+   ],
+   "type": "plage",
+   "tag": "interactif",
+   "grappe": [
+    1,
+    1
+   ],
+   "etalement_px": 40,
+   "chance": 0.18,
+   "depuis_version": 8,
+   "de_l_eau_cases": [
+    2,
+    6
+   ],
+   "objets": [
+    {
+     "id": "moules",
+     "poids": 2
+    },
+    {
+     "id": "galets_1",
+     "poids": 1
+    },
+    {
+     "id": "galets_3",
+     "poids": 1
+    }
+   ],
+   "commentaire": "Moules et galets rejetés par la mer."
+  },
+  {
+   "biomes": [
+    "cote"
+   ],
+   "type": "plage",
+   "tag": "decoratif",
+   "grappe": [
+    1,
+    1
+   ],
+   "etalement_px": 40,
+   "chance": 0.3,
+   "depuis_version": 8,
+   "de_l_eau_cases": [
+    6,
+    16
+   ],
+   "objets": [
+    {
+     "id": "bois_flotte_1",
+     "poids": 1
+    },
+    {
+     "id": "bois_flotte_2",
+     "poids": 1
+    },
+    {
+     "id": "bois_flotte_3",
+     "poids": 1
+    }
+   ],
+   "commentaire": "Bois flotté, en haut de la grève."
+  },
+  {
+   "biomes": [
+    "cote"
+   ],
+   "type": "plage",
+   "tag": "decoratif",
+   "grappe": [
+    1,
+    1
+   ],
+   "etalement_px": 40,
+   "chance": 0.22,
+   "depuis_version": 8,
+   "de_l_eau_cases": [
+    7,
+    18
+   ],
+   "objets": [
+    {
+     "id": "coquillages_1",
+     "poids": 1
+    },
+    {
+     "id": "coquillages_3",
+     "poids": 1
+    }
+   ],
+   "commentaire": "Quelques coquillages plus haut sur le sable."
+  },
+  {
+   "biomes": [
+    "cote"
+   ],
+   "type": "plage",
+   "tag": "decoratif",
+   "grappe": [
+    3,
+    6
+   ],
+   "etalement_px": 40,
+   "chance": 0.8,
+   "depuis_version": 8,
+   "de_l_eau_cases": [
+    9,
+    40
+   ],
+   "objets": [
+    {
+     "id": "oyat_1",
+     "poids": 4
+    },
+    {
+     "id": "oyat_2",
+     "poids": 4
+    },
+    {
+     "id": "oyat_3",
+     "poids": 4
+    },
+    {
+     "id": "panicaut_1",
+     "poids": 1
+    },
+    {
+     "id": "panicaut_2",
+     "poids": 1
+    },
+    {
+     "id": "panicaut_3",
+     "poids": 1
+    }
+   ],
+   "commentaire": "L'herbe des dunes, du côté de la terre."
+  },
+  {
+   "biomes": [
+    "cote"
+   ],
+   "type": "plage",
+   "tag": "decoratif",
+   "grappe": [
+    1,
+    3
+   ],
+   "etalement_px": 40,
+   "chance": 0.07,
+   "depuis_version": 8,
+   "de_l_eau_cases": [
+    2,
+    16
+   ],
+   "objets": [
+    {
+     "id": "goeland",
+     "poids": 1
+    }
+   ],
+   "commentaire": "Goélands posés sur le sable."
+  }
+ ]
+}

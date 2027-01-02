@@ -169,13 +169,23 @@ func _initialize() -> void:
 	_mains_vides()
 	var a: Node = m.placer_objet("silex_sol", h.position + Vector2(-16, 0))
 	var b: Node = m.placer_objet("silex_sol", h.position + Vector2(0, -24))
-	var loin: Node = m.placer_objet("silex_sol", h.position + Vector2(0, 110))
+	var vers_loin := Vector2(0, 110)        # du côté le plus plat : derrière une butte, on ne la verrait pas
+	var bute := INF
+	for k in 16:
+		var essai := Vector2.from_angle(PI / 2.0 + k * PI / 8.0) * 110.0
+		var creux := 0.0
+		for e in range(1, 7):
+			creux = maxf(creux, absf(v.hauteur(h.position + essai * e / 6.0) - v.hauteur(h.position)))
+		if creux < bute - 0.05 and absf(essai.angle_to(Vector2(60, 40))) > 0.9 and absf(essai.angle_to(Vector2(0, -24))) > 0.6 and absf(essai.angle_to(Vector2(-16, 0))) > 0.6:
+			bute = creux
+			vers_loin = essai
+	var loin: Node = m.placer_objet("silex_sol", h.position + vers_loin)
 	await _regarder(h.position + Vector2(60, 40))
 	_dire(p.hud._selection == null, "le regard ailleurs, rien n'est présélectionné, même à ses pieds")
 	await _appui("agir")
 	_dire(is_instance_valid(a) and is_instance_valid(b) and not a.epuise and not b.epuise, "et la touche ne ramasse rien")
 	var ici := h.position
-	await _regarder(loin.position, 0.15)
+	await _regarder(loin.position, 0.08)
 	_dire(r.visee.vu()["o"] == loin and p.hud._selection == null, "ce qu'il vise de loin se nomme, sans être à prendre" + _vue())
 	await _appui("agir", 60)
 	_dire(h.position.distance_to(ici) < 1.0 and is_instance_valid(loin) and not loin.epuise, "il ne part pas le chercher tout seul")

@@ -82,7 +82,12 @@ func preparer(brut: PackedVector2Array, gene: Array) -> Dictionary:
 			break
 		res.append_array(tour)
 		i = j
-	return {"pts": cite.adoucir(res, float(c["max_u"])) if res.size() != pts.size() else res, "accroches": bouts, "arret": arret}
+	if res.size() != pts.size():           # un détour se lisse à son tour, sans raccourcir la route
+		var bout := res[-1]
+		res = cite.adoucir(res, float(c["max_u"]))
+		if res[-1].distance_to(bout) > 4.0:
+			res.append(bout)
+	return {"pts": res, "accroches": bouts, "arret": arret}
 
 
 func _refus(p: Vector2, murs: Array) -> String:

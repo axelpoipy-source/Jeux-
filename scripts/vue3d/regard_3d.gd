@@ -182,7 +182,7 @@ func poser(h: Node2D, dt: float) -> bool:
 	var oeil := pieds + _tete + Vector3(0, float(c["yeux_m"]), 0) + devant * (float(c["devant_m"]) + float(c["baisse_devant_m"]) * clampf(-sin(tangage + _penche), 0.0, 1.0) * (1.0 - _recul))      # qui baisse la tête l'avance
 	_recul = move_toward(_recul, 1.0 if h.en_bateau() else 0.0, dt * 2.0)
 	oeil += (Vector3.UP - devant) * float(c["rame_m"]) * _recul      # ses mains passent devant ses yeux quand il rame
-	oeil.y = maxf(oeil.y, vue.eau(h.position) + 0.36) if vue.carte.eau_a(h.position) != 0 else oeil.y
+	oeil.y = maxf(oeil.y, vue.surface(h.position) + 0.36) if vue.carte.eau_a(h.position) != 0 else oeil.y
 	oeil.y = maxf(oeil.y, vue.hauteur(Vector2(oeil.x, oeil.z) * vue.U + vue.origine) + float(c["sol_m"]))      # couché, jamais sous l'herbe
 	var d := smoothstep(0.0, 1.0, part)
 	_fermer_les_yeux(h, dt)
