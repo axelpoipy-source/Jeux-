@@ -355,7 +355,7 @@ func _degager_la_vue(d: float) -> void:
 	var oeil: Vector3 = vue.camera.global_position
 	var lui: Vector3 = vue.vise_vu
 	var long := oeil.distance_to(lui)
-	if long < 0.5 and _effaces.is_empty():
+	if (long < 0.5 or vue.regard.part > 0.5 and not vue.partie.vue_haute) and _effaces.is_empty():
 		return
 	# rien n'a bougé depuis un tour complet : ce qui cachait le personnage le cache toujours
 	if vue.partie.vue_haute or oeil.distance_squared_to(_vu_d_ici[0]) + lui.distance_squared_to(_vu_d_ici[1]) > 0.02:
@@ -364,7 +364,11 @@ func _degager_la_vue(d: float) -> void:
 	_calme += 1
 	_coup = (_coup + 1) % 12           # chercher coûte : un tiers des espèces par image ; pâlir se fait à chaque image
 	var gens: PackedVector3Array = vue.bataille.a_montrer() if vue.partie.vue_haute else PackedVector3Array()
-	if _coup % 2 == 1 or _calme > 14 and _calme % 120 > 12:
+	if vue.regard.part > 0.5 and not vue.partie.vue_haute:      # par ses yeux, rien ne le cache : le tronc qu'il entaille reste plein
+		for nom in _effaces:
+			for e in _effaces[nom].values():
+				e["voulu"] = false
+	elif _coup % 2 == 1 or _calme > 14 and _calme % 120 > 12:
 		pass
 	elif vue.partie.vue_haute:
 		_chercher_au_dessus(gens, oeil, lui)

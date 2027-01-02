@@ -150,8 +150,9 @@ var _pales: Array = []
 func _s_effacer(d: float) -> void:
 	if modele == "" or double == vue.partie.humain or not ("def" in double and double.def.has("comportement") or not "def" in double):
 		return
-	var pres := maxf(1.3, _demi + 0.9)
-	var veut := clampf((d - pres) / 1.0, 0.12, 1.0)
+	var yeux: bool = vue.regard.part > 0.5     # par ses yeux, on regarde les gens et les bêtes en face : ils ne pâlissent que contre le visage
+	var pres := maxf(0.45, _demi * 0.6) if yeux else maxf(1.3, _demi + 0.9)
+	var veut := clampf((d - pres) / (0.4 if yeux else 1.0), 0.12, 1.0)
 	if veut >= 1.0 and _pale >= 1.0 or absf(veut - _pale) < 0.01:
 		return
 	_palir(move_toward(_pale, veut, 0.12))

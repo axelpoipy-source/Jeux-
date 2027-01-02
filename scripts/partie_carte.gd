@@ -1179,7 +1179,7 @@ func _cadrer(delta: float = -1.0) -> void:
 ## Par ses yeux, reculer le fait voir de dehors ; la caméra libre, elle, avance ou recule elle-même.
 func zoomer(pas: int) -> void:
 	if vue3d != null and monde.en_3d() and (vue3d.regard.libre or vue3d.regard.part > 0.0):
-		if pas < 0 and not vue3d.regard.libre:
+		if pas < 0 and not vue3d.regard.libre and not vue3d.regard.obligatoire():
 			vue3d.regard.choisir_yeux(false)
 		return
 	super(pas)
@@ -1273,13 +1273,23 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ toucher et actions
+## Le joueur voit par les yeux de son personnage : c'est le point du milieu qui dit ce qu'on touche
+## (scripts/vue3d/visee_3d.gd).
+func par_ses_yeux() -> bool:
+	return vue3d != null and monde != null and monde.en_3d() and vue3d.regard.yeux()
+
+
+## Où l'on voit cette bête : lancée, son image en 3D freine et tourne avec son poids, et peut être à quelques pas de sa
+## place dans les règles. Par ses yeux, c'est l'image que l'on vise : c'est elle que le coup doit toucher.
+func la_ou_on_la_voit(o: Node2D) -> Vector2:
+	return vue3d.regard.visee.place_vue(o) if par_ses_yeux() else o.position
+
+
 ## Quand le joueur a choisi ce qu'il ramasse et que rien d'autre n'est sous la main, la main va le
 ## chercher aussi loin que le ramassage continu : sans cela elle s'effacerait à deux pas du silex voulu.
 func objet_a_portee(h: Node2D) -> Node:
-	if vue3d != null and monde.en_3d():
-		var vu: Node = vue3d.regard.sous_les_yeux(h)
-		if vu != null:
-			return vu
+	if par_ses_yeux():
+		return vue3d.regard.visee.cible() if h == humain else null      # ce qu'il vise, et rien d'autre (Axel, 2 janvier)
 	var o: Node = monde.objet_proche(h.position, h.portee, _besoins_de(h))
 	# un champ : ce que dit la houe ou la graine en main, sinon ce qui est mûr sous la main ; boire quand on a
 	# soif, ou quelqu'un tout près, passent avant
@@ -1314,7 +1324,7 @@ func agir_le_plus_proche() -> void:
 ## Touche d'action (ou bouton main) maintenue : dès que le meneur a fini son geste, il va au prochain
 ## objet à ramasser autour de lui (data/controles.json, « ramassage_continu »), jusqu'au relâché.
 func ramasser_autour() -> void:
-	if humain == null or monde == null:
+	if humain == null or monde == null or par_ses_yeux():
 		return
 	if se_defendre() or humain.occupe() or humain.cible_objet != null:
 		return
@@ -1353,6 +1363,8 @@ var _defense: Node = null      # le prédateur auquel le meneur fait déjà face
 ## est tout près sans attaquer (il recule, il passe), le meneur reste debout face à lui (« garde_px »).
 ## Vrai : rien ne se cueille.
 func se_defendre() -> bool:
+	if par_ses_yeux():
+		return false                 # il se tourne lui-même vers ce qui le menace
 	if joystick and joystick.direction != Vector2.ZERO:
 		return false
 	if InputMap.has_action("haut") and Input.get_vector("gauche", "droite", "haut", "bas") != Vector2.ZERO:
@@ -1452,7 +1464,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if h == null or not is_instance_valid(o) or not o.est_interactif():
 		return
 	# la main tenue ramasse : elle ne fait jamais entrer dans une grotte, ni en sortir (critique du 23/12)
-	if h == humain and o.est_entree() and hud and hud.main_tenue():
+	if h == humain and o.est_entree() and hud and hud.main_tenue() and not par_ses_yeux():
 		return
 	# un meuble qui ne sert qu'à embellir : le toucher, c'est le déplacer
 	if h == humain and str(o.def.get("action", "")) == "amenager":
@@ -1508,7 +1520,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	var id: int = h.membre_id
 	if Chasse.a_traquer(o):
 		# de trop loin pour frapper, il s'approche d'abord ; le coup porte au bon instant du geste
-		if h.position.distance_to(o.position) > Chasse.portee_coup(o) + 4.0:
+		if h.position.distance_to(o.position) > Chasse.portee_coup(o) + 4.0 and not (h == humain and par_ses_yeux()):
 			h.aller_agir(o)
 		else:
 			Chasse.attaquer(o, h)
@@ -1819,6 +1831,8 @@ func commencer_placement(r: Dictionary) -> void:
 		deplacer_regard(p - monde.regard)      # la vue glisse jusqu'à la première place libre
 	elif humain and not hud.montre_point(p):
 		p = humain.position + Vector2(0, 40)
+	if par_ses_yeux():
+		tour_garde = vue3d.regard.visee.tour_de_face()
 	_tenir_plan(r, p)
 
 
@@ -2019,7 +2033,7 @@ func valider_placement() -> void:
 		camp.deplacer_chantier(tenu, p, a)
 		return
 	var o: Node = camp.poser_chantier(r, p, a)
-	if o and humain and not vue_haute and not humain.occupe() and camp.deposable(o):
+	if o and humain and not vue_haute and not humain.occupe() and camp.deposable(o) and not par_ses_yeux():
 		hud.marquer_cible(o)
 		humain.aller_agir(o)
 

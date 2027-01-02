@@ -191,7 +191,7 @@ func _suivre_les_coups(delta: float) -> void:
 		if _coups.is_empty() or not is_instance_valid(_fente):
 			_fente = null
 			return
-		var vers: Vector2 = _fente.position - position
+		var vers: Vector2 = (partie.la_ou_on_la_voit(_fente) if partie != null and partie.has_method("la_ou_on_la_voit") and partie.humain == self else _fente.position) - position
 		if vers.length() > _fente_px:
 			var p := position + vers.normalized() * vitesse * 1.6 * delta
 			if carte.libre(p, 4.0, self):
@@ -821,7 +821,7 @@ func _commandes(delta: float) -> bool:
 	# clavier : huit directions
 	var dir := Vector2.ZERO
 	if InputMap.has_action("haut"):
-		dir = Vector2.ZERO if partie != null and (partie.get("vue_haute") == true or camera_libre() or partie.hud != null and partie.hud.trace.actif) else Input.get_vector("gauche", "droite", "haut", "bas")
+		dir = Vector2.ZERO if partie != null and (partie.get("vue_haute") == true or camera_libre() or partie.hud != null and partie.hud.trace.actif and not partie.par_ses_yeux()) else Input.get_vector("gauche", "droite", "haut", "bas")
 	if carte.en_3d():
 		dir = carte.vue3d.tourner(dir)
 	if dir != Vector2.ZERO:

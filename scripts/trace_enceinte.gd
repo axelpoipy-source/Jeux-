@@ -26,6 +26,8 @@ var _calque: Node2D = null
 var _zone: ZonePose = null
 var _zoom_avant := 0.0
 var _betes := 0                          # enclos fermé : combien de bêtes son herbe nourrit
+var _des_yeux := false                   # par les yeux du personnage : on trace au bout du regard, en marchant
+var _appui_sol := Vector2.INF
 var _etat := ""                          # "fermee", "ouverte", "sans_porte" ou ""
 
 
@@ -160,7 +162,8 @@ func commencer(f: String) -> void:
 	boutons["tour"].visible = _propose_un_tour()
 	if _propose_un_tour() and (_sans_porte() or enceinte().murs.is_empty() and enceinte().plans.is_empty()):
 		proposer(false)
-	if not p.vue_haute:
+	_des_yeux = hud.par_ses_yeux()
+	if not p.vue_haute and not _des_yeux:
 		_zoom_avant = p._zoom_cible
 		p.regard_trace = _centre()
 		p._zoom_cible = _zoom_pour(_cadre())
@@ -471,7 +474,21 @@ func entree(event: InputEvent) -> bool:
 		if event.is_action("menu"):
 			arreter()
 			return true
+		if _des_yeux:
+			if event.is_action("agir"):
+				valider()
+			elif event.keycode == KEY_BACKSPACE:
+				reprendre()
+			elif event.is_action("tri"):
+				_choisir_gomme(not gomme)
+			elif event.is_action("camp") and boutons["tour"].visible:
+				proposer(true)
+			else:
+				return false
+			return true
 		return ["agir", "utiliser", "suivant"].any(func(a): return event.is_action(a))
+	if _des_yeux and event is InputEventMouse and not hud.partie.vue3d.regard.tenue():
+		return false                 # le doigt tourne la tête ; c'est le bouton de l'outil qui trace
 	if event is InputEventMouseMotion:
 		_pointeur = event.position
 		if _tenu:
@@ -487,22 +504,60 @@ func entree(event: InputEvent) -> bool:
 		return false
 	_pointeur = event.position
 	if event.pressed:
-		_tenu = true
-		_appui = event.position
-		_trait = []
-		_refus = {}
-		_retenir()
+		_poser(event.position)
 	elif _tenu:
+		_lever(event.position)
+	return true
+
+
+func _poser(ou: Vector2) -> void:
+	_tenu = true
+	_appui = ou
+	_appui_sol = hud._point_du_monde(ou)
+	_trait = []
+	_refus = {}
+	_retenir()
+
+
+func _lever(ou: Vector2) -> void:
+	if _tenu:
 		_tenu = false
 		if _appui != Vector2.INF:
-			_toucher(hud._point_du_monde(event.position))
+			_toucher(hud._point_du_monde(ou))
 		elif not gomme:
 			_donner_une_porte()
 			_changer()
 		if _passe[-1][0] == neuf:
 			_passe.pop_back()
 			_changer()
-	return true
+
+
+## Le bouton de l'outil, au téléphone : tenu, il trace au bout du regard.
+func poser_la_main() -> void:
+	if actif and not _tenu:
+		_poser(hud._visee().milieu())
+
+
+func lever_la_main() -> void:
+	if actif:
+		_lever(hud._visee().milieu())
+
+
+## Par ses yeux, le trait suit ce que montre le milieu de l'écran, qu'on tourne la tête ou qu'on marche.
+func _suivre_le_regard() -> void:
+	if not _tenu:
+		return
+	var p: Vector2 = hud._point_du_monde(hud._visee().milieu())
+	if _appui != Vector2.INF:
+		if p.distance_to(_appui_sol) < Enceinte.pas() * 0.7:
+			return
+		if _propose and not gomme:
+			neuf = {}
+			_propose = false
+		_appui = Vector2.INF
+		_tracer_jusqu_a(_appui_sol)
+	if _trait.is_empty() or Enceinte.case_de(p) != _trait[-1]:
+		_tracer_jusqu_a(p)
 
 
 func _glisser() -> void:
@@ -536,6 +591,13 @@ func _process(delta: float) -> void:
 	_mot.visible = montre
 	if not montre:
 		return
+	if _des_yeux:
+		if not hud.par_ses_yeux():
+			arreter()
+			return
+		_suivre_le_regard()
+		_placer()
+		return
 	# près du bord, le trait en cours emmène le regard ; au clavier, il se promène
 	var ecran: Vector2 = get_viewport().get_visible_rect().size
 	var d := Input.get_vector("gauche", "droite", "haut", "bas") if InputMap.has_action("haut") else Vector2.ZERO
@@ -564,6 +626,8 @@ func _placer() -> void:
 	for b in boutons.values():
 		b.custom_minimum_size = Vector2(c, c)
 	_barre.reset_size()
+	if _des_yeux:      # la souris mène le regard : chaque bouton a sa touche
+		_mot.text += "\n" + (str(t["touches_yeux"]) % [Donnees.touche_de("agir"), Donnees.touche_de("tri")] if hud._souris else str(t["bouton_yeux"]))
 	_mot.reset_size()
 	var e: Vector2 = hud._taille_ecran()
 	_barre.position = Vector2((e.x - _barre.size.x) / 2.0, e.y - _barre.size.y - 6.0).round()
