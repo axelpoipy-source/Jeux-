@@ -440,8 +440,9 @@ func _finir_sol_en_vue() -> void:
 		return
 	var c := morceau_de(point_vu())
 	var r := int(Donnees.carte.get("rayon_morceaux", 2))
-	var a := morceau_de(_vue.position)
-	var b := morceau_de(_vue.end)
+	var vue := Rect2(point_vu(), Vector2.ZERO).grow(96.0) if en_3d() else _vue      # en 3D, personne ne voit ces tuiles : rien ne presse, sauf sous ses pieds
+	var a := morceau_de(vue.position)
+	var b := morceau_de(vue.end)
 	var vus := {}
 	for y in range(maxi(a.y, c.y - r), mini(b.y, c.y + r) + 1):
 		for x in range(maxi(a.x, c.x - r), mini(b.x, c.x + r) + 1):
@@ -647,7 +648,7 @@ func _poser_en_attente(duree_image := 0.0) -> void:
 ## Microsecondes qu'une image donne au chargement du monde.
 func _budget_chargement(duree_image: float) -> int:
 	return int(maxf(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 1000.0,
-		minf(duree_image, 0.2) * 1e6 * float(Donnees.carte.get("chargement_part_image", 0.0))))
+		minf(duree_image, 0.2) * 1e6 * float(Donnees.carte.get("chargement_part_image", 0.0)) * (0.5 if en_3d() else 1.0)))      # la 3D a ses propres travaux à faire tenir dans l'image
 
 
 func _poser_suivant() -> void:

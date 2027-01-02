@@ -48,6 +48,64 @@ var P=window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype;
 if(P){var lire=P.getParameter;P.getParameter=function(p){return p===3089?this.isEnabled(p):lire.call(this,p);};}
 })();"""
 
+## La souris tenue (première personne, caméra libre) se lit sans l'accélération du système : c'est elle qui, sous Windows,
+## ajoute de faux grands mouvements en arrière. Un navigateur qui ne sait pas le faire la tient comme avant.
+const SOURIS := """(function(){
+var P=window.Element&&Element.prototype;if(!P||!P.requestPointerLock||window.__souris)return;
+window.__souris=true;var tenir=P.requestPointerLock;
+P.requestPointerLock=function(){var e=this,r;
+	try{r=tenir.call(e,{unadjustedMovement:true});}catch(x){return tenir.call(e);}
+	if(r&&r.catch)return r.catch(function(x){if(x&&x.name==='NotSupportedError')return tenir.call(e);});
+	return r;};
+})();"""
+
+## Les touches vraiment tenues, comptées par la page entière. Le jeu n'écoute que son image : la fenêtre quittée, le menu
+## du navigateur ouvert par Alt, un clic à côté, et il ne savait jamais que la touche était relâchée (Axel, 2/1/2027 :
+## « parfois la touche pour avancer reste bloquée »).
+const TOUCHES := """(function(){
+if(window.__touches)return;
+var T=window.__touches={n:0,partie:0},m={};
+function compter(){T.n=Object.keys(m).length;}
+function tout(){m={};T.n=0;T.partie++;}
+window.addEventListener('keydown',function(e){m[e.code]=1;compter();if(e.key==='Alt')e.preventDefault();},true);
+window.addEventListener('keyup',function(e){delete m[e.code];compter();if(e.key==='Alt')e.preventDefault();},true);
+window.addEventListener('blur',tout);
+document.addEventListener('visibilitychange',function(){if(document.hidden)tout();});
+})();"""
+
+var _touches: JavaScriptObject = null
+var _parties := 0
+var _seul := 0                         # images de suite où le jeu croit tenir une touche que personne ne tient
+
+
+## Le jeu a perdu le clavier : toute touche encore tenue est relâchée.
+func lacher_les_touches() -> void:
+	for action in Donnees.controles:
+		if not InputMap.has_action(action) or not Input.is_action_pressed(action):
+			continue
+		for e in InputMap.action_get_events(action):
+			if e is InputEventKey:
+				var r: InputEventKey = e.duplicate()
+				r.pressed = false
+				Input.parse_input_event(r)
+
+
+func _notification(quoi: int) -> void:
+	if quoi == NOTIFICATION_APPLICATION_FOCUS_OUT or quoi == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		lacher_les_touches()
+
+
+func _surveiller_les_touches() -> void:
+	var p := int(_touches.partie)
+	if p != _parties:
+		_parties = p
+		lacher_les_touches()
+	_seul = _seul + 1 if int(_touches.n) == 0 and ["haut", "bas", "gauche", "droite", "courir"].any(func(a): return InputMap.has_action(a) and Input.is_action_pressed(a)) else 0
+	if _seul > 3:
+		_seul = 0
+		lacher_les_touches()
+
+
 var _js: JavaScriptObject = null
 var _t := 0.0
 var _delta := 0.0
@@ -59,13 +117,20 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = -1000         # avant tout ce qui bouge
 	if OS.has_feature("web"):
+		JavaScriptBridge.eval(SOURIS, true)
 		JavaScriptBridge.eval(JS % JSON.stringify(Donnees.reglages.get("cadence", {})), true)
 		_js = JavaScriptBridge.get_interface("__cadence")
+		JavaScriptBridge.eval(TOUCHES, true)
+		_touches = JavaScriptBridge.get_interface("__touches")
 
 
 func _process(delta: float) -> void:
 	_image = Engine.get_process_frames()
 	_delta = delta
+	_ordinaire = lerpf(_ordinaire, clampf(delta / maxf(0.01, Engine.time_scale), 0.004, 0.25), 0.06)
+	_plafond = maxf(0.05, _ordinaire * 1.7)
+	if _touches != null:
+		_surveiller_les_touches()
 	if _js != null:
 		var t := float(_js.t)
 		var d := (t - _t) / 1000.0
@@ -80,7 +145,15 @@ func _process(delta: float) -> void:
 
 ## Temps à faire avancer dans cette image pour ce que suit l'œil : le personnage dirigé et la caméra.
 func pas(delta: float) -> float:
-	return _delta if _js != null and delta > 0.0 and _image == Engine.get_process_frames() else delta
+	var d: float = _delta if _js != null and delta > 0.0 and _image == Engine.get_process_frames() else delta
+	return minf(d, _plafond * Engine.time_scale) if en_3d else d
+
+
+## En 3D, une image qui s'est fait attendre (un gel) n'envoie pas le personnage un mètre plus loin : il reprend où il en
+## était. Un appareil lent, lui, garde son pas : la limite suit la durée ordinaire de ses images.
+var en_3d := false
+var _plafond := 0.05
+var _ordinaire := 0.017
 
 
 ## Calcul d'une image, en ms, dans le navigateur (0 ailleurs) : s'il est court et que l'image tarde, c'est la carte

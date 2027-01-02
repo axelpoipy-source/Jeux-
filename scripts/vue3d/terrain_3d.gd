@@ -472,7 +472,12 @@ func _leger(def: Dictionary) -> int:
 	return 2 if c in vue.conf["decor"]["legers"] else 1 if c in vue.conf["decor"]["lourds"] else 0
 
 
+var _garni := 0                         # qui garnit en ce moment : un second passage fait taire le premier
+
+
 func garnir(liste: Array) -> void:
+	_garni += 1
+	var moi := _garni
 	for d in _decor:
 		d.queue_free()
 	_decor.clear()
@@ -481,6 +486,10 @@ func garnir(liste: Array) -> void:
 	# les arbres, les pans de roche et ce qu'on a bâti prennent leur place ; pierres et buissons s'en écartent
 	liste.sort_custom(func(a, b): return _leger(a[2]) < _leger(b[2]))
 	for o in liste:
+		if Souffle.trop():
+			await Souffle.pause()
+			if not is_inside_tree() or moi != _garni:
+				return
 		var def: Dictionary = o[2]
 		var ici := Vector3((o[1].x - vue.origine.x) / 16.0, hauteur(o[1]), (o[1].y - vue.origine.y) / 16.0)
 		var nom: String = vue.modele_de(def, o[1])
@@ -499,7 +508,7 @@ func garnir(liste: Array) -> void:
 			add_child(fume)
 			fume.position = ici - position
 			_decor.append(fume)
-		var noeud: Node = o[4] if o.size() > 4 else null
+		var noeud: Node = o[4] if o.size() > 4 and is_instance_valid(o[4]) else null
 		var place: Vector2 = o[1]
 		if o.size() > 5 and o[5] != Vector2.ZERO:            # le pied l'a poussée jusque-là
 			place += o[5]
@@ -519,4 +528,8 @@ func garnir(liste: Array) -> void:
 			if not par.has(x):
 				par[x] = []
 			par[x].append([t, ch, noeud, absi(hash(str(o[0])))])
+	if Souffle.trop():
+		await Souffle.pause()
+		if not is_inside_tree() or moi != _garni:
+			return
 	vue.decor.poser(m, par)
