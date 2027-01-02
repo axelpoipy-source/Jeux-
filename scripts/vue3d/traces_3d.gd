@@ -178,10 +178,11 @@ func _coucher() -> void:
 				if f > _couchee.get_pixel(u, v).r:
 					_couchee.set_pixel(u, v, Color(f, 0, 0))
 	_peinte.update(_couchee)
-	var mt: ShaderMaterial = vue.matiere("herbe")
-	mt.set_shader_parameter("couchee", _peinte)
-	mt.set_shader_parameter("couchee_centre", centre)
-	mt.set_shader_parameter("couchee_cote", COTE_M)
+	for nom in ["herbe", "tapis"]:
+		var mt: ShaderMaterial = vue.matiere(nom)
+		mt.set_shader_parameter("couchee", _peinte)
+		mt.set_shader_parameter("couchee_centre", centre)
+		mt.set_shader_parameter("couchee_cote", COTE_M)
 
 
 ## Lui et les trois plus proches foulent l'herbe : elle s'écarte devant eux.
@@ -196,6 +197,7 @@ func _fouler() -> void:
 		var a = l[k][1] if k < l.size() else null
 		p.append(Vector4(a.position.x, a.position.y, a.position.z, 0.62 if a._bete == false else 0.85) if a != null else Vector4(0, -1000, 0, 0.0))
 	vue.matiere("herbe").set_shader_parameter("passants", p)
+	vue.matiere("tapis").set_shader_parameter("passants", p)
 
 
 func _faire(id: String, p: Vector2, h: int) -> Node3D:

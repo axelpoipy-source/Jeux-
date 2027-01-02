@@ -9,6 +9,7 @@ const U := 16.0
 const COUCHE_PLATE := 1 << 10          # la carte plate vit sur cette couche, que l'écran ne dessine plus
 const Terrain := preload("res://scripts/vue3d/terrain_3d.gd")
 const Piece := preload("res://scripts/vue3d/piece_3d.gd")
+const Tapis := preload("res://scripts/vue3d/tapis_3d.gd")
 const Decor := preload("res://scripts/vue3d/decor_3d.gd")
 const Acteur := preload("res://scripts/vue3d/acteur_3d.gd")
 const GardeRobe := preload("res://scripts/vue3d/garde_robe_3d.gd")
@@ -124,6 +125,9 @@ func configurer(p: Node) -> void:
 	ambiance = preload("res://scripts/vue3d/ambiance_3d.gd").new()
 	ambiance.vue = self
 	add_child(ambiance)
+	vols = preload("res://scripts/vue3d/vols_3d.gd").new()
+	vols.vue = self
+	add_child(vols)
 	moulins = Moulins3D.new()
 	moulins.vue = self
 	add_child(moulins)
@@ -485,7 +489,7 @@ func matiere(nom: String) -> Material:
 	if not _matieres.has(nom):
 		var mt := ShaderMaterial.new()
 		# mêmes matières, autres habitudes : la pierre et le bois prennent la neige, les aiguilles restent l'hiver
-		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % {"bati_mur": "bati_dedans", "aiguilles": "feuillage", "houppes": "feuillage", "houppes_vertes": "feuillage", "houppes_aiguilles": "feuillage", "vivant": "argile", "roche": "argile", "ecorce": "argile", "mur": "argile", "sol_dedans": "argile"}.get(nom, nom))
+		mt.shader = load("res://assets/shaders/relief/%s.gdshader" % {"bati_mur": "bati_dedans", "aiguilles": "feuillage", "houppes": "feuillage", "houppes_vertes": "feuillage", "houppes_aiguilles": "feuillage", "vivant": "argile", "tapis": "herbe", "roche": "argile", "ecorce": "argile", "mur": "argile", "sol_dedans": "argile"}.get(nom, nom))
 		if nom in ["roche", "ecorce"]:
 			mt.set_shader_parameter("peinte", true)
 			mt.set_shader_parameter("peinture", load("res://assets/shaders/relief/bruits/%s_peinte.png" % nom))
@@ -513,9 +517,10 @@ func matiere(nom: String) -> Material:
 		if nom == "galerie":
 			for t in ["roche_peinte", "terre_peinte"]:
 				mt.set_shader_parameter(t, load("res://assets/shaders/relief/bruits/%s.png" % t))
-		if nom == "herbe":
+		if nom in ["herbe", "tapis"]:
 			mt.set_shader_parameter("teinte_recue", true)
-			mt.set_shader_parameter("portee", float(conf["herbe"]["portee_m"]))
+			mt.set_shader_parameter("portee", float(conf["herbe"]["portee_m"]) if nom == "herbe" else Tapis.portee(self))
+			mt.set_shader_parameter("pres", 0.0 if nom == "herbe" else Tapis.pres(self))
 		_matieres[nom] = mt
 	return _matieres[nom]
 
@@ -695,6 +700,7 @@ func _process(delta: float) -> void:
 	_eclaircir_l_herbe()
 	temps.avancer(delta, h)
 	ambiance.avancer(delta, h)
+	vols.avancer(delta, h)
 	if _piece is GrandePiece:
 		_piece.suivre(delta, vise_vu, _nuit_du_ciel())
 		if not _a_preparer.is_empty() and GrandePiece.preparer(self, _a_preparer[0], 1.5):
@@ -755,6 +761,7 @@ func reherber(coin: Vector2, cote: float) -> void:
 			var l: float = t.n * carte.case_u
 			if Rect2(Vector2(m) * l, Vector2(l, l)).grow(2.0).intersects(Rect2(coin, Vector2(cote, cote))):
 				t.a_reherber = true
+				t.tapisse = false
 
 
 func _suivre_terrain(p: Vector2) -> void:
@@ -802,11 +809,18 @@ func _suivre_terrain(p: Vector2) -> void:
 			t.set_meta("sans_herbe", pres)       # un morceau sans herbe ne se redemande pas
 			_travail = Souffle.Travail.new(t.herber.bind(pres))
 			return
+		if pres and t.pret and not t.tapisse:
+			_travail = Souffle.Travail.new(t.tapisser)
+			return
 		if not pres:
 			t.set_meta("sans_herbe", false)
 	if d < 1 << 30:
 		_travail = Souffle.Travail.new(_batir.bind(voulu))
 		return
+	for m in _terrains:                    # le tapis des lointains vient quand tout le pays est là
+		if _terrains[m].pret and not _terrains[m].tapisse:
+			_travail = Souffle.Travail.new(_terrains[m].tapisser)
+			return
 	if _image % 3 != 0:
 		return
 	_tour = (_tour + 1) % maxi(1, _terrains.size())
@@ -876,7 +890,7 @@ func _pres_pret(c: Vector2i) -> bool:
 	for j in range(-1, 2):
 		for i in range(-1, 2):
 			var t = _terrains.get(c + Vector2i(i, j))
-			if t == null or not t.pret or t._herbe.is_empty() and not t.get_meta("sans_herbe", false):
+			if t == null or not t.pret or not t.tapisse or t._herbe.is_empty() and not t.get_meta("sans_herbe", false):
 				return false
 	return true
 
@@ -890,7 +904,7 @@ func complet_en(p: Vector2) -> bool:
 
 func complet() -> bool:
 	var r := _rayon(ici())
-	return _travail == null and _terrains.size() >= (2 * r + 1) * (2 * r + 1) and _terrains.values().all(func(t): return t.pret) \
+	return _travail == null and _terrains.size() >= (2 * r + 1) * (2 * r + 1) and _terrains.values().all(func(t): return t.pret and t.tapisse) \
 		and _terrains.keys().all(func(m): return maxi(absi(m.x - carte.morceau_de(ici()).x), absi(m.y - carte.morceau_de(ici()).y)) > 1 or not _terrains[m]._herbe.is_empty() or _terrains[m].get_meta("sans_herbe", false))
 
 
@@ -919,6 +933,8 @@ func _refaire(m: Vector2i) -> void:
 	if is_instance_valid(vieux) and not vieux._herbe.is_empty():
 		t.visible = false
 		await t.herber(true)
+	if is_instance_valid(t):
+		await t.tapisser()
 	if not is_instance_valid(t):
 		return
 	if not is_instance_valid(vieux) or _terrains.get(m) != vieux:
@@ -1084,6 +1100,8 @@ func _recenser() -> void:
 		else:
 			var pres_m := (14.0 if q is Acteur and q.petit() else 34.0) * finesse       # un poisson se voit moins loin qu'un cerf
 			q.rythme = (1 if d < pres_m else (2 if d < pres_m * 1.8 else 4)) if devant else 10
+			if "pas_de_vie" in q.double:
+				q.double.pas_de_vie = 4 if q.rythme >= 4 and not q.double.def.get("comportement", {}).has("predateur") else 2
 		_vifs.append(q)
 		q.animer(devant)
 
@@ -1140,6 +1158,7 @@ const Bataille3D := preload("res://scripts/vue3d/bataille_3d.gd")
 const Crue3D := preload("res://scripts/vue3d/crue_3d.gd")
 var bataille: Node3D
 var mines: Node3D
+var vols: Node3D                        # les oiseaux qui traversent le pays (scripts/vue3d/vols_3d.gd)
 var ambiance: Node3D                    # nuages, faisceaux, papillons, feuilles (scripts/vue3d/ambiance_3d.gd)
 var moulins: Node3D
 var physique: Node3D                    # ce qui tombe, roule et flotte (scripts/vue3d/physique_3d.gd)
@@ -1368,8 +1387,13 @@ func regler_la_qualite(k: int) -> void:
 	_tailler_l_image()
 	decor.revoir_les_portees()
 	matiere("herbe").set_shader_parameter("portee", float(conf["herbe"]["portee_m"]) * portee_herbe)
+	matiere("tapis").set_shader_parameter("portee", Tapis.portee(self))
+	matiere("tapis").set_shader_parameter("pres", Tapis.pres(self))
 	for mi in get_tree().get_nodes_in_group("herbe_3d"):
 		etendre_l_herbe(mi)
+	for t in _terrains.values():
+		if is_instance_valid(t.tapis):
+			t.tapis.tout_regler()
 
 
 ## Jusqu'où se voit un carré d'herbe : ses vrais brins de près, une seule pointe chacun plus loin.

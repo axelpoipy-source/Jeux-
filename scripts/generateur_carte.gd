@@ -1043,6 +1043,8 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						continue
 				elif not (biome_zone in r.get("biomes", [])):
 					continue
+				if r.has("nappe") and not _dans_la_nappe(r["nappe"], i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2):
+					continue
 				var type: String = r.get("type", "sol")
 				if type in ["crete", "falaise"] and biome_zone != "montagne" and biome_zone != "collines":
 					continue
@@ -1145,6 +1147,22 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 		await _chercher_morceau_de_biome(conf["tanieres"], floori(float(cx) / nt), floori(float(cy) / nt))
 	_tanieres(cx, cy, i0, j0, cote, eau, biomes, res)
 	return res
+
+
+var _nappes: Dictionary = {}
+
+
+## Une règle à « nappe » (data/peuplement/vivant.json) ne joue que par îlots : là où un bruit tiré de la graine est haut.
+func _dans_la_nappe(c: Dictionary, i: int, j: int) -> bool:
+	var nom := str(c["bruit"])
+	if not _nappes.has(nom):
+		var b := FastNoiseLite.new()
+		b.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		b.seed = hash([graine, "nappe", nom]) & 0x7fffffff
+		b.frequency = 1.0
+		b.fractal_type = FastNoiseLite.FRACTAL_NONE
+		_nappes[nom] = b
+	return _nappes[nom].get_noise_2d(i / float(c["long_m"]), j / float(c["long_m"])) > float(c["seuil"])
 
 
 ## Ce qui doit rester rare (generation.json « rares » : les ossements, critique du 24/12) : un morceau de

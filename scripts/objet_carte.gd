@@ -1232,7 +1232,7 @@ func _process(delta: float) -> void:
 	# en 3D, on voit de tous les côtés : une bête un peu loin vit une image sur deux, son modèle lisse son chemin
 	if carte.en_3d() and def.has("comportement") and carte.heros != null and position.distance_squared_to(carte.heros.position) > 57600.0:
 		_en_retard += delta
-		if (Engine.get_process_frames() + index) % 2 == 0:
+		if (Engine.get_process_frames() + index) % pas_de_vie != 0:
 			return
 		delta = _en_retard
 	_en_retard = 0.0
@@ -1240,6 +1240,7 @@ func _process(delta: float) -> void:
 
 
 var _en_retard := 0.0
+var pas_de_vie := 2                    # une image sur tant : 4 quand la vue en 3D ne la montre elle-même qu'une image sur quatre (vue_3d._recenser)
 
 
 ## Revenue près de l'écran : elle bouge de nouveau à chaque image.
