@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head><script>(function(){var f=window.fetch.bind(window),N=7,T=272700304;window.fetch=function(u,o){var s=String(u&&u.url||u);if(!/index\.pck(\?|$)/.test(s))return f(u,o);var k=0,r=null;var st=new ReadableStream({pull:function(c){function lire(){if(!r){if(k>=N){c.close();return;}return f('index.pck.'+(k++)).then(function(x){if(!x.ok)throw new Error('morceau '+k);r=x.body.getReader();return lire();});}return r.read().then(function(v){if(v.done){r=null;return lire();}c.enqueue(v.value);});}return lire();}});return Promise.resolve(new Response(st,{headers:{'Content-Length':String(T),'Content-Type':'application/octet-stream'}}));};})();</script>
+	<head><script>(function(){var f=window.fetch.bind(window),N=8,T=280188944;window.fetch=function(u,o){var s=String(u&&u.url||u);if(!/index\.pck(\?|$)/.test(s))return f(u,o);var k=0,r=null;var st=new ReadableStream({pull:function(c){function lire(){if(!r){if(k>=N){c.close();return;}return f('index.pck.'+(k++)).then(function(x){if(!x.ok)throw new Error('morceau '+k);r=x.body.getReader();return lire();});}return r.read().then(function(v){if(v.done){r=null;return lire();}c.enqueue(v.value);});}return lire();}});return Promise.resolve(new Response(st,{headers:{'Content-Length':String(T),'Content-Type':'application/octet-stream'}}));};})();</script>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>L'Aube des Âges</title>
@@ -111,7 +111,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":272700304,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":280188944,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
