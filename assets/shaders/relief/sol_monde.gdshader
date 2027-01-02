@@ -52,7 +52,7 @@ void fragment() {
 	float net = mix(smoothstep(0.20, 0.32, part + (hp - 0.45) * 0.5) * 0.6, part, smoothstep(0.5, 0.65, part));
 	c = max(c + (lin(vec3(0.44, 0.51, 0.29)) - lin(vec3(0.74, 0.64, 0.46))) * (net - part) * 0.7, vec3(0.01));
 	c *= mix(0.35 + 1.36 * tp, 0.42 + 1.30 * hp, smoothstep(0.15, 0.45, net));
-	vec3 limon = mix(mix(lin(vec3(0.53, 0.48, 0.38)), lin(vec3(0.62, 0.55, 0.42)), smoothstep(0.35, 0.65, b)), lin(vec3(0.80, 0.71, 0.54)), smoothstep(0.5, 14.0, greve.x));      // près de la mer, du sable
+	vec3 limon = mix(mix(lin(vec3(0.46, 0.43, 0.37)), lin(vec3(0.57, 0.53, 0.44)), smoothstep(0.35, 0.65, b)), lin(vec3(0.80, 0.71, 0.54)), smoothstep(0.5, 14.0, greve.x));      // près de la mer, du sable
 	float rive = smoothstep(0.28, 0.36, COLOR.a + (hp - 0.45) * 0.25) * max(smoothstep(0.0, 0.2, part), smoothstep(0.62, 0.80, COLOR.a));
 	c = mix(c, limon * (0.35 + 1.36 * tp), rive);   // la rive est de limon, et le fond aussi
 	vec2 creuse = vec2(0.0);

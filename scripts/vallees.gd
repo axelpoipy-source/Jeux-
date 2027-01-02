@@ -195,7 +195,21 @@ func eau(p: Vector2) -> float:
 	lire(p.x, p.y, gen.reseau.traits_en(p.x, p.y))
 	if n_lac > n:
 		return niveau_lac
-	return niveau if n > -LARGE else NAN
+	return marche(niveau + _berge, pente, c).x - _berge if n > -LARGE else NAN
+
+
+## Une eau de pente forte tombe de marche en marche : le niveau (m) une fois les marches taillées, et ce que la pente y gagne.
+static func marche(niveau: float, pente: float, c: Dictionary) -> Vector2:
+	var l: Array = c["marches_pente"]
+	var w := smoothstep(float(l[0]), float(l[1]), pente)
+	if w <= 0.0:
+		return Vector2(niveau, 1.0)
+	var haut := float(c["marche_m"])
+	var k := floorf(niveau / haut)
+	var f := niveau / haut - k
+	var bas := 1.0 - float(c["marche_part"])
+	var g := clampf((f - bas) / (1.0 - bas), 0.0, 1.0)
+	return Vector2(lerpf(niveau, (k + g * g * (3.0 - 2.0 * g)) * haut, w), lerpf(1.0, 0.25 + 6.0 * g * (1.0 - g) / (1.0 - bas), w))
 
 
 ## Le sol en p, sa vallée creusée (m).

@@ -75,12 +75,15 @@ func batir(v: Node3D, ou: Vector2i, d: Dictionary) -> void:
 				nv = eau.z
 			if not _mer.is_empty():
 				var me := _mer[k].lerp(_mer[k + 1], a).lerp(_mer[k + cote].lerp(_mer[k + cote + 1], a), b)      # (x, y) vers le large, mètres, part d'embouchure
+				var lac := 0.0                   # un lac derrière la dune garde son niveau
+				if not _nappes.is_empty():
+					lac = smoothstep(-3.0, -1.0, maxf(maxf(_nappes[k].x, _nappes[k + 1].x), maxf(_nappes[k + cote].x, _nappes[k + cote + 1].x)))
 				if _plages and me.z > -7.0:      # tout près de la mer, une rivière est déjà à son niveau
 					var y0 := ey
-					ey = lerpf(ey, mer_y, smoothstep(-7.0, 0.5, me.z))
+					ey = lerpf(ey, mer_y, smoothstep(-7.0, 0.5, me.z) * (1.0 - lac))
 					h += minf(ey - y0, 0.0) * smoothstep(-1.5, 0.0, nv)
 				if me.w < 1.0 and me.z > -30.0:
-					var ici := 1.0 - me.w
+					var ici := (1.0 - me.w) * (1.0 - lac)
 					var pl: Dictionary = vue.conf["vagues"]
 					if me.z > 0.0:
 						h = lerpf(h, mer_y - float(pl["fond_m"]) * (1.0 - exp(-me.z * float(pl["fond_pente"]) / float(pl["fond_m"]))), ici)
@@ -214,7 +217,7 @@ func _modeler(k: int, a: float, b: float, base: float, x: float, y: float, nv: f
 	var pente := e.w
 	var niveau := e.y
 	if riviere > 0.0:                       # où la pente est forte, l'eau descend de marche en marche
-		var m := marche(niveau + berge, pente, c)
+		var m := Vallees.marche(niveau + berge, pente, c)
 		pente *= m.y
 		niveau = m.x - berge
 	var eau := lerpf(l.y, niveau, riviere)
@@ -253,20 +256,6 @@ func _modeler(k: int, a: float, b: float, base: float, x: float, y: float, nv: f
 	return Vector3(h, eau, nv)
 
 
-## Une eau de pente forte tombe de marche en marche : le niveau (m) une fois les marches taillées, et ce que la pente y gagne.
-static func marche(niveau: float, pente: float, c: Dictionary) -> Vector2:
-	var l: Array = c["marches_pente"]
-	var w := smoothstep(float(l[0]), float(l[1]), pente)
-	if w <= 0.0:
-		return Vector2(niveau, 1.0)
-	var haut := float(c["marche_m"])
-	var k := floorf(niveau / haut)
-	var f := niveau / haut - k
-	var bas := 1.0 - float(c["marche_part"])
-	var g := clampf((f - bas) / (1.0 - bas), 0.0, 1.0)
-	return Vector2(lerpf(niveau, (k + g * g * (3.0 - 2.0 * g)) * haut, w), lerpf(1.0, 0.25 + 6.0 * g * (1.0 - g) / (1.0 - bas), w))
-
-
 ## Ce que le débit donne dans un lit de cette largeur et de cette pente (formule de Manning) : profondeur (m) et vitesse
 ## (m/s). Plus la pente est forte, plus l'eau est mince et rapide ; à plat, elle s'étale et ralentit.
 static func profondeur_de(large: float, pente: float, c: Dictionary) -> Vector2:
@@ -275,7 +264,10 @@ static func profondeur_de(large: float, pente: float, c: Dictionary) -> Vector2:
 	var s0 := float(c["pente_calme"]) * pow(l, -1.6)
 	var h := h0 * pow(s0 / maxf(pente, s0), 0.3)
 	h = maxf(h, float(c["mince_m"]))
-	return Vector2(h, sqrt(s0) * pow(h0, 1.6667) / float(c["rugueux"]) / h)
+	var v := sqrt(s0) * pow(h0, 1.6667) / float(c["rugueux"]) / h
+	if pente > s0:                          # dans une forte pente l'eau garde un peu d'épaisseur pour se voir ; elle n'en court pas moins
+		v = maxf(v, sqrt(v * sqrt(pente) / float(c["rugueux"]) * pow(h, 0.6667)))
+	return Vector2(h, v)
 
 
 var _mer := PackedVector4Array()         # aux sommets des cases, vide loin de la mer : vers le large (x, y), mètres de la ligne d'eau, part d'embouchure

@@ -105,7 +105,12 @@ void fragment() {
 	vec3 corps = mix(claire.rgb, sombre.rgb, smoothstep(0.1, 0.85, prof)) * (0.35 + 0.65 * clamp(ciel_bas.r + ciel_bas.g, 0.0, 1.0));
 	// au bord, l'eau est claire : le sable se voit au travers et le jour y joue ; elle fonce avec le fond, jamais l'inverse
 	float peu = smoothstep(0.0, 0.10, prof);
-	vec3 c = mix(dessous * mix(vec3(1.0), claire.rgb * 1.5 + 0.35, 0.55 * peu) * (1.0 + 0.45 * peu), corps, max(smoothstep(0.0, 0.75, prof) * 0.88, 0.42 * peu * (1.0 - 0.75 * min(part * 2.0, 1.0) * smoothstep(0.35, 0.05, prof))));
+	vec3 c = mix(dessous * mix(vec3(1.0), claire.rgb * 1.5 + 0.35, mix(0.55, 0.32, riv) * peu) * (1.0 + 0.45 * peu), corps, max(smoothstep(0.0, 0.75, prof) * 0.88, mix(0.42, 0.20, riv) * peu * (1.0 - 0.75 * min(part * 2.0, 1.0) * smoothstep(0.35, 0.05, prof))));
+	if (part > 0.01) {                     // sur le sable, une eau claire : du blond au turquoise, à mesure que le fond s'en va
+		float jour = 0.35 + 0.65 * clamp(ciel_bas.r + ciel_bas.g, 0.0, 1.0);
+		vec3 blond = mix(vec3(0.66, 0.55, 0.34), claire.rgb * vec3(1.35, 1.30, 1.22), smoothstep(0.02, 0.26, prof)) * jour;
+		c = mix(c, blond, min(part * 2.0, 1.0) * 0.72 * smoothstep(0.0, 0.03, prof) * smoothstep(0.55, 0.12, prof));
+	}
 	c = mix(c, claire.rgb * 1.25 * (0.35 + 0.65 * clamp(ciel_bas.r + ciel_bas.g, 0.0, 1.0)), clamp(va.x * 1.5, 0.0, 0.5) * part);      // le jour passe au travers de la crête
 	// ce qui se mire
 	vec3 r = reflect(-v, n);
@@ -179,12 +184,15 @@ void fragment() {
 		float seuil = 0.585 - 0.10 * COLOR.b - 0.45 * (amas - 0.46);
 		float fi = smoothstep(seuil, seuil + 0.17, eaux.y) * (0.20 + 0.55 * COLOR.b) * smoothstep(0.25, 0.8, allure);
 		ec = max(ec * mix(1.0, 0.6, riv), fi * smoothstep(0.02, 0.10, prof));
+		float s2 = 0.72 - 0.36 * COLOR.b;      // dans une chute, l'eau est toute blanche
+		ec = max(ec, smoothstep(s2, s2 + 0.13, eaux.y + 0.25 * (amas - 0.46)) * smoothstep(0.25, 0.7, COLOR.b) * 0.95);
 	}
 	vec3 blanc = ciel_bas.rgb * 0.45 + soleil_teinte.rgb * 0.5;
 	if (part > 0.01) {                     // l'écume de mer a du relief : bulles, creux, et un côté au soleil
 		float b0 = texture(bruit_monde, p * 1.3).r;
 		float b1 = texture(bruit_monde, p * 1.3 + soleil_dir.xz * 0.07).r;
 		blanc = (ciel_bas.rgb * 0.50 + soleil_teinte.rgb * 0.62 * clamp(0.72 + 1.5 * (b0 - b1) + 0.55 * dot(n.xz, soleil_dir.xz), 0.25, 1.15)) * (0.84 + 0.28 * b0);
+		blanc = max(blanc, vec3(0.50, 0.53, 0.55) * clamp(ciel_bas.g * 1.6, 0.0, 1.0) * (0.8 + 0.4 * b0));      // sous l'orage aussi, elle reste claire
 	}
 	c = mix(c, blanc, clamp(ec, 0.0, 1.0) * mix(0.75, 0.92, min(part * 2.0, 1.0)));
 	ALBEDO = vec3(0.0);

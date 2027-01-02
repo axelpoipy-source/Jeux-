@@ -15,5 +15,5 @@ static func hauteur(p: Vector2, d: float, t: float, force: float) -> float:
 	var s := maxf(1.0 - f / 0.56 if f < 0.5 else 1.0 - (1.0 - f) / lerpf(0.17, 0.44, smoothstep(8.0, 26.0, d)), 0.0)
 	s = lerpf(s * s, s * s * (3.0 - 2.0 * s), smoothstep(8.0, 20.0, d))
 	var b := (d - 8.0) / 5.5
-	var haut := (0.17 + 0.38 * exp(-b * b)) * smoothstep(0.0, 5.0, d) * (1.0 - 0.45 * smoothstep(40.0, 90.0, d))
+	var haut := (0.24 + 0.42 * exp(-b * b)) * smoothstep(0.0, 5.0, d) * (1.0 - 0.45 * smoothstep(40.0, 90.0, d))
 	return s * haut * (0.70 + 0.30 * sin(k * 2.4 + p.x * 0.11 + p.y * 0.083)) * force

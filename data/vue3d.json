@@ -17,7 +17,7 @@
   "camera": {"suit_par_s": 7.0, "distance": 8.5, "distance_min": 3.0, "distance_max": 26.0, "haute_distance": 40.0, "haute_min": 16.0, "haute_max": 85.0, "monte_s": 0.9, "haute_portee": 1.6, "plongee": 27, "plongee_min": 8, "plongee_max": 75, "vise_m": 1.25, "ouverture": 46, "degres_par_px": 0.25},
   "relief": {"points": [[-1.0, 0.0], [-0.22, 0.0], [0.2, 5.0], [0.4, 16.0], [0.52, 30.0], [1.2, 110.0]], "bosses_m": 0.55, "berge_m": 0.32, "gue_m": 0.38, "creux_m": 2.2},
   "sols": {
-    "eau_profonde": ["5b5a48", 0], "eau": ["8a7c5c", 0], "sable": ["cdb283", 0], "rive": ["9c8359", 0.1], "marais": ["5f6b3d", 0.8], "steppe": ["b3a35f", 0.9],
+    "eau_profonde": ["5b5a48", 0], "eau": ["8a7c5c", 0], "sable": ["cdb283", 0], "rive": ["877a5f", 0.1], "marais": ["5f6b3d", 0.8], "steppe": ["b3a35f", 0.9],
     "herbe": ["728b45", 1.0], "foret": ["5f7440", 0.75], "toundra": ["8b9168", 0.6], "roche": ["8a857d", 0], "neige": ["e9eff8", 0], "sol_grotte": ["6d6156", 0], "roche_grotte": ["4e4842", 0]
   },
   "herbe": {"par_m2": 13.0, "loin": 0.3, "pres_m": 15, "portee_m": 34, "modeles": ["touffe1", "touffe1", "touffe2"]},

@@ -460,7 +460,14 @@ func _prolonger_la_mer() -> void:
 				continue
 			var k := j * l + i
 			if minf(minf(ds[k], ds[k + 1]), minf(ds[k + l], ds[k + l + 1])) <= 0.0:
-				continue
+				# une terre pas encore bâtie : au loin, si la mer la borde, on la tient pour de l'eau, sinon l'horizon a des trous
+				if maxi(absi(i - loin), absi(j - loin)) < r + 3:
+					continue
+				var au_bord := false
+				for z in [Vector2i(-2, 0), Vector2i(3, 0), Vector2i(0, -2), Vector2i(0, 3), Vector2i(-2, -2), Vector2i(3, 3), Vector2i(3, -2), Vector2i(-2, 3)]:
+					au_bord = au_bord or ds[clampi(j + z.y, 0, l - 1) * l + clampi(i + z.x, 0, l - 1)] > 0.0
+				if not au_bord:
+					continue
 			for e in [0, 1, l, 1, l + 1, l]:
 				vs.append(vers3_plat(Vector2(c.x - loin + i + e % l, c.y - loin + j + e / l) * cote) + Vector3(0, y, 0))
 				ns.append(Vector3.UP)

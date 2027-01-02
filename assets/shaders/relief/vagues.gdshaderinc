@@ -23,7 +23,7 @@ vec3 vague_mer(vec2 p, float d) {
 	float s = max(f < 0.5 ? 1.0 - f / 0.56 : 1.0 - (1.0 - f) / front, 0.0);
 	s = mix(s * s, s * s * (3.0 - 2.0 * s), smoothstep(8.0, 20.0, d));
 	float b = (d - 8.0) / 5.5;
-	float haut = (0.17 + 0.38 * exp(-b * b)) * smoothstep(0.0, 5.0, d) * (1.0 - 0.45 * smoothstep(40.0, 90.0, d));
+	float haut = (0.24 + 0.42 * exp(-b * b)) * smoothstep(0.0, 5.0, d) * (1.0 - 0.45 * smoothstep(40.0, 90.0, d));
 	return vec3(s * haut * ampleur(k, p) * houle.y, f, k);
 }
 
