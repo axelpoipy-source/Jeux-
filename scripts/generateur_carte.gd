@@ -1779,7 +1779,11 @@ func _chercher_morceau_de_biome(g: Dictionary, tx: int, ty: int) -> Vector2i:
 			var total := 0
 			if Souffle.trop():
 				await Souffle.pause()
+			if Souffle.actif:
+				await _preparer_rivieres(cx, cy)
 			for dj in range(3, n - 10, 4):
+				if Souffle.trop():
+					await Souffle.pause()
 				for di in range(3, n - 3, 4):
 					var sb := sommet_brut(cx * n + di, cy * n + dj)
 					if sb[2] != "":
@@ -1906,7 +1910,11 @@ func _chercher_morceau_de_riviere(g: Dictionary, tx: int, ty: int) -> Vector2i:
 		var trouve := false
 		if Souffle.trop():
 			await Souffle.pause()
+		if Souffle.actif:
+			await _preparer_rivieres(cx, cy)
 		for dj in range(3, n - 10, 2):
+			if Souffle.trop():
+				await Souffle.pause()
 			for di in range(3, n - 3, 2):
 				var i := cx * n + di
 				var j := cy * n + dj
@@ -1922,7 +1930,7 @@ func _chercher_morceau_de_riviere(g: Dictionary, tx: int, ty: int) -> Vector2i:
 			continue
 		# puis assez de berge de torrent pour y poser plusieurs bancs
 		var nb: Array = g["sur_riviere"].get("nombre", [3, 4])
-		if _bancs(g, cx, cy).size() >= int(nb[0]):
+		if (await _chercher_bancs(g, cx, cy)).size() >= int(nb[0]):
 			elu = Vector2i(cx, cy)
 			break
 	_rivieres_elues[cle] = elu
@@ -1932,12 +1940,35 @@ func _chercher_morceau_de_riviere(g: Dictionary, tx: int, ty: int) -> Vector2i:
 ## Positions des bancs de graviers d'un torrent (rencontre « sur_riviere ») dans le morceau
 ## (cx, cy) : des cases de berge, à la suite le long du courant, espacées d'au moins ecart_px.
 func _bancs(g: Dictionary, cx: int, cy: int) -> Array:
+	return Souffle.d_une_traite(_chercher_bancs.bind(g, cx, cy))
+
+
+var _bancs_trouves: Dictionary = {}    # [groupe, morceau] -> positions
+
+
+## Le réseau des rivières d'un morceau qu'on sonde, avant de le lire : calculé d'un coup, il figeait l'image.
+func _preparer_rivieres(cx: int, cy: int) -> void:
+	if reseau != null:
+		var cote := n_morceau * case_u
+		await reseau.preparer(Rect2(cx * cote, cy * cote, cote, cote).grow(case_u * 2.0))
+
+
+func _chercher_bancs(g: Dictionary, cx: int, cy: int) -> Array:
+	var cle := [g["id"], cx, cy]
+	if not _bancs_trouves.has(cle):
+		_bancs_trouves[cle] = await _sonder_bancs(g, cx, cy)
+	return _bancs_trouves[cle]
+
+
+func _sonder_bancs(g: Dictionary, cx: int, cy: int) -> Array:
 	var sr: Dictionary = g["sur_riviere"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([graine, g["id"], cx, cy])
 	var n := n_morceau
 	var berges: Array = []
 	for dj in range(2, n - 8):
+		if Souffle.trop():
+			await Souffle.pause()
 		for di in range(2, n - 2):
 			if _berge_de_torrent(cx * n + di, cy * n + dj, g):
 				berges.append(Vector2i(di, dj))
