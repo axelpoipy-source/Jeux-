@@ -2443,7 +2443,7 @@ func _nager(delta: float) -> void:
 				break
 		return
 	var pas := vers.normalized() * minf(v * delta, vers.length())
-	if _regard_eau % 5 == 0 and not dans_l_eau_entier(position + pas):
+	if not dans_l_eau_entier(position + pas):
 		_cible = position      # la rive, à un pixel près : il change de route
 		return
 	position += pas
