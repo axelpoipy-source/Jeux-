@@ -132,6 +132,9 @@ func _initialize() -> void:
 	var v: Node3D = p.vue3d
 	var r: Node = v.regard
 	r.impose = true
+	v.lacet = 0.0
+	await p._sortir_au_jour()
+	_dire(absf(angle_difference(v.lacet, PI)) < 0.4, "il sort de sa grotte face au paysage")
 	r.tenue_pour_essai = true
 	var h: Node2D = p.humain
 	var m: Node = p.monde

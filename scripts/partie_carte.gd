@@ -562,6 +562,8 @@ func _sortir_au_jour() -> void:
 	jour.tween_property(h, "modulate:a", 1.0, 0.4).set_delay(0.3)
 	jour.tween_property(h, "modulate", Color.WHITE, duree * 0.7)
 	await tw.finished
+	if vue3d != null and vue3d.regard.veut_yeux():
+		vue3d.lacet = PI                 # par ses yeux, il sort face au paysage, la grotte dans le dos
 	if is_instance_valid(h):
 		h.set_process(true)
 		h.set_physics_process(true)
