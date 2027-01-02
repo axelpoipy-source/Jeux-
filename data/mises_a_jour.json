@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2027-01-02b",
+      "date": "2 janvier, petit matin",
+      "notes": [
+        {
+          "icone": "ui/icone_carte.png",
+          "texte": "Essai 3D : les fossés creusent vraiment la terre, d'un seul trait. Tu peux y descendre."
+        },
+        {
+          "icone": "ui/icone_recentrer.png",
+          "texte": "L'eau des canaux coule au fond, jusque dans la rivière."
+        },
+        {
+          "icone": "ui/reglages/yeux.png",
+          "texte": "Les animaux passent du pas au trot, puis au galop, sans à-coup, de près comme de loin."
+        },
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Le décor se met à jour sans figer l'image."
+        }
+      ]
+    },
+    {
       "id": "2027-01-02a",
       "date": "2 janvier, nuit",
       "notes": [
