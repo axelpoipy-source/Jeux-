@@ -105,3 +105,49 @@ def ecrire(chemin, surfaces, os=None, anims=None, serre=True):
         s.write(struct.pack("<III", 0x46546C67, 2, 28 + len(j) + len(buf)))
         s.write(struct.pack("<II", len(j), 0x4E4F534A) + j)
         s.write(struct.pack("<II", len(buf), 0x004E4942) + bytes(buf))
+
+
+def reanimer(chemin, anims):
+    """Remplace les gestes d'un modèle déjà écrit, sans toucher à son corps."""
+    d = open(chemin, "rb").read()
+    n = struct.unpack("<I", d[12:16])[0]
+    g, bin_ = json.loads(d[20:20 + n]), d[28 + n:]
+    sert = {a for m in g["meshes"] for p in m["primitives"] for a in [*p["attributes"].values(), p["indices"]]} | {s["inverseBindMatrices"] for s in g["skins"]}
+    buf, vues, acc, neuf = bytearray(), [], [], {}
+
+    def range_(octets, acces, **vue):
+        while len(buf) % 4:
+            buf.append(0)
+        vues.append({"buffer": 0, "byteOffset": len(buf), "byteLength": len(octets), **vue})
+        buf.extend(octets)
+        acc.append(dict(acces, bufferView=len(vues) - 1))
+        return len(acc) - 1
+
+    for a in sorted(sert):
+        v = g["bufferViews"][g["accessors"][a]["bufferView"]]
+        o = v.get("byteOffset", 0)
+        neuf[a] = range_(bin_[o:o + v["byteLength"]], g["accessors"][a], **{k: v[k] for k in ("target", "byteStride") if k in v})
+    for m in g["meshes"]:
+        for p in m["primitives"]:
+            p["attributes"] = {k: neuf[a] for k, a in p["attributes"].items()}
+            p["indices"] = neuf[p["indices"]]
+    for s in g["skins"]:
+        s["inverseBindMatrices"] = neuf[s["inverseBindMatrices"]]
+    rang = {x.get("name"): i for i, x in enumerate(g["nodes"])}
+    g["animations"] = []
+    f = lambda a, typ, **k: range_(np.asarray(a).astype("<f4").tobytes(), {"componentType": 5126, "count": len(a), "type": typ, **k})
+    for nom, (t, *pistes) in anims.items():
+        ta, ch, sm = f(t, "SCALAR", min=[float(np.min(t))], max=[float(np.max(t))]), [], []
+        for d_, chemin_, typ in zip(pistes, ("rotation", "translation", "scale"), ("VEC4", "VEC3", "VEC3")):
+            for o, a in d_.items():
+                sm.append({"input": ta, "output": f(a, typ), "interpolation": "LINEAR"})
+                ch.append({"sampler": len(sm) - 1, "target": {"node": rang[o], "path": chemin_}})
+        g["animations"].append({"name": nom, "channels": ch, "samplers": sm})
+    buf += b"\0" * (-len(buf) % 4)
+    g["bufferViews"], g["accessors"], g["buffers"] = vues, acc, [{"byteLength": len(buf)}]
+    j = json.dumps(g, separators=(",", ":")).encode()
+    j += b" " * (-len(j) % 4)
+    with open(chemin, "wb") as s:
+        s.write(struct.pack("<III", 0x46546C67, 2, 28 + len(j) + len(buf)))
+        s.write(struct.pack("<II", len(j), 0x4E4F534A) + j)
+        s.write(struct.pack("<II", len(buf), 0x004E4942) + bytes(buf))

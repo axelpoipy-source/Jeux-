@@ -15,7 +15,8 @@ Toutes les règles du jeu restent celles de la carte à plat (16 unités = 1 mè
 | `demarche_3d.gd` | la marche des gens, continue de la flânerie au sprint |
 | `mains_3d.gd` | ce qu'on tient : poing fermé, outil, arc et flèche, panier qui pend, torche |
 | `expression_3d.gd` | les gestes de la conversation, posés sur n'importe quelle attitude |
-| `echine_3d.gd` | le dos des bêtes, qui suit leurs virages |
+| `echine_3d.gd` | le dos des bêtes, qui suit leurs virages ; d'un geste à l'autre, l'écart entre les deux poses qui fond |
+| `allure_3d.gd` | l'allure d'une bête à quatre pattes, du pas au galop, attelées et montées comprises |
 | `batis_3d.gd` | clôtures, portes, champs, ponts, plan qu'on tient |
 | `formes_3d.gd` | les contours vrais : ce qu'on voit est ce qu'on touche |
 | `rouage_3d.gd` | ce qui bouge sur un bâtiment (« mobiles »), les cheminées (« foyers »), la bête attelée, la fusée |
@@ -62,6 +63,7 @@ La machine à vapeur (`energie.py`) bouge par « mobiles » : « tourne » pour 
 - Une seule ombre par personne ; près d'un feu, celle du feu l'emporte.
 - Un pas vaut un pas : longueur de pas d'une vraie personne à cette vitesse, pieds qui ne glissent pas, passage de la marche à la course qui prend son temps.
 - Une bête tourne en avançant, la tête d'abord, ralentit avant un demi-tour, ne pivote jamais sur place en courant.
+- Aucun à-coup, aucun retour en arrière, aucune bête figée une image sur deux (Axel, 02/01/2027) : voir « Les bêtes, sans à-coup ».
 - Rien ne traverse rien.
 
 ## Vérifier
@@ -117,11 +119,21 @@ photographiés de `outils/modeles3d/espace.py`), `logo.py` (le titre, cinq langu
 - Un bâtiment entre la caméra et le héros pâlit (`acteur_3d.degager_la_vue`, « decor » « devant » « bati_reste »).
 - Deux navires gardent de l'eau entre leurs coques, à la mesure de leur longueur (`flotte.gd` `_derriere`, `_ancrages`, `_contourner`).
 
+## Les bêtes, sans à-coup
+
+Axel, 02/01/2027 : « les animations des animaux doivent être plus fluides », « des à-coups, comme des retours en arrière ».
+- **Une seule allure continue** : `outils/modeles3d/faune.py` (« train ») écrit douze tours « va_00 »… du pas lent au grand galop, tous au même instant de la foulée, 48 images chacun ; `allure_3d.gd` glisse de l'un au suivant selon la vitesse vraie, et la cadence suit le chemin parcouru. Entre deux allures on ne fait que passer (« passages »). Les pieds quittent et touchent le sol à la vitesse du sol.
+- **Refaire les gestes sans refaire les corps** : `python3 faune.py ../../assets/modeles gestes [noms]`, `volatiles.py` de même ; les `.glb.import` de ces modèles gardent `animation/fps=60`.
+- **À chaque image** : au loin, la bête du jeu ne vit qu'une image sur deux, ou toutes les 0,4 s ; celle qu'on voit continue sur sa lancée entre-temps (`_suivre_le_jeu`). Calculée une image sur deux, elle se montre quand même à chacune (`_montrer`, `glisser`).
+- **Tout ce qui la déplace est une vitesse, jamais un saut** : tronc, voisine, retard passent par `_gene` et `_tire`, limités en élan (« cote » de « betes », `data/vue3d.json`), et jamais vers l'arrière. Ne jamais ajouter directement à `_ici` ni à `position`.
+- Lancée puis arrêtée, elle ne fait pas demi-tour pour un mètre de trop : c'est la bête du jeu qui la rejoint.
+- Vérifier : `tests/test_betes_fluides.gd` (à-coup, recul, images figées, de 8 à 46 m).
+
 ## Dormir, porter la torche, les bêtes et le décor
 
 - Le dormeur a ses « z » d'un trait lisse au-dessus de sa vraie tête (`signes_3d._ronfler`, `Sommeil.dessiner_lisse`) ; dans une hutte, on ne le voit plus et la hutte reste entière. Voir : `tests/capture_dormir.gd -- dossier vue3d [hutte]`.
 - La torche se tient haut, bras levé, flamme droite, dès qu'aucun geste n'occupe la main : `data/vue3d.json` « mains » « torche » (direction du bras, de l'avant-bras et du bois).
-- Une bête s'écarte des troncs selon le temps passé, jamais selon le nombre d'images : sur un appareil lent, elle n'entre plus dans un arbre (`acteur_3d._contourner`).
+- Une bête s'écarte des troncs selon le temps passé, jamais selon le nombre d'images : sur un appareil lent, elle n'entre plus dans un arbre (`acteur_3d._gene`).
 
 ## La matière et les gestes (1er janvier, retours d'Axel sur l'essai)
 - **Écorce** : `outils/modeles3d/ecorces_peintes.py` peint les couches de `ecorces.png` (13 essences, 14 calciné, 15 braises dans les fentes) ; `flore.py` (« ECORCES », `ecorcer`) dit laquelle par UV2, `argile.gdshader` la pose. Une nouvelle essence : une couche, une ligne.

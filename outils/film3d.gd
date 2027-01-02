@@ -119,7 +119,7 @@ func _initialize() -> void:
 			if i % 30 == 0 and p.vue3d.regarde != null:
 				var r = p.vue3d.regarde
 				var ac = p.vue3d._acteurs.get(r.get_instance_id())
-				print("res:// ", i, " héros ", p.humain.position.round(), " bête ", r.position.round(), " ", r.sprite.animation, " peur ", r._peur, " vue ", [ac._ici.round(), snappedf(ac._vit, 0.1), snappedf(ac._tourne, 0.1), ac._joueur.current_animation] if ac != null else null, " caméra ", p.vue3d._suivi.round())
+				print("res:// ", i, " héros ", p.humain.position.round(), " bête ", r.position.round(), " ", r.sprite.animation, " peur ", r._peur, " vue ", [ac._ici.round(), snappedf(ac._vit, 0.1), snappedf(ac._tourne, 0.1), ac._train.geste if ac._train != null else ac._joueur.current_animation] if ac != null else null, " caméra ", p.vue3d._suivi.round())
 	quit()
 
 
