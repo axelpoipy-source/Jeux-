@@ -68,8 +68,8 @@ vec2 filet(vec2 p, vec2 f, vec2 sens) {
 // L'eau avance avec son courant : deux dessins décalés se relaient, aucun ne s'étire jamais longtemps.
 vec2 coule(vec2 p, vec2 f, vec2 sens, float t) {
 	float d = texture(bruit_monde, p * 0.03).r;
-	float a = fract(t * 0.42 + d), b = fract(t * 0.42 + d + 0.5);
-	return mix(filet(p, f * (a - 0.5) * 2.38, sens), filet(p + 7.3, f * (b - 0.5) * 2.38, sens), abs(a * 2.0 - 1.0));
+	float a = fract(t * 0.7 + d), b = fract(t * 0.7 + d + 0.5);
+	return mix(filet(p, f * (a - 0.5) * 1.43, sens), filet(p + 7.3, f * (b - 0.5) * 1.43, sens), abs(a * 2.0 - 1.0));
 }
 
 void fragment() {
