@@ -23,7 +23,9 @@ void fragment() {
 	float bas = min(m, min(min(n, s), min(e, o)));
 	float ecart = haut - bas;
 	if (ecart < max(0.045, haut * 0.14)) {
-		COLOR = vec4(ici, 1.0);
+		// loin d'un bord, le dessin des matières se raffermit un peu, sans jamais dépasser ses voisins : les textures restent nettes au loin
+		float vif = clamp(m + 0.55 * (m - 0.25 * (n + s + e + o)), bas, haut);
+		COLOR = vec4(ici * (vif + 0.01) / (m + 0.01), 1.0);
 	} else {
 		float ne = clarte(textureLod(image, u + vec2(p.x, -p.y), 0.0).rgb);
 		float no = clarte(textureLod(image, u + vec2(-p.x, -p.y), 0.0).rgb);
@@ -55,7 +57,7 @@ void fragment() {
 		// un grain seul, plus petit qu'une marche
 		float moy = (2.0 * (n + s + e + o) + ne + no + se + so) / 12.0;
 		float seul = smoothstep(0.0, 1.0, clamp(abs(moy - m) / ecart, 0.0, 1.0));
-		fondu = max(fondu, seul * seul * 0.70);
+		fondu = max(fondu, seul * seul * 0.45);
 		COLOR = vec4(mix(ici, textureLod(image, u + vers, 0.0).rgb, fondu), 1.0);
 	}
 }

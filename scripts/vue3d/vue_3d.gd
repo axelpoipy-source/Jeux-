@@ -514,7 +514,7 @@ func matiere(nom: String) -> Material:
 		if nom in ["feuillage", "houppes"]:
 			mt.set_shader_parameter("caduc", true)
 		if nom == "sol_monde":
-			for t in ["herbe_peinte", "terre_peinte"]:
+			for t in ["herbe_peinte", "terre_peinte", "roche_peinte"]:
 				mt.set_shader_parameter(t, load("res://assets/shaders/relief/bruits/%s.png" % t))
 		if nom == "galerie":
 			for t in ["roche_peinte", "terre_peinte"]:
@@ -639,13 +639,51 @@ func echelle_de(def: Dictionary) -> float:
 	return _echelles[id]
 
 
-func pose_de(def: Dictionary, _nom: String, p: Vector2, ici: Vector3) -> Transform3D:
+## sol : là où la chose repose vraiment, si on l'a écartée de p. Une pierre se couche dans la pente (Axel, 2/1/2027).
+func pose_de(def: Dictionary, nom: String, p: Vector2, ici: Vector3, sol := Vector2.INF) -> Transform3D:
 	if def.has("camp") or str(def.get("categorie", "")) in conf["poses_droites"] or str(def.get("id", "")) in conf["poses_droites"]:
 		return Transform3D(Basis.from_scale(Vector3.ONE * echelle_de(def)), ici)      # bâti, bouche de grotte : tourné vers nous
 	var h := absi(hash([Vector2i(p), "pose"]))
 	var v: Array = conf["pierres"]["varie"] if str(def.get("categorie", "")) in ["rocher", "bloc_mine", "craie_mine"] else [0.86, 1.14]
 	var e := echelle_de(def) * lerpf(float(v[0]), float(v[1]), float(h % 997) / 997.0)
-	return Transform3D(Basis(Vector3.UP, float(h % 6283) / 1000.0).scaled(Vector3(e, e, e)), ici)
+	var b := Basis(Vector3.UP, float(h % 6283) / 1000.0)
+	if str(def.get("categorie", "")) in conf["pierres"]["suivent_la_pente"] and not carte.gen.dedans(p):
+		var f: Dictionary = formes.de(nom)
+		var large: float = float(f.get("r", 0.3)) * e
+		var n := normale(p if sol == Vector2.INF else sol, clampf(large, 0.3, 1.2))
+		var pente := Vector3.UP.angle_to(n)
+		if pente > 0.03:
+			# une aiguille de roche reste presque droite, et s'enfonce d'autant ; un bloc se couche tout à fait
+			var suit := clampf(1.7 - 0.5 * float(f.get("h", 0.3)) / maxf(0.1, float(f.get("r", 0.3))), 0.35, 1.0)
+			b = Basis(Vector3.UP.cross(n).normalized(), pente * suit) * b
+			ici -= n * large * (0.08 * pente + 0.9 * tan(minf(pente * (1.0 - suit), 1.0)))
+	return Transform3D(b.scaled(Vector3(e, e, e)), ici)
+
+
+## La droite qui sort du sol en p, prise sur r mètres de part et d'autre.
+func normale(p: Vector2, r: float) -> Vector3:
+	var h := hauteur(p)
+	var v := []
+	for d in [Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]:
+		v.append(hauteur(p + d * U) if pret_a(p + d * U) else NAN)
+	var x: float = (v[0] if not is_nan(v[0]) else h) - (v[1] if not is_nan(v[1]) else h)
+	var y: float = (v[2] if not is_nan(v[2]) else h) - (v[3] if not is_nan(v[3]) else h)
+	return Vector3(-x / (r * (1.0 if is_nan(v[0]) or is_nan(v[1]) else 2.0)), 1.0, -y / (r * (1.0 if is_nan(v[2]) or is_nan(v[3]) else 2.0))).normalized()
+
+
+var a_ecarter: Dictionary = {}         # morceaux où une pierre doit laisser la place à ce qui vient de se poser
+
+
+## Une chose pleine vient de se poser en p : si l'herbe d'ici ne la connaissait pas, elle se refait.
+func herbe_genee(p: Vector2) -> void:
+	var t = _terrains.get(carte.morceau_de(p))
+	if t == null or not "a_reherber" in t:
+		return
+	var cle := Vector2i(p)
+	if not t.connus.has(cle):
+		t.connus[cle] = true
+		if not t._herbe.is_empty():
+			t.a_reherber = true
 
 
 ## Le dessin plat d'une chose sans modèle, debout face à la caméra.
@@ -779,6 +817,12 @@ func _suivre_terrain(p: Vector2) -> void:
 			decor.oublier(m)
 			formes.retirer(m)
 			_terrains.erase(m)
+	for m in a_ecarter:
+		a_ecarter.erase(m)
+		if _terrains.has(m):
+			_terrains[m].signature = ""
+			changes[m] = true
+		break
 	for m in changes:                      # ce qu'on prend disparaît tout de suite, même si le lointain se construit encore
 		changes.erase(m)
 		_garnir(m)
